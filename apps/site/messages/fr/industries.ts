@@ -219,6 +219,7 @@ export const industries: Catalog['industries'] = {
       { title: 'L’état locatif face aux baux', body: 'Le loyer recalculé bail par bail et rapproché de l’état locatif et des comptes.' },
       { title: 'Refacturations et falaise d’échéances', body: 'Les charges refacturées face à ce que les baux rendent récupérable, année par année, et le loyer qui arrive à échéance chaque année de la détention.' },
       { title: 'Engagements et état du bâti', body: 'Travaux preneur, commissions et investissements engagés restant dus, et les points du rapport d’état que le plan de travaux omet.' },
+      { title: 'Cinq ans d’historique', body: 'Le taux d’occupation, le loyer de base par pied carré loué et les baux arrivés à échéance par année, tirés de l’historique d’occupation, et le taux de refacturation issu des régularisations de charges, à côté du compte de résultat, avec le nombre d’années sur lequel repose chaque chiffre ; une année manquante est demandée au vendeur.' },
     ],
   },
   hotels: {
@@ -240,6 +241,7 @@ export const industries: Catalog['industries'] = {
       { title: 'Registre de franchise', body: 'La date de fin de la franchise mesurée depuis le closing, avec les dommages-intérêts pour une sortie anticipée de l’enseigne.' },
       { title: 'Le PIP face au budget', body: 'L’estimation et l’échéance de chaque poste du PIP face au budget d’investissement du propriétaire ; ce qui échoit sans financement est retenu.' },
       { title: 'Les tendances sur plusieurs années', body: 'Les redevances de marque face au chiffre d’affaires hébergement sur chaque année importée, et la saisonnalité mensuelle tirée de l’historique d’exploitation.' },
+      { title: 'Cinq ans d’historique', body: 'Le taux d’occupation, l’ADR et le RevPAR par année, tirés de l’historique d’exploitation, à côté du compte de résultat, avec le nombre d’années sur lequel repose chaque chiffre ; une année manquante est demandée au vendeur.' },
     ],
   },
   'small-clinics': {
@@ -283,6 +285,7 @@ export const industries: Catalog['industries'] = {
       { title: 'Rapprochement des rapports de coûts', body: 'Le taux d’occupation et les parts de Medicare et Medicaid dans les journées d’hospitalisation, tirés des rapports déposés, face à la présentation ; les coûts totaux face au compte de résultat.' },
       { title: 'Installations et tendance des investissements', body: 'Les investissements rapportés au chiffre d’affaires sur chaque année importée, à côté de l’état des bâtiments et de ce que la présentation affirme sur les installations.' },
       { title: 'Indicateurs qualité, rapprochés des rapports', body: 'Les notes en étoiles et les notes de sécurité publiées que revendique la présentation, vérifiées face aux documents de reporting fournis.' },
+      { title: 'Cinq ans d’historique', body: 'Les admissions, le recensement quotidien moyen et la part des programmes publics dans le revenu net par année, tirés des exports de recensement et de répartition par payeur, à côté du compte de résultat, avec le nombre d’années sur lequel repose chaque chiffre ; une année manquante est demandée au vendeur.' },
     ],
   },
   'venture-raise': {

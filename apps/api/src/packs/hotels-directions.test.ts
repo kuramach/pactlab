@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { HOTELS_RULES, type PackRuleEvidence, type PackRulePage } from '@pactlab/calculations';
 import {
   defaultDirectionFor,
+  DRIVER_TREND_SIGNAL,
   HOTELS_AGREEMENT_EVIDENCE_TYPE,
   HOTELS_BENCHMARK_MONTH_EVIDENCE_TYPE,
   HOTELS_OPERATING_MONTH_EVIDENCE_TYPE,
@@ -35,6 +36,7 @@ const SIGNALS: Readonly<Record<string, (key: string) => readonly [string, string
   'hotels-pnl-trend': () => [PNL_LINE_EVIDENCE_TYPE, 'trend'],
   'hotels-pnl-margin-drift': () => [PNL_LINE_EVIDENCE_TYPE, 'margin-drift'],
   'hotels-pnl-expense-outpacing': () => [PNL_LINE_EVIDENCE_TYPE, 'expense-outpacing'],
+  'hotels-occupancy-trend': () => [HOTELS_OPERATING_MONTH_EVIDENCE_TYPE, DRIVER_TREND_SIGNAL],
   'hotels-recent-run': () => [PNL_LINE_EVIDENCE_TYPE, 'recent-run'],
 };
 const RULES = new Map(HOTELS_RULES.map((rule) => [rule.id, rule]));
@@ -104,6 +106,7 @@ describe('hotels rules and the valuation direction map (T-166)', () => {
       'hotels-management-survival:management-survives-sale',
       'hotels-brand-fee-trend:expense-outpacing',
       'hotels-pnl-trend:trend',
+      'hotels-occupancy-trend:driver-trend',
     ]) {
       expect(seen, outcome).toContain(outcome);
     }

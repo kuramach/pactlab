@@ -111,6 +111,7 @@ describe('hospitals rules and the valuation direction map (T-162)', () => {
       'hospitals-quality-claims:quality-claim-verified',
       'hospitals-quality-claims:quality-claim-unverified',
       'hospitals-pnl-trend:trend',
+      'hospitals-admissions-trend:driver-trend',
     ]) {
       expect(seen, outcome).toContain(outcome);
     }

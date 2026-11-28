@@ -732,6 +732,7 @@ export const INDUSTRIES: readonly Industry[] = [
       { icon: 'ClipboardList', title: 'Rent roll against the leases', body: 'Rent recomputed lease by lease and reconciled to the rent roll and the statements.' },
       { icon: 'Hourglass', title: 'Recoveries and the expiry cliff', body: 'Recoveries billed against what the leases make recoverable, by year, and rent expiring in each year of the hold.' },
       { icon: 'ShieldAlert', title: 'Obligations and condition', body: 'Unpaid tenant improvements, commissions and committed capex, and condition-report items the capex schedule omits.' },
+      { icon: 'TrendingUp', title: 'Five years of history', body: 'Occupancy, base rent per leased square foot and lease expiries by year from the occupancy history, and the recovery ratio from the CAM reconciliations, beside the P&L, with how many years each figure rests on; a missing year is asked of the seller.' },
     ],
   },
   {
@@ -775,6 +776,7 @@ export const INDUSTRIES: readonly Industry[] = [
       { icon: 'Stamp', title: 'Franchise register', body: 'The franchise’s end date measured from the closing, with the damages for leaving the brand early.' },
       { icon: 'ClipboardList', title: 'The PIP against the budget', body: 'Each PIP item’s estimate and due date against the owner’s capex budget; what falls due unfunded is held back.' },
       { icon: 'Hourglass', title: 'Trends across the years', body: 'Brand fees against rooms revenue in every imported P&L year, and monthly seasonality from the operating history.' },
+      { icon: 'TrendingUp', title: 'Five years of history', body: 'Occupancy, ADR and RevPAR by year from the operating history, beside the P&L, with how many years each figure rests on; a missing year is asked of the seller.' },
     ],
   },
   {
@@ -856,6 +858,7 @@ export const INDUSTRIES: readonly Industry[] = [
       { icon: 'Activity', title: 'Cost-report reconciliation', body: 'Occupancy and the Medicare and Medicaid shares of patient days from the filed cost reports, against the deck; total costs against the P&L.' },
       { icon: 'Building2', title: 'Plant and capex trend', body: 'Capex against revenue across every imported year, beside the facility condition assessment and what the deck claims about the plant.' },
       { icon: 'BadgeCheck', title: 'Quality claims, mapped to the reports', body: 'Published star ratings and safety grades the deck claims, checked against the reporting documents supplied.' },
+      { icon: 'TrendingUp', title: 'Five years of history', body: 'Admissions, average daily census and the government programmes’ share of net revenue by year from the census and payer-mix exports, beside the P&L, with how many years each figure rests on; a missing year is asked of the seller.' },
     ],
   },
   {

@@ -42,6 +42,7 @@ export const IMPORT_TARGETS = [
   'CRE_RENT_ROLL',
   'CRE_CAM_RECONCILIATION',
   'CRE_CAPEX_SCHEDULE',
+  'CRE_OCCUPANCY_HISTORY',
   'HOTELS_OPERATING_HISTORY',
   'HOTELS_STR_BENCHMARK',
   'HOTELS_AGREEMENTS',
@@ -982,6 +983,29 @@ export const CRE_CAPEX_SCHEDULE: TargetDefinition = {
   ],
 };
 
+/**
+ * Commercial property (T-184c): the seller's occupancy history by month, the five years a buyer reads beside the
+ * P&L. Square feet and rent for the whole property; tenants are businesses and are not named here.
+ */
+export const CRE_OCCUPANCY_HISTORY: TargetDefinition = {
+  target: 'CRE_OCCUPANCY_HISTORY',
+  label: 'Occupancy history',
+  fileName: 'occupancy-history.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'cre.occupancy_month',
+  recordIdField: 'month',
+  recordIdFields: ['month'],
+  observedAtFields: [],
+  fields: [
+    { name: 'month', label: 'Month', kind: 'text', required: true, hint: 'YYYY-MM.' },
+    { name: 'rentable_sqft', label: 'Rentable sq ft', kind: 'decimal', required: true, hint: 'Rentable square feet in the property that month.' },
+    { name: 'leased_sqft', label: 'Leased sq ft', kind: 'decimal', required: true, hint: 'Square feet under a lease that month.' },
+    { name: 'base_rent', label: 'Base rent billed', kind: 'money', required: false, hint: `Base rent billed for the month, every tenant. ${IN_BASE_CURRENCY}` },
+    { name: 'expired_sqft', label: 'Sq ft expired', kind: 'decimal', required: false, hint: 'Square feet whose leases expired in the month (0 when none).' },
+  ],
+};
+
 /** Hotels (T-067): monthly operating history from the property-management system — no guest data. */
 export const HOTELS_OPERATING_HISTORY: TargetDefinition = {
   target: 'HOTELS_OPERATING_HISTORY',
@@ -1683,6 +1707,7 @@ export const IMPORT_TARGET_DEFINITIONS: Readonly<Record<ImportTarget, TargetDefi
   HOTELS_AGREEMENTS,
   HOTELS_PIP_SCHEDULE,
   HOTELS_CAPEX_BUDGET,
+  CRE_OCCUPANCY_HISTORY,
   CLINICS_PATIENT_VOLUME,
   CLINICS_EQUIPMENT,
   CLINICS_CODING_SUMMARY,

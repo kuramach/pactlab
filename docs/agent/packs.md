@@ -92,6 +92,8 @@ The source plan then adds **Industry data** (`pack_upload` connections) automati
   | Music rights | `INCOME_DECLINE_SHARE` | 0.1 | statement income falls every year, 10% or more |
   | Energy | `GENERATION_DECLINE_SHARE` | 0.1 | a plant's net generation falls every year, 10% or more |
   | Hospitals | `ADMISSIONS_DECLINE_SHARE` | 0.05 | admissions in the census fall every year, 5% or more (T-162) |
+  | Hotels | `OCCUPANCY_DECLINE_POINTS` | 0.03 | rooms sold ÷ rooms available falls every year, 3 points or more (T-184c) |
+  | Commercial property | `OCCUPANCY_EROSION_POINTS` (multifamily, by reference) | 0.03 | leased ÷ rentable sq ft falls every year, 3 points or more (T-184c) |
   | Hotels | `BRAND_FEE_OUTPACING_FACTOR`, `PIP_WINDOW_MONTHS`, `FRANCHISE_WINDOW_MONTHS` | 1.25, 12, 60 | brand fees ÷ rooms revenue rising every year to 1.25× (T-166); a PIP item due within 12 months of closing unfunded; a franchise ending within five years of closing |
   | Commercial property | `RECOVERY_SHORTFALL_SHARE`, `RECOVERY_TREND_MIN_YEARS` | 0.02, 3 | recoveries billed short of the leases' triple-net shares by 2% or more in every one of three consecutive years (T-165) |
 

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ACCEPTANCE_CURRENCIES, acceptAndValue, csvRows, type AcceptanceDeal, type Body, type PackMetricsBody, startAcceptanceDeal } from './acceptance-kit';
+import { ACCEPTANCE_CURRENCIES, acceptAndValue, csvRows, HISTORY_YEARS, ratioOf, type AcceptanceDeal, type Body, type PackMetricsBody, startAcceptanceDeal } from './acceptance-kit';
 
 type FindingView = {
   id: string;
@@ -52,7 +52,7 @@ describe.each(ACCEPTANCE_CURRENCIES)('hotels pack acceptance (%s)', { timeout: 9
     expect(run.status, JSON.stringify(run.body)).toBe(200);
     expect(run.body).toMatchObject({ pack: 'HOTELS', unresolvedQuotes: 0 });
     const promised = Number(/You should see exactly these (\d+) findings/.exec(deal.readme)?.[1]);
-    expect(promised).toBe(12);
+    expect(promised).toBe(13);
     expect(Number(run.body['created']) + Number(run.body['existing'])).toBe(promised);
     expect((await runRules()).body).toMatchObject({ created: 0, existing: promised });
 
@@ -108,6 +108,10 @@ describe.each(ACCEPTANCE_CURRENCIES)('hotels pack acceptance (%s)', { timeout: 9
     expect(brand).toMatchObject({ domain: 'FINANCIAL', direction: -1, pricedRisk: null });
     expect(brand?.description).toMatch(/\(7\.5% of rooms revenue\) in 2021 to .* \(9\.9%\) in 2025/);
     expect(byTitle['P&L trend, 2021–2025']).toMatchObject({ direction: 0 });
+    // (e) Five years of operating history (T-184c): occupancy falls every year, cited to the months.
+    const occupancyTrend = byTitle['Occupancy falling every year, FY2021–FY2025'];
+    expect(occupancyTrend).toMatchObject({ direction: -1 });
+    expect(occupancyTrend?.evidence.filter((link) => link.evidenceItemId).length).toBeGreaterThan(0);
     expect(Object.keys(byTitle).some((title) => /margin down|growing faster than revenue/.test(title))).toBe(false);
   });
 
@@ -123,6 +127,14 @@ describe.each(ACCEPTANCE_CURRENCIES)('hotels pack acceptance (%s)', { timeout: 9
     expect(value('pip_unfunded')).toBe((csvRows(deal.folder, 'pip-schedule.csv').filter((row) => row[0] === 'PIP-01' || row[0] === 'PIP-04').reduce((total, row) => total + Number(row[3]), 0)).toFixed(2));
     expect(value('brand_fee_ratio')).toBe('0.0990');
     expect(metrics.history?.years.slice(-5)).toEqual(['FY2021', 'FY2022', 'FY2023', 'FY2024', 'FY2025']);
+    // Occupancy, ADR and RevPAR by year against hand-computed values (T-184c).
+    const history = csvRows(deal.folder, 'operating-history.csv');
+    const inYear = (year: string) => history.filter((entry) => entry[0]?.startsWith(year));
+    const total = (rows: string[][], index: number) => rows.reduce((sum, entry) => sum + BigInt(Math.round(Number(entry[index]) * 100)), 0n);
+    const row = (key: string) => metrics.history?.rows.find((entry) => entry.key === key)?.values.slice(-5);
+    expect(row('occupancy')).toEqual(HISTORY_YEARS.map((year) => ratioOf(total(inYear(year), 2), total(inYear(year), 1))));
+    expect(row('revpar')).toEqual(HISTORY_YEARS.map((year) => ratioOf(total(inYear(year), 5), total(inYear(year), 1), 2)));
+    expect(metrics.history?.asks).toEqual([]);
   });
 
   it('accepting the PIP takes the estimate off the price in an NOI ÷ cap-rate run; the unbudgeted item is held back', async () => {

@@ -115,7 +115,7 @@ describe('pack registry', () => {
     // The T-067 rules stay first and unchanged.
     expect(hotels.findingRules.slice(0, 5)).toEqual(['hotels-brand-pip', 'hotels-revpar-gap', 'hotels-channel-concentration', 'hotels-seasonal-demand', 'hotels-management-termination-fee']);
     expect(hotels.importTargets).toEqual(['BILLING_INVOICE_LINE', 'HOTELS_OPERATING_HISTORY', 'HOTELS_STR_BENCHMARK', 'HOTELS_AGREEMENTS', 'HOTELS_PIP_SCHEDULE', 'HOTELS_CAPEX_BUDGET']);
-    expect(hotels.findingRules).toEqual(expect.arrayContaining(['hotels-performance-claims', 'hotels-franchise-term', 'hotels-pip-obligations', 'hotels-management-survival', 'hotels-brand-fee-trend', 'hotels-pnl-trend', 'hotels-recent-run']));
+    expect(hotels.findingRules).toEqual(expect.arrayContaining(['hotels-performance-claims', 'hotels-franchise-term', 'hotels-pip-obligations', 'hotels-management-survival', 'hotels-brand-fee-trend', 'hotels-pnl-trend', 'hotels-occupancy-trend', 'hotels-recent-run']));
     expect(hotels.valuationMethods).toEqual(['NOI_CAP_RATE', 'DCF']);
     expect(IMPORT_TARGET_DEFINITIONS.HOTELS_AGREEMENTS).toMatchObject({ evidenceType: 'hotels.agreement', people: 'NONE', refusesPeopleColumns: true, fileName: 'agreements-register.csv' });
     expect(IMPORT_TARGET_DEFINITIONS.HOTELS_PIP_SCHEDULE).toMatchObject({ evidenceType: 'hotels.pip_item', fileName: 'pip-schedule.csv' });
@@ -127,12 +127,14 @@ describe('pack registry', () => {
     expect(cre).toMatchObject({ slug: 'commercial-property', cluster: 'real-estate', metricCalculator: 'cre-leases', built: true });
     // The T-066 rules stay first and unchanged.
     expect(cre.findingRules.slice(0, 4)).toEqual(['cre-anchor-rollover', 'cre-environmental-condition', 'cre-cam-under-recovery', 'cre-below-market-anchor']);
-    expect(cre.importTargets).toEqual(['BILLING_INVOICE_LINE', 'CRE_RENT_ROLL', 'CRE_CAM_RECONCILIATION', 'CRE_CAPEX_SCHEDULE']);
-    expect(cre.findingRules).toEqual(expect.arrayContaining(['cre-rent-roll-verification', 'cre-recovery-reconciliation', 'cre-obligations', 'cre-rent-cliff', 'cre-condition-capex', 'cre-pnl-trend', 'cre-recent-run']));
+    // T-184c adds the monthly occupancy history, read by year beside the P&L.
+    expect(cre.importTargets).toEqual(['BILLING_INVOICE_LINE', 'CRE_RENT_ROLL', 'CRE_CAM_RECONCILIATION', 'CRE_CAPEX_SCHEDULE', 'CRE_OCCUPANCY_HISTORY']);
+    expect(cre.findingRules).toEqual(expect.arrayContaining(['cre-rent-roll-verification', 'cre-recovery-reconciliation', 'cre-obligations', 'cre-rent-cliff', 'cre-condition-capex', 'cre-pnl-trend', 'cre-occupancy-trend', 'cre-recent-run']));
     expect(cre.documentCategories).toEqual(['PROPERTY_CONDITION_REPORT', 'ENVIRONMENTAL_REPORT']);
     expect(cre.requiredInputs).toEqual(['LEASE']);
     expect(cre.valuationMethods).toEqual(['NOI_CAP_RATE', 'DCF']);
     expect(IMPORT_TARGET_DEFINITIONS.CRE_CAPEX_SCHEDULE).toMatchObject({ evidenceType: 'cre.capex_item', people: 'NONE', refusesPeopleColumns: true });
+    expect(IMPORT_TARGET_DEFINITIONS.CRE_OCCUPANCY_HISTORY).toMatchObject({ evidenceType: 'cre.occupancy_month', people: 'NONE', refusesPeopleColumns: true, fileName: 'occupancy-history.csv' });
   });
 
   it('Small clinics reuses the T-160 evidence set and adds service lines, referrals and the lease (T-161)', () => {

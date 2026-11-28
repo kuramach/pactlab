@@ -54,6 +54,8 @@ export const HOSPITALS_CENSUS_MONTH_EVIDENCE_TYPE = 'hospitals.census_month';
 export const CRE_LEASE_EVIDENCE_TYPE = 'cre.lease';
 export const CRE_CAM_CATEGORY_EVIDENCE_TYPE = 'cre.cam_category';
 export const CRE_CAPEX_ITEM_EVIDENCE_TYPE = 'cre.capex_item';
+/** Commercial property's occupancy history by month (T-184c), read by year for the history. */
+export const CRE_OCCUPANCY_MONTH_EVIDENCE_TYPE = 'cre.occupancy_month';
 /** Hotels (T-067, T-166): the operating history and STR benchmark by month, the agreements register, the PIP and the capex budget. */
 export const HOTELS_OPERATING_MONTH_EVIDENCE_TYPE = 'hotels.operating_month';
 export const HOTELS_BENCHMARK_MONTH_EVIDENCE_TYPE = 'hotels.benchmark_month';
@@ -375,6 +377,7 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
     { signal: 'landlord-obligations', findingDomain: 'PROPERTY', defaultDirection: -1, channel: 'PRICED_TERM' },
   ],
   [CRE_CAM_CATEGORY_EVIDENCE_TYPE]: [{ signal: 'recovery-shortfall-persistent', findingDomain: 'PROPERTY', defaultDirection: -1, channel: 'ASSUMPTION' }],
+  [CRE_OCCUPANCY_MONTH_EVIDENCE_TYPE]: [driverTrend('PROPERTY')],
   [CRE_CAPEX_ITEM_EVIDENCE_TYPE]: [
     { signal: 'condition-item-omitted', findingDomain: 'PROPERTY', defaultDirection: -1, channel: 'PRICED_TERM' },
     { signal: 'condition-item-under-budgeted', findingDomain: 'PROPERTY', defaultDirection: -1, channel: 'PRICED_TERM' },

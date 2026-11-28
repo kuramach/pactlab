@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ACCEPTANCE_CURRENCIES, acceptAndValue, type AcceptanceDeal, type Body, type PackMetricsBody, startAcceptanceDeal } from './acceptance-kit';
+import { ACCEPTANCE_CURRENCIES, acceptAndValue, centsOf, csvRows, HISTORY_YEARS, ratioOf, type AcceptanceDeal, type Body, type PackMetricsBody, startAcceptanceDeal } from './acceptance-kit';
 
 type FindingView = {
   id: string;
@@ -51,7 +51,7 @@ describe.each(ACCEPTANCE_CURRENCIES)('hospitals pack acceptance (%s)', { timeout
     expect(run.status, JSON.stringify(run.body)).toBe(200);
     expect(run.body).toMatchObject({ pack: 'HOSPITALS', unresolvedQuotes: 0 });
     const promised = Number(/You should see exactly these (\d+) findings/.exec(deal.readme)?.[1]);
-    expect(promised).toBe(12);
+    expect(promised).toBe(13);
     expect(Number(run.body['created']) + Number(run.body['existing'])).toBe(promised);
     expect((await runRules()).body).toMatchObject({ created: 0, existing: promised });
 
@@ -93,6 +93,10 @@ describe.each(ACCEPTANCE_CURRENCIES)('hospitals pack acceptance (%s)', { timeout
     expect(byTitle['Quality claim verified: Overall star rating']).toMatchObject({ direction: 1 });
     expect(byTitle['Quality claim not verified: Hospital safety grade']).toMatchObject({ direction: 0 });
     expect(byTitle['P&L trend, 2021–2025']).toMatchObject({ direction: 0 });
+    // (e) Five years of census (T-184c): admissions fall every year while revenue rises, cited to the census rows.
+    const admissions = byTitle['Admissions falling every year, FY2021–FY2025'];
+    expect(admissions).toMatchObject({ direction: -1 });
+    expect(admissions?.evidence.filter((link) => link.evidenceItemId).length).toBeGreaterThan(0);
 
     const claims = (await deal.call('GET', `/v1/deals/${deal.dealId}/claims`, 'lead')).body['items'] as { status: string; origin: string }[];
     expect(claims.filter((entry) => entry.origin === 'PACK_RULE').map((entry) => entry.status).sort()).toEqual(['CONTRADICTED', 'UNVERIFIED', 'VERIFIED', 'VERIFIED']);
@@ -110,6 +114,18 @@ describe.each(ACCEPTANCE_CURRENCIES)('hospitals pack acceptance (%s)', { timeout
     expect(value('contracts_in_window')).toBe('1');
     expect(value('admissions')).toBe(String(12 * (310 + 260 + 190 + 520)));
     expect(metrics.history?.years.slice(-5)).toEqual(['FY2021', 'FY2022', 'FY2023', 'FY2024', 'FY2025']);
+    // The census and payer-mix history against hand-computed values (T-184c).
+    const census = csvRows(deal.folder, 'census.csv');
+    const payers = csvRows(deal.folder, 'payer-mix.csv');
+    const row = (key: string) => metrics.history?.rows.find((entry) => entry.key === key)?.values.slice(-5);
+    const inYear = <T extends string[]>(rows: T[], year: string) => rows.filter((entry) => entry[0]?.startsWith(year));
+    expect(row('admissions')).toEqual(HISTORY_YEARS.map((year) => String(inYear(census, year).reduce((total, entry) => total + Number(entry[2]), 0))));
+    expect(row('average_daily_census')).toEqual(
+      HISTORY_YEARS.map((year) => (inYear(census, year).reduce((total, entry) => total + Number(entry[3]), 0) / (year === '2024' ? 366 : 365)).toFixed(1)),
+    );
+    expect(row('government_share')).toEqual(HISTORY_YEARS.map((year) => ratioOf(centsOf(inYear(payers, year).filter((entry) => /government/i.test(entry[1] ?? '')), 3), centsOf(inYear(payers, year), 3))));
+    expect(metrics.history?.coverage.map((entry) => entry.summary)).toEqual(['FY2021–FY2025 (5 years; earlier years not provided)', 'FY2021–FY2025 (5 years; earlier years not provided)']);
+    expect(metrics.history?.asks).toEqual([]);
   });
 
   it('accepting the capex takes it off the price in a payer-mix-adjusted EBITDA run', async () => {
@@ -148,6 +164,9 @@ describe.each(ACCEPTANCE_CURRENCIES)('hospitals pack acceptance (%s)', { timeout
     expect(titles.filter((title) => title.startsWith('Capex'))).toHaveLength(1);
     const metrics = (await deal.call('GET', `/v1/deals/${deal.dealId}/metrics/pack`, 'lead')).body as PackMetricsBody;
     expect(metrics.metrics.find((metric) => metric.key === 'capex_ratio')?.value).toBe('0.0280');
+    // Partial history states its coverage and asks the seller for the rest (T-184c).
+    expect(metrics.history?.coverage.find((entry) => entry.key === 'operating')?.summary).toMatch(/1 of 5 years/);
+    expect(JSON.stringify(metrics.history?.asks)).toContain('FY2021');
   });
 
   it('is refused to a target contributor and invisible to another tenant', async () => {

@@ -219,6 +219,7 @@ export const industries: Catalog['industries'] = {
       { title: 'Mieterliste gegen die Mietverträge', body: 'Miete Vertrag für Vertrag neu berechnet und mit der Mieterliste und den Abschlüssen abgeglichen.' },
       { title: 'Umlagen und die Auslaufklippe', body: 'Abgerechnete Umlagen gegen das, was die Mietverträge umlagefähig machen, je Jahr, und die Miete, die in jedem Jahr der Haltedauer ausläuft.' },
       { title: 'Verpflichtungen und Zustand', body: 'Offene Mieterausbauten, Provisionen und beauftragte Investitionen sowie Punkte des Zustandsgutachtens, die der Investitionsplan auslässt.' },
+      { title: 'Fünf Jahre Historie', body: 'Vermietungsquote, Grundmiete je vermietetem Quadratfuß und auslaufende Mietverträge je Jahr aus der Belegungshistorie sowie die Umlagequote aus den Nebenkostenabrechnungen, neben der GuV, jeweils mit der Zahl der Jahre, auf denen eine Zahl beruht; ein fehlendes Jahr wird beim Verkäufer angefragt.' },
     ],
   },
   hotels: {
@@ -240,6 +241,7 @@ export const industries: Catalog['industries'] = {
       { title: 'Franchise-Register', body: 'Das Enddatum der Franchise ab dem Closing gemessen, mit dem Schadensersatz für ein vorzeitiges Verlassen der Marke.' },
       { title: 'Der PIP gegen das Budget', body: 'Schätzung und Fälligkeit jeder PIP-Position gegen das Investitionsbudget des Eigentümers; was ungedeckt fällig wird, wird einbehalten.' },
       { title: 'Trends über die Jahre', body: 'Markengebühren gegen den Logisumsatz in jedem importierten GuV-Jahr und die monatliche Saisonalität aus der Betriebshistorie.' },
+      { title: 'Fünf Jahre Historie', body: 'Auslastung, ADR und RevPAR je Jahr aus der Betriebshistorie neben der GuV, jeweils mit der Zahl der Jahre, auf denen eine Zahl beruht; ein fehlendes Jahr wird beim Verkäufer angefragt.' },
     ],
   },
   'small-clinics': {
@@ -283,6 +285,7 @@ export const industries: Catalog['industries'] = {
       { title: 'Abgleich der Kostenberichte', body: 'Belegung sowie die Anteile von Medicare und Medicaid an den Pflegetagen aus den eingereichten Kostenberichten, gegen die Präsentation; Gesamtkosten gegen die GuV.' },
       { title: 'Anlagen und Investitionstrend', body: 'Investitionen im Verhältnis zum Umsatz über jedes importierte Jahr, neben dem Gebäudezustandsgutachten und dem, was die Präsentation über die Anlagen behauptet.' },
       { title: 'Qualitätsangaben, den Berichten zugeordnet', body: 'Veröffentlichte Sternebewertungen und Sicherheitsnoten aus der Präsentation, geprüft an den vorgelegten Berichtsunterlagen.' },
+      { title: 'Fünf Jahre Historie', body: 'Aufnahmen, durchschnittliche tägliche Belegung und der Anteil staatlicher Programme am Nettoerlös je Jahr aus den Belegungs- und Kostenträgerexporten, neben der GuV, jeweils mit der Zahl der Jahre, auf denen eine Zahl beruht; ein fehlendes Jahr wird beim Verkäufer angefragt.' },
     ],
   },
   'venture-raise': {
