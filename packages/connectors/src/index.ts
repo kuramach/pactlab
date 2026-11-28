@@ -19,3 +19,4 @@ export * from './signing';
 export * from './messaging';
 export * from './property';
 export * from './billing';
+export * from './payouts';

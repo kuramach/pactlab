@@ -36,3 +36,19 @@ describe('billing adapter (T-087)', () => {
     expect(['active', 'trialing', 'past_due', 'unpaid', 'canceled', 'incomplete_expired'].map(mirroredStatus)).toEqual(['ACTIVE', 'ACTIVE', 'PAST_DUE', 'PAST_DUE', 'CANCELED', 'CANCELED']);
   });
 });
+
+describe('collected money and refunds (T-093)', () => {
+  const provider = new FixtureBillingProvider('whsec_test_fixture', 'http://localhost:3000/billing/fixture-checkout');
+
+  it('reads what Stripe collected, at the currency minor unit, and the cumulative refund', async () => {
+    const { url } = await provider.createCheckout({ organizationId: 'org-3', planKey: 'PACT', priceId: 'price_pact', mode: 'payment', customerId: 'cus_3', email: null, promotionCodeId: null, successUrl: 'http://x/ok', cancelUrl: 'http://x/no', automaticTax: false, expected: { amount: '675000', currency: 'JPY' } });
+    const [delivery] = provider.complete(new URL(url).searchParams.get('session')!);
+    const event = provider.verifyEvent(delivery!.payload, delivery!.signature);
+    expect(event).toMatchObject({ type: 'checkout.completed', collected: { amount: '675000', currency: 'JPY' } });
+    const intent = (event as { collected: { paymentIntentId: string } }).collected.paymentIntentId;
+    const refund = provider.refund('cus_3', intent, '675000', 'JPY');
+    expect(provider.verifyEvent(refund.payload, refund.signature)).toMatchObject({ type: 'charge.refunded', paymentIntentId: intent, refunded: '675000', currency: 'JPY' });
+    const renewal = provider.renewal('cus_3', 'sub_x', '16200.00', 'USD', new Date('2027-03-15T00:00:00Z'));
+    expect(provider.verifyEvent(renewal.payload, renewal.signature)).toMatchObject({ type: 'invoice.paid', collected: { amount: '16200.00', currency: 'USD', at: new Date('2027-03-15T00:00:00Z') } });
+  });
+});

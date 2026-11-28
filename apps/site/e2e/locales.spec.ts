@@ -46,6 +46,17 @@ test.describe('country detection at the edge @smoke', () => {
     });
   }
 
+  test.describe('the partner program from Germany (T-093)', () => {
+    test.use(country('DE'));
+    test('lands on /de/resellers/, in German, with no program figure', async ({ page }) => {
+      await page.goto('/resellers/');
+      await expect(page).toHaveURL('/de/resellers/');
+      await expectLanguage(page, 'de');
+      await expect(page.getByRole('heading', { level: 1, name: 'Bringen Sie Pactlab in die Deals, die Sie bereits begleiten' })).toBeVisible();
+      await expect(page.locator('main')).not.toContainText(/\d\s?(%|Prozent)/);
+    });
+  });
+
   test.describe('a first visit from the US, the UK or India', () => {
     for (const code of ['US', 'GB', 'IN']) {
       test.describe(code, () => {

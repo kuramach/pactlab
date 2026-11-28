@@ -18,6 +18,7 @@ import { BrandCard } from './brand-card';
 import { PasskeysCard } from './passkeys-card';
 import { guideHidden, hideGuide, showGuide } from '../_lib/guide-actions';
 import { BillingCard } from './billing-card';
+import { PartnerCodeCard } from './partner-code-card';
 import { ConnectedAppsCard } from './connected-apps-card';
 import { ApiAccessCard } from './api-access-card';
 import { oauthOrigins } from '../../../lib/oauth-metadata';
@@ -186,6 +187,7 @@ async function AboutCard() {
 /** Your profile, the active organization and the administration pages you can open. */
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const billingOutcome = (await searchParams)['billing'];
+  const partnerOutcome = (await searchParams)['partner'];
   const signingOutcome = (await searchParams)['signing'];
   const outcome = (await searchParams)['outcome'];
   const brandOutcome = (await searchParams)['brand'];
@@ -262,6 +264,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       {organization?.authMethod === 'EMAIL_CODE' && admin ? <ApiAccessCard search={await searchParams} /> : null}
 
       {organization ? <BillingCard outcome={typeof billingOutcome === 'string' ? billingOutcome : undefined} /> : null}
+      {organization ? <PartnerCodeCard outcome={typeof partnerOutcome === 'string' ? partnerOutcome : undefined} /> : null}
 
       <BugsSubmittedCard />
       <FeatureRequestsCard t={await getI18n()} />

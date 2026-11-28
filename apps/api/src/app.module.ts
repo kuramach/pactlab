@@ -77,8 +77,9 @@ import type { SnsVerifier } from './email-events/sns';
 import { HttpsWebFetcher, type WebFetcher } from './common/safe-fetch';
 import { IcModule } from './ic/ic.module';
 import { BillingModule } from './billing/billing.module';
+import { ResellersModule } from './resellers/resellers.module';
 import { PactPricingModule } from './pact-pricing/pact-pricing.module';
-import { FixtureBillingProvider, type BillingProvider, type LineChannel, type SlackApp, type TeamsBot, type TelegramBot, type WebPushSender, type WhatsAppSender } from '@pactlab/connectors';
+import { FixtureBillingProvider, FixturePayoutProvider, type BillingProvider, type PayoutProvider, type LineChannel, type SlackApp, type TeamsBot, type TelegramBot, type WebPushSender, type WhatsAppSender } from '@pactlab/connectors';
 import { McpModule } from './mcp/mcp.module';
 import type { CostSource } from './admin/cost/cost-explorer';
 import type { EnvironmentPowerSource } from './admin/cost/environment-power';
@@ -156,6 +157,8 @@ export interface AppDependencies {
    * whether pact creation is gated (BILLING_ENFORCEMENT, default off) and Stripe Tax.
    */
   billing?: { provider?: BillingProvider; enforce?: boolean; automaticTax?: boolean };
+  /** The reseller program (T-093): Stripe Connect behind its seam (the fixture until approved), and a test clock. */
+  resellers?: { payouts?: PayoutProvider; clock?: () => Date };
   /**
    * Self-serve sign-up (needs `emailLogin` for the hash secret and sender).
    * Defaults: approval required, no operator email.
@@ -301,6 +304,13 @@ export class AppModule {
       module: AppModule,
       imports: [
         InfrastructureModule.register(deps, identityVerifier, apiTokens),
+        ResellersModule.register({
+          payouts: deps.resellers?.payouts ?? new FixturePayoutProvider(`${webOrigin}/reseller/connect/fixture`),
+          emailSender: deps.emailLogin?.emailSender ?? null,
+          appOrigin: webOrigin,
+          hashSecret: deps.emailLogin?.tokenSecret ?? randomBytes(32).toString('hex'),
+          ...(deps.resellers?.clock ? { clock: deps.resellers.clock } : {}),
+        }),
         billingModule,
         pactPricingModule,
         DealsModule,

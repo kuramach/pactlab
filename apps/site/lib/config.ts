@@ -32,6 +32,8 @@ export interface SiteConfig {
   assistantUrl: string | null;
   /** Cloudflare Web Analytics token; null means no analytics script at all. */
   analyticsToken: string | null;
+  /** Where the reseller application form posts (T-093): the app's /partners/apply; null when the app's address is not set. */
+  resellerApplyUrl: string | null;
 }
 
 export function siteConfig(source: Record<string, string | undefined> = process.env): SiteConfig {
@@ -51,5 +53,6 @@ export function siteConfig(source: Record<string, string | undefined> = process.
     indexed: parsed.NEXT_PUBLIC_SITE_INDEXING === 'public',
     assistantUrl: parsed.NEXT_PUBLIC_APP_URL ? new URL('/assistant', parsed.NEXT_PUBLIC_APP_URL).toString() : null,
     analyticsToken: parsed.NEXT_PUBLIC_CF_BEACON_TOKEN ?? null,
+    resellerApplyUrl: parsed.NEXT_PUBLIC_APP_URL ? new URL('/partners/apply', parsed.NEXT_PUBLIC_APP_URL).toString() : null,
   };
 }

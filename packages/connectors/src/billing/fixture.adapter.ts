@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import Stripe from 'stripe';
+import { currencyMinorUnits } from '@pactlab/domain/money';
 import { verifyStripeEvent } from './stripe-events';
 import type { BillingEvent, BillingProvider, CheckoutRequest, DiscountRequest, SubscriptionSnapshot } from './types';
 
@@ -11,6 +12,13 @@ export interface FixtureDelivery {
 
 const id = (prefix: string) => `${prefix}_fixture_${randomBytes(9).toString('hex')}`;
 const now = () => Math.floor(Date.now() / 1000);
+
+/** A decimal amount to Stripe's integer minor units, without floating point. */
+function toMinor(amount: string, currency: string): number {
+  const digits = currencyMinorUnits(currency);
+  const [whole = '0', fraction = ''] = amount.split('.');
+  return Number(BigInt(whole) * 10n ** BigInt(digits) + BigInt(fraction.padEnd(digits, '0').slice(0, digits) || '0'));
+}
 
 /**
  * Billing without Stripe (dev, demos, tests). "Checkout" is a local page; completing it
@@ -70,8 +78,10 @@ export class FixtureBillingProvider implements BillingProvider {
     if (!session) throw new Error('Unknown fixture checkout session');
     this.sessions.delete(sessionId);
     const metadata = { organizationId: session.organizationId, planKey: session.planKey };
+    const money = session.expected ? { amount: toMinor(session.expected.amount, session.expected.currency), currency: session.expected.currency.toLowerCase() } : null;
+    const paymentIntent = id('pi');
     if (session.mode === 'payment') {
-      return [this.sign('checkout.session.completed', { id: sessionId, object: 'checkout.session', mode: 'payment', payment_status: 'paid', client_reference_id: session.organizationId, metadata, customer: session.customerId, subscription: null })];
+      return [this.sign('checkout.session.completed', { id: sessionId, object: 'checkout.session', mode: 'payment', payment_status: 'paid', client_reference_id: session.organizationId, metadata, customer: session.customerId, subscription: null, amount_total: money?.amount ?? null, currency: money?.currency ?? null, payment_intent: paymentIntent })];
     }
     const subscriptionId = id('sub');
     const end = now() + (session.planKey.endsWith('MONTHLY') ? 31 : 366) * 86_400;
@@ -79,8 +89,18 @@ export class FixtureBillingProvider implements BillingProvider {
     return [
       this.sign('checkout.session.completed', { id: sessionId, object: 'checkout.session', mode: 'subscription', payment_status: 'paid', client_reference_id: session.organizationId, metadata, customer: session.customerId, subscription: subscriptionId }),
       this.subscriptionEvent('customer.subscription.created', subscriptionId),
-      this.sign('invoice.paid', { id: id('in'), object: 'invoice', customer: session.customerId, parent: { type: 'subscription_details', subscription_details: { subscription: subscriptionId } } }),
+      this.sign('invoice.paid', { id: id('in'), object: 'invoice', customer: session.customerId, parent: { type: 'subscription_details', subscription_details: { subscription: subscriptionId } }, amount_paid: money?.amount ?? 0, currency: money?.currency ?? 'usd', status_transitions: { paid_at: now() }, payments: { object: 'list', data: [{ payment: { type: 'payment_intent', payment_intent: paymentIntent } }] } }),
     ];
+  }
+
+  /** A renewal Stripe collected on a subscription (test clocks in live test mode do the same). */
+  renewal(customerId: string, subscriptionId: string, amount: string, currency: string, paidAt: Date): FixtureDelivery {
+    return this.sign('invoice.paid', { id: id('in'), object: 'invoice', customer: customerId, parent: { type: 'subscription_details', subscription_details: { subscription: subscriptionId } }, amount_paid: toMinor(amount, currency), currency: currency.toLowerCase(), status_transitions: { paid_at: Math.floor(paidAt.getTime() / 1000) }, payments: { object: 'list', data: [{ payment: { type: 'payment_intent', payment_intent: id('pi') } }] } });
+  }
+
+  /** A refund of a payment intent's charge; `refundedTotal` is the cumulative amount refunded. */
+  refund(customerId: string, paymentIntentId: string, refundedTotal: string, currency: string): FixtureDelivery {
+    return this.sign('charge.refunded', { id: id('ch'), object: 'charge', customer: customerId, payment_intent: paymentIntentId, amount_refunded: toMinor(refundedTotal, currency), currency: currency.toLowerCase(), refunded: true });
   }
 
   /** Change a fixture subscription's Stripe status and get the event Stripe would send. */

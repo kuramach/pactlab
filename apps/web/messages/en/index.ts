@@ -6,6 +6,7 @@ import { home } from './home';
 import { notices } from './notices';
 import { pact } from './pact';
 import { profile } from './profile';
+import { reseller } from './reseller';
 import { settings } from './settings';
 import { shell } from './shell';
 
@@ -14,5 +15,5 @@ import { shell } from './shell';
  * the no-literal check (`lib/i18n/no-literals.test.ts`) keeps new strings from being written inline. A translation
  * is a `Localized<Messages>` overlay, so a renamed or missing key fails typecheck.
  */
-export const en = { featureRequests, common, pact, home, findings, settings, profile, shell, notices, consolePricing };
+export const en = { featureRequests, common, pact, home, findings, settings, profile, shell, notices, consolePricing, reseller };
 export type Messages = typeof en;

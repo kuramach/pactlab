@@ -19,6 +19,17 @@ export interface CheckoutRequest {
   readonly successUrl: string;
   readonly cancelUrl: string;
   readonly automaticTax: boolean;
+  /** What Pactlab expects Stripe to collect (after any discount). Stripe charges its price and ignores this; the fixture charges it. */
+  readonly expected?: { readonly amount: string; readonly currency: string } | null;
+}
+
+/** Money Stripe actually collected, read from the event (minor units to a decimal string, currency upper case). */
+export interface CollectedMoney {
+  /** The payment intent the charge belongs to, when the event names one: refunds are matched by it. */
+  readonly paymentIntentId: string | null;
+  readonly amount: string;
+  readonly currency: string;
+  readonly at: Date;
 }
 
 export interface DiscountRequest {
@@ -46,8 +57,10 @@ export interface SubscriptionSnapshot {
 
 /** A verified Stripe event, reduced to what Pactlab records. */
 export type BillingEvent =
-  | { readonly id: string; readonly type: 'checkout.completed'; readonly mode: 'payment' | 'subscription'; readonly paid: boolean; readonly organizationId: string | null; readonly planKey: string | null; readonly customerId: string | null; readonly subscriptionId: string | null }
-  | { readonly id: string; readonly type: 'invoice.paid' | 'invoice.failed'; readonly customerId: string | null; readonly subscriptionId: string | null }
+  | { readonly id: string; readonly type: 'checkout.completed'; readonly mode: 'payment' | 'subscription'; readonly paid: boolean; readonly organizationId: string | null; readonly planKey: string | null; readonly customerId: string | null; readonly subscriptionId: string | null; readonly collected?: CollectedMoney | null }
+  | { readonly id: string; readonly type: 'invoice.paid' | 'invoice.failed'; readonly customerId: string | null; readonly subscriptionId: string | null; readonly collected?: CollectedMoney | null }
+  /** A charge refunded, in whole or part; `refunded` is the charge's cumulative refunded amount. */
+  | { readonly id: string; readonly type: 'charge.refunded'; readonly customerId: string | null; readonly paymentIntentId: string | null; readonly refunded: string; readonly currency: string; readonly at: Date }
   | { readonly id: string; readonly type: 'subscription.changed'; readonly subscription: SubscriptionSnapshot }
   | { readonly id: string; readonly type: 'ignored'; readonly stripeType: string };
 

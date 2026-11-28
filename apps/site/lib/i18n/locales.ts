@@ -61,7 +61,7 @@ export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
  * pricing, trust, try, pilot, case-study bodies, legal) is English only, and
  * links to it from a translated page go to the English page.
  */
-const LOCALIZED = [/^\/$/, /^\/how-it-works$/, /^\/rinse$/, /^\/guides(\/[^/]+)?$/, /^\/faq(\/[^/]+)?$/, /^\/compare\/[^/]+$/, /^\/about(\/(story|vision))?$/, /^\/case-studies$/, /^\/industries(\/[^/]+)?$/];
+const LOCALIZED = [/^\/$/, /^\/how-it-works$/, /^\/rinse$/, /^\/guides(\/[^/]+)?$/, /^\/faq(\/[^/]+)?$/, /^\/compare\/[^/]+$/, /^\/about(\/(story|vision))?$/, /^\/case-studies$/, /^\/industries(\/[^/]+)?$/, /^\/resellers$/];
 
 /** Strip a trailing slash (except the root) so `/faq/` and `/faq` compare equal. */
 const normalize = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path);
@@ -73,7 +73,7 @@ export const isLocalizedPath = (path: string): boolean => LOCALIZED.some((patter
  * (T-171 Build 4). Deeper pages are never redirected: someone following a
  * link to a specific page lands on that page.
  */
-export const ENTRY_PATHS: readonly string[] = ['/', '/how-it-works', '/guides', '/faq', '/industries', '/about', '/case-studies'];
+export const ENTRY_PATHS: readonly string[] = ['/', '/how-it-works', '/guides', '/faq', '/industries', '/about', '/case-studies', '/resellers'];
 
 /** The same page in another language: prefixed for a translation, unchanged for English or an English-only page. */
 export function localeHref(locale: Locale, path: string): string {
