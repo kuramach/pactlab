@@ -555,6 +555,7 @@ model Organization {
   peopleAccess             PeopleAccess[]
   flags                    OrganizationFlags?
   bugReports               BugReport[]
+  featureRequestSupporters FeatureRequestSupporter[]
 
   oauthGrants OAuthGrant[]
   aiModels    OrganizationAiModel[]
@@ -4530,4 +4531,61 @@ model TeamsConversationRef {
   @@unique([tenantId, aadObjectId], map: "teams_conversation_refs_member")
   @@index([tenantId, emailHash], map: "teams_conversation_refs_email_idx")
   @@map("teams_conversation_refs")
+}
+
+/// Feature requests from the help chat (T-176): a proposal the operator approves into a task or declines.
+/// Product feedback only, never pact data. Reached only through `app_feature_request_*` functions.
+model FeatureRequest {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  number         Int       @unique(map: "feature_requests_number_key")
+  title          String
+  description    String
+  /// SITE | APP
+  surface        String
+  locale         String
+  page           String
+  excerpt        Json      @default("[]")
+  tokens         String[]  @default([])
+  /// SUBMITTED | IN_TRIAGE | NEEDS_INFO | APPROVAL_PENDING | APPROVED | DECLINED | MERGED | SHIPPED
+  status         String    @default("SUBMITTED")
+  similarTo      String?   @map("similar_to") @db.Uuid
+  mergedInto     String?   @map("merged_into") @db.Uuid
+  decisionReason String?   @map("decision_reason")
+  infoQuestion   String?   @map("info_question")
+  infoReply      String?   @map("info_reply")
+  taskDraft      Json?     @map("task_draft")
+  taskId         String?   @map("task_id")
+  taskFile       String?   @map("task_file")
+  prUrl          String?   @map("pr_url")
+  whatsNewUrl    String?   @map("whats_new_url")
+  decidedBy      String?   @map("decided_by") @db.Uuid
+  decidedAt      DateTime? @map("decided_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  supporters FeatureRequestSupporter[]
+  similar    FeatureRequest?           @relation("FeatureRequestSimilar", fields: [similarTo], references: [id], onDelete: SetNull, map: "feature_requests_similar_fkey")
+  similarOf  FeatureRequest[]          @relation("FeatureRequestSimilar")
+  mergedTo   FeatureRequest?           @relation("FeatureRequestMerged", fields: [mergedInto], references: [id], onDelete: SetNull, map: "feature_requests_merged_fkey")
+  mergedFrom FeatureRequest[]          @relation("FeatureRequestMerged")
+
+  @@index([status, createdAt], map: "feature_requests_status_idx")
+  @@map("feature_requests")
+}
+
+/// Who asked: a signed-in person, or a site visitor's follow-up address. Anonymous requests are not stored.
+model FeatureRequestSupporter {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  requestId      String   @map("request_id") @db.Uuid
+  userId         String?  @map("user_id") @db.Uuid
+  organizationId String?  @map("organization_id") @db.Uuid
+  email          String?
+  locale         String
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  request      FeatureRequest @relation(fields: [requestId], references: [id], onDelete: Cascade, map: "feature_request_supporters_request_fkey")
+  organization Organization?  @relation(fields: [organizationId], references: [id], onDelete: Restrict, map: "feature_request_supporters_organization_fkey")
+
+  @@index([userId, createdAt], map: "feature_request_supporters_user_idx")
+  @@map("feature_request_supporters")
 }

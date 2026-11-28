@@ -35,3 +35,4 @@ export * from './criticals/registry';
 export * from './pricing';
 export * from './property-profile';
 export * from './contacts';
+export * from './feature-requests';

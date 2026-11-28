@@ -1,6 +1,6 @@
 import { HttpException, Inject, Injectable, UnprocessableEntityException } from '@nestjs/common';
 import { answerSupportQuestion, SITE_CORPUS, SUPPORT_MESSAGES, supportIndexes, type AiRunRecord, type ClaudeGateway, type SupportAudience, type SupportIndex, type SupportSurface } from '@pactlab/ai';
-import type { SupportChatHandoff, SupportChatHandoffView, SupportChatMessage, SupportChatReplyView } from '@pactlab/contracts';
+import type { FeatureRequestIntakeResult, SupportChatHandoff, SupportChatHandoffView, SupportChatMessage, SupportChatReplyView } from '@pactlab/contracts';
 import { withTenant, type PrismaClient } from '@pactlab/db';
 import type { TenantContext } from '@pactlab/domain';
 import type { Logger } from '@pactlab/observability';
@@ -128,9 +128,11 @@ export class SupportChatService {
 
   private async handOff(surface: SupportSurface, handoff: SupportChatHandoff, requester: { kind: 'VISITOR'; email: string } | { kind: 'USER'; userId: string; organizationId: string; email: string | null }): Promise<SupportChatHandoffView> {
     const { emailSender, teamEmail, featureIntake } = this.deps;
+    let earlierDecision: SupportChatHandoffView['earlierDecision'] = null;
     if (handoff.kind === 'FEATURE_REQUEST') {
       if (!featureIntake) throw new UnprocessableEntityException({ code: 'HANDOFF_UNAVAILABLE' });
-      await featureIntake.submit({ summary: handoff.summary, surface, locale: handoff.locale, page: handoff.page, transcript: handoff.transcript, requester });
+      const result = await featureIntake.submit({ summary: handoff.summary, surface, locale: handoff.locale, page: handoff.page, transcript: handoff.transcript, requester });
+      earlierDecision = (result as FeatureRequestIntakeResult | undefined)?.earlierDecision ?? null;
     } else {
       if (!emailSender || !teamEmail) throw new UnprocessableEntityException({ code: 'HANDOFF_UNAVAILABLE' });
       const from = requester.kind === 'VISITOR' ? `a site visitor (${requester.email})` : `a signed-in user (user ${requester.userId}, organization ${requester.organizationId}${requester.email ? `, ${requester.email}` : ''})`;
@@ -139,6 +141,6 @@ export class SupportChatService {
     }
     // Who asked stays in the email; the log carries the kind and surface only.
     this.logger.info({ event: 'support_chat.handoff', kind: handoff.kind, surface }, 'help chat handed a conversation to the team');
-    return { status: 'SENT' };
+    return { status: 'SENT', earlierDecision };
   }
 }

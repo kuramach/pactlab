@@ -157,6 +157,9 @@ const app = await createApp(
     // Sign-in codes: Amazon SES when deployed (EMAIL_PROVIDER=ses), a local mail folder on a laptop.
     // Product-help chat (T-175): handed-off questions go here. (Read directly until packages/config lists it.)
     supportChat: { teamEmail: process.env['SUPPORT_TEAM_EMAIL']?.trim() || config.OPERATOR_EMAIL || null },
+    // Feature-request triage (T-176): the repository the approve link files a task in, and the workflow callback's
+    // signing secret. (Read directly until packages/config lists them; see docs/runbooks/feature-requests.md.)
+    featureRequests: { taskRepository: process.env['FEATURE_REQUEST_TASK_REPOSITORY']?.trim() || null, callbackSecret: process.env['FEATURE_REQUEST_CALLBACK_SECRET']?.trim() || null },
     signup: {
       requiresApproval: config.SIGNUP_REQUIRES_APPROVAL,
       operatorEmail: config.OPERATOR_EMAIL ?? null,

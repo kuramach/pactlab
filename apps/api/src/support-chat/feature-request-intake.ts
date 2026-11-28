@@ -1,13 +1,13 @@
-import type { FeatureRequestIntakeItem } from '@pactlab/contracts';
+import type { FeatureRequestIntakeItem, FeatureRequestIntakeResult } from '@pactlab/contracts';
 import type { EmailSender } from '../email-login/email-sender';
 import { transcriptText } from './handoff-email';
 
 /**
- * Where a confirmed feature request goes (T-175 hands off; T-176 builds the proposal store and triage on
- * this port). Until T-176 lands, a request is emailed to the team, so none is ever dropped.
+ * Where a confirmed feature request goes (T-175 hands off; T-176 builds the proposal store and triage behind
+ * this port: DatabaseFeatureRequestIntake). The email intake is the fallback where no store is wired.
  */
 export interface FeatureRequestIntake {
-  submit(item: FeatureRequestIntakeItem): Promise<void>;
+  submit(item: FeatureRequestIntakeItem): Promise<FeatureRequestIntakeResult> | Promise<void>;
 }
 
 export class EmailFeatureRequestIntake implements FeatureRequestIntake {
