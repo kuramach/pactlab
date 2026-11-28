@@ -81,15 +81,16 @@ for (let attempt = 1; ; attempt += 1) {
     break;
   } catch (error) {
     if (attempt >= 3) throw error;
-    const again = new pg.Client({ connectionString: ownerUrl });
-    await again.connect();
-    let failed: string[] = [];
-    try {
-      const rows = await again.query(`SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NULL AND rolled_back_at IS NULL`);
-      failed = rows.rows.map((row: { migration_name: string }) => row.migration_name);
-    } finally {
-      await again.end();
-    }
+    const failed = await (async (): Promise<string[]> => {
+      const again = new pg.Client({ connectionString: ownerUrl });
+      await again.connect();
+      try {
+        const rows = await again.query(`SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NULL AND rolled_back_at IS NULL`);
+        return rows.rows.map((row: { migration_name: string }) => row.migration_name);
+      } finally {
+        await again.end();
+      }
+    })();
     if (failed.length === 0 || !failed.every((name) => RETRY_AFTER_FIX.has(name))) throw error;
     for (const name of failed) {
       process.stdout.write(`migrate: ${name} failed (attempt ${attempt}); clearing its record and retrying in 15s\n`);
