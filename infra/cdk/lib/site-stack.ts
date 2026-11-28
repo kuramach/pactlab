@@ -68,11 +68,11 @@ export const edgeFunctionCode = (name: 'site-viewer-request' | 'site-viewer-resp
 /** The site loads only its own assets; Next's inline bootstrap needs inline scripts. */
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com/beacon.min.js",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self'",
+  "connect-src 'self' https://cloudflareinsights.com",
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'none'",
