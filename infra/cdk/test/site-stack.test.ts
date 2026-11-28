@@ -61,6 +61,17 @@ describe('PactlabSiteStack', () => {
       }),
     });
     expect(CONTENT_SECURITY_POLICY).toContain("frame-ancestors 'none'");
+    expect(CONTENT_SECURITY_POLICY).toBe([
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com/beacon.min.js",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data:",
+      "font-src 'self'",
+      "connect-src 'self' https://cloudflareinsights.com",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "frame-ancestors 'none'",
+    ].join('; '));
   });
 
   it('adds no domain until one is configured, then the us-east-1 certificate and aliases', () => {
