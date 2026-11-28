@@ -1,7 +1,8 @@
 import 'reflect-metadata';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { addSyntheticDealMember, createSyntheticTenant, startTestDatabase, type SyntheticTenant, type TestDatabase } from '@pactlab/db/testing';
-import { newId } from '@pactlab/domain';
+import { ACTIVE_EVIDENCE_SQL, withTenant } from '@pactlab/db';
+import { newId, type DealId } from '@pactlab/domain';
 import { createLogger } from '@pactlab/observability';
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type CryptoKey } from 'jose';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -161,6 +162,60 @@ describe('Engineering tab through the API', () => {
     expect(view.body['completeness']).toMatchObject({ complete: false, notes: ['No delivery activity: Jira work is not in these numbers.'] });
     const page = (await call('charlie', 'GET', '/engineering/people?limit=100&cursor=2900', undefined, app, c.dealId)).body;
     expect(page).toMatchObject({ total: 3007, nextCursor: 3000 });
+  }, 120_000);
+
+  it('reads a month of a pact whose sync has just landed, with live voids elsewhere and stale planner statistics (T-187b)', async () => {
+    // The demo-kafka failure: the planner's statistics predate the new pact's rows (estimate: one row), and the
+    // void check over evidence became every row x every live void the reader can see, past the 5 s transaction.
+    const e = await createSyntheticTenant(db.owner, 'Echo');
+    tokens['echo'] = await sign(e.subject, e);
+    const fresh = newId();
+    await db.owner.query(`INSERT INTO deals (id, organization_id, name, target_name, transaction_type, created_by, updated_at) VALUES ($1, $2, 'Project Echo Two', 'Echo Two Software', 'PRIVATE_ACQUIRER', $3, now())`, [fresh, e.organizationId, e.userId]);
+    await db.owner.query(`INSERT INTO deal_memberships (id, organization_id, deal_id, user_id, role) VALUES ($1, $2, $3, $4, 'DEAL_LEAD')`, [newId(), e.organizationId, fresh, e.userId]);
+    const github = { provider: 'github', displayName: 'HealthyCo platform (synthetic)', mode: 'FIXTURE', config: { repository: 'healthyco/platform' } };
+    const connectionOn = async (dealId: string) => (await call('echo', 'POST', '/connections', github, app, dealId)).body['id'] as string;
+    const sync = async (dealId: string, connectionId: string) => (await call('echo', 'POST', '/sync-runs', { connectionId }, app, dealId)).body['id'] as string;
+    const oldConnection = await connectionOn(e.dealId);
+    const oldRun = await sync(e.dealId, oldConnection);
+    const freshConnection = await connectionOn(fresh);
+    // Statistics are taken before the voids and before the new pact has any evidence, as when a sync is still landing.
+    await db.owner.query('ANALYZE evidence_items');
+    await db.owner.query('ANALYZE evidence_voids');
+    // 2,000 withdrawn rows on the reader's other pact: live voids it can see.
+    const upload = newId();
+    await db.owner.query(
+      `INSERT INTO source_uploads (id, organization_id, deal_id, target, system, file_name, sha256, size_bytes, row_count, header, visibility, uploaded_by)
+       VALUES ($1, $2, $3, 'BILLING_INVOICE_LINE', 'csv', 'withdrawn.csv', $4, 1, 2000, '[]', 'SHARED', $5)`,
+      [upload, e.organizationId, e.dealId, '0'.repeat(64), e.userId],
+    );
+    await db.owner.query(
+      `WITH rows AS (
+         INSERT INTO evidence_items (id, organization_id, deal_id, connection_id, first_sync_run_id, last_sync_run_id, evidence_type, source_system, source_record_id, canonical, content_hash)
+         SELECT gen_random_uuid(), $1, $2, $3, $4, $4, 'billing.invoice_line', 'csv', 'void:' || i, '{}', encode(sha256(('void:' || i)::bytea), 'hex') FROM generate_series(1, 2000) AS i
+         RETURNING id)
+       INSERT INTO evidence_voids (id, organization_id, deal_id, evidence_item_id, source_upload_id, voided_by) SELECT gen_random_uuid(), $1, $2, id, $5, $6 FROM rows`,
+      [e.organizationId, e.dealId, oldConnection, oldRun, upload, e.userId],
+    );
+    // The new pact's code half lands, then 1,500 issues.
+    const freshRun = await sync(fresh, freshConnection);
+    await db.owner.query(
+      `INSERT INTO evidence_items (id, organization_id, deal_id, connection_id, first_sync_run_id, last_sync_run_id, evidence_type, source_system, source_record_id, canonical, content_hash)
+       SELECT gen_random_uuid(), $1, $2, $3, $4, $4, 'delivery.issue', 'jira', 'bulk:' || i,
+              jsonb_build_object('key', 'BULK-' || i, 'type', 'Story', 'statusCategory', 'DONE', 'createdAt', '2026-10-01T00:00:00Z', 'resolvedAt', '2026-11-' || lpad((1 + i % 28)::text, 2, '0') || 'T00:00:00Z'),
+              encode(sha256(('bulk:' || i)::bytea), 'hex')
+       FROM generate_series(1, 1500) AS i`,
+      [e.organizationId, fresh, freshConnection, freshRun],
+    );
+    // The void check stays a lookup per row, never a scan of every void per row.
+    const plan = await withTenant(db.prisma, { ...e.context, dealIds: [e.context.dealIds[0]!, fresh as DealId] }, (tx) =>
+      tx.$queryRawUnsafe<{ 'QUERY PLAN': string }[]>(`EXPLAIN SELECT count(*) FROM evidence_items WHERE deal_id = $1::uuid AND evidence_type = 'delivery.issue' AND ${ACTIVE_EVIDENCE_SQL}`, fresh),
+    );
+    const text = plan.map((row) => row['QUERY PLAN']).join('\n');
+    expect(text).toContain('evidence_voids_live_item_idx');
+    expect(text).not.toMatch(/Join Filter: \(v\.evidence_item_id/);
+    const month = await call('echo', 'GET', '/engineering/activity?kind=delivery&month=2026-11', undefined, app, fresh);
+    expect(month.status).toBe(200);
+    expect((month.body['page'] as { total: number }).total).toBeGreaterThanOrEqual(1500);
   }, 120_000);
 
   it('keeps people data from target contributors and other tenants, and synthetic connections from locked environments', async () => {

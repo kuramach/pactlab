@@ -27,6 +27,29 @@ function ruleCode(exception: unknown, status: number): string | null {
   return typeof code === 'string' && /^[A-Z][A-Z_]{2,40}$/.test(code) ? code : null;
 }
 
+/**
+ * What a database error was, for the error log (T-187b): Prisma's code (P2010 a raw query failed,
+ * P2028 a transaction timed out) and, for a raw query, Postgres's SQLSTATE. Only fixed-shape codes:
+ * never the message, the parameters or the data, which can carry pact content.
+ */
+type DatabaseErrorFields = { prismaCode?: string; dbCode?: string; dbErrorKind?: string; txTimeoutMs?: number; txTimeTakenMs?: number };
+export function databaseErrorFields(exception: unknown): DatabaseErrorFields {
+  if (!(exception instanceof Error) || !exception.name.startsWith('PrismaClient')) return {};
+  const { code, meta } = exception as { code?: unknown; meta?: unknown };
+  const fields: DatabaseErrorFields = {};
+  if (typeof code === 'string' && /^P\d{4}$/.test(code)) fields.prismaCode = code;
+  const details = typeof meta === 'object' && meta !== null ? (meta as Record<string, unknown>) : {};
+  // A driver-adapter error nests its own { kind, originalCode } under driverAdapterError.cause.
+  const adapter = (details['driverAdapterError'] as { cause?: Record<string, unknown> } | undefined)?.cause ?? {};
+  const sqlState = [details['code'], adapter['originalCode'], adapter['code']].find((value) => typeof value === 'string' && /^[0-9A-Z]{5}$/.test(value));
+  if (typeof sqlState === 'string') fields.dbCode = sqlState;
+  if (typeof adapter['kind'] === 'string' && /^[A-Za-z]{1,40}$/.test(adapter['kind'])) fields.dbErrorKind = adapter['kind'];
+  // An expired interactive transaction (P2028) says how long it was allowed and how long it took.
+  if (typeof details['timeout'] === 'number') fields.txTimeoutMs = details['timeout'];
+  if (typeof details['timeTaken'] === 'number') fields.txTimeTakenMs = details['timeTaken'];
+  return fields;
+}
+
 /** RFC 9457 problem details with stable codes; internals never leak to clients. */
 /** Called for every 5xx so it can be filed as a bug (T-072); must not throw. */
 export type ServerErrorReporter = (input: { request: FastifyRequest; exception: unknown }) => void;
@@ -44,7 +67,7 @@ export class ProblemDetailsFilter implements ExceptionFilter {
     const reply = http.getResponse<FastifyReply>();
     const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
     if (status >= 500) {
-      this.logger.error({ requestId: request.id, errorName: exception instanceof Error ? exception.name : 'unknown' }, 'request failed');
+      this.logger.error({ requestId: request.id, errorName: exception instanceof Error ? exception.name : 'unknown', ...databaseErrorFields(exception) }, 'request failed');
       this.reportServerError?.({ request, exception });
     }
     const body: ProblemDetails = {

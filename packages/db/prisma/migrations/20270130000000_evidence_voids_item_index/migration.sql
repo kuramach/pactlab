@@ -1,0 +1,13 @@
+-- T-187b: look a void up by its evidence item alone.
+--
+-- ACTIVE_EVIDENCE_SQL (NOT EXISTS a live void for this item) runs inside every evidence read. The only index
+-- with evidence_item_id leads with deal_id, which RLS gives as `= ANY (app.deal_ids)`: one index search per
+-- pact the reader is on. While a sync is still landing, the planner's statistics hold no rows for the new
+-- pact (estimate: 1), so that lookup costs about the same as scanning the org's voids once, and it chose
+-- the scan: a nested loop with the item id as a join filter, i.e. every evidence row x every live void,
+-- each void re-checking its RLS subplan. Seconds of CPU for a pact of ~1,500 rows (P2028 in the
+-- Engineering activity read). This index makes the per-item lookup a single search, so it wins whatever
+-- the statistics say.
+--
+-- Expand only: a new index, no change to data or to any reader. Rollback: DROP INDEX evidence_voids_live_item_idx.
+CREATE INDEX IF NOT EXISTS "evidence_voids_live_item_idx" ON "evidence_voids"("evidence_item_id") WHERE "restored_at" IS NULL;
