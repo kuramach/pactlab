@@ -55,7 +55,7 @@ const dbPackage = fileURLToPath(new URL('../../../../packages/db', import.meta.u
 // itself (live, 2026-11-14). The ones named here are re-runnable (every statement safe to repeat, and
 // the file one explicit transaction); for them the record is cleared so the fixed file runs again.
 // Any other failed migration still stops the deploy, for a person to look at.
-const RETRY_AFTER_FIX = new Set(['20261204000000_investment_committee', '20261205000000_letters_of_intent', '20261206000000_brand_kits']);
+const RETRY_AFTER_FIX = new Set(['20261204000000_investment_committee', '20261205000000_letters_of_intent', '20261206000000_brand_kits', '20270128000000_reader_language']);
 const history = new pg.Client({ connectionString: ownerUrl });
 await history.connect();
 let retry: string[] = [];
@@ -73,5 +73,29 @@ for (const name of retry) {
   process.stdout.write(`migrate: clearing the failed record of ${name} (rolled back; the file is fixed)\n`);
   execFileSync('./node_modules/.bin/prisma', ['migrate', 'resolve', '--rolled-back', name], { cwd: dbPackage, stdio: 'inherit', env: process.env });
 }
-execFileSync('./node_modules/.bin/prisma', ['migrate', 'deploy'], { cwd: dbPackage, stdio: 'inherit', env: process.env });
+// Live traffic can deadlock or out-wait a migration's lock (live, 2026-11-28). A re-runnable migration that fails
+// that way is one transaction, so it left nothing behind: clear its record and try again, a few times.
+for (let attempt = 1; ; attempt += 1) {
+  try {
+    execFileSync('./node_modules/.bin/prisma', ['migrate', 'deploy'], { cwd: dbPackage, stdio: 'inherit', env: process.env });
+    break;
+  } catch (error) {
+    if (attempt >= 3) throw error;
+    const again = new pg.Client({ connectionString: ownerUrl });
+    await again.connect();
+    let failed: string[] = [];
+    try {
+      const rows = await again.query(`SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NULL AND rolled_back_at IS NULL`);
+      failed = rows.rows.map((row: { migration_name: string }) => row.migration_name);
+    } finally {
+      await again.end();
+    }
+    if (failed.length === 0 || !failed.every((name) => RETRY_AFTER_FIX.has(name))) throw error;
+    for (const name of failed) {
+      process.stdout.write(`migrate: ${name} failed (attempt ${attempt}); clearing its record and retrying in 15s\n`);
+      execFileSync('./node_modules/.bin/prisma', ['migrate', 'resolve', '--rolled-back', name], { cwd: dbPackage, stdio: 'inherit', env: process.env });
+    }
+    await new Promise((done) => setTimeout(done, 15_000));
+  }
+}
 process.stdout.write('migrate: done\n');
