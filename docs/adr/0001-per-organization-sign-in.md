@@ -43,3 +43,14 @@ building a password system.
   contract migration renames it to `identity_subject`.
 - Deployed email delivery (SES) is a follow-up; until then codes are only
   delivered locally (`LOCAL_MAIL_DIR`).
+
+## Amendment (T-104, Kumar, 2026-11-28): Auth0 on live, prepared and off
+
+Live launched email-code only. Auth0 stays the identity choice; live's
+production tenant (never the dev tenant) is built for and switched on when the
+first Firm customer asks, with no paid plan before then. Its public settings
+come from the `live` GitHub Environment's variables and its secrets from
+Secrets Manager, never the repository; point 6 holds at every layer (the
+deploy's synthesis, the API and the web each refuse a half-set group, and a
+secret still holding `unset` counts as not set). Procedure:
+[sso-setup.md](../runbooks/sso-setup.md), "First SSO customer on live".

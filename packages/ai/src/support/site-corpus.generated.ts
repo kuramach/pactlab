@@ -424,7 +424,7 @@ export const SITE_CORPUS: readonly HelpArticle[] = [
     "kind": "PRICING",
     "title": "The Firm and Enterprise plan",
     "url": "https://pactlab.ai/pricing/",
-    "text": "Firm and Enterprise: Funds, corporate development and advisors.\nPrice: talk to us.\nHigher pact volumes\nCompany single sign-on\nSell-side pacts for running a sale\nInvoice billing and priority support\nConfidential data in your AI assistant",
+    "text": "Firm and Enterprise: Funds, corporate development and advisors.\nPrice: talk to us.\nHigher pact volumes\nCompany single sign-on, set up on request\nSell-side pacts for running a sale\nInvoice billing and priority support\nConfidential data in your AI assistant",
     "locale": "en"
   },
   {

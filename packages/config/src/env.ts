@@ -24,6 +24,21 @@ const unsetIfBlank = <T extends z.ZodType>(schema: T) => z.preprocess((value) =>
 
 const port = z.coerce.number().int().min(1).max(65535);
 
+/** `unset` (the placeholder a deployed secret starts as) or blank means "not set". */
+const unsetValue = (value: unknown) => (value === '' || value === 'unset' ? undefined : value);
+const optionalSecret = z.preprocess(unsetValue, z.string().min(1).optional());
+
+/**
+ * Auth0 (company SSO, T-104). The tenant host has no scheme (`pactlab.us.auth0.com`); a deployed
+ * secret still holding its `unset` placeholder counts as not set, so a half-finished setup fails
+ * startup by name instead of signing anyone in with a placeholder.
+ */
+const auth0Domain = z.preprocess(
+  unsetValue,
+  z.string().trim().regex(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/, 'the tenant host without a scheme, e.g. pactlab.us.auth0.com').optional(),
+);
+const auth0Value = z.preprocess(unsetValue, nonEmpty.optional());
+
 /**
  * Auth0 is optional per deployment (organizations may use email one-time
  * codes instead), but never half-configured: either every listed variable
@@ -97,8 +112,8 @@ export const apiEnvSchema = baseEnvSchema.extend({
   /** Passkey relying party (T-108): the web host passkeys are bound to. Unset: APP_WEB_ORIGIN's host. */
   WEBAUTHN_RP_ID: unsetIfBlank(z.string().trim().regex(/^[a-z0-9.-]+$/).optional()),
   DATABASE_URL: postgresUrl,
-  AUTH0_DOMAIN: nonEmpty.optional(),
-  AUTH0_AUDIENCE: nonEmpty.optional(),
+  AUTH0_DOMAIN: auth0Domain,
+  AUTH0_AUDIENCE: auth0Value,
   /** Local-only directory for uploaded document originals. */
   DOCUMENT_STORE_DIR: nonEmpty.optional(),
   /** BullMQ Redis. Set: imports over 5,000 rows run on the worker with progress; unset: every import runs inline. */
@@ -317,10 +332,6 @@ export const scannerEnvSchema = baseEnvSchema.extend({
 });
 export type ScannerEnv = z.infer<typeof scannerEnvSchema>;
 
-/** `unset` (the placeholder a deployed secret starts as) or blank means "not set". */
-const unsetValue = (value: unknown) => (value === '' || value === 'unset' ? undefined : value);
-const optionalSecret = z.preprocess(unsetValue, z.string().min(1).optional());
-
 /**
  * Message channels and web push for the API (T-180, T-181, T-146; ADR 0064, ADR 0065). Every channel is
  * off unless configured, and never half-configured: a partly set group fails startup, naming the missing
@@ -381,13 +392,13 @@ export type WebPublicEnv = z.infer<typeof webPublicEnvSchema>;
  */
 export const webServerEnvSchema = z
   .object({
-    AUTH0_DOMAIN: nonEmpty.optional(),
-    AUTH0_CLIENT_ID: nonEmpty.optional(),
-    AUTH0_CLIENT_SECRET: nonEmpty.optional(),
+    AUTH0_DOMAIN: auth0Domain,
+    AUTH0_CLIENT_ID: auth0Value,
+    AUTH0_CLIENT_SECRET: auth0Value,
     // Session-cookie encryption key; 32 bytes hex-encoded (`openssl rand -hex 32`).
-    AUTH0_SECRET: nonEmpty.min(64, 'must be at least 32 bytes, hex-encoded').optional(),
+    AUTH0_SECRET: z.preprocess(unsetValue, nonEmpty.min(64, 'must be at least 32 bytes, hex-encoded').optional()),
     APP_BASE_URL: z.url(),
-    AUTH0_AUDIENCE: nonEmpty.optional(),
+    AUTH0_AUDIENCE: auth0Value,
   })
   .superRefine(
     allOrNone(['AUTH0_DOMAIN', 'AUTH0_CLIENT_ID', 'AUTH0_CLIENT_SECRET', 'AUTH0_SECRET', 'AUTH0_AUDIENCE']),

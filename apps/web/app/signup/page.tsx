@@ -114,7 +114,7 @@ export default async function SignupPage({
                     <input name="ssoRequested" type="checkbox" className="mt-1" />
                     <span>
                       We’ll need company single sign-on (SSO) through our identity provider.{' '}
-                      <span className="text-muted-foreground">We’ll set it up with you; until then, codes work.</span>
+                      <span className="text-muted-foreground">Company SSO is available on Firm and set up with you on request; until then, codes work.</span>
                     </span>
                   </label>
                   <label className="flex flex-col gap-1 text-sm font-medium">
