@@ -1,3 +1,4 @@
+import { AI_OUTPUT_LANGUAGES } from '@pactlab/ai';
 import { BUYER_PERSONAS } from '@pactlab/calculations';
 import { z } from 'zod';
 
@@ -50,6 +51,10 @@ export type SellerDraftBody = z.infer<typeof sellerDraftBodySchema>;
 /** The buyer adds a financing contingency to their draft (T-117): the financed amount it covers, and its date. */
 export const contingencyBodySchema = z.strictObject({ amount: z.string().regex(/^\d{1,18}(\.\d{1,2})?$/), dueOn: z.iso.date(), note: z.string().trim().max(1000).default('') });
 export type ContingencyBody = z.infer<typeof contingencyBodySchema>;
+
+/** The brief's language (T-174c); absent, the reader's own (their choice, else the organization's default). */
+export const briefBodySchema = z.strictObject({ language: z.enum(AI_OUTPUT_LANGUAGES).optional() }).optional();
+export type BriefBody = z.infer<typeof briefBodySchema>;
 
 export const evaluationParamsSchema = z.strictObject({ dealId: z.uuid(), evaluationId: z.uuid() });
 export const batchParamsSchema = z.strictObject({ dealId: z.uuid(), batchId: z.uuid() });

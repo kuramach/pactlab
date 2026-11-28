@@ -6,6 +6,9 @@ import {
   type AiRunRecord,
   type ClaudeGateway,
   aiProblemCode,
+  AI_OUTPUT_LANGUAGES,
+  resolveOutputLanguage,
+  type AiOutputLanguage,
   type ModelProviderErrorKind,
 } from '@pactlab/ai';
 import {
@@ -28,6 +31,7 @@ import {
 import { appendAuditEvent, withTenant, type PactEventInput, type Prisma, type PrismaClient, type TransactionClient } from '@pactlab/db';
 import { isCounterpartyRole, newId, permissionsForDealRole, type DealRole, type TenantContext } from '@pactlab/domain';
 import { DealAccess } from '../deals/deal-access';
+import { outputLanguageColumns } from '../documents/prisma-documents.repository';
 import { FINDINGS_REPOSITORY, type FindingsRepository } from '../findings/findings.repository';
 import { PRISMA } from '../tokens';
 import { ValuationService } from '../valuation/valuation.service';
@@ -254,6 +258,9 @@ export class PricingService {
       const brief = activeRow
         ? await tx.negotiationBrief.findFirst({ where: { dealId, evaluationId: activeRow.id }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] })
         : null;
+      // The language the brief was asked for and written in (T-174c); the label is shown when it fell back.
+      const briefRun = brief?.aiRunId ? await tx.aiRun.findUnique({ where: { id: brief.aiRunId }, select: { outputLanguage: true, outputLanguageWritten: true } }) : null;
+      const briefLanguage = briefRun?.outputLanguage && briefRun.outputLanguageWritten ? resolveOutputLanguage(briefRun.outputLanguage as AiOutputLanguage, [briefRun.outputLanguageWritten as AiOutputLanguage]) : null;
       const proposed = batches.find((batch) => batch.proposedAt !== null) ?? null;
       return {
         persona: {
@@ -282,7 +289,7 @@ export class PricingService {
         }),
         // Proposed terms are sticky: true when the seller still sees terms from another evaluation.
         sellerSeesOtherPricing: Boolean(activeRow && proposed && proposed.evaluationId !== activeRow.id),
-        brief: brief ? { id: brief.id, evaluationId: brief.evaluationId, sections: brief.sections, createdAt: brief.createdAt.toISOString() } : null,
+        brief: brief ? { id: brief.id, evaluationId: brief.evaluationId, sections: brief.sections, createdAt: brief.createdAt.toISOString(), outputLanguage: briefLanguage } : null,
       };
     });
   }
@@ -711,8 +718,11 @@ export class PricingService {
    * findings only as an aggregate, never a name) and the persona's tone key.
    * Sections citing anything else, or stating a figure, are dropped.
    */
-  async brief(tenant: TenantContext, dealId: string, evaluationId: string, requestId: string) {
+  async brief(tenant: TenantContext, dealId: string, evaluationId: string, requestId: string, language?: AiOutputLanguage) {
     await this.access.require(tenant, dealId, canWrite, { action: 'brief.generated', requestId });
+    // A person reads the brief, so it is written in their language (T-174c): the one asked for, else their own
+    // choice, else the organization's default. English needs no instruction; the run records what was written.
+    const outputLanguage = language ?? (await this.readerLanguage(tenant));
     const evaluation = await withTenant(this.prisma, tenant, (tx) => tx.pricingEvaluation.findFirst({ where: { id: evaluationId, dealId } }));
     if (!evaluation) throw new NotFoundException();
     const view = this.toView(evaluation);
@@ -733,6 +743,7 @@ export class PricingService {
           { name: 'terms', classification: 'BUSINESS', text: levers.join(', ') },
           { name: 'findings', classification: 'BUSINESS', text: lines.join('\n') },
         ],
+        ...(outputLanguage !== 'en' ? { outputLanguage } : {}),
       });
     } catch (error) {
       aiFailure(error);
@@ -765,6 +776,14 @@ export class PricingService {
     return this.view(tenant, dealId, requestId);
   }
 
+  private async readerLanguage(tenant: TenantContext): Promise<AiOutputLanguage> {
+    const [user, organization] = await withTenant(this.prisma, tenant, (tx) =>
+      Promise.all([tx.user.findUnique({ where: { id: tenant.userId }, select: { locale: true } }), tx.organization.findUnique({ where: { id: tenant.organizationId }, select: { defaultLocale: true } })]),
+    );
+    const chosen = [user?.locale, organization?.defaultLocale].find((value): value is AiOutputLanguage => (AI_OUTPUT_LANGUAGES as readonly string[]).includes(value ?? ''));
+    return chosen ?? 'en';
+  }
+
   private async recordRun(tx: TransactionClient, run: AiRunRecord) {
     await tx.aiRun.create({
       data: {
@@ -789,6 +808,7 @@ export class PricingService {
         inputTokens: run.inputTokens,
         outputTokens: run.outputTokens,
         latencyMs: run.latencyMs,
+        ...outputLanguageColumns(run),
         createdAt: new Date(run.createdAt),
       },
     });

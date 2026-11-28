@@ -9,7 +9,8 @@ import { SigningService } from '../signing/signing.service';
 import { PRISMA } from '../tokens';
 import { CLOSE_DEPENDENCIES, type CloseDependencies } from './close.dependencies';
 import { CloseService } from './close.service';
-import { DEFAULT_LOI_FIELDS, loiContent, loiFieldsSchema, type LoiContent, type LoiFields } from './loi-content';
+import { defaultLoiFields, loiContent, loiFieldsSchema, type LoiContent, type LoiFields } from './loi-content';
+import { pactDocumentCopy } from '../document-copy/catalogs';
 import { documentBrand } from '../brand/document-brand';
 import { loiPdf } from './loi-pdf';
 import { SIGN_ANCHORS } from './term-sheet';
@@ -49,6 +50,12 @@ export class LoiService {
       await tx.loiVersion.update({ where: { id: row.id }, data: { status: 'EXPIRED' } });
       await this.audit(tx, tenant, dealId, 'loi.expired', row.id, requestId);
     }
+  }
+
+  /** The language a pact's new and draft letters are written in (T-174c): its working language, else its organization's default. */
+  private async copy(tx: TransactionClient, dealId: string) {
+    const deal = await tx.deal.findUnique({ where: { id: dealId }, select: { workingLanguage: true, organization: { select: { defaultLocale: true } } } });
+    return pactDocumentCopy(deal?.workingLanguage, deal?.organization.defaultLocale);
   }
 
   private async inputs(tx: TransactionClient, dealId: string, batchId: string, fields: LoiFields) {
@@ -95,7 +102,7 @@ export class LoiService {
       const names = await this.names(tx, [buyer?.userId, seller?.userId, ...versions.flatMap((row) => row.signoffs.map((signoff) => signoff.userId))]);
       const current = versions[0] ?? null;
       const fields = current ? loiFieldsSchema.parse(current.fields) : null;
-      const content: LoiContent | null = current ? (current.status === 'DRAFT' ? loiContent(await this.inputs(tx, dealId, current.batchId, fields as LoiFields)) : (current.snapshot as unknown as LoiContent)) : null;
+      const content: LoiContent | null = current ? (current.status === 'DRAFT' ? loiContent(await this.inputs(tx, dealId, current.batchId, fields as LoiFields), await this.copy(tx, dealId)) : (current.snapshot as unknown as LoiContent)) : null;
       const signedBy = (row: (typeof versions)[number], who: Side) => row.signoffs.find((signoff) => signoff.side === who) ?? null;
       const signerName = (signoff: { userId: string } | null, fallback: string) => (signoff ? (names.get(signoff.userId) ?? fallback) : null);
       const mySignatory = side === 'BUYER' ? buyer?.userId : side === 'SELLER' ? seller?.userId : null;
@@ -145,7 +152,7 @@ export class LoiService {
       const latest = await tx.loiVersion.findFirst({ where: { dealId }, orderBy: { version: 'desc' } });
       if (latest?.status === 'DRAFT') throw new UnprocessableEntityException({ code: 'LOI_DRAFT_OPEN' });
       if (latest?.status === 'SENT' && latest.batchId === agreed.id) throw new UnprocessableEntityException({ code: 'LOI_AWAITING_SIGNATURE' });
-      const fields = latest ? loiFieldsSchema.parse(latest.fields) : DEFAULT_LOI_FIELDS;
+      const fields = latest ? loiFieldsSchema.parse(latest.fields) : defaultLoiFields(await this.copy(tx, dealId));
       const row = await tx.loiVersion.create({ data: { id: newId(), organizationId: tenant.organizationId, dealId, batchId: agreed.id, version: (latest?.version ?? 0) + 1, fields, createdBy: tenant.userId } });
       await this.audit(tx, tenant, dealId, 'loi.drafted', row.id, requestId);
     });
@@ -173,7 +180,8 @@ export class LoiService {
       if (!row) throw new NotFoundException();
       if (row.status !== 'DRAFT') throw new UnprocessableEntityException({ code: 'LOI_SENT' });
       const fields = loiFieldsSchema.parse(row.fields);
-      const content = loiContent(await this.inputs(tx, dealId, row.batchId, fields));
+      // Frozen as sent: the snapshot keeps the letter's language, so a later change never translates a sent or signed letter.
+      const content = loiContent(await this.inputs(tx, dealId, row.batchId, fields), await this.copy(tx, dealId));
       const [buyer, seller] = [await this.close.signatory(tx, dealId, 'BUYER'), await this.close.signatory(tx, dealId, 'SELLER')];
       if (content.unfilled.length > 0 || !buyer || !seller) throw new UnprocessableEntityException({ code: 'LOI_INCOMPLETE' });
       // bounded: the ids just above (one page, or the few people and records it names)

@@ -6,6 +6,8 @@ import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { RequestId } from '../deals/request-id.decorator';
 import {
   batchParamsSchema,
+  briefBodySchema,
+  type BriefBody,
   contingencyBodySchema,
   type ContingencyBody,
   evaluateBodySchema,
@@ -65,8 +67,13 @@ export class PricingController {
 
   @Post('evaluations/:evaluationId/brief')
   @HttpCode(201)
-  brief(@Tenant() tenant: TenantContext, @RequestId() requestId: string, @Param(new ZodValidationPipe(evaluationParamsSchema)) params: EvaluationParams) {
-    return this.service.brief(tenant, params.dealId, params.evaluationId, requestId);
+  brief(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(evaluationParamsSchema)) params: EvaluationParams,
+    @Body(new ZodValidationPipe(briefBodySchema)) body: BriefBody,
+  ) {
+    return this.service.brief(tenant, params.dealId, params.evaluationId, requestId, body?.language);
   }
 
   @Post('terms')

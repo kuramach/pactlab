@@ -125,4 +125,5 @@ An AI job whose output a person reads may ask for a target language (`GatewayReq
 
 - **Adding a language for a model:** run the evaluation suite with a translated golden set and injection probes in that language against the model; when it passes, add the model ID and language to `MODEL_LANGUAGE_EVALUATIONS` (`packages/ai/src/languages.ts`) and a row here, in the same PR, naming the run.
 - **Withdrawing one:** remove the entry; runs fall back to English, labelled, from the next request.
-- **Not yet stored:** the run's language is on the in-memory run record only. Storing it on `ai_runs` needs a column (T-174b).
+- **Stored:** `ai_runs.output_language`, `output_language_written` and `output_language_fallback` (T-174b).
+- **Jobs that pass a language:** document Q&A (the page's language, T-174b) and the negotiation brief (the language asked for, else the reader's choice, else the organization's default, T-174c).

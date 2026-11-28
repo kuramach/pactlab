@@ -16,6 +16,8 @@ import { LOGGER, PRISMA } from '../tokens';
 import { ValuationService } from '../valuation/valuation.service';
 import { executiveReportModel, pactReportModel, type ReportSources } from './report-model';
 import { capturedBrand, documentBrand } from '../brand/document-brand';
+import { documentCopy } from '../document-copy/catalogs';
+import { resolveDocumentLanguage } from '../document-copy/document-copy';
 import { executiveReportPdf, pactReportPdf, type CommitteeRecord } from './report-pdf';
 
 export const REPORT_STORE = Symbol('REPORT_STORE');
@@ -151,7 +153,12 @@ export class ReportsService {
 
   private async build(tenant: TenantContext, record: ReportVersionRecord, requestId: string, icBlockers: readonly string[]): Promise<void> {
     try {
-      const organization = await withTenant(this.prisma, tenant, (tx) => tx.organization.findUnique({ where: { id: tenant.organizationId }, select: { name: true } }));
+      const [organization, reader] = await withTenant(this.prisma, tenant, (tx) =>
+        Promise.all([
+          tx.organization.findUnique({ where: { id: tenant.organizationId }, select: { name: true, defaultLocale: true } }),
+          tx.user.findUnique({ where: { id: tenant.userId }, select: { locale: true } }),
+        ]),
+      );
       // The generating organization's brand, stamped into this version (T-123): a later rebrand never changes it.
       const brand = await documentBrand(this.prisma, this.store, tenant);
       const stamp = {
@@ -168,16 +175,21 @@ export class ReportsService {
         const model = await pactReportModel(this.sources(requestId), tenant, record.dealId);
         if (!model) throw new Error('pact no longer visible');
         const ic = record.scope === 'IC';
+        // In the pact's working language, else the organization's default (T-174c); stamped, so a later change never rewrites it.
+        const copy = documentCopy(resolveDocumentLanguage(model.deal.workingLanguage, organization?.defaultLocale));
+        const { titles, sides } = copy.report;
         pdf = await pactReportPdf(
           model,
-          { ...stamp, title: `${ic ? 'Investment committee pack' : 'Pact report'}: ${model.deal.name}`, subtitle: `${model.deal.targetName} · ${model.sideLabel}` },
+          { ...stamp, copy, title: ic ? titles.ic(model.deal.name) : titles.pact(model.deal.name), subtitle: `${model.deal.targetName} · ${sides[model.side]}` },
           { committee: await this.committee(tenant, record.dealId), ...(ic ? { icPack: { blockers: [...icBlockers] } } : {}) },
         );
-        captured = { ...model.captured, ...(ic ? { icBlockers: [...icBlockers] } : {}), ...capturedBrand(brand) };
+        captured = { ...model.captured, ...(ic ? { icBlockers: [...icBlockers] } : {}), ...capturedBrand(brand), language: copy.language };
       } else {
         const model = await executiveReportModel(this.sources(requestId), tenant);
-        pdf = await executiveReportPdf(model, { ...stamp, title: 'Executive report', subtitle: `All pacts · ${stamp.organizationName}` });
-        captured = { ...model.captured, ...capturedBrand(brand) };
+        // Across pacts in several languages: the reader's own, else the organization's default.
+        const copy = documentCopy(resolveDocumentLanguage(reader?.locale, organization?.defaultLocale));
+        pdf = await executiveReportPdf(model, { ...stamp, copy, title: copy.report.titles.executive, subtitle: copy.report.titles.executiveSubtitle(stamp.organizationName) });
+        captured = { ...model.captured, ...capturedBrand(brand), language: copy.language };
       }
       // Each version has its own key: an earlier version's bytes are never touched.
       const objectKey =
