@@ -23,6 +23,8 @@ export const PROTECTED_PATH_PREFIXES = [
   // Signing in a script with a device code, and the Developers pages (T-128).
   '/device',
   '/developers',
+  // The reseller console (T-093); its API answers 403 to anyone who is not a reseller.
+  '/reseller',
 ] as const;
 
 export const SELECT_ORGANIZATION_PATH = '/select-organization';

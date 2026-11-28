@@ -144,8 +144,8 @@ describe('navigation', () => {
 
 describe('siteConfig', () => {
   it('hides calls to action that are not configured', () => {
-    expect(siteConfig({})).toEqual({ loginUrl: null, signUpUrl: null, contactHref: null, indexed: true, assistantUrl: null, analyticsToken: null });
-    expect(siteConfig({ NEXT_PUBLIC_APP_URL: ' ', NEXT_PUBLIC_CONTACT_EMAIL: '' })).toEqual({ loginUrl: null, signUpUrl: null, contactHref: null, indexed: true, assistantUrl: null, analyticsToken: null });
+    expect(siteConfig({})).toEqual({ loginUrl: null, signUpUrl: null, contactHref: null, indexed: true, assistantUrl: null, analyticsToken: null, resellerApplyUrl: null });
+    expect(siteConfig({ NEXT_PUBLIC_APP_URL: ' ', NEXT_PUBLIC_CONTACT_EMAIL: '' })).toEqual({ loginUrl: null, signUpUrl: null, contactHref: null, indexed: true, assistantUrl: null, analyticsToken: null, resellerApplyUrl: null });
   });
 
   it('builds sign-in and mailto links when configured', () => {
@@ -156,6 +156,7 @@ describe('siteConfig', () => {
       indexed: true,
       assistantUrl: 'https://app.example.test/assistant',
       analyticsToken: null,
+      resellerApplyUrl: 'https://app.example.test/partners/apply',
     });
   });
 

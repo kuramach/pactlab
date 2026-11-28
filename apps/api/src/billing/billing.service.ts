@@ -1,10 +1,11 @@
-import { ForbiddenException, Inject, Injectable, NotFoundException, ServiceUnavailableException, UnprocessableEntityException } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, NotFoundException, Optional, ServiceUnavailableException, UnprocessableEntityException } from '@nestjs/common';
 import { BillingSignatureError, FixtureBillingProvider, type BillingEvent, type BillingProvider } from '@pactlab/connectors';
 import type { AdminBillingAccountView, BillingPlanKey, BillingPlanView, BillingView, CreatePromoCodeInput, Page, PromoCheckView, PromoCodeView } from '@pactlab/contracts';
 import { appendAuditEvent, billing, OperatorRequiredError, promoCodes, withTenant, type BillingPlanRow, type PactCreditKind, type PrismaClient, type PromoCodeRow } from '@pactlab/db';
 import { COMPANY_TYPE_LABELS, type CompanyType, type TenantContext } from '@pactlab/domain';
 import type { Logger } from '@pactlab/observability';
 import { keyedHash } from '../email-login/client-address';
+import { ResellersService } from '../resellers/resellers.service';
 import { LOGGER, PRISMA } from '../tokens';
 
 export const BILLING = Symbol('BILLING');
@@ -22,6 +23,19 @@ export interface BillingDependencies {
 }
 
 const money = (amount: string, currency: string) => ({ amount, currency });
+
+/** A plan's price less a percent, at two decimals, without floating point (what the fixture charges). */
+function discounted(amount: string, percent: string): string {
+  const cents = (value: string) => {
+    const [whole = '0', fraction = ''] = value.split('.');
+    return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0').slice(0, 2));
+  };
+  const total = cents(amount) * (10000n - cents(percent));
+  const quotient = total / 10000n;
+  const twice = (total % 10000n) * 2n;
+  const rounded = twice > 10000n || (twice === 10000n && quotient % 2n === 1n) ? quotient + 1n : quotient;
+  return `${rounded / 100n}.${(rounded % 100n).toString().padStart(2, '0')}`;
+}
 
 /** "2 free pacts (Multifamily)", "50% off for 12 months", "USD 500 off once". */
 export function promoSummary(code: { kind: 'DISCOUNT' | 'FREE_PACTS' | null; freePacts: number | null; packs: readonly string[]; percentOff: string | null; amountOff: string | null; currency: string | null; duration?: string | null; durationMonths?: number | null }): string {
@@ -45,6 +59,7 @@ export class BillingService {
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(LOGGER) private readonly logger: Logger,
     @Inject(BILLING) private readonly deps: BillingDependencies,
+    @Optional() @Inject(ResellersService) private readonly resellers?: ResellersService,
   ) {}
 
   get enforced(): boolean {
@@ -110,7 +125,10 @@ export class BillingService {
     const priceId = plan.stripePriceId ?? (this.fixture ? `price_fixture_${plan.key}` : null);
     if (!priceId) throw new ServiceUnavailableException({ code: 'BILLING_NOT_CONFIGURED' });
     const state = await billing.state(this.prisma, tenant.organizationId, tenant.userId);
-    const promotionCodeId = await billing.checkoutDiscount(this.prisma, tenant.organizationId, plan.key);
+    // A redeemed promo code applies; otherwise a reseller-tagged customer's first-year discount, priced in (T-093).
+    const promo = await billing.checkoutDiscount(this.prisma, tenant.organizationId, plan.key);
+    const partner = promo ? null : await this.partnerDiscount(tenant.organizationId);
+    const promotionCodeId = promo ?? partner?.promotionCodeId ?? null;
     const back = new URL('/settings', this.deps.appOrigin);
     back.hash = 'billing';
     const done = new URL(back);
@@ -126,10 +144,31 @@ export class BillingService {
       successUrl: done.toString(),
       cancelUrl: back.toString(),
       automaticTax: this.deps.automaticTax,
+      expected: { amount: partner ? discounted(plan.amount, partner.percent) : plan.amount, currency: plan.currency },
     });
     if (session.customerId) await billing.linkCustomer(this.prisma, tenant.organizationId, session.customerId);
     await this.audit(tenant, 'billing.checkout_started', plan.key);
     return { url: session.url };
+  }
+
+  /** The reseller discount as a Stripe promotion code, created once per terms version. */
+  private async partnerDiscount(organizationId: string): Promise<{ promotionCodeId: string; percent: string } | null> {
+    const discount = await this.resellers?.checkoutDiscount(organizationId);
+    if (!discount) return null;
+    if (discount.promotionCodeId) return { promotionCodeId: discount.promotionCodeId, percent: discount.percent };
+    const { promotionCodeId } = await this.deps.provider.createDiscount({
+      code: `PARTNER-V${discount.termsVersion}`,
+      name: 'Partner first-year discount',
+      percentOff: discount.percent,
+      amountOff: null,
+      currency: null,
+      duration: 'REPEATING',
+      durationMonths: discount.months,
+      maxRedemptions: null,
+      expiresAt: null,
+    });
+    await this.resellers?.rememberPromotion(discount.termsVersion, promotionCodeId);
+    return { promotionCodeId, percent: discount.percent };
   }
 
   /** Stripe's hosted Customer Portal: invoices, card, plan changes, cancellation. */
@@ -164,13 +203,20 @@ export class BillingService {
         if (event.customerId) await billing.linkCustomer(this.prisma, event.organizationId, event.customerId);
         if (event.mode === 'payment') {
           if (event.paid && event.planKey) await billing.grantPurchase(this.prisma, event.organizationId, event.planKey, event.id);
+          if (event.collected) await this.resellers?.onCollected(event.organizationId, event.collected.paymentIntentId ? `pi:${event.collected.paymentIntentId}` : `evt:${event.id}`, event.collected);
           return;
         }
         if (event.subscriptionId) await this.syncSubscription(event.subscriptionId, plans, event.organizationId, event.planKey);
         return;
       }
-      case 'invoice.paid':
+      case 'invoice.paid': {
         if (event.subscriptionId) await this.syncSubscription(event.subscriptionId, plans, null, null);
+        const organizationId = event.customerId ? await billing.organizationOfCustomer(this.prisma, event.customerId) : null;
+        if (organizationId && event.collected) await this.resellers?.onCollected(organizationId, event.collected.paymentIntentId ? `pi:${event.collected.paymentIntentId}` : `evt:${event.id}`, event.collected);
+        return;
+      }
+      case 'charge.refunded':
+        await this.resellers?.onRefunded(event.id, event.paymentIntentId, event.refunded, event.at);
         return;
       case 'invoice.failed':
         if (event.subscriptionId) {

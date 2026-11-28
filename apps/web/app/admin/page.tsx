@@ -9,6 +9,7 @@ import { DemoLinks, DemoShareForm } from './demo-share';
 import { endDemoShare, resetDemoSlot } from './demo-actions';
 import { AiModels } from './ai-models';
 import { FeatureRequests } from './feature-requests';
+import { Resellers } from './resellers';
 import { HostingCost } from './hosting-cost';
 import { Pricing } from './pricing';
 import { fieldLabel } from './pricing-form';
@@ -29,6 +30,7 @@ const TABS = [
   ['audit', 'Audit log'],
   ['bugs', 'Bug inbox'],
   ['requests', 'Feature requests'],
+  ['resellers', 'Resellers'],
   ['promo', 'Promo codes'],
   ['pricing', 'Pricing'],
   ['demos', 'Demos'],
@@ -38,6 +40,12 @@ const TABS = [
 type Tab = (typeof TABS)[number][0];
 
 const OUTCOMES: Record<string, string> = {
+  'ok-reseller-decided': 'Decision recorded; the applicant or reseller was told.',
+  'ok-reseller-standing': 'Standing changed (audited).',
+  'ok-reseller-reassigned': 'Customer reassigned; both resellers see it.',
+  'reseller-invalid': 'Check the form and try again.',
+  'reseller-forbidden': 'Only platform operators can do that.',
+  'reseller-not-found': 'Not found, or already decided.',
   'ok-approve': 'Organization approved; its owners were emailed where a sender is configured.',
   'ok-reject': 'Organization rejected.',
   'ok-status': 'Organization status changed.',
@@ -161,6 +169,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           organizationQuery={typeof search['aiq'] === 'string' ? search['aiq'].trim().slice(0, 120) : ''}
         />
       ) : null}
+      {tab === 'resellers' ? <Resellers search={search} /> : null}
       {tab === 'requests' ? <FeatureRequests status={typeof search['status'] === 'string' ? search['status'] : ''} q={q} search={search} /> : null}
       {tab === 'bugs' ? <Bugs status={typeof search['status'] === 'string' ? search['status'] : ''} severity={typeof search['severity'] === 'string' ? search['severity'] : ''} search={search} /> : null}
     </>

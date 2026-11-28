@@ -563,6 +563,7 @@ model Organization {
   flags                    OrganizationFlags?
   bugReports               BugReport[]
   featureRequestSupporters FeatureRequestSupporter[]
+  resellerAttributions     ResellerAttribution[]
 
   oauthGrants OAuthGrant[]
   aiModels    OrganizationAiModel[]
@@ -596,6 +597,7 @@ model User {
   passkeys                UserPasskey[]
   passkeyChallenges       PasskeyChallenge[]
   oauthGrants             OAuthGrant[]
+  resellerMemberships     ResellerMember[]
 
   @@map("users")
 }
@@ -1330,9 +1332,9 @@ model Document {
   recategorizedFrom  String?            @map("recategorized_from")
   recategorizedAt    DateTime?          @map("recategorized_at") @db.Timestamptz(3)
 
-  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  deal         Deal              @relation(fields: [organizationId, dealId], references: [organizationId, id], onDelete: Restrict)
-  source       DocumentSource?   @relation(fields: [organizationId, dealId, sourceId], references: [organizationId, dealId, id], onDelete: Restrict, map: "documents_source_fkey")
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  deal         Deal                 @relation(fields: [organizationId, dealId], references: [organizationId, id], onDelete: Restrict)
+  source       DocumentSource?      @relation(fields: [organizationId, dealId, sourceId], references: [organizationId, dealId, id], onDelete: Restrict, map: "documents_source_fkey")
   pages        DocumentPage[]
   findings     DocumentFinding[]
   provenance   DocumentProvenance[]
@@ -1495,17 +1497,17 @@ model DocumentRequest {
 /// Extracted page. The page id is the citation source id; purge nulls the
 /// text but keeps number and checksum for provenance.
 model DocumentPage {
-  id             String  @id @default(uuid(7)) @db.Uuid
-  organizationId String  @map("organization_id") @db.Uuid
-  dealId         String  @map("deal_id") @db.Uuid
-  documentId     String  @map("document_id") @db.Uuid
-  pageNumber     Int     @map("page_number")
+  id             String                   @id @default(uuid(7)) @db.Uuid
+  organizationId String                   @map("organization_id") @db.Uuid
+  dealId         String                   @map("deal_id") @db.Uuid
+  documentId     String                   @map("document_id") @db.Uuid
+  pageNumber     Int                      @map("page_number")
   text           String?
-  checksum       String  @db.Char(64)
+  checksum       String                   @db.Char(64)
   /// T-121: TEXT (the file's own text), VISION (read by AI from the page image), TEXT_AND_VISION.
-  textSource     String  @default("TEXT") @map("text_source")
+  textSource     String                   @default("TEXT") @map("text_source")
   /// T-121: REPLACE or APPEND while the page waits to be read from its image; null otherwise.
-  visionMode     String? @map("vision_mode")
+  visionMode     String?                  @map("vision_mode")
   /// T-139: full-text index of the page (english), kept by a trigger; null for AI-excluded and purged pages.
   searchVector   Unsupported("tsvector")? @map("search_vector")
 
@@ -1521,39 +1523,39 @@ model DocumentPage {
 /// Insert-only record of one model invocation: hashes and counts only, never
 /// prompt or document content.
 model AiRun {
-  id               String      @id @default(uuid(7)) @db.Uuid
-  organizationId   String      @map("organization_id") @db.Uuid
-  dealId           String      @map("deal_id") @db.Uuid
-  taskType         String      @map("task_type")
-  promptId         String      @map("prompt_id")
-  promptVersion    String      @map("prompt_version")
-  promptHash       String      @map("prompt_hash")
-  modelAlias       String      @map("model_alias")
-  resolvedModelId  String      @map("resolved_model_id")
+  id                     String      @id @default(uuid(7)) @db.Uuid
+  organizationId         String      @map("organization_id") @db.Uuid
+  dealId                 String      @map("deal_id") @db.Uuid
+  taskType               String      @map("task_type")
+  promptId               String      @map("prompt_id")
+  promptVersion          String      @map("prompt_version")
+  promptHash             String      @map("prompt_hash")
+  modelAlias             String      @map("model_alias")
+  resolvedModelId        String      @map("resolved_model_id")
   /// Which provider answered (T-131): bedrock, openai, google or fixture.
-  resolvedProvider String      @default("bedrock") @map("resolved_provider")
+  resolvedProvider       String      @default("bedrock") @map("resolved_provider")
   /// The job this run was (T-132): what its cost and lane are reported under.
-  jobType          String?     @map("job_type")
+  jobType                String?     @map("job_type")
   /// When a later lane answered: the model that was meant to, and why it was passed over (T-132).
-  fallbackFrom     String?     @map("fallback_from")
-  fallbackReason   String?     @map("fallback_reason")
-  inputHashes      String[]    @map("input_hashes")
-  outputHash       String?     @map("output_hash")
-  status           AiRunStatus
-  repairAttempted  Boolean     @map("repair_attempted")
-  injectionSignals Int         @map("injection_signals")
-  inputTokens      Int         @map("input_tokens")
-  outputTokens     Int         @map("output_tokens")
-  latencyMs        Int         @map("latency_ms")
-  createdAt        DateTime    @map("created_at") @db.Timestamptz(3)
+  fallbackFrom           String?     @map("fallback_from")
+  fallbackReason         String?     @map("fallback_reason")
+  inputHashes            String[]    @map("input_hashes")
+  outputHash             String?     @map("output_hash")
+  status                 AiRunStatus
+  repairAttempted        Boolean     @map("repair_attempted")
+  injectionSignals       Int         @map("injection_signals")
+  inputTokens            Int         @map("input_tokens")
+  outputTokens           Int         @map("output_tokens")
+  latencyMs              Int         @map("latency_ms")
+  createdAt              DateTime    @map("created_at") @db.Timestamptz(3)
   /// The person whose request made the run (hosting cost by person); from the tenant context. Null for older runs.
-  requestedBy      String?     @default(dbgenerated("app_current_user_id()")) @map("requested_by") @db.Uuid
+  requestedBy            String?     @default(dbgenerated("app_current_user_id()")) @map("requested_by") @db.Uuid
   /// T-139: how a pact-wide run's pages were chosen (FULL or KEYWORD, page ids and checksums; never content).
-  retrieval        Json?
+  retrieval              Json?
   /// T-174b: the language asked for, the language written and whether it fell back (ADR 0034); null when none was asked.
-  outputLanguage         String?  @map("output_language")
-  outputLanguageWritten  String?  @map("output_language_written")
-  outputLanguageFallback Boolean? @map("output_language_fallback")
+  outputLanguage         String?     @map("output_language")
+  outputLanguageWritten  String?     @map("output_language_written")
+  outputLanguageFallback Boolean?    @map("output_language_fallback")
 
   organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   deal         Deal              @relation(fields: [organizationId, dealId], references: [organizationId, id], onDelete: Restrict)
@@ -1758,19 +1760,19 @@ model SourceUpload {
   /// The header's row among the sheet's non-empty rows; null: the first row (the standard template).
   headerRow          Int?               @map("header_row")
   /// The mapping assistant's checked proposal (picks, reasons, questions); never a value from the file.
-  assist         Json?
+  assist             Json?
   /// What the person told the mapping assistant about the file (T-152): free text and row notes; steers mapping only.
-  guidance       Json?
-  mapping        Json?
-  mappingVersion String?            @map("mapping_version")
-  objectKey      String?            @map("object_key")
-  status         SourceUploadStatus @default(UPLOADED)
-  syncRunId      String?            @map("sync_run_id") @db.Uuid
-  visibility     EvidenceVisibility
-  uploadedBy     String             @map("uploaded_by") @db.Uuid
-  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
-  importedAt     DateTime?          @map("imported_at") @db.Timestamptz(3)
-  purgedAt       DateTime?          @map("purged_at") @db.Timestamptz(3)
+  guidance           Json?
+  mapping            Json?
+  mappingVersion     String?            @map("mapping_version")
+  objectKey          String?            @map("object_key")
+  status             SourceUploadStatus @default(UPLOADED)
+  syncRunId          String?            @map("sync_run_id") @db.Uuid
+  visibility         EvidenceVisibility
+  uploadedBy         String             @map("uploaded_by") @db.Uuid
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  importedAt         DateTime?          @map("imported_at") @db.Timestamptz(3)
+  purgedAt           DateTime?          @map("purged_at") @db.Timestamptz(3)
   /// Withdrawal (T-154): who, when and why; all three or none.
   withdrawnAt        DateTime?          @map("withdrawn_at") @db.Timestamptz(3)
   withdrawnBy        String?            @map("withdrawn_by") @db.Uuid
@@ -3910,31 +3912,31 @@ model ExternalSourceStatus {
 /// debt, the raise and the downside, base and upside paths the waterfall is recomputed on.
 /// The sponsor's own side (RLS).
 model SyndicationOffering {
-  id                    String   @id @db.Uuid
-  organizationId        String   @map("organization_id") @db.Uuid
-  dealId                String   @map("deal_id") @db.Uuid
-  currency              String   @db.Char(3)
-  purchasePrice         Decimal  @map("purchase_price") @db.Decimal(24, 4)
-  loanAmount            Decimal  @map("loan_amount") @db.Decimal(24, 4)
+  id                   String   @id @db.Uuid
+  organizationId       String   @map("organization_id") @db.Uuid
+  dealId               String   @map("deal_id") @db.Uuid
+  currency             String   @db.Char(3)
+  purchasePrice        Decimal  @map("purchase_price") @db.Decimal(24, 4)
+  loanAmount           Decimal  @map("loan_amount") @db.Decimal(24, 4)
   /// Percent (6.5 = 6.5%), interest-only.
-  interestRatePct       Decimal  @map("interest_rate_pct") @db.Decimal(9, 4)
-  equityRaise           Decimal  @map("equity_raise") @db.Decimal(24, 4)
-  holdYears             Int      @map("hold_years")
-  sellingCostsPct       Decimal  @map("selling_costs_pct") @db.Decimal(9, 4)
+  interestRatePct      Decimal  @map("interest_rate_pct") @db.Decimal(9, 4)
+  equityRaise          Decimal  @map("equity_raise") @db.Decimal(24, 4)
+  holdYears            Int      @map("hold_years")
+  sellingCostsPct      Decimal  @map("selling_costs_pct") @db.Decimal(9, 4)
   /// Year-1 NOI; null reads the T-12 NOI from the imported operating statement.
-  noiYear1              Decimal? @map("noi_year1") @db.Decimal(24, 4)
-  downsideNoiGrowthPct  Decimal  @map("downside_noi_growth_pct") @db.Decimal(9, 4)
-  baseNoiGrowthPct      Decimal  @map("base_noi_growth_pct") @db.Decimal(9, 4)
-  upsideNoiGrowthPct    Decimal  @map("upside_noi_growth_pct") @db.Decimal(9, 4)
-  downsideExitCapPct    Decimal  @map("downside_exit_cap_pct") @db.Decimal(9, 4)
-  baseExitCapPct        Decimal  @map("base_exit_cap_pct") @db.Decimal(9, 4)
-  upsideExitCapPct      Decimal  @map("upside_exit_cap_pct") @db.Decimal(9, 4)
+  noiYear1             Decimal? @map("noi_year1") @db.Decimal(24, 4)
+  downsideNoiGrowthPct Decimal  @map("downside_noi_growth_pct") @db.Decimal(9, 4)
+  baseNoiGrowthPct     Decimal  @map("base_noi_growth_pct") @db.Decimal(9, 4)
+  upsideNoiGrowthPct   Decimal  @map("upside_noi_growth_pct") @db.Decimal(9, 4)
+  downsideExitCapPct   Decimal  @map("downside_exit_cap_pct") @db.Decimal(9, 4)
+  baseExitCapPct       Decimal  @map("base_exit_cap_pct") @db.Decimal(9, 4)
+  upsideExitCapPct     Decimal  @map("upside_exit_cap_pct") @db.Decimal(9, 4)
   /// RULE_506B | RULE_506C
-  exemption             String
-  version               Int      @default(1)
-  updatedBy             String   @map("updated_by") @db.Uuid
-  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt             DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+  exemption            String
+  version              Int      @default(1)
+  updatedBy            String   @map("updated_by") @db.Uuid
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
 
   @@unique([organizationId, dealId])
   @@map("syndication_offerings")
@@ -4203,36 +4205,36 @@ model NotificationPreference {
 /// (pact-only, or an override of an org standard named by overridesKey). Append-only; the latest version counts,
 /// and only a CONFIRMED version evaluates. Buyer-confidential (RLS).
 model DealCritical {
-  id               String   @id @db.Uuid
-  organizationId   String   @map("organization_id") @db.Uuid
-  dealId           String?  @map("deal_id") @db.Uuid
-  criticalKey      String   @map("critical_key") @db.Uuid
-  version          Int
+  id              String   @id @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  dealId          String?  @map("deal_id") @db.Uuid
+  criticalKey     String   @map("critical_key") @db.Uuid
+  version         Int
   /// ORG | PACT
-  scope            String
+  scope           String
   /// ORG only: the company type the standard applies to; null = all types.
-  companyType      String?  @map("company_type")
+  companyType     String?  @map("company_type")
   /// PACT only: the org standard this version overrides for the pact.
-  overridesKey     String?  @map("overrides_key") @db.Uuid
+  overridesKey    String?  @map("overrides_key") @db.Uuid
   /// The organization's own words.
-  words            String?
-  metric           String?
+  words           String?
+  metric          String?
   /// AT_LEAST | AT_MOST
-  comparator       String?
+  comparator      String?
   /// In the metric's unit (6% is 0.06).
-  threshold        Decimal? @db.Decimal(24, 6)
-  lookbackYears    Int?     @map("lookback_years")
-  evenBand         Decimal? @map("even_band") @db.Decimal(24, 6)
+  threshold       Decimal? @db.Decimal(24, 6)
+  lookbackYears   Int?     @map("lookback_years")
+  evenBand        Decimal? @map("even_band") @db.Decimal(24, 6)
   /// PROPOSED | CONFIRMED | DISABLED | RETIRED
-  state            String
+  state           String
   /// AI | PERSON: who wrote the structured form.
-  structureSource  String?  @map("structure_source")
+  structureSource String?  @map("structure_source")
   /// Why this version exists; required on an override.
-  reason           String?
+  reason          String?
   /// An org standard promoted from a pact critical: the pact critical's key.
-  promotedFromKey  String?  @map("promoted_from_key") @db.Uuid
-  createdBy        String   @map("created_by") @db.Uuid
-  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  promotedFromKey String?  @map("promoted_from_key") @db.Uuid
+  createdBy       String   @map("created_by") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@unique([organizationId, criticalKey, version], map: "deal_criticals_key_version_key")
   @@index([organizationId, scope, dealId, createdAt], map: "deal_criticals_org_scope_idx")
@@ -4277,30 +4279,30 @@ model CriticalEvaluation {
 /// reference data with per-field provenance), the values a person accepted, and photo references (never bytes).
 /// One per pact; buyer-confidential (RLS).
 model DealPropertyProfile {
-  id               String    @id @db.Uuid
-  organizationId   String    @map("organization_id") @db.Uuid
-  dealId           String    @map("deal_id") @db.Uuid
-  address          String
+  id              String    @id @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  dealId          String    @map("deal_id") @db.Uuid
+  address         String
   /// EMPTY | PROPOSED | ACCEPTED
-  status           String    @default("EMPTY")
+  status          String    @default("EMPTY")
   /// [{ key, label, value, status, provenance }]
-  proposed         Json      @default("[]")
-  recordSource     String?   @map("record_source")
-  recordVersion    String?   @map("record_version")
-  recordFetchedAt  DateTime? @map("record_fetched_at") @db.Timestamptz(3)
+  proposed        Json      @default("[]")
+  recordSource    String?   @map("record_source")
+  recordVersion   String?   @map("record_version")
+  recordFetchedAt DateTime? @map("record_fetched_at") @db.Timestamptz(3)
   /// { key: { value, status, edited, provenance } }
-  accepted         Json      @default("{}")
-  acceptedBy       String?   @map("accepted_by") @db.Uuid
-  acceptedAt       DateTime? @map("accepted_at") @db.Timestamptz(3)
+  accepted        Json      @default("{}")
+  acceptedBy      String?   @map("accepted_by") @db.Uuid
+  acceptedAt      DateTime? @map("accepted_at") @db.Timestamptz(3)
   /// [{ ref, kind, source, capturedOn, attribution, attributionUri, alt }]: references only, never image bytes.
-  photos           Json      @default("[]")
-  photosSource     String?   @map("photos_source")
-  photosPlaceName  String?   @map("photos_place_name")
-  photosFetchedAt  DateTime? @map("photos_fetched_at") @db.Timestamptz(3)
-  version          Int       @default(1)
-  updatedBy        String    @map("updated_by") @db.Uuid
-  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime  @default(now()) @map("updated_at") @db.Timestamptz(3)
+  photos          Json      @default("[]")
+  photosSource    String?   @map("photos_source")
+  photosPlaceName String?   @map("photos_place_name")
+  photosFetchedAt DateTime? @map("photos_fetched_at") @db.Timestamptz(3)
+  version         Int       @default(1)
+  updatedBy       String    @map("updated_by") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @default(now()) @map("updated_at") @db.Timestamptz(3)
 
   @@unique([organizationId, dealId], map: "deal_property_profiles_org_deal_key")
   @@map("deal_property_profiles")
@@ -4600,4 +4602,221 @@ model FeatureRequestSupporter {
 
   @@index([userId, createdAt], map: "feature_request_supporters_user_idx")
   @@map("feature_request_supporters")
+}
+
+// T-093: the reseller program (ADR 0071). Reached only through app_reseller_* functions (pactlab_billing).
+model ResellerProgramTerms {
+  version               Int                           @id
+  rates                 Decimal[]                     @db.Decimal(5, 2)
+  discountPercent       Decimal                       @map("discount_percent") @db.Decimal(5, 2)
+  discountMonths        Int                           @map("discount_months")
+  clearanceDays         Int                           @map("clearance_days")
+  registrationDays      Int                           @map("registration_days")
+  payoutMinimum         Json                          @map("payout_minimum")
+  effectiveFrom         DateTime                      @default(now()) @map("effective_from") @db.Timestamptz(3)
+  stripePromotionCodeId String?                       @map("stripe_promotion_code_id")
+  createdAt             DateTime                      @default(now()) @map("created_at") @db.Timestamptz(3)
+  acceptances           ResellerAgreementAcceptance[]
+  attributions          ResellerAttribution[]
+  resellers             Reseller[]
+
+  @@map("reseller_program_terms")
+}
+
+model ResellerApplication {
+  id            String    @id @db.Uuid
+  firmName      String    @map("firm_name")
+  contactName   String    @map("contact_name")
+  email         String
+  website       String?
+  partnerType   String    @map("partner_type")
+  country       String    @db.Char(2)
+  language      String
+  payoutCountry String    @map("payout_country") @db.Char(2)
+  message       String    @default("")
+  status        String    @default("SUBMITTED")
+  decisionNote  String?   @map("decision_note")
+  decidedBy     String?   @map("decided_by") @db.Uuid
+  decidedAt     DateTime? @map("decided_at") @db.Timestamptz(3)
+  ipHash        String    @map("ip_hash") @db.Char(64)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  reseller      Reseller?
+
+  @@index([email, createdAt], map: "reseller_applications_email_idx")
+  @@index([ipHash, createdAt], map: "reseller_applications_ip_idx")
+  @@index([status, createdAt, id], map: "reseller_applications_status_idx")
+  @@map("reseller_applications")
+}
+
+model Reseller {
+  id                String                        @id @db.Uuid
+  applicationId     String                        @unique(map: "resellers_application_key") @map("application_id") @db.Uuid
+  name              String
+  code              String                        @unique
+  codeStatus        String                        @default("ACTIVE") @map("code_status")
+  tier              String                        @default("STANDARD")
+  equityGrant       Json?                         @map("equity_grant")
+  standing          String                        @default("ACTIVE")
+  standingChangedAt DateTime?                     @map("standing_changed_at") @db.Timestamptz(3)
+  termsVersion      Int                           @map("terms_version")
+  country           String                        @db.Char(2)
+  language          String
+  payoutCurrency    String                        @map("payout_currency") @db.Char(3)
+  accessTokenHash   String?                       @unique(map: "resellers_access_token_key") @map("access_token_hash") @db.Char(64)
+  accessExpiresAt   DateTime?                     @map("access_expires_at") @db.Timestamptz(3)
+  connectAccountId  String?                       @map("connect_account_id")
+  connectReady      Boolean                       @default(false) @map("connect_ready")
+  createdAt         DateTime                      @default(now()) @map("created_at") @db.Timestamptz(3)
+  acceptances       ResellerAgreementAcceptance[]
+  attributions      ResellerAttribution[]
+  registrations     ResellerDealRegistration[]
+  ledger            ResellerLedgerEntry[]
+  members           ResellerMember[]
+  payouts           ResellerPayout[]
+  application       ResellerApplication           @relation(fields: [applicationId], references: [id], map: "resellers_application_fkey")
+  terms             ResellerProgramTerms          @relation(fields: [termsVersion], references: [version], map: "resellers_terms_fkey")
+
+  @@map("resellers")
+}
+
+model ResellerMember {
+  resellerId String   @map("reseller_id") @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  reseller   Reseller @relation(fields: [resellerId], references: [id], map: "reseller_members_reseller_fkey")
+  user       User     @relation(fields: [userId], references: [id], map: "reseller_members_user_fkey")
+
+  @@id([resellerId, userId])
+  @@index([userId], map: "reseller_members_user_idx")
+  @@map("reseller_members")
+}
+
+model ResellerAttribution {
+  customerOrgId    String               @id @map("customer_org_id") @db.Uuid
+  resellerId       String               @map("reseller_id") @db.Uuid
+  source           String
+  registrationId   String?              @map("registration_id") @db.Uuid
+  termsVersion     Int                  @map("terms_version")
+  selfDealing      Boolean              @default(false) @map("self_dealing")
+  firstCollectedAt DateTime?            @map("first_collected_at") @db.Timestamptz(3)
+  taggedAt         DateTime             @default(now()) @map("tagged_at") @db.Timestamptz(3)
+  reassignedFrom   String?              @map("reassigned_from") @db.Uuid
+  reassignReason   String?              @map("reassign_reason")
+  customer         Organization         @relation(fields: [customerOrgId], references: [id], map: "reseller_attributions_customer_fkey")
+  reseller         Reseller             @relation(fields: [resellerId], references: [id], map: "reseller_attributions_reseller_fkey")
+  terms            ResellerProgramTerms @relation(fields: [termsVersion], references: [version], map: "reseller_attributions_terms_fkey")
+  payments         ResellerPayment[]
+
+  @@index([resellerId, taggedAt, customerOrgId], map: "reseller_attributions_reseller_idx")
+  @@map("reseller_attributions")
+}
+
+model ResellerDealRegistration {
+  id             String    @id @db.Uuid
+  resellerId     String    @map("reseller_id") @db.Uuid
+  prospectName   String    @map("prospect_name")
+  prospectDomain String    @map("prospect_domain")
+  note           String    @default("")
+  status         String    @default("PENDING")
+  createdBy      String    @map("created_by") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  decidedBy      String?   @map("decided_by") @db.Uuid
+  decidedAt      DateTime? @map("decided_at") @db.Timestamptz(3)
+  expiresAt      DateTime? @map("expires_at") @db.Timestamptz(3)
+  reseller       Reseller  @relation(fields: [resellerId], references: [id], map: "reseller_deal_registrations_reseller_fkey")
+
+  @@index([prospectDomain, status], map: "reseller_deal_registrations_domain_idx")
+  @@index([resellerId, createdAt, id], map: "reseller_deal_registrations_reseller_idx")
+  @@index([status, createdAt, id], map: "reseller_deal_registrations_status_idx")
+  @@map("reseller_deal_registrations")
+}
+
+model ResellerPayment {
+  id              String                @id @db.Uuid
+  reference       String                @unique
+  paymentIntentId String?               @map("payment_intent_id")
+  customerOrgId   String                @map("customer_org_id") @db.Uuid
+  resellerId      String                @map("reseller_id") @db.Uuid
+  amount          Decimal               @db.Decimal(21, 6)
+  currency        String                @db.Char(3)
+  collectedAt     DateTime              @map("collected_at") @db.Timestamptz(3)
+  refunded        Decimal               @default(0) @db.Decimal(21, 6)
+  ledger          ResellerLedgerEntry[]
+  attribution     ResellerAttribution   @relation(fields: [customerOrgId], references: [customerOrgId], map: "reseller_payments_customer_fkey")
+
+  @@index([paymentIntentId], map: "reseller_payments_intent_idx")
+  @@map("reseller_payments")
+}
+
+model ResellerLedgerEntry {
+  id           String          @id @db.Uuid
+  resellerId   String          @map("reseller_id") @db.Uuid
+  paymentId    String          @map("payment_id") @db.Uuid
+  kind         String
+  customerYear Int             @map("customer_year")
+  rate         Decimal         @db.Decimal(5, 2)
+  amount       Decimal         @db.Decimal(21, 6)
+  currency     String          @db.Char(3)
+  state        String
+  at           DateTime        @db.Timestamptz(3)
+  clearsAt     DateTime        @map("clears_at") @db.Timestamptz(3)
+  payoutId     String?         @map("payout_id") @db.Uuid
+  sourceKey    String          @unique(map: "reseller_ledger_source_key") @map("source_key")
+  payment      ResellerPayment @relation(fields: [paymentId], references: [id], map: "reseller_ledger_payment_fkey")
+  payout       ResellerPayout? @relation(fields: [payoutId], references: [id], onDelete: Restrict, map: "reseller_ledger_payout_fkey")
+  reseller     Reseller        @relation(fields: [resellerId], references: [id], map: "reseller_ledger_reseller_fkey")
+
+  @@index([resellerId, at, id], map: "reseller_ledger_reseller_idx")
+  @@map("reseller_ledger")
+}
+
+model ResellerPayout {
+  id             String                @id @db.Uuid
+  resellerId     String                @map("reseller_id") @db.Uuid
+  amount         Decimal               @db.Decimal(21, 6)
+  currency       String                @db.Char(3)
+  payoutAmount   Decimal?              @map("payout_amount") @db.Decimal(21, 6)
+  payoutCurrency String?               @map("payout_currency") @db.Char(3)
+  fxRate         Decimal?              @map("fx_rate") @db.Decimal(18, 6)
+  fxDate         DateTime?             @map("fx_date") @db.Date
+  transferId     String?               @map("transfer_id")
+  status         String                @default("PENDING")
+  requestedBy    String                @map("requested_by") @db.Uuid
+  requestedAt    DateTime              @default(now()) @map("requested_at") @db.Timestamptz(3)
+  settledAt      DateTime?             @map("settled_at") @db.Timestamptz(3)
+  ledger         ResellerLedgerEntry[]
+  reseller       Reseller              @relation(fields: [resellerId], references: [id], map: "reseller_payouts_reseller_fkey")
+
+  @@index([resellerId, requestedAt, id], map: "reseller_payouts_reseller_idx")
+  @@map("reseller_payouts")
+}
+
+model ResellerAgreementAcceptance {
+  id           String               @id @db.Uuid
+  resellerId   String               @map("reseller_id") @db.Uuid
+  termsVersion Int                  @map("terms_version")
+  locale       String
+  textSha256   String               @map("text_sha256") @db.Char(64)
+  acceptedBy   String               @map("accepted_by") @db.Uuid
+  acceptedAt   DateTime             @default(now()) @map("accepted_at") @db.Timestamptz(3)
+  reseller     Reseller             @relation(fields: [resellerId], references: [id], map: "reseller_agreement_acceptances_reseller_fkey")
+  terms        ResellerProgramTerms @relation(fields: [termsVersion], references: [version], map: "reseller_agreement_acceptances_terms_fkey")
+
+  @@unique([resellerId, termsVersion], map: "reseller_agreement_acceptances_once_key")
+  @@map("reseller_agreement_acceptances")
+}
+
+model ResellerEvent {
+  id          String    @id @db.Uuid
+  resellerId  String?   @map("reseller_id") @db.Uuid
+  actorUserId String?   @map("actor_user_id") @db.Uuid
+  action      String
+  target      String
+  flag        String?
+  detail      Json      @default("{}")
+  reviewedAt  DateTime? @map("reviewed_at") @db.Timestamptz(3)
+  at          DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([resellerId, at, id], map: "reseller_events_reseller_idx")
+  @@map("reseller_events")
 }
