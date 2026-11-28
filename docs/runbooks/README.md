@@ -25,6 +25,7 @@ of what a pilot partner gets, which controls protect them, and how we roll back.
 | [mcp-evidence-servers.md](mcp-evidence-servers.md)                   | Approving, connecting or adding an MCP evidence server |
 | [stuck-queue.md](stuck-queue.md)                                     | Jobs not progressing or piling into dead-letter       |
 | [failed-scan-cleanup.md](failed-scan-cleanup.md)                     | A scan workspace may not have been destroyed          |
+| [malware-scanning.md](malware-scanning.md)                           | Uploads stuck in "Checking for malware…", a blocked file, GuardDuty setup and prices |
 | [suspected-cross-tenant-access.md](suspected-cross-tenant-access.md) | Any hint that one tenant saw another's data           |
 | [invalid-ai-citations.md](invalid-ai-citations.md)                   | AI output cites something that does not resolve       |
 | [rinse.md](rinse.md)                                                 | Pactlab Rinse: status, connecting a rinsed folder, a refused manifest |

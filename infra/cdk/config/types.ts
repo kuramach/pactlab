@@ -113,10 +113,12 @@ export interface ServiceConfig {
    */
   readonly email: { readonly identityDomain: string; readonly from: string; readonly identityOwner?: boolean };
   /**
-   * `signature`: the built-in scanner (dev and qa only; enforced by the app's
-   * config schema too). Stage and production need a managed scanner (slice 2).
+   * `guardduty`: GuardDuty Malware Protection for S3 on the evidence bucket's quarantine prefix (T-103):
+   * the protection plan, its role, the scan-result rule and topic. Required on live (the app refuses to
+   * start without it). `signature`: the built-in scanner, dev, qa and stage by default; turning GuardDuty on
+   * for one of them is this value.
    */
-  readonly malwareScanner: 'signature';
+  readonly malwareScanner: 'signature' | 'guardduty';
   /**
    * Bedrock models the task role may call: foundation-model id patterns and
    * the matching cross-Region inference-profile patterns (the app's routes).

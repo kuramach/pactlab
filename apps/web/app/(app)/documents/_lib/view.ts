@@ -32,7 +32,8 @@ export interface DocumentListItem {
   fileName: string;
   contentType: string;
   pageCount: number;
-  status: 'AVAILABLE' | 'PURGED';
+  /** T-103: SCANNING waits for the malware scanner; REJECTED_MALWARE and SCAN_FAILED were never stored. */
+  status: 'AVAILABLE' | 'PURGED' | 'SCANNING' | 'REJECTED_MALWARE' | 'SCAN_FAILED';
   visibility: 'BUYER_ONLY' | 'SHARED';
   aiExcluded: boolean;
   retentionClass: string;

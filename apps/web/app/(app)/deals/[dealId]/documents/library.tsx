@@ -47,8 +47,27 @@ export function categoryCell(row: Pick<LibraryRow, 'intake'>, labels: Readonly<R
 /** Every type the library can filter by, from the shared contract. */
 export const LIBRARY_KINDS = Object.keys(DOCUMENT_KINDS);
 
+/** What people see while a file is checked for malware, and when it is refused (T-103). */
+export const MALWARE_COPY = {
+  checking: 'Checking for malware…',
+  slow: 'This is taking longer than usual. No file is stored without a verdict: it will be ready, or refused, within 10 minutes. Refresh the page to see.',
+  blocked: 'This file was blocked: it looks like malware. It was not stored.',
+  failed: "This file couldn't be checked for malware, so it was not stored. Upload it again.",
+} as const;
+
+/** The malware check's line under a file's name, or null once it is ready (or was never quarantined). */
+export function scanLine(row: Pick<LibraryRow, 'status'>): { text: string; alert: boolean } | null {
+  if (row.status === 'SCANNING') return { text: MALWARE_COPY.checking, alert: false };
+  if (row.status === 'REJECTED_MALWARE') return { text: MALWARE_COPY.blocked, alert: true };
+  if (row.status === 'SCAN_FAILED') return { text: MALWARE_COPY.failed, alert: true };
+  return null;
+}
+
 function aiState(row: LibraryRow, aiOn: boolean): { label: string; tone: 'neutral' | 'reviewed' | 'draft' } {
   if (row.status === 'PURGED') return { label: 'Purged', tone: 'neutral' };
+  if (row.status === 'SCANNING') return { label: 'Not read yet', tone: 'neutral' };
+  if (row.status === 'REJECTED_MALWARE') return { label: 'Blocked', tone: 'neutral' };
+  if (row.status === 'SCAN_FAILED') return { label: 'Not stored', tone: 'neutral' };
   if (row.aiExcluded) return { label: 'Kept away from AI', tone: 'neutral' };
   if (row.findings > 0) return row.pending > 0 ? { label: `${row.pending} to review`, tone: 'draft' } : { label: 'Reviewed', tone: 'reviewed' };
   return { label: aiOn ? 'No drafts yet' : 'AI off', tone: 'neutral' };
@@ -241,9 +260,23 @@ export function DocumentLibrary({
                     />
                   </td>
                   <td className="px-2 py-2">
-                    <Link href={citationHref(dealId, { documentId: row.id, pageNumber: 1 })} scroll={false} className="font-medium hover:underline" aria-current={row.id === openId ? 'page' : undefined}>
-                      {row.fileName}
-                    </Link>
+                    {row.status === 'AVAILABLE' || row.status === 'PURGED' ? (
+                      <Link href={citationHref(dealId, { documentId: row.id, pageNumber: 1 })} scroll={false} className="font-medium hover:underline" aria-current={row.id === openId ? 'page' : undefined}>
+                        {row.fileName}
+                      </Link>
+                    ) : (
+                      <span className="font-medium">{row.fileName}</span>
+                    )}
+                    {(() => {
+                      // T-103: being checked for malware, or refused and not stored.
+                      const scan = scanLine(row);
+                      if (!scan) return null;
+                      return (
+                        <span className={`block text-xs ${scan.alert ? 'text-red-700' : 'text-muted-foreground'}`} role={scan.alert ? 'alert' : 'status'}>
+                          {scan.text}
+                        </span>
+                      );
+                    })()}
                     {row.source && row.source.state !== 'CURRENT' ? (
                       <span className="ml-2 text-xs text-muted-foreground">{row.source.state === 'REMOVED' ? 'removed from the data room' : 'older version'}</span>
                     ) : null}
@@ -288,7 +321,7 @@ export function DocumentLibrary({
                     ) : null}
                   </td>
                   <td className="px-2 py-2 text-muted-foreground">{kindOf(row.contentType)}</td>
-                  <td className="px-2 py-2 tabular-nums">{row.status === 'PURGED' ? '—' : `${row.pageCount} pp`}</td>
+                  <td className="px-2 py-2 tabular-nums">{row.status === 'AVAILABLE' ? `${row.pageCount} pp` : '—'}</td>
                   <td className="px-2 py-2 tabular-nums text-muted-foreground">{row.createdAt.slice(0, 10)}</td>
                   <td className="px-2 py-2">
                     <Badge variant={state.tone}>{running === row.id ? 'Extracting…' : state.label}</Badge>

@@ -185,7 +185,7 @@ In dev and qa the deploy moves the worker itself, alongside the stack update (`s
 
 ## Stage: customer testing
 
-Stage is its own AWS account, shaped like live (own network, load balancer, Redis and SES; protected state; careful rollouts; sign-ups need approval) and paused when idle. Customers may test there with real documents, so its data never moves to dev or qa. It runs the signature malware scanner like dev and qa; only live gets the managed scanner.
+Stage is its own AWS account, shaped like live (own network, load balancer, Redis and SES; protected state; careful rollouts; sign-ups need approval) and paused when idle. Customers may test there with real documents, so its data never moves to dev or qa. It runs the signature malware scanner like dev and qa by default; `malwareScanner: 'guardduty'` in `config/stage.ts` turns the managed scanner on to rehearse live ([malware-scanning.md](malware-scanning.md)).
 
 ### Testing a customer's branch
 
@@ -236,8 +236,9 @@ Live is the CDK environment `prod`, deployed as the GitHub Environment **`live`*
 
 **Size:** skinny, about $150–180 a month: single-AZ `t4g.medium` database (35-day backups, deletion protection), one managed NAT gateway, micro Redis, one task each. To scale up, spread `PROD_SCALED_TARGET` (in `infra/cdk/config/prod.ts`) over `prodConfig` and deploy.
 
+**Malware scanning:** GuardDuty Malware Protection for S3 on the evidence bucket's quarantine prefix (T-103); live refuses to start without it. Checklist, prices and operating: [malware-scanning.md](malware-scanning.md).
+
 **Not yet:**
-- **Managed malware scanner** (T-103): live accepts the signature scanner for now.
 - **Auth0 SSO** (T-104): sign-in is by email code.
 
 **Interim release path** (T-101; until the packs are complete or the first customer): branch → dev → merge → `main` → dev → live. qa and stage stay parked (idle-paused), deployable by hand.
@@ -294,6 +295,6 @@ This removes the services, load balancer, database (after a final snapshot), Red
 
 ## Known gaps (slice 2 and later)
 
-- **Malware scanning:** dev, qa and stage use the built-in signature scanner (`MALWARE_SCANNER=signature`); the app refuses it in production. A managed scanner (GuardDuty Malware Protection for S3) is required before live.
+- **Malware scanning:** dev, qa and stage use the built-in signature scanner (`MALWARE_SCANNER=signature`); live uses GuardDuty Malware Protection for S3 and refuses to start without it (T-103, [malware-scanning.md](malware-scanning.md)).
 - **Other environments:** qa, stage and prod get their service blocks, domains (`qa.`, `stage.`, `app.pactlab.ai`), deploy roles, Auth0 registration (prod on its own tenant) and cost band in slice 2 (T-070).
 - **Auth0 in dev:** email-code sign-in works without it. To add Auth0, register `https://dev.pactlab.ai` callbacks on the dev tenant and add the web's Auth0 settings as secrets.

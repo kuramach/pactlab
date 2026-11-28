@@ -10,8 +10,8 @@ import type { Logger } from '@pactlab/observability';
 export async function ensureEmailEventsSubscription(input: { region: string; topicArn: string; endpoint: string; logger: Logger }): Promise<void> {
   try {
     const result = await new SNSClient({ region: input.region }).send(new SubscribeCommand({ TopicArn: input.topicArn, Protocol: 'https', Endpoint: input.endpoint, ReturnSubscriptionArn: true }));
-    input.logger.info({ topic: input.topicArn, pending: !result.SubscriptionArn || result.SubscriptionArn === 'pending confirmation' }, 'email events subscription ensured');
+    input.logger.info({ topic: input.topicArn, pending: !result.SubscriptionArn || result.SubscriptionArn === 'pending confirmation' }, 'sns subscription ensured');
   } catch (error) {
-    input.logger.warn({ topic: input.topicArn, errorClass: error instanceof Error ? error.name : 'unknown' }, 'email events subscription failed');
+    input.logger.warn({ topic: input.topicArn, errorClass: error instanceof Error ? error.name : 'unknown' }, 'sns subscription failed');
   }
 }

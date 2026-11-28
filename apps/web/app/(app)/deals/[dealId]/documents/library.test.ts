@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DocumentIntakeView } from '../../../documents/_lib/view';
-import { categoryCell } from './library';
+import { categoryCell, scanLine } from './library';
 
 const intake = (overrides: Partial<DocumentIntakeView>): { intake: DocumentIntakeView } => ({
   intake: {
@@ -35,5 +35,15 @@ describe('library category column (T-098)', () => {
 
   it('shows documents from before intake as not sorted', () => {
     expect(categoryCell({ intake: undefined }, labels)).toEqual({ label: 'Not sorted', tone: 'neutral' });
+  });
+});
+
+describe('library malware check (T-103)', () => {
+  it('says a file is being checked, then blocked or not stored, and nothing once it is ready', () => {
+    expect(scanLine({ status: 'SCANNING' })).toEqual({ text: 'Checking for malware…', alert: false });
+    expect(scanLine({ status: 'REJECTED_MALWARE' })).toEqual({ text: 'This file was blocked: it looks like malware. It was not stored.', alert: true });
+    expect(scanLine({ status: 'SCAN_FAILED' })?.text).toMatch(/couldn't be checked for malware, so it was not stored/);
+    expect(scanLine({ status: 'AVAILABLE' })).toBeNull();
+    expect(scanLine({ status: 'PURGED' })).toBeNull();
   });
 });

@@ -26,6 +26,7 @@ import { ensureEmailEventsSubscription } from './email-events/subscribe';
 import { BrandedEmailSender, emailAssets } from './email-login/branded-email';
 import { ReleaseInfo, ssmReleaseSource } from './health/release-info';
 import { SignatureMalwareScanner } from './documents/upload-policy';
+import { FixtureMalwareQuarantine, QuarantineMalwareScanner, S3MalwareQuarantine } from './documents/malware-quarantine';
 import { SecretsManagerSecretStore } from './connections/secrets-manager-store';
 import { FixtureMacroForecastProvider, ImfMacroForecastProvider } from '@pactlab/connectors';
 
@@ -60,8 +61,36 @@ const objectStore =
     : config.APP_ENV === 'local' && config.DOCUMENT_STORE_DIR
       ? new FileSystemObjectStore(config.DOCUMENT_STORE_DIR)
       : undefined;
-const malwareScanner = config.APP_ENV === 'local' || config.MALWARE_SCANNER === 'signature' ? new SignatureMalwareScanner() : undefined;
+// T-103: with GuardDuty (live, and wherever it is turned on) or the fixture, uploads wait in quarantine for the
+// verdict. Documents settle asynchronously (SCANNING, then ready or refused); the other upload paths wait for
+// the tag in the request, bounded, and fail closed.
+const quarantine =
+  config.MALWARE_SCANNER === 'guardduty' && config.DOCUMENT_BUCKET && config.DOCUMENT_KMS_KEY_ID
+    ? new S3MalwareQuarantine(new S3Client({ region: config.AWS_REGION }), config.DOCUMENT_BUCKET, config.DOCUMENT_KMS_KEY_ID)
+    : config.MALWARE_SCANNER === 'fixture'
+      ? new FixtureMalwareQuarantine()
+      : null;
+const malwareScanner = quarantine
+  ? new QuarantineMalwareScanner(quarantine, { waitMs: 60_000, pollMs: 1_000 })
+  : (config.APP_ENV === 'local' && !config.MALWARE_SCANNER) || config.MALWARE_SCANNER === 'signature'
+    ? new SignatureMalwareScanner()
+    : undefined;
 const localDocuments = objectStore && malwareScanner ? { objectStore, malwareScanner } : undefined;
+const scanVerifier = config.MALWARE_SCAN_EVENTS_TOPIC_ARN
+  ? new SnsVerifier(config.MALWARE_SCAN_EVENTS_TOPIC_ARN, async (url) => {
+      const response = await webFetcher.get(url, { maxBytes: 16 * 1024, accept: 'application/x-pem-file' });
+      if (response.status !== 200) throw new Error(`certificate fetch answered ${response.status}`);
+      return response.body.toString('utf8');
+    })
+  : null;
+const documentScanning =
+  quarantine && localDocuments
+    ? {
+        quarantine,
+        scanSettings: { sweepIntervalMs: 15_000, bucket: config.MALWARE_SCANNER === 'guardduty' ? (config.DOCUMENT_BUCKET ?? null) : null },
+        scanEvents: { verifier: scanVerifier, fetcher: webFetcher },
+      }
+    : {};
 
 // Document AI: Claude on Bedrock when AI_PROVIDER=bedrock (the task role when
 // deployed, SSO locally); otherwise every model call fails closed.
@@ -127,7 +156,7 @@ const app = await createApp(
       config.AUTH0_DOMAIN && config.AUTH0_AUDIENCE
         ? createAuth0Verifier(config.AUTH0_DOMAIN, config.AUTH0_AUDIENCE)
         : new DisabledIdentityVerifier(),
-    documents: { ...localDocuments, gateway: ai.gateway },
+    documents: { ...localDocuments, ...documentScanning, gateway: ai.gateway },
     // Large imports run on the worker when Redis is configured (the worker shares the store).
     ...(localDocuments ? { uploads: { ...localDocuments, importQueue: config.REDIS_URL ? new BullMqImportQueue(config.REDIS_URL) : null } } : {}),
     aiStatus: ai.status,
@@ -235,6 +264,10 @@ await app.listen({ port: config.API_PORT, host: '0.0.0.0' });
 // Once listening, so SNS's confirmation can reach this release (T-109). Deployed, /v1 shares the web origin.
 if (config.EMAIL_EVENTS_TOPIC_ARN && config.AWS_REGION && config.APP_ENV !== 'local') {
   void ensureEmailEventsSubscription({ region: config.AWS_REGION, topicArn: config.EMAIL_EVENTS_TOPIC_ARN, endpoint: new URL('/v1/email-events/sns', config.APP_WEB_ORIGIN).toString(), logger });
+}
+// GuardDuty's scan events (T-103) reach the API the same way; without them the sweep reads the tags.
+if (config.MALWARE_SCAN_EVENTS_TOPIC_ARN && config.AWS_REGION && config.APP_ENV !== 'local') {
+  void ensureEmailEventsSubscription({ region: config.AWS_REGION, topicArn: config.MALWARE_SCAN_EVENTS_TOPIC_ARN, endpoint: new URL('/v1/malware-scans/sns', config.APP_WEB_ORIGIN).toString(), logger });
 }
 logger.info({ port: config.API_PORT, env: config.APP_ENV, ai: ai.status.provider }, 'api listening');
 // Deployed: prove the task role reaches Bedrock, logged by error class only (T-096).

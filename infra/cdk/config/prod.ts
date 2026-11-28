@@ -67,8 +67,8 @@ export const prodConfig: EnvironmentConfig = {
     worker: { cpu: 256, memoryMiB: 512, desiredCount: 1 },
     // Its own SES identity for pactlab.ai, with MAIL FROM mail.pactlab.ai (the DNS already in place covers it).
     email: { identityDomain: 'pactlab.ai', from: 'Pactlab <no-reply@pactlab.ai>' },
-    // ACCEPTED RISK (Kumar, 2026-11-05): the signature scanner until the managed one lands (T-103).
-    malwareScanner: 'signature',
+    // GuardDuty Malware Protection for S3 on the quarantine prefix (T-103, Kumar 2026-11-28); live refuses to start without it.
+    malwareScanner: 'guardduty',
     // Claude access is per account; until AWS enables the app's 5.5 defaults here, the same models as the others.
     bedrock: {
       // Any Bedrock model may be chosen in Admin → AI models (Kumar, 2026-11-20: "All Bedrock models"); data stays in the account.
