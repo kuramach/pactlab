@@ -1402,7 +1402,7 @@ export const ARCS: Arc[] = [
       },
       {
         title: 'Enterprise SSO',
-        body: 'Your team signs in with the identity provider you already trust — Microsoft Entra ID, Okta, or Google Workspace. Tenant isolation is enforced in the database itself.',
+        body: 'On Firm, your team signs in with the identity provider you already trust — Microsoft Entra ID, Okta, or Google Workspace — set up with you on request. Tenant isolation is enforced in the database itself.',
         icon: 'KeyRound',
       },
     ],
@@ -1747,7 +1747,7 @@ export const PLANS: readonly Plan[] = [
     price: null,
     cadence: 'talk to us',
     alternatives: [],
-    includes: ['Higher pact volumes', 'Company single sign-on', 'Sell-side pacts for running a sale', 'Invoice billing and priority support', 'Confidential data in your AI assistant'],
+    includes: ['Higher pact volumes', 'Company single sign-on, set up on request', 'Sell-side pacts for running a sale', 'Invoice billing and priority support', 'Confidential data in your AI assistant'],
   },
 ];
 

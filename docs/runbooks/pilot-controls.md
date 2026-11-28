@@ -46,7 +46,7 @@ false`) until each adapter's live client is verified against the provider's
 | Control                    | Status             | Enforced by                                                            | Runbook                                                              |
 | -------------------------- | ------------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | Tenant isolation           | in place           | PostgreSQL RLS + allow/deny tests                                      | [suspected-cross-tenant-access.md](suspected-cross-tenant-access.md) |
-| Single sign-on             | **gap**            | API validates Auth0 tokens + `org_id`; web sign-in not wired           | [sso-setup.md](sso-setup.md)                                         |
+| Single sign-on             | ready to switch on | Built and tested; enabled per customer on Firm (live: T-104)           | [sso-setup.md](sso-setup.md)                                         |
 | Access review              | procedure          | Monthly, signed off                                                    | [access-review.md](access-review.md)                                 |
 | Tamper-evident audit log   | in place           | Per-org hash chain; app role has SELECT/INSERT only                    | [audit-export.md](audit-export.md)                                   |
 | Audit export               | **gap**            | Object Lock archive bucket provisioned; export endpoint not built      | [audit-export.md](audit-export.md)                                   |

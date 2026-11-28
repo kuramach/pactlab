@@ -78,6 +78,8 @@ export const prodConfig: EnvironmentConfig = {
     },
     // Pactlab signing (T-136): BoldSign's SANDBOX account until the production go; envelopes go to test recipients only.
     signing: { providers: ['boldsign'] },
+    // Company SSO (T-104): built and off until the first Firm customer asks; scripts/auth0-live-setup.sh switches it on.
+    companySso: 'auth0',
     // A new organization waits for an operator's approval.
     signupRequiresApproval: true,
     // Emailed on every sign-up waiting for approval, so nobody waits unnoticed (Kumar, 2026-11-05).
