@@ -1,0 +1,35 @@
+import type { Localized } from '@pactlab/ui';
+import type { shell as source } from '../en/shell';
+
+export const shell: Localized<typeof source> = {
+  mainMenu: 'Principal',
+  sections: { organization: 'Organisation', developers: 'Développeurs', pactlab: 'Pactlab' },
+  nav: {
+    home: 'Accueil',
+    deals: 'Mes opérations',
+    start: 'Lancer un Pact',
+    comparables: 'Comparables',
+    reports: 'Rapports',
+    audit: 'Journal d’audit',
+    controls: 'Contrôles du pilote',
+    api: 'API',
+    claude: 'Utiliser avec Claude',
+    settings: 'Paramètres',
+    admin: 'Console d’administration',
+  },
+  onPactlab: 'sur Pactlab',
+  home: 'Accueil Pactlab',
+  brandHome: 'Accueil {name}',
+  organization: 'Organisation',
+  switchOrganization: 'Changer d’organisation',
+  notifications: 'Notifications',
+  notificationsUnread: 'Notifications, {count} non lues',
+  openMenu: 'Ouvrir le menu',
+  signIn: 'Se connecter',
+  startPact: 'Lancer un Pact',
+  settings: 'Paramètres',
+  accountMenu: 'Menu du compte',
+  noOrganization: 'Aucune organisation active',
+  bugsSubmitted: 'Bogues signalés',
+  signOut: 'Se déconnecter',
+};
