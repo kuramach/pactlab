@@ -1,3 +1,4 @@
+import { lineLoginUrl, parseLineWebhook, verifyLineSignature } from './line.adapter';
 import { parseTelegramUpdate } from './telegram.adapter';
 import { plainText } from './chat-common';
 import { parseSlackInbound, SLACK_BOT_SCOPES, slackBlocks, verifySlackSignature } from './slack.adapter';
@@ -5,6 +6,10 @@ import { parseTeamsActivity, safeServiceUrl, teamsCard } from './teams.adapter';
 import {
   ChannelSendError,
   type ChatMessage,
+  type LineChannel,
+  type LineEvent,
+  type LineLoginResult,
+  type LineQuota,
   type SlackApp,
   type SlackInbound,
   type SlackInstall,
@@ -243,5 +248,67 @@ export class FixtureTeamsBot implements TeamsBot {
     const tenantId = this.signIns.get(code);
     if (!tenantId) throw new ChannelSendError('TeamsSignIn400');
     return { tenantId };
+  }
+}
+
+/** One message the fixture LINE account "pushed": the exact body the live adapter would send. */
+export interface FixtureLineMessage {
+  readonly channel: 'LINE';
+  readonly to: string;
+  readonly sender: 'Pactlab';
+  readonly text: string;
+  readonly retryKey: string;
+  readonly payload: { readonly to: string; readonly messages: readonly { readonly type: 'text'; readonly text: string }[] };
+}
+
+/**
+ * LINE without LINE (T-182): a login code stands for a person who signed in; friends are a set; pushes
+ * land in `outbox`. As LINE does, a push to someone who is not a friend is accepted and not delivered,
+ * and only delivered pushes count toward the month's allowance.
+ */
+export class FixtureLine implements LineChannel {
+  readonly name = 'FIXTURE' as const;
+  readonly friendUrl = 'https://line.me/R/ti/p/@pactlab-fixture';
+  readonly outbox: FixtureLineMessage[] = [];
+  /** `code` → the LINE user who signed in with it. */
+  readonly logins = new Map<string, string>();
+  readonly friends = new Set<string>();
+  /** This month's allowance; null means LINE sets none. */
+  limit: number | null = 200;
+  used = 0;
+  private readonly accepted = new Set<string>();
+
+  constructor(readonly channelSecret = 'fixture-line-secret') {}
+
+  loginUrl(input: { state: string; nonce: string; codeChallenge: string; redirectUri: string }): string {
+    return lineLoginUrl('1234567890', input, 'https://access.line.fixture.test/oauth2/v2.1/authorize');
+  }
+
+  async completeLogin(input: { code: string }): Promise<LineLoginResult> {
+    const userId = this.logins.get(input.code);
+    if (!userId) throw new ChannelSendError('LineLogin400');
+    this.logins.delete(input.code);
+    return { userId, friend: this.friends.has(userId) };
+  }
+
+  async push(userId: string, text: string, retryKey: string): Promise<void> {
+    if (this.accepted.has(retryKey)) return;
+    if (this.limit !== null && this.used >= this.limit) throw new ChannelSendError('LineMonthlyLimit');
+    this.accepted.add(retryKey);
+    if (!this.friends.has(userId)) return;
+    this.used += 1;
+    this.outbox.push({ channel: 'LINE', to: userId, sender: 'Pactlab', text, retryKey, payload: { to: userId, messages: [{ type: 'text', text }] } });
+  }
+
+  verifySignature(rawBody: Uint8Array, headers: Headers): boolean {
+    return verifyLineSignature(this.channelSecret, rawBody, headers.get('x-line-signature'));
+  }
+
+  parseWebhook(rawBody: Uint8Array): LineEvent[] {
+    return parseLineWebhook(rawBody);
+  }
+
+  async quota(): Promise<LineQuota> {
+    return { limit: this.limit, used: this.used };
   }
 }

@@ -1,7 +1,9 @@
 import type { ContactProfileView, MaskedMemberContactView, Page } from '@pactlab/contracts';
 import { PHONE_COUNTRIES } from '@pactlab/domain';
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, PageHeader } from '@pactlab/ui';
+import { getI18n } from '../../../../lib/i18n/server';
 import { getSessionContext } from '../../../../lib/session';
+import { LineCard } from './line-card';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../../_components/pager';
 import { apiGet } from '../../deals/_lib/api';
 import { ApiState } from '../../deals/_lib/states';
@@ -21,6 +23,8 @@ const DONE: Record<string, string> = {
   disconnected: 'Disconnected. Pactlab will not message you there again.',
   'slack-sent': 'Pactlab sent you a direct message in Slack. Open it and choose "Yes, connect me". It expires in 10 minutes.',
   'teams-sent': 'Pactlab sent you a message in Microsoft Teams. Open it and choose "Yes, connect me". It expires in 10 minutes.',
+  'line-connected': 'LINE is connected.',
+  'line-add-friend': 'You signed in with LINE. Add the Pactlab account as a friend to finish.',
 };
 
 const ERRORS: Record<string, string> = {
@@ -38,6 +42,11 @@ const ERRORS: Record<string, string> = {
   NOT_FOUND_IN_WORKSPACE: 'No one with your email was found there. In Teams, open the Pactlab app first; in Slack, check your workspace uses the same email.',
   SLACK_OFF: 'Slack is not set up on this Pactlab yet.',
   TEAMS_OFF: 'Microsoft Teams is not set up on this Pactlab yet.',
+  LINE_OFF: 'LINE is not set up on this Pactlab yet.',
+  LINE_CANCELLED: 'LINE Login was cancelled. Nothing was connected.',
+  LINE_LOGIN_FAILED: 'LINE Login did not finish. Try Connect LINE again.',
+  LINK_EXPIRED: 'That LINE sign-in has expired or was already used. Try Connect LINE again.',
+  LINE_ALLOWANCE_REACHED: 'Pactlab has sent all its LINE messages for this month. Alerts still reach you by email; LINE resumes next month.',
   ERROR: 'That did not work. If you tried several times, wait 15 minutes and try again.',
 };
 
@@ -52,7 +61,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   const step = typeof params['step'] === 'string' ? params['step'] : null;
   const done = typeof params['done'] === 'string' ? DONE[params['done']] : undefined;
   const error = typeof params['error'] === 'string' ? (ERRORS[params['error']] ?? ERRORS['ERROR']) : undefined;
-  const session = await getSessionContext();
+  const [session, t] = await Promise.all([getSessionContext(), getI18n()]);
   const admin = session.kind === 'signed-in' && (session.organization?.role === 'ORG_OWNER' || session.organization?.role === 'ORG_ADMIN');
   const position = readPage(params, 'members');
   const [profile, members] = await Promise.all([
@@ -173,6 +182,8 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           )}
         </CardContent>
       </Card>
+
+      <LineCard t={t} profile={me} />
 
       <Card id="whatsapp">
         <CardHeader>

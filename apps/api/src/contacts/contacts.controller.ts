@@ -4,9 +4,11 @@ import {
   contactChannelParamsSchema,
   contactCodeSchema,
   contactEmailStartSchema,
+  lineCallbackSchema,
   whatsappStartSchema,
   type ContactCodeBody,
   type ContactEmailStartBody,
+  type LineCallbackBody,
   type PageQuery,
   type WhatsAppStartBody,
 } from '@pactlab/contracts';
@@ -68,6 +70,21 @@ export class ContactsController {
     return this.service.telegramLink(tenant);
   }
 
+  /** Connect LINE (T-182): the LINE Login page to go to. */
+  @Post('line')
+  @HttpCode(200)
+  @NoDemo()
+  line(@Tenant() tenant: TenantContext) {
+    return this.service.lineLogin(tenant);
+  }
+
+  @Post('line/callback')
+  @HttpCode(200)
+  @NoDemo()
+  lineCallback(@Tenant() tenant: TenantContext, @Body(new ZodValidationPipe(lineCallbackSchema)) body: LineCallbackBody) {
+    return this.service.lineCallback(tenant, body);
+  }
+
   @Post('whatsapp')
   @HttpCode(202)
   @NoDemo()
@@ -96,6 +113,17 @@ export class ContactsController {
   }
 }
 
+/** Operator console (T-182): this month's LINE sends against the allowance; 403 to anyone not a platform operator. */
+@Controller('v1/admin/line-allowance')
+export class LineAllowanceController {
+  constructor(@Inject(ContactsService) private readonly service: ContactsService) {}
+
+  @Get()
+  status(@Tenant() tenant: TenantContext) {
+    return this.service.lineAllowanceStatus(tenant);
+  }
+}
+
 /** Organization owners and admins: members' contact details, masked, keyset-paged; each read audited. */
 @Controller('v1/organization/contacts')
 export class OrganizationContactsController {
@@ -109,7 +137,7 @@ export class OrganizationContactsController {
 
 const subscriptionQuery = z.object({ 'hub.mode': z.string().max(32).optional(), 'hub.verify_token': z.string().max(256).optional(), 'hub.challenge': z.string().max(128).optional() });
 
-/** Provider webhooks. Public: Telegram's secret-token header and Meta's body signature are the proof. */
+/** Provider webhooks. Public: Telegram's secret-token header, and Meta's and LINE's body signatures, are the proof. */
 @Controller('v1/webhooks')
 export class ContactWebhooksController {
   constructor(@Inject(ContactsService) private readonly service: ContactsService) {}
@@ -126,6 +154,15 @@ export class ContactWebhooksController {
       update = null;
     }
     return this.service.telegramWebhook(headersOf(request), update);
+  }
+
+  /** LINE (T-182): `x-line-signature` over the raw body is the proof. */
+  @Public()
+  @Post('line')
+  @HttpCode(200)
+  line(@Req() request: FastifyRequest) {
+    const body = request.body;
+    return this.service.lineWebhook(Buffer.isBuffer(body) ? body : Buffer.alloc(0), headersOf(request));
   }
 
   @Public()

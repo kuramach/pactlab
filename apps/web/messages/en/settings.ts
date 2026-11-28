@@ -16,7 +16,7 @@ export const settings = {
     limits: 'At most {cap} alerts a day across every channel, and one per pact every {fold} minutes; later events on that pact go out together in the next one.',
     channelsLegend: 'Send urgent alerts to',
     notLinked: 'not connected',
-    linkOnProfile: 'Connect Telegram, Slack or Teams on your profile.',
+    linkOnProfile: 'Connect Telegram, LINE, Slack or Teams on your profile.',
     profileLink: 'Your profile',
     save: 'Save channels',
     saved: 'Channels saved.',
@@ -24,6 +24,7 @@ export const settings = {
     channels: {
       WEB_PUSH: 'Alerts on your devices',
       TELEGRAM: 'Telegram',
+      LINE: 'LINE',
       SLACK: 'Slack',
       TEAMS: 'Microsoft Teams',
       WHATSAPP: 'WhatsApp',
@@ -48,5 +49,30 @@ export const settings = {
       remove: 'Remove',
       removed: 'Device removed.',
     },
+  },
+  /** Your profile → LINE (T-182): LINE Login, then the friend step; messages in English and Japanese. */
+  line: {
+    title: 'LINE',
+    description: 'Free. Pactlab messages you in LINE when a pact needs you, in English and Japanese, with no deal details, only a link.',
+    connect: 'Connect LINE',
+    connectHint: 'Opens LINE Login. Sign in, then add the Pactlab account as a friend: Pactlab can only message its friends. The link works once, for 10 minutes.',
+    connected: 'Connected',
+    verified: 'Verified',
+    since: 'since {date}',
+    test: 'Send a test message',
+    disconnect: 'Disconnect LINE',
+    blockHint: 'You can also disconnect from LINE: block the Pactlab account.',
+    waiting: 'You signed in with LINE. One step left: add the Pactlab account as a friend, then come back here.',
+    addFriend: 'Add Pactlab as a friend',
+    check: 'I have added it',
+    off: 'LINE is not set up on this Pactlab yet.',
+  },
+  /** Operator console (T-182): LINE's monthly allowance. */
+  lineAllowance: {
+    usage: 'LINE this month: {sent} of {cap} messages.',
+    reached: 'LINE monthly allowance reached',
+    reachedDetail: '{sent} of {cap} LINE messages sent this month. Nothing more goes out on LINE until next month; email and the inbox still carry every alert.',
+    provider: 'LINE reports {used} used{limit}.',
+    providerLimit: ' of {limit}',
   },
 };
