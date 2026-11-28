@@ -144,3 +144,8 @@ The console screen (T-177b), Stripe checkout from a quote and refunds (T-177c), 
 - **Consuming a quote** (`app_pricing_quote_consume`, `pactQuotes.consume`) exists and is tested (cap, per-organization cap, expiry); T-177c calls it from checkout.
 - **Partner codes** are stored as typed with no discount until T-093.
 
+
+## As built (T-177b, 2026-11-28): the console screen
+- **Admin → Pricing** (`apps/web/app/admin/pricing.tsx`): a market switcher (USD, GBP, EUR, JPY, INR), the live book, one draft to edit, a preview of the draft against the live version, and the version history; a second view for pact promo codes. The console layout already shows "not found" to anyone who is not a platform operator, and the API answers 403 to every `/v1/admin/pricing` route (tested, preview and publish included).
+- **History says who and what:** `GET /v1/admin/pricing/books` now returns each version with `createdByName`, `publishedByName`, `basedOnVersion` and `changes` (each field that differs from the version it was drafted from, before and after). Names resolve under the operator's tenant, so an operator in another organization reads as "an operator". No schema change.
+- **Preview sizes** (`previewSampleSizes` in `packages/contracts`): $10M, $25M, $50M, $100M, $250M and $500M, and in GBP, EUR, JPY and INR the same at the FX snapshot of the approved local books (28 Nov 2026), rounded. They are display samples only; nothing is converted when quoting.

@@ -30,8 +30,11 @@ Stripe is the source of truth for money. Pactlab mirrors it to decide whether a 
 - **Guessing:** wrong codes are limited to 20 an hour per address.
 - **To stop a code:** Admin → Promo codes → Deactivate.
 
-## Per-deal price books and pact promos (T-177a, ADR 0061)
-There is no console screen yet (T-177b); operators use the API under `/v1/admin/pricing`.
+## Per-deal price books and pact promos (T-177a, T-177b, ADR 0061)
+Operators use **Admin → Pricing** (T-177b); the same calls are under `/v1/admin/pricing` for scripts.
+- **Change a price in the console:** pick the market, **Start a draft from vN**, edit the figures (clear a band's basis points to remove it; the last band's "up to" stays empty), **Save and preview** to see $10M–$500M (or the same in that market's currency) quoted against the draft and the live version side by side, then **Publish** (blank effective time is now; a later time schedules it). The version history shows who drafted and published each version, when, and what changed from the version it was drafted from. Publishing needs a sign-in within 8 hours.
+- **A first book for a market:** with no book yet, **Suggest a draft** converts another market's live version at a rate you state (kept with the version) and rounds it in that currency; edit it to the local figures (`docs/pricing-research.md`, local market books) before publishing.
+- **Pact promos in the console:** **Pricing → Promo codes for pacts** lists each code's effect, markets, scope, window, caps and uses by market, creates codes (any organization or pilots only; named-organization codes still go through the API), and pauses, resumes or expires them.
 - **Markets:** USD v1 is seeded ($5,000 fixed; 5, 2 and 1 bps; $50,000 cap; $5,000 pilot). GBP, EUR, JPY and INR refuse quotes until a book is published for them.
 - **Change a price:** `POST /v1/admin/pricing/books/drafts` with `fromVersionId` (or `suggest` to start a new market from a converted book, rate and date kept), edit it with `PUT …/drafts/:id`, compare with `POST …/drafts/:id/preview`, then `POST …/drafts/:id/publish` (now, or a later `effectiveFrom`; never earlier). A published version never changes: an edit answers 422 `VERSION_PUBLISHED`. Fresh quotes use the new version from its effective time, with no deploy.
 - **Quotes:** owners and admins quote with `POST /v1/pricing/quotes`; a quote keeps its version's price for 30 days and re-shows from its stored lines (`GET /v1/pricing/quotes/:id`).

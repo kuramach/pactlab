@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pactQuoteRequestSchema, priceBookSchema } from './pricing';
+import { pactQuoteRequestSchema, previewPriceBookSchema, previewSampleSizes, priceBookSchema, PRICING_MARKETS } from './pricing';
 
 const book = {
   currency: 'USD',
@@ -38,5 +38,20 @@ describe('pactQuoteRequestSchema', () => {
   it('keeps the partner and promo codes as separate fields', () => {
     expect(pactQuoteRequestSchema.parse({ currency: 'JPY', enterpriseValue: '10000000000' })).toEqual({ currency: 'JPY', enterpriseValue: '10000000000', partnerCode: null, promoCode: null });
     expect(pactQuoteRequestSchema.safeParse({ currency: 'USD', enterpriseValue: '1', code: 'X' }).success).toBe(false);
+  });
+});
+
+describe('previewSampleSizes', () => {
+  it('previews $10M to $500M, and the same in each market’s currency, as amounts the preview accepts', () => {
+    expect(previewSampleSizes('USD').map((size) => size.amount)).toEqual(['10000000', '25000000', '50000000', '100000000', '250000000', '500000000']);
+    expect(previewSampleSizes('JPY')[3]).toEqual({ usd: '100000000', amount: '15950000000' });
+    expect(previewSampleSizes('INR')[0]).toEqual({ usd: '10000000', amount: '930000000' });
+    for (const market of PRICING_MARKETS) {
+      expect(previewPriceBookSchema.safeParse({ enterpriseValues: previewSampleSizes(market).map((size) => size.amount) }).success, market).toBe(true);
+    }
+  });
+
+  it('falls back to the dollar figures for a market it does not list', () => {
+    expect(previewSampleSizes('CAD').map((size) => size.amount)).toEqual(previewSampleSizes('USD').map((size) => size.amount));
   });
 });

@@ -104,6 +104,10 @@ describe('pact pricing storage', () => {
     expect((await call('POST', `/v1/admin/pricing/books/drafts/${draft.body['id']}/preview`, { enterpriseValues: ['100000000'] }, opsToken)).body).toMatchObject({ draft: [{ total: '33500.00' }], live: [{ total: '32500.00' }] });
     const published = await call('POST', `/v1/admin/pricing/books/drafts/${draft.body['id']}/publish`, {}, opsToken);
     expect(published.body).toMatchObject({ status: 'PUBLISHED', version: 2 });
+    // The history says who changed what, and when (T-177b).
+    const history = await call('GET', '/v1/admin/pricing/books?currency=USD&limit=1', undefined, opsToken);
+    expect(history.body['items']).toMatchObject([{ version: 2, basedOnVersion: 1, createdByName: 'Ops (synthetic)', publishedByName: 'Ops (synthetic)', changes: [{ field: 'fixedFee', from: '5000.00', to: '6000.00' }] }]);
+    expect((history.body['items'] as Body[])[0]?.['publishedAt']).toEqual(expect.any(String));
 
     expect((await quote(buyer, 'USD', '100000000')).body).toMatchObject({ quote: { bookVersion: 2, fixed: '6000.00', total: '33500.00' } });
     expect((await call('GET', `/v1/pricing/quotes/${id}`, undefined, buyer)).raw).toBe(before);
@@ -168,6 +172,9 @@ describe('pact pricing storage', () => {
       ['POST', '/v1/admin/pricing/books/drafts', { fromVersionId: (await liveUsd())['id'] }],
       ['GET', '/v1/admin/pricing/promos', undefined],
       ['POST', '/v1/admin/pricing/promos', { code: 'SNEAKY-1', description: 'x', effect: 'WAIVE_VARIABLE' }],
+      ['POST', `/v1/admin/pricing/books/drafts/${(await liveUsd())['id']}/preview`, { enterpriseValues: ['10000000'] }],
+      ['POST', `/v1/admin/pricing/books/drafts/${(await liveUsd())['id']}/publish`, {}],
+      ['PATCH', `/v1/admin/pricing/promos/${(await liveUsd())['id']}`, { status: 'PAUSED' }],
     ] as const) {
       expect((await call(method, url, payload, buyer)).status, `${method} ${url}`).toBe(403);
     }

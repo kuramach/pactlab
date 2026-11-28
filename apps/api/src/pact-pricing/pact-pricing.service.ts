@@ -5,6 +5,7 @@ import type {
   Page,
   PactQuoteCreate,
   PriceBookDraftBody,
+  PriceBookHistoryView,
   PriceBookPreviewView,
   PriceBookVersionView,
   PricingPromoRedemptionView,
@@ -12,7 +13,7 @@ import type {
   StoredPactQuoteView,
   UpdatePricingPromo,
 } from '@pactlab/contracts';
-import { billing, OperatorRequiredError, pactQuotes, PricingStorageError, priceBooks, pricingPromos, type PrismaClient, type PricingPromoRow, type StoredPriceBook, type StoredQuote } from '@pactlab/db';
+import { billing, OperatorRequiredError, pactQuotes, PricingStorageError, priceBooks, pricingPromos, withTenant, type PrismaClient, type PricingPromoRow, type StoredPriceBook, type StoredQuote } from '@pactlab/db';
 import {
   checkoutPromo,
   priceBookProblems,
@@ -27,6 +28,7 @@ import {
   type TenantContext,
 } from '@pactlab/domain';
 import { keyedHash } from '../email-login/client-address';
+import { bookChanges } from './book-changes';
 import { PRISMA } from '../tokens';
 
 export const PACT_PRICING = Symbol('PACT_PRICING');
@@ -194,9 +196,29 @@ export class PactPricingService {
 
   // --- Operators: books ------------------------------------------------------------------------
 
-  async books(tenant: TenantContext, currency: string | null, request: { cursor?: string | undefined; limit: number }): Promise<Page<PriceBookVersionView>> {
+  /** Version history, newest first: who drafted and published each version, and what changed from the one it was based on. */
+  async books(tenant: TenantContext, currency: string | null, request: { cursor?: string | undefined; limit: number }): Promise<Page<PriceBookHistoryView>> {
     const page = await mapped(() => priceBooks.page(this.prisma, tenant.userId, currency, request));
-    return { ...page, items: page.items.map(versionView) };
+    const basedOnIds = [...new Set(page.items.flatMap((item) => (item.basedOnVersionId ? [item.basedOnVersionId] : [])))];
+    const basedOn = new Map((await Promise.all(basedOnIds.map((id) => mapped(() => priceBooks.get(this.prisma, tenant.userId, id))))).flatMap((stored) => (stored ? [[stored.id, stored] as const] : [])));
+    const userIds = [...new Set(page.items.flatMap((item) => [item.createdBy, item.publishedBy]).filter((id): id is string => id !== null))];
+    // bounded: the people who drafted or published the versions on this one page.
+    const people = await withTenant(this.prisma, tenant, (tx) => tx.user.findMany({ where: { id: { in: userIds } }, select: { id: true, displayName: true } }));
+    // Operators outside the reader's organization are not visible to it (RLS); they read as "an operator".
+    const names = new Map(people.map((person) => [person.id, person.displayName]));
+    return {
+      ...page,
+      items: page.items.map((item) => {
+        const before = item.basedOnVersionId ? basedOn.get(item.basedOnVersionId) : undefined;
+        return {
+          ...versionView(item),
+          createdByName: item.createdBy ? (names.get(item.createdBy) ?? null) : null,
+          publishedByName: item.publishedBy ? (names.get(item.publishedBy) ?? null) : null,
+          basedOnVersion: before?.version ?? null,
+          changes: before ? bookChanges(before, item) : [],
+        };
+      }),
+    };
   }
 
   private async version(tenant: TenantContext, id: string): Promise<StoredPriceBook> {
