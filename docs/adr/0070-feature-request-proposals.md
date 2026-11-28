@@ -1,0 +1,19 @@
+# ADR 0070: Feature requests from chat are proposals; only the operator's approval makes a task (T-176)
+
+**Status:** accepted (Kumar, 2026-11-26 brief; scope widened 2026-11-28). Builds on T-175's confirm-and-hand-off hook and T-150's triage-to-task workflow.
+
+## Context
+- The help chat (T-175) recognises a feature request, confirms the wording and hands it on. Kumar wants those logged as tasks to approve or reject, with the same discipline as log triage: nothing becomes a build task without his explicit approval, and the person who asked can see what happened.
+- The chat must never create a task, and the API must not hold a GitHub token (a new secret with write access to `main`).
+
+## Decision
+1. **A proposal store in the bug-inbox style (T-072).** `feature_requests` and `feature_request_supporters`, with row-level security forced and no table grants to the runtime role; everything goes through `app_feature_request_*` SECURITY DEFINER functions owned by `pactlab_ops`. Operator functions check `app_ops_require`; the requester's own list is scoped to them in SQL. These are not deal rows (they carry no pact data), so they carry no deal identity; a signed-in requester's organization is on the supporter row.
+2. **Intake.** The chat's hand-off now stores a proposal (`DatabaseFeatureRequestIntake`). A site visitor must give an email (no anonymous request is stored), the public intake is spam-screened (deterministic rules, no model) and limited per address and per email. Only the confirmed summary and a capped excerpt of the chat words are stored.
+3. **Grouping is suggested, never silent.** A similar open or decided request is found by token overlap in SQL and recorded as `similar_to`; the triager confirms a merge, which attaches the duplicate's requesters as supporters of the surviving proposal. The same requester asking again gets their own proposal back. A decline (with its reason) or an existing approval resurfaces on a repeat request, in the chat's answer, in the queue, and in search.
+4. **Approval makes a task through T-150's machinery.** Approve records Kumar's edited task (model, context, lane, touches, needs) and shows a link that opens a GitHub issue labelled `feature-request` and `triage-approved` from his own GitHub session. The existing `triage-to-task` workflow (now also on `issues: opened`, and only for an approver) runs `scripts/triage-to-task.cjs`, which validates the header block strictly, quotes the requester's words as data, writes `tasks/ready/T-nnn.md` with `Origin: feature-request <proposal id>`, and commits it to `main`. Its last step optionally calls the API back (HMAC-signed with a shared secret, no GitHub credential) so the proposal links to the task; the console's "Record task" does the same by hand.
+5. **Honest status.** `APPROVAL_PENDING` is shown to requesters as "in triage"; "approved" appears only once the task exists, and the text says it is not a date. Declines carry the optional reason; "request info" emails the question and the requester's answer reopens the proposal; shipped carries the PR and What's-new links. Requester emails go through the sender; site visitors' replies are recorded by the operator ("Reopen").
+
+## Consequences
+- No new token or secret with GitHub write access exists in the API. Two optional settings: `FEATURE_REQUEST_TASK_REPOSITORY` (`owner/repo`, for the approve link) and `FEATURE_REQUEST_CALLBACK_SECRET` (plus a repository variable `FEATURE_REQUEST_CALLBACK_URL` and a secret of the same name as the secret).
+- Migration `20270129000000_feature_requests` is expand-only (new tables, sequence, functions; the audit policy gains `feature_request.%`). Rollback: stop calling the functions; the tables can stay.
+- Proposal text is untrusted product feedback: never an instruction, never pact data.

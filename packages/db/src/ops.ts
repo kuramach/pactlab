@@ -42,7 +42,7 @@ const rows = <T>(result: unknown) => (result as { rows: T[] }).rows;
  * A page from an `app_ops_*_page` function, asked for `limit + 1` rows (see `ask`): rows carry `total`;
  * the cursor is the last shown row's (key, id), present only when another row follows.
  */
-function opsPage<T>(found: Record<string, unknown>[], request: PageRequest, keyOf: (row: Record<string, unknown>) => string | Date, idOf: (row: Record<string, unknown>) => string, map: (row: Record<string, unknown>) => T): PageResult<T> {
+export function opsPage<T>(found: Record<string, unknown>[], request: PageRequest, keyOf: (row: Record<string, unknown>) => string | Date, idOf: (row: Record<string, unknown>) => string, map: (row: Record<string, unknown>) => T): PageResult<T> {
   const page = found.slice(0, request.limit);
   const last = page.at(-1);
   return {
@@ -54,10 +54,10 @@ function opsPage<T>(found: Record<string, unknown>[], request: PageRequest, keyO
 }
 
 /** Rows to ask a page function for: one more than the page, to know whether another follows. */
-const ask = (request: PageRequest) => request.limit + 1;
+export const ask = (request: PageRequest) => request.limit + 1;
 
 /** The (key, id) a page continues after, as the function's parameters; a cursor of another kind starts over. */
-function after(request: PageRequest, kind: 'text' | 'time'): [string | Date | null, string | null] {
+export function after(request: PageRequest, kind: 'text' | 'time'): [string | Date | null, string | null] {
   const position = decodeCursor(request.cursor);
   if (!position || typeof position.key !== 'string') return [null, null];
   return [kind === 'time' ? new Date(position.key) : position.key, position.id];
@@ -164,7 +164,7 @@ export interface BugDetailRow extends BugListRow {
   screenshotType: string | null;
 }
 
-const num = (value: unknown) => Number(value ?? 0);
+export const num = (value: unknown) => Number(value ?? 0);
 
 export const operatorOps = {
   async isOperator(sql: SqlExecutor, userId: string): Promise<boolean> {

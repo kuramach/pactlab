@@ -69,7 +69,9 @@ import { SpvModule } from './spv/spv.module';
 import { BrandModule } from './brand/brand.module';
 import { FeatureCardsModule } from './feature-cards/feature-cards.module';
 import { SupportChatModule } from './support-chat/support-chat.module';
-import { EmailFeatureRequestIntake, type FeatureRequestIntake } from './support-chat/feature-request-intake';
+import { type FeatureRequestIntake } from './support-chat/feature-request-intake';
+import { DatabaseFeatureRequestIntake } from './feature-requests/database-feature-request-intake';
+import { FeatureRequestsModule } from './feature-requests/feature-requests.module';
 import { EmailEventsModule } from './email-events/email-events.module';
 import type { SnsVerifier } from './email-events/sns';
 import { HttpsWebFetcher, type WebFetcher } from './common/safe-fetch';
@@ -193,6 +195,11 @@ export interface AppDependencies {
    * address, so the panel offers the contact address instead; `featureIntake` defaults to emailing the team.
    */
   supportChat?: { teamEmail: string | null; featureIntake?: FeatureRequestIntake };
+  /**
+   * Feature-request triage (T-176): `taskRepository` (`owner/repo`) is where the approve link opens the issue the
+   * triage-to-task workflow files as a task; `callbackSecret` signs that workflow's callback. Both optional.
+   */
+  featureRequests?: { taskRepository?: string | null; callbackSecret?: string | null };
   /** Pack and finding-rule registries. Omitted: the domain registries (tests inject a test-only rule). */
   packs?: PackRegistry;
 }
@@ -388,9 +395,15 @@ export class AppModule {
           gateway: deps.documents?.gateway ?? new NotConfiguredClaudeGateway(),
           emailSender: deps.emailLogin?.emailSender ?? null,
           teamEmail: deps.supportChat?.teamEmail ?? null,
-          featureIntake:
-            deps.supportChat?.featureIntake ??
-            (deps.emailLogin?.emailSender && deps.supportChat?.teamEmail ? new EmailFeatureRequestIntake(deps.emailLogin.emailSender, deps.supportChat.teamEmail) : null),
+          // Confirmed requests become proposals in the triage queue (T-176); the chat can never create a task.
+          featureIntake: deps.supportChat?.featureIntake ?? new DatabaseFeatureRequestIntake(deps.prisma, deps.logger, { sender: deps.emailLogin?.emailSender ?? null, address: deps.supportChat?.teamEmail ?? null }),
+        }),
+        FeatureRequestsModule.register({
+          emailSender: deps.emailLogin?.emailSender ?? null,
+          teamEmail: deps.supportChat?.teamEmail ?? null,
+          taskRepository: deps.featureRequests?.taskRepository ?? null,
+          callbackSecret: deps.featureRequests?.callbackSecret ?? null,
+          appUrl: webOrigin,
         }),
         NotificationsModule.register({
           emailSender: deps.emailLogin?.emailSender ?? null,

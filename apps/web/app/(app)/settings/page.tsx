@@ -25,6 +25,7 @@ import type { PersonaOption } from '../valuation/_lib/pricing';
 import { PersonaCard } from '../valuation/_lib/persona-card';
 import { LanguageCard } from './language-card';
 import { deviceLocale, getI18n } from '../../../lib/i18n/server';
+import { FeatureRequestsCard } from './feature-requests-card';
 
 // Per-user data: never prerender.
 export const dynamic = 'force-dynamic';
@@ -263,6 +264,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       {organization ? <BillingCard outcome={typeof billingOutcome === 'string' ? billingOutcome : undefined} /> : null}
 
       <BugsSubmittedCard />
+      <FeatureRequestsCard t={await getI18n()} />
 
       {organization ? <DealStyleCard /> : null}
 

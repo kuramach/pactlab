@@ -1,13 +1,15 @@
 name: triage-to-task
 # Log triage (T-150 live, T-157 dev, qa and stage; docs/runbooks/log-triage.md): when Kumar labels a
 # live-triage or env-triage issue `triage-approved`, write a house-format task file into tasks/ready/, commit it to main, comment
-# the task id on the issue and label it `task-filed`. The agent loop picks the task up the next time
+# the task id on the issue and label it `task-filed`. Feature requests (T-176): the operator console's approve
+# link opens an issue labelled `feature-request` + `triage-approved` (Kumar's own GitHub session, so no token
+# in the API); the same workflow writes the task and then tells the console it exists. The agent loop picks the task up the next time
 # it runs; this workflow never opens a fix PR. It uses this repository's own GITHUB_TOKEN, never the
 # triage Lambda's token. The issue's text is untrusted: it reaches only scripts/triage-to-task.cjs
 # through the event file, never a shell command line.
 on:
   issues:
-    types: [labeled]
+    types: [labeled, opened]
 
 permissions:
   contents: write
@@ -20,8 +22,13 @@ concurrency:
 
 jobs:
   file-task:
-    # One workflow, both label families: live-triage (production) and env-triage (dev, qa, stage).
-    if: github.event.label.name == 'triage-approved' && (contains(github.event.issue.labels.*.name, 'live-triage') || contains(github.event.issue.labels.*.name, 'env-triage')) && !contains(github.event.issue.labels.*.name, 'task-filed')
+    # One workflow, three label families: live-triage (production), env-triage (dev, qa, stage) and
+    # feature-request (T-176; also on `opened`, when the console's link applies both labels at creation).
+    if: >-
+      !contains(github.event.issue.labels.*.name, 'task-filed') &&
+      contains(github.event.issue.labels.*.name, 'triage-approved') &&
+      (contains(github.event.issue.labels.*.name, 'live-triage') || contains(github.event.issue.labels.*.name, 'env-triage') || contains(github.event.issue.labels.*.name, 'feature-request')) &&
+      ((github.event.action == 'labeled' && github.event.label.name == 'triage-approved') || (github.event.action == 'opened' && contains(github.event.issue.labels.*.name, 'feature-request')))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -71,3 +78,16 @@ jobs:
           gh label create task-filed --color 0e8a16 --description 'Log triage: filed as a task in tasks/ready/' 2>/dev/null || true
           gh issue comment "$ISSUE_NUMBER" --body "Filed as task **${TASK_ID}**: [\`${TASK_FILE}\`](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/main/${TASK_FILE}). The agent loop builds it through its normal gates; it opens its own PR."
           gh issue edit "$ISSUE_NUMBER" --add-label task-filed
+      - name: Tell Pactlab the feature request's task exists
+        # Optional: with no callback configured the console's "Record task" action does the same by hand.
+        env:
+          CALLBACK_URL: ${{ vars.FEATURE_REQUEST_CALLBACK_URL }}
+          CALLBACK_SECRET: ${{ secrets.FEATURE_REQUEST_CALLBACK_SECRET }}
+          TASK_ID: ${{ steps.task.outputs.id }}
+          TASK_FILE: ${{ steps.task.outputs.file }}
+        run: |
+          PROPOSAL_ID="$(node scripts/triage-to-task.cjs --proposal)"
+          if [ -z "$PROPOSAL_ID" ] || [ -z "$CALLBACK_URL" ] || [ -z "$CALLBACK_SECRET" ]; then echo "No feature-request callback to make."; exit 0; fi
+          PAYLOAD="$(jq -cn --arg proposalId "$PROPOSAL_ID" --arg taskId "$TASK_ID" --arg taskFile "$TASK_FILE" '{proposalId: $proposalId, taskId: $taskId, taskFile: $taskFile}')"
+          SIGNATURE="$(printf '%s' "$PAYLOAD" | openssl dgst -sha256 -hmac "$CALLBACK_SECRET" -hex | sed 's/^.* //')"
+          curl --fail --silent --show-error --max-time 30 -X POST "$CALLBACK_URL" -H 'content-type: application/json' -H "x-pactlab-signature: sha256=${SIGNATURE}" --data "$PAYLOAD"

@@ -30,3 +30,4 @@ export * from './criticals';
 export * from './pricing';
 export * from './environment-power';
 export * from './locale';
+export * from './feature-requests';

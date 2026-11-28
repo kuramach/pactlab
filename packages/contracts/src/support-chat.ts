@@ -60,12 +60,21 @@ export type SupportChatHandoff = z.infer<typeof supportChatHandoffSchema>;
 
 export interface SupportChatHandoffView {
   status: 'SENT';
+  /**
+   * A feature request the team already decided on (T-176): a similar request that was declined, with its
+   * reason, or is already approved or shipped. Null when there is no earlier decision.
+   */
+  earlierDecision?: { status: 'DECLINED' | 'APPROVED' | 'SHIPPED'; reason: string | null } | null;
 }
 
 /**
  * What a confirmed feature request hands to the intake (T-176 builds the store and triage on this). The
  * requester's wording as confirmed in chat, where they were, and how to reach them; never pact data.
  */
+export interface FeatureRequestIntakeResult {
+  earlierDecision: { status: 'DECLINED' | 'APPROVED' | 'SHIPPED'; reason: string | null } | null;
+}
+
 export interface FeatureRequestIntakeItem {
   summary: string;
   surface: 'SITE' | 'APP';

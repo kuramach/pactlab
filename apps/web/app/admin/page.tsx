@@ -8,6 +8,7 @@ import { ApiState } from '../(app)/deals/_lib/states';
 import { DemoLinks, DemoShareForm } from './demo-share';
 import { endDemoShare, resetDemoSlot } from './demo-actions';
 import { AiModels } from './ai-models';
+import { FeatureRequests } from './feature-requests';
 import { HostingCost } from './hosting-cost';
 import { compPact, createPromoCode, deactivatePromoCode, decideOrganization, resyncBilling, setMemberStatus, setOrganizationFlags, setOrganizationStatus, setOrganizationMcp } from './actions';
 import { SourceStatusTable, type SourceStatus } from './source-status';
@@ -23,6 +24,7 @@ const TABS = [
   ['health', 'Usage & health'],
   ['audit', 'Audit log'],
   ['bugs', 'Bug inbox'],
+  ['requests', 'Feature requests'],
   ['promo', 'Promo codes'],
   ['demos', 'Demos'],
   ['cost', 'Hosting cost'],
@@ -128,6 +130,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           organizationQuery={typeof search['aiq'] === 'string' ? search['aiq'].trim().slice(0, 120) : ''}
         />
       ) : null}
+      {tab === 'requests' ? <FeatureRequests status={typeof search['status'] === 'string' ? search['status'] : ''} q={q} search={search} /> : null}
       {tab === 'bugs' ? <Bugs status={typeof search['status'] === 'string' ? search['status'] : ''} severity={typeof search['severity'] === 'string' ? search['severity'] : ''} search={search} /> : null}
     </>
   );

@@ -1,0 +1,25 @@
+/** Settings → Your feature requests (T-176): what a person asked for in the help chat and what the team decided. */
+export const featureRequests = {
+  breadcrumbs: { home: 'Home', settings: 'Settings' },
+  title: 'Your feature requests',
+  description: 'What you asked for in the help chat, and what the team decided. Approved means a task exists, not a date.',
+  seeAll: 'See all',
+  empty: { title: 'No requests yet', description: 'Ask the help chat for something Pactlab does not do yet. If you confirm it, it is logged here for the team.' },
+  pager: 'Request pages',
+  status: {
+    SUBMITTED: { label: 'Submitted', detail: 'The team has your request and will look at it.' },
+    IN_TRIAGE: { label: 'In triage', detail: 'The team is reviewing it.' },
+    NEEDS_INFO: { label: 'We have a question', detail: 'The team asked you a question. Your answer reopens the request.' },
+    APPROVED: { label: 'Approved', detail: 'A task exists for it. That is not a date: it will be built when it is planned.' },
+    DECLINED: { label: 'Declined', detail: 'The team decided not to build this.' },
+    SHIPPED: { label: 'Shipped', detail: 'It is built and available.' },
+  },
+  askedOn: 'asked {date}',
+  updatedOn: 'updated {date}',
+  reason: 'The team’s reason:',
+  task: 'Task {task} exists for it.',
+  whatsNew: 'See it in What’s new',
+  teamAsks: 'The team asks: {question}',
+  answerLabel: 'Answer the question about {reference}',
+  send: 'Send answer',
+};
