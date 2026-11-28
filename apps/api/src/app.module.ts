@@ -76,7 +76,7 @@ import { HttpsWebFetcher, type WebFetcher } from './common/safe-fetch';
 import { IcModule } from './ic/ic.module';
 import { BillingModule } from './billing/billing.module';
 import { PactPricingModule } from './pact-pricing/pact-pricing.module';
-import { FixtureBillingProvider, type BillingProvider, type SlackApp, type TeamsBot, type TelegramBot, type WebPushSender, type WhatsAppSender } from '@pactlab/connectors';
+import { FixtureBillingProvider, type BillingProvider, type LineChannel, type SlackApp, type TeamsBot, type TelegramBot, type WebPushSender, type WhatsAppSender } from '@pactlab/connectors';
 import { McpModule } from './mcp/mcp.module';
 import type { CostSource } from './admin/cost/cost-explorer';
 import type { EnvironmentPowerSource } from './admin/cost/environment-power';
@@ -87,6 +87,7 @@ import { OAuthModule } from './oauth/oauth.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { ChatSender } from './contacts/chat-sender';
 import { ContactsModule } from './contacts/contacts.module';
+import { LINE_FREE_MONTHLY_MESSAGES } from './contacts/line-allowance';
 import type { IdentityEmailSource } from './contacts/auth0-userinfo';
 import { DatabaseSuppressionList } from './email-events/email-events.service';
 
@@ -187,7 +188,7 @@ export interface AppDependencies {
    * Contact details (T-180, ADR 0064): Auth0's `/userinfo` for the verified email claim, the Telegram bot and
    * the WhatsApp sender. Omitted or null: that part is off (Telegram and WhatsApp are off by default).
    */
-  contacts?: { identityEmails?: IdentityEmailSource | null; telegram?: TelegramBot | null; whatsapp?: WhatsAppSender | null; slack?: SlackApp | null; teams?: TeamsBot | null; push?: WebPushSender | null };
+  contacts?: { identityEmails?: IdentityEmailSource | null; telegram?: TelegramBot | null; whatsapp?: WhatsAppSender | null; slack?: SlackApp | null; teams?: TeamsBot | null; push?: WebPushSender | null; line?: LineChannel | null; lineMonthlyCap?: number };
   /**
    * Product-help chat (T-175): where handed-off questions and confirmed feature requests go. Omitted: no team
    * address, so the panel offers the contact address instead; `featureIntake` defaults to emailing the team.
@@ -405,6 +406,9 @@ export class AppModule {
             chat: new ChatSender(deps.contacts?.slack ?? null, deps.contacts?.teams ?? null, deps.providers?.secrets ?? null),
             // Web push on a person's devices (T-146): VAPID, off unless configured.
             push: deps.contacts?.push ?? null,
+            // LINE (T-182): the Pactlab Official Account, off unless configured; stops at the month's allowance.
+            line: deps.contacts?.line ?? null,
+            lineMonthlyCap: deps.contacts?.lineMonthlyCap ?? LINE_FREE_MONTHLY_MESSAGES,
           },
         }),
         ContactsModule.register({
@@ -415,6 +419,8 @@ export class AppModule {
           identityEmails: deps.contacts?.identityEmails ?? null,
           telegram: deps.contacts?.telegram ?? null,
           whatsapp: deps.contacts?.whatsapp ?? null,
+          line: deps.contacts?.line ?? null,
+          lineMonthlyCap: deps.contacts?.lineMonthlyCap ?? LINE_FREE_MONTHLY_MESSAGES,
         }, {
           slack: deps.contacts?.slack ?? null,
           teams: deps.contacts?.teams ?? null,

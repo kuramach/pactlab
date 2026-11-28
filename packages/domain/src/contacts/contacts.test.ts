@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHANNEL_PREFIX, channelMessage, countryCodeLength, isStopWord, maskContact, normalizeEmail, toE164 } from './index';
+import { bilingualChannelMessage, CHANNEL_PREFIX, channelMessage, countryCodeLength, isStopWord, maskContact, normalizeEmail, toE164 } from './index';
 
 describe('contact details (T-180)', () => {
   it('reads numbers into E.164, with or without the picker', () => {
@@ -42,5 +42,23 @@ describe('contact details (T-180)', () => {
   it('recognizes STOP replies', () => {
     expect(['STOP', ' stop ', 'Unsubscribe'].every(isStopWord)).toBe(true);
     expect(isStopWord('please stop the deal')).toBe(false);
+  });
+});
+
+describe('LINE wording (T-182)', () => {
+  const link = 'https://app.pactlab.ai/notifications';
+  it('is Japanese for a Japanese reader, and English then Japanese when the language is not known', () => {
+    expect(bilingualChannelMessage('ACT_NOW', { link, locale: 'ja-JP' })).toBe(channelMessage('ACT_NOW', { link, locale: 'ja' }));
+    const both = bilingualChannelMessage('ACT_NOW', { link });
+    expect(both).toBe(`${channelMessage('ACT_NOW', { link })}\n\n${channelMessage('ACT_NOW', { link, locale: 'ja' })}`);
+    for (const part of both.split('\n\n')) {
+      expect(part.startsWith(`${CHANNEL_PREFIX} `)).toBe(true);
+      expect(part).toContain(link);
+    }
+  });
+
+  it('has Japanese for every message every channel sends', () => {
+    const kinds = ['ACT_NOW', 'TEST', 'PUSH_ACT_NOW', 'PUSH_TEST', 'LINKED', 'LINK_EXPIRED', 'DISCONNECTED', 'STOPPED', 'CHAT_CONFIRM', 'CHAT_LINKED'] as const;
+    for (const kind of kinds) expect(channelMessage(kind, { link, locale: 'ja' })).not.toBe(channelMessage(kind, { link }));
   });
 });

@@ -16,6 +16,8 @@ export const profile = {
     disconnected: 'Disconnected. Pactlab will not message you there again.',
     'slack-sent': 'Pactlab sent you a direct message in Slack. Open it and choose "Yes, connect me". It expires in 10 minutes.',
     'teams-sent': 'Pactlab sent you a message in Microsoft Teams. Open it and choose "Yes, connect me". It expires in 10 minutes.',
+    'line-connected': 'LINE is connected.',
+    'line-add-friend': 'You signed in with LINE. Add the Pactlab account as a friend to finish.',
   },
   /** Reasons, by the action's error code. */
   errors: {
@@ -34,6 +36,11 @@ export const profile = {
     SLACK_OFF: 'Slack is not set up on this Pactlab yet.',
     TEAMS_OFF: 'Microsoft Teams is not set up on this Pactlab yet.',
     ERROR: 'That did not work. If you tried several times, wait 15 minutes and try again.',
+    LINE_OFF: 'LINE is not set up on this Pactlab yet.',
+    LINE_CANCELLED: 'LINE Login was cancelled. Nothing was connected.',
+    LINE_LOGIN_FAILED: 'LINE Login did not finish. Try Connect LINE again.',
+    LINK_EXPIRED: 'That LINE sign-in has expired or was already used. Try Connect LINE again.',
+    LINE_ALLOWANCE_REACHED: 'Pactlab has sent all its LINE messages for this month. Alerts still reach you by email; LINE resumes next month.',
   },
   name: { title: 'Name', description: 'How you appear on reviews, approvals and the audit log.' },
   email: {

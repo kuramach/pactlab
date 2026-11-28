@@ -1,5 +1,6 @@
 export * from './types';
 export * from './telegram.adapter';
+export * from './line.adapter';
 export * from './whatsapp.adapter';
 export * from './fixture.adapter';
 export * from './chat-common';

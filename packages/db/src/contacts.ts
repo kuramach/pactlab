@@ -8,7 +8,7 @@ import { APP_DB_ROLE, withTenant } from './tenant';
  * Every write is a SECURITY DEFINER function acting on the signed-in person; the runtime role reads
  * only its own rows. Values here are personal data: never log them, never send them to a model.
  */
-export type ContactChannelKind = 'TELEGRAM' | 'WHATSAPP' | 'SLACK' | 'TEAMS';
+export type ContactChannelKind = 'TELEGRAM' | 'WHATSAPP' | 'SLACK' | 'TEAMS' | 'LINE';
 export type ContactVerificationKind = 'EMAIL' | ContactChannelKind;
 
 export interface ContactEmail {
@@ -109,6 +109,50 @@ export const contacts = {
     return asApp(prisma, async (tx) => {
       const [row] = await tx.$queryRaw<{ id: string | null }[]>`SELECT app_contact_telegram_link(${input.secretHash}, ${input.chatId})::text AS id`;
       return row?.id ?? null;
+    });
+  },
+
+  /**
+   * LINE (T-182): the signed-in person is back from LINE Login. Linked at once when they are a friend of the
+   * account already; otherwise the user id waits on the verification for the `follow` webhook. Null: no
+   * open verification matches the state token.
+   */
+  async lineLogin(prisma: PrismaClient, tenant: TenantContext, input: { secretHash: string; lineUserId: string; friend: boolean }): Promise<'LINKED' | 'ADD_FRIEND' | null> {
+    return withTenant(prisma, tenant, async (tx) => {
+      const [row] = await tx.$queryRaw<{ status: string | null }[]>`SELECT app_contact_line_login(${input.secretHash}, ${input.lineUserId}, ${input.friend}) AS status`;
+      return row?.status === 'LINKED' || row?.status === 'ADD_FRIEND' ? row.status : null;
+    });
+  },
+
+  /** Whether the signed-in person signed in with LINE and has still to add the account as a friend. */
+  async lineWaiting(prisma: PrismaClient, tenant: TenantContext): Promise<boolean> {
+    return withTenant(prisma, tenant, async (tx) => {
+      const [row] = await tx.$queryRaw<{ waiting: boolean }[]>`SELECT app_contact_line_waiting() AS waiting`;
+      return row?.waiting === true;
+    });
+  },
+
+  /** From the verified LINE webhook: `follow`. The channel id when it completed a waiting link, else null. */
+  async lineFollow(prisma: PrismaClient, lineUserId: string): Promise<string | null> {
+    return asApp(prisma, async (tx) => {
+      const [row] = await tx.$queryRaw<{ id: string | null }[]>`SELECT app_contact_line_follow(${lineUserId})::text AS id`;
+      return row?.id ?? null;
+    });
+  },
+
+  /** From the verified LINE webhook: `unfollow` (blocked). How many links ended. */
+  async lineUnfollow(prisma: PrismaClient, lineUserId: string): Promise<number> {
+    return asApp(prisma, async (tx) => {
+      const [row] = await tx.$queryRaw<{ n: number }[]>`SELECT app_contact_line_unfollow(${lineUserId}) AS n`;
+      return Number(row?.n ?? 0);
+    });
+  },
+
+  /** LINE messages sent this calendar month, Japan time (counts only). */
+  async lineMonthSent(prisma: PrismaClient): Promise<number> {
+    return asApp(prisma, async (tx) => {
+      const [row] = await tx.$queryRaw<{ n: number }[]>`SELECT app_line_month_sent() AS n`;
+      return Number(row?.n ?? 0);
     });
   },
 
