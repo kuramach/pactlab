@@ -3,6 +3,7 @@ import { PHONE_COUNTRIES } from '@pactlab/domain';
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, PageHeader } from '@pactlab/ui';
 import { getI18n } from '../../../../lib/i18n/server';
 import { getSessionContext } from '../../../../lib/session';
+import { LineCard } from './line-card';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../../_components/pager';
 import { apiGet } from '../../deals/_lib/api';
 import { ApiState } from '../../deals/_lib/states';
@@ -147,6 +148,8 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           )}
         </CardContent>
       </Card>
+
+      <LineCard t={t} profile={me} />
 
       <Card id="whatsapp">
         <CardHeader>

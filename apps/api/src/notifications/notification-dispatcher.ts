@@ -1,11 +1,12 @@
 import { Inject, Injectable, type OnApplicationBootstrap, type OnApplicationShutdown } from '@nestjs/common';
-import { ChannelSendError, type TelegramBot, type WebPushSender, type WhatsAppSender } from '@pactlab/connectors';
+import { ChannelSendError, type LineChannel, type TelegramBot, type WebPushSender, type WhatsAppSender } from '@pactlab/connectors';
 import { alertDispatch, chatInstalls, contactDispatch, contacts, notificationDispatch, pushSubscriptions, type ChatTarget, type DeliveryKind, type DispatchChannel, type PendingAlertItem, type PendingNotification, type PrismaClient, type PushTarget } from '@pactlab/db';
 import {
   ALERT_DAILY_CAP,
   ALERT_FOLD_MINUTES,
   DEFAULT_ALERT_CHANNELS,
   alertChannelOn,
+  bilingualChannelMessage,
   channelMessage,
   planAlert,
   planEmail,
@@ -17,6 +18,7 @@ import type { Logger } from '@pactlab/observability';
 import type { EmailSender } from '../email-login/email-sender';
 import { EmailSuppressedError, type SuppressionList } from '../email-login/ses-email-sender';
 import { chatMessage, type ChatSender } from '../contacts/chat-sender';
+import { LineAllowance, LINE_FREE_MONTHLY_MESSAGES } from '../contacts/line-allowance';
 import { LOGGER, PRISMA } from '../tokens';
 import { digestEmail, emailLocaleOf, immediateEmail } from './notification-emails';
 
@@ -32,7 +34,15 @@ export interface NotificationModuleSettings {
    * Message channels (T-180, ADR 0064): "act now" items also go, content-free, to the person's verified
    * Telegram chat and WhatsApp number. Null or absent: email and the inbox only.
    */
-  readonly channels?: { readonly telegram: TelegramBot | null; readonly whatsapp: WhatsAppSender | null; readonly chat?: ChatSender | null; readonly push?: WebPushSender | null } | null;
+  readonly channels?: {
+    readonly telegram: TelegramBot | null;
+    readonly whatsapp: WhatsAppSender | null;
+    readonly chat?: ChatSender | null;
+    readonly push?: WebPushSender | null;
+    /** LINE (T-182): the Pactlab Official Account, and the most messages it sends a month. */
+    readonly line?: LineChannel | null;
+    readonly lineMonthlyCap?: number;
+  } | null;
   /** Run the dispatcher on a timer (the API process; ADR 0046). Off in tests, which call run(). */
   readonly scheduled: boolean;
   readonly intervalMs: number;
@@ -56,6 +66,8 @@ export interface DispatchOutcome {
   capped: number;
   /** Devices whose push service said the subscription is gone; they are ended. */
   pushExpired: number;
+  /** LINE messages not sent because the month's allowance is used up (email and the inbox still have them). */
+  lineCapped: number;
 }
 
 const PAGE = 200;
@@ -80,7 +92,7 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnApplica
 
   onApplicationBootstrap(): void {
     const channels = this.settings.channels;
-    if (!this.settings.scheduled || (!this.settings.emailSender && !channels?.telegram && !channels?.whatsapp && !channels?.chat?.enabled && !channels?.push)) return;
+    if (!this.settings.scheduled || (!this.settings.emailSender && !channels?.telegram && !channels?.whatsapp && !channels?.chat?.enabled && !channels?.push && !channels?.line)) return;
     const tick = () => {
       this.timer = setTimeout(() => {
         // handled: each delivery's outcome is stored on it and shown on the person's items; this only logs a run that could not start.
@@ -105,7 +117,7 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnApplica
   }
 
   private async pass(now: Date): Promise<DispatchOutcome> {
-    const outcome: DispatchOutcome = { sent: 0, digests: 0, suppressed: 0, failed: 0, inAppOnly: 0, noAddress: 0, waiting: 0, deadlines: 0, channelSent: 0, channelFailed: 0, alerts: 0, folded: 0, capped: 0, pushExpired: 0 };
+    const outcome: DispatchOutcome = { sent: 0, digests: 0, suppressed: 0, failed: 0, inAppOnly: 0, noAddress: 0, waiting: 0, deadlines: 0, channelSent: 0, channelFailed: 0, alerts: 0, folded: 0, capped: 0, pushExpired: 0, lineCapped: 0 };
     outcome.deadlines = await notificationDispatch.deadlines(this.prisma, now);
     const digests = new Map<string, { email: string; items: PendingNotification[] }>();
     let after: string | null = null;
@@ -150,8 +162,11 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnApplica
    */
   private async alerts(now: Date, outcome: DispatchOutcome): Promise<void> {
     const channels = this.settings.channels;
-    if (!channels || (!channels.telegram && !channels.whatsapp && !channels.chat?.enabled && !channels.push)) return;
+    if (!channels || (!channels.telegram && !channels.whatsapp && !channels.chat?.enabled && !channels.push && !channels.line)) return;
     const link = new URL('/notifications', this.settings.appOrigin).toString();
+    // LINE's month allowance (T-182): read once, when a LINE message is first due, then counted down.
+    const allowance = channels.line ? new LineAllowance(this.prisma, channels.line, channels.lineMonthlyCap ?? LINE_FREE_MONTHLY_MESSAGES) : null;
+    let lineLeft: number | null = null;
     let after: string | null = null;
     for (let page = 0; page < MAX_PAGES; page += 1) {
       const items: PendingAlertItem[] = await alertDispatch.pendingPage(this.prisma, { now, after, limit: PAGE });
@@ -160,7 +175,7 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnApplica
       const [settings, preferences, direct, chats, devices] = await Promise.all([
         notificationDispatch.settings(this.prisma, users),
         alertDispatch.preferences(this.prisma, users),
-        channels.telegram || channels.whatsapp ? contactDispatch.channels(this.prisma, users) : Promise.resolve([] as DispatchChannel[]),
+        channels.telegram || channels.whatsapp || channels.line ? contactDispatch.channels(this.prisma, users) : Promise.resolve([] as DispatchChannel[]),
         channels.chat?.enabled ? chatInstalls.targets(this.prisma, users) : Promise.resolve([] as ChatTarget[]),
         channels.push ? pushSubscriptions.targets(this.prisma, users) : Promise.resolve([] as PushTarget[]),
       ]);
@@ -181,7 +196,7 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnApplica
         const chosen = preferences.get(group.userId) ?? DEFAULT_ALERT_CHANNELS;
         const on = (kind: AlertChannel) => alertChannelOn(chosen, kind);
         const mine = {
-          direct: direct.filter((row) => row.userId === group.userId && on(row.kind as AlertChannel) && ((row.kind === 'TELEGRAM' && channels.telegram) || (row.kind === 'WHATSAPP' && channels.whatsapp))),
+          direct: direct.filter((row) => row.userId === group.userId && on(row.kind as AlertChannel) && ((row.kind === 'TELEGRAM' && channels.telegram) || (row.kind === 'WHATSAPP' && channels.whatsapp) || (row.kind === 'LINE' && channels.line))),
           chats: chats.filter((row) => row.userId === group.userId && on(row.kind)),
           devices: on('WEB_PUSH') ? devices.filter((row) => row.userId === group.userId) : [],
         };
@@ -198,12 +213,25 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnApplica
         // Telegram, WhatsApp, Slack and Teams claim on the alert's first item: one message per alert per channel.
         const [lead] = [...group.ids].sort();
         if (!lead) continue;
-        const { telegram, whatsapp, chat } = channels;
+        const { telegram, whatsapp, chat, line } = channels;
         for (const channel of mine.direct) {
-          await this.sendClaimed(channel.kind, channel.handle, () => contactDispatch.claim(this.prisma, { channelId: channel.channelId, notificationId: lead }), outcome, async () => {
+          if (channel.kind === 'LINE' && allowance) lineLeft ??= await allowance.remaining();
+          const sent = await this.sendClaimed(channel.kind, channel.handle, () => contactDispatch.claim(this.prisma, { channelId: channel.channelId, notificationId: lead }), outcome, async (deliveryId) => {
             if (channel.kind === 'TELEGRAM' && telegram) await telegram.sendMessage(channel.handle, channelMessage('ACT_NOW', { link }));
             else if (channel.kind === 'WHATSAPP' && whatsapp) await whatsapp.sendTemplate(channel.handle, 'ACT_NOW', link);
+            else if (channel.kind === 'LINE' && line) {
+              // Past the month's allowance nothing more goes on LINE; the act-now email still went.
+              if (lineLeft !== null && lineLeft <= 0) throw new ChannelSendError('LineMonthlyLimit');
+              // The delivery id is the retry key, so a retried push never goes out twice.
+              await line.push(channel.handle, bilingualChannelMessage('ACT_NOW', { link }), deliveryId);
+            }
           });
+          if (channel.kind === 'LINE' && lineLeft !== null) {
+            if (sent === 'LineMonthlyLimit') {
+              lineLeft = 0;
+              outcome.lineCapped += 1;
+            } else if (sent === 'SENT') lineLeft -= 1;
+          }
         }
         for (const target of mine.chats) {
           if (!chat) break;
@@ -217,14 +245,15 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnApplica
     }
   }
 
-  /** One claimed message on Telegram, WhatsApp, Slack or Teams; its outcome stored on the delivery. */
-  private async sendClaimed(kind: DispatchChannel['kind'], handle: string, claim: () => Promise<string | null>, outcome: DispatchOutcome, send: () => Promise<void>): Promise<void> {
+  /** One claimed message on Telegram, WhatsApp, LINE, Slack or Teams; its outcome stored on the delivery. 'SENT', the error class, or null when already claimed. */
+  private async sendClaimed(kind: DispatchChannel['kind'], handle: string, claim: () => Promise<string | null>, outcome: DispatchOutcome, send: (deliveryId: string) => Promise<void>): Promise<string | null> {
     const deliveryId = await claim();
-    if (!deliveryId) return;
+    if (!deliveryId) return null;
     try {
-      await send();
+      await send(deliveryId);
       await contactDispatch.finish(this.prisma, { deliveryId, outcome: 'SENT', errorClass: null });
       outcome.channelSent += 1;
+      return 'SENT';
     } catch (error) {
       const errorClass = error instanceof ChannelSendError ? error.errorClass : error instanceof Error ? error.name : 'unknown';
       await contactDispatch.finish(this.prisma, { deliveryId, outcome: 'FAILED', errorClass });
@@ -232,6 +261,7 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnApplica
       // The person can no longer be reached there: stop the channel rather than fail every time.
       if (error instanceof ChannelSendError && error.recipientGone) await contacts.stop(this.prisma, { kind, handle, reason: 'BLOCKED' });
       this.logger.warn({ channel: kind, errorClass }, 'notification message failed');
+      return errorClass;
     }
   }
 

@@ -165,3 +165,45 @@ export interface TeamsBot {
   tenantSignInUrl(state: string, redirectUri: string): string;
   exchangeTenantCode(code: string, redirectUri: string): Promise<{ readonly tenantId: string }>;
 }
+
+/**
+ * LINE (T-182): LINE Login gives the person's LINE user id; push messages reach only people who have
+ * added the Pactlab Official Account as a friend. A LINE user id is personal data: adapters never log it
+ * or put it in an error. The Login channel and the Messaging API channel sit under one LINE provider, so
+ * both see the same user id (developers.line.biz, "Get user IDs").
+ */
+
+/** What LINE Login's callback gives back, once the ID token is verified: the user id, and whether they are a friend now. */
+export interface LineLoginResult {
+  readonly userId: string;
+  readonly friend: boolean;
+}
+
+/** What the Messaging API webhook tells Pactlab, reduced to what Pactlab acts on. */
+export type LineEvent =
+  | { readonly kind: 'FOLLOW'; readonly userId: string }
+  | { readonly kind: 'UNFOLLOW'; readonly userId: string }
+  | { readonly kind: 'IGNORED' };
+
+/** This month's message allowance: `limit` null when LINE sets none (`type: none`). */
+export interface LineQuota {
+  readonly limit: number | null;
+  readonly used: number;
+}
+
+export interface LineChannel {
+  readonly name: 'LINE' | 'FIXTURE';
+  /** The official account's add-friend link: `https://line.me/R/ti/p/@<basic id>`. */
+  readonly friendUrl: string;
+  /** LINE Login's authorization URL, with PKCE (S256), the nonce and `bot_prompt=aggressive`. */
+  loginUrl(input: { state: string; nonce: string; codeChallenge: string; redirectUri: string }): string;
+  /** Code → token → verified ID token (`sub`, checked against the nonce) → friendship status. */
+  completeLogin(input: { code: string; codeVerifier: string; nonce: string; redirectUri: string }): Promise<LineLoginResult>;
+  /** A push message (`POST /v2/bot/message/push`) of one text bubble, with a retry key. */
+  push(userId: string, text: string, retryKey: string): Promise<void>;
+  /** `x-line-signature`: base64 HMAC-SHA256 of the raw body with the channel secret. */
+  verifySignature(rawBody: Uint8Array, headers: Headers): boolean;
+  parseWebhook(rawBody: Uint8Array): LineEvent[];
+  /** `GET /v2/bot/message/quota` and `/quota/consumption`. */
+  quota(): Promise<LineQuota>;
+}

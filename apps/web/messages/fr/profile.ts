@@ -14,6 +14,8 @@ export const profile: Localized<typeof source> = {
     disconnected: 'Déconnecté. Pactlab ne vous écrira plus à cet endroit.',
     'slack-sent': 'Pactlab vous a envoyé un message direct dans Slack. Ouvrez-le et choisissez « Yes, connect me ». Il expire dans 10 minutes.',
     'teams-sent': 'Pactlab vous a envoyé un message dans Microsoft Teams. Ouvrez-le et choisissez « Yes, connect me ». Il expire dans 10 minutes.',
+    'line-connected': 'LINE est connecté.',
+    'line-add-friend': 'Vous vous êtes connecté avec LINE. Ajoutez le compte Pactlab en ami pour terminer.',
   },
   errors: {
     INVALID_EMAIL: 'Cela ne ressemble pas à une adresse e-mail.',
@@ -31,6 +33,11 @@ export const profile: Localized<typeof source> = {
     SLACK_OFF: 'Slack n’est pas encore configuré sur ce Pactlab.',
     TEAMS_OFF: 'Microsoft Teams n’est pas encore configuré sur ce Pactlab.',
     ERROR: 'Cela n’a pas fonctionné. Si vous avez essayé plusieurs fois, attendez 15 minutes puis réessayez.',
+    LINE_OFF: 'LINE n’est pas encore configuré sur ce Pactlab.',
+    LINE_CANCELLED: 'La connexion LINE a été annulée. Rien n’a été connecté.',
+    LINE_LOGIN_FAILED: 'La connexion LINE n’a pas abouti. Réessayez avec « Connecter LINE ».',
+    LINK_EXPIRED: 'Cette connexion LINE a expiré ou a déjà servi. Réessayez avec « Connecter LINE ».',
+    LINE_ALLOWANCE_REACHED: 'Pactlab a envoyé tous ses messages LINE ce mois-ci. Les alertes vous parviennent toujours par e-mail ; LINE reprend le mois prochain.',
   },
   name: { title: 'Nom', description: 'Comment vous apparaissez dans les relectures, les approbations et le journal d’audit.' },
   email: {

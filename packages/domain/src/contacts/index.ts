@@ -73,7 +73,8 @@ export type ChannelMessageKind = 'ACT_NOW' | 'TEST' | 'PUSH_ACT_NOW' | 'PUSH_TES
 /**
  * The words every channel sends, in one place, per locale. Content-free by rule: never a pact name,
  * an amount, a document or a person; only that something needs you, and a link (T-146's lock-screen rule).
- * English only until the app's catalogs arrive (T-172); a new locale is a new entry here.
+ * Japanese (T-182) is machine-made and awaits native review (docs/runbooks/contact-channels.md); a new
+ * locale is a new entry here.
  */
 const CHANNEL_WORDS = {
   en: {
@@ -90,6 +91,18 @@ const CHANNEL_WORDS = {
     CHAT_CONFIRM: 'Someone signed in to Pactlab with your email asked to get Pactlab alerts here. Is this you? Confirm to connect. The request expires in 10 minutes.',
     CHAT_LINKED: 'You are connected. Pactlab will tell you here when a pact needs you, with no deal details. You can disconnect from your Pactlab profile at any time.',
   },
+  ja: {
+    ACT_NOW: '対応が必要なパクトがあります。Pactlabを開いてご確認ください：{link}',
+    TEST: 'これはテストメッセージです。通知はここに届きます。取引の詳細は含まれません。{link}',
+    PUSH_ACT_NOW: '対応が必要なパクトがあります。Pactlabを開いてご確認ください。',
+    PUSH_TEST: 'これはテスト通知です。通知はこの端末に届きます。取引の詳細は含まれません。',
+    LINKED: '接続しました。パクトで対応が必要になると、ここでお知らせします。取引の詳細は含まれません。',
+    LINK_EXPIRED: 'このリンクは期限切れか、すでに使われています。Pactlabのプロフィールから新しいリンクを取得してください。',
+    DISCONNECTED: '接続を解除しました。Pactlabからここにメッセージが届くことはありません。',
+    STOPPED: 'Pactlabからのメッセージはここに届かなくなります。プロフィールから再接続できます。',
+    CHAT_CONFIRM: 'あなたのメールアドレスでPactlabにサインインした方が、ここでPactlabの通知を受け取るよう依頼しました。ご本人ですか？確認すると接続されます。この依頼は10分で期限切れになります。',
+    CHAT_LINKED: '接続しました。パクトで対応が必要になると、ここでお知らせします。取引の詳細は含まれません。Pactlabのプロフィールからいつでも解除できます。',
+  },
 } as const satisfies Record<string, Record<ChannelMessageKind, string>>;
 
 export type ChannelLocale = keyof typeof CHANNEL_WORDS;
@@ -99,6 +112,17 @@ export function channelMessage(kind: ChannelMessageKind, options: { link?: strin
   const words = CHANNEL_WORDS[(options.locale ?? 'en') as ChannelLocale] ?? CHANNEL_WORDS.en;
   const text = words[kind].replace('{link}', options.link ?? '').trim();
   return `${CHANNEL_PREFIX} ${text}`;
+}
+
+/**
+ * LINE (T-182): Japanese for a person known to read Japanese; otherwise English and Japanese together,
+ * each starting "Pactlab:". Until the person's language is stored (T-172b) no locale is known, so LINE
+ * messages are bilingual.
+ */
+export function bilingualChannelMessage(kind: ChannelMessageKind, options: { link?: string; locale?: string | null } = {}): string {
+  const link = options.link === undefined ? {} : { link: options.link };
+  if (options.locale?.toLowerCase().split('-')[0] === 'ja') return channelMessage(kind, { ...link, locale: 'ja' });
+  return `${channelMessage(kind, link)}\n\n${channelMessage(kind, { ...link, locale: 'ja' })}`;
 }
 
 /** The button labels Slack and Teams messages carry (T-181): one per message, in the same words everywhere. */

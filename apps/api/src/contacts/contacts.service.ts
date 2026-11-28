@@ -1,9 +1,9 @@
-import { createHash, randomBytes, randomInt } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomInt } from 'node:crypto';
 import { ForbiddenException, HttpException, Inject, Injectable, NotFoundException, ServiceUnavailableException, UnprocessableEntityException } from '@nestjs/common';
-import type { ContactProfileView, MaskedMemberContactView, Page, TelegramLinkView, WhatsAppStartBody } from '@pactlab/contracts';
-import { contactDispatch, contacts, type PrismaClient } from '@pactlab/db';
-import { channelMessage, CHANNEL_ABOUT, CHANNEL_SENDER, isStopWord, normalizeEmail, toE164, WHATSAPP_CONSENT_TEXT, type TenantContext } from '@pactlab/domain';
-import { ChannelSendError, type TelegramBot, type WhatsAppSender } from '@pactlab/connectors';
+import type { ContactProfileView, LineAllowanceView, LineCallbackBody, LineCallbackView, LineLoginStartView, MaskedMemberContactView, Page, TelegramLinkView, WhatsAppStartBody } from '@pactlab/contracts';
+import { contactDispatch, contacts, operatorOps, prismaExecutor, type PrismaClient } from '@pactlab/db';
+import { bilingualChannelMessage, channelMessage, CHANNEL_ABOUT, CHANNEL_SENDER, isStopWord, normalizeEmail, toE164, WHATSAPP_CONSENT_TEXT, type TenantContext } from '@pactlab/domain';
+import { ChannelSendError, type LineChannel, type TelegramBot, type WhatsAppSender } from '@pactlab/connectors';
 import type { Logger } from '@pactlab/observability';
 import type { Principal } from '../auth/auth.guard';
 import { keyedHash } from '../email-login/client-address';
@@ -12,6 +12,7 @@ import { LOGGER, PRISMA } from '../tokens';
 import type { IdentityEmailSource } from './auth0-userinfo';
 import { ChatService } from './chat.service';
 import { contactEmails } from './contact-emails';
+import { LineAllowance, LINE_FREE_MONTHLY_MESSAGES } from './line-allowance';
 
 export const CONTACT_SETTINGS = Symbol('CONTACT_SETTINGS');
 
@@ -27,6 +28,10 @@ export interface ContactModuleSettings {
   readonly telegram: TelegramBot | null;
   /** WhatsApp: off (null) unless enabled after Kumar's approval (ADR 0064); the fixture in tests. */
   readonly whatsapp: WhatsAppSender | null;
+  /** LINE (T-182): the Pactlab Official Account; off (null) unless configured; the fixture in tests. */
+  readonly line?: LineChannel | null;
+  /** The most LINE messages a month: the free allowance unless a paid plan is approved (ADR 0069). */
+  readonly lineMonthlyCap?: number;
 }
 
 const CODE_MINUTES = 10;
@@ -46,13 +51,16 @@ const errorClass = (error: unknown) => (error instanceof ChannelSendError ? erro
 @Injectable()
 export class ContactsService {
   private readonly claimTried = new Map<string, number>();
+  readonly lineAllowance: LineAllowance;
 
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(CONTACT_SETTINGS) private readonly settings: ContactModuleSettings,
     @Inject(LOGGER) private readonly logger: Logger,
     @Inject(ChatService) private readonly chat: ChatService,
-  ) {}
+  ) {
+    this.lineAllowance = new LineAllowance(prisma, settings.line ?? null, settings.lineMonthlyCap ?? LINE_FREE_MONTHLY_MESSAGES);
+  }
 
   private codeHash(tenant: TenantContext, kind: 'EMAIL' | 'WHATSAPP', code: string): string {
     return keyedHash(this.settings.hashSecret, `contact:${kind}:${tenant.userId}:${code}`);
@@ -79,11 +87,13 @@ export class ContactsService {
 
   async profile(tenant: TenantContext, principal: Principal, accessToken: string | null): Promise<ContactProfileView> {
     await this.syncIdentityEmail(tenant, principal, accessToken);
-    const [email, channels, displayName, chatInstalled] = await Promise.all([
+    const line = this.settings.line ?? null;
+    const [email, channels, displayName, chatInstalled, lineWaiting] = await Promise.all([
       contacts.email(this.prisma, tenant),
       contacts.channels(this.prisma, tenant),
       contacts.displayName(this.prisma, tenant),
       this.chat.installed(tenant),
+      line ? contacts.lineWaiting(this.prisma, tenant) : Promise.resolve(false),
     ]);
     return {
       displayName: displayName ?? '',
@@ -92,12 +102,13 @@ export class ContactsService {
       channels: channels.map((channel) => ({
         id: channel.id,
         kind: channel.kind,
-        // The person's own profile shows their own number; a Telegram chat id, or a Slack or Teams id, means nothing to them.
+        // The person's own profile shows their own number; a Telegram chat id, a LINE user id, or a Slack or Teams id, means nothing to them.
         label: channel.kind === 'WHATSAPP' ? channel.handle : 'Connected',
         verifiedAt: channel.verifiedAt.toISOString(),
         consentedAt: channel.consentedAt?.toISOString() ?? null,
       })),
-      available: { telegram: this.settings.telegram !== null, whatsapp: this.settings.whatsapp !== null, slack: this.chat.sender.slack !== null, teams: this.chat.sender.teams !== null },
+      available: { telegram: this.settings.telegram !== null, whatsapp: this.settings.whatsapp !== null, slack: this.chat.sender.slack !== null, teams: this.chat.sender.teams !== null, line: line !== null },
+      line: { waitingForFriend: lineWaiting, friendUrl: line?.friendUrl ?? null },
       chatInstalled,
       whatsappConsentText: WHATSAPP_CONSENT_TEXT,
     };
@@ -171,6 +182,72 @@ export class ContactsService {
     }
   }
 
+  /** Where LINE Login sends the person back: the profile's LINE step (registered as the Login channel's callback URL). */
+  private lineRedirect(): string {
+    return this.link('/settings/profile/line');
+  }
+
+  /** PKCE verifier and nonce, derived from the state token with the server's key: nothing more is stored. */
+  private lineSecrets(state: string): { codeVerifier: string; nonce: string; codeChallenge: string } {
+    const derive = (purpose: string) => createHmac('sha256', this.settings.hashSecret).update(`line:${purpose}:${state}`, 'utf8').digest('base64url');
+    const codeVerifier = derive('verifier');
+    return { codeVerifier, nonce: derive('nonce'), codeChallenge: createHash('sha256').update(codeVerifier, 'ascii').digest('base64url') };
+  }
+
+  /** Connect LINE (T-182): a single-use, 10-minute LINE Login; only the state token's hash is stored. */
+  async lineLogin(tenant: TenantContext): Promise<LineLoginStartView> {
+    const line = this.settings.line ?? null;
+    if (!line) throw new UnprocessableEntityException({ code: 'LINE_OFF' });
+    const state = randomBytes(24).toString('base64url');
+    const id = await contacts.beginVerification(this.prisma, tenant, { kind: 'LINE', target: null, secretHash: sha256(state), minutes: LINK_MINUTES, consentText: null });
+    if (!id) throw new HttpException({ code: 'RATE_LIMITED' }, 429);
+    const { nonce, codeChallenge } = this.lineSecrets(state);
+    return { url: line.loginUrl({ state, nonce, codeChallenge, redirectUri: this.lineRedirect() }) };
+  }
+
+  /**
+   * Back from LINE Login: the verified user id and the friendship status. A friend already: linked now.
+   * Not yet: the person adds the Pactlab account as a friend, and the `follow` webhook completes the link.
+   * The user id is never returned, logged or put in an error.
+   */
+  async lineCallback(tenant: TenantContext, body: LineCallbackBody): Promise<LineCallbackView> {
+    const line = this.settings.line ?? null;
+    if (!line) throw new UnprocessableEntityException({ code: 'LINE_OFF' });
+    const { codeVerifier, nonce } = this.lineSecrets(body.state);
+    let result;
+    try {
+      result = await line.completeLogin({ code: body.code, codeVerifier, nonce, redirectUri: this.lineRedirect() });
+    } catch (error) {
+      this.logger.warn({ errorClass: errorClass(error) }, 'line login not completed');
+      throw new UnprocessableEntityException({ code: 'LINE_LOGIN_FAILED' });
+    }
+    const status = await contacts.lineLogin(this.prisma, tenant, { secretHash: sha256(body.state), lineUserId: result.userId, friend: result.friend });
+    if (!status) throw new UnprocessableEntityException({ code: 'LINK_EXPIRED' });
+    return { status, friendUrl: line.friendUrl };
+  }
+
+  /**
+   * The Messaging API webhook, verified by `x-line-signature`. `follow` completes a waiting link;
+   * `unfollow` (blocked) ends the link at once. Answers 200 to everything it accepted, an empty
+   * verification request included.
+   */
+  async lineWebhook(rawBody: Uint8Array, headers: Headers): Promise<{ ok: true }> {
+    const line = this.settings.line ?? null;
+    if (!line) throw new NotFoundException();
+    if (!line.verifySignature(rawBody, headers)) throw new ForbiddenException();
+    for (const event of line.parseWebhook(rawBody)) {
+      if (event.kind === 'FOLLOW') await contacts.lineFollow(this.prisma, event.userId);
+      else if (event.kind === 'UNFOLLOW') await contacts.lineUnfollow(this.prisma, event.userId);
+    }
+    return { ok: true };
+  }
+
+  /** Operator console: this month's LINE sends against the allowance. Counts only. */
+  async lineAllowanceStatus(tenant: TenantContext): Promise<LineAllowanceView> {
+    if (!(await operatorOps.isOperator(prismaExecutor(this.prisma), tenant.userId))) throw new ForbiddenException();
+    return this.lineAllowance.status();
+  }
+
   /** WhatsApp: the number in E.164, the consent ticked, a code sent over WhatsApp itself. */
   async startWhatsApp(tenant: TenantContext, body: WhatsAppStartBody): Promise<{ sent: true; number: string }> {
     const whatsapp = this.settings.whatsapp;
@@ -234,8 +311,16 @@ export class ContactsService {
       return { sent: true };
     }
     const link = this.link('/settings/profile');
+    if (channel.kind === 'LINE' && (await this.lineAllowance.remaining()) <= 0) {
+      await contactDispatch.finish(this.prisma, { deliveryId, outcome: 'FAILED', errorClass: 'LineMonthlyLimit' });
+      throw new UnprocessableEntityException({ code: 'LINE_ALLOWANCE_REACHED' });
+    }
     try {
-      if (channel.kind === 'TELEGRAM') {
+      if (channel.kind === 'LINE') {
+        if (!this.settings.line) throw new ChannelSendError('LineOff');
+        // The delivery id is the retry key: a UUID, so a retried push is never sent twice.
+        await this.settings.line.push(channel.handle, bilingualChannelMessage('TEST', { link }), deliveryId);
+      } else if (channel.kind === 'TELEGRAM') {
         if (!this.settings.telegram) throw new ChannelSendError('TelegramOff');
         await this.settings.telegram.sendMessage(channel.handle, channelMessage('TEST', { link }));
       } else {

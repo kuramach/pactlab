@@ -28,7 +28,7 @@ export const contactChannelParamsSchema = z.object({ channelId: z.uuid() }).stri
 
 export const contactAdminQuerySchema = pageQuerySchema;
 
-export type ContactChannelKindView = 'TELEGRAM' | 'WHATSAPP' | 'SLACK' | 'TEAMS';
+export type ContactChannelKindView = 'TELEGRAM' | 'WHATSAPP' | 'SLACK' | 'TEAMS' | 'LINE';
 
 export interface ContactChannelView {
   readonly id: string;
@@ -46,7 +46,9 @@ export interface ContactProfileView {
   readonly askForEmail: boolean;
   readonly channels: readonly ContactChannelView[];
   /** What this deployment offers; a channel that is off cannot be connected. */
-  readonly available: { readonly telegram: boolean; readonly whatsapp: boolean; readonly slack: boolean; readonly teams: boolean };
+  readonly available: { readonly telegram: boolean; readonly whatsapp: boolean; readonly slack: boolean; readonly teams: boolean; readonly line: boolean };
+  /** LINE (T-182): signed in with LINE, and still to add the Pactlab account as a friend; the add-friend link. */
+  readonly line: { readonly waitingForFriend: boolean; readonly friendUrl: string | null };
   /** Slack and Teams (T-181): whether the organization's admin has installed Pactlab; until then the card asks the admin. */
   readonly chatInstalled: { readonly slack: boolean; readonly teams: boolean };
   /** The consent text shown before a WhatsApp number is verified. */
@@ -111,4 +113,39 @@ export interface ChatMemberLinkView {
   readonly userId: string;
   readonly displayName: string;
   readonly linked: boolean;
+}
+
+/**
+ * LINE (T-182, ADR 0069): Connect LINE signs the person in with LINE Login, then asks them to add the
+ * Pactlab Official Account as a friend; the link is made only after both. The LINE user id never
+ * appears in any response.
+ */
+export const lineCallbackSchema = z
+  .object({
+    code: z.string().min(1).max(512),
+    state: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/),
+  })
+  .strict();
+export type LineCallbackBody = z.infer<typeof lineCallbackSchema>;
+
+export interface LineLoginStartView {
+  /** LINE Login's authorization page: the browser goes there next. */
+  readonly url: string;
+}
+
+export interface LineCallbackView {
+  /** LINKED: connected now. ADD_FRIEND: add the Pactlab account as a friend to finish. */
+  readonly status: 'LINKED' | 'ADD_FRIEND';
+  readonly friendUrl: string;
+}
+
+/** Operator console: this month's LINE sends against the free allowance (counts only). */
+export interface LineAllowanceView {
+  readonly configured: boolean;
+  /** What Pactlab sends at most this month: the free allowance unless a paid plan is approved. */
+  readonly cap: number;
+  readonly sentThisMonth: number;
+  /** LINE's own figures for the account, when it answered. */
+  readonly provider: { readonly limit: number | null; readonly used: number } | null;
+  readonly reached: boolean;
 }

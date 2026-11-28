@@ -1,9 +1,9 @@
-# Contact channels: email, Telegram and WhatsApp (T-180, ADR 0064)
+# Contact channels: email, Telegram, LINE and WhatsApp (T-180, ADR 0064; LINE T-182, ADR 0069)
 
 Everything here is off by default. Agents never set these values or touch AWS; these are Kumar's steps.
 
 ## What people see
-- **Settings → Your profile** (`/settings/profile`): name, email (verified), Telegram, WhatsApp, each with its verified state; a test message and disconnect per channel.
+- **Settings → Your profile** (`/settings/profile`): name, email (verified), Telegram, LINE, WhatsApp, each with its verified state; a test message and disconnect per channel.
 - **Banner** on every page until the person has a verified email.
 - **Admins** see members' contact details masked on the same page; every view is audited (`contact.admin_viewed`).
 
@@ -43,6 +43,52 @@ Everything here is off by default. Agents never set these values or touch AWS; t
 - **Rotating:** BotFather `/revoke` gives a new token; set it, redeploy. A new webhook secret needs `setWebhook` again.
 - **Turning off:** set the three fields back to `unset` and restart the API; `deleteWebhook` on the bot. Linked channels stay recorded but nothing is sent.
 
+## LINE (free allowance only, for Japan)
+LINE is the main messaging app in Japan. Pactlab pushes a content-free alert (English and Japanese, "Pactlab:" first, a link to the inbox) to people who connected LINE on their profile and added the Pactlab Official Account as a friend.
+
+### Cost (checked 2026-11-28)
+From LINEヤフー for Business, `https://www.lycbiz.com/jp/service/line-official-account/plan/`, and `https://developers.line.biz/en/docs/messaging-api/pricing/`:
+
+| Plan | Monthly fee | Messages included a month | Extra messages |
+|---|---|---|---|
+| コミュニケーションプラン (Communication) | ¥0 | 200 | not allowed |
+| ライトプラン (Light) | ¥5,000 excl. tax | 5,000 | not allowed |
+| スタンダードプラン (Standard) | ¥15,000 excl. tax | 30,000 | ¥3 each up to 200,000 a month, ¥2.5 above (excl. tax; from 2026-10-01, `https://www.lycbiz.com/jp/news/line-official-account/20261001/`) |
+
+- Push, multicast, broadcast and narrowcast count; replies do not. One push to one person is one message. Pushes to people who blocked the account are not counted.
+- New accounts start on the Communication plan. **Pactlab stays on it.** Any paid plan is a paid dependency and needs Kumar's approval recorded here first.
+
+> Paid plan approval: _not given_ — date, plan, monthly cap, and who.
+
+### The monthly cap
+- Pactlab counts its own LINE sends each calendar month (Japan time) and stops at `LINE_MONTHLY_MESSAGE_CAP` (default **200**, the free allowance). It also stops at the limit LINE reports (`GET /v2/bot/message/quota`, `/quota/consumption`), and when LINE answers 429 "You have reached your monthly limit."
+- Past the cap: no LINE send; the act-now email and the inbox still carry every item; a test message says the allowance is used up; and **Operator console → Health** shows "LINE monthly allowance reached" with the counts. It clears on the 1st.
+- Only raise `LINE_MONTHLY_MESSAGE_CAP` after a paid plan is approved above.
+
+### One-time setup (Kumar)
+1. **Provider:** LINE Developers console (`https://developers.line.biz/console/`) → create a provider named `Pactlab`. Both channels below must be under this provider: LINE user ids are per provider.
+2. **Official account and Messaging API channel:** create the LINE Official Account (Communication plan), then enable the Messaging API for it under the `Pactlab` provider.
+   - **Branding** (LINE Official Account Manager → ビジネスプロフィール → プロフィール情報設定): account name **Pactlab**; profile image `apps/api/assets/brand/pactlab-icon.png` (the icon the emails use; never a new drawing); status message (60 characters at most) `Test the pact before you sign it.`
+   - **Webhook:** Messaging API tab → Webhook URL `https://<host>/v1/webhooks/line` → Verify (Pactlab answers 200 to LINE's empty check) → turn **Use webhook** on. Turn auto-reply and greeting messages off (Pactlab sends none; they would confuse people).
+   - Note the **channel secret** (Basic settings) and issue a **long-lived channel access token** (Messaging API tab). Note the account's **basic id** (`@…`).
+3. **LINE Login channel** under the same provider: app type Web; callback URL `https://<host>/settings/profile/line`; scopes `profile` and `openid`. Link the official account (Basic settings → "Linked LINE Official Account") so `bot_prompt` shows the add-friend screen. Note the **channel id** and **channel secret**. Publish the channel.
+4. **Store** in the environment's secrets, then restart the API. All five or none (a partial set stops the API at startup):
+   - `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_CHANNEL_SECRET` (Messaging API);
+   - `LINE_LOGIN_CHANNEL_ID`, `LINE_LOGIN_CHANNEL_SECRET` (LINE Login);
+   - `LINE_BASIC_ID` (with the `@`);
+   - optional `LINE_MONTHLY_MESSAGE_CAP` (leave unset: 200).
+   These are read by `apps/api/src/contacts/channels-config.ts`. The Secrets Manager secret (`pactlab/<env>/messaging/line`) and its CDK wiring are a follow-up in `infra/cdk`, outside T-182's paths; until then the values reach the task like the other `*_` channel settings did before T-146.
+5. **Check:** Your profile → **Connect LINE** → sign in → add Pactlab as a friend → back on the profile it says Connected → **Send a test message** (English and Japanese). Block the account in LINE: the profile shows LINE as not connected at once (`contact.line_stopped`).
+
+### Translation
+The Japanese wording (`CHANNEL_WORDS.ja` in `packages/domain/src/contacts/index.ts`) is machine-made. Before Japanese launch a native speaker reviews it, as for the site (`docs/runbooks/site-translations.md`). Until a person's language is stored (T-172b), LINE messages carry English then Japanese.
+
+### When something is wrong
+- **"LINE is not set up":** the five `LINE_*` values are not set in this environment.
+- **Login comes back with "did not finish":** check the Login channel's callback URL is exactly `https://<host>/settings/profile/line`, and that the channel is published.
+- **Signed in but never Connected:** the person did not add the account as a friend within 15 minutes, or the webhook is off or failing verification (wrong `LINE_CHANNEL_SECRET`). They press Connect LINE again.
+- **Never** copy a LINE user id into a ticket, log or chat. Use the person's Pactlab user id.
+
 ## WhatsApp (paid per message: needs Kumar's approval first)
 **Do not enable until the approval line below is filled in and committed.**
 
@@ -65,8 +111,8 @@ Everything here is off by default. Agents never set these values or touch AWS; t
 See `docs/runbooks/chat-apps.md` (T-181, ADR 0065).
 
 ## Local runs and tests
-- `CONTACT_CHANNELS=fixture` (never in production) runs both channels with the fixture adapters: nothing leaves the machine.
-- CI never calls Telegram or Meta: tests use the fixtures and stubbed responses shaped from the official docs.
+- `CONTACT_CHANNELS=fixture` (never in production) runs every channel, LINE included, with the fixture adapters: nothing leaves the machine.
+- CI never calls Telegram, LINE or Meta: tests use the fixtures and stubbed responses shaped from the official docs.
 
 ## When something is wrong
 - **"Telegram is not set up":** the three `TELEGRAM_*` values are not set in this environment.

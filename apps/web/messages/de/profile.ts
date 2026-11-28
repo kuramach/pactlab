@@ -14,6 +14,8 @@ export const profile: Localized<typeof source> = {
     disconnected: 'Getrennt. Pactlab schreibt Ihnen dort nicht mehr.',
     'slack-sent': 'Pactlab hat Ihnen eine Direktnachricht in Slack gesendet. Öffnen Sie sie und wählen Sie „Yes, connect me“. Sie läuft in 10 Minuten ab.',
     'teams-sent': 'Pactlab hat Ihnen eine Nachricht in Microsoft Teams gesendet. Öffnen Sie sie und wählen Sie „Yes, connect me“. Sie läuft in 10 Minuten ab.',
+    'line-connected': 'LINE ist verbunden.',
+    'line-add-friend': 'Sie haben sich mit LINE angemeldet. Fügen Sie das Pactlab-Konto als Freund hinzu, um abzuschließen.',
   },
   errors: {
     INVALID_EMAIL: 'Das sieht nicht nach einer E-Mail-Adresse aus.',
@@ -31,6 +33,11 @@ export const profile: Localized<typeof source> = {
     SLACK_OFF: 'Slack ist für dieses Pactlab noch nicht eingerichtet.',
     TEAMS_OFF: 'Microsoft Teams ist für dieses Pactlab noch nicht eingerichtet.',
     ERROR: 'Das hat nicht funktioniert. Wenn Sie es mehrfach versucht haben, warten Sie 15 Minuten und versuchen Sie es erneut.',
+    LINE_OFF: 'LINE ist auf diesem Pactlab noch nicht eingerichtet.',
+    LINE_CANCELLED: 'Die LINE-Anmeldung wurde abgebrochen. Es wurde nichts verbunden.',
+    LINE_LOGIN_FAILED: 'Die LINE-Anmeldung wurde nicht abgeschlossen. Versuchen Sie es mit „LINE verbinden“ erneut.',
+    LINK_EXPIRED: 'Diese LINE-Anmeldung ist abgelaufen oder wurde schon verwendet. Versuchen Sie es mit „LINE verbinden“ erneut.',
+    LINE_ALLOWANCE_REACHED: 'Pactlab hat alle LINE-Nachrichten dieses Monats versendet. Hinweise erreichen Sie weiter per E-Mail; LINE geht nächsten Monat weiter.',
   },
   name: { title: 'Name', description: 'Wie Sie bei Prüfungen, Freigaben und im Prüfprotokoll erscheinen.' },
   email: {

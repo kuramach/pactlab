@@ -14,6 +14,8 @@ export const profile: Localized<typeof source> = {
     disconnected: '接続を解除しました。Pactlabは、今後そこにメッセージを送りません。',
     'slack-sent': 'PactlabがSlackでダイレクトメッセージを送信しました。開いて「Yes, connect me」を選んでください。10分で有効期限が切れます。',
     'teams-sent': 'PactlabがMicrosoft Teamsでメッセージを送信しました。開いて「Yes, connect me」を選んでください。10分で有効期限が切れます。',
+    'line-connected': 'LINE を接続しました。',
+    'line-add-friend': 'LINE でサインインしました。完了するには、Pactlab のアカウントを友だちに追加してください。',
   },
   errors: {
     INVALID_EMAIL: 'メールアドレスの形式ではないようです。',
@@ -31,6 +33,11 @@ export const profile: Localized<typeof source> = {
     SLACK_OFF: 'このPactlabでは、Slackはまだ設定されていません。',
     TEAMS_OFF: 'このPactlabでは、Microsoft Teamsはまだ設定されていません。',
     ERROR: 'うまくいきませんでした。何度か試した場合は、15分待ってからもう一度お試しください。',
+    LINE_OFF: 'この Pactlab では LINE がまだ設定されていません。',
+    LINE_CANCELLED: 'LINE ログインはキャンセルされました。何も接続されていません。',
+    LINE_LOGIN_FAILED: 'LINE ログインが完了しませんでした。「LINE を接続」からもう一度お試しください。',
+    LINK_EXPIRED: 'この LINE サインインは期限切れか、すでに使用されています。「LINE を接続」からもう一度お試しください。',
+    LINE_ALLOWANCE_REACHED: '今月の LINE メッセージの上限に達しました。通知は引き続きメールで届きます。LINE は来月再開します。',
   },
   name: { title: '名前', description: 'レビュー、承認、監査ログに表示される名前です。' },
   email: {
