@@ -111,3 +111,29 @@ SSO is priced **per org, never per pact**. The cost drivers are per-connection a
 - The add-on lives in the price book (T-177) as an org-level SKU alongside the per-pact prices, authored per currency like the rest of the book and tunable in the admin console — it is never folded into the per-pact fixed fee or variable.
 - The posture is unchanged: SSO-capable, never SSO-required; passwordless + MFA remains the default for every org. The build/activation trigger remains T-104 — a signed enterprise customer buying the add-on. Nothing is built speculatively.
 - Open detail, to settle when T-104 is built: whether the add-on is commissionable when a reseller introduces the enterprise. Recommendation on record: no — it is a pass-through service, not deal revenue.
+
+## Local market price books (researched, approved 2026-11-28)
+
+Kumar approved these books on 2026-11-28. Method: each book is priced against the local alternative — what a financial due diligence / QoE engagement costs in that market — keeping Pactlab's positioning (a total at or below the cost of the diligence workstream alone) rather than holding USD revenue constant. FX snapshot 28 Nov 2026: £1 = $1.310 · €1 = $1.094 · $1 = ¥159.5 · $1 = ₹93.0 · $1 = C$1.425 · A$1 = $0.665. Books are keyed by **market**, not currency alone: Germany and France share the euro and have different books, because French FDD fees run structurally 20–30% below German ones. Execution is T-195.
+
+| Market | Local diligence anchor | Fixed fee | Variable cap | Pilot | Total on a $100M-equivalent deal |
+|---|---|---|---|---|---|
+| UK (GBP) | QoE £30–80K; mid-market FDD £20–80K | £4,000 | £40,000 | £4,000 | £25,300 (~$33,100) |
+| Germany (EUR) | Standalone FDD €20–80K mid-market | €4,500 | €45,000 | €4,500 | €30,300 (~$33,100) |
+| France (EUR) | Full-scope FDD €15–40K (SME); mid-market €30–100K | €3,500 | €35,000 | €3,500 | €29,300 (~$32,000) |
+| Japan (JPY) | FDD ¥1–5M typical mid-market | ¥750,000 | ¥7,500,000 | ¥750,000 | ¥4,745,000 (~$29,700) |
+| India (INR) | Boutique FDD/QoE ₹5–15 lakh; Big 4 India ₹30–75 lakh | ₹2,00,000 | ₹20,00,000 | ₹1,00,000 | ₹22,00,000 (~$23,700) |
+| Canada (CAD) | Boutique QoE C$3.5–12.5K (small deals) | C$7,500 | C$70,000 | C$7,500 | C$46,250 (~$32,500) |
+| Australia (AUD) | QoE A$15–50K (SME); DD A$50–150K mid-market | A$7,500 | A$75,000 | A$7,500 | A$49,500 (~$32,900) |
+
+**Bands** (5 bps / 2 bps / 1 bp in every book; thresholds scaled to local deal sizes):
+- **UK:** first £20M / £20–80M / above £80M. Worked: £10M deal → £9,000.
+- **Germany:** first €25M / €25–100M / above €100M. Worked: €10M deal → €9,500.
+- **France:** first €25M / €25–100M / above €100M. Worked: €10M deal → €8,500.
+- **Japan:** first ¥3B / ¥3–15B / above ¥15B. Worked: ¥1B deal → ¥1,250,000.
+- **India:** first ₹200 crore / ₹200–800 crore / above ₹800 crore — rebuilt in crore because the Indian mid-market lives at ₹50–500 crore and USD thresholds misfire. Worked: ₹100-crore deal → ₹7,00,000 (~$7,500); the $100M-equivalent (₹930 crore) hits the cap → ₹22,00,000. A straight conversion (₹4.65 lakh fixed; ₹30.2 lakh on a $100M deal) was rejected: it prices at 2–6× a quality boutique's entire FDD fee.
+- **Canada:** first C$35M / C$35–140M / above C$140M. Worked: C$15M deal → C$15,000.
+- **Australia:** first A$40M / A$40–150M / above A$150M. Worked: A$15M deal → A$15,000.
+
+**Notes:** five of the seven markets sit at or near the converted USD book once rounded — their local alternatives cost about what the US one does. France (a lower EUR book) and India (a rebuilt book) are the two genuine localizations. Evidence: published fee guides/provider lists for the UK, Germany, France, Australia and India; boutique list prices for Canada (no published fee survey exists); Japanese-language fee guides for Japan. The yen and rupee are both historically weak at the snapshot — revisit the JPY and INR books if either strengthens materially.
+
