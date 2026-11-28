@@ -44,6 +44,9 @@ export const IMPORT_TARGETS = [
   'CRE_CAPEX_SCHEDULE',
   'HOTELS_OPERATING_HISTORY',
   'HOTELS_STR_BENCHMARK',
+  'HOTELS_AGREEMENTS',
+  'HOTELS_PIP_SCHEDULE',
+  'HOTELS_CAPEX_BUDGET',
   'CLINICS_PATIENT_VOLUME',
   'CLINICS_EQUIPMENT',
   'CLINICS_CODING_SUMMARY',
@@ -1020,6 +1023,70 @@ export const HOTELS_STR_BENCHMARK: TargetDefinition = {
   ],
 };
 
+/**
+ * Hotels (T-166): the franchise and management agreements register — one row per agreement, its term, fees
+ * and the penalty for leaving early. The agreements themselves are documents; a sentence in one that names the
+ * agreement and its expiry governs over the register.
+ */
+export const HOTELS_AGREEMENTS: TargetDefinition = {
+  target: 'HOTELS_AGREEMENTS',
+  label: 'Franchise and management agreements',
+  fileName: 'agreements-register.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'hotels.agreement',
+  recordIdField: 'agreement_id',
+  observedAtFields: [],
+  fields: [
+    { name: 'agreement_id', label: 'Agreement', kind: 'text', required: true, hint: 'The agreement’s own reference, e.g. MER-2009.' },
+    { name: 'kind', label: 'Kind', kind: 'code', required: true, hint: 'franchise or management.' },
+    { name: 'counterparty', label: 'Counterparty', kind: 'text', required: true, hint: 'The brand (franchisor) or the operator.' },
+    { name: 'effective_on', label: 'Effective on', kind: 'text', required: false, hint: 'YYYY-MM-DD.' },
+    { name: 'expires_on', label: 'Expires on', kind: 'text', required: false, hint: 'YYYY-MM-DD, as the register records it.' },
+    { name: 'fee_rate', label: 'Fee rate', kind: 'decimal', required: false, hint: 'A fraction: the royalty on rooms revenue, or the base management fee on total revenue.' },
+    { name: 'other_fee_rate', label: 'Other fee rate', kind: 'decimal', required: false, hint: 'A fraction: brand marketing and reservation fees, or the incentive fee on gross operating profit.' },
+    { name: 'termination_fee', label: 'Early-termination penalty', kind: 'money', required: false, hint: `Liquidated damages or a termination fee, where the register states one. ${IN_BASE_CURRENCY}` },
+  ],
+};
+
+/** Hotels (T-166): the brand's property improvement plan, one row per item, its estimated cost and due date. */
+export const HOTELS_PIP_SCHEDULE: TargetDefinition = {
+  target: 'HOTELS_PIP_SCHEDULE',
+  label: 'Property improvement plan (PIP) items',
+  fileName: 'pip-schedule.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'hotels.pip_item',
+  recordIdField: 'item_id',
+  observedAtFields: [],
+  fields: [
+    { name: 'item_id', label: 'Item', kind: 'text', required: true, hint: 'The PIP item’s reference, e.g. PIP-01.' },
+    { name: 'area', label: 'Area', kind: 'text', required: false, hint: 'Guestrooms, public areas, exterior…' },
+    { name: 'description', label: 'Description', kind: 'text', required: false, hint: 'What the brand requires.' },
+    { name: 'estimated_cost', label: 'Estimated cost', kind: 'money', required: true, hint: IN_BASE_CURRENCY },
+    { name: 'due_on', label: 'Due on', kind: 'text', required: true, hint: 'YYYY-MM-DD, the date the brand requires the work done.' },
+  ],
+};
+
+/** Hotels (T-166): the owner's capital expenditure budget, one line per item, naming the PIP item it funds. */
+export const HOTELS_CAPEX_BUDGET: TargetDefinition = {
+  target: 'HOTELS_CAPEX_BUDGET',
+  label: 'Capital expenditure budget',
+  fileName: 'capex-budget.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'hotels.capex_line',
+  recordIdField: 'line',
+  recordIdFields: ['fiscal_year', 'line'],
+  observedAtFields: [],
+  fields: [
+    { name: 'fiscal_year', label: 'Fiscal year', kind: 'text', required: true, hint: 'YYYY.' },
+    { name: 'line', label: 'Line', kind: 'text', required: true, hint: 'What the budget line pays for.' },
+    { name: 'pip_ref', label: 'PIP item', kind: 'text', required: false, hint: 'The PIP item the line funds, e.g. PIP-02; blank when it funds none.' },
+    { name: 'amount', label: 'Amount', kind: 'money', required: true, hint: IN_BASE_CURRENCY },
+  ],
+};
+
 /** Small clinics (T-068): visits and revenue by month, site and pseudonymous provider — never patients. */
 export const CLINICS_PATIENT_VOLUME: TargetDefinition = {
   target: 'CLINICS_PATIENT_VOLUME',
@@ -1613,6 +1680,9 @@ export const IMPORT_TARGET_DEFINITIONS: Readonly<Record<ImportTarget, TargetDefi
   CRE_CAPEX_SCHEDULE,
   HOTELS_OPERATING_HISTORY,
   HOTELS_STR_BENCHMARK,
+  HOTELS_AGREEMENTS,
+  HOTELS_PIP_SCHEDULE,
+  HOTELS_CAPEX_BUDGET,
   CLINICS_PATIENT_VOLUME,
   CLINICS_EQUIPMENT,
   CLINICS_CODING_SUMMARY,

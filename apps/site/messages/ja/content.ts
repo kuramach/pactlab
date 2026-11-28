@@ -254,7 +254,7 @@ export const content: Catalog['content'] = {
     'ecommerce-dtc': { name: 'EC と D2C', line: '貢献利益ベースの LTV、チャネル別売上、各アカウントの保有者をエクスポートと照合。' },
     multifamily: { name: '集合住宅', line: 'レントロールと T-12 を、オファリング・メモランダムと一戸ずつ照合。' },
     'commercial-property': { name: '商業不動産', line: 'レントロールを契約と照合し、経費回収と満了の崖を、価格を決める前に確認。' },
-    hotels: { name: 'ホテル・ホスピタリティ', line: 'RevPAR、フランチャイズ条件、PIP の設備投資を、提示価格と比べて評価。' },
+    hotels: { name: 'ホテル・ホスピタリティ', line: 'フランチャイズ、PIP、RevPAR の主張を、契約書と STR レポートで確認。' },
     'small-clinics': { name: '小規模クリニック', line: '数拠点のクリニックを支えるオーナー、紹介元、賃貸借契約を確認。' },
     hospitals: { name: '病院', line: '支払者構成調整後 EBITDA で評価し、病床稼働と認定も視野に。' },
     'multifamily-syndication': { name: '集合住宅シンジケーション', line: '物件と募集内容を確認：リターン、手数料、実績。' },
@@ -303,6 +303,14 @@ export const content: Catalog['content'] = {
       points: ['契約ごとにレントロールを再計算', 'すべての精算年度にわたる回収不足', '資本的支出計画が漏らす調査の指摘項目を価格に反映'],
       imageAlt: '商業不動産：オフィスと産業施設の団地、賃貸借契約の満了タイムライン、建物状況調査',
       linkLabel: '商業不動産のパクトを実行する',
+    },
+    hotels: {
+      short: 'ホテル',
+      title: 'ブランドと競合セットを、主張と照らして確認。',
+      body: 'Pactlab は、フランチャイズの終了日をクロージングから測ってブランド離脱の違約金を示し、各 PIP 項目をオーナーの設備投資予算と照合し、プレゼン資料の RevPAR インデックスを STR レポートで確認します。価格を決める前に。',
+      points: ['クロージングから測るフランチャイズ期間', '資金手当てのない PIP 項目はエスクローで留保', 'RevPAR インデックスの主張を STR レポートと照合'],
+      imageAlt: 'ホテル：ホテルの建物、RevPAR のグラフ、ブランド契約書',
+      linkLabel: 'ホテルの Pact を実行',
     },
     'pharma-biotech': {
       short: '製薬',

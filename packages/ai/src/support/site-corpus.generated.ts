@@ -332,6 +332,14 @@ export const SITE_CORPUS: readonly HelpArticle[] = [
     "locale": "en"
   },
   {
+    "id": "industry:hotels",
+    "kind": "INDUSTRY",
+    "title": "Hotels and hospitality in Pactlab",
+    "url": "https://pactlab.ai/industries/hotels/",
+    "text": "An operating business on a property: the flag it trades under, the capex the brand demands and how it performs against its competitive set.\nAcquisitions of branded and independent hotels by hospitality funds, owner-operators and REITs.\nDoes the STR report support the RevPAR index the deck claims?\nHow long does the franchise run after closing, and what does leaving the brand cost?\nWhich PIP items fall due soon after closing, and does the owner’s budget fund them?\nWhich management-agreement terms survive a sale?\nFranchise register: The franchise’s end date measured from the closing, with the damages for leaving the brand early.\nThe PIP against the budget: Each PIP item’s estimate and due date against the owner’s capex budget; what falls due unfunded is held back.\nTrends across the years: Brand fees against rooms revenue in every imported P&L year, and monthly seasonality from the operating history.\nEvidence: The operating history by month (occupancy, ADR, RevPAR) and the STR report against the competitive set; The franchise and management agreements and their register: term, fees and the penalty for leaving early; The brand’s property improvement plan (PIP) and the owner’s capital expenditure budget; The management presentation and the P&L by year\nFindings: A RevPAR index, occupancy, ADR or RevPAR the STR report or the operating history does not support; A franchise ending early in the hold, with the penalty for leaving the brand; PIP items due within a year of closing that the owner’s budget does not fund; Management-agreement terms that survive a sale, and the fee to terminate on sale; Brand fees growing faster than rooms revenue across the P&L years; RevPAR trailing the competitive set, channel concentration and seasonality\nValuation: NOI ÷ cap rate with a DCF alongside; The whole PIP as remediation; unfunded near-term items held back in escrow; The STR report’s and the operating history’s figures, not the deck’s, in the scenarios",
+    "locale": "en"
+  },
+  {
     "id": "industry:small-clinics",
     "kind": "INDUSTRY",
     "title": "Small clinics in Pactlab",

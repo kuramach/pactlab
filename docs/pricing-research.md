@@ -94,3 +94,20 @@ These are reproduced exactly by the quote tests (`packages/domain/src/pricing/pr
 - **Public copy:** the site may say "a fixed per-deal fee plus a small size-based component — a $10M deal and a $100M deal don't cost the same", with the $5,000 fixed fee and the pilot rate. The full band table is shown at checkout and in the sales conversation. Reseller commission figures stay non-public (T-093).
 - **Venture Raise** uses the same shape on the raise size.
 
+
+## Enterprise SSO pricing (decided 2026-11-28)
+
+SSO is priced **per org, never per pact**. The cost drivers are per-connection and per-user; Pactlab's revenue is per deal. A per-pact surcharge mis-fires both ways — a one-deal-a-year enterprise (exactly who demands SSO) would pay almost nothing toward a connection that costs money every month forever, and a high-volume firm would pay for the same connection many times over.
+
+**Vendor cost basis (checked 2026-11-28):** Auth0 B2B Essentials is $150/mo at 500 MAU including 3 enterprise connections (one connection = one customer firm's IdP); additional connections are $100/mo each, self-service to 30, and the base price steps up as total MAU grows. Inbound SCIM is included on all Auth0 tiers. The customer's own IdP bill (e.g. Okta at $2/user/mo for SSO à la carte, $6–$17/user/mo in suites) is the customer's cost, never Pactlab's.
+
+**The price:**
+- **One-time setup: $2,500 per org** — pays for the human cost: customer-IT coordination, metadata exchange, test cycles, InfoSec questionnaire support.
+- **Annual: $3,600 per IdP connection** — covers Auth0's $100/mo marginal connection with margin for MAU step-ups, certificate rotations and support events.
+- **SCIM is included** in the same add-on (it carries no extra vendor cost).
+- A second IdP at the same firm (e.g. after an acquisition) is a second connection at the same annual rate.
+
+**Rules that come with it:**
+- The add-on lives in the price book (T-177) as an org-level SKU alongside the per-pact prices, authored per currency like the rest of the book and tunable in the admin console — it is never folded into the per-pact fixed fee or variable.
+- The posture is unchanged: SSO-capable, never SSO-required; passwordless + MFA remains the default for every org. The build/activation trigger remains T-104 — a signed enterprise customer buying the add-on. Nothing is built speculatively.
+- Open detail, to settle when T-104 is built: whether the add-on is commissionable when a reseller introduces the enterprise. Recommendation on record: no — it is a pass-through service, not deal revenue.

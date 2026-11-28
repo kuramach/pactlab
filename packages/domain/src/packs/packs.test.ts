@@ -109,6 +109,19 @@ describe('pack registry', () => {
     expect(IMPORT_TARGET_DEFINITIONS.HEALTHCARE_PAYER_CONTRACTS.fields.find((field) => field.name === 'rate_basis')?.required).toBe(false);
   });
 
+  it('Hotels reads the franchise and management agreements, the PIP against the capex budget and the deck’s performance claims (T-166)', () => {
+    const hotels = PACKS.HOTELS;
+    expect(hotels).toMatchObject({ slug: 'hotels', cluster: 'real-estate', metricCalculator: 'hotels-operations', built: true });
+    // The T-067 rules stay first and unchanged.
+    expect(hotels.findingRules.slice(0, 5)).toEqual(['hotels-brand-pip', 'hotels-revpar-gap', 'hotels-channel-concentration', 'hotels-seasonal-demand', 'hotels-management-termination-fee']);
+    expect(hotels.importTargets).toEqual(['BILLING_INVOICE_LINE', 'HOTELS_OPERATING_HISTORY', 'HOTELS_STR_BENCHMARK', 'HOTELS_AGREEMENTS', 'HOTELS_PIP_SCHEDULE', 'HOTELS_CAPEX_BUDGET']);
+    expect(hotels.findingRules).toEqual(expect.arrayContaining(['hotels-performance-claims', 'hotels-franchise-term', 'hotels-pip-obligations', 'hotels-management-survival', 'hotels-brand-fee-trend', 'hotels-pnl-trend', 'hotels-recent-run']));
+    expect(hotels.valuationMethods).toEqual(['NOI_CAP_RATE', 'DCF']);
+    expect(IMPORT_TARGET_DEFINITIONS.HOTELS_AGREEMENTS).toMatchObject({ evidenceType: 'hotels.agreement', people: 'NONE', refusesPeopleColumns: true, fileName: 'agreements-register.csv' });
+    expect(IMPORT_TARGET_DEFINITIONS.HOTELS_PIP_SCHEDULE).toMatchObject({ evidenceType: 'hotels.pip_item', fileName: 'pip-schedule.csv' });
+    expect(IMPORT_TARGET_DEFINITIONS.HOTELS_CAPEX_BUDGET).toMatchObject({ evidenceType: 'hotels.capex_line', fileName: 'capex-budget.csv' });
+  });
+
   it('Commercial property reads the rent roll against the leases, recoveries, obligations and the capex schedule (T-165)', () => {
     const cre = PACKS.COMMERCIAL_PROPERTY;
     expect(cre).toMatchObject({ slug: 'commercial-property', cluster: 'real-estate', metricCalculator: 'cre-leases', built: true });
