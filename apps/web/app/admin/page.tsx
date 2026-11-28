@@ -10,6 +10,8 @@ import { endDemoShare, resetDemoSlot } from './demo-actions';
 import { AiModels } from './ai-models';
 import { FeatureRequests } from './feature-requests';
 import { HostingCost } from './hosting-cost';
+import { Pricing } from './pricing';
+import { fieldLabel } from './pricing-form';
 import { compPact, createPromoCode, deactivatePromoCode, decideOrganization, resyncBilling, setMemberStatus, setOrganizationFlags, setOrganizationStatus, setOrganizationMcp } from './actions';
 import { SourceStatusTable, type SourceStatus } from './source-status';
 import { LineAllowanceNotice } from './line-allowance';
@@ -28,6 +30,7 @@ const TABS = [
   ['bugs', 'Bug inbox'],
   ['requests', 'Feature requests'],
   ['promo', 'Promo codes'],
+  ['pricing', 'Pricing'],
   ['demos', 'Demos'],
   ['cost', 'Hosting cost'],
   ['models', 'AI models'],
@@ -71,6 +74,22 @@ const OUTCOMES: Record<string, string> = {
   'ai-model-in-use': 'That model is a platform default. Choose another default first.',
   'ai-evaluation-not-started': 'The evaluation did not start: one is already running, or the provider’s data terms are not recorded yet.',
   'ai-ai-off': 'AI is off in this environment.',
+  'ok-pricing-drafted': 'Draft started. Nothing prices a quote until it is published.',
+  'ok-pricing-saved': 'Draft saved.',
+  'ok-pricing-previewed': 'Draft saved. The preview below compares it with the live version.',
+  'ok-pricing-discarded': 'Draft discarded.',
+  'ok-pricing-published': 'Published. Fresh quotes use it from its effective time; quotes already made keep their price.',
+  'ok-pricing-promo': 'Promo code created.',
+  'ok-pricing-promo-paused': 'Promo code paused. Pacts already bought keep their discount.',
+  'ok-pricing-promo-active': 'Promo code resumed.',
+  'ok-pricing-promo-expired': 'Promo code expired. Pacts already bought keep their discount.',
+  'pricing-draft-exists': 'This market already has an open draft. Edit or discard it first.',
+  'pricing-version-published': 'A published version never changes. Start a draft from it instead.',
+  'pricing-backdated': 'The effective time must be now or later: nothing is backdated.',
+  'pricing-invalid-book': 'The book has a problem: bands must ascend, and only the last may be open-ended.',
+  'pricing-same-market': 'Copy a version of the same market instead of converting it.',
+  'pricing-promo-code-taken': 'That code text is already used. Pick another.',
+  'pricing-promo-in-use': 'That code has been used, so its effect, markets and scope can no longer change.',
 };
 
 interface Pending { slug: string; name: string; ssoRequested: boolean; createdAt: string; owners: string }
@@ -80,6 +99,15 @@ interface Connection { organizationName: string; provider: string; displayName: 
 interface AuditRow { occurredAt: string; organizationName: string; actorName: string | null; action: string; targetType: string; targetId: string | null }
 
 type Search = Record<string, string | string[] | undefined>;
+const PROMO_FIELDS: Record<string, string> = { code: 'the code', description: 'the description', percent: 'the percent', amount: 'the amount', pilotFlat: 'the pilot price', currency: 'the currency', markets: 'the markets', validUntil: 'the window', maxRedemptions: 'the cap', maxPerOrganization: 'the uses per organization' };
+/** The field a pricing form got wrong, named from a fixed list (the URL never supplies the words). */
+function checkField(value: string | string[] | undefined): string {
+  const name = typeof value === 'string' && /^[A-Za-z0-9.]{1,60}$/.test(value) ? value : '';
+  if (name === 'effectiveFrom') return 'Check the effective time: a date and time in UTC, or blank for now.';
+  if (name.startsWith('promo.')) return `Check ${PROMO_FIELDS[name.slice(6)] ?? 'the promo code'}, then create it again.`;
+  const label = name ? fieldLabel(name) : '';
+  return `Not saved: check ${label && label !== name ? label : 'the book'}.`;
+}
 const cell = 'px-3 py-2 align-top';
 /** The console's list query: the tab's filters plus the page position (T-126). */
 const listQuery = (search: Search, filters: Record<string, string | undefined>) => {
@@ -96,7 +124,7 @@ const number = { format: (value: number | bigint) => formatNumber(value) };
 export default async function AdminPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const search = await searchParams;
   const tab = (TABS.find(([key]) => key === search['tab'])?.[0] ?? 'approvals') as Tab;
-  const outcome = typeof search['outcome'] === 'string' ? OUTCOMES[search['outcome']] : undefined;
+  const outcome = typeof search['outcome'] === 'string' ? (search['outcome'] === 'pricing-check' ? checkField(search['field']) : (OUTCOMES[search['outcome']] ?? (search['outcome'].startsWith('pricing-') ? 'That pricing change was refused; nothing was saved.' : undefined))) : undefined;
   const q = typeof search['q'] === 'string' ? search['q'].trim() : '';
 
   return (
@@ -116,6 +144,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       {tab === 'health' ? <Health search={search} /> : null}
       {tab === 'audit' ? <Audit action={typeof search['action'] === 'string' ? search['action'] : ''} search={search} /> : null}
       {tab === 'promo' ? <PromoCodes search={search} /> : null}
+      {tab === 'pricing' ? <Pricing search={search} t={await getI18n()} /> : null}
       {tab === 'demos' ? <Demos /> : null}
       {tab === 'cost' ? (
         <HostingCost

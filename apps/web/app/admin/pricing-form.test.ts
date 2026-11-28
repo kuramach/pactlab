@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { draftFromForm, effectiveFromInput, fieldLabel } from './pricing-form';
+
+function form(values: Record<string, string>) {
+  const data = new FormData();
+  for (const [key, value] of Object.entries(values)) data.set(key, value);
+  return data;
+}
+
+const usd = {
+  fixedFee: '6,000',
+  baseDocuments: '500',
+  baseAiBudget: '50',
+  'band-0-upTo': '25000000',
+  'band-0-bps': '5',
+  'band-0-documents': '1000',
+  'band-0-aiBudget': '100',
+  'band-1-upTo': '',
+  'band-1-bps': '1',
+  'band-1-documents': '5000',
+  'band-1-aiBudget': '500',
+  // The blank row for a new band is left out.
+  'band-2-upTo': '',
+  'band-2-bps': '',
+  variableCap: '50000',
+  pilotFlat: '5000',
+  rounding: '0.01',
+};
+
+describe('draftFromForm', () => {
+  it('reads the book as decimal strings, with the last band open-ended and blank rows left out', () => {
+    const result = draftFromForm(form(usd), 'USD');
+    expect(result).toEqual({
+      ok: true,
+      book: {
+        currency: 'USD',
+        fixedFee: '6000',
+        baseIncludes: { documents: 500, aiBudget: '50' },
+        bands: [
+          { upTo: '25000000', bps: '5', includes: { documents: 1000, aiBudget: '100' } },
+          { upTo: null, bps: '1', includes: { documents: 5000, aiBudget: '500' } },
+        ],
+        variableCap: '50000',
+        pilotFlat: '5000',
+        rounding: '0.01',
+      },
+    });
+  });
+
+  it('names the first field the domain refuses', () => {
+    expect(draftFromForm(form({ ...usd, 'band-1-upTo': '1000' }), 'USD')).toEqual({ ok: false, field: 'bands.1.upTo' });
+    expect(draftFromForm(form({ ...usd, fixedFee: '5000.5.5' }), 'USD')).toEqual({ ok: false, field: 'fixedFee' });
+    expect(draftFromForm(form({ ...usd, 'band-0-bps': '', 'band-1-bps': '' }), 'USD')).toEqual({ ok: false, field: 'bands' });
+  });
+});
+
+describe('fieldLabel', () => {
+  it('names fields for people', () => {
+    expect(fieldLabel('fixedFee')).toBe('Fixed fee');
+    expect(fieldLabel('bands.1.bps')).toBe('Band 2 basis points');
+    expect(fieldLabel('bands.0.includes.aiBudget')).toBe('Band 1 AI budget');
+    expect(fieldLabel('bands.2')).toBe('Band 3');
+  });
+});
+
+describe('effectiveFromInput', () => {
+  it('reads the console’s UTC time, and blank as now', () => {
+    expect(effectiveFromInput('')).toEqual({ ok: true, at: null });
+    expect(effectiveFromInput('2027-01-01T09:30')).toEqual({ ok: true, at: '2027-01-01T09:30:00.000Z' });
+    expect(effectiveFromInput('tomorrow')).toEqual({ ok: false });
+  });
+});

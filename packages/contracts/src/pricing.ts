@@ -88,6 +88,42 @@ export interface PriceBookVersionView extends Omit<PriceBookInput, 'effectiveFro
   firstQuotedAt: string | null;
 }
 
+/** One field of a version that differs from the version it was drafted from (`bands.1.bps`, `fixedFee`, …). */
+export interface PriceBookChange {
+  field: string;
+  from: string | null;
+  to: string | null;
+}
+
+/** A version in the operator's history: who drafted and published it, and what changed from the version it was based on. */
+export interface PriceBookHistoryView extends PriceBookVersionView {
+  createdByName: string | null;
+  publishedByName: string | null;
+  /** The version this one was drafted from (null for a first version or a suggested conversion). */
+  basedOnVersion: number | null;
+  changes: PriceBookChange[];
+}
+
+/**
+ * The sample deal sizes the console previews a draft at (T-177b): $10M, $25M, $50M, $100M, $250M and $500M,
+ * and the same in each market's currency at the FX snapshot of the approved local books (28 Nov 2026:
+ * £1 = $1.310, €1 = $1.094, $1 = ¥159.5, $1 = ₹93.0), rounded to a round figure. A market not listed previews at
+ * the dollar figures.
+ */
+const USD_SAMPLE_SIZES = ['10000000', '25000000', '50000000', '100000000', '250000000', '500000000'] as const;
+const SAMPLE_SIZES: Record<string, readonly string[]> = {
+  USD: USD_SAMPLE_SIZES,
+  GBP: ['7600000', '19100000', '38200000', '76300000', '190800000', '381700000'],
+  EUR: ['9100000', '22900000', '45700000', '91400000', '228500000', '457000000'],
+  JPY: ['1595000000', '3987500000', '7975000000', '15950000000', '39875000000', '79750000000'],
+  INR: ['930000000', '2325000000', '4650000000', '9300000000', '23250000000', '46500000000'],
+};
+export const PRICING_MARKETS = ['USD', 'GBP', 'EUR', 'JPY', 'INR'] as const;
+export function previewSampleSizes(currency: string): { usd: string; amount: string }[] {
+  const sizes = SAMPLE_SIZES[currency] ?? USD_SAMPLE_SIZES;
+  return USD_SAMPLE_SIZES.map((usd, index) => ({ usd, amount: sizes[index] ?? usd }));
+}
+
 /** Quotes of sample sizes against a draft and the live version, before publishing. */
 export interface PriceBookPreviewView {
   draft: PactQuote[];
