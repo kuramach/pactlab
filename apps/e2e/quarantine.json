@@ -1,4 +1,13 @@
 {
   "$comment": "Flaky tests out of the gating suite (T-113, CLAUDE.md 'Flaky means quarantined'). Tag the test { tag: '@quarantine' } and list it here with an owner and a fix-or-delete date at most 10 working days out. At most 8 at once. `pnpm --filter @pactlab/e2e quarantine:check` enforces this in CI.",
-  "tests": []
+  "tests": [
+    {
+      "spec": "demo-kafka.spec.ts",
+      "title": "the recorded apache/kafka and KAFKA data load into a pact as real, labelled code and delivery evidence",
+      "owner": "kuramach",
+      "reason": "Back in quarantine 2026-11-28: after T-187 it still fails every full local run (blocked 7 task runs overnight). The Delivery month page shows 'Something went wrong': the API's engineering activity request fails with PrismaClientKnownRequestError (request 4ce1bd8a…, T-184c run log). Passes alone and on CI. Fix tracked in T-187b.",
+      "quarantinedOn": "2026-11-28",
+      "fixBy": "2026-12-11"
+    }
+  ]
 }
