@@ -18,7 +18,8 @@ describe('dev on the shared non-live base', () => {
     // + the RentCast key for market rents (T-158).
     // + the GitHub token for pre-production log triage issues (T-157).
     // + one each for web push's VAPID keys and the Telegram bot (T-146).
-    template.resourceCountIs('AWS::SecretsManager::Secret', 19);
+    // +4: Slack, Teams, LINE and Google Maps (scripts/channel-key.sh).
+    template.resourceCountIs('AWS::SecretsManager::Secret', 23);
   });
 
   it('creates no network, load balancer or Redis of its own: the base has them, with a NAT instance and no NAT gateway', () => {

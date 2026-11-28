@@ -206,7 +206,7 @@ export class PactlabCompute extends Construct {
       removalPolicy: statefulRemoval,
     });
     // Urgent alerts (T-146): one JSON secret per channel, each field `unset` until set (the channel is off until then).
-    // Web push's VAPID key pair and contact (scripts/vapid-key.sh) and the Telegram bot (scripts/telegram-key.sh).
+    // Web push's VAPID key pair and contact and the Telegram bot (scripts/channel-key.sh <env> push | telegram).
     // One secret per group keeps the hibernated cost down (ADR 0063); only the API reads them. WhatsApp is deferred.
     const messagingSecret = (id: string, name: string, description: string, fields: readonly string[]) =>
       new secretsmanager.Secret(this, id, {
@@ -218,6 +218,11 @@ export class PactlabCompute extends Construct {
       });
     const vapidKeys = messagingSecret('MessagingVapid', 'vapid', 'web push VAPID key pair and contact', ['publicKey', 'privateKey', 'subject']);
     const telegramBot = messagingSecret('MessagingTelegram', 'telegram', 'Telegram bot token, username and webhook secret', ['token', 'username', 'webhookSecret']);
+    // Slack and Teams (T-181), LINE (T-182) and Google Maps photos (T-188): set with scripts/channel-key.sh; `unset` is off.
+    const slackApp = messagingSecret('MessagingSlack', 'slack', 'Slack app client id, client secret and signing secret', ['clientId', 'clientSecret', 'signingSecret']);
+    const teamsBot = messagingSecret('MessagingTeams', 'teams', 'Teams bot app id, password and token tenant', ['appId', 'appPassword', 'tokenTenant']);
+    const lineChannels = messagingSecret('MessagingLine', 'line', 'LINE Messaging API and LINE Login channels', ['channelAccessToken', 'channelSecret', 'loginChannelId', 'loginChannelSecret', 'basicId']);
+    const mapsKey = messagingSecret('MessagingMaps', 'maps', 'Google Maps Platform key for property photos', ['apiKey']);
     // Company SSO (T-104): the web's Auth0 client secret and session key, created `unset`; scripts/auth0-live-setup.sh
     // sets both. Wired into the tasks only when the GitHub Environment names the tenant (all three variables, or none).
     const companySso = companySsoFromContext(config, (key) => this.node.tryGetContext(key));
@@ -375,6 +380,18 @@ export class PactlabCompute extends Construct {
           TELEGRAM_BOT_TOKEN: ecs.Secret.fromSecretsManager(telegramBot, 'token'),
           TELEGRAM_BOT_USERNAME: ecs.Secret.fromSecretsManager(telegramBot, 'username'),
           TELEGRAM_WEBHOOK_SECRET: ecs.Secret.fromSecretsManager(telegramBot, 'webhookSecret'),
+          SLACK_CLIENT_ID: ecs.Secret.fromSecretsManager(slackApp, 'clientId'),
+          SLACK_CLIENT_SECRET: ecs.Secret.fromSecretsManager(slackApp, 'clientSecret'),
+          SLACK_SIGNING_SECRET: ecs.Secret.fromSecretsManager(slackApp, 'signingSecret'),
+          TEAMS_BOT_APP_ID: ecs.Secret.fromSecretsManager(teamsBot, 'appId'),
+          TEAMS_BOT_APP_PASSWORD: ecs.Secret.fromSecretsManager(teamsBot, 'appPassword'),
+          TEAMS_BOT_TOKEN_TENANT: ecs.Secret.fromSecretsManager(teamsBot, 'tokenTenant'),
+          LINE_CHANNEL_ACCESS_TOKEN: ecs.Secret.fromSecretsManager(lineChannels, 'channelAccessToken'),
+          LINE_CHANNEL_SECRET: ecs.Secret.fromSecretsManager(lineChannels, 'channelSecret'),
+          LINE_LOGIN_CHANNEL_ID: ecs.Secret.fromSecretsManager(lineChannels, 'loginChannelId'),
+          LINE_LOGIN_CHANNEL_SECRET: ecs.Secret.fromSecretsManager(lineChannels, 'loginChannelSecret'),
+          LINE_BASIC_ID: ecs.Secret.fromSecretsManager(lineChannels, 'basicId'),
+          GOOGLE_MAPS_API_KEY: ecs.Secret.fromSecretsManager(mapsKey, 'apiKey'),
         },
       });
     }
