@@ -1,8 +1,8 @@
 import { Body, Controller, ForbiddenException, Get, Inject, NotFoundException, Put, Query } from '@nestjs/common';
-import { pageQuerySchema, type Page } from '@pactlab/contracts';
+import { pageQuerySchema, setLocaleBodySchema, workingLanguageOf, type OrganizationLocaleView, type Page, type SetLocaleBody } from '@pactlab/contracts';
 import { z } from 'zod';
 import { BUYER_PERSONAS, isBuyerPersona, PERSONA_PROFILE, resolvePersona, type BuyerPersona } from '@pactlab/calculations';
-import { afterCursor, appendAuditEvent, toPage, withTenant, type PrismaClient } from '@pactlab/db';
+import { afterCursor, appendAuditEvent, readerLanguage, toPage, withTenant, type PrismaClient } from '@pactlab/db';
 import { personaBodySchema } from '../pricing/pricing.schemas';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { RequestId } from '../deals/request-id.decorator';
@@ -87,5 +87,15 @@ export class OrganizationController {
       });
     });
     return this.persona(tenant);
+  }
+
+  /**
+   * The language members read in when they have chosen none (T-172b). Owners and admins set it; the database
+   * checks the role again (organizations_admin_update). Members read it from `GET /v1/me`.
+   */
+  @Put('locale')
+  async setLocale(@Tenant() tenant: TenantContext, @RequestId() requestId: string, @Body(new ZodValidationPipe(setLocaleBodySchema)) body: SetLocaleBody): Promise<OrganizationLocaleView> {
+    if (tenant.organizationRole !== 'ORG_OWNER' && tenant.organizationRole !== 'ORG_ADMIN') throw new ForbiddenException();
+    return { defaultLocale: workingLanguageOf(await readerLanguage.setOrganizationDefault(this.prisma, tenant, body.locale, requestId)) };
   }
 }

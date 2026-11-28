@@ -35,6 +35,11 @@ describe('GET /v1/me', () => {
       .sign(signingKey);
   }
 
+  async function put(url: string, payload: unknown, bearer?: string) {
+    const response = await app.inject({ method: 'PUT', url, payload: payload as Record<string, unknown>, headers: bearer ? { authorization: `Bearer ${bearer}` } : {} });
+    return { status: response.statusCode, body: response.json() as Record<string, unknown> };
+  }
+
   async function get(url: string, bearer?: string) {
     const response = await app.inject({
       method: 'GET',
@@ -69,7 +74,7 @@ describe('GET /v1/me', () => {
     const response = await get('/v1/me', await token(a.subject));
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
-      user: { id: a.userId, displayName: 'Alpha Lead', email: null, platformOperator: false },
+      user: { id: a.userId, displayName: 'Alpha Lead', email: null, locale: null, platformOperator: false },
       // Auth0 sessions have no guest pacts yet (ADR 0014; Auth0 guests arrive with T-070).
       guestPacts: [],
       organizations: [
@@ -79,6 +84,7 @@ describe('GET /v1/me', () => {
           slug: expect.any(String),
           auth0OrganizationId: a.auth0OrganizationId,
           authMethod: 'AUTH0',
+          defaultLocale: null,
           role: 'ORG_ADMIN',
           permissions: ['AUDIT_READ', 'ORG_ADMIN'],
         },
@@ -147,5 +153,47 @@ describe('GET /v1/me', () => {
     await db.owner.query(`UPDATE users SET platform_operator = true WHERE id = $1`, [a.userId]);
     expect(((await get('/v1/me', await token(a.subject))).body as { user: { platformOperator: boolean } }).user.platformOperator).toBe(true);
     await db.owner.query(`UPDATE users SET platform_operator = false WHERE id = $1`, [a.userId]);
+  });
+
+  describe('the reader’s language (T-172b)', () => {
+    const scoped = (subject: string) => token(subject, { org_id: a.auth0OrganizationId });
+    const audited = async (action: string, userId: string) =>
+      Number((await db.owner.query<{ n: string }>(`SELECT count(*) AS n FROM audit_events WHERE action = $1 AND actor_user_id = $2`, [action, userId])).rows[0]?.n);
+    type Me = { user: { locale: string | null }; organizations: { id: string; defaultLocale: string | null }[] };
+
+    it('stores the person’s own language, returns it on every /v1/me, and clears it with null', async () => {
+      const reader = await addSyntheticDealMember(db.owner, a, 'ANALYST');
+      expect(await put('/v1/me/locale', { locale: 'de' }, await scoped(reader.subject))).toEqual({ status: 200, body: { locale: 'de' } });
+      // Any token for the person (another device, an org-less one) sees it: it lives on the person, not the device.
+      expect(((await get('/v1/me', await token(reader.subject))).body as Me).user.locale).toBe('de');
+      // Another person's is untouched.
+      expect(((await get('/v1/me', await token(a.subject))).body as Me).user.locale).toBeNull();
+      expect(await put('/v1/me/locale', { locale: null }, await scoped(reader.subject))).toEqual({ status: 200, body: { locale: null } });
+      expect(((await get('/v1/me', await token(reader.subject))).body as Me).user.locale).toBeNull();
+      expect(await audited('user.locale_set', reader.userId)).toBe(2);
+    });
+
+    it('refuses an unknown language, extra fields, and a token with no organization', async () => {
+      const bearer = await scoped(a.subject);
+      expect((await put('/v1/me/locale', { locale: 'xx' }, bearer)).status).toBe(400);
+      expect((await put('/v1/me/locale', { locale: 'de', userId: b.userId }, bearer)).status).toBe(400);
+      expect((await put('/v1/me/locale', { locale: 'de' }, await token(a.subject))).status).toBe(401);
+      expect((await put('/v1/me/locale', { locale: 'de' })).status).toBe(401);
+    });
+
+    it('lets owners and admins set the organization default, which members then read; members may not set it', async () => {
+      const reader = await addSyntheticDealMember(db.owner, a, 'ANALYST');
+      expect(await put('/v1/organization/locale', { locale: 'de' }, await scoped(reader.subject))).toMatchObject({ status: 403 });
+      expect(await put('/v1/organization/locale', { locale: 'de' }, await scoped(a.subject))).toEqual({ status: 200, body: { defaultLocale: 'de' } });
+      const seen = (await get('/v1/me', await token(reader.subject))).body as Me;
+      expect(seen.organizations.find((org) => org.id === a.organizationId)?.defaultLocale).toBe('de');
+      // Never another organization's.
+      const other = (await get('/v1/me', await token(b.subject))).body as Me;
+      expect(other.organizations.map((org) => org.defaultLocale)).toEqual([null]);
+      expect(await audited('organization.locale_set', a.userId)).toBe(1);
+      expect(await audited('organization.locale_set', reader.userId)).toBe(0);
+      expect((await put('/v1/organization/locale', { locale: 'xx' }, await scoped(a.subject))).status).toBe(400);
+      expect(await put('/v1/organization/locale', { locale: null }, await scoped(a.subject))).toEqual({ status: 200, body: { defaultLocale: null } });
+    });
   });
 });

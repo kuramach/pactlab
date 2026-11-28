@@ -496,6 +496,8 @@ model Organization {
   region                 String                 @default("us-east-1")
   /// Buyer persona new pacts default to (T-105): QUALITY_COMPOUNDER | VALUE_INVESTOR | GRAVE_DANCER; null is Value Investor.
   defaultPersona         String?                @map("default_persona")
+  /// The language members read in when they have chosen none (T-172b): en | de | fr | ja; null is English. Owners and admins set it.
+  defaultLocale          String?                @map("default_locale")
   /// The longest trusted sign-in members may keep, in hours (T-112): 0 (off), 24, 168 or 720.
   trustedSessionMaxHours Int                    @default(168) @map("trusted_session_max_hours")
   /// The company website, where the brand kit is drafted from (T-123).
@@ -576,6 +578,8 @@ model User {
   createdAt               DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   /// "Not now" on the one-time passkey offer after an email sign-in (T-108).
   passkeyOfferDismissedAt DateTime? @map("passkey_offer_dismissed_at") @db.Timestamptz(3)
+  /// The person's own language (T-172b): en | de | fr | ja; null follows the organization's default. Set through app_user_locale_set.
+  locale                  String?
 
   organizationMemberships OrganizationMembership[]
   dealMemberships         DealMembership[]

@@ -40,5 +40,6 @@ export * from './page-search';
 export * from './notifications';
 export * from './rinse-preparers';
 export * from './contacts';
+export * from './locale';
 export * from './chat-installs';
 export * from './alerts';

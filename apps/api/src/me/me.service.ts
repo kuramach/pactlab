@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { workingLanguageOf } from '@pactlab/contracts';
 import { APP_DB_ROLE, type PrismaClient, type TokenIssuer } from '@pactlab/db';
 import { PERMISSIONS, permissionsForOrganizationRole, type OrganizationRole } from '@pactlab/domain';
 import { PRISMA } from '../tokens';
@@ -24,7 +25,7 @@ export class MeService {
       await tx.$executeRaw`SELECT set_config('app.auth_subject', ${subject}, true)`;
       const user = await tx.user.findUnique({
         where: { auth0Subject: subject },
-        select: { id: true, displayName: true, email: true },
+        select: { id: true, displayName: true, email: true, locale: true },
       });
       if (!user) return null;
 
@@ -39,7 +40,7 @@ export class MeService {
         select: {
           role: true,
           organization: {
-            select: { id: true, name: true, slug: true, auth0OrganizationId: true, authMethod: true },
+            select: { id: true, name: true, slug: true, auth0OrganizationId: true, authMethod: true, defaultLocale: true },
           },
         },
         orderBy: { organization: { name: 'asc' } },
@@ -54,12 +55,13 @@ export class MeService {
       // Platform operators (the Pactlab team) get the admin console in their menu; the API still checks on every admin call.
       const [operator] = await tx.$queryRaw<{ ok: boolean }[]>`SELECT app_is_platform_operator(${user.id}::uuid) AS ok`;
       return {
-        user: { ...user, platformOperator: operator?.ok === true },
+        user: { ...user, locale: workingLanguageOf(user.locale), platformOperator: operator?.ok === true },
         guestPacts: guestPacts.map((row) => ({ organizationId: row.organization_id, organizationName: row.organization_name, dealId: row.deal_id, dealName: row.deal_name, role: row.role })),
         organizations: memberships.map(({ role, organization }) => {
           const granted = permissionsForOrganizationRole(role as OrganizationRole);
           return {
             ...organization,
+            defaultLocale: workingLanguageOf(organization.defaultLocale),
             role: role as OrganizationRole,
             permissions: PERMISSIONS.filter((permission) => granted.has(permission)),
           };

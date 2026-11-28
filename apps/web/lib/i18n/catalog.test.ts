@@ -56,6 +56,14 @@ describe('the app catalogs (T-172)', () => {
     expect(resolveLocale({})).toBe('en');
   });
 
+  it('puts the language stored on the person over this device’s, and the device’s over the organization’s (T-172b)', () => {
+    expect(resolveLocale({ user: 'en', device: 'de', organization: 'de' })).toBe('en');
+    expect(resolveLocale({ user: null, device: 'de', organization: 'en' })).toBe('de');
+    expect(resolveLocale({ user: null, device: undefined, organization: 'de' })).toBe('de');
+    // A tampered cookie is skipped, never shown.
+    expect(resolveLocale({ user: null, device: 'xx', organization: 'de' })).toBe('de');
+  });
+
   it('formats in the reader’s locale while money keeps the pact’s currency', () => {
     const de = i18nFor('de');
     expect(de.money({ amount: '150000000', currency: 'JPY' })).toBe('150.000.000 JPY');
