@@ -27,6 +27,7 @@ Per-language checklist (copy into the PR):
 - [ ] German: glossary terms, plurals at 0/1/2/1,000, formats, fit, no stronger claim than English.
 - [ ] French: the same five.
 - [ ] Japanese: the same five, plus line breaks (no clipped phrases at 390 px and 1,280 px).
+German (pilot surface and the app shell: menu, top bar, account menu) is machine-made and awaiting this review.
 
 ## Switching languages
 Settings → Language. The choice is stored on the device (`pactlab_locale` cookie) and applies on the next page; it changes nothing the API does. Following the person across devices and an organization default arrive with T-172b.

@@ -5,7 +5,9 @@ import { findings } from './findings';
 import { home } from './home';
 import { pact } from './pact';
 import { profile } from './profile';
+import { notices } from './notices';
 import { settings } from './settings';
+import { shell } from './shell';
 
 /** French (T-173): machine-made, awaiting a native speaker's review (docs/runbooks/app-translations.md). */
-export const fr: Localized<Messages> = { common, pact, home, findings, settings, profile };
+export const fr: Localized<Messages> = { common, pact, home, findings, settings, profile, shell, notices };

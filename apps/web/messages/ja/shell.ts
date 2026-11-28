@@ -1,0 +1,35 @@
+import type { Localized } from '@pactlab/ui';
+import type { shell as source } from '../en/shell';
+
+export const shell: Localized<typeof source> = {
+  mainMenu: 'メイン',
+  sections: { organization: '組織', developers: '開発者', pactlab: 'Pactlab' },
+  nav: {
+    home: 'ホーム',
+    deals: '自分の案件',
+    start: 'パクトを開始',
+    comparables: '類似事例',
+    reports: 'レポート',
+    audit: '監査ログ',
+    controls: 'パイロット設定',
+    api: 'API',
+    claude: 'Claude で使う',
+    settings: '設定',
+    admin: '管理コンソール',
+  },
+  onPactlab: '（Pactlab）',
+  home: 'Pactlab ホーム',
+  brandHome: '{name} ホーム',
+  organization: '組織',
+  switchOrganization: '組織を切り替える',
+  notifications: '通知',
+  notificationsUnread: '通知（未読 {count} 件）',
+  openMenu: 'メニューを開く',
+  signIn: 'サインイン',
+  startPact: 'パクトを開始',
+  settings: '設定',
+  accountMenu: 'アカウントメニュー',
+  noOrganization: '有効な組織がありません',
+  bugsSubmitted: '送信したバグ報告',
+  signOut: 'サインアウト',
+};
