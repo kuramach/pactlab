@@ -78,8 +78,9 @@ export const POWERED_BY = 'Prepared with Pactlab';
 export const PACTLAB_ICON = resolve(import.meta.dirname, '../../assets/brand/pactlab-icon.png');
 
 /** Draws the icon and "Prepared with Pactlab" at (x, y): the icon a little taller than the text, its baseline aligned. */
-export function drawPreparedWith(page: PDFPage, at: { x: number; y: number; size: number; font: PDFFont; color: RGB; icon: PDFImage }): void {
+export function drawPreparedWith(page: PDFPage, at: { x: number; y: number; size: number; font: PDFFont; color: RGB; icon: PDFImage; text?: string }): void {
   const side = at.size + 3;
   page.drawImage(at.icon, { x: at.x, y: at.y - 2, width: side, height: side });
-  page.drawText(POWERED_BY, { x: at.x + side + 4, y: at.y, size: at.size, font: at.font, color: at.color });
+  // The line in the document's language (T-174c); English when none is given.
+  page.drawText(at.text ?? POWERED_BY, { x: at.x + side + 4, y: at.y, size: at.size, font: at.font, color: at.color });
 }

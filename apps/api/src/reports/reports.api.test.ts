@@ -62,7 +62,7 @@ describe('reports', () => {
   const sessions = new Map<string, string>();
   const store = new InMemoryObjectStore();
 
-  async function call(method: 'GET' | 'POST', url: string, payload?: Body, bearer?: string) {
+  async function call(method: 'GET' | 'POST' | 'PATCH', url: string, payload?: Body, bearer?: string) {
     const response = await app.inject({ method, url, headers: bearer ? { authorization: `Bearer ${bearer}` } : {}, ...(payload ? { payload } : {}) });
     return { status: response.statusCode, body: (response.headers['content-type']?.includes('json') ? response.json() : {}) as Body, raw: response.rawPayload, headers: response.headers };
   }
@@ -195,6 +195,33 @@ describe('reports', () => {
     expect(history.map((item) => item.version).slice(0, 2)).toEqual([v2.version, v1.version]);
     const audit = await db.owner.query(`SELECT action, count(*)::int AS n FROM audit_events WHERE action LIKE 'report.%' AND organization_id = $1 GROUP BY action ORDER BY action`, [CHARLIE]);
     expect((audit.rows as { action: string }[]).map((row) => row.action)).toEqual(['report.downloaded', 'report.generated']);
+  });
+
+  it('a pact report is written in the pact’s working language: German with euros, Japanese with yen and an embedded font (T-174c)', async () => {
+    const token = await signIn('lead@charlie.example');
+    const pact = async (name: string, currency: string, language: string, title: string, low: string, high: string) => {
+      const created = await call('POST', '/v1/deals', { name, targetName: `${name} Ziel (synthetic)`, transactionType: 'PRIVATE_ACQUIRER', baseCurrency: currency }, token);
+      expect(created.status, JSON.stringify(created.body)).toBe(201);
+      const dealId = created.body['id'] as string;
+      expect((await call('PATCH', `/v1/deals/${dealId}`, { workingLanguage: language }, token)).status).toBe(200);
+      const finding = await call('POST', `/v1/deals/${dealId}/findings`, { domain: 'FINANCIAL', title, description: `${title} (synthetic).`, severity: 'HIGH', confidence: 'MEDIUM', direction: -1, pricedRisk: { type: 'ESCROW', currency, low, high, basis: 'Synthetic test exposure.' } }, token);
+      expect(finding.status, JSON.stringify(finding.body)).toBe(201);
+      const report = await generate(token, { scope: 'PACT', dealId });
+      const entry = ((await call('GET', `/v1/reports?scope=PACT&dealId=${dealId}`, undefined, token)).body['items'] as { id: string; status: string; captured: { language: string } }[]).find((item) => item.id === report.id)!;
+      expect(entry.status).toBe('READY');
+      return { text: await pdfText(await download(token, report.id)), language: entry.captured.language };
+    };
+
+    const german = await pact('Projekt Nord', 'EUR', 'de', 'Kundenkonzentration', '1234567.50', '2500000.00');
+    expect(german.language).toBe('de');
+    for (const expected of ['Pact-Bericht: Projekt Nord', 'Überblick', 'Basiswährung', 'EUR', 'Befunde', 'Kundenkonzentration', '1.234.567,5 EUR – 2.500.000', 'Datenstand', 'Aus dem Englischen übersetzt']) expect(german.text).toContain(expected);
+    for (const english of ['Overview', 'Base currency', 'Data as of', 'Findings', 'Page 1 of', 'EUR 1,234,567.50']) expect(german.text).not.toContain(english);
+
+    const japanese = await pact('桜プロジェクト', 'JPY', 'ja', '顧客集中のリスク', '10000000', '25000000');
+    expect(japanese.language).toBe('ja');
+    for (const expected of ['案件レポート：桜プロジェクト', '概要', '基準通貨', '指摘事項', '顧客集中のリスク', 'JPY 10,000,000 – 25,000,000', 'データ基準日時', '英語からの翻訳']) expect(japanese.text).toContain(expected);
+    expect(japanese.text).not.toContain('?');
+    expect(japanese.text).not.toMatch(/JPY [\d,]+\.\d/);
   });
 
   it('a seller-side contributor gets their view only: no persona, no buyer pricing, no confirmed value', async () => {

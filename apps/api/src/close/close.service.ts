@@ -15,6 +15,8 @@ import { PRISMA } from '../tokens';
 import type { ClosingItemBody, DisputeBody, EsignBody, PaidBody, SignatoryBody } from './close.schemas';
 import { CLOSE_DEPENDENCIES, type CloseDependencies } from './close.dependencies';
 import { SIGN_ANCHORS, termSheetPdf } from './term-sheet';
+import { documentCopy } from '../document-copy/catalogs';
+import { DOCUMENT_LANGUAGES, resolveDocumentLanguage } from '../document-copy/document-copy';
 
 export { CLOSE_DEPENDENCIES, type CloseDependencies } from './close.dependencies';
 
@@ -267,7 +269,7 @@ export class CloseService {
 
   private async render(tx: TransactionClient, dealId: string, agreed: NonNullable<Awaited<ReturnType<CloseService['agreedBatch']>>>) {
     const [deal, parties, buyer, seller] = await Promise.all([
-      tx.deal.findUnique({ where: { id: dealId }, select: { name: true } }),
+      tx.deal.findUnique({ where: { id: dealId }, select: { name: true, workingLanguage: true, organization: { select: { defaultLocale: true } } } }),
       // bounded: one pact's own records of this kind (tens: a checklist, versions, entries, its sources)
       tx.dealParty.findMany({ where: { dealId }, select: { role: true, name: true } }),
       this.signatory(tx, dealId, 'BUYER'),
@@ -275,7 +277,7 @@ export class CloseService {
     ]);
     // bounded: the ids just above (one page, or the few people and records it names)
     const names = new Map((await tx.user.findMany({ where: { id: { in: [buyer?.userId, seller?.userId].filter((id): id is string => Boolean(id)) } }, select: { id: true, displayName: true } })).map((user) => [user.id, user.displayName]));
-    return termSheetPdf({
+    const input = {
       dealName: deal?.name ?? 'Pact',
       buyerName: parties.find((party) => party.role === 'BUYER')?.name ?? 'Buyer',
       sellerName: parties.find((party) => party.role === 'SELLER')?.name ?? 'Seller',
@@ -283,7 +285,17 @@ export class CloseService {
       agreedAt: (agreed.agreedAt as Date).toISOString(),
       terms: agreed.terms.map((term) => ({ lever: term.lever, amount: term.amount.toFixed(2), currency: term.currency, note: term.sellerNote, dueOn: term.dueOn?.toISOString().slice(0, 10) ?? null })),
       signatories: { buyer: (buyer && names.get(buyer.userId)) ?? 'Buyer signatory', seller: (seller && names.get(seller.userId)) ?? 'Seller signatory' },
-    });
+    };
+    // In the pact's working language (T-174c). A sheet already sent for signature is frozen by its digest:
+    // it renders in the language whose bytes match the envelope, never re-translated after a language change.
+    const current = resolveDocumentLanguage(deal?.workingLanguage, deal?.organization.defaultLocale);
+    const sent = agreed.envelopes[0]?.termSheetSha256;
+    if (!sent) return termSheetPdf(input, documentCopy(current));
+    for (const language of [current, ...DOCUMENT_LANGUAGES.filter((other) => other !== current)]) {
+      const sheet = await termSheetPdf(input, documentCopy(language));
+      if (sheet.sha256 === sent) return sheet;
+    }
+    return termSheetPdf(input, documentCopy(current));
   }
 
   /**

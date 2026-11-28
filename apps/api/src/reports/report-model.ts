@@ -1,7 +1,7 @@
 import type { FinancingView } from '@pactlab/contracts';
 import { HttpException } from '@nestjs/common';
 import { D } from '@pactlab/calculations';
-import { DEAL_PHASE_LABELS, type DealPhase, type TenantContext } from '@pactlab/domain';
+import type { DealPhase, TenantContext } from '@pactlab/domain';
 import type { QoeView } from '../qoe/qoe.service';
 
 /**
@@ -46,6 +46,8 @@ export interface DealView {
   initiatedBy?: string;
   parties?: { role: string; name: string }[];
   askingPrice?: { amount: string; currency: string; basis: string } | null;
+  /** The pact's working language (T-174b); its documents are written in it (T-174c). */
+  workingLanguage?: string | null;
 }
 export interface FindingView {
   id: string;
@@ -63,7 +65,7 @@ export interface FindingView {
 }
 export interface ValuationItemView {
   scenario: { id: string; name: string; scenarioCase: string | null; status: string; currency: string; updatedAt?: string };
-  latestRun: { id: string; ranAt: string; result: { method: string | { method: string; multiple?: string }; enterpriseValue: Money; bridge: { lines: { label: string; amount: Money }[]; equityPurchasePrice: Money; holdbacks: Money; cashAtClose: Money } } } | null;
+  latestRun: { id: string; ranAt: string; result: { method: string | { method: string; multiple?: string }; enterpriseValue: Money; bridge: { lines: { label: string; kind?: string; adjustmentType?: string | null; amount: Money }[]; equityPurchasePrice: Money; holdbacks: Money; cashAtClose: Money } } } | null;
   askingComparison: { asking: Money } | null;
   confirmedValue?: { totals: { amount?: string; currency?: string; low?: string; high?: string }[]; items: { label: string }[] } | null;
 }
@@ -103,7 +105,8 @@ export interface ConnectionView {
 export interface PactReportModel {
   kind: 'PACT';
   deal: DealView;
-  sideLabel: string;
+  /** The reader's side of the pact; the document names it in its own language. */
+  side: 'BUYER' | 'SELLER';
   financing: FinancingView['plans'] | null;
   evidence: { documents: DocumentView[]; sources: ConnectionView[] } | null;
   findings: FindingView[] | null;
@@ -183,7 +186,7 @@ export async function pactReportModel(sources: ReportSources, tenant: TenantCont
     kind: 'PACT',
     deal,
     financing: financing?.plans.some((plan) => plan.tranches.length > 0 || plan.escrow) ? financing.plans : null,
-    sideLabel: terms?.side === 'SELLER' ? 'Seller side' : terms?.side === 'BUYER' ? 'Buyer side' : deal.initiatedBy === 'SELLER' ? 'Seller side' : 'Buyer side',
+    side: terms?.side === 'SELLER' ? 'SELLER' : terms?.side === 'BUYER' ? 'BUYER' : deal.initiatedBy === 'SELLER' ? 'SELLER' : 'BUYER',
     evidence: documents || connections ? { documents: documents?.items ?? [], sources: connections ?? [] } : null,
     findings: findings?.items ?? null,
     claims: claims?.items.length ? claims.items : null,
@@ -271,5 +274,3 @@ export async function executiveReportModel(sources: ReportSources, tenant: Tenan
     captured: { valuationRunIds: runIds, findingsCount, pactCount: blocks.length },
   };
 }
-
-export const phaseLabel = (phase: DealPhase) => DEAL_PHASE_LABELS[phase];

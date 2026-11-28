@@ -322,6 +322,20 @@ describe('buyer personas API (T-105)', () => {
     expect((await pricing('target_contributor', 'POST', `/evaluations/${view.active!.evaluationId}/brief`)).status).toBe(403);
   });
 
+  it('writes the brief in the reader’s language, and says so when the model is not evaluated in it (T-174c)', async () => {
+    const view = viewOf(await pricing('lead', 'GET'));
+    const response = await pricing('lead', 'POST', `/evaluations/${view.active!.evaluationId}/brief`, { language: 'ja' });
+    expect(response.status, response.text).toBe(201);
+    // No serving model is evaluated in Japanese yet: written in English, labelled, never a silent switch.
+    expect((viewOf(response).brief as unknown as { outputLanguage: Body }).outputLanguage).toMatchObject({ requested: 'ja', written: 'en', fallback: true });
+    const run = await db.owner.query<{ output_language: string; output_language_written: string; output_language_fallback: boolean }>(
+      `SELECT output_language, output_language_written, output_language_fallback FROM ai_runs WHERE deal_id = $1 AND prompt_id = 'negotiation.brief' ORDER BY created_at DESC LIMIT 1`,
+      [a.dealId],
+    );
+    expect(run.rows[0]).toEqual({ output_language: 'ja', output_language_written: 'en', output_language_fallback: true });
+    expect((await pricing('lead', 'POST', `/evaluations/${view.active!.evaluationId}/brief`, { language: 'xx' })).status).toBe(400);
+  });
+
   it('sets the organization default and the pact persona', async () => {
     expect((await call('analyst', 'PUT', '/v1/organization/persona', { persona: 'GRAVE_DANCER' })).status).toBe(403);
     const set = await call('lead', 'PUT', '/v1/organization/persona', { persona: 'QUALITY_COMPOUNDER' });

@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { createHash } from 'node:crypto';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { addSyntheticDealMember, createSyntheticTenant, startTestDatabase, type SyntheticTenant, type TestDatabase } from '@pactlab/db/testing';
 import { createLogger } from '@pactlab/observability';
@@ -158,6 +159,15 @@ describe('two-sided close (T-107)', () => {
     expect(text).toContain('Purchase price: USD 61,000,000.00');
     for (const leak of ['persona', 'value investor', 'weight', 'evaluation']) expect(text.toLowerCase()).not.toContain(leak);
     expect(JSON.stringify(signed).toLowerCase()).not.toContain('value_investor');
+
+    // A signed sheet is never re-translated (T-174c): after the pact moves to German, the download is still the
+    // English sheet the envelope signed, byte for byte.
+    const envelope = await db.owner.query<{ term_sheet_sha256: string }>(`SELECT term_sheet_sha256 FROM signature_envelopes WHERE batch_id = $1 AND loi_id IS NULL ORDER BY sent_at DESC LIMIT 1`, [batchId]);
+    expect(createHash('sha256').update(sheet.raw).digest('hex')).toBe(envelope.rows[0]!.term_sheet_sha256);
+    expect((await call('lead', 'PATCH', deal(''), { workingLanguage: 'de' })).status).toBe(200);
+    const after = await call('target_contributor', 'GET', deal(`/terms/${batchId}/term-sheet.pdf`));
+    expect(createHash('sha256').update(after.raw).digest('hex')).toBe(envelope.rows[0]!.term_sheet_sha256);
+    expect((await call('lead', 'PATCH', deal(''), { workingLanguage: null })).status).toBe(200);
   });
 
   it('works the checklist: the buyer records the payment, the seller disputes, then confirms', async () => {
