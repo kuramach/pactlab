@@ -54,6 +54,8 @@ function toDocument(row: DocumentRow): DocumentRecord {
     visibility: row.visibility,
     malwareScanner: row.malwareScanner,
     status: row.status,
+    scanRequestedAt: iso(row.scanRequestedAt),
+    scanResult: row.scanResult,
     uploadedBy: row.uploadedBy,
     createdAt: row.createdAt.toISOString(),
     purgedAt: iso(row.purgedAt),
@@ -217,6 +219,7 @@ export class PrismaDocumentsRepository implements DocumentsRepository {
           visibility: document.visibility,
           malwareScanner: document.malwareScanner,
           status: document.status,
+          scanRequestedAt: document.scanRequestedAt ? new Date(document.scanRequestedAt) : null,
           uploadedBy: document.uploadedBy,
           createdAt: new Date(document.createdAt),
           purgedAt: document.purgedAt ? new Date(document.purgedAt) : null,
@@ -240,7 +243,8 @@ export class PrismaDocumentsRepository implements DocumentsRepository {
     sha256: string,
   ): Promise<DocumentRecord | null> {
     const row = await withTenant(this.prisma, tenant, (tx) =>
-      tx.document.findFirst({ where: { dealId, sha256 }, orderBy: { createdAt: 'asc' } }),
+      // A file blocked or left unchecked by the malware scanner (T-103) may be uploaded again.
+      tx.document.findFirst({ where: { dealId, sha256, status: { notIn: ['REJECTED_MALWARE', 'SCAN_FAILED'] } }, orderBy: { createdAt: 'asc' } }),
     );
     return row ? toDocument(row) : null;
   }

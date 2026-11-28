@@ -99,11 +99,12 @@ export interface ValidatedUpload {
  * Validate type, size, encoding and content before anything is stored:
  * declared type and extension must agree; text must be valid UTF-8 with no
  * binary content; PDF and Word must carry their own signature; and the
- * malware hook must report clean.
+ * malware hook must report clean (or, with quarantine, settle it later).
  */
 export async function validateUpload(
   input: { fileName: string; contentType: string; contentBase64: string },
-  scanner: MalwareScanner,
+  /** null: the file waits in quarantine and the managed scanner's verdict settles it later (T-103). */
+  scanner: MalwareScanner | null,
 ): Promise<ValidatedUpload> {
   if (!(ACCEPTED_CONTENT_TYPES as readonly string[]).includes(input.contentType)) {
     throw new UploadRejectedError('UNSUPPORTED_TYPE');
@@ -135,9 +136,11 @@ export async function validateUpload(
       throw new UploadRejectedError('BAD_ENCODING');
     }
   }
-  const verdict = await scanner.scan(bytes);
-  if (verdict === 'INFECTED') throw new UploadRejectedError('MALWARE');
-  if (verdict !== 'CLEAN') throw new UploadRejectedError('SCAN_UNAVAILABLE');
+  if (scanner) {
+    const verdict = await scanner.scan(bytes);
+    if (verdict === 'INFECTED') throw new UploadRejectedError('MALWARE');
+    if (verdict !== 'CLEAN') throw new UploadRejectedError('SCAN_UNAVAILABLE');
+  }
   return {
     fileName,
     contentType,

@@ -17,6 +17,9 @@ import { DocumentSourcesService } from './document-sources.service';
 import { contextBudgetChars, DocumentsService } from './documents.service';
 import { RinseProvenanceService } from './rinse-provenance.service';
 import { VisionPass } from './vision-pass';
+import { MALWARE_QUARANTINE, MALWARE_SCAN_SETTINGS, MalwareScans, SCAN_TIMEOUT_MS, type MalwareScanSettings } from './malware-scans.service';
+import { MALWARE_SCAN_EVENTS, MalwareScansController, type MalwareScanEventSettings } from './malware-scans.controller';
+import type { MalwareQuarantine } from './malware-quarantine';
 import type { MalwareScanner } from './upload-policy';
 
 export interface DocumentsModuleDependencies {
@@ -26,6 +29,13 @@ export interface DocumentsModuleDependencies {
   readonly gateway: ClaudeGateway;
   /** Pact-wide jobs read every page up to this many characters, then retrieve (T-139); default from AI_CONTEXT_BUDGET_CHARS. */
   readonly contextBudgetChars?: number;
+  /**
+   * T-103: the managed scanner's quarantine (GuardDuty on live, the fixture locally and in CI). Present:
+   * documents wait SCANNING for its verdict. Absent: the synchronous `malwareScanner` checks uploads.
+   */
+  readonly quarantine?: MalwareQuarantine | null;
+  readonly scanSettings?: Partial<MalwareScanSettings>;
+  readonly scanEvents?: MalwareScanEventSettings;
 }
 
 /**
@@ -38,21 +48,28 @@ export class DocumentsModule {
   static register(deps: DocumentsModuleDependencies): DynamicModule {
     return {
       module: DocumentsModule,
-      controllers: [DocumentsController, DocumentConnectionsController],
+      controllers: [DocumentsController, DocumentConnectionsController, MalwareScansController],
       providers: [
         DocumentsService,
         DocumentSourcesService,
         RinseProvenanceService,
         DocumentConnectionsService,
         VisionPass,
+        MalwareScans,
         DealAccess,
         { provide: DOCUMENTS_REPOSITORY, useValue: deps.repository },
         { provide: DOCUMENT_OBJECT_STORE, useValue: deps.objectStore },
         { provide: MALWARE_SCANNER, useValue: deps.malwareScanner },
         { provide: CLAUDE_GATEWAY, useValue: deps.gateway },
+        { provide: MALWARE_QUARANTINE, useValue: deps.quarantine ?? null },
+        {
+          provide: MALWARE_SCAN_SETTINGS,
+          useValue: { timeoutMs: SCAN_TIMEOUT_MS, sweepIntervalMs: null, bucket: null, ...deps.scanSettings } satisfies MalwareScanSettings,
+        },
+        { provide: MALWARE_SCAN_EVENTS, useValue: deps.scanEvents ?? { verifier: null, fetcher: null } },
         { provide: CONTEXT_BUDGET_CHARS, useValue: deps.contextBudgetChars ?? contextBudgetChars(process.env) },
       ],
-      exports: [DocumentsService],
+      exports: [DocumentsService, MalwareScans],
     };
   }
 }

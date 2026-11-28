@@ -436,6 +436,12 @@ enum RetentionClass {
 enum DocumentStatus {
   AVAILABLE
   PURGED
+  /// T-103: in quarantine waiting for the malware scanner's verdict; not readable, no pages.
+  SCANNING
+  /// T-103: the scanner found a threat; nothing was stored.
+  REJECTED_MALWARE
+  /// T-103: no verdict (unsupported, access denied, failed or timed out); nothing was stored.
+  SCAN_FAILED
 
   @@map("document_status")
 }
@@ -1289,6 +1295,11 @@ model Document {
   visibility         EvidenceVisibility
   malwareScanner     String             @map("malware_scanner")
   status             DocumentStatus     @default(AVAILABLE)
+  /// T-103: the quarantine scan (asked, claimed, settled) and the scanner's result; never content.
+  scanRequestedAt    DateTime?          @map("scan_requested_at") @db.Timestamptz(3)
+  scanClaimedAt      DateTime?          @map("scan_claimed_at") @db.Timestamptz(3)
+  scanSettledAt      DateTime?          @map("scan_settled_at") @db.Timestamptz(3)
+  scanResult         String?            @map("scan_result")
   uploadedBy         String             @map("uploaded_by") @db.Uuid
   createdAt          DateTime           @map("created_at") @db.Timestamptz(3)
   purgedAt           DateTime?          @map("purged_at") @db.Timestamptz(3)

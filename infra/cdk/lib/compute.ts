@@ -14,6 +14,7 @@ import type * as s3 from 'aws-cdk-lib/aws-s3';
 import * as secretsmanager from 'aws-cdk-lib/aws-secretsmanager';
 import * as ses from 'aws-cdk-lib/aws-ses';
 import * as sns from 'aws-cdk-lib/aws-sns';
+import { MalwareProtection } from './malware-protection';
 import { Construct } from 'constructs';
 import type { EnvironmentConfig, EnvironmentName, ServiceConfig, TaskSize } from '../config';
 import { auth0SecretName, companySsoFromContext, type CompanySso } from './company-sso';
@@ -322,6 +323,14 @@ export class PactlabCompute extends Construct {
       }),
     );
     this.roles.api.addToPolicy(new iam.PolicyStatement({ sid: 'MailEventsSubscribe', actions: ['sns:Subscribe'], resources: [mailEvents.topicArn] }));
+    // The managed malware scanner (T-103): GuardDuty on the evidence bucket's quarantine prefix, kept while
+    // hibernated with the bucket it protects. The API reads each quarantined object's scan tag (its bucket grant
+    // covers s3:GetObjectTagging) and subscribes to the scan-result topic.
+    const malwareProtection =
+      service.malwareScanner === 'guardduty' ? new MalwareProtection(this, 'MalwareProtection', { envName: config.name, bucket: evidenceBucket, key: dataKey }) : null;
+    if (malwareProtection) {
+      this.roles.api.addToPolicy(new iam.PolicyStatement({ sid: 'MalwareScanEventsSubscribe', actions: ['sns:Subscribe'], resources: [malwareProtection.topic.topicArn] }));
+    }
     for (const name of ['api', 'worker'] as const) {
       this.roles[name].addToPolicy(new iam.PolicyStatement({ sid: 'FeatureFlags', actions: ['ssm:GetParameter'], resources: [props.featureFlagsParameterArn] }));
     }
@@ -344,6 +353,7 @@ export class PactlabCompute extends Construct {
         costRoleArn,
         powerRoles,
         mail: { configurationSet: mailConfigurationSet.configurationSetName, topicArn: mailEvents.topicArn },
+        malwareScanEventsTopicArn: malwareProtection?.topic.topicArn ?? null,
         companySso: companySso && auth0Web ? { settings: companySso, secret: auth0Web } : null,
         apiSecrets: {
           OPENAI_API_KEY: ecs.Secret.fromSecretsManager(openaiKey),
@@ -389,6 +399,7 @@ export class PactlabCompute extends Construct {
       readonly costRoleArn: string | undefined;
       readonly powerRoles: string;
       readonly mail: { readonly configurationSet: string; readonly topicArn: string };
+      readonly malwareScanEventsTopicArn: string | null;
       readonly companySso: { readonly settings: CompanySso; readonly secret: secretsmanager.ISecret } | null;
       readonly apiSecrets: Record<string, ecs.Secret>;
     },
@@ -454,6 +465,7 @@ export class PactlabCompute extends Construct {
       CREDENTIAL_STORE_KMS_KEY_ID: dataKey.keyArn,
       EMAIL_CONFIGURATION_SET: kept.mail.configurationSet,
       EMAIL_EVENTS_TOPIC_ARN: kept.mail.topicArn,
+      ...(kept.malwareScanEventsTopicArn ? { MALWARE_SCAN_EVENTS_TOPIC_ARN: kept.malwareScanEventsTopicArn } : {}),
       // Company SSO (T-104): Auth0 tokens verify against the tenant; without it only email-code tokens do.
       ...(kept.companySso ? { AUTH0_DOMAIN: kept.companySso.settings.domain, AUTH0_AUDIENCE: kept.companySso.settings.audience } : {}),
     };

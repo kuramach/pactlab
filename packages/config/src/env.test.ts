@@ -88,9 +88,22 @@ describe('loadConfig', () => {
     expect(() => loadConfig(apiEnvSchema, { ...validApi, ...events, EMAIL_EVENTS_TOPIC_ARN: 'https://evil.example' })).toThrow(/EMAIL_EVENTS_TOPIC_ARN/);
   });
 
-  it('allows the signature scanner in every environment until the managed scanner lands (T-103)', () => {
-    // Live included: an accepted risk for launch (Kumar, 2026-11-05).
-    for (const APP_ENV of ['local', 'test', 'dev', 'qa', 'stage', 'production']) expect(loadConfig(apiEnvSchema, { ...validApi, APP_ENV, MALWARE_SCANNER: 'signature' }).MALWARE_SCANNER).toBe('signature');
+  it('runs live on the managed scanner only, and keeps the signature and fixture scanners where they belong (T-103)', () => {
+    for (const APP_ENV of ['local', 'test', 'dev', 'qa', 'stage']) expect(loadConfig(apiEnvSchema, { ...validApi, APP_ENV, MALWARE_SCANNER: 'signature' }).MALWARE_SCANNER).toBe('signature');
+    const s3 = { DOCUMENT_STORE: 's3', DOCUMENT_BUCKET: 'evidence', DOCUMENT_KMS_KEY_ID: 'key', AWS_REGION: 'us-east-2' };
+    // Live refuses to start without GuardDuty: the signature scanner, no scanner, or the fixture.
+    expect(() => loadConfig(apiEnvSchema, { ...validApi, ...s3, APP_ENV: 'production', MALWARE_SCANNER: 'signature' })).toThrow(/MALWARE_SCANNER/);
+    expect(() => loadConfig(apiEnvSchema, { ...validApi, ...s3, APP_ENV: 'production' })).toThrow(/MALWARE_SCANNER/);
+    expect(() => loadConfig(apiEnvSchema, { ...validApi, ...s3, APP_ENV: 'production', MALWARE_SCANNER: 'fixture' })).toThrow(/MALWARE_SCANNER/);
+    expect(loadConfig(apiEnvSchema, { ...validApi, ...s3, APP_ENV: 'production', MALWARE_SCANNER: 'guardduty' }).MALWARE_SCANNER).toBe('guardduty');
+    // GuardDuty may be turned on per environment, and always scans the evidence bucket.
+    expect(loadConfig(apiEnvSchema, { ...validApi, ...s3, APP_ENV: 'stage', MALWARE_SCANNER: 'guardduty' }).MALWARE_SCANNER).toBe('guardduty');
+    expect(() => loadConfig(apiEnvSchema, { ...validApi, APP_ENV: 'stage', MALWARE_SCANNER: 'guardduty' })).toThrow(/DOCUMENT_STORE/);
+    // Fixture verdicts never leave a laptop or CI.
+    expect(loadConfig(apiEnvSchema, { ...validApi, APP_ENV: 'test', MALWARE_SCANNER: 'fixture' }).MALWARE_SCANNER).toBe('fixture');
+    expect(() => loadConfig(apiEnvSchema, { ...validApi, APP_ENV: 'dev', MALWARE_SCANNER: 'fixture' })).toThrow(/MALWARE_SCANNER/);
+    // The worker reads the same rule.
+    expect(() => loadConfig(workerEnvSchema, { APP_ENV: 'production', DATABASE_URL: validApi.DATABASE_URL, REDIS_URL: 'redis://localhost:6379', ...s3 })).toThrow(/MALWARE_SCANNER/);
   });
 
   it('requires a strong token secret for email-code sign-in', () => {

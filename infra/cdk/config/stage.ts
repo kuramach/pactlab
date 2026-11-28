@@ -52,6 +52,7 @@ export const stageConfig: EnvironmentConfig = {
     worker: { cpu: 256, memoryMiB: 512, desiredCount: 1 },
     // Its own SES identity for pactlab.ai in the stage account (DKIM records added once, at the registrar).
     email: { identityDomain: 'pactlab.ai', from: 'Pactlab <no-reply@pactlab.ai>' },
+    // GuardDuty can be turned on here to rehearse live (T-103): 'guardduty'.
     malwareScanner: 'signature',
     // Claude model access is per AWS account: stage needs its own Anthropic access, like dev's. Until AWS
     // enables the app's 5.5 defaults there, the same models as dev and qa.

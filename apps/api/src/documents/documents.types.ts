@@ -1,6 +1,9 @@
 import type { DataClassification, ResolvedCitation } from '@pactlab/ai';
 import type { CategorySource, IntakeState } from '@pactlab/domain';
 
+export const DOCUMENT_STATUSES = ['AVAILABLE', 'PURGED', 'SCANNING', 'REJECTED_MALWARE', 'SCAN_FAILED'] as const;
+export type DocumentStatus = (typeof DOCUMENT_STATUSES)[number];
+
 export const RETENTION_CLASSES = ['DEAL_TERM', 'SHORT_90D', 'LEGAL_HOLD'] as const;
 export type RetentionClass = (typeof RETENTION_CLASSES)[number];
 
@@ -29,7 +32,14 @@ export interface DocumentRecord {
   readonly retainUntil: string | null;
   readonly visibility: 'BUYER_ONLY' | 'SHARED';
   readonly malwareScanner: string;
-  readonly status: 'AVAILABLE' | 'PURGED';
+  /**
+   * AVAILABLE is the only readable state. T-103: SCANNING waits in quarantine for the malware scanner;
+   * REJECTED_MALWARE and SCAN_FAILED were never stored.
+   */
+  readonly status: DocumentStatus;
+  /** T-103: when the quarantine scan was asked for, and the scanner's result once settled. Absent: never quarantined. */
+  readonly scanRequestedAt?: string | null;
+  readonly scanResult?: string | null;
   readonly uploadedBy: string;
   readonly createdAt: string;
   readonly purgedAt: string | null;

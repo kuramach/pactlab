@@ -272,6 +272,8 @@ export class PactlabPlatformStack extends Stack {
           noncurrentVersionExpiration: Duration.days(config.evidenceNoncurrentVersionDays),
           abortIncompleteMultipartUploadAfter: Duration.days(1),
         },
+        // T-103: quarantine holds a file only until its scan settles (seconds); anything left behind expires.
+        ...(config.service?.malwareScanner === 'guardduty' ? [{ id: 'QuarantineExpiry', prefix: 'quarantine/', expiration: Duration.days(1) }] : []),
       ],
       removalPolicy: statefulRemoval,
     });

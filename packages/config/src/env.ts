@@ -59,20 +59,28 @@ function allOrNone<T extends Record<string, unknown>>(keys: readonly (keyof T & 
 /**
  * Deployed storage, email and scanning (ADR 0019). Unset keeps the local
  * behaviour (file store and mail folder under APP_ENV=local); anything else
- * fails closed. The signature scanner is a stand-in for a managed scanner.
- * ACCEPTED RISK (Kumar, 2026-11-05): live launches with it too, so every
- * environment allows it until the managed scanner lands (T-103); uploads then get
- * only the signature check. Remove 'production' here when T-103 ships.
+ * fails closed. Scanning (T-103, ADR 0019 addendum): live runs GuardDuty
+ * Malware Protection for S3 (uploads wait in the evidence bucket's quarantine
+ * for its verdict) and refuses to start without it; dev, qa and stage keep the
+ * signature scanner unless GuardDuty is turned on for them; local and CI may
+ * use the fixture quarantine, which never calls AWS.
  */
-const SIGNATURE_SCANNER_ENVS: readonly AppEnvironment[] = ['local', 'test', 'dev', 'qa', 'stage', 'production'];
+const SIGNATURE_SCANNER_ENVS: readonly AppEnvironment[] = ['local', 'test', 'dev', 'qa', 'stage'];
+const FIXTURE_SCANNER_ENVS: readonly AppEnvironment[] = ['local', 'test'];
 const deployedStorageFields = {
   /** `s3`: originals in the environment's evidence bucket (task-role credentials). Unset: the local file store. */
   DOCUMENT_STORE: unsetIfBlank(z.enum(['s3']).optional()),
   DOCUMENT_BUCKET: unsetIfBlank(nonEmpty.optional()),
   /** KMS key (ARN or id) for SSE-KMS on every original. */
   DOCUMENT_KMS_KEY_ID: unsetIfBlank(nonEmpty.optional()),
-  /** `signature`: the built-in signature scanner (dev and qa only). Unset: local runs only. */
-  MALWARE_SCANNER: unsetIfBlank(z.enum(['signature']).optional()),
+  /**
+   * `guardduty`: GuardDuty Malware Protection for S3 on the evidence bucket's quarantine prefix (required on live).
+   * `signature`: the built-in signature scanner (local to stage). `fixture`: fixture verdicts (local and CI only).
+   * Unset: local runs only (the signature scanner).
+   */
+  MALWARE_SCANNER: unsetIfBlank(z.enum(['signature', 'guardduty', 'fixture']).optional()),
+  /** The SNS topic GuardDuty's scan-result events reach through EventBridge; without it the sweep reads the tags. */
+  MALWARE_SCAN_EVENTS_TOPIC_ARN: unsetIfBlank(nonEmpty.optional()),
 };
 function deployedStorageRules(value: { APP_ENV: AppEnvironment; DOCUMENT_STORE?: string | undefined; DOCUMENT_BUCKET?: string | undefined; DOCUMENT_KMS_KEY_ID?: string | undefined; MALWARE_SCANNER?: string | undefined; AWS_REGION?: string | undefined }, context: z.RefinementCtx) {
   if (value.DOCUMENT_STORE === 's3') {
@@ -82,6 +90,15 @@ function deployedStorageRules(value: { APP_ENV: AppEnvironment; DOCUMENT_STORE?:
   }
   if (value.MALWARE_SCANNER === 'signature' && !SIGNATURE_SCANNER_ENVS.includes(value.APP_ENV)) {
     context.addIssue({ code: 'custom', path: ['MALWARE_SCANNER'], message: 'the signature scanner is not allowed here, which needs a managed scanner' });
+  }
+  if (value.MALWARE_SCANNER === 'fixture' && !FIXTURE_SCANNER_ENVS.includes(value.APP_ENV)) {
+    context.addIssue({ code: 'custom', path: ['MALWARE_SCANNER'], message: 'the fixture scanner is for local runs and tests only' });
+  }
+  if (value.MALWARE_SCANNER === 'guardduty' && value.DOCUMENT_STORE !== 's3') {
+    context.addIssue({ code: 'custom', path: ['MALWARE_SCANNER'], message: 'GuardDuty scans the evidence bucket: DOCUMENT_STORE must be s3' });
+  }
+  if (value.APP_ENV === 'production' && value.MALWARE_SCANNER !== 'guardduty') {
+    context.addIssue({ code: 'custom', path: ['MALWARE_SCANNER'], message: 'live needs the managed scanner: set MALWARE_SCANNER=guardduty' });
   }
 }
 

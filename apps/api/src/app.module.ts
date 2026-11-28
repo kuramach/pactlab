@@ -260,6 +260,10 @@ export class AppModule {
       malwareScanner: deps.documents?.malwareScanner ?? new UnavailableMalwareScanner(),
       gateway: deps.documents?.gateway ?? new NotConfiguredClaudeGateway(),
       ...(deps.documents?.contextBudgetChars !== undefined ? { contextBudgetChars: deps.documents.contextBudgetChars } : {}),
+      // T-103: uploads wait in quarantine for the managed scanner where one is configured.
+      ...(deps.documents?.quarantine ? { quarantine: deps.documents.quarantine } : {}),
+      ...(deps.documents?.scanSettings ? { scanSettings: deps.documents.scanSettings } : {}),
+      ...(deps.documents?.scanEvents ? { scanEvents: deps.documents.scanEvents } : {}),
     });
     const valuationModule = ValuationModule.register({ valuation, findings, pricing: { gateway: deps.documents?.gateway ?? new NotConfiguredClaudeGateway() } });
     // Reports (T-110), shared with the investment committee (T-118): an IC pack is a report.

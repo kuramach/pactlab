@@ -56,6 +56,6 @@ behind its GitHub Environment gate. The order is: images, then the release on
 the one-off tasks only, then migrations, then the services. Dev is wired today;
 the operator steps are in `docs/runbooks/environments.md`.
 
-Stage and production get their service blocks in T-070 slice 2. Until then,
-and until a managed malware scanner is wired (the app refuses the signature
-scanner there), nothing runs in stage or production.
+Live scans uploads with GuardDuty Malware Protection for S3 (T-103) and refuses
+to start without it; the deploy that brings it is described in
+`docs/runbooks/malware-scanning.md`.

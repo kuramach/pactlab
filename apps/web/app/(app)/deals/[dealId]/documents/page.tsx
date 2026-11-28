@@ -13,7 +13,8 @@ import { ExtractionAssistant, ReadSpreadsheet } from './extraction-assistant';
 import { IntakePanel, type IntakeView } from './intake-panel';
 import { RequestsCard, type DocumentRequestView } from './requests-card';
 import { SourcesPanel, type SourcesView } from './sources-panel';
-import { DocumentLibrary } from './library';
+import { DocumentLibrary, MALWARE_COPY } from './library';
+import { Pending } from '../../../../_components/pending';
 import { importTargetOf, TABLE_TYPES } from './spreadsheets';
 import { libraryHref } from './library-href';
 import { ReviewQueue } from './review-queue';
@@ -260,6 +261,8 @@ export default async function DocumentsPage({
         />
       ) : (
         <div className="flex flex-col gap-2">
+          {/* T-103: while a file is checked for malware (usually seconds), the page refreshes itself until it is ready or refused. */}
+          {documents.data.items.some((row) => row.status === 'SCANNING') ? <Pending label={MALWARE_COPY.checking} slow={MALWARE_COPY.slow} slowAfterMs={120_000} /> : null}
           <DocumentLibrary
             dealId={dealId}
             openId={view.documentId}

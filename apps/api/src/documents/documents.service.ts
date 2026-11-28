@@ -95,11 +95,13 @@ import type {
   UploadArchiveBody,
   UploadDocumentBody,
 } from './documents.schemas';
-import { NO_VISION, UNCLASSIFIED_INTAKE, XLSX_CONTENT_TYPE, type DocumentIntake, type DocumentPageRecord, type DocumentRecord, type DocumentSourceLink, type DocumentVisionState } from './documents.types';
+import { NO_VISION, UNCLASSIFIED_INTAKE, XLSX_CONTENT_TYPE, type DocumentIntake, type DocumentPageRecord, type DocumentRecord, type DocumentSourceLink } from './documents.types';
 import { documentPages } from './document-text';
-import { ExtractionError, type ExtractedPage } from './extraction';
+import { ExtractionError } from './extraction';
 import { documentAddedNotice } from '../notifications/notices';
 import { VisionPass } from './vision-pass';
+import { visionPlan } from './vision-plan';
+import { MalwareScans } from './malware-scans.service';
 import {
   retainUntil,
   UploadRejectedError,
@@ -228,6 +230,16 @@ function rejectionReason(error: unknown): string {
   return 'FAILED';
 }
 
+/**
+ * T-103: a file in quarantine, blocked as malware or left unchecked is unavailable to every reader (pages,
+ * the original, AI). PURGED keeps its own answer (410) where the caller gives one.
+ */
+function refuseUnscanned(document: DocumentRecord): void {
+  if (document.status === 'SCANNING' || document.status === 'REJECTED_MALWARE' || document.status === 'SCAN_FAILED') {
+    throw new ConflictException({ code: document.status === 'SCANNING' ? 'DOCUMENT_SCANNING' : 'DOCUMENT_NOT_STORED' });
+  }
+}
+
 function documentView(document: DocumentRecord) {
   const { objectKey: _key, organizationId: _org, ...view } = document;
   return view;
@@ -249,12 +261,6 @@ function providerUnavailable(kind: ModelProviderErrorKind | null): ServiceUnavai
   return new ServiceUnavailableException({ code });
 }
 
-/** T-121: what to read from images for a new document (NONE when nothing, SKIPPED when it is excluded from AI). */
-function visionPlan(pages: readonly ExtractedPage[], excluded: boolean): DocumentVisionState {
-  const total = pages.filter((page) => page.vision).length;
-  if (total === 0) return NO_VISION;
-  return { ...NO_VISION, status: excluded ? 'SKIPPED' : 'PENDING', pagesTotal: total };
-}
 
 /** Categories whose documents get the consistency checks after extraction (T-132); unclassified ones too. */
 const AGREEMENT_CATEGORIES = new Set(['CUSTOMER_CONTRACT', 'SUPPLIER_CONTRACT', 'LOAN_AGREEMENT', 'LEASE']);
@@ -271,6 +277,7 @@ export class DocumentsService {
     @Inject(CLAUDE_GATEWAY) private readonly gateway: ClaudeGateway,
     @Inject(VisionPass) private readonly vision: VisionPass,
     @Inject(CONTEXT_BUDGET_CHARS) private readonly budgetChars: number,
+    @Inject(MalwareScans) private readonly scans: MalwareScans,
   ) {}
 
   private audit(
@@ -314,10 +321,14 @@ export class DocumentsService {
     requestId: string,
     source: Omit<DocumentSourceLink, 'state'> | null = null,
   ) {
+    // T-103: with quarantine, the file waits for the managed scanner's verdict before anyone can read it.
+    const quarantined = this.scans.enabled;
     let validated;
     let pages;
     try {
-      validated = await validateUpload(body, this.scanner);
+      validated = await validateUpload(body, quarantined ? null : this.scanner);
+      // A structural check at upload (an unreadable file is refused now); with quarantine the pages are read
+      // again from the cleared bytes when the scanner releases it, and nothing is stored before then.
       pages = await documentPages(validated);
     } catch (error) {
       if (error instanceof UploadRejectedError || error instanceof ExtractionError) {
@@ -340,10 +351,20 @@ export class DocumentsService {
       documentId,
       'original',
     );
-    await this.objects.put(objectKey, validated.bytes, {
-      contentType: validated.contentType,
-      sha256: validated.sha256,
-    });
+    if (quarantined) {
+      try {
+        await this.scans.hold(objectKey, validated.bytes, { contentType: validated.contentType, sha256: validated.sha256 });
+      } catch {
+        // The scanner's quarantine is unreachable: fail closed, nothing stored.
+        await this.auditRejection(tenant, dealId, requestId);
+        throw new ServiceUnavailableException({ code: 'SCAN_UNAVAILABLE' });
+      }
+    } else {
+      await this.objects.put(objectKey, validated.bytes, {
+        contentType: validated.contentType,
+        sha256: validated.sha256,
+      });
+    }
     const document: DocumentRecord = {
       id: documentId,
       organizationId: tenant.organizationId,
@@ -353,7 +374,7 @@ export class DocumentsService {
       sizeBytes: validated.bytes.length,
       sha256: validated.sha256,
       objectKey,
-      pageCount: pages.length,
+      pageCount: quarantined ? 0 : pages.length,
       dataClass: body.dataClass,
       aiExcluded: body.aiExcluded || PROHIBITED.has(body.dataClass),
       retentionClass: body.retentionClass,
@@ -362,8 +383,10 @@ export class DocumentsService {
       // itself unless it shares one at upload (T-097: the seller's documents for bidders). Visibility
       // never changes afterwards.
       visibility: role === 'TARGET_CONTRIBUTOR' || body.shared ? 'SHARED' : 'BUYER_ONLY',
-      malwareScanner: this.scanner.name,
-      status: 'AVAILABLE',
+      malwareScanner: quarantined ? this.scans.name : this.scanner.name,
+      status: quarantined ? 'SCANNING' : 'AVAILABLE',
+      scanRequestedAt: quarantined ? now.toISOString() : null,
+      scanResult: null,
       uploadedBy: tenant.userId,
       createdAt: now.toISOString(),
       purgedAt: null,
@@ -372,9 +395,9 @@ export class DocumentsService {
       recategorizedFrom: null,
       recategorizedAt: null,
       // T-121: pages to read from their images; never for a document excluded from AI (people data, the uploader's choice).
-      vision: visionPlan(pages, body.aiExcluded || PROHIBITED.has(body.dataClass)),
+      vision: quarantined ? NO_VISION : visionPlan(pages, body.aiExcluded || PROHIBITED.has(body.dataClass)),
     };
-    const pageRecords: DocumentPageRecord[] = pages.map((page) => ({
+    const pageRecords: DocumentPageRecord[] = (quarantined ? [] : pages).map((page) => ({
       id: newId(),
       organizationId: tenant.organizationId,
       dealId,
@@ -397,12 +420,12 @@ export class DocumentsService {
             { type: 'document', id: documentId },
             requestId,
           ),
-          // T-145: the other side hears of it in its digest.
-          notify: documentAddedNotice(document, role),
+          // T-145: the other side hears of it in its digest (a quarantined file once the scanner clears it).
+          notify: quarantined ? null : documentAddedNotice(document, role),
         },
       );
     } catch (error) {
-      await this.objects.delete(objectKey);
+      await (quarantined ? this.scans.drop(objectKey) : this.objects.delete(objectKey));
       throw error;
     }
     // Read the images in the background: the upload never waits on a model, and the document shows its progress.
@@ -454,12 +477,15 @@ export class DocumentsService {
     dealId: string,
     documentId: string,
     role: DealRole,
+    /** Metadata only (the document's status while it is checked): never its pages or bytes. */
+    options: { metadataOnly?: boolean } = {},
   ) {
     await this.ndaGate(tenant, dealId, role);
     const document = await this.documents.getDocument(tenant, dealId, documentId);
     if (!document) throw new NotFoundException();
     if (isCounterpartyRole(role) && document.visibility !== 'SHARED')
       throw new NotFoundException();
+    if (!options.metadataOnly) refuseUnscanned(document);
     return document;
   }
 
@@ -534,7 +560,8 @@ export class DocumentsService {
       action: 'document.viewed',
       requestId,
     });
-    const document = await this.readable(tenant, dealId, documentId, role);
+    // Its details while it is being checked for malware (no pages exist until it is cleared).
+    const document = await this.readable(tenant, dealId, documentId, role, { metadataOnly: true });
     const pages = await this.documents.listPages(tenant, dealId, [documentId]);
     return {
       ...documentView(document),
@@ -827,6 +854,7 @@ export class DocumentsService {
     const document = await this.documents.getDocument(tenant, dealId, documentId);
     if (!document) throw new NotFoundException();
     if (document.status === 'PURGED') throw new GoneException();
+    refuseUnscanned(document);
     if (document.intake.source === 'PERSON') return this.intakeView(document);
     const now = new Date().toISOString();
     const audit = this.audit(tenant, dealId, 'document.classified', { type: 'document', id: documentId }, requestId);
@@ -918,7 +946,8 @@ export class DocumentsService {
     requestId: string,
   ) {
     const document = await this.documents.getDocument(tenant, dealId, documentId);
-    if (!document || document.status === 'PURGED' || document.intake.source === 'PERSON') return;
+    // A seller's proposed category is filed while the file is still being checked (metadata only), never on a blocked one.
+    if (!document || ['PURGED', 'REJECTED_MALWARE', 'SCAN_FAILED'].includes(document.status) || document.intake.source === 'PERSON') return;
     const pack = await this.packOf(tenant, dealId);
     const confidence = proposal.by === 'PERSON' ? 1 : (proposal.confidence ?? 0);
     const decision = decideIntake(pack, { category: proposal.category, confidence, alternatives: [], question: null });
@@ -944,6 +973,7 @@ export class DocumentsService {
     const document = await this.documents.getDocument(tenant, dealId, documentId);
     if (!document) throw new NotFoundException();
     if (document.status === 'PURGED') throw new GoneException();
+    refuseUnscanned(document);
     const pack = await this.packOf(tenant, dealId);
     if (!isIntakeCategory(pack, body.category)) throw new UnprocessableEntityException({ code: 'UNKNOWN_CATEGORY' });
     const intake: DocumentIntake = {

@@ -44,3 +44,4 @@ export * from './locale';
 export * from './chat-installs';
 export * from './alerts';
 export * from './feature-requests';
+export * from './malware-scans';

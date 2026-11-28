@@ -33,6 +33,8 @@ export async function createApp(deps: AppDependencies, options: { webOrigin?: st
     '/v1/webhooks/signing/boldsign',
     '/v1/webhooks/stripe',
     '/v1/email-events/sns',
+    // GuardDuty scan events via SNS (T-103), verified like SES events.
+    '/v1/malware-scans/sns',
     '/v1/webhooks/telegram',
     '/v1/webhooks/whatsapp',
     // LINE (T-182) signs the raw body (`x-line-signature`).
