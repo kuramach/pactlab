@@ -9,8 +9,15 @@ import type { Prisma, TransactionClient } from './client';
  */
 export const ACTIVE_EVIDENCE = { voids: { none: { restoredAt: null } } } as const satisfies Prisma.EvidenceItemWhereInput;
 
-/** The same rule for raw SQL over `evidence_items` (aliased or not): append with AND. */
-export const ACTIVE_EVIDENCE_SQL = `NOT EXISTS (SELECT 1 FROM evidence_voids v WHERE v.evidence_item_id = evidence_items.id AND v.restored_at IS NULL)`;
+/**
+ * The same rule for raw SQL over `evidence_items` (aliased or not): append with AND.
+ *
+ * `OFFSET 0` keeps it a per-row lookup on `evidence_voids_live_item_idx` (T-187b). As a plain NOT EXISTS
+ * the planner turns it into an anti-join, and while a sync is still landing its statistics say the new
+ * pact has one row; it then scanned every live void once per evidence row (with RLS re-checked on each),
+ * seconds for a pact of 1,500 rows. A lookup per row costs the same whatever the statistics say.
+ */
+export const ACTIVE_EVIDENCE_SQL = `NOT EXISTS (SELECT 1 FROM evidence_voids v WHERE v.evidence_item_id = evidence_items.id AND v.restored_at IS NULL OFFSET 0)`;
 
 const VOID_BATCH = 5_000;
 
