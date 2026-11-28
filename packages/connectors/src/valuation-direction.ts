@@ -54,6 +54,12 @@ export const HOSPITALS_CENSUS_MONTH_EVIDENCE_TYPE = 'hospitals.census_month';
 export const CRE_LEASE_EVIDENCE_TYPE = 'cre.lease';
 export const CRE_CAM_CATEGORY_EVIDENCE_TYPE = 'cre.cam_category';
 export const CRE_CAPEX_ITEM_EVIDENCE_TYPE = 'cre.capex_item';
+/** Hotels (T-067, T-166): the operating history and STR benchmark by month, the agreements register, the PIP and the capex budget. */
+export const HOTELS_OPERATING_MONTH_EVIDENCE_TYPE = 'hotels.operating_month';
+export const HOTELS_BENCHMARK_MONTH_EVIDENCE_TYPE = 'hotels.benchmark_month';
+export const HOTELS_AGREEMENT_EVIDENCE_TYPE = 'hotels.agreement';
+export const HOTELS_PIP_ITEM_EVIDENCE_TYPE = 'hotels.pip_item';
+export const HOTELS_CAPEX_LINE_EVIDENCE_TYPE = 'hotels.capex_line';
 /** Pharma and biotech (T-064, T-163): the pipeline schedule, trial-registry records, patent schedule, obligations model and R&D roster. */
 export const PHARMA_PROGRAMME_EVIDENCE_TYPE = 'pharma.programme';
 export const PHARMA_REGISTRY_TRIAL_EVIDENCE_TYPE = 'pharma.registry_trial';
@@ -373,6 +379,49 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
     { signal: 'condition-item-omitted', findingDomain: 'PROPERTY', defaultDirection: -1, channel: 'PRICED_TERM' },
     { signal: 'condition-item-under-budgeted', findingDomain: 'PROPERTY', defaultDirection: -1, channel: 'PRICED_TERM' },
   ],
+  // Hotels (T-166, ADR 0069): the deck's performance claims against the STR report and the operating history, the
+  // franchise term against the closing, the PIP against the owner's capex budget and management-agreement terms that
+  // survive a sale. Documents, dates and arithmetic only: never a view on the flag's worth.
+  [HOTELS_BENCHMARK_MONTH_EVIDENCE_TYPE]: [
+    { signal: 'claim-contradicted', findingDomain: 'COMMERCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'claim-verified', findingDomain: 'COMMERCIAL', defaultDirection: 1, channel: 'CONFIRMATION' },
+    {
+      signal: 'claim-unverified',
+      findingDomain: 'COMMERCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A comp-set index claim no STR report checks is a gap to close, neither priced nor relied on.',
+    },
+  ],
+  [HOTELS_OPERATING_MONTH_EVIDENCE_TYPE]: [
+    { signal: 'claim-contradicted', findingDomain: 'COMMERCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'claim-verified', findingDomain: 'COMMERCIAL', defaultDirection: 1, channel: 'CONFIRMATION' },
+    {
+      signal: 'claim-unverified',
+      findingDomain: 'COMMERCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'An occupancy, ADR or RevPAR claim the operating history does not cover is a gap to close, neither priced nor relied on.',
+    },
+    driverTrend('COMMERCIAL'),
+  ],
+  [HOTELS_AGREEMENT_EVIDENCE_TYPE]: [
+    { signal: 'franchise-term-short', findingDomain: 'PROPERTY', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'management-survives-sale', findingDomain: 'LEGAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+  ],
+  [HOTELS_PIP_ITEM_EVIDENCE_TYPE]: [
+    { signal: 'pip-unbudgeted', findingDomain: 'PROPERTY', defaultDirection: -1, channel: 'PRICED_TERM' },
+    { signal: 'pip-under-budgeted', findingDomain: 'PROPERTY', defaultDirection: -1, channel: 'PRICED_TERM' },
+  ],
+  [HOTELS_CAPEX_LINE_EVIDENCE_TYPE]: [
+    {
+      signal: 'budget-line',
+      findingDomain: 'PROPERTY',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'The owner’s budget is read only against the PIP: a line funds an item, it is never a finding on its own.',
+    },
+  ],
   // Small clinics (T-161, ADR 0052): the owner-operator's share and each service line's providers recomputed from the
   // schedule and billing exports; visits by referral source. Retention and volume risks, never a ranking or a legal view.
   [CLINICS_SERVICE_LINE_MONTH_EVIDENCE_TYPE]: [
@@ -557,6 +606,11 @@ export const ADAPTER_EVIDENCE_TYPES = [
   CRE_LEASE_EVIDENCE_TYPE,
   CRE_CAM_CATEGORY_EVIDENCE_TYPE,
   CRE_CAPEX_ITEM_EVIDENCE_TYPE,
+  HOTELS_OPERATING_MONTH_EVIDENCE_TYPE,
+  HOTELS_BENCHMARK_MONTH_EVIDENCE_TYPE,
+  HOTELS_AGREEMENT_EVIDENCE_TYPE,
+  HOTELS_PIP_ITEM_EVIDENCE_TYPE,
+  HOTELS_CAPEX_LINE_EVIDENCE_TYPE,
   PHARMA_PROGRAMME_EVIDENCE_TYPE,
   PHARMA_REGISTRY_TRIAL_EVIDENCE_TYPE,
   PHARMA_PATENT_EVIDENCE_TYPE,

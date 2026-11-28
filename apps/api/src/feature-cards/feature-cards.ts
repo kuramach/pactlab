@@ -78,6 +78,16 @@ export const FEATURE_CARDS: readonly FeatureCardDefinition[] = [
     icon: 'check',
   },
   {
+    id: 'hotels-pack',
+    version: 1,
+    addedOn: '2026-11-28',
+    title: 'Hotels: the franchise, the PIP and the RevPAR claim against the STR report',
+    body: 'On a hotel pact, Pactlab reads the franchise agreement’s end date against the closing and states the penalty for leaving the brand early; sets each property-improvement-plan item against the owner’s capex budget and holds back what falls due within a year of closing unfunded; quotes management-agreement terms that survive a sale; checks the deck’s RevPAR index against the STR report and its occupancy, ADR and RevPAR against the operating history; and reads brand fees against rooms revenue across every imported year. Documents, dates and arithmetic only — it never opines on the flag’s worth; a person decides every finding.',
+    href: '/pacts/new',
+    linkLabel: 'Start a hotel pact',
+    icon: 'layers',
+  },
+  {
     id: 'commercial-property-pack',
     version: 1,
     addedOn: '2026-11-28',
