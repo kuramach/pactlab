@@ -8,6 +8,8 @@ Off by default. Agents never set these values, register apps or touch AWS; these
 - **Messages:** direct, from the Pactlab bot, "Pactlab: A pact needs you. Open Pactlab to see what: …" with an **Open Pactlab** button. Never a pact name, amount or document.
 
 ## Slack: one-time setup
+
+**Storing the values:** `scripts/channel-key.sh live slack` (into `pactlab/<env>/messaging/slack`, which the API now reads).
 1. **Create the app from a manifest:** api.slack.com/apps → Create New App → From a manifest → your own workspace. Paste the JSON printed by:
    ```bash
    pnpm --filter @pactlab/api exec tsx -e "import('@pactlab/connectors').then(m => console.log(JSON.stringify(m.slackAppManifest({ apiOrigin: 'https://app.pactlab.ai', webOrigin: 'https://app.pactlab.ai' }), null, 2)))"
@@ -15,11 +17,13 @@ Off by default. Agents never set these values, register apps or touch AWS; these
    It sets the name **Pactlab**, the description (the tagline), the background colour (navy `#081127`), the bot user, the bot scopes (`chat:write`, `im:write`, `users:read`, `users:read.email` only), the redirect URL (`/settings/chat-apps/slack/callback`), the events URL (`/v1/webhooks/slack/events`: `app_home_opened`, `app_uninstalled`, `tokens_revoked`) and the interactivity URL (`/v1/webhooks/slack/interactions`).
 2. **Icon:** Basic Information → Display Information → App icon: upload `apps/api/assets/brand/pactlab-icon.png` (never a new drawing). Check the name, short description and background colour there.
 3. **Distribution:** Manage Distribution → activate public distribution, so other workspaces can install it (Slack Marketplace listing is optional and later).
-4. **Store** in the environment's secrets: `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET`, `SLACK_SIGNING_SECRET` (Basic Information → App Credentials). All three or none: a partial set stops the API at startup. (CDK wiring is a follow-up; until then set them as the API task's environment.)
+4. **Store** in the environment's secrets: `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET`, `SLACK_SIGNING_SECRET` (Basic Information → App Credentials). All three or none: a partial set stops the API at startup. (Wired: `pactlab/<env>/messaging/slack`; set with `scripts/channel-key.sh`.)
 5. **Credential store:** the bot tokens go to Secrets Manager (`CREDENTIAL_STORE=secretsmanager`); without it Add to Slack says the store is unavailable.
 6. **Check:** Settings → Add to Slack → approve in Slack → "Installed". Your profile → Connect Slack → the DM → Yes, connect me → Send a test message. In Slack, the app's Home tab shows Disconnect.
 
 ## Microsoft Teams: one-time setup
+
+**Storing the values:** `scripts/channel-key.sh live teams` (into `pactlab/<env>/messaging/teams`).
 1. **Register the bot:** Azure portal → Create → **Azure Bot**. Bot handle `pactlab`; type of app: **multi-tenant** if Azure still offers it, otherwise **single-tenant** (then set `TEAMS_BOT_TOKEN_TENANT` to the bot's own tenant id). Note the **Microsoft App ID**.
 2. **Secret:** the bot's Configuration → Manage password → new client secret. Keep it out of chat and tickets.
 3. **Messaging endpoint:** `https://app.pactlab.ai/v1/webhooks/teams/messages`. Channels → add **Microsoft Teams**.

@@ -15,6 +15,8 @@ Everything here is off by default. Agents never set these values or touch AWS; t
   3. Auth0's `/userinfo` is rate-limited per user; Pactlab asks at most once per 10 minutes while a person has no address.
 
 ## Telegram (free)
+
+**The short way:** after creating the bot in BotFather, run `scripts/channel-key.sh live telegram`. It stores the token and username, generates the webhook secret, names the bot, sets its description and webhook, and restarts the API. Steps 3 and 4 below are what it does.
 1. **Create the bot:** in Telegram, open `@BotFather` → `/newbot`. Name: `Pactlab`. Username: e.g. `PactlabBot` (must end in `bot`). Keep the token BotFather gives you; never paste it in chat or a ticket.
 2. **Picture:** `@BotFather` → `/setuserpic` → choose the bot → send `apps/api/assets/brand/pactlab-icon.png` (the icon the emails use; never a new drawing).
 3. **Store the three values** in the environment's Secrets Manager secret `pactlab/<env>/messaging/telegram` (T-146; one JSON secret, every field `unset` until set), then restart the API (`aws ecs update-service … --force-new-deployment`, or the next deploy). The fields map to:
@@ -44,6 +46,8 @@ Everything here is off by default. Agents never set these values or touch AWS; t
 - **Turning off:** set the three fields back to `unset` and restart the API; `deleteWebhook` on the bot. Linked channels stay recorded but nothing is sent.
 
 ## LINE (free allowance only, for Japan)
+
+**The short way:** after creating the two channels below, run `scripts/channel-key.sh live line`. It stores the five values in `pactlab/<env>/messaging/line`, which the API now reads, and restarts it.
 LINE is the main messaging app in Japan. Pactlab pushes a content-free alert (English and Japanese, "Pactlab:" first, a link to the inbox) to people who connected LINE on their profile and added the Pactlab Official Account as a friend.
 
 ### Cost (checked 2026-11-28)
@@ -77,7 +81,7 @@ From LINEヤフー for Business, `https://www.lycbiz.com/jp/service/line-officia
    - `LINE_LOGIN_CHANNEL_ID`, `LINE_LOGIN_CHANNEL_SECRET` (LINE Login);
    - `LINE_BASIC_ID` (with the `@`);
    - optional `LINE_MONTHLY_MESSAGE_CAP` (leave unset: 200).
-   These are read by `apps/api/src/contacts/channels-config.ts`. The Secrets Manager secret (`pactlab/<env>/messaging/line`) and its CDK wiring are a follow-up in `infra/cdk`, outside T-182's paths; until then the values reach the task like the other `*_` channel settings did before T-146.
+   These are read by `apps/api/src/contacts/channels-config.ts`. Stored in `pactlab/<env>/messaging/line`, read by the API (`scripts/channel-key.sh <env> line`).
 5. **Check:** Your profile → **Connect LINE** → sign in → add Pactlab as a friend → back on the profile it says Connected → **Send a test message** (English and Japanese). Block the account in LINE: the profile shows LINE as not connected at once (`contact.line_stopped`).
 
 ### Translation
