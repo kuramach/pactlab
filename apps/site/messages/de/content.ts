@@ -267,7 +267,7 @@ export const content: Catalog['content'] = {
     'ecommerce-dtc': { name: 'E-Commerce und DTC', line: 'LTV auf Deckungsbeitragsbasis, Kanalumsatz und wer jedes Konto hält, an den Exporten prüfen.' },
     multifamily: { name: 'Mehrfamilienhäuser', line: 'Mieterliste und T-12 Wohnung für Wohnung mit dem Angebotsmemorandum abgleichen.' },
     'commercial-property': { name: 'Gewerbeimmobilien', line: 'Die Mieterliste gegen die Mietverträge, die Umlagen und die Auslaufklippe prüfen, bevor Sie bepreisen.' },
-    hotels: { name: 'Hotels und Gastgewerbe', line: 'RevPAR, Franchisebedingungen und PIP-Investitionen gegen den Angebotspreis abwägen.' },
+    hotels: { name: 'Hotels und Gastgewerbe', line: 'Franchise, PIP und die RevPAR-Angabe gegen die Verträge und den STR-Bericht prüfen.' },
     'small-clinics': { name: 'Kleine Praxen', line: 'Inhaber, Zuweiser und Mietvertrag hinter einer Praxis mit wenigen Standorten prüfen.' },
     hospitals: { name: 'Krankenhäuser', line: 'Auf Basis des kostenträgermix-bereinigten EBITDA bewerten, mit Belegung und Akkreditierung im Blick.' },
     'multifamily-syndication': { name: 'Mehrfamilienhaus-Syndizierung', line: 'Immobilie und Angebot prüfen: Renditen, Gebühren und Erfolgsbilanz.' },
@@ -316,6 +316,14 @@ export const content: Catalog['content'] = {
       points: ['Mieterliste Vertrag für Vertrag neu berechnet', 'Fehlbeträge bei Umlagen über jedes Abrechnungsjahr', 'Zustandspunkte, die der Investitionsplan auslässt, bepreist'],
       imageAlt: 'Gewerbeimmobilien: ein Büro- und Gewerbepark, eine Zeitachse der auslaufenden Mietverträge und ein Zustandsgutachten',
       linkLabel: 'Einen Gewerbeimmobilien-Pakt durchführen',
+    },
+    hotels: {
+      short: 'Hotels',
+      title: 'Die Marke und das Wettbewerbsumfeld, an den Angaben geprüft.',
+      body: 'Pactlab misst das Enddatum der Franchise ab dem Closing und nennt die Strafe für das Verlassen der Marke, stellt jede PIP-Position dem Investitionsbudget des Eigentümers gegenüber und prüft den RevPAR-Index der Präsentation am STR-Bericht, bevor Sie bepreisen.',
+      points: ['Franchiselaufzeit ab dem Closing gemessen', 'Ungedeckte PIP-Positionen als Treuhandeinbehalt', 'RevPAR-Index-Angaben gegen den STR-Bericht'],
+      imageAlt: 'Hotels: ein Hotelgebäude, ein RevPAR-Diagramm und ein Markenvertrag',
+      linkLabel: 'Einen Hotel-Pakt durchführen',
     },
     'pharma-biotech': {
       short: 'Pharma',

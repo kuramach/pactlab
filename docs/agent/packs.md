@@ -92,6 +92,7 @@ The source plan then adds **Industry data** (`pack_upload` connections) automati
   | Music rights | `INCOME_DECLINE_SHARE` | 0.1 | statement income falls every year, 10% or more |
   | Energy | `GENERATION_DECLINE_SHARE` | 0.1 | a plant's net generation falls every year, 10% or more |
   | Hospitals | `ADMISSIONS_DECLINE_SHARE` | 0.05 | admissions in the census fall every year, 5% or more (T-162) |
+  | Hotels | `BRAND_FEE_OUTPACING_FACTOR`, `PIP_WINDOW_MONTHS`, `FRANCHISE_WINDOW_MONTHS` | 1.25, 12, 60 | brand fees ÷ rooms revenue rising every year to 1.25× (T-166); a PIP item due within 12 months of closing unfunded; a franchise ending within five years of closing |
   | Commercial property | `RECOVERY_SHORTFALL_SHARE`, `RECOVERY_TREND_MIN_YEARS` | 0.02, 3 | recoveries billed short of the leases' triple-net shares by 2% or more in every one of three consecutive years (T-165) |
 
 - **Driver options (T-184b):** `numeratorWhere` / `denominatorWhere` (a field's value, or `contains`: a payer class's share, consumer channels, a product's billing lines), `numeratorLess` (net = gross − discounts − returns), `multiplier` (subscriber-months from opening + closing), `complement` (repeat orders = 1 − new ÷ orders), and `compute` for a driver no sum expresses (ARR and retention from recurring revenue; income from half-year statements). A pack may build its spec from its evidence (pharma: one driver per product the patent schedule names).
@@ -161,3 +162,5 @@ The source plan then adds **Industry data** (`pack_upload` connections) automati
 
 - **By reference:** list the parent's import targets and rule ids in the child's registry entry; never copy a rule. The parent's tab may open for the child too (`DEAL_SECTION_RULES`), with only what differs (e.g. the P&L key expenses) chosen per pack.
 - **Required inputs:** a common document the child's rules need (a clinic's lease) goes in `requiredInputs`, so the intake checklist asks for it.
+
+- **A fee read against what it is charged on (T-166).** When a vertical's fee is a share of one revenue line (a hotel's brand fees on rooms revenue), read it against that line in its own rule and leave it out of the shared P&L trend's key expenses, so one defect drafts once.

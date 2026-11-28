@@ -353,36 +353,37 @@ export const INDUSTRY_STORIES: Readonly<Record<string, IndustryStory>> = {
   },
 
   hotels: {
-    headline: 'A hotel is an operating business on a property.',
+    headline: 'A hotel trades on its flag and its competitive set.',
     subhead:
-      'Room revenue, brand obligations and the capex the brand will demand decide what a hotel is worth. Pactlab reads the operating history and the agreements, and prices the property-improvement plan before you sign.',
+      'The franchise agreement, the brand’s property improvement plan and the STR report decide what a hotel is worth. Pactlab reads them against the deck and the owner’s budget, and prices what falls due before you sign.',
     illustrationAlt: 'Illustration of a hotel building, a RevPAR chart and a brand agreement.',
     pains: [
-      { icon: 'ChartLine', title: 'RevPAR read without the competitive set', body: 'Growth that trails the market is decline in disguise.' },
-      { icon: 'Stamp', title: 'A brand renovation plan waiting at closing', body: 'Property-improvement plans can land on the buyer the day the deal closes.' },
-      { icon: 'Snowflake', title: 'Demand that lives in one season', body: 'A strong year can rest on a few months or a single demand source.' },
+      { icon: 'ChartLine', title: 'A RevPAR index the STR report does not show', body: 'A deck can claim a fair share of the market the competitive set never gave.' },
+      { icon: 'Stamp', title: 'A franchise that ends soon after closing', body: 'Renewing on the brand’s terms or re-flagging can land in the first years of ownership, with damages for leaving early.' },
+      { icon: 'Hourglass', title: 'PIP work due before anyone budgets for it', body: 'The brand requires the renovation whoever owns the hotel; an unbudgeted item becomes the buyer’s cash.' },
     ],
     walkthrough: [
-      { step: 'Evidence', text: 'PMS and STR reports, franchise and brand agreements, management contracts, occupancy, ADR and RevPAR history, and food-and-beverage P&Ls.' },
-      { step: 'Finding', text: 'Deferred PIP capex, franchise encumbrances and termination windows, and demand seasonality, each citing its source.' },
-      { step: 'Review', text: 'Reviewers decide each finding with the agreement clause or operating rows in view.' },
-      { step: 'Valuation', text: 'RevPAR and GOP-margin trends feed the scenarios; PIP capex lands as remediation.' },
-      { step: 'Deal terms', text: 'PIP capex as a price adjustment or escrow, and brand consents as closing conditions.' },
+      { step: 'Evidence', text: 'The operating history by month, the STR report, the franchise and management agreements and their register, the PIP, the owner’s capex budget, the management presentation and the P&L by year.' },
+      { step: 'Finding', text: 'Contradicted performance claims, a franchise ending early in the hold, unfunded PIP items, management terms that survive a sale and brand fees outgrowing rooms revenue, each citing its source.' },
+      { step: 'Review', text: 'Reviewers decide each finding with the agreement clause, the STR rows or the P&L years in view.' },
+      { step: 'Valuation', text: 'The STR report’s and the operating history’s figures feed the scenarios; the PIP lands as remediation.' },
+      { step: 'Deal terms', text: 'Unfunded PIP items held back in escrow, and a franchise renewal or a management-agreement release as closing conditions.' },
     ],
     findings: [
-      { title: 'Brand PIP required on change of ownership', severity: 'High', evidence: 'Clause cited from the franchise agreement', term: 'Price adjustment or PIP escrow' },
-      { title: 'RevPAR growth trailing the competitive set', severity: 'Medium', evidence: 'STR reports against the operating history', term: 'Downside case in the valuation' },
-      { title: 'Management contract terminable only with a fee', severity: 'Medium', evidence: 'Termination clause cited from the management contract', term: 'Termination cost in the purchase-price bridge' },
+      { title: 'The franchise ends 3 years after closing', severity: 'High', evidence: 'The agreement’s expiry and liquidated-damages clauses, against the stated closing', term: 'A renewal or a new franchise as a closing condition' },
+      { title: 'PIP due within 12 months of closing and unbudgeted', severity: 'High', evidence: 'The PIP schedule against the owner’s capex budget', term: 'Escrow at the unfunded estimate' },
+      { title: 'STR report contradicts the deck: RevPAR index', severity: 'High', evidence: 'The deck’s sentence against the STR report’s trailing twelve months', term: 'The STR figure in the scenarios' },
+      { title: 'Brand fees growing faster than rooms revenue', severity: 'Medium', evidence: 'Every imported P&L year, fees against rooms revenue', term: 'Margin haircut in the valuation' },
     ],
     deliverables: [
-      { icon: 'ChartLine', title: 'RevPAR and margin trends', body: 'From the operating history, set against the competitive set.' },
-      { icon: 'Stamp', title: 'A brand obligations register', body: 'PIP, encumbrances and termination windows, each with its clause.' },
-      { icon: 'Handshake', title: 'Terms that carry the capex', body: 'PIP costs priced into the deal rather than discovered after it.' },
+      { icon: 'ClipboardList', title: 'A franchise and management register', body: 'Term against the closing, penalties for leaving early and terms that survive a sale, each with its clause.' },
+      { icon: 'ChartLine', title: 'A performance claims register', body: 'Each RevPAR index, occupancy, ADR and RevPAR claim marked verified, contradicted or unverified against the reports.' },
+      { icon: 'Handshake', title: 'Terms that carry the PIP', body: 'The PIP priced into the deal, and the unfunded near-term items held back.' },
     ],
     faq: [
-      { q: 'What does the hotels pack read?', a: 'PMS and STR reports, franchise and brand agreements, management contracts, occupancy, ADR and RevPAR history, and food-and-beverage P&Ls.' },
-      { q: 'How is the property-improvement plan priced?', a: 'As a priced finding. Once accepted, PIP capex is remediation in the valuation and a price adjustment or escrow in the terms.' },
-      { q: 'Does it cover independent hotels?', a: 'Yes. Without a brand there are no franchise findings; operating, demand and management-contract findings still apply.' },
+      { q: 'What does the hotels pack read?', a: 'The operating history by month and the STR report as exports, the agreements register, the PIP schedule and capex budget, the P&L by year, and the franchise agreement, management agreement and deck as documents. Nothing is read from a live property-management system.' },
+      { q: 'How is the property-improvement plan priced?', a: 'The whole PIP the franchise agreement estimates is a remediation finding. Items due within a year of closing that the owner’s budget does not fund are drafted as an escrow at the shortfall: a holdback, not a second price cut.' },
+      { q: 'Does Pactlab judge the brand?', a: 'No. It reads documents, dates and arithmetic, and never opines on the flag’s worth or the market. Without a brand there are no franchise findings; the operating, PIP and management-agreement checks still apply.' },
     ],
   },
 
@@ -635,7 +636,7 @@ export const WRITTEN_INDUSTRIES = INDUSTRIES.filter((industry) => industry.slug 
  * lease checks, T-161, 2026-11-26; IT & professional services with its realization, concentration and covenant checks, T-167; Telecom & media with its subscriber, rights-window and concentration checks, T-168; Hospitals with its cost-report, payer-contract, medical-staff, plant and quality checks, T-162). Same list as the
  * app's RELEASED_COMPANY_TYPES (packages/domain/src/packs/release.ts).
  */
-export const RELEASED_INDUSTRY_SLUGS: readonly string[] = ['software-saas', 'multifamily', 'venture-raise', 'music-rights', 'energy-generation', 'startup-spv', 'fintech', 'healthcare', 'small-clinics', 'pharma-biotech', 'ecommerce-dtc', 'professional-services', 'telecom-media', 'hospitals', 'commercial-property'];
+export const RELEASED_INDUSTRY_SLUGS: readonly string[] = ['software-saas', 'multifamily', 'venture-raise', 'music-rights', 'energy-generation', 'startup-spv', 'fintech', 'healthcare', 'small-clinics', 'pharma-biotech', 'ecommerce-dtc', 'professional-services', 'telecom-media', 'hospitals', 'commercial-property', 'hotels'];
 
 /** An environment's copy of the site (dev, qa) previews every written pack, for testing before release. */
 export const PACK_PREVIEW = process.env['NEXT_PUBLIC_PACK_PREVIEW'] === 'true';

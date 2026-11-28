@@ -25,7 +25,7 @@ describe('demo organization (batch 2)', () => {
   let first: string[] = [];
   const demoData = generatedDemoData();
   const rows = async (sql: string, params: unknown[] = []) => ((await db.owner.query(sql, params)) as { rows: Row[] }).rows;
-  const types = ['SOFTWARE_SAAS', 'MULTIFAMILY', 'VENTURE_RAISE', 'MULTIFAMILY_SYNDICATION', 'MUSIC_RIGHTS', 'ENERGY_GENERATION', 'STARTUP_SPV', 'FINTECH', 'HEALTHCARE', 'SMALL_CLINICS', 'PHARMA_BIOTECH', 'ECOMMERCE_DTC', 'PROFESSIONAL_SERVICES', 'TELECOM_MEDIA', 'HOSPITALS', 'COMMERCIAL_PROPERTY'] as const;
+  const types = ['SOFTWARE_SAAS', 'MULTIFAMILY', 'VENTURE_RAISE', 'MULTIFAMILY_SYNDICATION', 'MUSIC_RIGHTS', 'ENERGY_GENERATION', 'STARTUP_SPV', 'FINTECH', 'HEALTHCARE', 'SMALL_CLINICS', 'PHARMA_BIOTECH', 'ECOMMERCE_DTC', 'PROFESSIONAL_SERVICES', 'TELECOM_MEDIA', 'HOSPITALS', 'COMMERCIAL_PROPERTY', 'HOTELS'] as const;
   const run = (reset = false, only: readonly (typeof types)[number][] = types) => runDemoOrg(app as never, db.owner as never, db.prisma, { types: only, reset, data: demoData.source });
 
   beforeAll(async () => {
@@ -125,7 +125,7 @@ describe('demo organization (batch 2)', () => {
     expect(await count('deal_memberships', teaser.id, `AND role = 'BIDDER'`)).toBe(3);
     expect(await rows(`SELECT scope, status FROM report_versions WHERE organization_id = $1 AND scope <> 'IC' ORDER BY scope`, [DEMO_ORG.id])).toEqual([{ scope: 'EXECUTIVE', status: 'READY' }, { scope: 'PACT', status: 'READY' }]);
     // Each buyer-led acquisition pact has its committee pack (T-124 demo coverage).
-    expect((await rows(`SELECT count(*)::int AS n FROM report_versions WHERE organization_id = $1 AND scope = 'IC'`, [DEMO_ORG.id]))[0]).toEqual({ n: 28 });
+    expect((await rows(`SELECT count(*)::int AS n FROM report_versions WHERE organization_id = $1 AND scope = 'IC'`, [DEMO_ORG.id]))[0]).toEqual({ n: 30 });
     // The syndication pact reads its offering, and the seller sees none of the sponsor's offering documents (T-106).
     const syndication = await deal(pactName('MULTIFAMILY_SYNDICATION'));
     expect(await count('syndication_offerings', syndication.id)).toBe(1);
@@ -242,6 +242,18 @@ describe('demo organization (batch 2)', () => {
       'Roof work flagged by the condition report is not in the seller’s capex schedule',
     ]) {
       expect(await count('findings', cre.id, `AND title = '${title}'`), title).toBe(1);
+    }
+    // The hotels pact imports the agreements register, the PIP, the capex budget and five years of P&L; the planted defects are drafted (T-166).
+    const hotels = await deal(pactName('HOTELS'));
+    expect(await count('evidence_items', hotels.id, `AND evidence_type = 'finance.pnl_line'`)).toBe(50);
+    expect(await count('evidence_items', hotels.id, `AND evidence_type = 'hotels.pip_item'`)).toBe(4);
+    for (const title of [
+      'PIP due within 12 months of closing and unbudgeted: PIP-01',
+      'STR report contradicts the deck: RevPAR index',
+      'The franchise ends 3 years after closing: Meridale Hotels (synthetic)',
+      'Brand fees growing faster than rooms revenue, 2021–2025',
+    ]) {
+      expect(await count('findings', hotels.id, `AND title = '${title}'`), title).toBe(1);
     }
     // The software pact imports five years of billing and of P&L; net revenue retention falling every year is drafted (T-184b).
     const software = await deal(pactName('SOFTWARE_SAAS'));
