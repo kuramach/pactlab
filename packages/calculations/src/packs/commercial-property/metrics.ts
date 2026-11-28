@@ -4,7 +4,7 @@ import { INVOICE_LINE } from '../common';
 import { packHistory, withHistory } from '../history';
 import type { PackMetric, PackMetricsInput, PackMetricsReport } from '../metrics-types';
 import { PNL_LINE } from '../pnl-trend';
-import { CAM, CAPEX_ITEM, capexSchedule, creAnalysisDate, CRE_LEASES_VERSION, LEASE, recoveryYears, rentRoll, tenantShares, walt } from './leases';
+import { CAM, CAPEX_ITEM, capexSchedule, creAnalysisDate, CRE_LEASES_VERSION, LEASE, OCCUPANCY_MONTH, recoveryYears, rentRoll, tenantShares, walt } from './leases';
 import { CRE_HISTORY } from './rules';
 
 type Decimal = InstanceType<typeof D>;
@@ -91,13 +91,27 @@ export function commercialPropertyMetrics(input: PackMetricsInput): PackMetricsR
       ...(schedule.length ? { value: cash(sumOf(schedule)) } : needs('seller’s capex schedule', ['CRE_CAPEX_SCHEDULE'])),
     },
   ];
-  // The years side by side (ADR 0057): the P&L and the recovery ratio by year; the ratio carries a History strip.
+  // The latest month of the seller's occupancy history (T-184c).
+  const occupancyRows = input.evidence.filter((row) => row.evidenceType === OCCUPANCY_MONTH && /^\d{4}-\d{2}$/.test((row.canonical['month'] ?? '').trim()));
+  const lastMonth = occupancyRows.map((row) => (row.canonical['month'] ?? '').trim()).sort().at(-1);
+  const inLast = occupancyRows.filter((row) => (row.canonical['month'] ?? '').trim() === lastMonth);
+  const sqft = (field: string) => inLast.reduce((sum, row) => sum.plus(new D(row.canonical[field] || '0')), new D(0));
+  metrics.push({
+    key: 'occupancy',
+    label: lastMonth ? `Occupancy (${lastMonth})` : 'Occupancy',
+    unit: 'RATIO',
+    formula: 'Leased sq ft ÷ rentable sq ft, the latest month of the occupancy history',
+    sourceCount: inLast.length,
+    ...(lastMonth && sqft('rentable_sqft').gt(0) ? { value: ratio(sqft('leased_sqft').div(sqft('rentable_sqft'))) } : needs('occupancy history by month', ['CRE_OCCUPANCY_HISTORY'])),
+  });
+  // The years side by side (ADR 0057): the P&L, occupancy, rent per sq ft, expiries and the recovery ratio by year;
+  // occupancy and the recovery ratio carry a History strip.
   const history = packHistory(CRE_HISTORY, input.evidence, input);
   return {
     calculator: 'cre-leases',
     version: CRE_LEASES_VERSION,
     currency: input.currency,
-    metrics: metrics.map((metric) => (metric.key === 'recovery_ratio' ? withHistory(metric, history, 'recovery_ratio') : metric)),
+    metrics: metrics.map((metric) => (metric.key === 'recovery_ratio' || metric.key === 'occupancy' ? withHistory(metric, history, metric.key) : metric)),
     history: history.table,
   };
 }
@@ -105,6 +119,6 @@ export function commercialPropertyMetrics(input: PackMetricsInput): PackMetricsR
 export const CRE_METRICS_CALCULATOR: MetricCalculator<PackMetricsInput, PackMetricsReport> = {
   id: 'cre-leases',
   version: CRE_LEASES_VERSION,
-  evidenceTypes: [LEASE, CAM, CAPEX_ITEM, INVOICE_LINE, PNL_LINE],
+  evidenceTypes: [LEASE, CAM, CAPEX_ITEM, OCCUPANCY_MONTH, INVOICE_LINE, PNL_LINE],
   compute: commercialPropertyMetrics,
 };

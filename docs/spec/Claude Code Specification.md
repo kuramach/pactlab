@@ -1396,6 +1396,12 @@ Five further packs in two clusters. Hotels, multifamily and commercial property 
 - **Finding rules (drafts only, cited, −1 through the `driver-trend` signal):** `telecom-churn-trend`, `services-utilization-trend`, `healthcare-visits-trend` (clinics by reference), `ecommerce-discount-trend`, `pharma-product-revenue-trend`, `saas-nrr-trend`, `music-income-trend`, `energy-generation-trend`; thresholds in `docs/agent/packs.md` §4d.
 - **Fixtures and acceptance:** each pack's demo data runs back to January 2021 with FY2021–FY2025 P&L and one planted trend; each acceptance test checks the history against hand-computed values, the planted trend as a cited draft, and partial history stating its coverage with an ask.
 
+**1e. Five years of history for hospitals, commercial property and hotels (T-184c, ADR 0057 addendum, 2026-11-28)**
+
+- **History:** hospitals read admissions, patient days, average daily census and the government programmes' share of net revenue by year from the census and payer-mix exports; commercial property reads occupancy, base rent per leased square foot and lease expiries by year from a new monthly occupancy history (`CRE_OCCUPANCY_HISTORY` → `cre.occupancy_month`) beside the CAM recovery ratio; hotels read occupancy, ADR and RevPAR by year from the operating history. Coverage is stated and a missing year is an ask of the seller.
+- **Finding rules (drafts only, cited, −1 through `driver-trend`):** `hospitals-admissions-trend` (T-162), `cre-occupancy-trend` and `hotels-occupancy-trend` (3 points); thresholds in `docs/agent/packs.md` §4d.
+- **Fixtures and acceptance:** the three packs' demo data runs back to January 2021 with FY2021–FY2025 P&L; planted admissions falling (hospitals), occupancy falling (hotels) and repairs outpacing revenue over five years (commercial property); each acceptance test checks the history against hand-computed values, the planted trend as a cited draft, and partial history stating its coverage with an ask.
+
 **2. Healthcare services / healthtech**
 
 - PE roll-ups of practices, clinics, and payer-adjacent services are the dominant deal shape; healthtech software targets reuse the baseline tech path.

@@ -20,10 +20,10 @@ const lineKind = (account: string) => (/revenue/i.test(account) ? 'REVENUE' : 'O
 
 /**
  * T-066 and T-165 acceptance: pactlab-demo-data/commercial-property/<CURRENCY> loaded into a fresh deal through
- * the real APIs — billing, the rent roll, three years of CAM reconciliations, the seller's capex schedule, the
- * three-year P&L and every document, the eleven leases among them — surfaces the T-066 four and the planted
+ * the real APIs — billing, the rent roll, five years of CAM reconciliations and occupancy history (T-184c), the
+ * seller's capex schedule, the five-year P&L and every document, the eleven leases among them — surfaces the T-066 four and the planted
  * (a) the rent roll overstating two tenants' rent against their leases, (b) 41% of rent from one tenant whose
- * lease ends in year one of the hold, (c) an NNN recovery shortfall in every one of the three statement years and
+ * lease ends in year one of the hold, (c) an NNN recovery shortfall in every one of the last three statement years and
  * (d) a PCA-flagged roof liability absent from the seller's capex schedule, as cited drafts. The environmental
  * escrow is still held back in an NOI ÷ cap-rate run, and the roof reaches the bridge as remediation.
  */
@@ -35,7 +35,7 @@ describe.each(ACCEPTANCE_CURRENCIES)('commercial property pack acceptance (%s)',
 
   beforeAll(async () => {
     deal = await startAcceptanceDeal('COMMERCIAL_PROPERTY', currency);
-    // The P&L by year (FY2023–FY2025), years across the columns, line kinds confirmed by a person.
+    // The P&L by year (FY2021–FY2025), years across the columns, line kinds confirmed by a person.
     const csv = readFileSync(join(deal.folder, 'pnl.csv'), 'utf8');
     const uploaded = await deal.upload(`/v1/deals/${deal.dealId}/uploads?target=FINANCIAL_PNL&system=pactlab_standard&fileName=pnl.csv`, 'lead', csv);
     expect(uploaded.status, JSON.stringify(uploaded.body)).toBe(201);
@@ -43,7 +43,7 @@ describe.each(ACCEPTANCE_CURRENCIES)('commercial property pack acceptance (%s)',
     const accounts = csv.trim().split('\n').slice(1).map((row) => row.split(',')[0] ?? '');
     const mapping = { ...(uploaded.body['suggestedMapping'] as Body), lineKinds: Object.fromEntries(accounts.map((account) => [account, lineKind(account)])) };
     const imported = await deal.call('POST', `/v1/deals/${deal.dealId}/uploads/${pnlUploadId}/import`, 'lead', { mapping });
-    expect(imported.body, JSON.stringify(imported.body)).toMatchObject({ syncRun: { status: 'SUCCEEDED', recordsCreated: accounts.length * 3 } });
+    expect(imported.body, JSON.stringify(imported.body)).toMatchObject({ syncRun: { status: 'SUCCEEDED', recordsCreated: accounts.length * 5 } });
   }, 180_000);
   afterAll(async () => deal?.close());
 
@@ -86,7 +86,7 @@ describe.each(ACCEPTANCE_CURRENCIES)('commercial property pack acceptance (%s)',
     const cliff = byTitle['Rent cliff: Corvane Logistics (synthetic) (41.0% of rent) expires in year 1 of the hold'];
     expect(cliff).toMatchObject({ domain: 'PROPERTY', direction: -1 });
     expect(cliff?.description).toContain('6 months after the expected closing on 31 December 2026');
-    expect(cliff?.evidence.map((link) => link.documentCitation?.quote).filter(Boolean)).toEqual(expect.arrayContaining([expect.stringMatching(/target closing date of 31 December 2026/), expect.stringMatching(/term runs from 1 July 2021 to 30 June 2027/)]));
+    expect(cliff?.evidence.map((link) => link.documentCitation?.quote).filter(Boolean)).toEqual(expect.arrayContaining([expect.stringMatching(/target closing date of 31 December 2026/), expect.stringMatching(/term runs from 1 January 2021 to 30 June 2027/)]));
     // (c) The NNN recoveries fall short of the leases in every one of the three statement years.
     const recoveries = byTitle['NNN recoveries short of the leases in every year, 2023–2025'];
     expect(recoveries).toMatchObject({ domain: 'PROPERTY', direction: -1 });
@@ -99,19 +99,29 @@ describe.each(ACCEPTANCE_CURRENCIES)('commercial property pack acceptance (%s)',
     expect(roof?.evidence.find((link) => link.documentCitation)?.documentCitation?.quote).toMatch(/^Roof: the membrane roof/);
     // The obligations register is priced into the bridge at its sum; the P&L trend reads every year.
     expect(byTitle['Landlord obligations the buyer inherits: tenant improvements, leasing commissions and committed capex']).toMatchObject({ direction: -1, pricedRisk: { type: 'PRICE_REDUCTION', currency } });
-    expect(byTitle['P&L trend, 2023–2025']).toMatchObject({ direction: 0 });
-    expect(byTitle['Repairs and maintenance growing faster than revenue, 2023–2025']).toMatchObject({ direction: -1 });
+    expect(byTitle['P&L trend, 2021–2025']).toMatchObject({ direction: 0 });
+    // Five years (T-184c): the repairs trend now reads FY2021–FY2025, every year cited.
+    const repairs = byTitle['Repairs and maintenance growing faster than revenue, 2021–2025'];
+    expect(repairs).toMatchObject({ direction: -1 });
+    expect(repairs?.evidence.filter((link) => link.evidenceItemId).length).toBeGreaterThan(0);
   });
 
-  it('the calculator reads the rent roll, the CAM years and the capex schedule; history asks for the missing years', async () => {
+  it('the calculator reads the rent roll, the CAM years and the capex schedule, and five years of history', async () => {
     const metrics = (await deal.call('GET', `/v1/deals/${deal.dealId}/metrics/pack`, 'lead')).body as PackMetricsBody;
     expect(metrics.calculator).toBe('cre-leases');
     const value = (key: string) => metrics.metrics.find((metric) => metric.key === key)?.value;
     expect(value('largest_tenant_share')?.slice(0, 4)).toBe('0.41');
     expect(value('recovery_ratio')).toBe('0.8974'); // 560,000 ÷ 624,000 in 2025
     expect(Number(value('committed_capex'))).toBeGreaterThan(0);
-    expect(metrics.history?.years.slice(-3)).toEqual(['FY2023', 'FY2024', 'FY2025']);
-    expect(JSON.stringify(metrics.history?.asks)).toContain('FY2021');
+    // Five years read (T-184c): the P&L, occupancy, rent per sq ft, expiries and the recovery ratio, nothing asked.
+    expect(metrics.history?.years.slice(0, 5)).toEqual(['FY2021', 'FY2022', 'FY2023', 'FY2024', 'FY2025']);
+    expect(metrics.history?.coverage.map((entry) => entry.summary)).toEqual(['FY2021–FY2025 (5 years; earlier years not provided)', expect.stringMatching(/^FY2021–FY2025/)]);
+    const row = (key: string) => metrics.history?.rows.find((entry) => entry.key === key)?.values.slice(0, 5);
+    // Unit 11 (15,000 of 361,000 sq ft) stood empty until November 2023: 346,000 ÷ 361,000 in FY2021, full from FY2024.
+    expect(row('occupancy')).toEqual(['0.9584', '0.9584', '0.9654', '1.0000', '1.0000']);
+    expect(row('lease_expiries')).toEqual(['0', '0', '0', '0', '0']);
+    expect(row('recovery_ratio')?.at(-1)).toBe('0.8974');
+    expect(value('occupancy')).toBe('1.0000');
   });
 
   it('the reviewer prices the environmental condition as an escrow; accepted, it is held back in an NOI ÷ cap-rate run', async () => {
@@ -135,7 +145,7 @@ describe.each(ACCEPTANCE_CURRENCIES)('commercial property pack acceptance (%s)',
     const fy2025 = readFileSync(join(deal.folder, 'pnl.csv'), 'utf8')
       .trim()
       .split('\n')
-      .map((row) => row.split(',').filter((_, index) => index === 0 || index === 3).join(','))
+      .map((row) => row.split(',').filter((_, index) => index === 0 || index === 5).join(','))
       .join('\n');
     const uploaded = await deal.upload(`/v1/deals/${deal.dealId}/uploads?target=FINANCIAL_PNL&system=pactlab_standard&fileName=pnl-fy2025.csv`, 'lead', `${fy2025}\n`);
     expect(uploaded.status, JSON.stringify(uploaded.body)).toBe(201);
@@ -147,6 +157,10 @@ describe.each(ACCEPTANCE_CURRENCIES)('commercial property pack acceptance (%s)',
     expect(titles).toContain('P&L for 2025: one year imported');
     // The repairs trend needs every year: FY2025 alone drafts nothing new.
     expect(titles.filter((title) => title.startsWith('Repairs and maintenance growing'))).toHaveLength(1);
+    // Partial history states its coverage and asks the seller for the years it lacks (T-184c).
+    const history = ((await deal.call('GET', `/v1/deals/${deal.dealId}/metrics/pack`, 'lead')).body as PackMetricsBody).history;
+    expect(history?.coverage.find((entry) => entry.key === 'operating')?.summary).toMatch(/1 of 5 years/);
+    expect(JSON.stringify(history?.asks)).toContain('FY2021');
   });
 
   it('is refused to a target contributor and invisible to another tenant', async () => {

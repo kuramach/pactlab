@@ -18,6 +18,8 @@ export const CRE_LEASES_VERSION = 'cre-leases-1';
 export const LEASE = 'cre.lease';
 export const CAM = 'cre.cam_category';
 export const CAPEX_ITEM = 'cre.capex_item';
+/** The seller's occupancy history by month (T-184c): rentable and leased square feet, base rent billed, square feet expired. */
+export const OCCUPANCY_MONTH = 'cre.occupancy_month';
 
 type Decimal = InstanceType<typeof D>;
 const YEAR = /^\d{4}$/;

@@ -439,7 +439,7 @@ PACK_IMPORTS = {
     'professional-services': {'timesheets-summary': 'Timesheets summary', 'headcount-movements': 'Headcount movements', 'time-billing': 'Time and billing', 'wip-ar-ageing': 'WIP and debtor ageing'},
     'pharma-biotech': {'patent-schedule': 'Patent schedule', 'trial-registry': 'Trial registry records', 'pipeline': 'Pipeline', 'obligations-model': 'Payment obligations model', 'rd-roster': 'R&D roster'},
     'ecommerce-dtc': {'orders-by-cohort': 'Orders by cohort', 'ad-spend': 'Ad spend', 'channel-orders': 'Orders by channel', 'inventory': 'Stock report'},
-    'commercial-property': {'rent-roll': 'Commercial rent roll', 'cam-reconciliation': 'CAM reconciliation', 'capex-schedule': 'Capex schedule'},
+    'commercial-property': {'rent-roll': 'Commercial rent roll', 'cam-reconciliation': 'CAM reconciliation', 'capex-schedule': 'Capex schedule', 'occupancy-history': 'Occupancy history'},
     'hotels': {'operating-history': 'Operating history', 'str-benchmark': 'STR benchmark', 'agreements-register': 'Franchise and management agreements',
                'pip-schedule': 'Property improvement plan (PIP) items', 'capex-budget': 'Capital expenditure budget'},
     'small-clinics': {'patient-volume': 'Patient volume', 'equipment-schedule': 'Equipment schedule', 'coding-summary': 'Coding summary', 'remittances': 'Remittances by payer',
@@ -2046,16 +2046,16 @@ def commercial(ds):
     # (tenant, initial monthly rent in USD, sq ft, start, end, annual escalation, market-rent ratio, what the rent roll carries).
     # The rent roll overstates two tenants against their leases (planted (a)): Pellham's roll escalates at 3% where the
     # lease says 2%, and Brightwater's roll shows a 10% step its fixed-rent lease never granted.
-    tenants = [('Corvane Logistics', 69450, 165000, '2021-07-01', '2027-06-30', '0.03', 0.94, None),
-               ('Pellham Engineering', 20000, 41000, '2021-07-01', '2031-03-31', '0.02', 1.02, ('escalation', '0.03')),
-               ('Brightwater Analytics', 15000, 29000, '2021-07-01', '2029-12-31', '0', 1.0, ('step', '1.10')),
-               ('Ashgrove Print', 7800, 18000, '2021-07-01', '2026-12-31', '0.03', 1.08, None),
-               ('Moorland Medical Supplies', 12000, 24000, '2021-07-01', '2030-09-30', '0.03', 0.97, None),
-               ('Teal Harbor Software', 9500, 16000, '2021-07-01', '2028-05-31', '0.03', 1.0, None),
-               ('Northlight Studios', 6000, 12000, '2021-07-01', '2027-01-31', '0.03', 1.05, None),
-               ('Fernbank Foods', 10800, 21000, '2021-07-01', '2032-06-30', '0.03', 0.99, None),
-               ('Cinder Path Fitness', 5200, 9000, '2021-07-01', '2026-11-30', '0.03', 1.0, None),
-               ('Haldon Insurance Brokers', 6900, 11000, '2021-07-01', '2029-02-28', '0.03', 1.0, None),
+    tenants = [('Corvane Logistics', 69450, 165000, '2021-01-01', '2027-06-30', '0.03', 0.94, None),
+               ('Pellham Engineering', 20000, 41000, '2021-01-01', '2031-03-31', '0.02', 1.02, ('escalation', '0.03')),
+               ('Brightwater Analytics', 15000, 29000, '2021-01-01', '2029-12-31', '0', 1.0, ('step', '1.10')),
+               ('Ashgrove Print', 7800, 18000, '2021-01-01', '2026-12-31', '0.03', 1.08, None),
+               ('Moorland Medical Supplies', 12000, 24000, '2021-01-01', '2030-09-30', '0.03', 0.97, None),
+               ('Teal Harbor Software', 9500, 16000, '2021-01-01', '2028-05-31', '0.03', 1.0, None),
+               ('Northlight Studios', 6000, 12000, '2021-01-01', '2027-01-31', '0.03', 1.05, None),
+               ('Fernbank Foods', 10800, 21000, '2021-01-01', '2032-06-30', '0.03', 0.99, None),
+               ('Cinder Path Fitness', 5200, 9000, '2021-01-01', '2026-11-30', '0.03', 1.0, None),
+               ('Haldon Insurance Brokers', 6900, 11000, '2021-01-01', '2029-02-28', '0.03', 1.0, None),
                ('Gullwing Robotics', 8200, 15000, '2023-11-01', '2033-10-31', '0.03', 1.0, None)]
     total_sqft = sum(t[2] for t in tenants)
     ds.summary = f'{ds.company} owns Quayside Business Park, a {total_sqft:,} sq ft mixed office and light-industrial park, fully let to eleven tenants on triple-net leases.'
@@ -2089,6 +2089,15 @@ def commercial(ds):
         rr.append([n + ' (synthetic)', f'Unit {i + 1}', sqft, start, end, f'{on_roll:.2f}', f'{q(on_roll / D(str(mkt_ratio))):.2f}'])
     ds.ext('rent-roll', ['tenant', 'suite', 'sqft', 'lease_start', 'lease_end', 'monthly_base_rent', 'monthly_market_rent'], rr, 'Commercial rent roll with expiries and market rents')
     roll_total = sum(D(r[5]) for r in rr)
+    # T-184c: the occupancy history by month from January 2021. Unit 11 stood empty until Gullwing's lease began in
+    # November 2023; no lease has expired yet, so the expiries column reads 0 every month.
+    occ_rows = []
+    for mo in HIST_MONTHS + MONTHS:
+        live = [t for t in tenants if rent_on(t, f'{mo}-01') is not None]
+        expired = sum(t[2] for t in tenants if t[4][:7] == mo)
+        occ_rows.append([mo, total_sqft, sum(t[2] for t in live), f'{sum((rent_on(t, f"{mo}-01") for t in live), D(0)):.2f}', expired])
+    ds.ext('occupancy-history', ['month', 'rentable_sqft', 'leased_sqft', 'base_rent', 'expired_sqft'], occ_rows, 'Occupancy history by month: rentable and leased sq ft, base rent billed and sq ft expired, January 2021 to September 2026')
+    occ_year = {y: D(sum(r[2] for r in occ_rows if r[0][:4] == y)) / D(sum(r[1] for r in occ_rows if r[0][:4] == y)) for y in ('2021', '2022', '2023', '2024', '2025')}
     top, share = rr[0][0], D(rr[0][5]) / roll_total
 
     def years_left(end): return (D(int(end[:4]) - 2026) + D(int(end[5:7]) - 9) / 12)
@@ -2096,7 +2105,10 @@ def commercial(ds):
     over = [(t[0] + ' (synthetic)', D(r[5]) - lease_rent[t[0]]) for r, t in zip(rr, tenants) if t[7]]
 
     # CAM reconciliations, three statement years: repairs and security recover less than the triple-net leases allow every year (planted (c)).
-    cam_years = {'2023': [(150000, 128000), (79000, 79000), (58000, 44000), (240000, 240000)],
+    # T-184c: FY2021 and FY2022 recover within 1% of the leases; the leak starts in 2023.
+    cam_years = {'2021': [(110000, 108000), (72000, 72000), (52000, 52000), (225000, 225000)],
+                 '2022': [(128000, 124500), (75000, 75000), (55000, 54000), (232000, 232000)],
+                 '2023': [(150000, 128000), (79000, 79000), (58000, 44000), (240000, 240000)],
                  '2024': [(182000, 151000), (83000, 83000), (61000, 42000), (250000, 250000)],
                  '2025': [(212000, 171000), (88000, 88000), (64000, 41000), (260000, 260000)]}
     cats = ['Repairs and maintenance', 'Insurance', 'Security', 'Real estate taxes']
@@ -2113,20 +2125,20 @@ def commercial(ds):
     ds.ext('capex-schedule', ['year', 'item', 'category', 'amount', 'status'], capex, 'The seller’s capital expenditure schedule: item, element, amount and status')
 
     # The P&L by fiscal year: base rent as the leases make it due, recoveries as billed, the recoverable expenses as reconciled.
-    years = ['2023', '2024', '2025']
+    years = ['2021', '2022', '2023', '2024', '2025']
     rent_year = {y: sum((due_in_year(t, y) for t in tenants), D(0)) for y in years}
     pnl_rows = [['Base rent revenue'] + [f'{rent_year[y]:.2f}' for y in years],
                 ['Expense recovery revenue'] + [f'{cam_sum(y, 3):.2f}' for y in years]]
     for k, cat in enumerate(cats):
         pnl_rows.append([cat] + [f'{D(cam[years.index(y) * 4 + k][2]):.2f}' for y in years])
     pnl_rows.append(['Property management fees'] + [f'{q(rent_year[y] * D("0.03")):.2f}' for y in years])
-    pnl_rows.append(['General and administrative'] + [f'{ds.amt(x):.2f}' for x in (95000, 98000, 101000)])
-    ds.ext('pnl', ['Line'] + [f'FY{y}' for y in years], pnl_rows, 'Profit and loss by fiscal year, FY2023 to FY2025')
+    pnl_rows.append(['General and administrative'] + [f'{ds.amt(x):.2f}' for x in (89000, 92000, 95000, 98000, 101000)])
+    ds.ext('pnl', ['Line'] + [f'FY{y}' for y in years], pnl_rows, 'Profit and loss by fiscal year, FY2021 to FY2025')
     ds.pnl_step = ['Open the **Sources** tab, scroll to **Industry data** and click **Upload profit and loss (p&l)**.', '',
-                   '1. Choose `pnl.csv` → **Upload and map columns**. Pactlab reads the three years across the columns (FY2023 to FY2025).',
+                   '1. Choose `pnl.csv` → **Upload and map columns**. Pactlab reads the five years across the columns (FY2021 to FY2025).',
                    '2. Say what each line is: the two lines ending in *revenue* are **Revenue**, and the rest are **Operating expenses**.',
-                   f'3. **Check every row**, then **Import {len(pnl_rows) * 3} rows**.', '',
-                   '**You should see:** the import succeed. **Finances** shows the three years side by side with the recovery ratio, and asks the seller for FY2021 and FY2022.', '']
+                   f'3. **Check every row**, then **Import {len(pnl_rows) * 5} rows**.', '',
+                   '**You should see:** the import succeed. **Finances** shows the five years side by side with occupancy, rent per sq ft, lease expiries and the recovery ratio.', '']
 
     def repairs_ratio(y): return D(pnl_rows[2][1 + years.index(y)]) / (rent_year[y] + cam_sum(y, 3))
 
@@ -2187,17 +2199,17 @@ The buyer's business plan assumes a hold period of 5 years.
         ('CAM recoveries below expenses', '`cam-reconciliation.csv` — repairs and security recover less than they cost in 2025.'),
         ('Below-market anchor rent', 'Corvane pays about 6% below market rent in `rent-roll.csv` — the deepest discount on the rent roll, on the largest lease.'),
         ('Rent roll overstates rent against the leases: 2 tenants', '`rent-roll.csv` against `documents/03-lease-unit-02.pdf` and `documents/03-lease-unit-03.pdf` — ' + ' and '.join(f'{n} by {money(c, g, True)} a month' for n, g in over) + f'; the FY2025 statements in `pnl.csv` carry the leases’ rent, {money(c, rent_year["2025"])}.'),
-        ('NNN recoveries short of the leases in every year, 2023–2025', '`cam-reconciliation.csv` against the leases’ proportionate shares (100% triple net) — ' + ', '.join(f'{y}: {money(c, shortfall[y])} short' for y in years) + '. A single year looks like timing; three in a row is a leak.'),
+        ('NNN recoveries short of the leases in every year, 2023–2025', '`cam-reconciliation.csv` against the leases’ proportionate shares (100% triple net) — ' + ', '.join(f'{y}: {money(c, shortfall[y])} short' for y in years[2:]) + '. A single year looks like timing; three in a row is a leak.'),
         ('Landlord obligations the buyer inherits: tenant improvements, leasing commissions and committed capex', f'the unpaid tenant improvements on Unit 2, the Gullwing leasing commission and the committed lines of `capex-schedule.csv`: {money(c, obligations_total)} in all, priced as a credit at closing.'),
         (f'Rent cliff: {top} ({pct(share)} of rent) expires in year 1 of the hold', f'`rent-roll.csv` and `documents/03-lease-unit-01.pdf` — the largest tenant ends on 30 June 2027, six months after the 31 December 2026 closing in `documents/05-offering-memorandum.pdf`.'),
         ('Roof work flagged by the condition report is not in the seller’s capex schedule', f'`documents/04-property-condition-assessment.pdf` — roof replacement within two years at {money(c, roof)}; `capex-schedule.csv` has no roof line. Priced as remediation.'),
-        ('P&L trend, 2023–2025', 'every imported year side by side: revenue, growth, margins and the repairs, taxes and insurance ratios.'),
-        ('Repairs and maintenance growing faster than revenue, 2023–2025', f'repairs and maintenance rise from {pct(repairs_ratio("2023"))} to {pct(repairs_ratio("2025"))} of revenue — FY2025 alone looks ordinary.'),
+        ('P&L trend, 2021–2025', 'every imported year side by side: revenue, growth, margins and the repairs, taxes and insurance ratios.'),
+        ('Repairs and maintenance growing faster than revenue, 2021–2025', f'repairs and maintenance rise from {pct(repairs_ratio("2021"))} to {pct(repairs_ratio("2025"))} of revenue — FY2025 alone looks ordinary.'),
     ]
     assert D('0.4095') <= share < D('0.4105'), share
     ds.notes = ['Tenants are businesses; the rent roll is lease data, never people data.',
                 'The eleven leases in `documents/` are what the rent roll is checked against: initial rent, escalation, term and each tenant’s proportionate share of recoverable expenses.',
-                '`pnl.csv` and `cam-reconciliation.csv` hold FY2023–FY2025, read side by side on **Finances**; Pactlab asks the seller for FY2021 and FY2022.',
+                '`pnl.csv`, `cam-reconciliation.csv` and `occupancy-history.csv` hold FY2021–FY2025 (the occupancy history runs on to September 2026), read side by side on **Finances**: occupancy ' + ', '.join(f'FY{y} {pct(v)}' for y, v in occ_year.items()) + ' (Unit 11 empty until November 2023), base rent per leased sq ft and lease expiries by year, and the recovery ratio.',
                 'Diligence support only: the pack reconciles documents and arithmetic. It never values the property.']
 
 def hotels(ds):
@@ -2207,15 +2219,22 @@ def hotels(ds):
     season = {1: 0.72, 2: 0.76, 3: 0.84, 4: 0.9, 5: 1.0, 6: 1.18, 7: 1.32, 8: 1.3, 9: 1.08, 10: 0.95, 11: 0.8, 12: 0.78}
     chans = [('BookNest online travel agency', 0.41), ('Direct web and phone', 0.27), ('Corporate accounts', 0.18), ('Groups and events', 0.09), ('Food and beverage', 0.05)]
 
+    # T-184c: five years of operating history from its own generator. Before October 2024 occupancy runs higher,
+    # 2.5% a year for each earlier calendar year (planted (e)): it falls every year FY2021–FY2025 while ADR rises.
+    hrng = random.Random(f'hotels-history:{ds.cur}')
+    lift = {2021: D('1.10'), 2022: D('1.075'), 2023: D('1.05'), 2024: D('1.025')}
+    wobble = {i: D(str(round(hrng.uniform(-0.004, 0.004), 4))) for i in range(-len(HIST_MONTHS), 0)}
+
     def month_of(i):
         """One operating month, i counted from October 2024 (negative before it): rooms sold, ADR and room revenue."""
         s = D(str(season[(9 + i) % 12 + 1]))
-        occ = min(D('0.93'), D('0.68') * s)
+        factor = lift[2024 + (9 + i) // 12] + wobble[i] if i < 0 else D(1)
+        occ = min(D('0.93'), D('0.68') * s * factor)
         adr = ds.amt(168) * (D('0.92') + s / 10) * (D('1.015') ** (i // 12))
         sold = int(D(180 * 30) * occ)
         return occ, adr, sold, q(adr * sold)
     hist, str_rows = [], []
-    for i, mo in enumerate(MONTHS):
+    for i, mo in enumerate(HIST_MONTHS + MONTHS, start=-len(HIST_MONTHS)):
         occ, adr, sold, room_rev = month_of(i)
         hist.append([mo, 180 * 30, sold, f'{q(adr):.2f}', f'{q(room_rev / (180 * 30)):.2f}', f'{room_rev:.2f}', f'{q(room_rev * D("0.19")):.2f}', f'{q(room_rev * D("0.34")):.2f}'])
         if mo >= '2025-10':
@@ -2223,9 +2242,9 @@ def hotels(ds):
             comp = q(q(room_rev / (180 * 30)) * D("1.01") * (D("1.004") ** (i - 12)))
             str_rows.append([mo, f'{occ:.3f}', f'{q(adr):.2f}', f'{q(room_rev / (180 * 30)):.2f}', f'{comp:.2f}'])
     for j, (n, sh) in enumerate(chans):
-        monthly = {row[0]: D(row[5]) * D(str(sh)) for row in hist}
+        monthly = {row[0]: D(row[5]) * D(str(sh)) for row in hist if row[0] in MONTHS}
         ds.customer(f'{ds.prefix}-chn-{j + 1:03d}', f'{n} (synthetic)', monthly)
-    ds.ext('operating-history', ['month', 'rooms_available', 'rooms_sold', 'adr', 'revpar', 'room_revenue', 'fb_revenue', 'gross_operating_profit'], hist, 'Monthly operating history from the property-management system')
+    ds.ext('operating-history', ['month', 'rooms_available', 'rooms_sold', 'adr', 'revpar', 'room_revenue', 'fb_revenue', 'gross_operating_profit'], hist, 'Monthly operating history from the property-management system, January 2021 to September 2026')
     ds.ext('str-benchmark', ['month', 'occupancy', 'adr', 'revpar', 'comp_set_revpar'], str_rows, 'STR benchmark report against the competitive set, by month')
     top, share = ds.share_top()
     c = ds.cur
@@ -2281,6 +2300,9 @@ def hotels(ds):
                    f'3. **Check every row**, then **Import {len(pnl_rows) * 5} rows**.', '',
                    '**You should see:** the import succeed. **Finances** shows the five years side by side, with occupancy, ADR and RevPAR for the years the operating history covers, and the checks in the next step read every year.', '']
     first_fee, last_fee = D(pnl_rows[5][1]) / rooms['2021'], D(pnl_rows[5][5]) / rooms['2025']
+    occ_year = {y: sum(D(r[2]) for r in hist if r[0][:4] == y) / sum(D(r[1]) for r in hist if r[0][:4] == y) for y in years}
+    adr_year = {y: q(sum(D(r[5]) for r in hist if r[0][:4] == y) / sum(D(r[2]) for r in hist if r[0][:4] == y)) for y in years}
+    assert all(occ_year[a] > occ_year[b] for a, b in zip(years, years[1:])) and occ_year['2021'] - occ_year['2025'] >= D('0.03'), occ_year
     ds.doc('01-franchise-agreement', f'''
 Franchise agreement — Harbourview Hotel (synthetic brand: Meridale Hotels)
 ---page---
@@ -2315,9 +2337,10 @@ The parties have agreed a target closing date of 31 December 2026.
         ('Management agreement terms survive a sale: Coastline Hospitality Management (synthetic)', '`documents/02-management-contract.pdf` clause 14.1 — the operator\'s right of first offer binds any purchaser.'),
         ('Brand fees growing faster than rooms revenue, 2021–2025', f'`pnl.csv` — franchise and brand fees rise from {pct(first_fee)} to {pct(last_fee)} of rooms revenue. FY2025 alone looks ordinary.'),
         ('P&L trend, 2021–2025', 'every imported year side by side: revenue, growth, margins and the rooms, food and beverage, utilities and repairs ratios.'),
+        ('Occupancy falling every year, FY2021–FY2025', f'`operating-history.csv` by calendar year — occupancy falls ' + ', '.join(f'FY{y} {pct(occ_year[y])}' for y in years) + ' while ADR rises ' + ', '.join(f'FY{y} {money(c, adr_year[y], True)}' for y in (years[0], years[-1])) + '. RevPAR growth comes from rate, not demand; the trailing twelve months alone do not show it.'),
     ]
     ds.notes = ['No guest data: every figure is a property aggregate by month.',
-                '`pnl.csv` holds FY2021–FY2025, read side by side on **Finances**; the operating history holds the last 24 months, so occupancy, ADR and RevPAR history asks the seller for earlier years.',
+                '`pnl.csv` and `operating-history.csv` hold FY2021–FY2025 (the operating history runs on to September 2026), read side by side on **Finances** with occupancy, ADR and RevPAR by year.',
                 'Diligence support only: the pack reconciles documents, dates and arithmetic. It never opines on the flag’s worth or the market.']
 
 def hospitals(ds):
@@ -2326,15 +2349,30 @@ def hospitals(ds):
     payers = [('Government programme A', 1850000), ('Commercial plan Keystone', 610000), ('Government programme B', 420000), ('Commercial plan Riverbend', 280000), ('Self-pay and other', 120000)]
     for i, (n, base) in enumerate(payers):
         ds.customer(f'{ds.prefix}-pay-{i + 1:03d}', f'{n} (synthetic)', ramp(ds.rng, ds.amt(base), '0.003', noise=D('0.02')))
-    # Census by month and service line, the last twelve months (T-069).
+    # Census by month and service line (T-069), from January 2021 (T-184c, its own generator). 2025 onward runs at
+    # the T-069 steady census; each earlier calendar year admits about 4% more (planted (e)): admissions fall every
+    # year FY2021–FY2025 while net patient revenue rises.
+    hrng = random.Random(f'hospitals-history:{ds.cur}')
     lines = (('Cardiology', 310, 4.1), ('Orthopaedics', 260, 3.2), ('Maternity', 190, 2.4), ('General medicine', 520, 3.8))
+    lift = {'2021': D('1.16'), '2022': D('1.12'), '2023': D('1.08'), '2024': D('1.04')}
     census = []
-    for mo in LAST12:
+    for mo in HIST_MONTHS + MONTHS:
         for line, adm, los in lines:
+            if mo[:4] in lift: adm = int(whole(D(adm) * (lift[mo[:4]] + D(str(round(hrng.uniform(-0.008, 0.008), 4))))))
             days = int(adm * los); census.append([mo, line, adm, days, f'{days / 30:.1f}'])
-    ds.ext('census', ['month', 'service_line', 'admissions', 'patient_days', 'average_daily_census'], census, 'Admissions and census by service line')
-    pm = [[mo, n, f'{q(m2[mo] * D("2.9")):.2f}', f'{m2[mo]:.2f}'] for mo in LAST12 for _, n, m2 in ds.customers]
-    ds.ext('payer-mix', ['month', 'payer', 'gross_charges', 'net_revenue'], pm, 'Gross charges and net revenue by payer')
+    ds.ext('census', ['month', 'service_line', 'admissions', 'patient_days', 'average_daily_census'], census, 'Admissions and census by service line, January 2021 to September 2026')
+    # The payer mix from January 2021: the billing export's own months where it has them, earlier months drawn back
+    # from them at the billing ramp, payer by payer.
+    pm = []
+    for mo in HIST_MONTHS + MONTHS:
+        for _, n, m2 in ds.customers:
+            back = len(HIST_MONTHS) - HIST_MONTHS.index(mo) if mo in HIST_MONTHS else 0
+            net = m2[mo] if mo in m2 else q(m2[MONTHS[0]] / (D('1.003') ** back) * D(str(round(1 + hrng.uniform(-0.02, 0.02), 4))))
+            pm.append([mo, n, f'{q(net * D("2.9")):.2f}', f'{net:.2f}'])
+    ds.ext('payer-mix', ['month', 'payer', 'gross_charges', 'net_revenue'], pm, 'Gross charges and net revenue by payer, January 2021 to September 2026')
+    admissions_year = {y: sum(r[2] for r in census if r[0][:4] == y) for y in ('2021', '2022', '2023', '2024', '2025')}
+    days_year = {y: sum(r[3] for r in census if r[0][:4] == y) for y in admissions_year}
+    assert all(admissions_year[a] > admissions_year[b] for a, b in zip(list(admissions_year), list(admissions_year)[1:])), admissions_year
     top, share = ds.share_top()
     c = ds.cur
 
@@ -2358,14 +2396,14 @@ def hospitals(ds):
                    '1. Choose `pnl.csv` → **Upload and map columns**. Pactlab reads the five years across the columns (FY2021 to FY2025).',
                    '2. Say what each line is: the two lines ending in *revenue* are **Revenue**, `Cost of care: salaries and benefits` is **Cost of revenue**, and the rest are **Operating expenses**.',
                    f'3. **Check every row**, then **Import {len(pnl_rows) * 5} rows**.', '',
-                   '**You should see:** the import succeed. **Finances** shows the five years side by side with admissions and patient days, and the checks in the next step read every year.', '']
+                   '**You should see:** the import succeed. **Finances** shows the five years side by side with admissions, patient days, average daily census and the government share of net revenue, and the checks in the next step read every year.', '']
     # Filed cost reports: patient days from the census (calendar fiscal years), 220 beds, Medicare about 41% of days.
     beds = 220
     medicare_share = D('0.41')
     cost_rows = []
     for i, y in enumerate(years):
         yr = y[2:]
-        days = 12 * sum(int(adm * los) for _, adm, los in lines)  # a steady census: every year as the last twelve months
+        days = days_year[yr]  # the census's own patient days for the calendar year
         medicare = int(whole(days * medicare_share))
         medicaid = int(whole(days * D('0.17')))
         cost_rows.append([yr, f'{yr}-12-31', beds, beds * 365, days, medicare, medicaid, f'{total_cost[i]:.2f}', f'{patient[i]:.2f}'])
@@ -2486,11 +2524,12 @@ Ratings as published by the reporting programme; Pactlab compares them with the 
         ('Quality claim verified: Overall star rating', '`documents/08-quality-ratings-report.pdf` states the same 4 stars.'),
         ('Quality claim not verified: Hospital safety grade', 'no reporting document supplied states the safety grade the deck claims.'),
         ('P&L trend, 2021–2025', 'every imported year side by side: revenue, growth, margins and the staff, supplies, purchased services and repairs ratios.'),
+        ('Admissions falling every year, FY2021–FY2025', '`census.csv` by calendar year — admissions fall ' + ', '.join(f'FY{y} {admissions_year[y]:,}' for y in admissions_year) + f' while net patient revenue in `pnl.csv` rises from {money(c, patient[0])} to {money(c, patient[4])}. Growth comes from rate and mix, not volume; the trailing twelve months alone do not show it.'),
     ]
     assert abs(occupancy - deck_occupancy) > D('0.03'), occupancy
     ds.notes = ['Physician data is aggregate or pseudonymous (PH-01 … PH-16); Pactlab never sends people data to a model.',
                 'The medical-staff register, roster and payer contract register are the healthcare pack’s own imports, reused as they are; the hospital adds the department of each privilege and each contract’s rate basis.',
-                '`pnl.csv`, `cost-reports.csv` and `hospital-capex.csv` hold FY2021–FY2025, read side by side on **Finances**; the census holds the last twelve months, so admissions history asks the seller for earlier years.',
+                '`pnl.csv`, `cost-reports.csv`, `hospital-capex.csv`, the census and the payer mix hold FY2021–FY2025 (the census and payer mix run on to September 2026), read side by side on **Finances** with admissions, patient days, average daily census and the government programmes’ share of net revenue by year.',
                 'Diligence support only: the pack reconciles documents, dates and arithmetic. It never predicts a survey outcome or assesses the quality of care.']
 
 def clinics(ds):

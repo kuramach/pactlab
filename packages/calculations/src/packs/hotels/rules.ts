@@ -1,6 +1,6 @@
 import { D } from '../../metrics/decimal';
 import { amountOf, documentClauseRule, grouped, INVOICE_LINE, latestMonthRevenue, monthName, percent, revenueConcentrationRule } from '../common';
-import { recentRunRule, type DriverSpec, type PackHistorySpec } from '../history';
+import { driverTrendRule, recentRunRule, type DriverSpec, type PackHistorySpec } from '../history';
 import { PNL_LINE, pnlTrendRules } from '../pnl-trend';
 import { MAX_CITED, type PackRule, type PackRuleEvidence, type PackRuleProposal, type PackRuleQuote } from '../rule-types';
 import {
@@ -398,6 +398,21 @@ export const HOTELS_HISTORY: PackHistorySpec = {
   keyDriver: 'occupancy',
 };
 
+/** Occupancy falling every year by this many points or more, first year to last (3 points, T-184c). */
+export const OCCUPANCY_DECLINE_POINTS = '0.03';
+
+export const HOTELS_OCCUPANCY_TREND = driverTrendRule(
+  {
+    id: 'hotels-occupancy-trend',
+    driver: HOTELS_DRIVERS.occupancy,
+    adverse: 'DOWN',
+    threshold: OCCUPANCY_DECLINE_POINTS,
+    domain: 'COMMERCIAL',
+    advice: 'Fewer rooms are sold each year: RevPAR growth is coming from rate, not demand. Check the STR report and the channel mix before carrying the latest ADR forward on a recovering occupancy.',
+  },
+  HOTELS_HISTORY,
+);
+
 export const HOTELS_RULES: readonly PackRule[] = [
   HOTELS_BRAND_PIP,
   HOTELS_REVPAR_GAP,
@@ -412,6 +427,7 @@ export const HOTELS_RULES: readonly PackRule[] = [
   HOTELS_PNL_TREND,
   HOTELS_PNL_MARGIN_DRIFT,
   HOTELS_PNL_EXPENSE_OUTPACING,
+  HOTELS_OCCUPANCY_TREND,
   // The recent run against the long run (T-185): quiet until ten years or more are read.
   recentRunRule('hotels', HOTELS_HISTORY),
 ];
