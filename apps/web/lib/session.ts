@@ -13,6 +13,8 @@ export interface MeOrganization {
   /** Null for organizations that sign in with an emailed code. */
   auth0OrganizationId: string | null;
   authMethod: 'AUTH0' | 'EMAIL_CODE';
+  /** The language members read in when they have chosen none (T-172b); null is English. */
+  defaultLocale?: string | null;
   role: OrganizationRole;
   permissions: Permission[];
 }
@@ -27,7 +29,8 @@ export interface MeGuestPact {
 }
 
 export interface MeResponse {
-  user: { id: string; displayName: string; email?: string | null; platformOperator?: boolean };
+  /** `locale`: the person's own language (T-172b), stored on them; null follows the organization's default. */
+  user: { id: string; displayName: string; email?: string | null; locale?: string | null; platformOperator?: boolean };
   organizations: MeOrganization[];
   guestPacts: MeGuestPact[];
   /** A shared-demo link opened this session (T-113). */
@@ -69,6 +72,8 @@ export type SessionContext =
       displayName: string;
       /** The signed-in address, when the API knows it (email-code sign-in). */
       email: string | null;
+      /** The person's own language, stored on them (T-172b); null when they have chosen none. */
+      locale: string | null;
       /** The organization the session's token is scoped to; null if not (yet) resolvable. */
       organization: MeOrganization | null;
       /** On another organization's pacts by invitation, not a member (ADR 0014). */
@@ -86,7 +91,7 @@ export type SessionContext =
 function guestOrganization(me: MeResponse, organizationId: string | null): MeOrganization | null {
   const pact = (me.guestPacts ?? []).find((entry) => entry.organizationId === organizationId);
   return pact
-    ? { id: pact.organizationId, name: `${pact.organizationName} (guest)`, slug: '', auth0OrganizationId: null, authMethod: 'EMAIL_CODE', role: 'MEMBER', permissions: [] }
+    ? { id: pact.organizationId, name: `${pact.organizationName} (guest)`, slug: '', auth0OrganizationId: null, authMethod: 'EMAIL_CODE', defaultLocale: null, role: 'MEMBER', permissions: [] }
     : null;
 }
 
@@ -120,6 +125,7 @@ export const getSessionContext = cache(async (): Promise<SessionContext> => {
         ? me.data.user.displayName
         : (session?.user.name ?? session?.user.email ?? 'Signed in'),
     email: (me.kind === 'ok' ? me.data.user.email : null) ?? session?.user.email ?? null,
+    locale: me.kind === 'ok' ? (me.data.user.locale ?? null) : null,
     organization,
     guest: guest !== null,
     operator: me.kind === 'ok' && me.data.user.platformOperator === true,

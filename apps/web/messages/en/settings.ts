@@ -7,6 +7,15 @@ export const settings = {
     save: 'Save language',
     saved: 'Language saved.',
     pilot: 'German covers the pact home and Findings so far; other screens are still in English.',
+    followsYou: 'Your choice is kept on your account, so it follows you on every device.',
+    followOrganization: 'Your organization’s default ({language})',
+    failed: 'The language could not be saved. Nothing was changed; try again.',
+    organization: {
+      label: 'Organization default',
+      hint: 'The language for members of {organization} who have not chosen one.',
+      save: 'Save organization default',
+      saved: 'Organization default saved.',
+    },
   },
   /** Settings → Notifications → urgent alerts (T-146): channels for "act now" items, and web push on this device. */
   alerts: {

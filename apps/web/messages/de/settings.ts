@@ -9,6 +9,15 @@ export const settings: Localized<typeof source> = {
     save: 'Sprache speichern',
     saved: 'Sprache gespeichert.',
     pilot: 'Auf Deutsch gibt es bisher die Startseite des Pacts und die Befunde; andere Seiten sind noch auf Englisch.',
+    followsYou: 'Ihre Wahl wird in Ihrem Konto gespeichert und gilt so auf jedem Gerät.',
+    followOrganization: 'Standard Ihrer Organisation ({language})',
+    failed: 'Die Sprache konnte nicht gespeichert werden. Es wurde nichts geändert; bitte erneut versuchen.',
+    organization: {
+      label: 'Standard der Organisation',
+      hint: 'Die Sprache für Mitglieder von {organization}, die keine gewählt haben.',
+      save: 'Standard der Organisation speichern',
+      saved: 'Standard der Organisation gespeichert.',
+    },
   },
   alerts: {
     title: 'Dringende Hinweise auf Telefon und Chat-Apps',

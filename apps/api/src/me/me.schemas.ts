@@ -1,3 +1,4 @@
+import type { AppLanguage } from '@pactlab/contracts';
 import type { OrganizationRole, Permission } from '@pactlab/domain';
 
 export interface MeOrganizationView {
@@ -8,6 +9,8 @@ export interface MeOrganizationView {
   auth0OrganizationId: string | null;
   /** How members of this organization sign in. */
   authMethod: 'AUTH0' | 'EMAIL_CODE';
+  /** The language members read in when they have chosen none (T-172b); null is English. */
+  defaultLocale: AppLanguage | null;
   role: OrganizationRole;
   permissions: Permission[];
 }
@@ -24,7 +27,8 @@ export interface MeGuestPactView {
 export interface MeResponse {
   /** `email` lets the app say who is signed in, e.g. on an invitation for another address. */
   /** `platformOperator`: the Pactlab team, who see the admin console in their menu (the API still checks every admin call). */
-  user: { id: string; displayName: string; email: string | null; platformOperator: boolean };
+  /** `locale`: the person's own language (T-172b), on every device; null follows the organization's default. */
+  user: { id: string; displayName: string; email: string | null; locale: AppLanguage | null; platformOperator: boolean };
   organizations: MeOrganizationView[];
   /** Pacts in other organizations this user joined as a guest; switch to one to open it. */
   guestPacts: MeGuestPactView[];

@@ -35,18 +35,19 @@ export const HTML_LANG: Readonly<Record<AppLocale, string>> = { en: 'en', de: 'd
 export const OFFERED_LOCALES: readonly AppLocale[] = ['en', 'de'];
 export const isOfferedLocale = (value: unknown): value is AppLocale => isAppLocale(value) && OFFERED_LOCALES.includes(value);
 
-/** The reader's choice on this device; set only from Settings → Language. */
+/** The reader's choice on this device; set only from Settings → Language, alongside the one stored on the person. */
 export const APP_LOCALE_COOKIE = 'pactlab_locale';
 export const APP_LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 export const DEFAULT_APP_LOCALE: AppLocale = 'en';
 
 /**
- * User over organization over default. A choice that is not offered (a language not yet translated, or a value
- * someone typed into a cookie) is skipped, never shown half-translated.
+ * The person over the organization over English (ADR 0064, T-172b). The person's choice is the one stored on them
+ * (it follows them across devices), else the one on this device (kept for signed-out pages and for a person who
+ * has stored none). A choice that is not offered (a language not yet translated, or a value someone typed into a
+ * cookie) is skipped, never shown half-translated.
  */
-export function resolveLocale(choices: { readonly user?: unknown; readonly organization?: unknown }): AppLocale {
-  if (isOfferedLocale(choices.user)) return choices.user;
-  if (isOfferedLocale(choices.organization)) return choices.organization;
+export function resolveLocale(choices: { readonly user?: unknown; readonly device?: unknown; readonly organization?: unknown }): AppLocale {
+  for (const choice of [choices.user, choices.device, choices.organization]) if (isOfferedLocale(choice)) return choice;
   return DEFAULT_APP_LOCALE;
 }

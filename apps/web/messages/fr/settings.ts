@@ -9,6 +9,15 @@ export const settings: Localized<typeof source> = {
     save: 'Enregistrer la langue',
     saved: 'Langue enregistrée.',
     pilot: 'Le français couvre pour l’instant l’accueil du pacte et les constats ; les autres écrans restent en anglais.',
+    followsYou: 'Votre choix est conservé sur votre compte : il vous suit sur chaque appareil.',
+    followOrganization: 'Langue par défaut de votre organisation ({language})',
+    failed: 'La langue n’a pas pu être enregistrée. Rien n’a été modifié ; réessayez.',
+    organization: {
+      label: 'Langue par défaut de l’organisation',
+      hint: 'La langue des membres de {organization} qui n’en ont choisi aucune.',
+      save: 'Enregistrer la langue par défaut',
+      saved: 'Langue par défaut enregistrée.',
+    },
   },
   alerts: {
     title: 'Alertes urgentes sur votre téléphone et vos applications de messagerie',

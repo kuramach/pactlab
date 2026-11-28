@@ -30,7 +30,8 @@ Per-language checklist (copy into the PR):
 German (pilot surface and the app shell: menu, top bar, account menu) is machine-made and awaiting this review.
 
 ## Switching languages
-Settings → Language. The choice is stored on the device (`pactlab_locale` cookie) and applies on the next page; it changes nothing the API does. Following the person across devices and an organization default arrive with T-172b.
+Settings → Language. The choice is stored on the person (`users.locale`, through `PUT /v1/me/locale`), so it follows them to every device, and on the device (`pactlab_locale` cookie) for signed-out pages; it applies on the next page and changes nothing else the API does. "Your organization's default" clears the person's choice. Owners and administrators set the organization default beside it (`PUT /v1/organization/locale`), which applies to members who have not chosen. Order: the person's stored language, the device's, the organization's, English; a language that is not offered is skipped. Both changes are in the audit log (`user.locale_set`, `organization.locale_set`).
+- **A person sees the wrong language:** check their stored choice (`GET /v1/me` → `user.locale`) before the cookie: the stored one wins on every device.
 
 ## Emails (T-174, ADR 0067)
 - **Where:** `apps/api/src/email-login/email-catalog.ts`, one typed catalog per language (`satisfies EmailCopy`, so a missing string fails typecheck). The branded layout (logo, colours, footer tagline and note) is shared; its words are in the catalog's `layout`.

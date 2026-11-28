@@ -9,6 +9,15 @@ export const settings: Localized<typeof source> = {
     save: '言語を保存',
     saved: '言語を保存しました。',
     pilot: '現在、日本語はパクトのホームと所見に対応しています。ほかの画面は英語のままです。',
+    followsYou: '選択はアカウントに保存され、どのデバイスでも同じ言語で表示されます。',
+    followOrganization: '組織の既定（{language}）',
+    failed: '言語を保存できませんでした。変更はありません。もう一度お試しください。',
+    organization: {
+      label: '組織の既定の言語',
+      hint: '言語を選んでいない{organization}のメンバーに使われる言語です。',
+      save: '組織の既定を保存',
+      saved: '組織の既定を保存しました。',
+    },
   },
   alerts: {
     title: 'スマートフォンとチャットアプリへの緊急アラート',
