@@ -180,7 +180,9 @@ describe('ephemeral scan runner', () => {
 
   it('destroys the workspace when a scan times out', async () => {
     const hang = new ProbeScanner('hang', 'hang');
-    const result = await runScan(await manifest({ tools: ['hang'] }), deps([hang], 50));
+    // 1s, not 50ms: on a loaded machine preparing the workspace alone can outlast 50ms, so the timeout fired before
+    // the scanner started and no workspace existed to check (failed T-180's and T-103's runs, 2026-11-27/28).
+    const result = await runScan(await manifest({ tools: ['hang'] }), deps([hang], 1_000));
     expect(result.status).toBe('TIMED_OUT');
     expect(hang.dirs).toHaveLength(1);
     await expectNoWorkspaceLeft(hang);

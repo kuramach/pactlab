@@ -25,9 +25,16 @@ describe('pilot control register', () => {
   });
 
   it('reports open gaps rather than hiding them', () => {
-    expect(openGaps().map((control) => control.id)).toEqual(['sso', 'audit-export', 'ai-metering']);
+    expect(openGaps().map((control) => control.id)).toEqual(['audit-export', 'ai-metering']);
     expect(statusLabel('GAP')).toBe('gap');
     expect(statusVariant('GAP')).toBe('danger');
     expect(statusVariant('IN_PLACE')).toBe('calculation');
+  });
+
+  it('labels company SSO as ready to switch on, never a bare gap (T-104)', () => {
+    const sso = PILOT_CONTROLS.find((control) => control.id === 'sso');
+    expect(sso?.status).toBe('READY');
+    expect(sso?.summary).toMatch(/^Ready to switch on: built and tested; enabled per customer on Firm\./);
+    expect(statusLabel('READY')).toBe('ready to switch on');
   });
 });

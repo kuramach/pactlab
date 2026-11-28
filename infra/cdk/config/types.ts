@@ -148,6 +148,13 @@ export interface ServiceConfig {
    * the next listed adapter serves. `fixture` is never listed for live.
    */
   readonly signing: { readonly providers: readonly ('boldsign' | 'fixture')[] };
+  /**
+   * Company SSO through Auth0 (T-104): the environment may switch it on. Its secret
+   * (`pactlab/<env>/auth0/web`: the client secret and the session key) is created holding `unset`;
+   * the tenant's domain, client id and audience arrive as deploy context from the GitHub
+   * Environment's variables. None of them set: email-code sign-in only.
+   */
+  readonly companySso?: 'auth0';
   /** Turn on pilot sign-up approval (`SIGNUP_REQUIRES_APPROVAL`). */
   readonly signupRequiresApproval: boolean;
   /** Who is emailed when an organization signs up and waits for approval (`OPERATOR_EMAIL`). */

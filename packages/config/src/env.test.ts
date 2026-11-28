@@ -29,6 +29,19 @@ describe('loadConfig', () => {
     expect(() => loadConfig(apiEnvSchema, partial)).toThrow(/AUTH0_AUDIENCE/);
   });
 
+  it('treats a deployed `unset` placeholder as not set, so a half-finished Auth0 setup stops the API by name (T-104)', () => {
+    const { AUTH0_DOMAIN: _d, AUTH0_AUDIENCE: _a, ...withoutAuth0 } = validApi;
+    expect(loadConfig(apiEnvSchema, { ...withoutAuth0, AUTH0_DOMAIN: 'unset', AUTH0_AUDIENCE: '' }).AUTH0_DOMAIN).toBeUndefined();
+    expect(() => loadConfig(apiEnvSchema, { ...validApi, AUTH0_AUDIENCE: 'unset' })).toThrow(/AUTH0_AUDIENCE: required together with AUTH0_DOMAIN/);
+  });
+
+  it('refuses an Auth0 domain with a scheme or a path (T-104)', () => {
+    for (const domain of ['https://pactlab.us.auth0.com', 'pactlab.us.auth0.com/', 'localhost']) {
+      expect(() => loadConfig(apiEnvSchema, { ...validApi, AUTH0_DOMAIN: domain })).toThrow(/AUTH0_DOMAIN/);
+    }
+    expect(loadConfig(apiEnvSchema, { ...validApi, AUTH0_DOMAIN: 'pactlab.us.auth0.com' }).AUTH0_DOMAIN).toBe('pactlab.us.auth0.com');
+  });
+
   it('requires sign-up approval unless explicitly turned off', () => {
     expect(loadConfig(apiEnvSchema, validApi).SIGNUP_REQUIRES_APPROVAL).toBe(true);
     expect(loadConfig(apiEnvSchema, { ...validApi, SIGNUP_REQUIRES_APPROVAL: 'false' }).SIGNUP_REQUIRES_APPROVAL).toBe(false);
@@ -123,6 +136,18 @@ describe('webServerEnvSchema', () => {
 
   it('runs email-code only when no Auth0 variable is set', () => {
     expect(loadConfig(webServerEnvSchema, { APP_BASE_URL: 'http://localhost:3000' }).AUTH0_DOMAIN).toBeUndefined();
+  });
+
+  it('fails closed when live has the public settings but its secrets still hold `unset` (T-104)', () => {
+    try {
+      loadConfig(webServerEnvSchema, { ...validWeb, AUTH0_CLIENT_SECRET: 'unset', AUTH0_SECRET: 'unset' });
+      expect.unreachable();
+    } catch (error) {
+      expect(String(error)).toContain('AUTH0_CLIENT_SECRET: required together with');
+      expect(String(error)).toContain('AUTH0_SECRET: required together with');
+    }
+    const placeholders = { AUTH0_DOMAIN: 'unset', AUTH0_CLIENT_ID: 'unset', AUTH0_CLIENT_SECRET: 'unset', AUTH0_SECRET: 'unset', AUTH0_AUDIENCE: 'unset' };
+    expect(loadConfig(webServerEnvSchema, { APP_BASE_URL: 'http://localhost:3000', ...placeholders }).AUTH0_CLIENT_ID).toBeUndefined();
   });
 
   it('rejects a short session secret without echoing it', () => {

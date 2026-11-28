@@ -197,6 +197,31 @@ describe('email one-time-code sign-in', () => {
     expect((await call('GET', '/v1/deals', undefined, tampered)).status).toBe(401);
   });
 
+  it('with Auth0 configured, an SSO organization signs in through Auth0 only, and email-code organizations are unaffected (T-104)', async () => {
+    const sso = await createSyntheticTenant(db.owner, 'Hotel');
+    // A person with an email-code membership who is also a member of the SSO organization.
+    const both = { userId: newId(), email: 'both@charlie.example' };
+    await member(both.userId, both.email, charlie.organizationId);
+    await db.owner.query(`INSERT INTO organization_memberships (id, organization_id, user_id, role) VALUES ($1, $2, $3, 'MEMBER')`, [newId(), sso.organizationId, both.userId]);
+
+    // The SSO organization's own members get in with the tenant's token.
+    const auth0Token = await new SignJWT({ org_id: sso.auth0OrganizationId })
+      .setProtectedHeader({ alg: 'RS256', kid: 'test' })
+      .setSubject(sso.subject)
+      .setIssuer(ISSUER)
+      .setAudience(AUDIENCE)
+      .setIssuedAt()
+      .setExpirationTime('5m')
+      .sign(auth0Key);
+    expect((await call('GET', `/v1/deals/${sso.dealId}`, undefined, auth0Token)).status).toBe(200);
+
+    // An email code never opens the SSO organization: the session lands in the email-code one, never offering a pick.
+    const session = await signIn(both.email);
+    expect(session.organizationId).toBe(charlie.organizationId);
+    expect((await call('GET', `/v1/deals/${sso.dealId}`, undefined, session.token)).status).toBe(404);
+    expect((await call('GET', `/v1/deals/${charlie.dealId}`, undefined, (await signIn(charlie.email)).token)).status).toBe(200);
+  });
+
   it('logout revokes the session immediately', async () => {
     const session = await signIn(charlie.email);
     expect((await call('POST', '/v1/auth/logout', undefined, session.token)).status).toBe(204);

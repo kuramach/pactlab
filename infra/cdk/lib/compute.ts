@@ -16,6 +16,7 @@ import * as ses from 'aws-cdk-lib/aws-ses';
 import * as sns from 'aws-cdk-lib/aws-sns';
 import { Construct } from 'constructs';
 import type { EnvironmentConfig, EnvironmentName, ServiceConfig, TaskSize } from '../config';
+import { auth0SecretName, companySsoFromContext, type CompanySso } from './company-sso';
 
 /** The app's own name for each environment (packages/config `APP_ENV`). */
 export const APP_ENV: Readonly<Record<EnvironmentName, string>> = { dev: 'dev', qa: 'qa', stage: 'stage', prod: 'production' };
@@ -216,6 +217,18 @@ export class PactlabCompute extends Construct {
       });
     const vapidKeys = messagingSecret('MessagingVapid', 'vapid', 'web push VAPID key pair and contact', ['publicKey', 'privateKey', 'subject']);
     const telegramBot = messagingSecret('MessagingTelegram', 'telegram', 'Telegram bot token, username and webhook secret', ['token', 'username', 'webhookSecret']);
+    // Company SSO (T-104): the web's Auth0 client secret and session key, created `unset`; scripts/auth0-live-setup.sh
+    // sets both. Wired into the tasks only when the GitHub Environment names the tenant (all three variables, or none).
+    const companySso = companySsoFromContext(config, (key) => this.node.tryGetContext(key));
+    const auth0Web = service.companySso
+      ? new secretsmanager.Secret(this, 'Auth0WebSecret', {
+          secretName: auth0SecretName(config),
+          description: `Pactlab ${config.name}: Auth0 web client secret and session key for company SSO (unset: off)`,
+          encryptionKey: dataKey,
+          secretStringValue: SecretValue.unsafePlainText(JSON.stringify({ clientSecret: 'unset', sessionSecret: 'unset' })),
+          removalPolicy: statefulRemoval,
+        })
+      : undefined;
     const logGroup = (this.logGroup = new logs.LogGroup(this, 'Logs', {
       logGroupName: `/pactlab/${config.name}/app`,
       // Hibernated: 7 days, and back to the usual retention on wake (ADR 0063).
@@ -331,6 +344,7 @@ export class PactlabCompute extends Construct {
         costRoleArn,
         powerRoles,
         mail: { configurationSet: mailConfigurationSet.configurationSetName, topicArn: mailEvents.topicArn },
+        companySso: companySso && auth0Web ? { settings: companySso, secret: auth0Web } : null,
         apiSecrets: {
           OPENAI_API_KEY: ecs.Secret.fromSecretsManager(openaiKey),
           GOOGLE_API_KEY: ecs.Secret.fromSecretsManager(googleKey),
@@ -375,6 +389,7 @@ export class PactlabCompute extends Construct {
       readonly costRoleArn: string | undefined;
       readonly powerRoles: string;
       readonly mail: { readonly configurationSet: string; readonly topicArn: string };
+      readonly companySso: { readonly settings: CompanySso; readonly secret: secretsmanager.ISecret } | null;
       readonly apiSecrets: Record<string, ecs.Secret>;
     },
   ): PactlabRuntime {
@@ -439,6 +454,8 @@ export class PactlabCompute extends Construct {
       CREDENTIAL_STORE_KMS_KEY_ID: dataKey.keyArn,
       EMAIL_CONFIGURATION_SET: kept.mail.configurationSet,
       EMAIL_EVENTS_TOPIC_ARN: kept.mail.topicArn,
+      // Company SSO (T-104): Auth0 tokens verify against the tenant; without it only email-code tokens do.
+      ...(kept.companySso ? { AUTH0_DOMAIN: kept.companySso.settings.domain, AUTH0_AUDIENCE: kept.companySso.settings.audience } : {}),
     };
     const runtimePassword = ecs.Secret.fromSecretsManager(runtimeSecret, 'password');
     const ownerFields = { DB_OWNER_USER: ecs.Secret.fromSecretsManager(ownerSecret, 'username'), DB_OWNER_PASSWORD: ecs.Secret.fromSecretsManager(ownerSecret, 'password') };
@@ -479,7 +496,23 @@ export class PactlabCompute extends Construct {
     const webTask = definition('Web', service.web, this.roles.web);
     webTask.addContainer('web', {
       image: serviceImage('web'),
-      environment: { APP_BASE_URL: origin, NEXT_PUBLIC_APP_ENV: APP_ENV[config.name], NEXT_PUBLIC_API_ORIGIN: origin },
+      environment: {
+        APP_BASE_URL: origin,
+        NEXT_PUBLIC_APP_ENV: APP_ENV[config.name],
+        NEXT_PUBLIC_API_ORIGIN: origin,
+        ...(kept.companySso
+          ? { AUTH0_DOMAIN: kept.companySso.settings.domain, AUTH0_CLIENT_ID: kept.companySso.settings.clientId, AUTH0_AUDIENCE: kept.companySso.settings.audience }
+          : {}),
+      },
+      // Still `unset`, these fail the web's startup by name (the deploy's circuit breaker rolls it back): never a placeholder sign-in.
+      ...(kept.companySso
+        ? {
+            secrets: {
+              AUTH0_CLIENT_SECRET: ecs.Secret.fromSecretsManager(kept.companySso.secret, 'clientSecret'),
+              AUTH0_SECRET: ecs.Secret.fromSecretsManager(kept.companySso.secret, 'sessionSecret'),
+            },
+          }
+        : {}),
       portMappings: [{ containerPort: 3000 }],
       logging: logging('web'),
     });

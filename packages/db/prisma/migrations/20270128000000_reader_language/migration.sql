@@ -13,10 +13,17 @@
 -- Rollback: drop app_user_locale_set(text) and the policies users_auth_locale and audit_events_auth_locale,
 -- revoke the grants below, then drop the two columns (and checks).
 
-ALTER TABLE users ADD COLUMN locale text;
+-- Re-runnable (live, 2026-11-28: it deadlocked with live traffic and may have applied in part): one transaction, every
+-- statement safe to repeat, and a short lock wait so a busy table fails fast and the deploy retries, not deadlocks.
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS locale text;
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_locale_check;
 ALTER TABLE users ADD CONSTRAINT users_locale_check CHECK (locale IS NULL OR locale IN ('en', 'de', 'fr', 'ja'));
 
-ALTER TABLE organizations ADD COLUMN default_locale text;
+ALTER TABLE organizations ADD COLUMN IF NOT EXISTS default_locale text;
+ALTER TABLE organizations DROP CONSTRAINT IF EXISTS organizations_default_locale_check;
 ALTER TABLE organizations ADD CONSTRAINT organizations_default_locale_check CHECK (default_locale IS NULL OR default_locale IN ('en', 'de', 'fr', 'ja'));
 
 -- Organization owners and admins set the default; the API checks the role, organizations_admin_update checks it again.
@@ -24,13 +31,15 @@ GRANT UPDATE ("default_locale") ON organizations TO pactlab_app;
 
 -- The person's own choice: the function below is the only writer.
 GRANT SELECT ("locale"), UPDATE ("locale") ON users TO pactlab_auth;
+DROP POLICY IF EXISTS users_auth_locale ON users;
 CREATE POLICY users_auth_locale ON users FOR UPDATE TO pactlab_auth USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS audit_events_auth_locale ON audit_events;
 CREATE POLICY audit_events_auth_locale ON audit_events FOR INSERT TO pactlab_auth
   WITH CHECK (deal_id IS NULL AND target_type = 'user' AND action = 'user.locale_set');
 
 -- Set (or clear, with null) the signed-in person's language. Returns the stored value; refuses without a
 -- signed-in person in an organization, or a language outside the launch set.
-CREATE FUNCTION app_user_locale_set(p_locale text, p_request_id text) RETURNS text
+CREATE OR REPLACE FUNCTION app_user_locale_set(p_locale text, p_request_id text) RETURNS text
   LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public
   AS $$
 DECLARE
@@ -55,3 +64,5 @@ $$;
 ALTER FUNCTION app_user_locale_set(text, text) OWNER TO pactlab_auth;
 REVOKE ALL ON FUNCTION app_user_locale_set(text, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app_user_locale_set(text, text) TO pactlab_app;
+
+COMMIT;

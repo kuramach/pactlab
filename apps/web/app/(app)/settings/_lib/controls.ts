@@ -1,9 +1,10 @@
 /**
  * Pilot control register: what a design partner is told about each control,
  * and where its procedure lives. Status is a claim reviewed in code review —
- * IN_PLACE only when enforced by tested code or infrastructure.
+ * IN_PLACE only when enforced by tested code or infrastructure; READY when built and
+ * tested but switched on per customer (not a gap, and not claimed as in place).
  */
-export const CONTROL_STATUSES = ['IN_PLACE', 'PROCEDURE', 'GAP'] as const;
+export const CONTROL_STATUSES = ['IN_PLACE', 'READY', 'PROCEDURE', 'GAP'] as const;
 export type ControlStatus = (typeof CONTROL_STATUSES)[number];
 
 export const CONTROL_AREAS = [
@@ -38,9 +39,9 @@ export const PILOT_CONTROLS: readonly PilotControl[] = [
     id: 'sso',
     area: 'Identity and access',
     title: 'Single sign-on',
-    status: 'GAP',
+    status: 'READY',
     summary:
-      'The API validates Auth0 tokens and the organization claim; per-organization SSO connections and web sign-in are not wired yet.',
+      'Ready to switch on: built and tested; enabled per customer on Firm. Company SAML or OIDC sign-in through Auth0, one method per organization; an SSO organization never falls back to email codes.',
     runbook: 'docs/runbooks/sso-setup.md',
   },
   {
@@ -177,12 +178,14 @@ export function controlsByArea(
 
 const STATUS_LABELS: Record<ControlStatus, string> = {
   IN_PLACE: 'in place',
+  READY: 'ready to switch on',
   PROCEDURE: 'procedure',
   GAP: 'gap',
 };
 
 const STATUS_VARIANTS: Record<ControlStatus, 'calculation' | 'reviewed' | 'danger'> = {
   IN_PLACE: 'calculation',
+  READY: 'reviewed',
   PROCEDURE: 'reviewed',
   GAP: 'danger',
 };
