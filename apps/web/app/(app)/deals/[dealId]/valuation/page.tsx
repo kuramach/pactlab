@@ -275,7 +275,7 @@ async function AskingPanel({ dealId, viewer, currency, t }: { dealId: string; vi
           )}
           {current ? (
             <p className="text-sm text-muted-foreground">
-              v{current.version} · {SOURCE_LABELS[current.source]}
+              {`v${current.version}`} · {SOURCE_LABELS[current.source]}
               {current.quotedOn ? t.fill(c.quoted, { date: current.quotedOn }) : ''}
               {current.earnOutAmount ? t.fill(c.earnOut, { amount: formatMoney({ amount: current.earnOutAmount, currency: current.currency }) }) : ''}
               {current.note ? ` · ${current.note}` : ''}
@@ -292,7 +292,7 @@ async function AskingPanel({ dealId, viewer, currency, t }: { dealId: string; vi
             <ol className="flex flex-col gap-1">
               {history.map((entry) => (
                 <li key={entry.version} className="flex flex-wrap gap-2">
-                  <span className="font-mono">v{entry.version}</span>
+                  <span className="font-mono">{`v${entry.version}`}</span>
                   <span className="font-mono">{formatMoney({ amount: entry.amount, currency: entry.currency })}</span>
                   <span className="text-muted-foreground">
                     {t.fill(c.recordedBy, { source: SOURCE_LABELS[entry.source] ?? entry.source, name: viewer.name(entry.recordedBy), date: entry.recordedAt.slice(0, 10) })}
@@ -528,7 +528,7 @@ function ScenarioCard({
                 const decision = view.decisions.find((d) => d.submissionId === submission.id);
                 return (
                   <li key={submission.id}>
-                    <span className="font-mono">sha256 {submission.digest.slice(0, 16)}</span>{' '}
+                    <span className="font-mono">{`sha256 ${submission.digest.slice(0, 16)}`}</span>{' '}
                     <span className="text-muted-foreground">
                       {t.fill(c.submittedBy, { name: viewer.name(submission.submittedBy), date: submission.submittedAt.slice(0, 10) })}
                     </span>{' '}

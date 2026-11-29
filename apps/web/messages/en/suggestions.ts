@@ -1,0 +1,41 @@
+/** A pact's Suggestions screen (T-172i): what connected AI apps propose, until a person decides. */
+export const suggestions = {
+  outcomes: {
+    'ok-approved': 'Approved: it is on the pact now.',
+    'ok-rejected': 'Rejected. The app sees your note.',
+    failed: 'It could not be carried out — the reason is on the suggestion below. Nothing changed.',
+    'already-decided': 'Someone has already decided this one.',
+    'invalid-note': 'Keep the note under 2,000 characters.',
+    forbidden: 'Your role cannot decide suggestions on this pact.',
+  },
+  status: { PENDING: 'Waiting for you', FAILED: 'Not carried out', APPROVED: 'Approved', REJECTED: 'Rejected', WITHDRAWN: 'Withdrawn' },
+  levers: { PRICE_REDUCTION: 'Price reduction', REMEDIATION_COST: 'Remediation cost', ESCROW: 'Escrow', INDEMNITY: 'Indemnity' },
+  title: 'Suggestions from connected apps',
+  intro: 'AI apps you connected (such as Claude) can suggest a term on a finding or a request for documents. Nothing changes on the pact until someone here approves it, and amounts always come from Pactlab, never from the app.',
+  empty: {
+    title: 'Nothing waiting for you',
+    connectable: 'When a connected app suggests something on this pact, it appears here for you to approve or reject.',
+    off: 'Connected apps are switched off for your organization.',
+  },
+  waitingAria: 'Waiting for a decision',
+  decided: 'Decided',
+  pagerLabel: 'Suggestion pages',
+  summary: {
+    unreadable: 'A suggestion that can no longer be read',
+    term: '{lever} for {finding}',
+    request: 'Ask the counterparty for {items}',
+  },
+  card: {
+    from: 'From {client} · {when} UTC',
+    termLead: 'Approving adds a {lever} of {amount} to your draft terms — the finding’s priced risk at its midpoint. {link}',
+    openFinding: 'Open the finding',
+    notPriced: 'The finding is no longer an accepted priced risk, so this can only be rejected.',
+    requestLead: 'Approving sends the counterparty a request for: {items}.',
+    note: 'Note: {note}',
+    reasoning: 'The app’s reasoning: ',
+    noteToApp: 'Note to the app (optional)',
+    tryAgain: 'Try again',
+    approve: 'Approve',
+    reject: 'Reject',
+  },
+};

@@ -1,0 +1,73 @@
+import type { Localized } from '@pactlab/ui';
+import type { property as source } from '../en/property';
+
+/** Bien d’un pacte, multifamilial (T-172i) : traduction automatique, en attente de relecture par un locuteur natif. */
+export const property: Localized<typeof source> = {
+  outcomes: {
+    'ok-populated': 'Rempli à partir du registre public. Examinez chaque valeur, corrigez ce qui est faux et acceptez ce que vous conservez.',
+    'ok-accepted': 'Accepté. Les valeurs sont désormais des données du pacte, avec leur source jointe.',
+    'ok-photos': 'Photos trouvées. Elles ne sont qu’un matériel de référence, jamais une preuve.',
+    'address-needed': 'Saisissez d’abord l’adresse du bien.',
+    'us-only': 'Les données immobilières des registres publics ne couvrent que les adresses américaines (RentCast). Pour cette adresse, le profil reste manuel et alimenté par import.',
+    'no-record': 'Le registre public n’a rien pour cette adresse. Vérifiez l’adresse, ou remplissez le profil à la main.',
+    'not-started': 'Remplissez d’abord le profil à partir de l’adresse.',
+    absence: 'Un champ absent du registre reste « absent du registre public » sauf si vous saisissez votre propre valeur.',
+    'nothing-kept': 'Rien n’a été conservé. Cochez les lignes que vous souhaitez accepter.',
+    'record-off': 'Les registres immobiliers ne sont pas configurés dans cet environnement (pas de clé RentCast).',
+    'photos-off': 'Les photos ne sont pas configurées dans cet environnement (pas de clé Google Maps).',
+    busy: 'Le prestataire est occupé pour le moment. Réessayez dans une minute.',
+    key: 'Le prestataire a refusé la clé de Pactlab. Un administrateur doit la saisir à nouveau.',
+    unavailable: 'Le prestataire n’a pas répondu. Réessayez plus tard.',
+    forbidden: 'Seuls les analystes et le responsable de l’équipe acquéreur peuvent modifier le profil du bien.',
+  },
+  checked: {
+    none: 'Comparé au rent roll importé. Rien de nouveau ne contredit le profil.',
+    some: {
+      one: 'Vérifié. {count} contradiction relevée dans les affirmations du vendeur ; le rent roll et le profil restent inchangés.',
+      other: 'Vérifié. {count} contradictions relevées dans les affirmations du vendeur ; le rent roll et le profil restent inchangés.',
+    },
+  },
+  provenance: '{source} · enregistrement {id} · récupéré le {date}',
+  lead: 'Les valeurs et photos des registres publics sont un matériel de référence pour s’orienter. Elles ne sont jamais des preuves de due diligence et n’entrent jamais dans les constats ; lorsqu’un document du vendeur diverge, le document l’emporte. Seule votre équipe voit cette page.',
+  address: {
+    title: 'L’adresse',
+    label: 'Adresse du bien',
+    placeholder: 'Rue, ville, État, code postal',
+    fill: 'Remplir à partir du registre public',
+    again: 'Récupérer à nouveau l’enregistrement',
+    notSetUp: 'Les registres immobiliers ne sont pas configurés dans cet environnement.',
+    fetched: 'Enregistrement récupéré le {date} auprès de {source}.',
+    defaultSource: 'RentCast',
+  },
+  review: {
+    title: 'Examiner et accepter',
+    accept: 'Accepter {label}',
+    absentPlaceholder: 'Saisir votre propre valeur (facultatif)',
+    ownValue: '{label}, votre propre valeur',
+    accepted: 'Accepté',
+    edited: ' (modifié)',
+    entered: ' (saisi à la main)',
+    submit: 'Accepter les valeurs cochées',
+  },
+  profile: {
+    title: 'Profil accepté',
+    enteredByTeam: 'Saisi par votre équipe',
+    disagrees: 'Le rent roll importé contredit ce profil.',
+    check: 'Comparer au rent roll importé',
+  },
+  photos: {
+    title: 'Photos',
+    note: 'À titre d’illustration uniquement : photos de Google Street View et de Google Maps, présentées avec leur source et leur date. Pas une preuve de due diligence.',
+    captured: ' · image prise le {date}',
+    photoBy: ' · Photo : ',
+    none: 'Google n’a aucune photo pour cette adresse.',
+    noneYet: 'Pas encore de photos.',
+    credit: 'Imagerie © Google. Photos {of}de {source}{found}.',
+    of: 'de {place} ',
+    found: ', trouvées le {date}',
+    defaultSource: 'Google Maps Platform',
+    again: 'Chercher à nouveau les photos',
+    find: 'Chercher des photos',
+    notSetUp: 'Les photos ne sont pas configurées dans cet environnement.',
+  },
+};

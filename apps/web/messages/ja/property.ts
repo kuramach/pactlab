@@ -1,0 +1,73 @@
+import type { Localized } from '@pactlab/ui';
+import type { property as source } from '../en/property';
+
+/** パクトの物件(集合住宅)(T-172i): 機械翻訳。ネイティブによる確認待ち。 */
+export const property: Localized<typeof source> = {
+  outcomes: {
+    'ok-populated': '公的記録から入力しました。各値を確認し、誤りを修正して、採用するものを承認してください。',
+    'ok-accepted': '承認しました。値は出典付きでパクトのデータになりました。',
+    'ok-photos': '写真が見つかりました。参考資料であり、エビデンスではありません。',
+    'address-needed': 'まず物件の住所を入力してください。',
+    'us-only': '公的記録の物件データは米国の住所のみが対象です(RentCast)。この住所では、プロフィールは手入力とインポートで管理します。',
+    'no-record': '公的記録にこの住所の情報はありません。住所を確認するか、プロフィールを手で入力してください。',
+    'not-started': 'まず住所からプロフィールを入力してください。',
+    absence: '記録にない項目は、ご自身で値を入力しない限り「公的記録なし」のままです。',
+    'nothing-kept': '採用された項目はありません。承認したい行にチェックを入れてください。',
+    'record-off': 'この環境では物件記録は設定されていません(RentCast のキーなし)。',
+    'photos-off': 'この環境では写真は設定されていません(Google Maps のキーなし)。',
+    busy: 'プロバイダーが混み合っています。1分ほどしてからもう一度お試しください。',
+    key: 'プロバイダーが Pactlab のキーを拒否しました。管理者が再設定する必要があります。',
+    unavailable: 'プロバイダーが応答しませんでした。後でもう一度お試しください。',
+    forbidden: '物件プロフィールを変更できるのは、買い手チームのアナリストとリードのみです。',
+  },
+  checked: {
+    none: 'インポート済みのレントロールと照合しました。プロフィールと矛盾する新しい点はありません。',
+    some: {
+      one: '照合しました。売り手の主張に矛盾 {count} 件を挙げました。レントロールとプロフィールはどちらも変更されません。',
+      other: '照合しました。売り手の主張に矛盾 {count} 件を挙げました。レントロールとプロフィールはどちらも変更されません。',
+    },
+  },
+  provenance: '{source} · レコード {id} · 取得日 {date}',
+  lead: '公的記録の値と写真は、状況把握のための参考資料です。デューデリジェンスのエビデンスではなく、所見にも入りません。売り手のドキュメントと食い違う場合は、ドキュメントが優先されます。このページはチームのみに表示されます。',
+  address: {
+    title: '住所',
+    label: '物件の住所',
+    placeholder: '番地、市区町村、州、郵便番号',
+    fill: '公的記録から入力',
+    again: 'レコードを再取得',
+    notSetUp: 'この環境では物件記録は設定されていません。',
+    fetched: '{date} に {source} からレコードを取得しました。',
+    defaultSource: 'RentCast',
+  },
+  review: {
+    title: '確認して承認',
+    accept: '{label} を承認',
+    absentPlaceholder: 'ご自身の値を入力(任意)',
+    ownValue: '{label}(ご自身の値)',
+    accepted: '承認済み',
+    edited: '(編集済み)',
+    entered: '(手入力)',
+    submit: 'チェックした値を承認',
+  },
+  profile: {
+    title: '承認済みプロフィール',
+    enteredByTeam: 'チームが入力',
+    disagrees: 'インポート済みのレントロールは、このプロフィールと食い違っています。',
+    check: 'インポート済みのレントロールと照合',
+  },
+  photos: {
+    title: '写真',
+    note: '参考用のみ: Google ストリートビューと Google マップの写真を、出典と日付とともに表示しています。デューデリジェンスのエビデンスではありません。',
+    captured: ' · 撮影日 {date}',
+    photoBy: ' · 写真: ',
+    none: 'Google にこの住所の写真はありません。',
+    noneYet: '写真はまだありません。',
+    credit: '画像 © Google。{of}{source}の写真{found}。',
+    of: '{place} の',
+    found: '、検索日 {date}',
+    defaultSource: 'Google Maps Platform',
+    again: '写真を再検索',
+    find: '写真を検索',
+    notSetUp: 'この環境では写真は設定されていません。',
+  },
+};

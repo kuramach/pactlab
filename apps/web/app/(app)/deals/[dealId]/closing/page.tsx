@@ -1,6 +1,8 @@
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, HumanBadge } from '@pactlab/ui';
 import Link from 'next/link';
 import { SigningPanel } from '../../_lib/signing-panel';
+import type { I18n } from '../../../../../lib/i18n';
+import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet } from '../../_lib/api';
 import { OutcomeBanner } from '../../_lib/outcome';
 import { ApiState } from '../../_lib/states';
@@ -43,35 +45,10 @@ interface CloseView {
   closed: { at: string; buyer: string; seller: string } | null;
 }
 
-const SIDE = { BUYER: 'Buyer', SELLER: 'Seller' } as const;
-const OUTCOMES: Record<string, string> = {
-  'close-here': 'Terms were agreed on Pactlab, so this deal closes here: both sides sign, the checklist is done, then the deal lead closes it.',
-  'ok-signatory': 'Signatory named.',
-  'ok-signed': 'Signed off.',
-  'ok-declined': 'Declined. Agree a new version on Proposed terms.',
-  'ok-sent': 'Sent for e-signature. Each signatory signs here (Pactlab signing), or from DocuSign’s email when sent with your DocuSign.',
-  'ok-esigned': 'Signed.',
-  'ok-esign-returned': 'Back from signing. The status below updates as soon as the provider confirms it.',
-  'ok-item': 'Added to the checklist.',
-  'ok-ticked': 'Ticked.',
-  'ok-paid': 'Payment recorded. The seller confirms receipt.',
-  'ok-disputed': 'Sent back to the buyer with your note.',
-  'item-title': 'Give the item a short title.',
-  'item-amount': 'Enter the amount as a number, e.g. 25,000,000.',
-  'paid-invalid': 'Enter the payment date and its reference.',
-  'dispute-note': 'Say what is missing, in a few words.',
-  conflict: 'That can’t be done right now: something changed, or a step before it is missing. Reload and try again.',
-  forbidden: 'That belongs to the other side, or to the signatory.',
-  'error-LOI_REQUIRED': 'This pact needs a countersigned letter of intent before the definitive terms are signed. See Valuation → Letter of intent.',
-  'error-IC_APPROVAL_REQUIRED': 'Your investment committee approves this pact before you sign. See Close → Investment committee.',
-  'error-ESIGN_UNAVAILABLE': 'E-signature isn’t available right now. Try again shortly, check Settings → Signing, or sign off in Pactlab.',
-  'error-ESIGN_TEST_RECIPIENTS_ONLY': 'This environment sends envelopes to test recipients only, and a signatory’s address isn’t one. Sign off in Pactlab instead.',
-  'error-ESIGN_RECONNECT': 'Your DocuSign connection has expired. An admin reconnects it in Settings.',
-};
-
 const inputClass = 'w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring';
 
-function Signatories({ dealId, view }: { dealId: string; view: CloseView }) {
+function Signatories({ dealId, view, t }: { dealId: string; view: CloseView; t: I18n }) {
+  const c = t.m.closing;
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {(['BUYER', 'SELLER'] as const).map((side) => {
@@ -79,13 +56,13 @@ function Signatories({ dealId, view }: { dealId: string; view: CloseView }) {
         const editable = view.me.side === side && !view.agreed?.signoffs.some((signoff) => signoff.side === side);
         return (
           <div key={side} className="flex flex-col gap-2 rounded-lg border border-border p-3 text-sm">
-            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{SIDE[side]} signatory</span>
-            <span className="font-semibold">{current?.name ?? 'Not named yet'}</span>
+            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t.fill(c.signatories.signatory, { side: c.sides[side] })}</span>
+            <span className="font-semibold">{current?.name ?? c.signatories.notNamed}</span>
             {editable ? (
               <form action={nameSignatory.bind(null, dealId, side)} className="flex gap-2">
-                <select name="userId" defaultValue={current?.userId ?? ''} className={inputClass} aria-label={`${SIDE[side]} signatory`}>
+                <select name="userId" defaultValue={current?.userId ?? ''} className={inputClass} aria-label={t.fill(c.signatories.signatory, { side: c.sides[side] })}>
                   <option value="" disabled>
-                    Choose…
+                    {c.signatories.choose}
                   </option>
                   {view.candidates[side].map((candidate) => (
                     <option key={candidate.userId} value={candidate.userId}>
@@ -94,7 +71,7 @@ function Signatories({ dealId, view }: { dealId: string; view: CloseView }) {
                   ))}
                 </select>
                 <Button type="submit" size="sm" variant="outline">
-                  Name
+                  {c.signatories.name}
                 </Button>
               </form>
             ) : null}
@@ -105,12 +82,17 @@ function Signatories({ dealId, view }: { dealId: string; view: CloseView }) {
   );
 }
 
-function Signing({ dealId, view }: { dealId: string; view: CloseView }) {
+function Signing({ dealId, view, t }: { dealId: string; view: CloseView; t: I18n }) {
+  const c = t.m.closing;
   const agreed = view.agreed;
   if (!agreed || agreed.declinedAt) {
     return (
       <p className="text-sm text-muted-foreground">
-        No agreed version to sign yet. Agree terms on <Link href={`/deals/${dealId}/terms`} className="font-semibold text-indigo-ink underline-offset-4 hover:underline">Proposed terms</Link> first.
+        {c.signing.noneYet.split('{link}')[0]}
+        <Link href={`/deals/${dealId}/terms`} className="font-semibold text-indigo-ink underline-offset-4 hover:underline">
+          {c.signing.proposedTerms}
+        </Link>
+        {c.signing.noneYet.split('{link}')[1]}
       </p>
     );
   }
@@ -121,9 +103,9 @@ function Signing({ dealId, view }: { dealId: string; view: CloseView }) {
   return (
     <div className="flex flex-col gap-3 text-sm">
       <p>
-        Agreed version {agreed.version}, {agreed.agreedAt.slice(0, 10)}.{' '}
+        {t.fill(c.signing.agreedVersion, { version: agreed.version, date: agreed.agreedAt.slice(0, 10) })}{' '}
         <a href={`/deals/${dealId}/closing/term-sheet/${agreed.batchId}`} className="font-semibold text-indigo-ink underline-offset-4 hover:underline">
-          Download the term sheet
+          {c.signing.downloadTermSheet}
         </a>
       </p>
       <ul className="flex flex-wrap gap-2">
@@ -133,10 +115,10 @@ function Signing({ dealId, view }: { dealId: string; view: CloseView }) {
             <li key={side}>
               {signed ? (
                 <HumanBadge>
-                  {SIDE[side]} signed · {signed.name} · {signed.method === 'ESIGN' ? 'e-signature' : 'in Pactlab'}
+                  {t.fill(c.signing.signed, { side: c.sides[side], name: signed.name, method: signed.method === 'ESIGN' ? c.signing.methodEsign : c.signing.methodInApp })}
                 </HumanBadge>
               ) : (
-                <Badge variant="draft">{SIDE[side]} to sign</Badge>
+                <Badge variant="draft">{t.fill(c.signing.toSign, { side: c.sides[side] })}</Badge>
               )}
             </li>
           );
@@ -145,13 +127,13 @@ function Signing({ dealId, view }: { dealId: string; view: CloseView }) {
       {sent ? (
         <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
           <span>
-            Out for e-signature ({agreed.envelope?.providerLabel}) since {agreed.envelope?.sentAt.slice(0, 10)}.
-            {agreed.envelope?.signedBy.length ? ` Signed so far: ${agreed.envelope.signedBy.map((side) => SIDE[side]).join(', ')}.` : ''}
+            {t.fill(c.signing.outFor, { provider: agreed.envelope?.providerLabel ?? '', date: agreed.envelope?.sentAt.slice(0, 10) ?? '' })}
+            {agreed.envelope?.signedBy.length ? t.fill(c.signing.signedSoFar, { sides: agreed.envelope.signedBy.map((side) => c.sides[side]).join(', ') }) : ''}
           </span>
           {agreed.envelope?.provider === 'FIXTURE' && iAmSignatory && me && !agreed.envelope.signedBy.includes(me) ? (
             <form action={fixtureSign.bind(null, dealId, agreed.batchId)}>
               <Button type="submit" size="sm">
-                Sign (test e-signature)
+                {c.signing.signTest}
               </Button>
             </form>
           ) : null}
@@ -162,23 +144,23 @@ function Signing({ dealId, view }: { dealId: string; view: CloseView }) {
           {me === 'BUYER' && !started && view.esign.provider ? (
             <form action={sendForSignature.bind(null, dealId, agreed.batchId)} className="flex flex-wrap items-end gap-2">
               <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-                Final agreement to attach (optional, a shared PDF’s id)
-                <input name="agreementDocumentId" placeholder="Document id" className={inputClass} />
+                {c.signing.attach}
+                <input name="agreementDocumentId" placeholder={c.signing.documentId} className={inputClass} />
               </label>
-              <Button type="submit">Send for e-signature ({view.esign.label})</Button>
+              <Button type="submit">{t.fill(c.signing.sendEsign, { provider: view.esign.label ?? '' })}</Button>
             </form>
           ) : null}
           {iAmSignatory ? (
             <form action={signOff.bind(null, dealId, agreed.batchId)}>
               <Button type="submit" variant="outline">
-                Sign off in Pactlab
+                {c.signing.signOff}
               </Button>
             </form>
           ) : null}
           {iAmSignatory && !started ? (
             <form action={declineTerms.bind(null, dealId, agreed.batchId)}>
               <Button type="submit" variant="ghost">
-                Decline this version
+                {c.signing.decline}
               </Button>
             </form>
           ) : null}
@@ -188,49 +170,50 @@ function Signing({ dealId, view }: { dealId: string; view: CloseView }) {
   );
 }
 
-function Checklist({ dealId, view }: { dealId: string; view: CloseView }) {
+function Checklist({ dealId, view, t }: { dealId: string; view: CloseView; t: I18n }) {
+  const c = t.m.closing;
   const me = view.me.side;
   return (
     <div className="flex flex-col gap-3 text-sm">
-      {view.items.length === 0 ? <p className="text-muted-foreground">Nothing on the checklist yet. Add the conditions to close, and the funds transfer.</p> : null}
+      {view.items.length === 0 ? <p className="text-muted-foreground">{c.checklist.empty}</p> : null}
       <ul className="flex flex-col divide-y divide-border">
         {view.items.map((item) => (
           <li key={item.id} className="flex flex-col gap-2 py-3">
             <div className="flex flex-wrap items-center gap-2">
-              {item.done ? <HumanBadge>Done</HumanBadge> : <Badge variant="draft">{item.kind === 'FUNDS' ? (item.paid ? 'Seller to confirm' : 'Buyer to pay') : `${SIDE[item.ownerSide]} to tick`}</Badge>}
+              {item.done ? <HumanBadge>{c.checklist.done}</HumanBadge> : <Badge variant="draft">{item.kind === 'FUNDS' ? (item.paid ? c.checklist.sellerConfirm : c.checklist.buyerPay) : t.fill(c.checklist.toTick, { side: c.sides[item.ownerSide] })}</Badge>}
               <span className="font-semibold">{item.title}</span>
               {item.kind === 'FUNDS' && item.amount && item.currency ? <span>{formatMoney({ amount: item.amount, currency: item.currency })}</span> : null}
             </div>
             {item.paid ? (
               <span className="text-xs text-muted-foreground">
-                Paid on {item.paid.on}, reference {item.paid.reference}, recorded by {item.paid.by}.
+                {t.fill(c.checklist.paid, { date: item.paid.on, reference: item.paid.reference, name: item.paid.by })}
               </span>
             ) : null}
-            {item.dispute ? <span className="text-xs text-amber-800">Not received: “{item.dispute.note}”</span> : null}
+            {item.dispute ? <span className="text-xs text-amber-800">{t.fill(c.checklist.notReceived, { note: item.dispute.note })}</span> : null}
             {item.done ? (
               <span className="text-xs text-muted-foreground">
-                {item.kind === 'FUNDS' ? 'Receipt confirmed' : 'Ticked'} by {item.done.by} on {item.done.at.slice(0, 10)}.
+                {t.fill(item.kind === 'FUNDS' ? c.checklist.receiptConfirmed : c.checklist.ticked, { name: item.done.by, date: item.done.at.slice(0, 10) })}
               </span>
             ) : item.kind === 'FUNDS' ? (
               me === 'BUYER' && !item.paid ? (
                 <form action={recordPayment.bind(null, dealId, item.id)} className="grid gap-2 sm:grid-cols-[10rem_1fr_auto]">
-                  <input type="date" name="paidOn" required className={inputClass} aria-label="Payment date" />
-                  <input name="reference" required maxLength={120} placeholder="Payment reference (wire or ACH)" className={inputClass} aria-label="Payment reference" />
+                  <input type="date" name="paidOn" required className={inputClass} aria-label={c.checklist.paymentDate} />
+                  <input name="reference" required maxLength={120} placeholder={c.checklist.paymentReferencePlaceholder} className={inputClass} aria-label={c.checklist.paymentReference} />
                   <Button type="submit" size="sm">
-                    Record payment
+                    {c.checklist.recordPayment}
                   </Button>
                 </form>
               ) : me === 'SELLER' && item.paid ? (
                 <div className="flex flex-wrap items-start gap-2">
                   <form action={tickItem.bind(null, dealId, item.id)}>
                     <Button type="submit" size="sm">
-                      Confirm received
+                      {c.checklist.confirmReceived}
                     </Button>
                   </form>
                   <form action={disputePayment.bind(null, dealId, item.id)} className="flex flex-wrap gap-2">
-                    <input name="note" required minLength={3} maxLength={1000} placeholder="What is missing?" className={inputClass} aria-label="Why not received" />
+                    <input name="note" required minLength={3} maxLength={1000} placeholder={c.checklist.missingPlaceholder} className={inputClass} aria-label={c.checklist.whyNot} />
                     <Button type="submit" size="sm" variant="outline">
-                      Not received
+                      {c.checklist.notReceivedButton}
                     </Button>
                   </form>
                 </div>
@@ -238,7 +221,7 @@ function Checklist({ dealId, view }: { dealId: string; view: CloseView }) {
             ) : me === item.ownerSide ? (
               <form action={tickItem.bind(null, dealId, item.id)}>
                 <Button type="submit" size="sm" variant="outline">
-                  Tick
+                  {c.checklist.tick}
                 </Button>
               </form>
             ) : null}
@@ -247,31 +230,31 @@ function Checklist({ dealId, view }: { dealId: string; view: CloseView }) {
       </ul>
       {me ? (
         <details className="rounded-lg border border-dashed border-border p-3">
-          <summary className="cursor-pointer font-semibold">+ Add to the checklist</summary>
+          <summary className="cursor-pointer font-semibold">{c.checklist.add}</summary>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <form action={addItem.bind(null, dealId)} className="flex flex-col gap-2">
               <input type="hidden" name="kind" value="CONDITION" />
-              <span className="font-medium">A condition to close</span>
-              <input name="title" required minLength={2} maxLength={200} placeholder="e.g. Landlord consent to assignment" className={inputClass} />
-              <select name="ownerSide" defaultValue={me} className={inputClass} aria-label="Who ticks it">
-                <option value="BUYER">The buyer ticks it</option>
-                <option value="SELLER">The seller ticks it</option>
+              <span className="font-medium">{c.checklist.condition}</span>
+              <input name="title" required minLength={2} maxLength={200} placeholder={c.checklist.conditionPlaceholder} className={inputClass} />
+              <select name="ownerSide" defaultValue={me} className={inputClass} aria-label={c.checklist.whoTicks}>
+                <option value="BUYER">{c.checklist.buyerTicks}</option>
+                <option value="SELLER">{c.checklist.sellerTicks}</option>
               </select>
               <Button type="submit" size="sm" variant="outline" className="self-start">
-                Add condition
+                {c.checklist.addCondition}
               </Button>
             </form>
             <form action={addItem.bind(null, dealId)} className="flex flex-col gap-2">
               <input type="hidden" name="kind" value="FUNDS" />
-              <span className="font-medium">A funds transfer</span>
-              <span className="text-xs text-muted-foreground">Paid outside Pactlab. The buyer records it; the seller confirms receipt. No bank details here.</span>
-              <input name="title" maxLength={200} placeholder="Purchase price at completion" className={inputClass} />
+              <span className="font-medium">{c.checklist.funds}</span>
+              <span className="text-xs text-muted-foreground">{c.checklist.fundsNote}</span>
+              <input name="title" maxLength={200} placeholder={c.checklist.fundsPlaceholder} className={inputClass} />
               <div className="flex gap-2">
-                <input name="amount" required inputMode="decimal" placeholder="Amount" className={inputClass} />
-                <input name="currency" defaultValue="USD" maxLength={3} className={`${inputClass} w-24`} aria-label="Currency" />
+                <input name="amount" required inputMode="decimal" placeholder={c.checklist.amount} className={inputClass} />
+                <input name="currency" defaultValue="USD" maxLength={3} className={`${inputClass} w-24`} aria-label={c.checklist.currency} />
               </div>
               <Button type="submit" size="sm" variant="outline" className="self-start">
-                Add funds transfer
+                {c.checklist.addFunds}
               </Button>
             </form>
           </div>
@@ -287,54 +270,56 @@ function Checklist({ dealId, view }: { dealId: string; view: CloseView }) {
  * sides work, with the funds transfer, and the close itself once all is done.
  */
 export default async function ClosingPage({ params, searchParams }: { params: Promise<{ dealId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const t = await getI18n();
+  const c = t.m.closing;
   const dealId = parseDealParam((await params).dealId);
   const outcome = (await searchParams)['outcome'];
-  if (!dealId) return <EmptyState title="Choose a deal" description="Open closing from a deal." />;
+  if (!dealId) return <EmptyState title={c.chooseDeal.title} description={c.chooseDeal.description} />;
   const [result, viewer] = await Promise.all([apiGet<CloseView>(`/v1/deals/${encodeURIComponent(dealId)}/close`), dealViewer(dealId)]);
   if (result.kind !== 'ok') return <ApiState result={result} />;
   const view = result.data;
   const isLead = viewer?.role === 'DEAL_LEAD';
   return (
     <div className="flex max-w-5xl flex-col gap-4">
-      <OutcomeBanner outcome={typeof outcome === 'string' ? outcome : undefined} messages={OUTCOMES} />
+      <OutcomeBanner outcome={typeof outcome === 'string' ? outcome : undefined} messages={c.outcomes} t={t} />
       {view.closed ? (
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-center gap-2">
-            <CardTitle className="mr-auto">Closed</CardTitle>
-            <HumanBadge>Closed {view.closed.at.slice(0, 10)}</HumanBadge>
+            <CardTitle className="mr-auto">{c.closed.title}</CardTitle>
+            <HumanBadge>{t.fill(c.closed.badge, { date: view.closed.at.slice(0, 10) })}</HumanBadge>
           </CardHeader>
           <CardContent className="text-sm">
-            Signed for the buyer by {view.closed.buyer} and for the seller by {view.closed.seller}.{' '}
+            {t.fill(c.closed.signedBy, { buyer: view.closed.buyer, seller: view.closed.seller })}{' '}
             <Link href={`/deals/${dealId}/post-close`} className="font-semibold text-indigo-ink underline-offset-4 hover:underline">
-              Post-close →
+              {c.closed.postClose}
             </Link>
           </CardContent>
         </Card>
       ) : null}
       <Card>
         <CardHeader>
-          <CardTitle>Signatories</CardTitle>
-          <CardDescription>Each side names who signs for it. Only they sign off the agreed terms.</CardDescription>
+          <CardTitle>{c.signatories.title}</CardTitle>
+          <CardDescription>{c.signatories.description}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Signatories dealId={dealId} view={view} />
+          <Signatories dealId={dealId} view={view} t={t} />
         </CardContent>
       </Card>
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-start gap-2">
           <div className="mr-auto flex flex-col gap-1.5">
-            <CardTitle>Sign the agreed terms</CardTitle>
-            <CardDescription>Both signatories sign the term sheet: by e-signature (Pactlab signing, or the buyer’s own DocuSign, as set in Settings → Signing), or in Pactlab.</CardDescription>
+            <CardTitle>{c.signing.title}</CardTitle>
+            <CardDescription>{c.signing.description}</CardDescription>
             {view.esign.note ? <p className="text-sm text-amber-900">{view.esign.note}</p> : null}
           </div>
           {view.esign.provider === 'FIXTURE' ? (
-            <Badge variant="neutral" title="This environment uses a test e-signature">
-              test e-signature
+            <Badge variant="neutral" title={c.signing.testTitle}>
+              {c.signing.testBadge}
             </Badge>
           ) : null}
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <Signing dealId={dealId} view={view} />
+          <Signing dealId={dealId} view={view} t={t} />
           <SigningPanel dealId={dealId} subject="TERMS" />
         </CardContent>
       </Card>
@@ -342,19 +327,19 @@ export default async function ClosingPage({ params, searchParams }: { params: Pr
         // Buyer financing (T-117): the contingency and the earnest money, ahead of the funds transfer.
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-center gap-2">
-            <CardTitle className="mr-auto">Financing</CardTitle>
+            <CardTitle className="mr-auto">{c.financing.title}</CardTitle>
             <Link href={`/deals/${dealId}/financing`} className="text-sm underline underline-offset-4">
-              Open the financing plan
+              {c.financing.open}
             </Link>
           </CardHeader>
           <CardContent className="flex flex-col gap-2 text-sm">
             <p>
-              <Badge variant="neutral">{view.financing.headline}</Badge> <span className="text-xs text-muted-foreground">Buyer-provided</span>
+              <Badge variant="neutral">{view.financing.headline}</Badge> <span className="text-xs text-muted-foreground">{c.financing.buyerProvided}</span>
             </p>
             {view.financing.contingency ? (
               <p>
-                Financing contingency: {formatMoney({ amount: view.financing.contingency.amount, currency: view.financing.contingency.currency })}, in place by {view.financing.contingency.dueOn ?? 'the agreed date'} —{' '}
-                {view.financing.contingency.met ? <HumanBadge>Met</HumanBadge> : <Badge variant="draft">Open</Badge>}
+                {t.fill(c.financing.contingency, { amount: formatMoney({ amount: view.financing.contingency.amount, currency: view.financing.contingency.currency }), date: view.financing.contingency.dueOn ?? c.financing.agreedDate })}
+                {view.financing.contingency.met ? <HumanBadge>{c.financing.met}</HumanBadge> : <Badge variant="draft">{c.financing.openBadge}</Badge>}
               </p>
             ) : null}
             {view.financing.escrow ? <p>{view.financing.escrow}</p> : null}
@@ -363,18 +348,18 @@ export default async function ClosingPage({ params, searchParams }: { params: Pr
       ) : null}
       <Card>
         <CardHeader>
-          <CardTitle>Closing checklist</CardTitle>
-          <CardDescription>The conditions to close, each ticked by the side that owns it, and the funds transfer.</CardDescription>
+          <CardTitle>{c.checklist.title}</CardTitle>
+          <CardDescription>{c.checklist.description}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Checklist dealId={dealId} view={view} />
+          <Checklist dealId={dealId} view={view} t={t} />
         </CardContent>
       </Card>
       {!view.closed ? (
         <Card>
           <CardHeader>
-            <CardTitle>Close the deal</CardTitle>
-            <CardDescription>Closes once both sides have signed the agreed terms and every checklist item is done. The deal lead closes it.</CardDescription>
+            <CardTitle>{c.close.title}</CardTitle>
+            <CardDescription>{c.close.description}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 text-sm">
             {view.missing.length > 0 ? (
@@ -384,12 +369,12 @@ export default async function ClosingPage({ params, searchParams }: { params: Pr
                 ))}
               </ul>
             ) : (
-              <p>Everything is in place.</p>
+              <p>{c.close.allIn}</p>
             )}
             {isLead ? (
               <form action={closeDeal.bind(null, dealId)}>
                 <Button type="submit" disabled={view.missing.length > 0}>
-                  Close the deal
+                  {c.close.title}
                 </Button>
               </form>
             ) : null}

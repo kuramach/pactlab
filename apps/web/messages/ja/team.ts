@@ -1,0 +1,66 @@
+import type { Localized } from '@pactlab/ui';
+import type { team as source } from '../en/team';
+
+/** パクトのチーム(T-172i): 機械翻訳。ネイティブによる確認待ち。 */
+export const team: Localized<typeof source> = {
+  title: 'チーム',
+  intro: 'このディールの全メンバーと、それぞれの役割でできること。',
+  you: '(あなた)',
+  unsent: {
+    lead: '{email} への招待は用意できましたが、メールで送れませんでした: {problem}。リンクをコピーして、ご自身でお送りください。リンクは {email} のみ、14日間有効です。',
+    copy: 'リンクをコピー',
+  },
+  emailProblem: {
+    SUPPRESSED: 'このアドレスへの過去のメールが不達または迷惑メールとして扱われたため、送信していません',
+    UNAVAILABLE: '今はメールを送信できませんでした',
+  },
+  outcomes: {
+    'ok-added': 'チームを更新しました。',
+    'ok-invited': '招待を送信しました。承諾後、このパクトにのみ参加します(御社の組織には参加しません)。',
+    'ok-revoked': '招待を取り消しました。リンクは使えなくなります。',
+    'already-invited': 'このアドレスには、このパクトへの保留中の招待がすでにあります。',
+    'invalid-invite': 'メールアドレスを入力し、サイドと役割を選んでください。',
+    'error-COLLEAGUE_IS_BUYER_SIDE': 'この方は御社の組織の所属です。買い手側として追加してください。',
+  },
+  sides: { SELLER: '売り手側', ADVISOR: 'アドバイザー', BUYER: '買い手側' },
+  roles: {
+    DEAL_LEAD: { label: 'ディールリード', detail: 'ディールを統括します。ソースの接続、所見の判断、評価の承認、チーム管理を行います。' },
+    ANALYST: { label: 'アナリスト', detail: 'ソースを接続し、所見の作成と価格付け、シナリオの作成と実行を行います。' },
+    REVIEWER: { label: 'レビュー担当者', detail: '所見を判断し、他の人が提出した評価を承認します。' },
+    ADVISER: { label: 'アドバイザー', detail: 'ディールとそのエビデンスを閲覧します。変更はできません。' },
+    VIEWER: { label: '閲覧者', detail: 'ディールとその分析を閲覧します。変更はできません。' },
+    TARGET_CONTRIBUTOR: { label: '対象会社の協力者', detail: '売り手側: データを提供し、共有されたものだけを閲覧します。' },
+    BIDDER: { label: '入札者', detail: '入札企業側: 共有ビューと自社の入札のみ閲覧します。他の入札者は見えません。' },
+    INVESTMENT_COMMITTEE: { label: '投資委員会', detail: 'ディールとその分析を閲覧し、投資委員会パックを判断します。それ以外は変更しません。' },
+    INVESTOR: { label: '投資家', detail: 'ビークルに割り当てられ、自身の枠と公開された投資家ビューのみ閲覧します。他の投資家は見えません。' },
+  },
+  invite: {
+    title: 'メールで招待',
+    email: 'メール',
+    sideAndRole: 'サイドと役割',
+    sellerContributor: '売り手側の協力者 — データを共有し、共有されたものだけを閲覧',
+    advisorEvidence: 'アドバイザー — エビデンスを閲覧',
+    advisorAnalysis: 'アドバイザー — 分析を閲覧',
+    analyst: 'アナリスト',
+    reviewer: 'レビュー担当者',
+    viewer: '閲覧者',
+    note: '御社の組織の同僚はすぐに参加します。それ以外の方にはメールのリンクが届き、有効期間は14日です。ご自身の会社でサインインし、このパクトにのみ参加します。売り手側の方には、買い手限定の所見・評価・条件は表示されません。',
+    send: '招待を送信',
+    invitations: '招待',
+    notDelivered: 'メールが配信されませんでした。招待を取り消して再度招待するか、リンクをご自身でお送りください。',
+    withdraw: '取り消す',
+  },
+  add: {
+    title: '同僚を追加',
+    find: '同僚を検索',
+    placeholder: '名前またはメール',
+    search: '検索',
+    matching: '{total} 件一致',
+    showing: '{total} 件中、最初の {count} 件を表示',
+    person: '担当者',
+    role: '役割',
+    note: 'すでにディールにいる人を選ぶと、その人の役割が変わります。',
+    save: '保存',
+    leadOnly: 'チームを変更できるのはディールリードのみです。',
+  },
+};

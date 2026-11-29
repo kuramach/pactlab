@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { dealsApi } from '../../../_lib/api';
 import { isUuidParam } from '../../../_lib/filters';
 import { parseReturn } from '../../../_lib/return-to';
+import { getI18n } from '../../../../../../lib/i18n/server';
 import { ApiState } from '../../../_lib/states';
 
 export default async function EvidenceLineagePage({
@@ -14,11 +15,13 @@ export default async function EvidenceLineagePage({
   params: Promise<{ dealId: string; evidenceId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const t = await getI18n();
+  const c = t.m.evidence;
   const { dealId, evidenceId } = await params;
   if (!isUuidParam(dealId) || !isUuidParam(evidenceId)) notFound();
   const result = await dealsApi.lineage(dealId, evidenceId);
   // Back to wherever the record was opened from (validated: same deal only); otherwise the Evidence browser.
-  const back = parseReturn((await searchParams)['from'], dealId) ?? { href: `/deals/${dealId}/evidence`, label: 'Evidence' };
+  const back = parseReturn((await searchParams)['from'], dealId) ?? { href: `/deals/${dealId}/evidence`, label: c.title };
 
   return (
     <div className="flex max-w-5xl flex-col gap-6">
@@ -27,7 +30,7 @@ export default async function EvidenceLineagePage({
           ← {back.label}
         </Link>
         <Breadcrumbs
-          items={[{ href: back.href, label: back.label }, { label: result.kind === 'ok' ? `Source record ${result.data.evidence.sourceRecordId}` : 'Source record' }]}
+          items={[{ href: back.href, label: back.label }, { label: result.kind === 'ok' ? t.fill(c.lineage.sourceRecordCrumb, { id: result.data.evidence.sourceRecordId }) : c.lineage.sourceRecord }]}
           className="text-xs"
         />
       </div>
@@ -42,18 +45,18 @@ export default async function EvidenceLineagePage({
             <div className="flex gap-2">
               <Badge variant="evidence">{result.data.evidence.evidenceType}</Badge>
               <Badge>
-                {result.data.connection.mode === 'FIXTURE' ? 'Synthetic fixture' : 'Live source'}
+                {result.data.connection.mode === 'FIXTURE' ? c.lineage.synthetic : c.lineage.live}
               </Badge>
               <Badge>
-                {result.data.evidence.visibility === 'SHARED' ? 'Shared with target' : 'Buyer only'}
+                {result.data.evidence.visibility === 'SHARED' ? c.filter.shared : c.filter.buyerOnly}
               </Badge>
             </div>
           </header>
 
           <Card>
             <CardHeader>
-              <CardTitle>Lineage</CardTitle>
-              <CardDescription>From the source system to this evidence item.</CardDescription>
+              <CardTitle>{c.lineage.title}</CardTitle>
+              <CardDescription>{c.lineage.description}</CardDescription>
             </CardHeader>
             <CardContent>
               <ol className="flex flex-col gap-3">
@@ -80,9 +83,9 @@ export default async function EvidenceLineagePage({
 
           <Card>
             <CardHeader>
-              <CardTitle>Canonical record</CardTitle>
+              <CardTitle>{c.lineage.canonical}</CardTitle>
               <CardDescription>
-                Normalized fields. Empty source cells are shown as missing, never filled.
+                {c.lineage.canonicalDescription}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -90,7 +93,7 @@ export default async function EvidenceLineagePage({
                 {Object.entries(result.data.evidence.canonical).map(([field, value]) => (
                   <div key={field} className="contents">
                     <dt className="font-mono text-muted-foreground">{field}</dt>
-                    <dd>{value ?? <span className="text-muted-foreground">missing</span>}</dd>
+                    <dd>{value ?? <span className="text-muted-foreground">{c.lineage.missing}</span>}</dd>
                   </div>
                 ))}
               </dl>
@@ -100,7 +103,7 @@ export default async function EvidenceLineagePage({
           {result.data.related.length > 0 ? (
             <Card>
               <CardHeader>
-                <CardTitle>Other versions</CardTitle>
+                <CardTitle>{c.lineage.otherVersions}</CardTitle>
               </CardHeader>
               <CardContent>
                 <ul className="flex flex-col gap-1 text-sm">
@@ -113,8 +116,7 @@ export default async function EvidenceLineagePage({
                         {edge.evidenceId}
                       </Link>{' '}
                       <span className="text-muted-foreground">
-                        {edge.direction === 'OUTGOING' ? 'older version' : 'newer version'} ·{' '}
-                        {edge.depth} step{edge.depth === 1 ? '' : 's'}
+                        {edge.direction === 'OUTGOING' ? c.lineage.older : c.lineage.newer} · {t.plural(edge.depth, c.lineage.steps)}
                       </span>
                     </li>
                   ))}

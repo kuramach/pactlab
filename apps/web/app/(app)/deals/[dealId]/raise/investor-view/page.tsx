@@ -1,6 +1,7 @@
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { getI18n } from '../../../../../../lib/i18n/server';
 import { apiGet } from '../../../_lib/api';
 import { isUuidParam } from '../../../_lib/filters';
 import { ApiState } from '../../../_lib/states';
@@ -26,6 +27,8 @@ interface InvestorView {
  * the cap table by holder type and the data room — never a finding.
  */
 export default async function InvestorViewPage({ params, searchParams }: { params: Promise<{ dealId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const t = await getI18n();
+  const c = t.m.raise.investorView;
   const { dealId } = await params;
   if (!isUuidParam(dealId)) notFound();
   const offerId = (await searchParams)['offerId'];
@@ -38,32 +41,32 @@ export default async function InvestorViewPage({ params, searchParams }: { param
     <div className="flex max-w-3xl flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link href={`/deals/${dealId}/raise`} className="text-sm font-semibold text-indigo-ink hover:underline">
-          Back to the raise
+          {c.back}
         </Link>
-        <PrintButton />
+        <PrintButton label={c.print} />
       </div>
       <div className="rounded-lg border border-teal/40 bg-teal/10 px-4 py-3 text-sm print:hidden">
-        <Badge variant="calculation">Safe to share</Badge> {view.excludes}
+        <Badge variant="calculation">{c.safe}</Badge> {view.excludes}
       </div>
       <div>
         <h2 className="text-xl font-semibold tracking-tight">{view.company}</h2>
-        {view.offer ? <p className="text-sm text-muted-foreground">Prepared for {view.offer.investorName}</p> : null}
+        {view.offer ? <p className="text-sm text-muted-foreground">{t.fill(c.preparedFor, { name: view.offer.investorName })}</p> : null}
       </div>
 
       {view.offer || view.round ? (
         <Card>
           <CardHeader>
-            <CardTitle>The round</CardTitle>
+            <CardTitle>{c.roundTitle}</CardTitle>
           </CardHeader>
           <CardContent className="text-sm">
             {view.round ? (
               <p>
-                Raising {formatAmount(view.round.raiseAmount, view.round.currency)}.
+                {t.fill(c.raising, { amount: formatAmount(view.round.raiseAmount, view.round.currency) })}
               </p>
             ) : null}
             {view.offer ? (
               <p>
-                Your terms: pre-money {view.offer.preMoney ?? '—'}, amount {view.offer.amount ?? '—'}, {view.offer.liquidationMultiple}x {view.offer.participating ? 'participating' : 'non-participating'}.
+                {t.fill(c.terms, { preMoney: view.offer.preMoney ?? '—', amount: view.offer.amount ?? '—', multiple: view.offer.liquidationMultiple, preference: view.offer.participating ? c.participating : c.nonParticipating })}
               </p>
             ) : null}
           </CardContent>
@@ -72,21 +75,21 @@ export default async function InvestorViewPage({ params, searchParams }: { param
 
       <Card>
         <CardHeader>
-          <CardTitle>Verified</CardTitle>
-          <CardDescription>Claims checked against evidence.</CardDescription>
+          <CardTitle>{c.verifiedTitle}</CardTitle>
+          <CardDescription>{c.verifiedDescription}</CardDescription>
         </CardHeader>
         <CardContent className="text-sm">
-          {view.verifiedClaims.length === 0 ? <p className="text-muted-foreground">No verified claims yet.</p> : null}
+          {view.verifiedClaims.length === 0 ? <p className="text-muted-foreground">{c.noClaims}</p> : null}
           <ul className="flex flex-col gap-1">
             {view.verifiedClaims.map((claim) => (
               <li key={claim.statement}>
-                “{claim.statement}” <span className="text-xs text-muted-foreground">({claim.evidenceCount} records)</span>
+                “{claim.statement}” <span className="text-xs text-muted-foreground">{t.fill(c.records, { count: claim.evidenceCount })}</span>
               </li>
             ))}
           </ul>
           {view.revenue ? (
             <p className="mt-3">
-              Billed revenue, {view.revenue.month}: MRR {formatAmount(view.revenue.mrr, view.revenue.currency)} (ARR {formatAmount(view.revenue.arr, view.revenue.currency)}).
+              {t.fill(c.revenue, { month: view.revenue.month, mrr: formatAmount(view.revenue.mrr, view.revenue.currency), arr: formatAmount(view.revenue.arr, view.revenue.currency) })}
             </p>
           ) : null}
         </CardContent>
@@ -95,8 +98,8 @@ export default async function InvestorViewPage({ params, searchParams }: { param
       {view.capTable ? (
         <Card>
           <CardHeader>
-            <CardTitle>Capitalization</CardTitle>
-            <CardDescription>{view.capTable.sharesOutstanding} shares and options outstanding, by holder type.</CardDescription>
+            <CardTitle>{c.capTitle}</CardTitle>
+            <CardDescription>{t.fill(c.capDescription, { shares: view.capTable.sharesOutstanding })}</CardDescription>
           </CardHeader>
           <CardContent className="text-sm">
             <ul className="flex flex-col gap-1">
@@ -107,7 +110,7 @@ export default async function InvestorViewPage({ params, searchParams }: { param
               ))}
             </ul>
             <p className="mt-2">
-              {view.capTable.convertingInstruments} SAFEs or notes ({view.capTable.convertingPrincipal}) convert in a priced round.
+              {t.fill(c.converting, { count: view.capTable.convertingInstruments, principal: view.capTable.convertingPrincipal })}
             </p>
           </CardContent>
         </Card>
@@ -115,7 +118,7 @@ export default async function InvestorViewPage({ params, searchParams }: { param
 
       <Card>
         <CardHeader>
-          <CardTitle>Data room</CardTitle>
+          <CardTitle>{c.dataRoom}</CardTitle>
         </CardHeader>
         <CardContent className="text-sm">
           <ul className="flex flex-col gap-1">

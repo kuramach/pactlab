@@ -2,6 +2,7 @@ import type { LoiSectionView, LoiStatusView, LoiView } from '@pactlab/contracts'
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@pactlab/ui';
 import { FileSignature } from 'lucide-react';
 import Link from 'next/link';
+import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet } from '../../_lib/api';
 import { OutcomeBanner } from '../../_lib/outcome';
 import { ApiState } from '../../_lib/states';
@@ -10,31 +11,7 @@ import { declineLoi, draftLoi, fixtureSignLoi, saveLoiFields, sendLoi, setLoiReq
 
 export const dynamic = 'force-dynamic';
 
-const STATUS: Record<LoiStatusView, { label: string; variant: 'neutral' | 'draft' | 'calculation' | 'danger' }> = {
-  DRAFT: { label: 'Draft', variant: 'neutral' },
-  SENT: { label: 'Sent, awaiting signatures', variant: 'draft' },
-  COUNTERSIGNED: { label: 'Countersigned', variant: 'calculation' },
-  DECLINED: { label: 'Declined', variant: 'danger' },
-  EXPIRED: { label: 'Expired', variant: 'danger' },
-};
-const OUTCOMES: Record<string, string> = {
-  'ok-drafted': 'Draft created from the agreed terms.',
-  'ok-saved': 'Saved.',
-  'ok-sent': 'Sent. The buyer’s signatory signs first; then the seller’s countersigns.',
-  'ok-signed': 'Signed.',
-  'ok-declined': 'Declined.',
-  'ok-requirement': 'Saved.',
-  'error-TERMS_NOT_AGREED': 'Agree a version of the terms with the seller first.',
-  'error-LOI_INCOMPLETE': 'Fill the governing law and name both signatories (Closing) before sending.',
-  'error-LOI_BUYER_SIGNS_FIRST': 'The buyer signs first; you countersign after.',
-  'error-LOI_DRAFT_OPEN': 'A draft is already open.',
-  'error-ESIGN_UNAVAILABLE': 'E-signature isn’t available for your organization right now. Send it to sign in Pactlab, or check Settings → Signing.',
-  'error-ESIGN_TEST_RECIPIENTS_ONLY': 'This environment sends envelopes to test recipients only, and a signatory’s address isn’t one. Nothing was sent; send it to sign in Pactlab instead.',
-  'ok-esign-returned': 'Back from signing. The status below updates as soon as the provider confirms it.',
-  'error-DEMO_NOT_AVAILABLE': 'E-signature is off in a shared demo; sign in Pactlab instead.',
-  invalid: 'Check the values and try again.',
-  forbidden: 'That is for the deal lead or the named signatory.',
-};
+const STATUS_VARIANT: Record<LoiStatusView, 'neutral' | 'draft' | 'calculation' | 'danger'> = { DRAFT: 'neutral', SENT: 'draft', COUNTERSIGNED: 'calculation', DECLINED: 'danger', EXPIRED: 'danger' };
 const field = 'w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring';
 const day = (iso: string | null) => (iso ? iso.slice(0, 10) : '—');
 
@@ -64,6 +41,8 @@ function Part({ title, note, sections, tone }: { title: string; note: string; se
  * the binding provisions side by side, then signed by the buyer and countersigned by the seller.
  */
 export default async function LoiPage({ params, searchParams }: { params: Promise<{ dealId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const t = await getI18n();
+  const c = t.m.loi;
   const { dealId } = await params;
   const outcome = (await searchParams)['outcome'];
   const result = await apiGet<LoiView>(`/v1/deals/${dealId}/loi`);
@@ -72,48 +51,50 @@ export default async function LoiPage({ params, searchParams }: { params: Promis
   const current = view.current;
   return (
     <div className="flex flex-col gap-6">
-      <OutcomeBanner outcome={typeof outcome === 'string' ? outcome : undefined} messages={OUTCOMES} />
+      <OutcomeBanner outcome={typeof outcome === 'string' ? outcome : undefined} messages={c.outcomes} t={t} />
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-start gap-3">
           <FileSignature aria-hidden className="mt-0.5 h-5 w-5 text-indigo-ink" />
           <div className="mr-auto flex flex-col gap-1">
             <CardTitle className="flex items-center gap-2">
-              Letter of intent {current ? <Badge variant={STATUS[current.status].variant}>{`v${current.version} · ${STATUS[current.status].label}`}</Badge> : null}
+              {c.header.title} {current ? <Badge variant={STATUS_VARIANT[current.status]}>{t.fill(c.versionStatus, { version: current.version, status: c.statuses[current.status] })}</Badge> : null}
             </CardTitle>
             <CardDescription>
-              Fixes the agreed economics as non-binding intent, and makes exclusivity, confidentiality, law and expenses binding, before the definitive agreement. Generated from the
-              agreed terms and the values below; Pactlab writes no legal prose of its own.{' '}
-              <span className="font-semibold">Not legal advice: have your counsel review.</span>
+              {c.header.description} <span className="font-semibold">{c.header.notLegal}</span>
             </CardDescription>
           </div>
           {view.canDraft ? (
             <form action={draftLoi.bind(null, dealId)}>
-              <Button type="submit">{current ? 'Draft a new version' : 'Draft from the agreed terms'}</Button>
+              <Button type="submit">{current ? c.header.draftNew : c.header.draftFromTerms}</Button>
             </form>
           ) : null}
         </CardHeader>
         <CardContent className="flex flex-col gap-3 text-sm">
           {view.agreedTermsVersion === null ? (
             <p>
-              Agree a version of the terms with the seller first, on <Link className="text-indigo-ink underline" href={`/deals/${dealId}/terms`}>Proposed terms</Link>.
+              {c.header.agreeFirst.split('{link}')[0]}
+              <Link className="text-indigo-ink underline" href={`/deals/${dealId}/terms`}>
+                {c.header.proposedTerms}
+              </Link>
+              {c.header.agreeFirst.split('{link}')[1]}
             </p>
           ) : (
-            <p className="text-muted-foreground">Quotes agreed terms version {view.agreedTermsVersion}. Signatories: buyer {view.signatories.BUYER ?? 'not named'}, seller {view.signatories.SELLER ?? 'not named'} (named on Closing).</p>
+            <p className="text-muted-foreground">{t.fill(c.header.quotes, { version: view.agreedTermsVersion, buyer: view.signatories.BUYER ?? c.header.notNamed, seller: view.signatories.SELLER ?? c.header.notNamed })}</p>
           )}
           {view.exclusivity ? (
             <p className={view.exclusivity.ended ? 'font-semibold text-rose' : 'font-semibold'}>
-              {view.exclusivity.ended ? `Exclusivity ended on ${day(view.exclusivity.endsAt)}.` : `Exclusivity runs until ${day(view.exclusivity.endsAt)} (${view.exclusivity.daysLeft} days left).`}
+              {view.exclusivity.ended ? t.fill(c.header.exclusivityEnded, { date: day(view.exclusivity.endsAt) }) : t.fill(c.header.exclusivityRuns, { date: day(view.exclusivity.endsAt), days: view.exclusivity.daysLeft })}
             </p>
           ) : null}
           {view.canSetRequirement ? (
             <form action={setLoiRequired.bind(null, dealId, !view.required)} className="flex items-center gap-3">
-              <span>{view.required ? 'A countersigned letter is required before the definitive terms are signed.' : 'A letter is optional on this pact.'}</span>
+              <span>{view.required ? c.header.requiredLong : c.header.optional}</span>
               <Button type="submit" size="sm" variant="outline">
-                {view.required ? 'Make it optional' : 'Require a letter'}
+                {view.required ? c.header.makeOptional : c.header.require}
               </Button>
             </form>
           ) : view.required ? (
-            <p>A countersigned letter is required before the definitive terms are signed.</p>
+            <p>{c.header.requiredLong}</p>
           ) : null}
         </CardContent>
       </Card>
@@ -121,42 +102,42 @@ export default async function LoiPage({ params, searchParams }: { params: Promis
       {current?.canEdit ? (
         <Card>
           <CardHeader>
-            <CardTitle>The values in the letter</CardTitle>
-            <CardDescription>Everything else comes from the agreed terms and the parties. Blank values are highlighted in the letter and must be filled before sending.</CardDescription>
+            <CardTitle>{c.values.title}</CardTitle>
+            <CardDescription>{c.values.description}</CardDescription>
           </CardHeader>
           <CardContent>
-            <form action={saveLoiFields.bind(null, dealId, current.id)} className="grid gap-3 text-sm sm:grid-cols-2" aria-label="Letter of intent values">
+            <form action={saveLoiFields.bind(null, dealId, current.id)} className="grid gap-3 text-sm sm:grid-cols-2" aria-label={c.values.aria}>
               <label className="flex flex-col gap-1 font-medium">
-                Governing law (required)
-                <input name="governingLaw" defaultValue={current.fields.governingLaw} placeholder="e.g. the State of Delaware" className={field} />
+                {c.values.governingLaw}
+                <input name="governingLaw" defaultValue={current.fields.governingLaw} placeholder={c.values.governingLawPlaceholder} className={field} />
               </label>
               <label className="flex flex-col gap-1 font-medium">
-                Exclusivity (days from countersignature)
+                {c.values.exclusivity}
                 <input name="exclusivityDays" type="number" min={1} max={365} defaultValue={current.fields.exclusivityDays} className={field} />
               </label>
               <label className="flex flex-col gap-1 font-medium">
-                Diligence (days)
+                {c.values.diligence}
                 <input name="diligenceDays" type="number" min={1} max={365} defaultValue={current.fields.diligenceDays} className={field} />
               </label>
               <label className="flex flex-col gap-1 font-medium">
-                Target date for the definitive agreement
+                {c.values.targetDate}
                 <input name="targetSigningDate" type="date" defaultValue={current.fields.targetSigningDate ?? ''} className={field} />
               </label>
               <label className="flex flex-col gap-1 font-medium">
-                Days the seller has to countersign
+                {c.values.responseDays}
                 <input name="responseDays" type="number" min={1} max={60} defaultValue={current.fields.responseDays} className={field} />
               </label>
               <label className="flex flex-col gap-1 font-medium">
-                Expenses
+                {c.values.expenses}
                 <input name="expenses" defaultValue={current.fields.expenses} className={field} />
               </label>
               <label className="flex flex-col gap-1 font-medium sm:col-span-2">
-                Conditions to closing (one per line)
+                {c.values.conditions}
                 <textarea name="conditions" rows={3} defaultValue={current.fields.conditions.join('\n')} className={field} />
               </label>
               <div>
                 <Button type="submit" variant="outline">
-                  Save values
+                  {c.values.save}
                 </Button>
               </div>
             </form>
@@ -168,19 +149,19 @@ export default async function LoiPage({ params, searchParams }: { params: Promis
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-start gap-3">
             <div className="mr-auto flex flex-col gap-1">
-              <CardTitle>{current.status === 'DRAFT' ? 'As it will read' : 'As sent'}</CardTitle>
+              <CardTitle>{current.status === 'DRAFT' ? c.letter.willRead : c.letter.asSent}</CardTitle>
               <CardDescription>{current.content.parties}</CardDescription>
             </div>
             {current.hasPdf ? (
               <a className="text-sm font-semibold text-indigo-ink underline" href={`/deals/${dealId}/loi/${current.id}/pdf`}>
-                Download the PDF
+                {c.letter.downloadPdf}
               </a>
             ) : null}
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <div className="grid gap-4 lg:grid-cols-2">
-              <Part title="Non-binding provisions" note="Statements of present intent only. No obligation to close." sections={current.content.nonBinding} tone="muted" />
-              <Part title="Binding provisions" note="These bind both parties from countersignature." sections={current.content.binding} tone="strong" />
+              <Part title={c.letter.nonBinding} note={c.letter.nonBindingNote} sections={current.content.nonBinding} tone="muted" />
+              <Part title={c.letter.binding} note={c.letter.bindingNote} sections={current.content.binding} tone="strong" />
             </div>
             <p className="text-sm font-semibold">{current.content.signatureNote}</p>
             <p className="text-xs text-muted-foreground">{current.content.notice}</p>
@@ -190,39 +171,42 @@ export default async function LoiPage({ params, searchParams }: { params: Promis
                 <>
                   <form action={sendLoi.bind(null, dealId, current.id, 'IN_APP')}>
                     <Button type="submit" disabled={current.content.unfilled.length > 0}>
-                      Send to sign in Pactlab
+                      {c.letter.sendInApp}
                     </Button>
                   </form>
                   <form action={sendLoi.bind(null, dealId, current.id, 'ESIGN')}>
                     <Button type="submit" variant="outline" disabled={current.content.unfilled.length > 0}>
-                      Send by e-signature
+                      {c.letter.sendEsign}
                     </Button>
                   </form>
-                  {current.content.unfilled.length > 0 ? <span className="text-amber-900">Fill the governing law first.</span> : null}
+                  {current.content.unfilled.length > 0 ? <span className="text-amber-900">{c.letter.fillLaw}</span> : null}
                 </>
               ) : null}
               {current.status !== 'DRAFT' ? (
                 <span>
-                  Buyer: {current.signedBy.BUYER ? `signed by ${current.signedBy.BUYER}` : 'not signed'} · Seller: {current.signedBy.SELLER ? `countersigned by ${current.signedBy.SELLER}` : 'not signed'}
-                  {current.status === 'SENT' && current.respondBy ? ` · answer by ${day(current.respondBy)}` : ''}
+                  {t.fill(c.letter.parties, {
+                    buyer: current.signedBy.BUYER ? t.fill(c.letter.signedBy, { name: current.signedBy.BUYER }) : c.letter.notSigned,
+                    seller: current.signedBy.SELLER ? t.fill(c.letter.countersignedBy, { name: current.signedBy.SELLER }) : c.letter.notSigned,
+                  })}
+                  {current.status === 'SENT' && current.respondBy ? t.fill(c.letter.answerBy, { date: day(current.respondBy) }) : ''}
                 </span>
               ) : null}
               {current.canSign ? (
                 <form action={signLoi.bind(null, dealId, current.id)}>
-                  <Button type="submit">{current.signedBy.BUYER ? 'Countersign' : 'Sign'}</Button>
+                  <Button type="submit">{current.signedBy.BUYER ? c.letter.countersign : c.letter.sign}</Button>
                 </form>
               ) : null}
               {current.canFixtureSign ? (
                 <form action={fixtureSignLoi.bind(null, dealId, current.id)}>
                   <Button type="submit" variant="outline">
-                    Sign the envelope (test)
+                    {c.letter.signTest}
                   </Button>
                 </form>
               ) : null}
               {current.canDecline ? (
                 <form action={declineLoi.bind(null, dealId, current.id)}>
                   <Button type="submit" variant="ghost">
-                    Decline
+                    {c.letter.decline}
                   </Button>
                 </form>
               ) : null}
@@ -230,24 +214,24 @@ export default async function LoiPage({ params, searchParams }: { params: Promis
           </CardContent>
         </Card>
       ) : view.agreedTermsVersion !== null && !view.canDraft ? (
-        <EmptyState title="No letter yet" description="The buyer’s deal lead drafts the letter from the agreed terms." />
+        <EmptyState title={c.none.title} description={c.none.description} />
       ) : null}
 
       {view.versions.length > 1 ? (
         <Card>
           <CardHeader>
-            <CardTitle>Earlier versions</CardTitle>
+            <CardTitle>{c.earlier.title}</CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="flex flex-col gap-2 text-sm">
               {view.versions.slice(1).map((row) => (
                 <li key={row.id} className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold">v{row.version}</span>
-                  <Badge variant={STATUS[row.status].variant}>{STATUS[row.status].label}</Badge>
-                  <span className="text-muted-foreground">sent {day(row.sentAt)}</span>
+                  <span className="font-semibold">{`v${row.version}`}</span>
+                  <Badge variant={STATUS_VARIANT[row.status]}>{c.statuses[row.status]}</Badge>
+                  <span className="text-muted-foreground">{t.fill(c.earlier.sent, { date: day(row.sentAt) })}</span>
                   {row.hasPdf ? (
                     <a className="text-indigo-ink underline" href={`/deals/${dealId}/loi/${row.id}/pdf`}>
-                      PDF
+                      {c.earlier.pdf}
                     </a>
                   ) : null}
                 </li>
