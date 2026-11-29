@@ -3,7 +3,7 @@
 **Status:** proposed (T-171, 2026-11-26). Kumar approves the tagline renderings and each locale's native review.
 
 ## Context
-- Target markets (Kumar, 2026-11-26): US, UK, Germany, France, Japan and India. English serves the US, the UK and India; the site adds German, French and Japanese.
+- Target markets (Kumar, 2026-11-26): US, UK, Germany, France, Japan and India, plus Australia and Canada (Kumar, 2026-11-28, T-194). English serves the US, the UK, India, Australia and Canada; the site adds German, French and Japanese.
 - The site is a static export (`output: 'export'`) on S3 + CloudFront (ADR 0003). There is no server and no Next middleware at runtime.
 - The copy is structured TypeScript data (`lib/content.ts`, `lib/industry-stories.ts`, `lib/answers.ts`, `lib/cases.ts`) plus interface words inline in pages. T-172 internationalizes the app next and must use the same library and conventions.
 - Translations are machine-made in the build and need a native speaker's review before a market sees them.
@@ -20,7 +20,7 @@
 4. **Native review gates publication.** `NATIVE_REVIEW` in `lib/i18n/locales.ts` holds one flag per language, set only in the PR that completes that language's checklist (`docs/runbooks/site-translations.md`). Until then the language's pages are built, reachable by URL and `noindex`; the switcher does not offer it, hreflang and the sitemap leave it out, and the edge never routes to it. `NEXT_PUBLIC_LOCALE_PREVIEW=true` previews every language (environment copies, e2e).
 5. **SEO.** Every translated page carries `<html lang>`, a self canonical, hreflang for every *published* language plus `x-default` (English), per-language OpenGraph locale, and sitemap entries with alternates. hreflang is the indexing source of truth.
 6. **Country detection at the edge.** One CloudFront Function on viewer request (`infra/cdk/functions/site-viewer-request.js`) reads `CloudFront-Viewer-Country` (made available by an origin request policy, not the cache key) and the `pactlab_locale` cookie:
-   - DE/AT/CH → de, FR/BE → fr, JP → ja, everything else (US, UK, India, the rest) → English;
+   - DE/AT/CH → de, FR/BE → fr, JP → ja, CA and AU → en (recognised as markets, no redirect), everything else (US, UK, India, the rest) → English;
    - only entry and section-root paths with no language prefix, and only for GET/HEAD; a 302 (never 301), path and query kept, `Cache-Control: private, no-store`;
    - the cookie is set only by the language switcher and always wins (including a choice of English); detection never fires under a prefix, so there are no loops or double redirects;
    - its configuration (languages, published set, country map, entry paths, cookie names) is built from `lib/i18n/locales.ts` into `/locales.json` and read by the stack at synth, so the edge and the build cannot disagree. The site's e2e server runs the same function source.

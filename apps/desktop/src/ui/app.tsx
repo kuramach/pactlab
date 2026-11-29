@@ -40,7 +40,7 @@ export interface Platform {
   online(): boolean;
 }
 
-const CURRENCIES = ['USD', 'GBP', 'EUR', 'JPY', 'INR'] as const;
+const CURRENCIES = ['USD', 'GBP', 'EUR', 'JPY', 'INR', 'AUD', 'CAD'] as const;
 const field = 'mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-navy focus:outline-2 focus:outline-indigo';
 
 function Shell({ children }: { children: ReactNode }) {

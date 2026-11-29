@@ -141,7 +141,7 @@ const LOCALES: EdgeLocales = {
   countryCookie: 'pactlab_country',
   prefixes: ['de', 'fr', 'ja'],
   published: ['de', 'fr', 'ja'],
-  countries: { DE: 'de', AT: 'de', CH: 'de', FR: 'fr', BE: 'fr', JP: 'ja' },
+  countries: { DE: 'de', AT: 'de', CH: 'de', FR: 'fr', BE: 'fr', JP: 'ja', CA: 'en', AU: 'en' },
   entryPaths: ['/', '/how-it-works', '/guides', '/faq', '/industries', '/about', '/case-studies'],
 };
 

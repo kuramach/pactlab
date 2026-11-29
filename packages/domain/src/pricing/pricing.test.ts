@@ -37,6 +37,39 @@ const JPY: PriceBook = {
   rounding: '1',
 };
 
+/** AUD and CAD books (T-194), authored like any market's; figures here are test fixtures, not suggestions. */
+const AUD: PriceBook = {
+  currency: 'AUD',
+  version: 1,
+  effectiveFrom: '2026-12-01T00:00:00Z',
+  fixedFee: '7500',
+  baseIncludes: { documents: 500, aiBudget: '75' },
+  bands: [
+    { upTo: '38250000', bps: '5', includes: { documents: 1000, aiBudget: '150' } },
+    { upTo: '153000000', bps: '2', includes: { documents: 2500, aiBudget: '375' } },
+    { upTo: null, bps: '1', includes: { documents: 5000, aiBudget: '750' } },
+  ],
+  variableCap: '75000',
+  pilotFlat: '7500',
+  rounding: '0.01',
+};
+
+const CAD: PriceBook = {
+  currency: 'CAD',
+  version: 1,
+  effectiveFrom: '2026-12-01T00:00:00Z',
+  fixedFee: '7000',
+  baseIncludes: { documents: 500, aiBudget: '70' },
+  bands: [
+    { upTo: '34750000', bps: '5', includes: { documents: 1000, aiBudget: '140' } },
+    { upTo: '139000000', bps: '2', includes: { documents: 2500, aiBudget: '350' } },
+    { upTo: null, bps: '1', includes: { documents: 5000, aiBudget: '700' } },
+  ],
+  variableCap: '70000',
+  pilotFlat: '7000',
+  rounding: '0.01',
+};
+
 describe('quotePact: the worked totals at the band edges', () => {
   const cases: [string, string, string][] = [
     ['10000000', '5000.00', '10000.00'],
@@ -107,6 +140,19 @@ describe('quotePact: the worked totals at the band edges', () => {
     expect(quote.bookVersion).toBe(1);
   });
 
+  it('quotes a CAD pact and an AUD pact from their own books, in cents of their own currency', () => {
+    const cad = quotePact(CAD, { enterpriseValue: '100000000' });
+    expect(cad.currency).toBe('CAD');
+    // 34.75M × 5 bps = 17,375; 65.25M × 2 bps = 13,050.
+    expect(cad.variable.amount).toBe('30425.00');
+    expect(cad.total).toBe('37425.00');
+    const aud = quotePact(AUD, { enterpriseValue: '100000000' });
+    expect(aud.currency).toBe('AUD');
+    // 38.25M × 5 bps = 19,125; 61.75M × 2 bps = 12,350.
+    expect(aud.variable.amount).toBe('31475.00');
+    expect(aud.total).toBe('38975.00');
+  });
+
   it('refuses an invalid book or enterprise value', () => {
     expect(() => quotePact({ ...USD, variableCap: '0' }, { enterpriseValue: '1' })).toThrow(/variableCap/);
     expect(() => quotePact(USD, { enterpriseValue: '-5' })).toThrow();
@@ -118,6 +164,8 @@ describe('priceBookProblems: the footguns', () => {
   it('accepts the launch books', () => {
     expect(priceBookProblems(USD)).toEqual([]);
     expect(priceBookProblems(JPY)).toEqual([]);
+    expect(priceBookProblems(AUD)).toEqual([]);
+    expect(priceBookProblems(CAD)).toEqual([]);
   });
 
   it('refuses bands that do not ascend, bps out of bounds, a cap that is not positive', () => {

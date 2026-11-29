@@ -46,12 +46,14 @@ describe('previewSampleSizes', () => {
     expect(previewSampleSizes('USD').map((size) => size.amount)).toEqual(['10000000', '25000000', '50000000', '100000000', '250000000', '500000000']);
     expect(previewSampleSizes('JPY')[3]).toEqual({ usd: '100000000', amount: '15950000000' });
     expect(previewSampleSizes('INR')[0]).toEqual({ usd: '10000000', amount: '930000000' });
+    expect(previewSampleSizes('AUD')[0]).toEqual({ usd: '10000000', amount: '15000000' });
+    expect(previewSampleSizes('CAD')[3]).toEqual({ usd: '100000000', amount: '142500000' });
     for (const market of PRICING_MARKETS) {
       expect(previewPriceBookSchema.safeParse({ enterpriseValues: previewSampleSizes(market).map((size) => size.amount) }).success, market).toBe(true);
     }
   });
 
   it('falls back to the dollar figures for a market it does not list', () => {
-    expect(previewSampleSizes('CAD').map((size) => size.amount)).toEqual(previewSampleSizes('USD').map((size) => size.amount));
+    expect(previewSampleSizes('CHF').map((size) => size.amount)).toEqual(previewSampleSizes('USD').map((size) => size.amount));
   });
 });

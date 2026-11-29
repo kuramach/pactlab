@@ -1,6 +1,6 @@
 # ADR 0056: Money lives in the pact's currency; nothing converts silently; one formatter (T-170)
 
-**Status:** accepted (Kumar, 2026-11-26: target markets US, UK, Germany, France, Japan and India). Precedes localization (T-171 onwards).
+**Status:** accepted (Kumar, 2026-11-26: target markets US, UK, Germany, France, Japan and India; Australia and Canada added 2026-11-28, T-194: AUD and CAD, two minor units, English locales en-AU and en-CA). Precedes localization (T-171 onwards).
 
 ## Context
 - Deals in the target markets are priced in GBP, EUR, JPY and INR, not only USD. The pact contract already carried `baseCurrency` (ISO 4217, default USD, set at creation and never edited), and `Money` already refused to add two currencies.

@@ -107,7 +107,7 @@ export interface PriceBookHistoryView extends PriceBookVersionView {
 /**
  * The sample deal sizes the console previews a draft at (T-177b): $10M, $25M, $50M, $100M, $250M and $500M,
  * and the same in each market's currency at the FX snapshot of the approved local books (28 Nov 2026:
- * £1 = $1.310, €1 = $1.094, $1 = ¥159.5, $1 = ₹93.0), rounded to a round figure. A market not listed previews at
+ * £1 = $1.310, €1 = $1.094, $1 = ¥159.5, $1 = ₹93.0, $1 = C$1.425, A$1 = $0.665), rounded to a round figure. A market not listed previews at
  * the dollar figures.
  */
 const USD_SAMPLE_SIZES = ['10000000', '25000000', '50000000', '100000000', '250000000', '500000000'] as const;
@@ -117,8 +117,10 @@ const SAMPLE_SIZES: Record<string, readonly string[]> = {
   EUR: ['9100000', '22900000', '45700000', '91400000', '228500000', '457000000'],
   JPY: ['1595000000', '3987500000', '7975000000', '15950000000', '39875000000', '79750000000'],
   INR: ['930000000', '2325000000', '4650000000', '9300000000', '23250000000', '46500000000'],
+  AUD: ['15000000', '37600000', '75200000', '150400000', '376100000', '752000000'],
+  CAD: ['14300000', '35600000', '71300000', '142500000', '356300000', '712500000'],
 };
-export const PRICING_MARKETS = ['USD', 'GBP', 'EUR', 'JPY', 'INR'] as const;
+export const PRICING_MARKETS = ['USD', 'GBP', 'EUR', 'JPY', 'INR', 'AUD', 'CAD'] as const;
 export function previewSampleSizes(currency: string): { usd: string; amount: string }[] {
   const sizes = SAMPLE_SIZES[currency] ?? USD_SAMPLE_SIZES;
   return USD_SAMPLE_SIZES.map((usd, index) => ({ usd, amount: sizes[index] ?? usd }));

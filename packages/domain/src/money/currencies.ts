@@ -4,11 +4,11 @@
  */
 
 /** The launch set: formatted and tested end to end. The ISO schema stays open to other codes. */
-export const LAUNCH_CURRENCIES = ['USD', 'GBP', 'EUR', 'JPY', 'INR'] as const;
+export const LAUNCH_CURRENCIES = ['USD', 'GBP', 'EUR', 'JPY', 'INR', 'AUD', 'CAD'] as const;
 export type LaunchCurrency = (typeof LAUNCH_CURRENCIES)[number];
 
-/** The locales of the target markets (US, UK, Germany, France, Japan, India). */
-export const LAUNCH_LOCALES = ['en-US', 'en-GB', 'de-DE', 'fr-FR', 'ja-JP', 'en-IN'] as const;
+/** The locales of the target markets (US, UK, Germany, France, Japan, India, Australia, Canada). */
+export const LAUNCH_LOCALES = ['en-US', 'en-GB', 'de-DE', 'fr-FR', 'ja-JP', 'en-IN', 'en-AU', 'en-CA'] as const;
 export type LaunchLocale = (typeof LAUNCH_LOCALES)[number];
 
 const CURRENCY_CODE = /^[A-Z]{3}$/;

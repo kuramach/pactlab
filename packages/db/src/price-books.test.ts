@@ -67,7 +67,7 @@ describe('price books, promos and quotes (database)', () => {
       { upTo: '100000000.00', bps: '2', includes: { documents: 2500, aiBudget: '250.00' } },
       { upTo: null, bps: '1', includes: { documents: 5000, aiBudget: '500.00' } },
     ]);
-    for (const currency of ['GBP', 'EUR', 'JPY', 'INR']) expect(await priceBooks.live(db.prisma, currency)).toBeNull();
+    for (const currency of ['GBP', 'EUR', 'JPY', 'INR', 'AUD', 'CAD']) expect(await priceBooks.live(db.prisma, currency)).toBeNull();
     for (const table of ['price_book_versions', 'price_book_bands', 'pricing_promos', 'pact_quotes', 'pact_quote_lines', 'pricing_promo_redemptions', 'pricing_promo_changes']) {
       await expect(db.prisma.$transaction(async (tx) => {
         await tx.$executeRawUnsafe('SET LOCAL ROLE pactlab_app');

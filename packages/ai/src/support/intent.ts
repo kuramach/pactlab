@@ -26,7 +26,7 @@ export function looksLikeFeatureRequest(question: string): boolean {
   return FEATURE_ASK.test(question);
 }
 
-const MONEY = /(?:[$€£¥₹]\s?\d[\d,.]*\s?(?:k|m|bn|million|billion)?|\b(?:USD|EUR|GBP|JPY|INR)\s?\d[\d,.]*)/gi;
+const MONEY = /(?:[$€£¥₹]\s?\d[\d,.]*\s?(?:k|m|bn|million|billion)?|\b(?:USD|EUR|GBP|JPY|INR|AUD|CAD)\s?\d[\d,.]*)/gi;
 const YEAR = /\b(?:19|20)\d{2}\b/g;
 const MONTH_DAY = /\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}\b/gi;
 const squash = (text: string) => text.toLowerCase().replace(/\s+/g, '');

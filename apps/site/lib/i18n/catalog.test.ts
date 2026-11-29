@@ -105,7 +105,7 @@ describe('locale routing (T-171)', () => {
     for (const locale of TRANSLATED_LOCALES) expect(PUBLISHED_LOCALES.includes(locale)).toBe(NATIVE_REVIEW[locale].complete || process.env['NEXT_PUBLIC_LOCALE_PREVIEW'] === 'true');
     expect(edgeLocaleConfig().published).toEqual(PUBLISHED_LOCALES.filter((locale) => locale !== 'en'));
     expect(edgeLocaleConfig().prefixes).toEqual(['de', 'fr', 'ja']);
-    expect(edgeLocaleConfig().countries).toEqual({ DE: 'de', AT: 'de', CH: 'de', FR: 'fr', BE: 'fr', JP: 'ja' });
+    expect(edgeLocaleConfig().countries).toEqual({ DE: 'de', AT: 'de', CH: 'de', FR: 'fr', BE: 'fr', JP: 'ja', CA: 'en', AU: 'en' });
     for (const path of edgeLocaleConfig().entryPaths) expect(isLocalizedPath(path), path).toBe(true);
   });
 });
