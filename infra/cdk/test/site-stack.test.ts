@@ -6,7 +6,7 @@ import { Match, Template } from 'aws-cdk-lib/assertions';
 import { describe, expect, it } from 'vitest';
 import { siteConfig, type SiteConfig } from '../config/site';
 import { PactlabDeployAccessStack } from '../lib/deploy-access-stack';
-import { CONTENT_SECURITY_POLICY, edgeFunctionCode, edgeLocales, NO_LOCALES, PactlabSiteStack, type EdgeLocales } from '../lib/site-stack';
+import { CONTENT_SECURITY_POLICY, edgeFunctionCode, edgeLocales, NO_LOCALES, PactlabSiteStack, TRAINING_MEDIA_PREFIX, type EdgeLocales } from '../lib/site-stack';
 
 function siteTemplate(config: SiteConfig = siteConfig, environment?: ConstructorParameters<typeof PactlabSiteStack>[2]['environment']) {
   const contentDir = mkdtempSync(join(tmpdir(), 'pactlab-site-'));
@@ -121,6 +121,30 @@ describe('PactlabSiteStack', () => {
   it('serves pactlab.ai with a CloudFront certificate from us-east-1', () => {
     expect(siteConfig.domain?.name).toBe('pactlab.ai');
     expect(siteConfig.domain?.certificateArn).toMatch(/^arn:aws:acm:us-east-1:379959319207:certificate\//);
+  });
+
+  it('serves training media as files from the same private bucket, and never prunes it on publish (T-090)', () => {
+    const template = siteTemplate();
+    template.resourceCountIs('AWS::CloudFront::OriginAccessControl', 1);
+    const distribution = Object.values(template.findResources('AWS::CloudFront::Distribution'))[0] as {
+      Properties: { DistributionConfig: { Origins: unknown[]; CacheBehaviors: Record<string, unknown>[]; DefaultCacheBehavior: { TargetOriginId: string } } };
+    };
+    const config = distribution.Properties.DistributionConfig;
+    expect(config.Origins).toHaveLength(1);
+    expect(config.CacheBehaviors).toHaveLength(1);
+    expect(config.CacheBehaviors[0]).toMatchObject({
+      PathPattern: `${TRAINING_MEDIA_PREFIX}/*`,
+      TargetOriginId: config.DefaultCacheBehavior.TargetOriginId,
+      ViewerProtocolPolicy: 'redirect-to-https',
+      AllowedMethods: ['GET', 'HEAD'],
+      Compress: false,
+    });
+    // No page rewrite or language redirect on a video, and the same security headers as every page.
+    expect(config.CacheBehaviors[0]?.['FunctionAssociations']).toBeUndefined();
+    expect(config.CacheBehaviors[0]?.['ResponseHeadersPolicyId']).toBeDefined();
+    template.hasResourceProperties('Custom::CDKBucketDeployment', { Prune: true, Exclude: [`${TRAINING_MEDIA_PREFIX}/*`] });
+    template.hasOutput('BucketName', {});
+    expect(TRAINING_MEDIA_PREFIX).toBe('training/media');
   });
 
   it('maps directory URLs onto index.html', () => {
