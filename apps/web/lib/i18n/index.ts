@@ -9,7 +9,7 @@ import { FORMAT_LOCALE, HTML_LANG, LOWER_NAMES_IN_TEXT, type AppLocale, type Tra
 export * from './locales';
 export type { Messages } from '../../messages/en';
 
-/** Every translation the app has. A locale without one is not offered (`OFFERED_LOCALES`). */
+/** Every translation the app has. A locale without one is not offered (`offeredLocales()`). */
 export const TRANSLATIONS: Partial<Readonly<Record<TranslatedAppLocale, Localized<Messages>>>> = { de, fr, ja };
 
 /**

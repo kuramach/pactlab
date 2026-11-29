@@ -1,6 +1,6 @@
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
 import type { I18n } from '../../../lib/i18n';
-import { APP_LOCALE_NAMES, isOfferedLocale, OFFERED_LOCALES } from '../../../lib/i18n/locales';
+import { APP_LOCALE_NAMES, isOfferedLocale, offeredLocales } from '../../../lib/i18n/locales';
 import { setLanguage, setOrganizationLanguage } from './language-actions';
 
 /**
@@ -44,7 +44,7 @@ export function LanguageCard({
             {words.label}
             <select name="locale" defaultValue={isOfferedLocale(chosen) ? chosen : ''} className="rounded-md border border-border bg-background px-2 py-1">
               {organization ? <option value="">{t.fill(words.followOrganization, { language: APP_LOCALE_NAMES[organizationDefault] })}</option> : null}
-              {OFFERED_LOCALES.map((locale) => (
+              {offeredLocales().map((locale) => (
                 <option key={locale} value={locale} lang={locale}>
                   {APP_LOCALE_NAMES[locale]}
                 </option>
@@ -62,7 +62,7 @@ export function LanguageCard({
               <label className="flex flex-col gap-1 font-medium">
                 {words.organization.label}
                 <select name="locale" defaultValue={organizationDefault} className="rounded-md border border-border bg-background px-2 py-1">
-                  {OFFERED_LOCALES.map((locale) => (
+                  {offeredLocales().map((locale) => (
                     <option key={locale} value={locale} lang={locale}>
                       {APP_LOCALE_NAMES[locale]}
                     </option>
