@@ -1,11 +1,12 @@
 'use client';
 
 import { sectionApplies, type CompanyType } from '@pactlab/domain';
-import { Button, StepPanel } from '@pactlab/ui';
+import { Button, fill, StepPanel } from '@pactlab/ui';
 import { Compass, Lightbulb, X } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { SHOWCASE, TOUR_PATHS } from '../../../../lib/showcase';
+import { dealsHub } from '../../../../messages/en/dealsHub';
 import { hideGuide } from '../../_lib/guide-actions';
 import { DEAL_SECTIONS } from './deal-tabs';
 
@@ -31,7 +32,7 @@ const write = (key: string, value: string | null) => {
  * (Kumar, 2026-11-13). The tour moves between sections in story order, skipping any this pact
  * does not have. Hide it here or in Settings.
  */
-export function Showcase({ dealId, companyType, sellerLed }: { dealId: string; companyType: CompanyType | null; sellerLed: boolean }) {
+export function Showcase({ dealId, companyType, sellerLed, copy = dealsHub.showcase }: { dealId: string; companyType: CompanyType | null; sellerLed: boolean; copy?: typeof dealsHub.showcase }) {
   const router = useRouter();
   const pathname = usePathname();
   const base = `/deals/${dealId}`;
@@ -59,39 +60,39 @@ export function Showcase({ dealId, companyType, sellerLed }: { dealId: string; c
 
   return (
     <StepPanel
-      label="Why this matters"
+      label={copy.why}
       icon={<Lightbulb />}
-      eyebrow={touring && index >= 0 ? `Tour · ${index + 1} of ${steps.length}` : undefined}
+      eyebrow={touring && index >= 0 ? fill(copy.tour, { n: index + 1, total: steps.length }) : undefined}
       title={entry.title}
       actions={
         <>
           {touring ? (
             <>
               <Button type="button" size="sm" variant="outline" disabled={index <= 0} onClick={() => go(steps[index - 1])}>
-                Back
+                {copy.back}
               </Button>
               {index >= 0 && index < steps.length - 1 ? (
                 <Button type="button" size="sm" onClick={() => go(steps[index + 1])}>
-                  Next
+                  {copy.next}
                 </Button>
               ) : (
                 <Button type="button" size="sm" onClick={stop}>
-                  Finish tour
+                  {copy.finish}
                 </Button>
               )}
               {index < 0 ? (
                 <Button type="button" size="sm" variant="ghost" onClick={() => go(steps[0])}>
-                  Back to the tour
+                  {copy.backToTour}
                 </Button>
               ) : null}
             </>
           ) : (
             <Button type="button" size="sm" variant="outline" onClick={start}>
-              <Compass aria-hidden className="h-4 w-4" /> Take the tour
+              <Compass aria-hidden className="h-4 w-4" /> {copy.take}
             </Button>
           )}
           <form action={hideGuide}>
-            <Button type="submit" size="sm" variant="ghost" aria-label="Hide the guide">
+            <Button type="submit" size="sm" variant="ghost" aria-label={copy.hide}>
               <X aria-hidden className="h-4 w-4" />
             </Button>
           </form>

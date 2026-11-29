@@ -3,14 +3,15 @@
 import { Button } from '@pactlab/ui';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
+import { dealsHub } from '../../../../messages/en/dealsHub';
 import { requestFromSeller } from '../[dealId]/documents/actions';
 
 /** Ask the seller for the files a missing figure needs, inside the pact (the Documents page's requests, T-098). */
-export function AskSellerButton({ dealId, items, note, label }: { dealId: string; items: readonly string[]; note: string; label: string }) {
+export function AskSellerButton({ dealId, items, note, label, copy = dealsHub.askSeller }: { dealId: string; items: readonly string[]; note: string; label: string; copy?: typeof dealsHub.askSeller }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [state, setState] = useState<{ sent: boolean; message: string | null }>({ sent: false, message: null });
-  if (state.sent) return <span className="font-medium text-emerald-800">Requested from the seller</span>;
+  if (state.sent) return <span className="font-medium text-emerald-800">{copy.requested}</span>;
   return (
     <span className="flex flex-col gap-1">
       <Button
@@ -28,7 +29,7 @@ export function AskSellerButton({ dealId, items, note, label }: { dealId: string
           })
         }
       >
-        {pending ? 'Sending…' : label}
+        {pending ? copy.sending : label}
       </Button>
       {state.message ? (
         <span role="alert" className="text-red-700">

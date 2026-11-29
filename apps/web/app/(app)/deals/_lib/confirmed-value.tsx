@@ -1,21 +1,22 @@
 import { Badge } from '@pactlab/ui';
 import { ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
-import { formatMoney } from '../../metrics/_lib/format';
+import { EN, type I18n } from '../../../../lib/i18n';
 import type { ConfirmedValueView } from '../../valuation/_lib/view';
 
 /**
  * Accepted cushions beside the price: what the diligence confirmed. Buyer-only
  * (IC memo, walk-away confidence); it adds nothing to the price or the bridge.
  */
-export function ConfirmedValue({ dealId, ledger }: { dealId: string; ledger: ConfirmedValueView | undefined }) {
+export function ConfirmedValue({ dealId, ledger, t = EN }: { dealId: string; ledger: ConfirmedValueView | undefined; t?: I18n }) {
   if (!ledger || ledger.items.length === 0) return null;
+  const c = t.m.dealsHub.confirmed;
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-teal/30 bg-teal/5 p-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <ShieldCheck aria-hidden className="h-4 w-4 text-teal" />
-        <span className="font-bold">Value confirmed — not price paid</span>
-        <Badge variant="neutral">buyer only</Badge>
+        <span className="font-bold">{c.title}</span>
+        <Badge variant="neutral">{c.buyerOnly}</Badge>
       </div>
       <ul className="flex flex-col gap-1">
         {ledger.items.map((item) => (
@@ -25,17 +26,17 @@ export function ConfirmedValue({ dealId, ledger }: { dealId: string; ledger: Con
             </Link>
             <span className="font-mono text-xs text-muted-foreground">
               {item.impliedValue
-                ? `${formatMoney({ amount: item.impliedValue.low, currency: item.impliedValue.currency })}–${formatMoney({ amount: item.impliedValue.high, currency: item.impliedValue.currency })}`
-                : 'driver confirmed'}
+                ? `${t.money({ amount: item.impliedValue.low, currency: item.impliedValue.currency })}–${t.money({ amount: item.impliedValue.high, currency: item.impliedValue.currency })}`
+                : c.driverConfirmed}
             </span>
           </li>
         ))}
       </ul>
       <p className="text-xs text-muted-foreground">
         {ledger.totals.length > 0
-          ? `Confirmed ${ledger.totals.map((total) => `${formatMoney(total.low)}–${formatMoney(total.high)}`).join(', ')}${ledger.unquantified ? ` plus ${ledger.unquantified} unquantified` : ''}. `
+          ? `${t.fill(ledger.unquantified ? c.confirmedPlus : c.confirmed, { amounts: ledger.totals.map((total) => `${t.money(total.low)}–${t.money(total.high)}`).join(', '), count: ledger.unquantified })} `
           : ''}
-        Clean diligence confirms the thesis; it never raises the price, and this is never shared with the seller.
+        {c.note}
       </p>
     </div>
   );

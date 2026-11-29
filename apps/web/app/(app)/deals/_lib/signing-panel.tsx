@@ -1,6 +1,7 @@
 import type { EnvelopeStatus, SigningSubject, SigningView } from '@pactlab/domain';
 import { Badge, buttonVariants } from '@pactlab/ui';
 import Link from 'next/link';
+import { getI18n } from '../../../../lib/i18n/server';
 import { apiGet } from './api';
 
 const VARIANT: Record<EnvelopeStatus, 'neutral' | 'draft' | 'calculation' | 'danger'> = {
@@ -11,7 +12,6 @@ const VARIANT: Record<EnvelopeStatus, 'neutral' | 'draft' | 'calculation' | 'dan
   EXPIRED: 'danger',
   VOIDED: 'danger',
 };
-const SOURCE = { APP: 'Pactlab', WEBHOOK: 'provider', POLL: 'checked with the provider' } as const;
 const when = (iso: string) => `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
 
 /**
@@ -20,41 +20,43 @@ const when = (iso: string) => `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
  * state is shown; nothing settles silently.
  */
 export async function SigningPanel({ dealId, subject }: { dealId: string; subject: SigningSubject }) {
+  const t = await getI18n();
+  const c = t.m.dealsHub.signing;
   const result = await apiGet<SigningView>(`/v1/deals/${dealId}/signing`);
   if (result.kind !== 'ok') {
-    return <p className="text-sm text-muted-foreground">The e-signature record could not be loaded just now. Reload the page to try again.</p>;
+    return <p className="text-sm text-muted-foreground">{c.loadFailed}</p>;
   }
   const envelopes = result.data.envelopes.filter((envelope) => envelope.subject === subject);
   if (envelopes.length === 0) return null;
   return (
-    <section aria-label="E-signature" className="flex flex-col gap-3">
-      <h3 className="text-sm font-bold text-navy">E-signature</h3>
+    <section aria-label={c.title} className="flex flex-col gap-3">
+      <h3 className="text-sm font-bold text-navy">{c.title}</h3>
       <ul className="flex flex-col gap-3">
         {envelopes.map((envelope) => (
           <li key={envelope.id} className="flex flex-col gap-2 rounded-lg border border-border p-3 text-sm">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-semibold">
-                {subject === 'LOI' ? 'Letter' : 'Terms'} v{envelope.version}
+                {t.fill(subject === 'LOI' ? c.letterVersion : c.termsVersion, { version: envelope.version })}
               </span>
               <Badge variant={VARIANT[envelope.status]}>{envelope.statusLabel}</Badge>
               <span className="text-muted-foreground">
-                {envelope.provider} · sent {envelope.sentAt.slice(0, 10)}
+                {envelope.provider} · {t.fill(c.sent, { date: envelope.sentAt.slice(0, 10) })}
               </span>
               {envelope.canSignEmbedded ? (
                 <Link href={`/deals/${dealId}/sign/${envelope.id}`} className={buttonVariants({ size: 'sm' })}>
-                  Sign now
+                  {c.signNow}
                 </Link>
               ) : null}
             </div>
-            {envelope.reason ? <p className="text-rose">Reason given: “{envelope.reason}”</p> : null}
+            {envelope.reason ? <p className="text-rose">{t.fill(c.reason, { reason: envelope.reason })}</p> : null}
             {subject === 'LOI' && envelope.status === 'EXPIRED' ? (
-              <p className="font-semibold text-rose">Expired unsigned: exclusivity never started. Draft a new letter to try again.</p>
+              <p className="font-semibold text-rose">{c.expiredUnsigned}</p>
             ) : null}
-            <ol className="flex flex-col gap-0.5 text-xs text-muted-foreground" aria-label="Timeline">
+            <ol className="flex flex-col gap-0.5 text-xs text-muted-foreground" aria-label={c.timeline}>
               {envelope.timeline.map((entry) => (
                 <li key={`${entry.status}-${entry.at}`}>
                   {when(entry.at)} · {entry.label}
-                  {entry.reason ? ` (${entry.reason})` : ''} · from {SOURCE[entry.source]}
+                  {entry.reason ? ` (${entry.reason})` : ''} · {t.fill(c.from, { source: c.sources[entry.source] })}
                 </li>
               ))}
             </ol>
@@ -72,7 +74,7 @@ export async function SigningPanel({ dealId, subject }: { dealId: string; subjec
                 ))}
               </div>
             ) : null}
-            {envelope.artifactsPending ? <p className="text-xs text-amber-900">Signed. The signed files are not stored yet; Pactlab fetches them again each time this page is opened.</p> : null}
+            {envelope.artifactsPending ? <p className="text-xs text-amber-900">{c.artifactsPending}</p> : null}
           </li>
         ))}
       </ul>
