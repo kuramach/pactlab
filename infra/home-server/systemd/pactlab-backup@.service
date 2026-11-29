@@ -1,0 +1,8 @@
+# A nightly pg_dump of one home environment (T-190), the last 7 kept in ~envs/backups/<env>.
+[Unit]
+Description=Pactlab %i database backup
+
+[Service]
+Type=oneshot
+Environment=DOCKER_HOST=unix://%t/docker.sock
+ExecStart=%h/src/pactlab/scripts/home-server/env.sh backup %i

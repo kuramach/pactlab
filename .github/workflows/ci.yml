@@ -1,12 +1,20 @@
 name: ci
 on: [push, pull_request]
 
+# Where jobs run (T-190, docs/runbooks/home-server.md): GitHub-hosted until the repository variable
+# PACTLAB_CI_RUNNER is set to ["self-hosted","pactlab-home"], which happens only after the repo is private.
+# Clearing the variable moves jobs back to GitHub's runners (the fallback when the box is down).
 permissions:
   contents: read
 
+# A newer push to the same branch supersedes the run (never on main), so the box's runners stay free.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.PACTLAB_CI_RUNNER || '"ubuntu-latest"') }}
     services:
       postgres:
         image: postgres:18
@@ -15,22 +23,27 @@ jobs:
           POSTGRES_PASSWORD: pactlab_owner_ci
           POSTGRES_DB: pactlab
         ports:
-          - 5432:5432
+          - 5432
         options: >-
           --health-cmd "pg_isready -U pactlab_owner -d pactlab"
           --health-interval 2s --health-timeout 3s --health-retries 30
       redis:
         image: redis:7.4-alpine
         ports:
-          - 6379:6379
+          - 6379
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 2s --health-timeout 3s --health-retries 30
-    env:
-      DATABASE_MIGRATION_URL: postgresql://pactlab_owner:pactlab_owner_ci@localhost:5432/pactlab
-      DATABASE_URL: postgresql://pactlab_api:pactlab_api_ci@localhost:5432/pactlab
-      REDIS_URL: redis://localhost:6379
     steps:
+      # Services publish on a free host port, so runners sharing one box (T-190) never collide.
+      - name: Service addresses
+        env:
+          PG: ${{ job.services.postgres.ports['5432'] }}
+          RD: ${{ job.services.redis.ports['6379'] }}
+        run: |
+          echo "DATABASE_MIGRATION_URL=postgresql://pactlab_owner:pactlab_owner_ci@localhost:$PG/pactlab" >> "$GITHUB_ENV"
+          echo "DATABASE_URL=postgresql://pactlab_api:pactlab_api_ci@localhost:$PG/pactlab" >> "$GITHUB_ENV"
+          echo "REDIS_URL=redis://localhost:$RD" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -63,7 +76,7 @@ jobs:
 
   # Browser tests (apps/e2e): real API, web app and database; synthetic data only, AI off.
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.PACTLAB_CI_RUNNER || '"ubuntu-latest"') }}
     services:
       postgres:
         image: postgres:18
@@ -72,22 +85,27 @@ jobs:
           POSTGRES_PASSWORD: pactlab_owner_ci
           POSTGRES_DB: pactlab
         ports:
-          - 5432:5432
+          - 5432
         options: >-
           --health-cmd "pg_isready -U pactlab_owner -d pactlab"
           --health-interval 2s --health-timeout 3s --health-retries 30
       redis:
         image: redis:7.4-alpine
         ports:
-          - 6379:6379
+          - 6379
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 2s --health-timeout 3s --health-retries 30
-    env:
-      E2E_DATABASE_MIGRATION_URL: postgresql://pactlab_owner:pactlab_owner_ci@localhost:5432/pactlab
-      E2E_DATABASE_URL: postgresql://pactlab_api:pactlab_api_ci@localhost:5432/pactlab
-      E2E_REDIS_URL: redis://localhost:6379
     steps:
+      # Services publish on a free host port, so runners sharing one box (T-190) never collide.
+      - name: Service addresses
+        env:
+          PG: ${{ job.services.postgres.ports['5432'] }}
+          RD: ${{ job.services.redis.ports['6379'] }}
+        run: |
+          echo "E2E_DATABASE_MIGRATION_URL=postgresql://pactlab_owner:pactlab_owner_ci@localhost:$PG/pactlab" >> "$GITHUB_ENV"
+          echo "E2E_DATABASE_URL=postgresql://pactlab_api:pactlab_api_ci@localhost:$PG/pactlab" >> "$GITHUB_ENV"
+          echo "E2E_REDIS_URL=redis://localhost:$RD" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           # The PR tier diffs against main to add the specs a change touches.
@@ -107,7 +125,7 @@ jobs:
           SQL
       # The quarantine register is sound: every quarantined test has an owner and a date not yet passed (T-113).
       - run: pnpm --filter @pactlab/e2e quarantine:check
-      - run: pnpm --filter @pactlab/e2e exec playwright install --with-deps chromium
+      - run: pnpm --filter @pactlab/e2e exec playwright install chromium ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }}
       # Tiers (T-113, apps/e2e/README.md): main runs the whole gating suite; every other run runs the
       # @smoke journeys plus any spec the change touches. Quarantined and @slow tests are never in either.
       - name: Choose the tier
@@ -141,7 +159,7 @@ jobs:
   # Quarantined tests keep running, outside the gate (T-113): never blocks a merge, and skips
   # the build entirely while the quarantine is empty.
   e2e-quarantine:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.PACTLAB_CI_RUNNER || '"ubuntu-latest"') }}
     continue-on-error: true
     services:
       postgres:
@@ -151,22 +169,27 @@ jobs:
           POSTGRES_PASSWORD: pactlab_owner_ci
           POSTGRES_DB: pactlab
         ports:
-          - 5432:5432
+          - 5432
         options: >-
           --health-cmd "pg_isready -U pactlab_owner -d pactlab"
           --health-interval 2s --health-timeout 3s --health-retries 30
       redis:
         image: redis:7.4-alpine
         ports:
-          - 6379:6379
+          - 6379
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 2s --health-timeout 3s --health-retries 30
-    env:
-      E2E_DATABASE_MIGRATION_URL: postgresql://pactlab_owner:pactlab_owner_ci@localhost:5432/pactlab
-      E2E_DATABASE_URL: postgresql://pactlab_api:pactlab_api_ci@localhost:5432/pactlab
-      E2E_REDIS_URL: redis://localhost:6379
     steps:
+      # Services publish on a free host port, so runners sharing one box (T-190) never collide.
+      - name: Service addresses
+        env:
+          PG: ${{ job.services.postgres.ports['5432'] }}
+          RD: ${{ job.services.redis.ports['6379'] }}
+        run: |
+          echo "E2E_DATABASE_MIGRATION_URL=postgresql://pactlab_owner:pactlab_owner_ci@localhost:$PG/pactlab" >> "$GITHUB_ENV"
+          echo "E2E_DATABASE_URL=postgresql://pactlab_api:pactlab_api_ci@localhost:$PG/pactlab" >> "$GITHUB_ENV"
+          echo "E2E_REDIS_URL=redis://localhost:$RD" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - name: Anything quarantined?
         id: quarantine
@@ -189,6 +212,6 @@ jobs:
           GRANT pactlab_app TO pactlab_api;
           SQL
       - if: steps.quarantine.outputs.count != '0'
-        run: pnpm --filter @pactlab/e2e exec playwright install --with-deps chromium
+        run: pnpm --filter @pactlab/e2e exec playwright install chromium ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }}
       - if: steps.quarantine.outputs.count != '0'
         run: pnpm --filter @pactlab/e2e test:e2e:quarantine
