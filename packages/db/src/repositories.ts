@@ -15,6 +15,8 @@ export interface DealRecord {
   initiatedBy: string;
   /** T-174b: the pact's working language (`en | de | fr | ja`); null follows the organization. */
   workingLanguage: string | null;
+  /** When the pact's live period ends (T-087); null for a pact without one. Past it, the pact is read-only (T-087b). */
+  liveUntil: Date | null;
   createdAt: Date;
 }
 
@@ -29,6 +31,7 @@ const dealSelect = {
   status: true,
   baseCurrency: true,
   workingLanguage: true,
+  liveUntil: true,
   createdAt: true,
 } as const;
 

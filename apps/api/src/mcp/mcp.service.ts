@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { AgentProposalsService } from '../agent-proposals/agent-proposals.service';
 import { AGENT_PROPOSAL_STATUSES } from '../agent-proposals/agent-proposals.schemas';
 import { DealsService } from '../deals/deals.service';
+import { LivePeriod } from '../deals/live-period';
 import { DocumentsService } from '../documents/documents.service';
 import { EvidenceService } from '../evidence/evidence.service';
 import { FindingsService } from '../findings/findings.service';
@@ -69,6 +70,7 @@ export class McpService {
     @Inject(PricingService) private readonly pricing: PricingService,
     @Inject(DocumentsService) private readonly documents: DocumentsService,
     @Inject(VentureService) private readonly venture: VentureService,
+    @Inject(LivePeriod) private readonly livePeriod: LivePeriod,
   ) {}
 
   get resource(): string {
@@ -115,6 +117,8 @@ export class McpService {
     const tool: RegisterTool = (name, description, shape, run, dealOf, annotations = READ_ONLY) => {
       server.registerTool(name, { description, inputSchema: shape, annotations }, (async (args: never) => {
         try {
+          // A suggestion writes to the pact: none once its live period has ended (T-087b), as for the REST routes.
+          if (annotations === SUGGESTS && dealOf) await this.livePeriod.assertWritable(tenant, dealOf(args), { action: 'mcp.write_after_live_period', requestId });
           const result = await run(args);
           await this.audit(caller, name, dealOf ? dealOf(args) : null, requestId);
           return text(result);
@@ -122,7 +126,9 @@ export class McpService {
           const status = (error as { getStatus?: () => number }).getStatus?.();
           this.logger.warn({ tool: name, status: status ?? 'error', requestId }, 'mcp tool refused');
           const response = (error as { getResponse?: () => unknown }).getResponse?.();
-          const reason = status === 422 && typeof response === 'object' && response !== null && typeof (response as { message?: unknown }).message === 'string' ? (response as { message: string }).message : null;
+          const body = typeof response === 'object' && response !== null ? (response as { message?: unknown; code?: unknown }) : {};
+          const reason =
+            status !== 422 ? null : body.code === 'PACT_READ_ONLY' ? "This pact's live period has ended: it is read-only." : typeof body.message === 'string' ? body.message : null;
           return {
             isError: true,
             content: [{ type: 'text' as const, text: status === 404 || status === 403 ? 'Not found, or not available to you.' : reason ?? (annotations === SUGGESTS ? 'That suggestion could not be filed right now.' : 'That could not be read right now.') }],

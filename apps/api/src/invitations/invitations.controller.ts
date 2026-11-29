@@ -3,6 +3,7 @@ import { dealParamsSchema } from '@pactlab/contracts';
 import type { TenantContext } from '@pactlab/domain';
 import { NoDemo, Public, RecentSignIn } from '../auth/auth.guard';
 import { Tenant } from '../auth/tenant.decorator';
+import { AllowedAfterLivePeriod } from '../deals/live-period';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { RequestId } from '../deals/request-id.decorator';
 import { publicCreateInvitationSchema, invitationParamsSchema, invitationTokenSchema, type CreateInvitationBody } from './invitations.schemas';
@@ -31,6 +32,8 @@ export class DealInvitationsController {
     return this.invitations.create(tenant, params.dealId, body, requestId);
   }
 
+  // Revoking access stays open after the live period (T-087b).
+  @AllowedAfterLivePeriod()
   @Post(':invitationId/revoke')
   @HttpCode(204)
   async revoke(@Tenant() tenant: TenantContext, @RequestId() requestId: string, @Param(new ZodValidationPipe(invitationParamsSchema)) params: { dealId: string; invitationId: string }) {

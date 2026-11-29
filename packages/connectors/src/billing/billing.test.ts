@@ -47,7 +47,9 @@ describe('collected money and refunds (T-093)', () => {
     expect(event).toMatchObject({ type: 'checkout.completed', collected: { amount: '675000', currency: 'JPY' } });
     const intent = (event as { collected: { paymentIntentId: string } }).collected.paymentIntentId;
     const refund = provider.refund('cus_3', intent, '675000', 'JPY');
-    expect(provider.verifyEvent(refund.payload, refund.signature)).toMatchObject({ type: 'charge.refunded', paymentIntentId: intent, refunded: '675000', currency: 'JPY' });
+    expect(provider.verifyEvent(refund.payload, refund.signature)).toMatchObject({ type: 'charge.refunded', paymentIntentId: intent, refunded: '675000', currency: 'JPY', fullyRefunded: true });
+    const partial = provider.refund('cus_3', intent, '1000', 'JPY', false);
+    expect(provider.verifyEvent(partial.payload, partial.signature)).toMatchObject({ type: 'charge.refunded', fullyRefunded: false });
     const renewal = provider.renewal('cus_3', 'sub_x', '16200.00', 'USD', new Date('2027-03-15T00:00:00Z'));
     expect(provider.verifyEvent(renewal.payload, renewal.signature)).toMatchObject({ type: 'invoice.paid', collected: { amount: '16200.00', currency: 'USD', at: new Date('2027-03-15T00:00:00Z') } });
   });

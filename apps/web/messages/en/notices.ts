@@ -1,4 +1,4 @@
-/** Notices around the app (T-172c): the shared-demo banner, the email and brand asks, and What's new. */
+/** Notices around the app (T-172c): the shared-demo banner, the email and brand asks, What's new, and the billing banners (T-087b). */
 export const notices = {
   demo: {
     label: 'Shared demo',
@@ -16,6 +16,17 @@ export const notices = {
     ask: 'Add your company website and Pactlab suggests your logo, colors and font, for your team and your own sign-in page. You review it first.',
     add: 'Add website',
     skip: 'Not now',
+  },
+  livePeriod: {
+    label: 'Live period ended',
+    title: 'This pact’s live period ended on {date}.',
+    body: 'It is read-only now: everything can still be read and exported, but nothing can change.',
+  },
+  pastDue: {
+    label: 'Payment past due',
+    title: 'Your Pactlab payment is past due.',
+    body: 'Existing pacts stay open, but new pacts can’t start until it is paid.',
+    link: 'Update billing',
   },
   featureCards: {
     title: 'What’s new',

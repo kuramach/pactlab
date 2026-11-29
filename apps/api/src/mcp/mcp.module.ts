@@ -1,5 +1,6 @@
 import { Module, type DynamicModule } from '@nestjs/common';
 import { DealsModule } from '../deals/deals.module';
+import { LivePeriod } from '../deals/live-period';
 import { EvidenceModule } from '../evidence/evidence.module';
 import { VentureModule } from '../venture/venture.module';
 import { McpController } from './mcp.controller';
@@ -17,7 +18,7 @@ export class McpModule {
       module: McpModule,
       imports: [DealsModule, EvidenceModule, VentureModule, shared.oauth, shared.valuation, shared.foresight, shared.documents, shared.agentProposals],
       controllers: [McpController],
-      providers: [McpService],
+      providers: [McpService, LivePeriod],
     };
   }
 }

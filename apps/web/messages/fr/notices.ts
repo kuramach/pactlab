@@ -19,6 +19,17 @@ export const notices: Localized<typeof source> = {
     add: 'Ajouter le site web',
     skip: 'Pas maintenant',
   },
+  livePeriod: {
+    label: 'Période active terminée',
+    title: 'La période active de ce pact a pris fin le {date}.',
+    body: 'Il est désormais en lecture seule : tout reste consultable et exportable, mais plus rien ne peut changer.',
+  },
+  pastDue: {
+    label: 'Paiement en retard',
+    title: 'Votre paiement Pactlab est en retard.',
+    body: 'Les pacts existants restent ouverts, mais aucun nouveau pact ne peut démarrer avant le paiement.',
+    link: 'Mettre à jour la facturation',
+  },
   featureCards: {
     title: 'Nouveautés',
     titleUnread: 'Nouveautés, {count} non lues',

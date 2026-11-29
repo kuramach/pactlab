@@ -46,6 +46,9 @@ export interface DealListItem {
   askingPrice?: DealSummary['askingPrice'];
   /** The viewer's role on this deal; a DEAL_LEAD may delete it. */
   myRole?: string | null;
+  /** When the live period ends, and whether it has: then the pact is read-only (T-087b). */
+  liveUntil?: DealSummary['liveUntil'];
+  readOnly?: DealSummary['readOnly'];
 }
 
 export interface EvidencePage {

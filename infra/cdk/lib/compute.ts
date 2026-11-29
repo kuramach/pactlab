@@ -223,6 +223,16 @@ export class PactlabCompute extends Construct {
     const teamsBot = messagingSecret('MessagingTeams', 'teams', 'Teams bot app id, password and token tenant', ['appId', 'appPassword', 'tokenTenant']);
     const lineChannels = messagingSecret('MessagingLine', 'line', 'LINE Messaging API and LINE Login channels', ['channelAccessToken', 'channelSecret', 'loginChannelId', 'loginChannelSecret', 'basicId']);
     const mapsKey = messagingSecret('MessagingMaps', 'maps', 'Google Maps Platform key for property photos', ['apiKey']);
+    // Stripe (T-087, T-087b): the secret key and the webhook signing secret, one JSON secret, each field `unset` (billing
+    // falls back as with no keys) until set (docs/runbooks/billing.md). Read by the API and the nightly reconcile task only.
+    const stripeKeys = new secretsmanager.Secret(this, 'BillingStripe', {
+      secretName: `pactlab/${config.name}/billing/stripe`,
+      description: `Pactlab ${config.name}: Stripe secret key and webhook signing secret (unset: off)`,
+      encryptionKey: dataKey,
+      secretStringValue: SecretValue.unsafePlainText(JSON.stringify({ secretKey: 'unset', webhookSecret: 'unset' })),
+      removalPolicy: statefulRemoval,
+    });
+    const stripeSecrets = { STRIPE_SECRET_KEY: ecs.Secret.fromSecretsManager(stripeKeys, 'secretKey'), STRIPE_WEBHOOK_SECRET: ecs.Secret.fromSecretsManager(stripeKeys, 'webhookSecret') };
     // Company SSO (T-104): the web's Auth0 client secret and session key, created `unset`; scripts/auth0-live-setup.sh
     // sets both. Wired into the tasks only when the GitHub Environment names the tenant (all three variables, or none).
     const companySso = companySsoFromContext(config, (key) => this.node.tryGetContext(key));
@@ -392,7 +402,9 @@ export class PactlabCompute extends Construct {
           LINE_LOGIN_CHANNEL_SECRET: ecs.Secret.fromSecretsManager(lineChannels, 'loginChannelSecret'),
           LINE_BASIC_ID: ecs.Secret.fromSecretsManager(lineChannels, 'basicId'),
           GOOGLE_MAPS_API_KEY: ecs.Secret.fromSecretsManager(mapsKey, 'apiKey'),
+          ...stripeSecrets,
         },
+        stripeSecrets,
       });
     }
 
@@ -419,6 +431,8 @@ export class PactlabCompute extends Construct {
       readonly malwareScanEventsTopicArn: string | null;
       readonly companySso: { readonly settings: CompanySso; readonly secret: secretsmanager.ISecret } | null;
       readonly apiSecrets: Record<string, ecs.Secret>;
+      /** Stripe's keys, for the nightly billing reconcile (T-087b). */
+      readonly stripeSecrets: Record<string, ecs.Secret>;
     },
   ): PactlabRuntime {
     const { config, service, dataKey, evidenceBucket } = props;
@@ -624,6 +638,33 @@ export class PactlabCompute extends Construct {
         ],
       });
     }
+    // The nightly billing reconcile (T-087b): re-mirror every subscription from Stripe, on stage and live, at 07:15 UTC.
+    // Its own task: the tools image, the schema owner (the account list is operator-only) and Stripe's keys, no other
+    // AWS permissions (the migrate role). A night it cannot read a subscription, it exits non-zero (docs/runbooks/billing.md).
+    let reconcileFamily: string | null = null;
+    if (config.name === 'prod' || config.name === 'stage') {
+      const reconcileTask = definition('BillingReconcile', { cpu: 256, memoryMiB: 512 }, this.roles.migrate);
+      reconcileTask.addContainer('reconcile', {
+        image: image('server', `${toolsTag}-tools`),
+        ...run('apps/api', 'src/ops/billing-reconcile.ts'),
+        environment: serverEnvironment,
+        secrets: { DB_PASSWORD: runtimePassword, ...ownerFields, ...kept.stripeSecrets },
+        logging: logging('reconcile'),
+      });
+      new events.Rule(this, 'BillingReconcileNightly', {
+        description: 'Pactlab billing: re-mirror every subscription from Stripe (nightly)',
+        schedule: events.Schedule.cron({ minute: '15', hour: '7' }),
+        targets: [
+          new eventTargets.EcsTask({
+            cluster: cluster,
+            taskDefinition: reconcileTask,
+            subnetSelection: appSubnets,
+            securityGroups: [net.appSecurityGroup],
+          }),
+        ],
+      });
+      reconcileFamily = reconcileTask.family;
+    }
     const serviceProps = { cluster: cluster, vpcSubnets: appSubnets, circuitBreaker: { enable: true, rollback: true }, minHealthyPercent: 100, maxHealthyPercent: 200 };
     const web = new ecs.FargateService(this, 'WebService', { ...serviceProps, taskDefinition: webTask, desiredCount: desired(service.web), securityGroups: [webSecurityGroup] });
     const api = new ecs.FargateService(this, 'ApiService', { ...serviceProps, taskDefinition: apiTask, desiredCount: desired(service.api), securityGroups: [net.appSecurityGroup] });
@@ -686,6 +727,8 @@ export class PactlabCompute extends Construct {
       LoadBalancerDns: loadBalancer.loadBalancerDnsName,
       MigrateTaskDefinition: migrateTask.family,
       SeedTaskDefinition: seedTask.family,
+      // The nightly billing reconcile (stage and live), to run it by hand too (docs/runbooks/billing.md).
+      ...(reconcileFamily ? { BillingReconcileTaskDefinition: reconcileFamily } : {}),
       AppSubnets: vpc.selectSubnets(appSubnets).subnetIds.join(','),
       AppTaskSecurityGroupId: net.appSecurityGroup.securityGroupId,
       Origin: origin,

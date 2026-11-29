@@ -381,6 +381,22 @@ describe('MCP server with Pactlab OAuth', () => {
     expect((await call('GET', `/v1/deals/${TROUBLED}/agent-proposals`, undefined, await signIn('seller@charlie-target.example'))).status).toBe(403);
   });
 
+  it('a pact past its live period takes no suggestions, and still answers reads (T-087b)', async () => {
+    const session = await signIn('lead@charlie.example');
+    const client = await mcp((await connect(await registerClient(), session, 'mcp:read mcp:propose')).access_token);
+    const priced = (await db.owner.query(`SELECT id FROM findings WHERE deal_id = $1 AND status = 'ACCEPTED' AND priced_risk_type IS NOT NULL LIMIT 1`, [TROUBLED])).rows[0] as { id: string };
+    await db.owner.query(`UPDATE deals SET live_until = now() - interval '1 day' WHERE id = $1`, [TROUBLED]);
+    try {
+      const refused = await client.callTool({ name: 'propose_term', arguments: { dealId: TROUBLED, findingId: priced.id, lever: 'ESCROW', rationale: 'Synthetic.' } });
+      expect(refused.isError).toBe(true);
+      expect(JSON.stringify(refused.content)).toContain('read-only');
+      expect((await client.callTool({ name: 'get_deal_summary', arguments: { dealId: TROUBLED } })).isError).toBeFalsy();
+      expect((await db.owner.query(`SELECT count(*)::int AS n FROM audit_events WHERE deal_id = $1 AND action = 'mcp.write_after_live_period' AND outcome = 'DENIED'`, [TROUBLED])).rows[0]).toEqual({ n: 1 });
+    } finally {
+      await db.owner.query(`UPDATE deals SET live_until = NULL WHERE id = $1`, [TROUBLED]);
+    }
+  });
+
   it('switching MCP off gives 403; disconnecting in Settings ends access (401)', async () => {
     const session = await signIn('lead@charlie.example');
     const tokens = await connect(await registerClient(), session);

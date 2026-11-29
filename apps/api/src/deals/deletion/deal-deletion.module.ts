@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { Tenant } from '../../auth/tenant.decorator';
 import { ZodValidationPipe } from '../../common/zod-validation.pipe';
 import { DealAccess } from '../deal-access';
+import { AllowedAfterLivePeriod } from '../live-period';
 import { RequestId } from '../request-id.decorator';
 import { DealDeletionService, DELETION_STORES, type DeletionStores } from './deal-deletion.service';
 import { NoDemo, RecentSignIn } from '../../auth/auth.guard';
@@ -18,6 +19,8 @@ class DealDeletionController {
   /** Delete the deal. The lead types its name to confirm; one-way. */
   @NoDemo()
   @RecentSignIn()
+  // A pact past its live period can still be deleted (T-087b).
+  @AllowedAfterLivePeriod()
   @Delete()
   @HttpCode(200)
   remove(

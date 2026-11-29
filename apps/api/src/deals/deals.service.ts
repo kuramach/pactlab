@@ -14,7 +14,7 @@ import {
   type PrismaClient,
   type TransactionClient,
 } from '@pactlab/db';
-import { phaseOf, stagesOf, type DealPhase, type TenantContext } from '@pactlab/domain';
+import { livePeriodEnded, phaseOf, stagesOf, type DealPhase, type TenantContext } from '@pactlab/domain';
 import { PRISMA } from '../tokens';
 import { PhasesService } from '../phases/phases.service';
 import { memberAddedNotice } from '../notifications/notices';
@@ -27,7 +27,14 @@ import type {
 } from './deals.schemas';
 
 function toSummary(deal: DealRecord): DealSummary {
-  return { ...deal, phase: phaseOf(deal.stage), workingLanguage: workingLanguageOf(deal.workingLanguage), createdAt: deal.createdAt.toISOString() };
+  return {
+    ...deal,
+    phase: phaseOf(deal.stage),
+    workingLanguage: workingLanguageOf(deal.workingLanguage),
+    liveUntil: deal.liveUntil?.toISOString() ?? null,
+    readOnly: livePeriodEnded(deal.liveUntil),
+    createdAt: deal.createdAt.toISOString(),
+  };
 }
 
 function toMemberView(member: DealMemberRecord): DealMemberView {

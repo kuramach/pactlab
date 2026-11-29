@@ -13,6 +13,7 @@ import { partyLabel } from '../_lib/labels';
 import { getI18n } from '../../../../lib/i18n/server';
 import { ApiState } from '../_lib/states';
 import { TeamButton } from '../_lib/team-button';
+import { LivePeriodBanner } from '../_lib/live-period-banner';
 import { dealViewer } from '../_lib/viewer';
 
 /**
@@ -54,6 +55,7 @@ export default async function DealLayout({ children, params }: { children: React
     return (
       <div className="flex flex-col gap-6">
         <PageHeader tone="navy" eyebrow={words.eyebrow.investment} breadcrumbs={[{ href: '/', label: crumbs.home }, { label: deal.data.name }]} title={deal.data.name} description={t.fill(words.description.pooled, { target: deal.data.targetName })} />
+        <LivePeriodBanner deal={deal.data} t={t} />
         {children}
       </div>
     );
@@ -70,6 +72,7 @@ export default async function DealLayout({ children, params }: { children: React
           title={deal.data.name}
           description={t.fill(venture ? words.description.raisingRound : words.description.forSale, { target: deal.data.targetName })}
         />
+        <LivePeriodBanner deal={deal.data} t={t} />
         {children}
       </div>
     );
@@ -125,6 +128,8 @@ export default async function DealLayout({ children, params }: { children: React
         />
         <DealTabs dealId={dealId} companyType={(seller?.companyType as CompanyType | null | undefined) ?? null} sellerLed={sellerLed} counterparty={viewer.role === 'TARGET_CONTRIBUTOR'} pendingSuggestions={pendingSuggestions} words={words.tabs} />
       </div>
+      {/* Past its live period the pact is read-only (T-087b). */}
+      <LivePeriodBanner deal={deal.data} t={t} />
       {/* The guided tour and "Why this matters" (2026-11-13); each person can hide it. */}
       {(await guideHidden()) ? null : <Showcase dealId={dealId} companyType={(seller?.companyType as CompanyType | null | undefined) ?? null} sellerLed={sellerLed} />}
       {children}

@@ -28,6 +28,7 @@ import { ReleaseInfo, ssmReleaseSource } from './health/release-info';
 import { SignatureMalwareScanner } from './documents/upload-policy';
 import { FixtureMalwareQuarantine, QuarantineMalwareScanner, S3MalwareQuarantine } from './documents/malware-quarantine';
 import { SecretsManagerSecretStore } from './connections/secrets-manager-store';
+import { stripeKeys } from './billing/stripe-keys';
 import { FixtureMacroForecastProvider, ImfMacroForecastProvider } from '@pactlab/connectors';
 
 // Deployed tasks get database credentials as separate secret fields; build the URL from them.
@@ -39,6 +40,8 @@ const logger = createLogger('api', { level: config.LOG_LEVEL });
 const rentcastKey = config.RENTCAST_API_KEY === 'unset' ? undefined : config.RENTCAST_API_KEY;
 // Google Maps Platform (T-188): Street View + Places photos with one pay-as-you-go key.
 const mapsKey = config.GOOGLE_MAPS_API_KEY === 'unset' ? undefined : config.GOOGLE_MAPS_API_KEY;
+// Stripe (T-087): both keys, or none; the deployed secret starts `unset` (T-087b).
+const stripe = stripeKeys(config);
 const prisma = createPrismaClient({ connectionString: config.DATABASE_URL });
 // SES delivery events (T-109): SNS signing certificates are fetched through the SSRF-safe fetcher.
 const webFetcher = new HttpsWebFetcher();
@@ -197,8 +200,8 @@ const app = await createApp(
     // Property data for teaser pages (batch 2): RentCast with a key; synthetic facts outside production.
     // Billing (T-087): Stripe with a key; the fixture checkout outside production; never the fixture in production.
     billing: {
-      ...(config.STRIPE_SECRET_KEY && config.STRIPE_WEBHOOK_SECRET
-        ? { provider: new StripeBillingProvider(config.STRIPE_SECRET_KEY, config.STRIPE_WEBHOOK_SECRET) }
+      ...(stripe
+        ? { provider: new StripeBillingProvider(stripe.secretKey, stripe.webhookSecret) }
         : config.APP_ENV === 'production'
           ? { provider: new UnconfiguredBillingProvider() }
           : {}),

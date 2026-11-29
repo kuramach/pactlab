@@ -27,6 +27,10 @@ export const dealSummarySchema = z.object({
   /** T-174b: null follows the organization's default (English until one is stored). */
   workingLanguage: workingLanguageSchema.nullable().optional(),
   createdAt: z.iso.datetime(),
+  /** When the pact's live period ends (T-087); null for a pact without one. */
+  liveUntil: z.iso.datetime().nullable().optional(),
+  /** Past its live period the pact is read-only: reads work, every write is refused with PACT_READ_ONLY (T-087b). */
+  readOnly: z.boolean().optional(),
   /** Buyer and seller, when the deal was started as a Pact (list responses only). */
   parties: z
     .array(

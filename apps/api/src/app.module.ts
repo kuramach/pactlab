@@ -6,6 +6,7 @@ import type { PrismaClient } from '@pactlab/db';
 import type { Logger } from '@pactlab/observability';
 import { AuditModule } from './audit/audit.module';
 import { AuthGuard } from './auth/auth.guard';
+import { LivePeriod, LivePeriodGuard } from './deals/live-period';
 import { AI_OFF, type AiStatusView, type AiModelsRuntime } from './ai/ai-provider';
 import { AiModule } from './ai/ai.module';
 import { BalanceSheetModule } from './balance-sheet/balance-sheet.module';
@@ -526,7 +527,13 @@ export class AppModule {
         ...(oauthModule ? [oauthModule, McpModule.register({ oauth: oauthModule, valuation: valuationModule, foresight: foresightModule, documents: documentsModule, agentProposals: agentProposalsModule })] : []),
       ],
       controllers: [HealthController],
-      providers: [{ provide: APP_GUARD, useClass: AuthGuard }, { provide: ReleaseInfo, useValue: deps.release ?? new ReleaseInfo(null) }],
+      providers: [
+        { provide: APP_GUARD, useClass: AuthGuard },
+        // After AuthGuard (guards run in this order): a pact past its live period takes no writes (T-087b).
+        LivePeriod,
+        { provide: APP_GUARD, useClass: LivePeriodGuard },
+        { provide: ReleaseInfo, useValue: deps.release ?? new ReleaseInfo(null) },
+      ],
     };
   }
 }

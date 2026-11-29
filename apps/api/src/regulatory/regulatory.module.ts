@@ -12,6 +12,7 @@ import type { TenantContext } from '@pactlab/domain';
 import { Tenant } from '../auth/tenant.decorator';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { DealAccess } from '../deals/deal-access';
+import { AllowedAfterLivePeriod } from '../deals/live-period';
 import { RequestId } from '../deals/request-id.decorator';
 import { RegulatoryService } from './regulatory.service';
 
@@ -49,6 +50,8 @@ class RegulatoryController {
   }
 
   /** The regulator-facing view of one package: the lead's deliberate, audited act. */
+  // An export only reads: still open after the live period (T-087b).
+  @AllowedAfterLivePeriod()
   @Post('exports')
   @HttpCode(200)
   exportPackage(

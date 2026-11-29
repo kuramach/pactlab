@@ -89,7 +89,7 @@ describe('dev: the running application (ADR 0019)', () => {
     // Dev: new organizations are active at once, so sign-up can be tested end to end.
     expect(environment['SIGNUP_REQUIRES_APPROVAL']).toBe('false');
     expect(Object.keys(environment).some((name) => /PASSWORD|SECRET/.test(name))).toBe(false);
-    expect(api?.Secrets?.map((secret) => secret.Name).sort()).toEqual(['ANTHROPIC_API_KEY', 'AUTH_TOKEN_SECRET', 'BOLDSIGN_API_KEY', 'BOLDSIGN_WEBHOOK_SECRET', 'DB_PASSWORD', 'GOOGLE_API_KEY', 'GOOGLE_MAPS_API_KEY', 'GOOGLE_OAUTH_CLIENT_ID', 'GOOGLE_OAUTH_CLIENT_SECRET', 'GOOGLE_PICKER_API_KEY', 'GOOGLE_PROJECT_NUMBER', 'LINE_BASIC_ID', 'LINE_CHANNEL_ACCESS_TOKEN', 'LINE_CHANNEL_SECRET', 'LINE_LOGIN_CHANNEL_ID', 'LINE_LOGIN_CHANNEL_SECRET', 'MICROSOFT_OAUTH_CLIENT_ID', 'MICROSOFT_OAUTH_CLIENT_SECRET', 'OPENAI_API_KEY', 'RENTCAST_API_KEY', 'SIGNING_TEST_RECIPIENTS', 'SLACK_CLIENT_ID', 'SLACK_CLIENT_SECRET', 'SLACK_SIGNING_SECRET', 'TEAMS_BOT_APP_ID', 'TEAMS_BOT_APP_PASSWORD', 'TEAMS_BOT_TOKEN_TENANT', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_BOT_USERNAME', 'TELEGRAM_WEBHOOK_SECRET', 'VAPID_PRIVATE_KEY', 'VAPID_PUBLIC_KEY', 'VAPID_SUBJECT']);
+    expect(api?.Secrets?.map((secret) => secret.Name).sort()).toEqual(['ANTHROPIC_API_KEY', 'AUTH_TOKEN_SECRET', 'BOLDSIGN_API_KEY', 'BOLDSIGN_WEBHOOK_SECRET', 'DB_PASSWORD', 'GOOGLE_API_KEY', 'GOOGLE_MAPS_API_KEY', 'GOOGLE_OAUTH_CLIENT_ID', 'GOOGLE_OAUTH_CLIENT_SECRET', 'GOOGLE_PICKER_API_KEY', 'GOOGLE_PROJECT_NUMBER', 'LINE_BASIC_ID', 'LINE_CHANNEL_ACCESS_TOKEN', 'LINE_CHANNEL_SECRET', 'LINE_LOGIN_CHANNEL_ID', 'LINE_LOGIN_CHANNEL_SECRET', 'MICROSOFT_OAUTH_CLIENT_ID', 'MICROSOFT_OAUTH_CLIENT_SECRET', 'OPENAI_API_KEY', 'RENTCAST_API_KEY', 'SIGNING_TEST_RECIPIENTS', 'SLACK_CLIENT_ID', 'SLACK_CLIENT_SECRET', 'SLACK_SIGNING_SECRET', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'TEAMS_BOT_APP_ID', 'TEAMS_BOT_APP_PASSWORD', 'TEAMS_BOT_TOKEN_TENANT', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_BOT_USERNAME', 'TELEGRAM_WEBHOOK_SECRET', 'VAPID_PRIVATE_KEY', 'VAPID_PUBLIC_KEY', 'VAPID_SUBJECT']);
     // Pactlab signing (T-136): BoldSign preferred once its key is set, test signing until then; its secrets start `unset`.
     expect(environment['SIGNING_PROVIDER']).toBe('boldsign,fixture');
     for (const name of ['boldsign-api-key', 'boldsign-webhook-secret', 'test-recipients']) {
@@ -138,6 +138,12 @@ describe('dev: the running application (ADR 0019)', () => {
 
   it('has no shared-demo sweep outside live', () => {
     expect(JSON.stringify(template.findResources('AWS::Events::Rule'))).not.toContain('demo-pool.ts');
+  });
+
+  it('keeps Stripe\'s keys in one secret starting `unset`, and schedules no billing reconcile outside stage and live (T-087b)', () => {
+    template.hasResourceProperties('AWS::SecretsManager::Secret', { Name: 'pactlab/dev/billing/stripe', SecretString: JSON.stringify({ secretKey: 'unset', webhookSecret: 'unset' }) });
+    const containers = Object.values(template.findResources('AWS::ECS::TaskDefinition')).flatMap((definition) => (definition as { Properties: { ContainerDefinitions: { Name: string }[] } }).Properties.ContainerDefinitions);
+    expect(containers.map((container) => container.Name)).not.toContain('reconcile');
   });
 
   it('starts each program with its own tsx, never through pnpm', () => {
@@ -230,6 +236,17 @@ describe('live (GitHub Environment live, CDK prod)', () => {
     template.hasResourceProperties('AWS::SES::EmailIdentity', { MailFromAttributes: { MailFromDomain: 'mail.pactlab.ai', BehaviorOnMxFailure: 'USE_DEFAULT_VALUE' } });
   });
 
+  it('reconciles billing from Stripe every night on its own task: owner credentials and Stripe\'s keys, nothing else (T-087b)', () => {
+    const rules = Object.values(template.findResources('AWS::Events::Rule')) as { Properties: { ScheduleExpression?: string; Targets?: { EcsParameters?: unknown }[] } }[];
+    const nightly = rules.find((rule) => JSON.stringify(rule.Properties.Targets?.[0]?.EcsParameters ?? '').includes('BillingReconcileTask'));
+    expect(nightly?.Properties.ScheduleExpression).toBe('cron(15 7 * * ? *)');
+    const definitions = Object.values(template.findResources('AWS::ECS::TaskDefinition')) as { Properties: { ContainerDefinitions: { Name: string; Command?: string[]; Secrets?: { Name: string }[] }[] } }[];
+    const reconcile = definitions.flatMap((definition) => definition.Properties.ContainerDefinitions).find((container) => container.Name === 'reconcile');
+    expect(reconcile?.Command).toEqual(['./node_modules/.bin/tsx', 'src/ops/billing-reconcile.ts']);
+    expect(reconcile?.Secrets?.map((secret) => secret.Name).sort()).toEqual(['DB_OWNER_PASSWORD', 'DB_OWNER_USER', 'DB_PASSWORD', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET']);
+    template.hasOutput('BillingReconcileTaskDefinition', {});
+  });
+
   it('sweeps the shared demo pool every 15 minutes on the seed task (T-113)', () => {
     const rules = Object.values(template.findResources('AWS::Events::Rule')) as { Properties: { ScheduleExpression?: string; Targets?: { EcsParameters?: unknown; Input?: string }[] } }[];
     const sweep = rules.find((rule) => JSON.stringify(rule).includes('demo-pool.ts'));
@@ -286,6 +303,11 @@ describe('stage, for customer testing', () => {
     // The worker names a task definition revision, not its family: the deploy never moves it by hand here.
     for (const service of services) expect(typeof service.Properties.TaskDefinition).not.toBe('string');
     expect(JSON.stringify(template.findResources('AWS::ECS::TaskDefinition'))).toContain('"Name":"SIGNUP_REQUIRES_APPROVAL","Value":"true"');
+  });
+
+  it('reconciles billing from Stripe every night, like live (T-087b)', () => {
+    const rules = Object.values(template.findResources('AWS::Events::Rule')) as { Properties: { ScheduleExpression?: string; Targets?: { EcsParameters?: unknown }[] } }[];
+    expect(rules.some((rule) => rule.Properties.ScheduleExpression === 'cron(15 7 * * ? *)' && JSON.stringify(rule.Properties.Targets?.[0]?.EcsParameters ?? '').includes('BillingReconcileTask'))).toBe(true);
   });
 
   it('owns its SES identity and its deploy role trusts only the stage GitHub environment', async () => {

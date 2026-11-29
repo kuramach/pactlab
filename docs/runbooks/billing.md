@@ -12,8 +12,13 @@ Stripe is the source of truth for money. Pactlab mirrors it to decide whether a 
   3. **A prepaid credit:** bought, comped, or from a promo code. A credit limited to certain packs only pays for those packs.
 - **When payment is required:** with nothing left, the pact isn't created and the person is pointed to Settings → Billing.
 - **`BILLING_ENFORCEMENT=off`** (the default): nothing is gated; purchases and credits still count.
-- **Past due or canceled:** existing pacts stay open; only new pacts are blocked.
-- **Live period:** each pact is live for 12 months (6 for a sale). After that it's meant to be read-only, but enforcement isn't built yet (T-087b).
+- **Past due or canceled:** existing pacts stay open; only new pacts are blocked. While past due, owners and admins see a banner on every page with a link to Settings → Billing.
+- **Live period:** each pact is live for 12 months (6 for a sale), from `deals.live_until`. After that it is read-only (T-087b):
+  - **Reads keep working:** every page, the report, exports and the MCP read tools.
+  - **Writes are refused:** every change to the pact answers 422 `PACT_READ_ONLY`, audited as `deal.write_after_live_period` (`mcp.write_after_live_period` for an MCP suggestion). One global guard (`apps/api/src/deals/live-period.ts`) checks every non-read request whose route names a `:dealId`.
+  - **Still open:** deleting the pact, revoking an invitation and the regulatory export (`@AllowedAfterLivePeriod()`).
+  - **What people see:** "This pact's live period ended on …" under the pact's header.
+  - **A pact without `live_until`** (started before billing) never expires. Reopening an expired pact will be a purchase option later.
 - **Webhook:** `POST /v1/webhooks/stripe`.
   - The signature is checked over the raw body.
   - Every handler is idempotent, so Stripe's retries change nothing.
@@ -44,16 +49,22 @@ Operators use **Admin → Pricing** (T-177b); the same calls are under `/v1/admi
 ## Support
 - **Give a free pact:** Admin → Organizations → Comp a pact (audited as `billing.credit_comped`).
 - **A payment didn't show up:** Admin → Organizations → Resync, which re-reads the subscription from Stripe. Check the Stripe dashboard's webhook log for failed deliveries.
-- **Refunds:** done in the Stripe dashboard. A refunded one-time purchase doesn't remove the credit automatically; if it's unused, ask engineering to void it.
-- **Reconcile everything:** `scripts/ops-task.sh <env> src/ops/billing-reconcile.ts` re-mirrors every subscription. Run it nightly; scheduling it is part of T-087b.
-- **Audit events:** `billing.checkout_started`, `billing.credit_granted`, `billing.credit_consumed`, `billing.credit_comped`, `billing.status_changed`, `promo.created`, `promo.deactivated`, `promo.redeemed`, `promo.rejected`.
+- **Refunds:** done in the Stripe dashboard. When a one-time purchase is refunded in full, the `charge.refunded` webhook voids its credit if it is unused (`billing.credit_voided`). A partial refund leaves the credit. If the credit had already paid for a pact, the pact keeps its live period and the refund is audited as `billing.refund_after_use`; decide with the customer whether to end that pact early.
+  - Purchases made before T-087b don't record their payment intent, so their refunds void nothing. If one is unused, ask engineering to void it.
+- **Nightly reconcile:** on stage and live, `src/ops/billing-reconcile.ts` re-mirrors every subscription from Stripe at 07:15 UTC (EventBridge rule `BillingReconcileNightly`). It runs on its own task, `BillingReconcileTaskDefinition` in the stack outputs, with the schema owner's credentials and Stripe's keys. Its output is in the app log group, stream `reconcile/`.
+  - **A night it cannot read a subscription,** the task exits 1 and says how many it missed. Check the Stripe dashboard, then run it again by hand.
+  - **Stage** pauses when idle (ADR 0063), so a night when it is asleep fails; it catches up on the next awake night.
+  - **To run it by hand**, start the reconcile task definition in the cluster with the app subnets and security group (`aws ecs run-task --cluster <ClusterName> --task-definition <BillingReconcileTaskDefinition> --launch-type FARGATE --network-configuration …`, values from the stack outputs). `scripts/ops-task.sh` uses the migrate task, which has no Stripe keys, so there it only reports that Stripe isn't configured.
+- **Audit events:** `billing.checkout_started`, `billing.credit_granted`, `billing.credit_consumed`, `billing.credit_comped`, `billing.credit_voided`, `billing.refund_after_use`, `billing.status_changed`, `deal.write_after_live_period`, `promo.created`, `promo.deactivated`, `promo.redeemed`, `promo.rejected`.
 
 ## Local and test runs
 With no Stripe keys, checkout goes to `/billing/fixture-checkout`, a stand-in that is never used in production. "Pay (test)" sends the same signed events Stripe would.
 
 ## Stage with Stripe test mode
 1. In the Stripe dashboard, in **test mode**, create the products and prices from ADR 0025.
-2. Put the test keys in SSM as `STRIPE_SECRET_KEY` (`sk_test_…`) and `STRIPE_WEBHOOK_SECRET`.
+2. Put the test keys in the environment's secret `pactlab/stage/billing/stripe`. It is a JSON secret that starts with both fields `unset`, which means no Stripe:
+   `aws secretsmanager put-secret-value --secret-id pactlab/stage/billing/stripe --secret-string '{"secretKey":"sk_test_…","webhookSecret":"whsec_…"}'`.
+   Then restart the API (`aws ecs update-service --cluster <ClusterName> --service <ApiServiceName> --force-new-deployment`); secrets are read when a task starts.
 3. Add a webhook endpoint at `https://<stage>/v1/webhooks/stripe` for these events:
    - `checkout.session.completed`
    - `invoice.paid`
@@ -61,13 +72,14 @@ With no Stripe keys, checkout goes to `/billing/fixture-checkout`, a stand-in th
    - `customer.subscription.created`
    - `customer.subscription.updated`
    - `customer.subscription.deleted`
+   - `charge.refunded`
 4. Run `scripts/ops-task.sh stage src/ops/billing-plans.ts set PACT price_…` for each plan, then `… list` to check.
 5. Buy a pact with card 4242 4242 4242 4242, confirm the credit appears, and open Manage billing.
 
 ## Go-live checklist (Kumar)
 1. A legal entity, its EIN, and a business bank account.
 2. The Stripe account activated, with live-mode products and prices created. Per-pact prices are no longer an open question: they are the price book's values (`docs/pricing-research.md` §6; ADR 0025 addendum T-177), one book per launch currency, each confirmed by Kumar in the console before its market goes live.
-3. Live keys in SSM, and the live webhook endpoint registered with the events above.
+3. Live keys in `pactlab/prod/billing/stripe`, and the live webhook endpoint registered with the events above.
 4. `billing-plans.ts set` run for every plan on live.
 5. The tax setting decided with a CPA (`STRIPE_AUTOMATIC_TAX`); VAT numbers are collected at checkout either way.
 6. Terms, Privacy and DPA pages published.

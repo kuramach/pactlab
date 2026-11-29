@@ -19,6 +19,17 @@ export const notices: Localized<typeof source> = {
     add: 'ウェブサイトを追加',
     skip: '今はしない',
   },
+  livePeriod: {
+    label: '利用期間終了',
+    title: 'この Pact の利用期間は {date} に終了しました。',
+    body: '現在は閲覧専用です。すべての内容を閲覧・エクスポートできますが、変更はできません。',
+  },
+  pastDue: {
+    label: 'お支払いの遅延',
+    title: 'Pactlab のお支払いが遅れています。',
+    body: '既存の Pact はそのまま使えますが、お支払いが済むまで新しい Pact は開始できません。',
+    link: 'お支払い情報を更新',
+  },
   featureCards: {
     title: '新機能',
     titleUnread: '新機能（未読 {count} 件）',
