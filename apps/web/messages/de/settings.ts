@@ -8,7 +8,7 @@ export const settings: Localized<typeof source> = {
     label: 'Sprache',
     save: 'Sprache speichern',
     saved: 'Sprache gespeichert.',
-    pilot: 'Auf Deutsch gibt es bisher die Startseite des Pacts und die Befunde; andere Seiten sind noch auf Englisch.',
+    pilot: 'Meldungen, die außerhalb der Seiten entstehen (Serverfehler, Exporte, einzelne Bezeichnungen aus der API), sind noch auf Englisch.',
     followsYou: 'Ihre Wahl wird in Ihrem Konto gespeichert und gilt so auf jedem Gerät.',
     followOrganization: 'Standard Ihrer Organisation ({language})',
     failed: 'Die Sprache konnte nicht gespeichert werden. Es wurde nichts geändert; bitte erneut versuchen.',

@@ -8,7 +8,7 @@ export const settings: Localized<typeof source> = {
     label: 'Langue',
     save: 'Enregistrer la langue',
     saved: 'Langue enregistrée.',
-    pilot: 'Le français couvre pour l’instant l’accueil du pacte et les constats ; les autres écrans restent en anglais.',
+    pilot: 'Les messages produits en dehors des écrans (erreurs du serveur, exports, certains libellés venant de l’API) restent en anglais.',
     followsYou: 'Votre choix est conservé sur votre compte : il vous suit sur chaque appareil.',
     followOrganization: 'Langue par défaut de votre organisation ({language})',
     failed: 'La langue n’a pas pu être enregistrée. Rien n’a été modifié ; réessayez.',

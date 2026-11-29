@@ -16,19 +16,22 @@ interface LanguageWords {
 }
 const ENGLISH: LanguageWords = { label: 'Language', save: 'Save language', saved: 'Language saved.' };
 const GERMAN: LanguageWords = { label: 'Sprache', save: 'Sprache speichern', saved: 'Sprache gespeichert.' };
+const FRENCH: LanguageWords = { label: 'Langue', save: 'Enregistrer la langue', saved: 'Langue enregistrée.' };
+const JAPANESE: LanguageWords = { label: '言語', save: '言語を保存', saved: '言語を保存しました。' };
+const ALL_WORDS = [ENGLISH, GERMAN, FRENCH, JAPANESE];
 
-async function chooseLanguage(page: Page, words: LanguageWords, language: 'Deutsch' | 'English') {
+async function chooseLanguage(page: Page, words: LanguageWords, language: 'Deutsch' | 'English' | 'Français' | '日本語', saved: string = language === 'Deutsch' ? GERMAN.saved : ENGLISH.saved) {
   await page.goto('/settings#language');
-  await page.getByLabel(words.label).selectOption({ label: language });
+  await page.getByLabel(words.label).first().selectOption({ label: language });
   await page.getByRole('button', { name: words.save, exact: true }).click();
-  await expect(page.getByRole('status').filter({ hasText: language === 'Deutsch' ? GERMAN.saved : ENGLISH.saved })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: saved })).toBeVisible();
 }
 
 test.afterEach(async ({ page }) => {
   // Whatever happened above, the deal lead reads English in every later spec.
   await page.goto('/settings#language');
-  await page.getByLabel(ENGLISH.label).or(page.getByLabel(GERMAN.label)).selectOption('en');
-  await page.getByRole('button', { name: ENGLISH.save, exact: true }).or(page.getByRole('button', { name: GERMAN.save, exact: true })).click();
+  await ALL_WORDS.slice(1).reduce((either, words) => either.or(page.getByLabel(words.label)), page.getByLabel(ENGLISH.label)).first().selectOption('en');
+  await ALL_WORDS.slice(1).reduce((either, words) => either.or(page.getByRole('button', { name: words.save, exact: true })), page.getByRole('button', { name: ENGLISH.save, exact: true })).click();
   await expect(page.getByRole('status').filter({ hasText: ENGLISH.saved })).toBeVisible();
 });
 
@@ -67,3 +70,20 @@ test('a person reads the pact home and Findings in German on every device, and b
   await expect(page.getByText('No findings', { exact: true })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Deal sections' })).toBeVisible();
 });
+
+/** The pact home in each other language (T-173): the shell's section tabs read in that language. */
+const SMOKE = [
+  { words: FRENCH, name: 'Français' as const, tabs: 'Sections du deal', overview: 'Vue d’ensemble', valuation: 'Valorisation' },
+  { words: JAPANESE, name: '日本語' as const, tabs: 'ディールのセクション', overview: '概要', valuation: '評価' },
+];
+for (const { words, name, tabs, overview, valuation } of SMOKE) {
+  test(`the pact home reads in ${name} once the language is chosen`, { tag: '@regression' }, async ({ page }) => {
+    const dealId = await startPact(page, 'Software & SaaS');
+    await chooseLanguage(page, ENGLISH, name, words.saved);
+    await page.goto(`/deals/${dealId}`);
+    const nav = page.getByRole('navigation', { name: tabs });
+    await expect(nav).toBeVisible();
+    await expect(nav.getByRole('link', { name: overview })).toBeVisible();
+    await expect(nav.getByRole('link', { name: valuation })).toBeVisible();
+  });
+}

@@ -28,12 +28,25 @@ export const LOWER_NAMES_IN_TEXT: Readonly<Record<AppLocale, boolean>> = { en: t
 export const HTML_LANG: Readonly<Record<AppLocale, string>> = { en: 'en', de: 'de', fr: 'fr', ja: 'ja' };
 
 /**
- * Which languages a person can choose. A language is offered only once its catalog covers every string the app
- * has moved into the catalog (the completeness test checks it). German covers the pilot surface (the pact home and
- * findings); French and Japanese arrive with T-173.
+ * The languages offered when `APP_OFFERED_LOCALES` is unset: English and the German pilot (T-172).
  */
-export const OFFERED_LOCALES: readonly AppLocale[] = ['en', 'de'];
-export const isOfferedLocale = (value: unknown): value is AppLocale => isAppLocale(value) && OFFERED_LOCALES.includes(value);
+export const DEFAULT_OFFERED_LOCALES: readonly AppLocale[] = ['en', 'de'];
+
+/**
+ * Which languages a person can choose, read from `APP_OFFERED_LOCALES` (a comma-separated list, e.g. `en,de,fr,ja`)
+ * each time it is asked, so enabling a language once its native-review checklist is complete is a config flip, not
+ * a deploy (T-173). English is always offered; unknown tags are ignored. A language needs a catalog (the
+ * completeness test checks every one), so any of them can be switched on.
+ */
+export function offeredLocales(raw: string | undefined = process.env['APP_OFFERED_LOCALES']): readonly AppLocale[] {
+  if (raw === undefined || raw.trim() === '') return DEFAULT_OFFERED_LOCALES;
+  const listed = raw
+    .split(',')
+    .map((tag) => tag.trim())
+    .filter(isAppLocale);
+  return APP_LOCALES.filter((locale) => locale === 'en' || listed.includes(locale));
+}
+export const isOfferedLocale = (value: unknown): value is AppLocale => isAppLocale(value) && offeredLocales().includes(value);
 
 /** The reader's choice on this device; set only from Settings → Language, alongside the one stored on the person. */
 export const APP_LOCALE_COOKIE = 'pactlab_locale';
