@@ -1,8 +1,9 @@
 'use client';
 
-import { Button } from '@pactlab/ui';
+import { Button, fill } from '@pactlab/ui';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
+import { dealsHub } from '../../../../messages/en/dealsHub';
 import type { MarketRentsOffer } from './market-rents';
 import { checkMarketRents } from './market-rents-actions';
 
@@ -12,7 +13,7 @@ const inputClass = 'w-full rounded-md border border-border bg-background px-3 py
  * Check rents against the market (T-158): one RentCast estimate per floor plan of the rent roll. Without an
  * address on the pact or its listing, asks for it once (stored on the pact). Figures come from the calculator.
  */
-export function MarketRentsButton({ dealId, offer }: { dealId: string; offer: MarketRentsOffer }) {
+export function MarketRentsButton({ dealId, offer, copy = dealsHub.marketRents }: { dealId: string; offer: MarketRentsOffer; copy?: typeof dealsHub.marketRents }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [address, setAddress] = useState('');
@@ -22,13 +23,13 @@ export function MarketRentsButton({ dealId, offer }: { dealId: string; offer: Ma
     <span className="flex max-w-sm flex-col gap-1.5 text-xs">
       {offer.needsAddress ? (
         <label className="flex flex-col gap-1 font-medium">
-          Property address
-          <input name="propertyAddress" value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Street, City, State ZIP" maxLength={200} className={inputClass} />
+          {copy.address}
+          <input name="propertyAddress" value={address} onChange={(event) => setAddress(event.target.value)} placeholder={copy.addressPlaceholder} maxLength={200} className={inputClass} />
         </label>
       ) : (
         <span className="text-muted-foreground">
-          At {offer.address}
-          {offer.retrievedOn ? ` · retrieved ${offer.retrievedOn}` : ''}
+          {fill(copy.at, { address: offer.address ?? '' })}
+          {offer.retrievedOn ? ` · ${fill(copy.retrieved, { date: offer.retrievedOn })}` : ''}
         </span>
       )}
       <Button
@@ -44,7 +45,7 @@ export function MarketRentsButton({ dealId, offer }: { dealId: string; offer: Ma
           })
         }
       >
-        {pending ? 'Checking…' : 'Check rents against the market'}
+        {pending ? copy.checking : copy.check}
       </Button>
       {state ? (
         <span role={state.ok ? 'status' : 'alert'} className={state.ok ? 'text-emerald-800' : 'text-red-700'}>

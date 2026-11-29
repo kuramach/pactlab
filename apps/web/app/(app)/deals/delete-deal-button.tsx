@@ -1,9 +1,11 @@
 'use client';
 
-import { Button } from '@pactlab/ui';
+import { Button, fill } from '@pactlab/ui';
 import { Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import type { Messages } from '../../../lib/i18n';
+import { Rich } from '../developers/_lib/code';
 import { deleteDeal } from './delete-actions';
 
 /**
@@ -11,7 +13,7 @@ import { deleteDeal } from './delete-actions';
  * stored files are removed except those on legal hold. The lead types the
  * deal's name to confirm.
  */
-export function DeleteDealButton({ dealId, dealName }: { dealId: string; dealName: string }) {
+export function DeleteDealButton({ dealId, dealName, copy }: { dealId: string; dealName: string; copy: Messages['dealsHub']['delete'] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState('');
@@ -20,26 +22,26 @@ export function DeleteDealButton({ dealId, dealName }: { dealId: string; dealNam
 
   if (!open) {
     return (
-      <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-red-700" type="button" onClick={() => setOpen(true)} aria-label={`Delete ${dealName}`}>
+      <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-red-700" type="button" onClick={() => setOpen(true)} aria-label={fill(copy.delete, { name: dealName })}>
         <Trash2 aria-hidden className="h-4 w-4" />
       </Button>
     );
   }
   return (
-    <div role="dialog" aria-label={`Delete ${dealName}`} className="flex flex-col items-end gap-2 text-left text-xs">
+    <div role="dialog" aria-label={fill(copy.delete, { name: dealName })} className="flex flex-col items-end gap-2 text-left text-xs">
       <p className="max-w-xs">
-        Delete <span className="font-semibold">{dealName}</span> for everyone on it? Uploaded files are removed (legal-hold files are kept); the audit trail is kept. This cannot be undone.
+        <Rich text={fill(copy.confirm, { name: `<strong>${dealName}</strong>` })} />
       </p>
       <input
         value={typed}
         onChange={(event) => setTyped(event.target.value)}
-        placeholder="Type the deal name"
-        aria-label="Type the deal name to confirm"
+        placeholder={copy.typeName}
+        aria-label={copy.typeNameToConfirm}
         className="w-56 rounded-md border border-border bg-background px-2 py-1"
       />
       <span className="flex items-center gap-2">
         <Button type="button" size="sm" variant="ghost" onClick={() => { setOpen(false); setTyped(''); setError(null); }}>
-          Cancel
+          {copy.cancel}
         </Button>
         <Button
           type="button"
@@ -55,7 +57,7 @@ export function DeleteDealButton({ dealId, dealName }: { dealId: string; dealNam
             });
           }}
         >
-          {busy ? 'Deleting…' : 'Delete deal'}
+          {busy ? copy.deleting : copy.deleteDeal}
         </Button>
       </span>
       {error ? <span className="text-red-700">{error}</span> : null}

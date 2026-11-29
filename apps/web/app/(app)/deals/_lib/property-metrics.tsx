@@ -2,6 +2,7 @@ import { expectedInputLabel, type ExpectedInputId } from '@pactlab/domain';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
 import Link from 'next/link';
 import { LineChart } from '../../_lib/charts';
+import { EN, type I18n } from '../../../../lib/i18n';
 import { formatDecimal, formatMoney, formatRatio } from '../../metrics/_lib/format';
 import type { PackHistoryView, PackMetricsView } from '../../metrics/_lib/api';
 import { AskSellerButton } from './ask-seller';
@@ -51,15 +52,16 @@ export function withStartQuestion(note: string): string {
   return /started later\.$/.test(note) ? `${note} ${START_QUESTION}` : note;
 }
 
-export function MetricSource({ dealId, metric }: { dealId: string; metric: Pick<Metric, 'source' | 'evidenceIds'> }) {
+export function MetricSource({ dealId, metric, t = EN }: { dealId: string; metric: Pick<Metric, 'source' | 'evidenceIds'>; t?: I18n }) {
   if (!metric.source) return null;
+  const c = t.m.dealsHub.property;
   const cited = metric.evidenceIds ?? [];
   return (
     <dd className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
-      <span>Source: {metric.source}</span>
+      <span>{t.fill(c.sourceLine, { source: metric.source })}</span>
       {cited.map((id, index) => (
         <Link key={id} href={`/deals/${dealId}/evidence/${id}`} className="underline">
-          {cited.length === 1 ? 'open estimate' : `estimate ${index + 1}`}
+          {cited.length === 1 ? c.openEstimate : t.fill(c.estimate, { n: index + 1 })}
         </Link>
       ))}
     </dd>
@@ -73,15 +75,16 @@ export function MetricSource({ dealId, metric }: { dealId: string; metric: Pick<
 /** The History strip shows the last ten years; the full history opens in the years table on Finances (T-185). */
 export const STRIP_YEARS = 10;
 
-export function HistoryStrip({ metric, currency }: { metric: Pick<Metric, 'label' | 'unit' | 'history' | 'coverage'>; currency: string }) {
+export function HistoryStrip({ metric, currency, t = EN }: { metric: Pick<Metric, 'label' | 'unit' | 'history' | 'coverage'>; currency: string; t?: I18n }) {
+  const c = t.m.dealsHub.property;
   const all = metric.history ?? [];
   const points = all.slice(-STRIP_YEARS);
-  if (points.length === 0 || points.every((point) => point.value === null)) return metric.coverage ? <dd className="text-xs text-muted-foreground">History: {metric.coverage}</dd> : null;
+  if (points.length === 0 || points.every((point) => point.value === null)) return metric.coverage ? <dd className="text-xs text-muted-foreground">{t.fill(c.historyLine, { coverage: metric.coverage })}</dd> : null;
   return (
     <dd className="flex flex-col gap-1">
-      <span className="text-xs font-bold uppercase tracking-wide text-slate-text">History</span>
+      <span className="text-xs font-bold uppercase tracking-wide text-slate-text">{c.history}</span>
       <LineChart
-        label={`${metric.label}, by year`}
+        label={t.fill(c.byYear, { label: metric.label })}
         categories={points.map((point) => point.period)}
         series={[{ name: metric.label, values: points.map((point) => point.value) }]}
         format={metric.unit === 'MONEY' ? 'money' : metric.unit === 'RATIO' ? 'percent' : 'count'}
@@ -89,7 +92,7 @@ export function HistoryStrip({ metric, currency }: { metric: Pick<Metric, 'label
         height={72}
       />
       {metric.coverage ? <span className="text-xs text-muted-foreground">{metric.coverage}</span> : null}
-      {all.length > points.length ? <span className="text-xs text-muted-foreground">The last {STRIP_YEARS} years shown; every year is in the years table on Finances.</span> : null}
+      {all.length > points.length ? <span className="text-xs text-muted-foreground">{t.fill(c.lastYears, { years: STRIP_YEARS })}</span> : null}
     </dd>
   );
 }
@@ -101,16 +104,17 @@ const cell = (unit: PackHistoryView['rows'][number]['unit'], value: string | nul
  * The years side by side (T-183, Finances): revenue, expenses, NOI, margin, occupancy and rent; a year not imported
  * shows a dash. Every year read (T-185): beyond about ten years the table scrolls sideways, the figure names staying put.
  */
-export function HistoryTable({ history, currency }: { history: PackHistoryView; currency: string }) {
+export function HistoryTable({ history, currency, t = EN }: { history: PackHistoryView; currency: string; t?: I18n }) {
   if (history.years.length === 0) return null;
+  const c = t.m.dealsHub.property;
   return (
     <div className="flex flex-col gap-2 text-sm">
-      <div className="overflow-x-auto" role="region" aria-label="The years side by side" tabIndex={0}>
+      <div className="overflow-x-auto" role="region" aria-label={c.yearsSideBySide} tabIndex={0}>
         <table className="w-full min-w-max">
-          <caption className="text-left text-muted-foreground">The years side by side, in {currency}</caption>
+          <caption className="text-left text-muted-foreground">{t.fill(c.yearsIn, { currency })}</caption>
           <thead className="text-left text-muted-foreground">
             <tr className="border-b border-border">
-              <th className="sticky left-0 bg-card py-1 pr-3 font-medium">Figure</th>
+              <th className="sticky left-0 bg-card py-1 pr-3 font-medium">{c.figure}</th>
               {history.years.map((year) => (
                 <th key={year} className="py-1 pl-3 text-right font-medium">
                   {year}
@@ -132,7 +136,7 @@ export function HistoryTable({ history, currency }: { history: PackHistoryView; 
           </tbody>
         </table>
       </div>
-      {history.longRun && history.longRun.length > 0 ? <LongRunFigures figures={history.longRun} /> : null}
+      {history.longRun && history.longRun.length > 0 ? <LongRunFigures figures={history.longRun} t={t} /> : null}
       <ul className="flex flex-col gap-0.5 text-xs text-muted-foreground">
         {history.coverage.map((entry) => (
           <li key={entry.key}>
@@ -148,10 +152,10 @@ export function HistoryTable({ history, currency }: { history: PackHistoryView; 
  * Over the full history (T-185): long-run growth, the worst year and how long it took to recover, and through-cycle
  * averages beside the last five years'. Built as the metric figures are; a figure that needs more years says so.
  */
-export function LongRunFigures({ figures }: { figures: NonNullable<PackHistoryView['longRun']> }) {
+export function LongRunFigures({ figures, t = EN }: { figures: NonNullable<PackHistoryView['longRun']>; t?: I18n }) {
   return (
     <div className="flex flex-col gap-2">
-      <h4 className="text-sm font-semibold">Over the full history</h4>
+      <h4 className="text-sm font-semibold">{t.m.dealsHub.property.fullHistory}</h4>
       <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {figures.map((figure) => (
           <div key={figure.key} className="flex flex-col gap-1 rounded-xl border border-navy/10 p-3">
@@ -183,6 +187,7 @@ export function PropertyMetricsCard({
   canAsk,
   requested,
   marketRents = null,
+  t = EN,
 }: {
   dealId: string;
   report: PackMetricsView;
@@ -192,8 +197,10 @@ export function PropertyMetricsCard({
   requested: ReadonlySet<string>;
   /** Market rents (T-158) when this viewer may check them: the card offers the retrieval. */
   marketRents?: MarketRentsOffer | null;
+  t?: I18n;
 }) {
   if (report.metrics.length === 0) return null;
+  const c = t.m.dealsHub.property;
   const missing = missingImports(report.metrics);
   const unasked = missing.filter((entry) => !requested.has(entry.id));
   // Missing years of history (T-183): one ask per kind, unless a figure already asks for the same import.
@@ -202,21 +209,22 @@ export function PropertyMetricsCard({
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <CardTitle>{report.calculator === 'multifamily-metrics' ? 'Property metrics' : 'Industry metrics'}</CardTitle>
+          <CardTitle>{report.calculator === 'multifamily-metrics' ? c.propertyMetrics : c.industryMetrics}</CardTitle>
           <CardDescription>
-            From the imported data, in {report.currency}. Each figure shows how it is worked out.{' '}
+            {t.fill(c.fromImported, { currency: report.currency })}{' '}
             <Link href={`/deals/${dealId}/finances`} className="underline">
-              Open in Finances
+              {c.openFinances}
             </Link>
           </CardDescription>
         </div>
-        {marketRents ? <MarketRentsButton dealId={dealId} offer={marketRents} /> : null}
+        {marketRents ? <MarketRentsButton dealId={dealId} offer={marketRents} copy={t.m.dealsHub.marketRents} /> : null}
         {canAsk && unasked.length > 1 ? (
           <AskSellerButton
             dealId={dealId}
             items={unasked.map((entry) => entry.id)}
             note={unasked.map((entry) => requestNote([entry.id], entry.metrics)).join('\n')}
-            label={`Ask the seller for all ${unasked.length}`}
+            label={t.fill(c.askAll, { count: unasked.length })}
+            copy={t.m.dealsHub.askSeller}
           />
         ) : null}
       </CardHeader>
@@ -234,40 +242,40 @@ export function PropertyMetricsCard({
                 </dd>
                 {metric.value === null ? (
                   <dd className="flex flex-col gap-1.5 text-xs">
-                    <span>{needs.length > 0 ? `Needs ${needsLabel(needs)}.` : needsMarket ? 'Needs market rents: Check rents against the market.' : metric.unavailableReason}</span>
+                    <span>{needs.length > 0 ? t.fill(c.needs, { what: needsLabel(needs) }) : needsMarket ? c.needsMarket : metric.unavailableReason}</span>
                     {asked ? (
-                      <span className="font-medium text-muted-foreground">Requested from the seller</span>
+                      <span className="font-medium text-muted-foreground">{t.m.dealsHub.askSeller.requested}</span>
                     ) : canAsk && needs.length > 0 ? (
-                      <AskSellerButton dealId={dealId} items={needs.filter((id) => !requested.has(id))} note={requestNote(needs, [metric.label])} label="Ask the seller for it" />
+                      <AskSellerButton dealId={dealId} items={needs.filter((id) => !requested.has(id))} note={requestNote(needs, [metric.label])} label={c.askIt} copy={t.m.dealsHub.askSeller} />
                     ) : needs.length > 0 ? (
                       <Link href={`/deals/${dealId}/sources/upload`} className="w-fit underline">
-                        Import it
+                        {c.importIt}
                       </Link>
                     ) : null}
                   </dd>
                 ) : (
                   <>
                     <dd className="text-xs text-muted-foreground">
-                      {metric.formula} · {metric.sourceCount} records
+                      {metric.formula} · {t.fill(c.records, { count: metric.sourceCount })}
                     </dd>
-                    <MetricSource dealId={dealId} metric={metric} />
+                    <MetricSource dealId={dealId} metric={metric} t={t} />
                   </>
                 )}
-                {HISTORY_STRIPS.has(metric.key) || metric.historyStrip ? <HistoryStrip metric={metric} currency={report.currency} /> : null}
+                {HISTORY_STRIPS.has(metric.key) || metric.historyStrip ? <HistoryStrip metric={metric} currency={report.currency} t={t} /> : null}
               </div>
             );
           })}
         </dl>
         {canAsk && historyAsks.length > 0 ? (
           <div className="mt-4 flex flex-col gap-2 rounded-xl border border-dashed border-amber/40 bg-amber/5 p-4 text-sm">
-            <span className="text-xs font-bold uppercase tracking-wide text-slate-text">History</span>
+            <span className="text-xs font-bold uppercase tracking-wide text-slate-text">{c.history}</span>
             {historyAsks.map((ask) => (
               <div key={ask.note} className="flex flex-wrap items-center justify-between gap-2">
                 <span>{ask.note}</span>
                 {ask.needs.every((id) => requested.has(id)) ? (
-                  <span className="font-medium text-muted-foreground">Requested from the seller</span>
+                  <span className="font-medium text-muted-foreground">{t.m.dealsHub.askSeller.requested}</span>
                 ) : (
-                  <AskSellerButton dealId={dealId} items={ask.needs.filter((id) => !requested.has(id))} note={withStartQuestion(ask.note)} label="Ask the seller for them" />
+                  <AskSellerButton dealId={dealId} items={ask.needs.filter((id) => !requested.has(id))} note={withStartQuestion(ask.note)} label={c.askThem} copy={t.m.dealsHub.askSeller} />
                 )}
               </div>
             ))}
