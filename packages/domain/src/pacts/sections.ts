@@ -80,6 +80,8 @@ export const DEAL_SECTION_RULES: Readonly<Record<string, (context: SectionContex
   '/ic': buyerLedAcquisition,
   // How the buyer funds the deal (T-117): every acquisition; each bidder keeps their own on a seller-led one.
   '/financing': notRaise,
+  // Buyer protection at close (T-197): the confirmation pass and the closing checklist, a buyer-led pact's own side.
+  '/confirmation': buyerLedAcquisition,
   '/closing': buyerLedAcquisition,
   '/post-close': notRaise,
 };

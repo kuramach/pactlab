@@ -57,6 +57,7 @@ export const pact: Localized<typeof source> = {
       '/loi': '意向表明書',
       '/ic': '投資委員会',
       '/financing': 'ファイナンス',
+      '/confirmation': '確認',
       '/closing': 'クロージング',
       '/post-close': 'クロージング後',
     },

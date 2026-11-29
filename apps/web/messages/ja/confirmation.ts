@@ -1,0 +1,65 @@
+import type { Localized } from '@pactlab/ui';
+import type { confirmation as source } from '../en/confirmation';
+
+/** パクトのクロージング前確認（T-197）：機械翻訳。ネイティブの確認待ち。 */
+export const confirmation: Localized<typeof source> = {
+  header: {
+    title: 'クロージング前の確認',
+    description: '評価と価格ブリッジが依拠する重要な数値すべてについて、出典とページがあるか、一致すべき書類の間で一致しているか、証拠か主張かを確認します。重要なものは、あなたが記録した免除を除き、未確認のままクロージングしません。',
+    sellerNever: '売り手にはこれは一切表示されません。売り手に表示されるのは「クロージング」の共同クロージング条件だけです。',
+    run: '確認パスを実行',
+    rerun: 'もう一度実行',
+    never: 'まだ実行していません。実行後は、下のチェックリストが買い手のクロージングを左右します。',
+    lastRun: '最終実行：{when}（{name}）。',
+    stale: 'この実行以降に証拠が変わりました。依拠する前にもう一度実行してください。',
+  },
+  summary: { confirmed: '確認済み', inconsistent: '不整合', unconfirmed: '未確認', open: '未完了の項目', waived: '免除' },
+  statuses: { CONFIRMED: '確認済み', INCONSISTENT: '不整合', UNCONFIRMED: '未確認' },
+  kinds: { CLAIM: '主張', VALUATION_BASIS: '評価の数値', BRIDGE_LINE: 'ブリッジの項目' },
+  itemKinds: { FIGURE: '数値', TERM: '合意した条件', INPUT: 'パックの提出物', JOINT: '共同条件' },
+  itemStates: { CONFIRMED: '確認済み', WAIVED: '免除', OPEN: '未完了' },
+  signals: {
+    SOURCE_DISCREPANCY: '原本の合計が合わない',
+    CONVERSION_MISMATCH: '変換の不一致（アップロード前に解決済み）',
+    DUPLICATE_DIFFERS: '数値の異なるほぼ同一の書類',
+    METADATA_ANOMALY: 'ファイルの日付が記載の日付と合わない',
+  },
+  figures: {
+    title: '重要な数値',
+    empty: 'まだ数値はありません。主張、取り込んだ損益計算書、ブリッジの項目がパクトに入ったら実行してください。',
+    handSourced: '手入力：主張であり、書類の証拠ではありません',
+    compared: '比較した書類：',
+    noSources: '出典の書類もページもありません。',
+    finding: '指摘を開く',
+    pageOf: '{page}ページ',
+  },
+  integrity: {
+    title: '整合性シグナル',
+    description: '依拠する前に確認すべき、書類そのものについてのシグナルです。書類が偽造されたという結論ではありません。',
+    empty: 'この実行で整合性シグナルはありません。',
+    with: '{name} と',
+  },
+  checklist: {
+    title: 'クロージング・チェックリスト',
+    description: '各項目は、確認に合格するか、あなたが記録した免除によってのみ完了します。共同条件は「クロージング」で双方が対応します。',
+    empty: 'まだ項目はありません。',
+    evidence: '証拠：',
+    waivedBy: '{name} が {when} に免除：{reason}',
+    waiveLabel: '免除する理由（あなたの名前と時刻とともに記録されます）',
+    waive: '免除を記録',
+    withdraw: '免除を取り消す',
+  },
+  outcomes: {
+    'ok-run': '確認パスを実行しました。',
+    'ok-waived': '免除を記録しました。',
+    'ok-withdrawn': '免除を取り消しました。項目は再び未完了です。',
+    'error-JOINT_ITEM': '共同クロージング条件は「クロージング」で双方が対応します。一方だけで免除することはできません。',
+    'error-ALREADY_CONFIRMED': 'その項目はすでに確認済みです。',
+    'error-ALREADY_WAIVED': 'その項目はすでに免除されています。',
+    'invalid-reason': '理由を10文字以上で書いてください。',
+    forbidden: 'これはディールリードまたはディールチームの操作です。',
+    conflict: 'ページを開いた後にこの項目が変わりました。再読み込みしてもう一度お試しください。',
+  },
+  notAvailable: { title: '利用できません', description: 'パクトのこの部分は買い手チームのものです。' },
+  utc: '{when} UTC',
+};

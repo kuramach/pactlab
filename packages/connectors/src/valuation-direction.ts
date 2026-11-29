@@ -94,6 +94,14 @@ export const ENERGY_PRODUCTION_EVIDENCE_TYPE = 'energy.production';
  * a person decides how much of the trend to carry forward. One entry per evidence type a driver reads.
  */
 export const DRIVER_TREND_SIGNAL = 'driver-trend';
+/**
+ * The evidence confirmation pass (T-197, ADR 0072): a material figure the valuation or bridge relies on.
+ * An inconsistency across the documents that should agree, or an original that does not foot, is drafted
+ * as a finding; no new direction rule is invented — both are assumption drags a person prices.
+ */
+export const CONFIRMATION_FIGURE_EVIDENCE_TYPE = 'confirmation.figure';
+export const CONFIRMATION_INCONSISTENT_SIGNAL = 'inconsistent';
+export const CONFIRMATION_FOOTING_SIGNAL = 'footing-failed';
 const driverTrend = (findingDomain: DirectionRule['findingDomain']): DirectionRule => ({ signal: DRIVER_TREND_SIGNAL, findingDomain, defaultDirection: -1, channel: 'ASSUMPTION' });
 
 /**
@@ -243,6 +251,10 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
   ],
   [FINTECH_LOAN_EVIDENCE_TYPE]: [{ signal: 'allowance-shortfall', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'PRICED_TERM' }],
   [FINTECH_AML_ALERT_EVIDENCE_TYPE]: [{ signal: 'unreviewed-alerts', findingDomain: 'REGULATORY', defaultDirection: -1, channel: 'PRICED_TERM' }],
+  [CONFIRMATION_FIGURE_EVIDENCE_TYPE]: [
+    { signal: CONFIRMATION_INCONSISTENT_SIGNAL, findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: CONFIRMATION_FOOTING_SIGNAL, findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+  ],
   [PNL_LINE_EVIDENCE_TYPE]: [
     {
       signal: 'trend',

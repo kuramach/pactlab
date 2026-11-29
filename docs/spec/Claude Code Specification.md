@@ -2185,3 +2185,13 @@ The buyer organization writes its critical parameters once, in its own words, an
 - **Consequences.** Bad → a −1 draft finding (a **policy breach** on an org standard, flagged to the investment committee); Good → +1 confirmed value, never price; Even and No evidence → informational. Ratings are re-run explicitly, stamped with the critical's version, and marked stale when evidence changes.
 - **Buyer-confidential.** The seller never sees criticals, thresholds or ratings (RLS).
 
+
+## 33. Buyer protection at close: evidence confirmation and the closing checklist (T-197, ADR 0072)
+
+For the buyer: no surprises after the purchase. Before closing, every material figure is confirmed or the buyer waives it on the record.
+
+- **The confirmation pass** runs explicitly and is stored with an evidence mark (stale when evidence changes). It judges every claim in the register, the trailing revenue and EBITDA the valuation reads from the imported P&L, and every bridge line (cash, debt, debt-like), each **confirmed**, **inconsistent** or **unconfirmed** with the documents and pages compared: (a) a source and page anchor exist; (b) the documents that should agree do, and the originals foot; (c) a claim, and a hand-sourced entry above all, stays unconfirmed until documentary evidence verifies it.
+- **Integrity signals** on documents: Rinse source discrepancies and resolved conversion mismatches, near-duplicates with different figures, and file dates inconsistent with the date a document states. Signals to read, never a finding that a document is forged.
+- **Findings:** an inconsistency or failed footing links to the finding that already carries it, or is drafted through `VALUATION_DIRECTION_MAP` (`confirmation.figure`, −1 assumption drags a person prices).
+- **The closing checklist:** an item per material figure, per required pack input and per agreed term that rests on figures or a finding, plus the joint closing conditions both sides work on Closing. An item completes only by a passed confirmation or the deal lead's waiver (who, when, a required reason). Once a run exists, the buyer's close waits on every open item; the investment committee sees unconfirmed items and every waiver by name.
+- **Buyer-confidential.** The seller sees only joint closing items, on Closing.

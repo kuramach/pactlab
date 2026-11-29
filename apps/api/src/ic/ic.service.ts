@@ -5,6 +5,7 @@ import { newId, permissionsForDealRole, type DealRole, type TenantContext } from
 import { DealAccess } from '../deals/deal-access';
 import { ReportsService } from '../reports/reports.service';
 import { closingFinancing } from '../financing/financing-state';
+import { closingConfirmation, closingFlagLines, closingFlags } from '../confirmation/confirmation-state';
 import { PRISMA } from '../tokens';
 import { IC_STATE_LABELS, icStatus } from './ic-state';
 import type { IcDecisionInput } from './ic.schemas';
@@ -38,6 +39,7 @@ export class IcService {
     const role = await this.access.require(tenant, dealId, canRead, { action: 'ic.viewed', requestId });
     return withTenant(this.prisma, tenant, async (tx) => {
       const status = await icStatus(tx, tenant.organizationId, dealId);
+      const flags = closingFlags(await closingConfirmation(tx, dealId));
       const [deal, organization, submissions, decisions, conditions, pactCommittee, orgCommittee] = await Promise.all([
         tx.deal.findUnique({ where: { id: dealId }, select: { icApprovalRequired: true } }),
         tx.organization.findUnique({ where: { id: tenant.organizationId }, select: { icApprovalRequired: true } }),
@@ -102,6 +104,7 @@ export class IcService {
         canAddress: isTeam(role),
         canClear: isCommittee(role) && status.clearsConditions,
         canSetRequirement: isLead(role),
+        closingFlags: flags,
       };
       return view;
     });
@@ -109,12 +112,13 @@ export class IcService {
 
   /** What the committee should know is still open: carried into the pack's first page. */
   private async blockers(tx: TransactionClient, dealId: string): Promise<string[]> {
-    const [inReview, openConditions, agreed, financing] = await Promise.all([
+    const [inReview, openConditions, agreed, financing, confirmation] = await Promise.all([
       tx.finding.count({ where: { dealId, status: { in: ['DRAFT', 'IN_REVIEW'] } } }),
       // bounded: one pact's own records of this kind (tens: a checklist, versions, entries, its sources)
       tx.icCondition.findMany({ where: { dealId, status: 'OPEN' }, select: { text: true } }),
       tx.termProposalBatch.findFirst({ where: { dealId, agreedAt: { not: null } }, select: { id: true } }),
       closingFinancing(tx, dealId, 'BUYER'),
+      closingConfirmation(tx, dealId),
     ]);
     return [
       ...(inReview > 0 ? [`${inReview} finding${inReview === 1 ? '' : 's'} still in review`] : []),
@@ -122,6 +126,8 @@ export class IcService {
       ...openConditions.map((condition) => `Earlier IC condition still open: ${condition.text}`),
       // How the deal is funded (T-117): the committee sees the same gaps that would hold up close.
       ...(financing?.posture.blockers ?? []).map((blocker) => `Financing: ${blocker}`),
+      // The closing checklist (T-197): unconfirmed material items and every waiver, by name.
+      ...closingFlagLines(closingFlags(confirmation)),
     ];
   }
 

@@ -27,6 +27,12 @@ export const ic: Localized<typeof source> = {
   },
   utc: '{when} UTC',
   notAvailable: { title: '利用できません', description: 'パクトのこの部分は買い手チームのものです。' },
+  closingFlags: {
+    title: { one: 'クロージング・チェックリストが{count}件の項目を名指しで示しています。', other: 'クロージング・チェックリストが{count}件の項目を名指しで示しています。' },
+    unconfirmed: '未確認：{title}。{reason}',
+    waived: '{name} が {when} に免除：{title}。理由：{reason}',
+    see: '確認とクロージング・チェックリストを開く',
+  },
   breach: {
     title: { one: 'ポリシー違反 {count} 件: このパクトは御社の組織が定めたレッドラインに達していません。', other: 'ポリシー違反 {count} 件: このパクトは御社の組織が定めたレッドラインに達していません。' },
     see: '評価とそのエビデンスを見る',

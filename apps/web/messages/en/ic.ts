@@ -24,6 +24,12 @@ export const ic = {
   },
   utc: '{when} UTC',
   notAvailable: { title: 'Not available', description: 'This part of the pact belongs to the buying team.' },
+  closingFlags: {
+    title: { one: 'The closing checklist flags {count} item by name.', other: 'The closing checklist flags {count} items by name.' },
+    unconfirmed: 'Unconfirmed: {title}. {reason}',
+    waived: 'Waived by {name} on {when}: {title}. Reason: {reason}',
+    see: 'Open the confirmation and closing checklist',
+  },
   breach: {
     title: { one: '{count} policy breach: this pact misses a red line your organization set.', other: '{count} policy breaches: this pact misses red lines your organization set.' },
     see: 'See the ratings and their evidence',

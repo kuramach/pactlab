@@ -1,3 +1,4 @@
+import type { ClosingFlagView } from './confirmation';
 import type { Page } from './pagination';
 /** The investment committee on a pact (T-118, ADR 0029). Buyer side only. */
 export type IcStateView = 'NONE' | 'SUBMITTED' | 'APPROVED' | 'CONDITIONS_OPEN' | 'DECLINED';
@@ -37,6 +38,8 @@ export interface IcView {
   canAddress: boolean;
   canClear: boolean;
   canSetRequirement: boolean;
+  /** The closing checklist (T-197): unconfirmed material items and every waiver, by name. */
+  closingFlags: ClosingFlagView[];
 }
 
 export interface IcSettingsView {

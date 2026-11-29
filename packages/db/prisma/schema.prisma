@@ -4820,3 +4820,41 @@ model ResellerEvent {
   @@index([resellerId, at, id], map: "reseller_events_reseller_idx")
   @@map("reseller_events")
 }
+
+/// T-197 (ADR 0072): one explicit run of the evidence confirmation pass. Every material figure judged
+/// (confirmed / inconsistent / unconfirmed, with the documents compared), the integrity signals and the
+/// pack inputs as received. Append-only; buyer-confidential (RLS).
+model ConfirmationRun {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  engineVersion  String   @map("engine_version")
+  figures        Json
+  integrity      Json
+  inputs         Json
+  /// The pact's evidence when run; a different mark now means the run is stale.
+  evidenceMark   String   @map("evidence_mark")
+  runBy          String   @map("run_by") @db.Uuid
+  runAt          DateTime @default(now()) @map("run_at") @db.Timestamptz(3)
+
+  @@index([organizationId, dealId, runAt], map: "confirmation_runs_deal_idx")
+  @@map("confirmation_runs")
+}
+
+/// T-197: a buyer-side waiver of a closing checklist item (who, when, a required reason), or its withdrawal.
+/// Append-only; the latest row per item counts. Buyer-confidential (RLS).
+model ClosingWaiver {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  itemKey        String   @map("item_key")
+  itemTitle      String   @map("item_title")
+  /// WAIVED | WITHDRAWN
+  action         String
+  reason         String?
+  actor          String   @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([organizationId, dealId, itemKey, createdAt], map: "closing_waivers_deal_idx")
+  @@map("closing_waivers")
+}
