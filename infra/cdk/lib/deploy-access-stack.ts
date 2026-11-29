@@ -170,6 +170,19 @@ export class PactlabEnvironmentDeployAccessStack extends Stack {
     );
     // The app stack and its siblings (…Site, …Registry): the plan reads their outputs (e.g. the site's certificate).
     this.role.addToPolicy(new iam.PolicyStatement({ sid: 'ReadStackOutputs', actions: ['cloudformation:DescribeStacks'], resources: [arn('cloudformation', `stack/${appStackName}*/*`)] }));
+    // Before each deploy (scripts/clear-leftover-secrets.sh): delete a secret a rolled-back attempt kept. Only secrets
+    // CloudFormation tagged as this stack's; the script also requires the stack no longer manages it and it has one version.
+    // No GetSecretValue: values are never read.
+    this.role.addToPolicy(new iam.PolicyStatement({ sid: 'ListStackSecrets', actions: ['cloudformation:ListStackResources'], resources: [arn('cloudformation', `stack/${appStackName}/*`)] }));
+    this.role.addToPolicy(new iam.PolicyStatement({ sid: 'FindLeftoverSecrets', actions: ['secretsmanager:ListSecrets'], resources: ['*'] }));
+    this.role.addToPolicy(
+      new iam.PolicyStatement({
+        sid: 'ClearLeftoverSecrets',
+        actions: ['secretsmanager:DescribeSecret', 'secretsmanager:ListSecretVersionIds', 'secretsmanager:DeleteSecret'],
+        resources: [arn('secretsmanager', `secret:pactlab/${environment}/*`)],
+        conditions: { StringEquals: { 'secretsmanager:ResourceTag/aws:cloudformation:stack-name': appStackName } },
+      }),
+    );
     // Idle pause (ADR 0019): a deploy wakes a paused environment first; the wake workflow does the same.
     this.role.addToPolicy(new iam.PolicyStatement({ sid: 'ReadPower', actions: ['ssm:GetParameter'], resources: [`arn:${this.partition}:ssm:${this.region}:${account}:parameter/pactlab/${environment}/power`] }));
     // Hibernation (ADR 0063): every deploy passes each environment's shape and restored snapshot (scripts/power-context.sh),

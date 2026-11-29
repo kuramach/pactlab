@@ -268,6 +268,17 @@ describe('live (GitHub Environment live, CDK prod)', () => {
     expect(JSON.stringify(access.findResources('AWS::IAM::Policy'))).toContain('repository/pactlab-prod-server');
   });
 
+  it('its deploy role may clear only secrets this stack created, and never reads a value', async () => {
+    const { PactlabEnvironmentDeployAccessStack } = await import('../lib/deploy-access-stack');
+    const access = Template.fromStack(new PactlabEnvironmentDeployAccessStack(new App(), 'PactlabProdDeployAccess', { environment: 'prod', githubEnvironment: 'live', githubSubjectPrefix: 'repo:owner/repo', appStackName: 'PactlabProd' }));
+    const statements = (Object.values(access.findResources('AWS::IAM::Policy')) as { Properties: { PolicyDocument: { Statement: { Sid?: string; Action: string | string[]; Resource: unknown; Condition?: unknown }[] } } }[]).flatMap((policy) => policy.Properties.PolicyDocument.Statement);
+    expect(JSON.stringify(statements)).not.toContain('secretsmanager:GetSecretValue');
+    const clear = statements.find((statement) => statement.Sid === 'ClearLeftoverSecrets');
+    expect([clear?.Action].flat()).toContain('secretsmanager:DeleteSecret');
+    expect(JSON.stringify(clear?.Resource)).toContain('secret:pactlab/prod/*');
+    expect(clear?.Condition).toEqual({ StringEquals: { 'secretsmanager:ResourceTag/aws:cloudformation:stack-name': 'PactlabProd' } });
+  });
+
   it('the monthly scorecard refresh gets its own role: the scorecard environment only, Claude on Bedrock only', async () => {
     const { PactlabEnvironmentDeployAccessStack } = await import('../lib/deploy-access-stack');
     const access = Template.fromStack(new PactlabEnvironmentDeployAccessStack(new App(), 'PactlabProdDeployAccess', { environment: 'prod', githubEnvironment: 'live', githubSubjectPrefix: 'repo:owner/repo', appStackName: 'PactlabProd', scorecardRefresh: true }));
