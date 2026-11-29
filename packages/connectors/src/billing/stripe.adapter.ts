@@ -1,6 +1,6 @@
 import Stripe from 'stripe';
-import { minorUnits, snapshotOf, verifyStripeEvent } from './stripe-events';
-import type { BillingEvent, BillingProvider, CheckoutRequest, DiscountRequest, SubscriptionSnapshot } from './types';
+import { minorUnits, snapshotOf, toMinorUnits, verifyStripeEvent } from './stripe-events';
+import type { BillingEvent, BillingProvider, CheckoutRequest, DiscountRequest, ItemizedCheckout, SubscriptionSnapshot } from './types';
 
 /**
  * Stripe (test or live, by the key). Hosted Checkout and Customer Portal only. VAT numbers are
@@ -13,21 +13,42 @@ export class StripeBillingProvider implements BillingProvider {
   constructor(
     secretKey: string,
     private readonly webhookSecret: string,
+    /** Tests pass a stand-in client to read the exact requests made; never used to reach Stripe. */
+    client?: Stripe,
   ) {
-    this.stripe = new Stripe(secretKey);
+    this.stripe = client ?? new Stripe(secretKey);
+  }
+
+  /**
+   * A quote's lines as Checkout `price_data` items, in the quote's currency at its own minor unit
+   * (T-177c). Stripe takes no negative line, so the applied discount is a single-use coupon for exactly
+   * that amount, which Checkout shows as its own line.
+   */
+  private async itemizedLines(itemized: ItemizedCheckout): Promise<{ lineItems: Stripe.Checkout.SessionCreateParams.LineItem[]; coupon: string | null }> {
+    const currency = itemized.currency.toLowerCase();
+    const lineItems = itemized.lines.map((line) => ({
+      quantity: 1,
+      price_data: { currency, unit_amount: toMinorUnits(line.amount, itemized.currency), product_data: { name: line.name, ...(line.description ? { description: line.description } : {}) } },
+    }));
+    if (!itemized.discount) return { lineItems, coupon: null };
+    const coupon = await this.stripe.coupons.create({ name: itemized.discount.name.slice(0, 40), duration: 'once', amount_off: toMinorUnits(itemized.discount.amount, itemized.currency), currency, max_redemptions: 1 });
+    return { lineItems, coupon: coupon.id };
   }
 
   async createCheckout(request: CheckoutRequest): Promise<{ url: string; customerId: string | null }> {
-    const metadata = { organizationId: request.organizationId, planKey: request.planKey };
+    const metadata = { ...request.metadata, organizationId: request.organizationId, planKey: request.planKey };
+    const items = request.itemized ? await this.itemizedLines(request.itemized) : null;
+    if (!items && !request.priceId) throw new Error('A checkout needs a price or itemized lines');
+    const discount = items?.coupon ? { coupon: items.coupon } : request.promotionCodeId ? { promotion_code: request.promotionCodeId } : null;
     const session = await this.stripe.checkout.sessions.create({
       mode: request.mode,
-      line_items: [{ price: request.priceId, quantity: 1 }],
+      line_items: items ? items.lineItems : [{ price: request.priceId ?? '', quantity: 1 }],
       client_reference_id: request.organizationId,
       metadata,
       ...(request.customerId ? { customer: request.customerId } : request.email ? { customer_email: request.email } : {}),
       ...(request.mode === 'payment' && !request.customerId ? { customer_creation: 'always' as const } : {}),
       ...(request.mode === 'payment' ? { invoice_creation: { enabled: true } } : { subscription_data: { metadata } }),
-      ...(request.promotionCodeId ? { discounts: [{ promotion_code: request.promotionCodeId }] } : {}),
+      ...(discount ? { discounts: [discount] } : {}),
       tax_id_collection: { enabled: true },
       automatic_tax: { enabled: request.automaticTax },
       success_url: request.successUrl,

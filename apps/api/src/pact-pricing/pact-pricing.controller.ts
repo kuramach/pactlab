@@ -44,6 +44,15 @@ export class PactPricingController {
     return this.service.quote(tenant, body, rateLimitAddress(request));
   }
 
+  /** Stripe Checkout for a stored quote, itemized (T-177c). */
+  @NoDemo()
+  @RecentSignIn()
+  @Post('quotes/:id/checkout')
+  @HttpCode(200)
+  checkout(@Tenant() tenant: TenantContext, @Param(new ZodValidationPipe(idParams)) params: { id: string }) {
+    return this.service.checkout(tenant, params.id, null);
+  }
+
   @Get('quotes/:id')
   storedQuote(@Tenant() tenant: TenantContext, @Param(new ZodValidationPipe(idParams)) params: { id: string }) {
     return this.service.storedQuote(tenant, params.id);
