@@ -9,13 +9,16 @@ on:
   schedule:
     - cron: '0 6 * * *'
 
+# Where jobs run (T-190, docs/runbooks/home-server.md): GitHub-hosted until the repository variable
+# PACTLAB_CI_RUNNER is set to ["self-hosted","pactlab-home"], which happens only after the repo is private.
+# Clearing the variable moves jobs back to GitHub's runners (the fallback when the box is down).
 permissions:
   contents: read
 
 jobs:
   # Two shards in parallel (T-113 part 3); each has its own database and servers. Their reports merge below.
   e2e-full:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.PACTLAB_CI_RUNNER || '"ubuntu-latest"') }}
     strategy:
       fail-fast: false
       matrix:
@@ -28,22 +31,27 @@ jobs:
           POSTGRES_PASSWORD: pactlab_owner_ci
           POSTGRES_DB: pactlab
         ports:
-          - 5432:5432
+          - 5432
         options: >-
           --health-cmd "pg_isready -U pactlab_owner -d pactlab"
           --health-interval 2s --health-timeout 3s --health-retries 30
       redis:
         image: redis:7.4-alpine
         ports:
-          - 6379:6379
+          - 6379
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 2s --health-timeout 3s --health-retries 30
-    env:
-      E2E_DATABASE_MIGRATION_URL: postgresql://pactlab_owner:pactlab_owner_ci@localhost:5432/pactlab
-      E2E_DATABASE_URL: postgresql://pactlab_api:pactlab_api_ci@localhost:5432/pactlab
-      E2E_REDIS_URL: redis://localhost:6379
     steps:
+      # Services publish on a free host port, so runners sharing one box (T-190) never collide.
+      - name: Service addresses
+        env:
+          PG: ${{ job.services.postgres.ports['5432'] }}
+          RD: ${{ job.services.redis.ports['6379'] }}
+        run: |
+          echo "E2E_DATABASE_MIGRATION_URL=postgresql://pactlab_owner:pactlab_owner_ci@localhost:$PG/pactlab" >> "$GITHUB_ENV"
+          echo "E2E_DATABASE_URL=postgresql://pactlab_api:pactlab_api_ci@localhost:$PG/pactlab" >> "$GITHUB_ENV"
+          echo "E2E_REDIS_URL=redis://localhost:$RD" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -58,7 +66,7 @@ jobs:
           CREATE ROLE pactlab_api LOGIN PASSWORD 'pactlab_api_ci' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT;
           GRANT pactlab_app TO pactlab_api;
           SQL
-      - run: pnpm --filter @pactlab/e2e exec playwright install --with-deps chromium
+      - run: pnpm --filter @pactlab/e2e exec playwright install chromium ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }}
       - run: pnpm --filter @pactlab/e2e quarantine:check
       # Everything but the quarantine, this shard's half; flaky tests are listed in the job summary.
       - run: pnpm --filter @pactlab/e2e exec playwright test --grep-invert @quarantine --shard ${{ matrix.shard }}/2 --reporter=blob,list,./support/flaky-reporter.ts
@@ -80,7 +88,7 @@ jobs:
   merge-reports:
     if: ${{ !cancelled() }}
     needs: e2e-full
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.PACTLAB_CI_RUNNER || '"ubuntu-latest"') }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

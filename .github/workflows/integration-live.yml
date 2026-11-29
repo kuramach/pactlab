@@ -8,12 +8,15 @@ on:
   schedule:
     - cron: '30 6 * * *'
 
+# Where jobs run (T-190, docs/runbooks/home-server.md): GitHub-hosted until the repository variable
+# PACTLAB_CI_RUNNER is set to ["self-hosted","pactlab-home"], which happens only after the repo is private.
+# Clearing the variable moves jobs back to GitHub's runners (the fallback when the box is down).
 permissions:
   contents: read
 
 jobs:
   live:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.PACTLAB_CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4

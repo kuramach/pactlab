@@ -1,0 +1,36 @@
+# Each home environment's host, routed as its AWS load balancer did (infra/cdk/lib/compute.ts): /v1/* and
+# /health to the API, everything else to the web app. Plain HTTP on :80 is what the Cloudflare tunnel
+# reaches; HTTPS on :443 (Caddy's own internal CA) is what the web servers reach when they call their API.
+# Cloudflare's edge terminates the public HTTPS, so no public certificate lives on the box.
+{
+	admin off
+	auto_https disable_redirects
+	local_certs
+}
+
+(pactlab) {
+	@api path /v1/* /health
+	handle @api {
+		reverse_proxy {args[0]}-api:4000
+	}
+	handle {
+		reverse_proxy {args[0]}-web:3000
+	}
+}
+
+http://app.dev.pactlab.ai, https://app.dev.pactlab.ai {
+	import pactlab dev
+}
+
+http://app.qa.pactlab.ai, https://app.qa.pactlab.ai {
+	import pactlab qa
+}
+
+http://app.stage.pactlab.ai, https://app.stage.pactlab.ai {
+	import pactlab stage
+}
+
+# Any other host: nothing here.
+:80 {
+	respond 404
+}

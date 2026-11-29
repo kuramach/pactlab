@@ -1,0 +1,17 @@
+# The home box's Cloudflare Tunnel (T-190): locally managed, so its routes are reviewed here. The tunnel
+# dials out; nothing listens on the box. Access policies (who may reach which host) live in Cloudflare
+# Zero Trust and are listed in docs/runbooks/home-server.md; this file only says where traffic goes.
+# The tunnel is named, not numbered, so this file holds no account detail; its credentials file is on the
+# box only (compose/edge.yml).
+tunnel: pactlab-home
+credentials-file: /etc/cloudflared/credentials.json
+# Each host goes to Caddy, which splits /v1 and /health from the web app. A host listed here before its
+# DNS cutover simply gets no traffic.
+ingress:
+  - hostname: app.dev.pactlab.ai
+    service: http://caddy:80
+  - hostname: app.qa.pactlab.ai
+    service: http://caddy:80
+  - hostname: app.stage.pactlab.ai
+    service: http://caddy:80
+  - service: http_status:404

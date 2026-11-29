@@ -1,0 +1,40 @@
+# The box's front door (T-190): Caddy routes each environment's host as the ALB did (/v1/* and /health to
+# the API, the rest to the web app), and cloudflared dials out to Cloudflare. No port is published on the
+# box: the tunnel is outbound-only, and Cloudflare Access decides who reaches which host.
+# Run by the `envs` user: scripts/home-server/env.sh edge.
+name: pactlab-edge
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    volumes:
+      - ../caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      # A fixed address: the web containers point their own public host at it (env.yml, extra_hosts).
+      edge: { ipv4_address: 172.30.90.10 }
+
+  cloudflared:
+    image: cloudflare/cloudflared:${CLOUDFLARED_VERSION:?}
+    restart: unless-stopped
+    command: ['tunnel', '--no-autoupdate', '--config', '/etc/cloudflared/config.yml', 'run']
+    volumes:
+      - ../cloudflared/config.yml:/etc/cloudflared/config.yml:ro
+      # The tunnel's credentials (`cloudflared tunnel create`), on the box only.
+      - ${CLOUDFLARED_CREDENTIALS:?}:/etc/cloudflared/credentials.json:ro
+    networks: [edge]
+    depends_on: [caddy]
+
+volumes:
+  caddy-data:
+    name: pactlab-edge-caddy-data
+  caddy-config:
+
+networks:
+  edge:
+    name: pactlab-edge
+    ipam:
+      config:
+        - subnet: 172.30.90.0/24

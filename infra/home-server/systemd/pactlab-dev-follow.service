@@ -1,0 +1,9 @@
+# Deploys dev when origin/main moves (T-190): the home equivalent of "a merge to main deploys dev".
+# A user unit of `envs`, installed by `env.sh timers`. Pull, never push: nothing on the box listens.
+[Unit]
+Description=Pactlab dev follows main
+
+[Service]
+Type=oneshot
+Environment=DOCKER_HOST=unix://%t/docker.sock
+ExecStart=%h/src/pactlab/scripts/home-server/env.sh follow-main
