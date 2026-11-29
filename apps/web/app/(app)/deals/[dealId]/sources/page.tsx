@@ -322,7 +322,21 @@ export default async function DealSourcesPage({
                       <dd className="font-mono text-lg">{run ? number.format(run.issuesCount) : '—'}</dd>
                     </div>
                   </dl>
-                  {health === 'failed' ? (
+                  {source.repositorySummary ? (
+                    <div className="flex flex-col gap-1">
+                      <p className="text-muted-foreground" data-numeric>
+                        {t.fill(t.m.sources.repositories.counts, {
+                          total: t.number(Object.entries(source.repositorySummary).reduce((sum, [state, count]) => (state === 'REMOVED' ? sum : sum + count), 0)),
+                          synced: t.number(source.repositorySummary.SYNCED + source.repositorySummary.ISSUES),
+                          failed: t.number(source.repositorySummary.FAILED + source.repositorySummary.RATE_LIMITED),
+                          never: t.number(source.repositorySummary.NEVER),
+                        })}
+                      </p>
+                      <Link href={`/deals/${dealId}/sources/github/${source.id}`} className="font-medium text-indigo-ink hover:underline">
+                        {t.m.sources.repositories.openRepositories}
+                      </Link>
+                    </div>
+                  ) : health === 'failed' ? (
                     <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-red-900">
                       {failureHint(run?.errorClass ?? null)}
                     </p>

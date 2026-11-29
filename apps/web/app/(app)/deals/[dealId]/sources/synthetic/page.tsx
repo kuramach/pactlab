@@ -5,6 +5,7 @@ import { getI18n } from '../../../../../../lib/i18n/server';
 import { apiGet } from '../../../_lib/api';
 import { isUuidParam } from '../../../_lib/filters';
 import { OutcomeBanner } from '../../../_lib/outcome';
+import { connectSyntheticAccount } from '../github/account-actions';
 import { connectSynthetic } from './actions';
 
 // Per-user data: never prerender.
@@ -15,6 +16,8 @@ const inputClass = 'w-full rounded-lg border border-border bg-background px-3 py
 interface SyntheticSources {
   allowed: boolean;
   repositories: string[];
+  /** Synthetic GitHub accounts with many repositories (T-056). */
+  organizations?: { owner: string; repositories: number }[];
   jiraSites: { site: string; projectKeys: string[] }[];
 }
 
@@ -29,6 +32,7 @@ export default async function SyntheticSourcesPage({
   const { dealId } = await params;
   const t = await getI18n();
   const c = t.m.sources.synthetic;
+  const r = t.m.sources.repositories;
   const { outcome } = await searchParams;
   if (!isUuidParam(dealId)) notFound();
   const result = await apiGet<SyntheticSources>('/v1/synthetic-sources');
@@ -84,6 +88,31 @@ export default async function SyntheticSourcesPage({
           </CardContent>
         </Card>
       )}
+      {options?.allowed && (options.organizations ?? []).length > 0 ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{r.syntheticAccount}</CardTitle>
+            <CardDescription>{r.syntheticAccountNote}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form action={connectSyntheticAccount.bind(null, dealId)} className="flex flex-col gap-4 text-sm">
+              <label className="flex flex-col gap-1 font-medium">
+                {r.owner}
+                <select name="owner" required className={inputClass}>
+                  {(options.organizations ?? []).map((organization) => (
+                    <option key={organization.owner} value={organization.owner}>
+                      {t.fill(r.syntheticRepositories, { owner: organization.owner, count: t.number(organization.repositories) })}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div>
+                <Button type="submit">{r.syntheticConnect}</Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      ) : null}
     </div>
   );
 }

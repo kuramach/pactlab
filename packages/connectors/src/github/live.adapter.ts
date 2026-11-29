@@ -8,7 +8,7 @@ import {
 } from '../contract';
 import type { FetchLike } from '../http/cassette';
 import { lookbackStart, withinLookback, type LookbackMonths } from '../lookback';
-import { GITHUB_API, githubHeaders, type GitHubAuth } from './auth';
+import { GITHUB_API, githubHeaders, rateLimitError, type GitHubAuth } from './auth';
 import { sanitizeMessage } from './messages';
 import {
   GITHUB_PROVIDER,
@@ -119,9 +119,8 @@ export class GitHubLiveAdapter implements GitHubAdapter {
       throw new GitHubAdapterError('UNAVAILABLE', 'GitHub could not be reached');
     }
     if (response.ok) return { body: (await response.json()) as T, link: response.headers.get('link') };
-    const limited = response.headers.get('x-ratelimit-remaining') === '0' || response.headers.has('retry-after');
-    if ((response.status === 403 || response.status === 429) && limited)
-      throw new GitHubAdapterError('RATE_LIMITED', 'GitHub rate limit reached; retry later');
+    const limited = rateLimitError(response);
+    if (limited) throw limited;
     if (response.status === 401) throw new GitHubAdapterError('NO_CREDENTIAL', 'GitHub rejected the credential');
     if (response.status === 403) throw new GitHubAdapterError('PERMISSION_DENIED', 'The credential cannot read this repository');
     if (response.status === 404)

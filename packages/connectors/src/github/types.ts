@@ -19,6 +19,46 @@ export const githubConnectionConfigSchema = z.strictObject({
 export type GitHubConnectionConfig = z.infer<typeof githubConnectionConfigSchema>;
 
 /**
+ * One GitHub connection over many repositories (T-056, ADR 0076): the account
+ * (organization or user) and, for token and public reads, the repositories
+ * the seller approved. An App connection's selection is the installation's own.
+ */
+export const GITHUB_ORG_PROVIDER = 'github_org';
+/** Repositories one connection may cover; a larger installation is reported as truncated. */
+export const MAX_SELECTED_REPOSITORIES = 1_000;
+/** Repositories listed by hand (token or public); GitHub's own token request takes at most 500 names. */
+export const MAX_LISTED_REPOSITORIES = 500;
+export const githubOwnerSchema = z.string().regex(/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/);
+export const githubOrganizationConfigSchema = z
+  .strictObject({
+    owner: githubOwnerSchema,
+    repositories: z.array(githubConnectionConfigSchema.shape.repository).min(1).max(MAX_LISTED_REPOSITORIES).optional(),
+    lookbackMonths: lookbackMonthsSchema.optional(),
+  })
+  .refine(
+    (config) => (config.repositories ?? []).every((repository) => repository.toLowerCase().startsWith(`${config.owner.toLowerCase()}/`)),
+    'Every repository belongs to the connected account',
+  )
+  .refine((config) => new Set((config.repositories ?? []).map((repository) => repository.toLowerCase())).size === (config.repositories ?? []).length, 'Repositories are listed once');
+export type GitHubOrganizationConfig = z.infer<typeof githubOrganizationConfigSchema>;
+
+/** A repository the seller let Pactlab read: from the App installation, or listed with a token. */
+export interface SelectedRepository {
+  readonly repository: string;
+  readonly private: boolean;
+  readonly archived: boolean;
+}
+
+export interface RepositorySelection {
+  readonly owner: string;
+  /** ALL / SELECTED: the installation's own setting; LISTED: repositories given with a token or as public. */
+  readonly selection: 'ALL' | 'SELECTED' | 'LISTED';
+  readonly repositories: readonly SelectedRepository[];
+  /** More repositories than `MAX_SELECTED_REPOSITORIES`; only the first are covered. */
+  readonly truncated: boolean;
+}
+
+/**
  * Repository permissions a read-only GitHub App installation needs:
  * metadata (always granted), contents to list commits, pull requests and
  * checks for review and CI evidence (T-082).
@@ -112,6 +152,8 @@ export class GitHubAdapterError extends Error {
       | 'RATE_LIMITED'
       | 'UNAVAILABLE',
     message: string,
+    /** RATE_LIMITED only: how long GitHub asked us to wait (`retry-after`, or until `x-ratelimit-reset`). */
+    readonly retryAfterMs?: number,
   ) {
     super(message);
     this.name = 'GitHubAdapterError';

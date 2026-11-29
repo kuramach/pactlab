@@ -9,6 +9,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import { dealParamsSchema } from '@pactlab/contracts';
 import type { TenantContext } from '@pactlab/domain';
@@ -16,7 +17,12 @@ import { Tenant } from '../auth/tenant.decorator';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { RequestId } from '../deals/request-id.decorator';
 import {
+  connectGitHubAccountSchema,
   connectGitHubSchema,
+  repositoryListQuerySchema,
+  repositorySyncSchema,
+  type ConnectGitHubAccountCommand,
+  type RepositoryListQuery,
   connectJiraSchema,
   connectMcpSchema,
   connectionParamsSchema,
@@ -35,13 +41,17 @@ import {
   type SetModeCommand,
 } from './connections.schemas';
 import { ConnectionsService } from './connections.service';
+import { RepositorySetsService } from './repository-sets.service';
 import { NoDemo } from '../auth/auth.guard';
 
 type ConnectionParams = { dealId: string; connectionId: string };
 
 @Controller('v1/deals/:dealId')
 export class ConnectionsController {
-  constructor(@Inject(ConnectionsService) private readonly service: ConnectionsService) {}
+  constructor(
+    @Inject(ConnectionsService) private readonly service: ConnectionsService,
+    @Inject(RepositorySetsService) private readonly repositorySets: RepositorySetsService,
+  ) {}
 
   @Get('connections')
   async list(
@@ -60,7 +70,59 @@ export class ConnectionsController {
     @Param(new ZodValidationPipe(dealParamsSchema)) params: { dealId: string },
     @Body(new ZodValidationPipe(createConnectionSchema)) body: CreateConnectionCommand,
   ) {
+    // A GitHub account covers many repositories (T-056): created with its selection read at once.
+    if (body.provider === 'github_org') return this.repositorySets.create(tenant, params.dealId, body, requestId);
     return this.service.create(tenant, params.dealId, body, requestId);
+  }
+
+  /** Connect a GitHub account over many repositories (T-056): the App installation's selection, or repositories listed with a token or as public. */
+  @NoDemo()
+  @Post('connections/github-account')
+  @HttpCode(201)
+  async connectGitHubAccount(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(dealParamsSchema)) params: { dealId: string },
+    @Body(new ZodValidationPipe(connectGitHubAccountSchema)) body: ConnectGitHubAccountCommand,
+  ) {
+    return this.repositorySets.connect(tenant, params.dealId, body, requestId);
+  }
+
+  /** A GitHub account's repositories, a page at a time, each with its latest sync and source issues. */
+  @Get('connections/:connectionId/repositories')
+  async repositories(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(connectionParamsSchema)) params: ConnectionParams,
+    @Query(new ZodValidationPipe(repositoryListQuerySchema)) query: RepositoryListQuery,
+  ) {
+    return this.repositorySets.view(tenant, params.dealId, params.connectionId, query, requestId);
+  }
+
+  /** Read the seller's selection again; added and removed repositories are recorded changes. */
+  @Post('connections/:connectionId/repositories/refresh')
+  @HttpCode(200)
+  async refreshRepositories(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(connectionParamsSchema)) params: ConnectionParams,
+  ) {
+    return this.repositorySets.refresh(tenant, params.dealId, params.connectionId, requestId);
+  }
+
+  /** One sync run per repository, queued (202). Requires an Idempotency-Key header; `UNFINISHED` resumes. */
+  @Post('connections/:connectionId/repository-syncs')
+  @HttpCode(202)
+  async syncRepositories(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Headers('idempotency-key') idempotencyKey: string | undefined,
+    @Param(new ZodValidationPipe(connectionParamsSchema)) params: ConnectionParams,
+    @Body(new ZodValidationPipe(repositorySyncSchema)) body: { scope: 'ALL' | 'UNFINISHED' },
+  ) {
+    const key = idempotencyKeySchema.safeParse(idempotencyKey);
+    if (!key.success) throw new BadRequestException();
+    return this.repositorySets.sync(tenant, params.dealId, params.connectionId, body.scope, key.data, requestId);
   }
 
   /** Connect a repository live, via Pactlab's GitHub App or a seller token; returns the connection checks. */

@@ -6,9 +6,11 @@ import {
   type DeliveryActivity,
 } from '@pactlab/calculations';
 import { CODE_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE, DELIVERY_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE } from '@pactlab/connectors';
+import { GITHUB_ORG_PROVIDER } from '@pactlab/connectors';
 import {
   appendAuditEvent,
   contributorDirectory,
+  repositorySets,
   peopleAccess,
   withTenant,
   type ContributorIdentityRecord,
@@ -41,8 +43,39 @@ function parseAreas(value: string | null | undefined): Record<string, number> {
   }
 }
 
-/** Newest version of each contributor-activity record (superseded versions stay in lineage), read in pages with no cap. */
-async function loadActivity(tx: TransactionClient, dealId: string): Promise<{ code: CodeActivity[]; delivery: DeliveryActivity[] }> {
+/**
+ * Repository areas in a pact with code from more than one repository (T-056):
+ * `repository/area`, by the repository's short name unless two accounts share it.
+ */
+function areaPrefixes(repositories: readonly string[]): Map<string, string> {
+  const prefixes = new Map<string, string>();
+  if (repositories.length < 2) return prefixes;
+  const short = (repository: string) => repository.split('/')[1] ?? repository;
+  const counts = new Map<string, number>();
+  for (const repository of repositories) counts.set(short(repository).toLowerCase(), (counts.get(short(repository).toLowerCase()) ?? 0) + 1);
+  for (const repository of repositories) prefixes.set(repository, (counts.get(short(repository).toLowerCase()) ?? 0) > 1 ? repository : short(repository));
+  return prefixes;
+}
+
+export interface LoadedActivity {
+  code: CodeActivity[];
+  delivery: DeliveryActivity[];
+  /** Repositories with code activity counted here, by name. */
+  repositories: string[];
+  /** Repositories removed from a GitHub account's selection; their activity is no longer counted. */
+  removedRepositories: number;
+}
+
+/**
+ * Newest version of each contributor-activity record (superseded versions stay in lineage), read in
+ * pages with no cap. Repositories removed from an account's selection (T-056) are left out: their
+ * evidence stays, for lineage and decisions already made, but no longer counts. With a repository,
+ * only that repository's code activity (delivery is not split by repository).
+ */
+async function loadActivity(tx: TransactionClient, dealId: string, repository?: string): Promise<LoadedActivity> {
+  // bounded: one pact's repositories removed from a GitHub account selection (at most the account's repositories)
+  const removed = await tx.connection.findMany({ where: { dealId, parentConnectionId: { not: null }, status: 'DISABLED' }, select: { id: true } });
+  const removedIds = new Set(removed.map((row) => row.id));
   const rows: { id: string; connectionId: string; evidenceType: string; sourceRecordId: string; canonical: unknown }[] = [];
   let after: string | null = null;
   for (;;) {
@@ -57,7 +90,16 @@ async function loadActivity(tx: TransactionClient, dealId: string): Promise<{ co
     after = page[page.length - 1]?.id ?? null;
   }
   const latest = new Map<string, (typeof rows)[number]>();
-  for (const row of rows) latest.set(`${row.connectionId}|${row.evidenceType}|${row.sourceRecordId}`, row);
+  for (const row of rows) if (!removedIds.has(row.connectionId)) latest.set(`${row.connectionId}|${row.evidenceType}|${row.sourceRecordId}`, row);
+  const repositories = [
+    ...new Set(
+      [...latest.values()]
+        .filter((row) => row.evidenceType === CODE_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE)
+        .map((row) => ((row.canonical ?? {}) as Canonical)['repository'] ?? '')
+        .filter((name) => name !== ''),
+    ),
+  ].sort();
+  const prefixes = areaPrefixes(repositories);
   const code: CodeActivity[] = [];
   const delivery: DeliveryActivity[] = [];
   for (const row of latest.values()) {
@@ -66,9 +108,12 @@ async function loadActivity(tx: TransactionClient, dealId: string): Promise<{ co
     const month = c['month'] ?? '';
     if (!/^[0-9a-f]{16}$/.test(key) || !/^\d{4}-\d{2}$/.test(month)) continue;
     if (row.evidenceType === CODE_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE) {
-      const areas = parseAreas(c['areas']);
+      const name = c['repository'] ?? '';
+      if (repository && name.toLowerCase() !== repository.toLowerCase()) continue;
+      const prefix = prefixes.get(name);
+      const areas = Object.fromEntries(Object.entries(parseAreas(c['areas'])).map(([area, count]) => [prefix ? `${prefix}/${area}` : area, count]));
       code.push({ contributorKey: key, month, commits: int(c['commits']), additions: int(c['additions']), deletions: int(c['deletions']), areas });
-    } else {
+    } else if (!repository) {
       delivery.push({
         contributorKey: key,
         month,
@@ -81,7 +126,7 @@ async function loadActivity(tx: TransactionClient, dealId: string): Promise<{ co
       });
     }
   }
-  return { code, delivery };
+  return { code, delivery, repositories, removedRepositories: removedIds.size };
 }
 
 export interface PeopleAccessView {
@@ -130,9 +175,10 @@ export class EngineeringService {
     return statuses;
   }
 
-  private async compute(tenant: TenantContext, dealId: string) {
+  private async compute(tenant: TenantContext, dealId: string, repository?: string) {
     return withTenant(this.prisma, tenant, async (tx) => {
-      const activity = await loadActivity(tx, dealId);
+      const activity = await loadActivity(tx, dealId, repository);
+      if (repository && !activity.repositories.some((name) => name.toLowerCase() === repository.toLowerCase())) throw new NotFoundException();
       const directory = await contributorDirectory.list(tx, dealId);
       const months = [...activity.code, ...activity.delivery].map((row) => row.month).sort();
       const asOfMonth = months[months.length - 1] ?? new Date().toISOString().slice(0, 7);
@@ -140,18 +186,20 @@ export class EngineeringService {
       const access = await this.gate(tx, dealId);
       // bounded: one pact's own records of this kind (tens: a checklist, versions, entries, its sources)
       const sources = await tx.connection.findMany({
-        where: { dealId, provider: { in: ['github', 'jira'] } },
+        where: { dealId, provider: { in: ['github', 'jira'] }, parentConnectionId: null },
         select: { id: true, provider: true, displayName: true, mode: true, config: true },
         orderBy: { createdAt: 'asc' },
       });
-      const completeness = await this.completeness(tx, dealId, sources, activity);
+      // bounded: one pact's GitHub account connections (a handful)
+      const accounts = await tx.connection.findMany({ where: { dealId, provider: GITHUB_ORG_PROVIDER }, select: { id: true, displayName: true, mode: true, config: true }, orderBy: { createdAt: 'asc' } });
+      const completeness = await this.completeness(tx, dealId, sources, accounts, activity, repository ?? null);
       // bounded: one pact's own records of this kind (tens: a checklist, versions, entries, its sources)
       const keyPersonFindings = await tx.finding.findMany({
         where: { dealId, domain: 'KEY_PERSON' },
         select: { id: true, title: true, status: true, direction: true },
         orderBy: { createdAt: 'asc' },
       });
-      return { report, access, directory, sources, keyPersonFindings, activity, completeness };
+      return { report, access, directory, sources: [...sources, ...accounts.map((account) => ({ ...account, provider: 'github' }))], keyPersonFindings, activity, completeness };
     });
   }
 
@@ -164,17 +212,33 @@ export class EngineeringService {
     tx: TransactionClient,
     dealId: string,
     sources: readonly { id: string; provider: string; displayName: string }[],
-    activity: { code: readonly CodeActivity[]; delivery: readonly DeliveryActivity[] },
+    accounts: readonly { id: string; displayName: string }[],
+    activity: LoadedActivity,
+    repository: string | null,
   ): Promise<{ complete: boolean; notes: string[] }> {
     const notes: string[] = [];
-    if (!sources.some((source) => source.provider === 'github') || activity.code.length === 0) notes.push('No code activity: commits are not in these numbers.');
-    if (!sources.some((source) => source.provider === 'jira') || activity.delivery.length === 0) notes.push('No delivery activity: Jira work is not in these numbers.');
+    const hasCode = sources.some((source) => source.provider === 'github') || accounts.length > 0;
+    if (!hasCode || activity.code.length === 0) notes.push('No code activity: commits are not in these numbers.');
+    if (repository) notes.push(`Only ${repository}: delivery activity is not split by repository, so Jira work is not in these numbers.`);
+    else if (!sources.some((source) => source.provider === 'jira') || activity.delivery.length === 0) notes.push('No delivery activity: Jira work is not in these numbers.');
     for (const source of sources) {
       const run = await tx.syncRun.findFirst({ where: { dealId, connectionId: source.id }, orderBy: { createdAt: 'desc' }, select: { status: true, issuesCount: true } });
       if (!run) notes.push(`${source.displayName} has not been synced yet.`);
       else if (run.status === 'FAILED') notes.push(`The latest sync of ${source.displayName} failed; these numbers come from earlier data.`);
       else if (run.issuesCount > 0) notes.push(`The latest sync of ${source.displayName} reported ${run.issuesCount} source issue${run.issuesCount === 1 ? '' : 's'} (for example a history limit or an unreadable project) — see Sources.`);
     }
+    // A GitHub account (T-056): one line per kind of gap, counted over its repositories, never one per repository.
+    const plural = (n: number) => (n === 1 ? 'repository' : 'repositories');
+    for (const account of accounts) {
+      const counts = await repositorySets.summary(tx, dealId, account.id);
+      const failed = counts.FAILED + counts.RATE_LIMITED;
+      if (counts.NEVER > 0) notes.push(`${counts.NEVER} ${plural(counts.NEVER)} of ${account.displayName} ${counts.NEVER === 1 ? 'has' : 'have'} not been synced yet.`);
+      if (counts.RUNNING > 0) notes.push(`${counts.RUNNING} ${plural(counts.RUNNING)} of ${account.displayName} ${counts.RUNNING === 1 ? 'is' : 'are'} still syncing.`);
+      if (failed > 0) notes.push(`The latest sync of ${failed} ${plural(failed)} of ${account.displayName} failed; their numbers come from earlier data, if any — see Sources.`);
+      if (counts.ISSUES > 0) notes.push(`${counts.ISSUES} ${plural(counts.ISSUES)} of ${account.displayName} reported source issues (for example a history limit or unreadable pull requests) — see Sources.`);
+    }
+    if (activity.removedRepositories > 0)
+      notes.push(`${activity.removedRepositories} ${plural(activity.removedRepositories)} ${activity.removedRepositories === 1 ? 'was' : 'were'} removed from the seller’s selection; ${activity.removedRepositories === 1 ? 'its' : 'their'} activity is no longer counted (the evidence is kept).`);
     return { complete: notes.length === 0, notes };
   }
 
@@ -199,9 +263,9 @@ export class EngineeringService {
    * map point, the first keep-list entries with the count, and all areas.
    * Full profiles page through `people`.
    */
-  async overview(tenant: TenantContext, dealId: string, requestId: string) {
+  async overview(tenant: TenantContext, dealId: string, requestId: string, repository?: string) {
     const role = await this.access.require(tenant, dealId, canRead, { action: 'engineering.viewed', requestId });
-    const { report, access, directory, sources, keyPersonFindings, completeness } = await this.compute(tenant, dealId);
+    const { report, access, directory, sources, keyPersonFindings, completeness, activity } = await this.compute(tenant, dealId, repository);
     const names = access.enabled ? this.names(directory) : new Map<string, string>();
     await this.auditNames(tenant, dealId, requestId, access.enabled ? report.points.length : 0);
     const { profiles: _profiles, keepList, points, ...team } = report;
@@ -217,6 +281,9 @@ export class EngineeringService {
       // The history window each source reads (T-169), so a 24-month view is never mistaken for all history.
       sources: sources.map(({ config, ...source }) => ({ ...source, mode: source.mode, lookbackMonths: (config as { lookbackMonths?: number | 'ALL' } | null)?.lookbackMonths ?? 24 })),
       keyPersonFindings,
+      // T-056: every repository with code activity (for the filter), and the one shown, if any.
+      repositories: activity.repositories,
+      repository: repository ?? null,
     };
   }
 
@@ -228,11 +295,11 @@ export class EngineeringService {
   async people(
     tenant: TenantContext,
     dealId: string,
-    query: { q?: string; tag?: string; area?: string; keep?: boolean; cursor?: number; limit?: number },
+    query: { q?: string; tag?: string; area?: string; keep?: boolean; cursor?: number; limit?: number; repository?: string },
     requestId: string,
   ) {
     await this.access.require(tenant, dealId, canRead, { action: 'engineering.viewed', requestId });
-    const { report, access, directory } = await this.compute(tenant, dealId);
+    const { report, access, directory } = await this.compute(tenant, dealId, query.repository);
     const names = access.enabled ? this.names(directory) : new Map<string, string>();
     const keep = new Set(report.keepList.map((entry) => entry.contributorKey));
     const term = query.q?.trim().toLowerCase() ?? '';

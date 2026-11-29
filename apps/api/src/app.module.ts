@@ -46,6 +46,7 @@ import { PrismaValuationRepository } from './valuation/prisma-valuation.reposito
 import { ValuationModule } from './valuation/valuation.module';
 import { API_TOKENS, IDENTITY_VERIFIER, LOGGER, PACK_RELEASE, PRISMA } from './tokens';
 import { PROVIDER_DEPENDENCIES, providerDependencies, type ProviderSettings } from './connections/provider-dependencies';
+import { InlineRepositorySyncQueue, REPOSITORY_SYNC_QUEUE, type RepositorySyncQueue } from './connections/repository-sync-queue';
 import type { PackRegistry } from './findings/pack-rules';
 import { FixtureMacroForecastProvider, type MacroForecastProvider } from '@pactlab/connectors';
 import { SaleModule } from './sale/sale.module';
@@ -123,6 +124,11 @@ export interface AppDependencies {
    * Omitted: no stored credentials and no App, so live connections fail closed.
    */
   providers?: ProviderSettings;
+  /**
+   * Where a GitHub account's repository syncs run (T-056): the worker's queue,
+   * or (omitted) the API process itself, a few repositories at a time.
+   */
+  repositorySyncQueue?: RepositorySyncQueue;
   /** Billing export storage and scanning. Omitted adapters fail closed: uploads are rejected. */
   uploads?: Partial<ImportsModuleDependencies>;
   /**
@@ -222,6 +228,7 @@ export function relyingParty(origin: string, rpId?: string): WebAuthnRelyingPart
 @Module({})
 class InfrastructureModule {
   static register(deps: AppDependencies, identityVerifier: IdentityVerifier, apiTokens: ApiAccessTokens | null): DynamicModule {
+    const providers = providerDependencies({ ...deps.providers, ...(deps.emailLogin?.tokenSecret ? { stateSecret: deps.emailLogin.tokenSecret } : {}) });
     return {
       module: InfrastructureModule,
       providers: [
@@ -230,9 +237,10 @@ class InfrastructureModule {
         { provide: IDENTITY_VERIFIER, useValue: identityVerifier },
         { provide: LOGGER, useValue: deps.logger },
         { provide: PACK_RELEASE, useValue: { preview: deps.packPreview ?? true } },
-        { provide: PROVIDER_DEPENDENCIES, useValue: providerDependencies({ ...deps.providers, ...(deps.emailLogin?.tokenSecret ? { stateSecret: deps.emailLogin.tokenSecret } : {}) }) },
+        { provide: PROVIDER_DEPENDENCIES, useValue: providers },
+        { provide: REPOSITORY_SYNC_QUEUE, useValue: deps.repositorySyncQueue ?? new InlineRepositorySyncQueue(deps.prisma, { app: providers.githubApp?.auth ?? null, secrets: providers.secrets, fetch: providers.fetch }) },
       ],
-      exports: [PRISMA, IDENTITY_VERIFIER, API_TOKENS, LOGGER, PACK_RELEASE, PROVIDER_DEPENDENCIES],
+      exports: [PRISMA, IDENTITY_VERIFIER, API_TOKENS, LOGGER, PACK_RELEASE, PROVIDER_DEPENDENCIES, REPOSITORY_SYNC_QUEUE],
     };
   }
 }

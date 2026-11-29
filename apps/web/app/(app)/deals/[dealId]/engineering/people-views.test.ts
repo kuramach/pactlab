@@ -6,6 +6,7 @@ import {
   networkMode,
   NO_TAG,
   ownershipGraph,
+  overviewApiQuery,
   parsePeopleFilters,
   parsePeopleView,
   peopleApiQuery,
@@ -126,6 +127,16 @@ describe('people views', () => {
     expect(shown).toHaveLength(25);
     expect(other).toEqual({ count: 5, commits: 75 + 74 + 73 + 72 + 71 });
     expect(foldAreas(many.slice(0, 3)).other).toBeNull();
+  });
+
+  it('keeps a repository filter in the overview, the people query and the page links (T-056)', () => {
+    const filters = parsePeopleFilters({ repository: 'twinco/api', page: '2' });
+    expect(filters.repository).toBe('twinco/api');
+    expect(overviewApiQuery(filters)).toBe('?repository=twinco%2Fapi');
+    expect(peopleApiQuery(filters)).toContain('repository=twinco%2Fapi');
+    expect(peoplePageHref('d', filters, 3)).toBe('/deals/d/engineering?repository=twinco%2Fapi&page=3#details');
+    expect(parsePeopleFilters({ repository: '../etc' }).repository).toBeUndefined();
+    expect(overviewApiQuery(parsePeopleFilters({}))).toBe('');
   });
 
   it('reads table filters from the URL and builds the paged people query', () => {

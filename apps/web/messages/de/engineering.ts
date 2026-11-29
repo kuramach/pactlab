@@ -17,6 +17,7 @@ export const engineering: Localized<typeof source> = {
   title: 'Engineering',
   description: 'Wie das Team entwickelt und liefert und von wem das Unternehmen abhängt — aus Repository- und Jira-Aktivität der letzten 12 Monate. Die Zahlen beschreiben Aktivität, nicht Leistung.',
   incomplete: 'Diese Zahlen sind möglicherweise unvollständig.',
+  repositoryFilter: { label: 'Repository', all: 'Alle Repositories', apply: 'Anzeigen' },
   empty: {
     title: 'Noch keine Code- oder Lieferdaten',
     description: 'Verbinden Sie unter Quellen ein Repository und Jira (synthetische Testdaten sind lokal verfügbar) und synchronisieren Sie dann.',

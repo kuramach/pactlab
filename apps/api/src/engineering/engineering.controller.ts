@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query } from '@nestjs/common';
+import { githubConnectionConfigSchema } from '@pactlab/connectors';
 import { dealParamsSchema } from '@pactlab/contracts';
 import type { TenantContext } from '@pactlab/domain';
 import { z } from 'zod';
@@ -10,7 +11,11 @@ import { EngineeringService } from './engineering.service';
 
 export const contributorParams = z.strictObject({ dealId: z.uuid(), contributorKey: z.string().regex(/^[0-9a-f]{16}$/) });
 export const peopleAccessBody = z.strictObject({ enabled: z.boolean(), basis: z.string().trim().min(10).max(1000) });
+/** One repository's code activity only (T-056). */
+const repositoryParam = githubConnectionConfigSchema.shape.repository;
+export const overviewQuery = z.strictObject({ repository: repositoryParam.optional() });
 export const peopleQuery = z.strictObject({
+  repository: repositoryParam.optional(),
   q: z.string().trim().max(100).optional(),
   tag: z.enum(['CRITICAL_OWNER', 'COORDINATOR', 'BUILDER', 'CROSS_AREA', 'RECENTLY_QUIET']).optional(),
   area: z.string().trim().min(1).max(200).optional(),
@@ -24,8 +29,13 @@ export class EngineeringController {
   constructor(@Inject(EngineeringService) private readonly service: EngineeringService) {}
 
   @Get('engineering')
-  overview(@Tenant() tenant: TenantContext, @RequestId() requestId: string, @Param(new ZodValidationPipe(dealParamsSchema)) params: { dealId: string }) {
-    return this.service.overview(tenant, params.dealId, requestId);
+  overview(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(dealParamsSchema)) params: { dealId: string },
+    @Query(new ZodValidationPipe(overviewQuery)) query: z.infer<typeof overviewQuery>,
+  ) {
+    return this.service.overview(tenant, params.dealId, requestId, query.repository);
   }
 
   /** Full profiles, paged, with search (label, key, or name when shown) and tag, area and keep filters. */

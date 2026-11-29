@@ -45,6 +45,9 @@ export interface PointView {
 }
 
 export interface EngineeringView {
+  /** Every repository with code activity (T-056), for the filter; the one shown, if any. */
+  repositories?: string[];
+  repository?: string | null;
   version: string;
   window: { from: string; to: string };
   months: { month: string; commits: number; codeContributors: number; deliveryContributors: number; issuesResolved: number; pointsResolved: number; reopenRate: string | null }[];
@@ -91,11 +94,21 @@ export function foldAreas(areas: EngineeringView['areas'], limit = AREA_CHART_LI
 }
 
 export interface PeopleFilters {
+  /** One repository's code activity only (T-056); null or absent for all. */
+  repository?: string | null;
   q: string;
   tag: ContributorTag | null;
   area: string | null;
   keep: boolean;
   page: number;
+}
+
+/** owner/name, as the API accepts it. */
+const REPOSITORY = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9_.-]{1,100}$/;
+
+/** The overview's query: the repository filter, when one is chosen (T-056). */
+export function overviewApiQuery(filters: Pick<PeopleFilters, 'repository'>): string {
+  return filters.repository ? `?${new URLSearchParams({ repository: filters.repository })}` : '';
 }
 
 const TAGS: readonly ContributorTag[] = ['CRITICAL_OWNER', 'COORDINATOR', 'BUILDER', 'CROSS_AREA', 'RECENTLY_QUIET'];
@@ -105,7 +118,9 @@ export function parsePeopleFilters(query: Record<string, string | string[] | und
   const one = (key: string) => (typeof query[key] === 'string' ? (query[key] as string) : '');
   const page = Number.parseInt(one('page'), 10);
   const tag = one('tag');
+  const repository = one('repository').trim();
   return {
+    ...(REPOSITORY.test(repository) ? { repository } : {}),
     q: one('q').trim().slice(0, 100),
     tag: (TAGS as readonly string[]).includes(tag) ? (tag as ContributorTag) : null,
     area: one('area').trim().slice(0, 200) || null,
@@ -117,6 +132,7 @@ export function parsePeopleFilters(query: Record<string, string | string[] | und
 /** The `engineering/people` query for a page of the details table. */
 export function peopleApiQuery(filters: PeopleFilters): string {
   const params = new URLSearchParams({ limit: String(PEOPLE_PAGE_SIZE), cursor: String((filters.page - 1) * PEOPLE_PAGE_SIZE) });
+  if (filters.repository) params.set('repository', filters.repository);
   if (filters.q) params.set('q', filters.q);
   if (filters.tag) params.set('tag', filters.tag);
   if (filters.area) params.set('area', filters.area);
@@ -134,6 +150,7 @@ export function activityHref(dealId: string, kind: 'code' | 'delivery', month: s
 
 export function peoplePageHref(dealId: string, filters: PeopleFilters, page: number): string {
   const params = new URLSearchParams();
+  if (filters.repository) params.set('repository', filters.repository);
   if (filters.q) params.set('q', filters.q);
   if (filters.tag) params.set('tag', filters.tag);
   if (filters.area) params.set('area', filters.area);

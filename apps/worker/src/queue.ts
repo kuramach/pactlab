@@ -1,9 +1,10 @@
 import { DEFAULT_JOB_QUEUE, jobEnvelopeSchema, NOOP_JOB_TYPE, queueJobId, type JobEnvelopeInput } from '@pactlab/contracts';
-import { operatorOps, prismaExecutor, UPLOAD_IMPORT_JOB_TYPE } from '@pactlab/db';
+import { operatorOps, prismaExecutor, SYNC_RUN_JOB_TYPE, UPLOAD_IMPORT_JOB_TYPE } from '@pactlab/db';
 import { bugFingerprint, scrubContext } from '@pactlab/domain';
 import { Queue, Worker, type ConnectionOptions, type Job } from 'bullmq';
 import { processNoopJob, type JobDependencies, type JobOutcome } from './jobs/noop';
 import { processSigningPollSweep, SIGNING_POLL_SWEEP_EVERY_MS, SIGNING_POLL_SWEEP_JOB_TYPE } from './jobs/signing-poll-sweep';
+import { processRepositorySyncJob } from './jobs/repository-sync';
 import { processUploadImportJob } from './jobs/upload-import';
 
 export const DEFAULT_QUEUE = DEFAULT_JOB_QUEUE;
@@ -15,6 +16,7 @@ type Handler = (deps: JobDependencies, data: unknown, report: (progress: object)
 export const HANDLERS: Readonly<Record<string, Handler>> = {
   [NOOP_JOB_TYPE]: processNoopJob,
   [UPLOAD_IMPORT_JOB_TYPE]: processUploadImportJob,
+  [SYNC_RUN_JOB_TYPE]: processRepositorySyncJob,
   [SIGNING_POLL_SWEEP_JOB_TYPE]: async (deps) => {
     await processSigningPollSweep(deps);
     return { jobRunId: SIGNING_POLL_SWEEP_JOB_TYPE, replayed: false };
@@ -73,6 +75,14 @@ export function createQueue(connection: ConnectionOptions, name = DEFAULT_QUEUE)
 export async function enqueueJob(queue: Queue, input: JobEnvelopeInput): Promise<Job> {
   const envelope = jobEnvelopeSchema.parse(input);
   return queue.add(envelope.type, envelope, { jobId: queueJobId(envelope) });
+}
+
+/** Defer a job: the same envelope under a new idempotency key, run after `delayMs` (T-056 rate limits). */
+export function deferrer(queue: Queue): (envelope: JobEnvelopeInput, delayMs: number) => Promise<void> {
+  return async (envelope, delayMs) => {
+    const parsed = jobEnvelopeSchema.parse(envelope);
+    await queue.add(parsed.type, parsed, { jobId: queueJobId(parsed), delay: delayMs });
+  };
 }
 
 /** Registers the repeatable signing sweep (T-144). Idempotent: the scheduler id is fixed, so a restart replaces rather than adds. */

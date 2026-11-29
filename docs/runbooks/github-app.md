@@ -54,6 +54,29 @@ Code card's **Connect GitHub API** offers the App.
 Each request uses an installation token narrowed to that one repository with
 `contents:read`/`metadata:read`, held in memory for under an hour.
 
+## Connect a whole account (many repositories, T-056)
+
+1. Deal → Sources → Code → **Connect GitHub API** → *Connect a whole GitHub account*.
+2. With the App: the seller installs it on the organization and selects the
+   repositories (*All repositories* or *Only select repositories*). Enter the
+   organization → **Connect account**. Pactlab lists exactly that selection.
+3. With a token or public access, list the repositories (one per line,
+   `owner/name`, at most 500).
+4. The account's page lists every repository with its state. **Sync all
+   repositories** queues one run each; **Sync the unfinished ones** resumes
+   failed, rate-limited and never-synced ones. **Read the selection again**
+   after the seller changes the installation: added and removed repositories
+   are recorded in the audit log (`connection.repository_added`,
+   `connection.repository_removed`, `connection.repository_restored`).
+5. A repository that fails (for example *Contents* not granted) is shown as
+   failed with the reason; the others are unaffected.
+6. **Rate limits:** an installation has 5,000 requests an hour (more for large
+   organizations, up to 12,500). A repository that hits it shows *Waiting for
+   GitHub's rate limit*; resume after the reset. On the worker path it resumes
+   itself after the wait.
+7. Runs execute in the API process, four at a time (ADR 0076). The worker path
+   needs `GITHUB_APP_ID` and `GITHUB_APP_PRIVATE_KEY_PATH` on the worker too.
+
 ## Token fallback
 
 The seller creates a fine-grained token (resource owner: their organization;

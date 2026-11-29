@@ -14,6 +14,7 @@ export const engineering = {
   title: 'Engineering',
   description: 'How the team builds and delivers, and who the business depends on — from repository and Jira activity, last 12 months. Numbers describe activity, not performance.',
   incomplete: 'These numbers may be incomplete.',
+  repositoryFilter: { label: 'Repository', all: 'All repositories', apply: 'Show' },
   empty: {
     title: 'No code or delivery data yet',
     description: 'Connect a repository and Jira on the Sources tab (synthetic test data is available locally), then sync.',
