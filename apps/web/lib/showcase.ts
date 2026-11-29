@@ -179,6 +179,11 @@ export const SHOWCASE: Readonly<Record<string, ShowcaseEntry>> = {
     why: 'The deal team submits a versioned pack; the investment committee approves, declines or sets conditions, and signing can wait for it. The seller never sees any of it.',
     lookFor: ['The IC pack: what is asked, the largest risks, open blockers', 'The decision, who made it and why', 'Conditions the team works off before signing'],
   },
+  '/confirmation': {
+    title: 'Nothing material closes unconfirmed',
+    why: 'Every figure the price rests on, checked for its source page, agreement across documents and whether it is evidence or a claim. Each closing item completes on its evidence or on the buyer’s recorded waiver. Sellers never see it.',
+    lookFor: ['An inconsistent figure naming the pages compared', 'A hand-sourced entry still shown as a claim', 'Every waiver with who, when and why, flagged to the committee'],
+  },
   '/loi': {
     title: 'Intent agreed, exclusivity secured',
     why: 'A letter of intent written from the agreed terms: the economics as non-binding intent, exclusivity and confidentiality binding, signed by both sides.',

@@ -37,3 +37,4 @@ export * from './property-profile';
 export * from './contacts';
 export * from './feature-requests';
 export * from './reseller';
+export * from './confirmation';

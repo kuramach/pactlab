@@ -1,0 +1,65 @@
+import type { Localized } from '@pactlab/ui';
+import type { confirmation as source } from '../en/confirmation';
+
+/** Confirmation d’un pact avant le closing (T-197) : traduction automatique, en attente de relecture native. */
+export const confirmation: Localized<typeof source> = {
+  header: {
+    title: 'Confirmer avant le closing',
+    description: 'Chaque chiffre significatif sur lequel reposent la valorisation et le passage au prix, vérifié pour sa source et sa page, pour sa concordance entre les documents qui devraient concorder, et selon qu’il s’agit d’une preuve ou d’une affirmation. Rien de significatif ne se clôt sans confirmation, sauf par votre renonciation consignée.',
+    sellerNever: 'Le vendeur n’en voit rien : seules les conditions de closing communes lui apparaissent, dans Closing.',
+    run: 'Lancer la vérification',
+    rerun: 'La relancer',
+    never: 'Pas encore lancée. Une fois lancée, la liste ci-dessous régit le closing de l’acheteur.',
+    lastRun: 'Dernière vérification le {when} par {name}.',
+    stale: 'Les preuves ont changé depuis cette vérification : relancez-la avant de vous y fier.',
+  },
+  summary: { confirmed: 'Confirmés', inconsistent: 'Incohérents', unconfirmed: 'Non confirmés', open: 'Points ouverts', waived: 'Renoncés' },
+  statuses: { CONFIRMED: 'Confirmé', INCONSISTENT: 'Incohérent', UNCONFIRMED: 'Non confirmé' },
+  kinds: { CLAIM: 'Affirmation', VALUATION_BASIS: 'Chiffre de valorisation', BRIDGE_LINE: 'Ligne du passage au prix' },
+  itemKinds: { FIGURE: 'Chiffre', TERM: 'Condition convenue', INPUT: 'Pièce attendue', JOINT: 'Condition commune' },
+  itemStates: { CONFIRMED: 'Confirmé', WAIVED: 'Renoncé', OPEN: 'Ouvert' },
+  signals: {
+    SOURCE_DISCREPANCY: 'L’original ne se recoupe pas',
+    CONVERSION_MISMATCH: 'Écart de conversion, résolu avant l’envoi',
+    DUPLICATE_DIFFERS: 'Quasi-doublon aux chiffres différents',
+    METADATA_ANOMALY: 'Dates du fichier incompatibles avec la date indiquée',
+  },
+  figures: {
+    title: 'Chiffres significatifs',
+    empty: 'Aucun chiffre pour l’instant : lancez la vérification une fois des affirmations, un compte de résultat importé ou des lignes du passage au prix dans le pact.',
+    handSourced: 'Saisi à la main : une affirmation, pas une preuve documentaire',
+    compared: 'Documents comparés : ',
+    noSources: 'Aucun document source ni page.',
+    finding: 'Ouvrir le constat',
+    pageOf: 'page {page}',
+  },
+  integrity: {
+    title: 'Signaux d’intégrité',
+    description: 'Des signaux sur les documents eux-mêmes, à examiner avant de vous y fier. Jamais la conclusion qu’un document est falsifié.',
+    empty: 'Aucun signal d’intégrité lors de cette vérification.',
+    with: 'avec {name}',
+  },
+  checklist: {
+    title: 'Liste de closing',
+    description: 'Chaque point n’est réglé que par une confirmation réussie ou votre renonciation consignée. Les conditions communes sont traitées par les deux parties dans Closing.',
+    empty: 'Aucun point pour l’instant.',
+    evidence: 'Preuves : ',
+    waivedBy: 'Renoncé par {name} le {when} : {reason}',
+    waiveLabel: 'Pourquoi vous y renoncez (consigné avec votre nom et l’heure)',
+    waive: 'Consigner une renonciation',
+    withdraw: 'Retirer la renonciation',
+  },
+  outcomes: {
+    'ok-run': 'La vérification a été lancée.',
+    'ok-waived': 'Renonciation consignée.',
+    'ok-withdrawn': 'Renonciation retirée ; le point est de nouveau ouvert.',
+    'error-JOINT_ITEM': 'Une condition de closing commune est traitée par les deux parties dans Closing ; une seule ne peut y renoncer.',
+    'error-ALREADY_CONFIRMED': 'Ce point est déjà confirmé.',
+    'error-ALREADY_WAIVED': 'Ce point a déjà fait l’objet d’une renonciation.',
+    'invalid-reason': 'Expliquez pourquoi, en dix caractères au moins.',
+    forbidden: 'Cela revient au responsable du deal ou à l’équipe du deal.',
+    conflict: 'Ce point a changé depuis l’ouverture de la page : rechargez-la et réessayez.',
+  },
+  notAvailable: { title: 'Indisponible', description: 'Cette partie du pact appartient à l’équipe acheteuse.' },
+  utc: '{when} UTC',
+};

@@ -38,6 +38,7 @@ import { demoBuildVersion } from './demo-coverage';
 import { LoiService } from '../close/loi.service';
 import { PropertyProfileService } from '../property-profile/property-profile.service';
 import { IcService } from '../ic/ic.service';
+import { ConfirmationService } from '../confirmation/confirmation.service';
 import { DealDeletionService } from '../deals/deletion/deal-deletion.service';
 import { demoModelResponse } from '../demo-seed/seed';
 import { SyndicationService } from '../syndication/syndication.service';
@@ -543,6 +544,8 @@ export async function buildPact(app: App, owner: OwnerSession, people: People, t
   await close.nameSignatory(seller, dealId, 'SELLER', { userId: spec.seller.id }, REQUEST_ID);
   // Before signing: the letter of intent from the agreed terms, and the committee's decision (T-124 demo coverage).
   await step('letter of intent', () => demoLetterOfIntent(app, buyer, seller, dealId));
+  // Buyer protection at close (T-197): the confirmation pass, one recorded waiver, then the committee sees both by name.
+  await step('evidence confirmation', () => demoConfirmation(app, buyer, dealId));
   await step('investment committee', () => demoCommittee(app, owner, spec, buyer, dealId));
   await close.signOff(buyer, dealId, next.id, REQUEST_ID);
   await close.signOff(seller, dealId, next.id, REQUEST_ID);
@@ -558,6 +561,8 @@ export async function buildPact(app: App, owner: OwnerSession, people: People, t
   }
   if (condition) await close.tick(seller, dealId, condition.id, REQUEST_ID);
   if (options.closed) {
+    // A closed demo pact closed with every item confirmed or waived on the record (T-197).
+    await step('waivers before close', () => demoWaiveOpen(app, buyer, dealId));
     await step('close', () => closeAndPostClose(app, people, dealId));
     return `${name}: data room, ${accepted} findings accepted, scenarios, persona pricing, terms agreed, both signed, funds confirmed; ${done.join('; ')}`;
   }
@@ -575,6 +580,23 @@ async function demoLetterOfIntent(app: App, buyer: TenantContext, seller: Tenant
   await loi.sign(buyer, dealId, id, REQUEST_ID);
   await loi.sign(seller, dealId, id, REQUEST_ID);
   return 'letter of intent countersigned, exclusivity running';
+}
+
+/** The confirmation pass (T-197) on a demo pact, and a waiver on its first open item, recorded with the reason. */
+async function demoConfirmation(app: App, buyer: TenantContext, dealId: string): Promise<string> {
+  const confirmation = app.get(ConfirmationService, { strict: false });
+  const view = await confirmation.run(buyer, dealId, REQUEST_ID);
+  const open = view.checklist.find((item) => item.state === 'OPEN' && item.canWaive);
+  if (open) await confirmation.waive(buyer, dealId, { itemKey: open.key, reason: 'Accepted on the seller’s warranty and priced in the bid (synthetic demo).' }, REQUEST_ID);
+  return `evidence confirmation: ${view.summary.confirmed} confirmed, ${view.summary.inconsistent} inconsistent, ${view.summary.unconfirmed} unconfirmed${open ? '; one item waived' : ''}`;
+}
+
+/** Before a demo pact closes: every item still open is waived by the deal lead, each with its reason (T-197). */
+async function demoWaiveOpen(app: App, buyer: TenantContext, dealId: string): Promise<string> {
+  const confirmation = app.get(ConfirmationService, { strict: false });
+  const open = (await confirmation.view(buyer, dealId, REQUEST_ID)).checklist.filter((item) => item.state === 'OPEN' && item.canWaive);
+  for (const item of open) await confirmation.waive(buyer, dealId, { itemKey: item.key, reason: 'Reviewed with counsel and accepted before close (synthetic demo).' }, REQUEST_ID);
+  return `closing checklist: ${open.length} open item${open.length === 1 ? '' : 's'} waived before close`;
 }
 
 /** The demo's committee member: one per demo organization, its id derived from the organization's (no demo person ends in `c`). */

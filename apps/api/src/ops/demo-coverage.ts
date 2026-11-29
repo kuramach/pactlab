@@ -48,6 +48,7 @@ export const DEMO_SECTION_COVERAGE: Readonly<Record<string, SectionProbe>> = {
   '/loi': { table: 'loi_versions' },
   '/ic': { table: 'ic_submissions' },
   '/financing': { table: 'financing_plans' },
+  '/confirmation': { table: 'confirmation_runs' },
   '/closing': { table: 'closing_items' },
   '/post-close': { table: 'post_close_items' },
 };

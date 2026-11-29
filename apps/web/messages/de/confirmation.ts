@@ -1,0 +1,65 @@
+import type { Localized } from '@pactlab/ui';
+import type { confirmation as source } from '../en/confirmation';
+
+/** Bestätigung eines Pacts vor dem Closing (T-197): maschinell übersetzt, wartet auf muttersprachliche Prüfung. */
+export const confirmation: Localized<typeof source> = {
+  header: {
+    title: 'Vor dem Closing bestätigen',
+    description: 'Jede wesentliche Zahl, auf der Bewertung und Kaufpreisbrücke beruhen, geprüft auf Quelle und Seite, auf Übereinstimmung zwischen den Dokumenten, die übereinstimmen sollten, und darauf, ob sie Beleg oder Behauptung ist. Nichts Wesentliches wird unbestätigt abgeschlossen, außer durch Ihren dokumentierten Verzicht.',
+    sellerNever: 'Der Verkäufer sieht nichts davon: Ihm erscheinen nur gemeinsame Closing-Bedingungen, unter Closing.',
+    run: 'Bestätigungsprüfung ausführen',
+    rerun: 'Erneut ausführen',
+    never: 'Noch nicht ausgeführt. Sobald sie gelaufen ist, bestimmt die Checkliste unten das Closing des Käufers.',
+    lastRun: 'Zuletzt ausgeführt am {when} von {name}.',
+    stale: 'Die Belege haben sich seit dieser Prüfung geändert: Führen Sie sie erneut aus, bevor Sie sich darauf stützen.',
+  },
+  summary: { confirmed: 'Bestätigt', inconsistent: 'Widersprüchlich', unconfirmed: 'Unbestätigt', open: 'Offene Punkte', waived: 'Verzichtet' },
+  statuses: { CONFIRMED: 'Bestätigt', INCONSISTENT: 'Widersprüchlich', UNCONFIRMED: 'Unbestätigt' },
+  kinds: { CLAIM: 'Behauptung', VALUATION_BASIS: 'Bewertungszahl', BRIDGE_LINE: 'Brückenposition' },
+  itemKinds: { FIGURE: 'Zahl', TERM: 'Vereinbarte Bedingung', INPUT: 'Pack-Eingang', JOINT: 'Gemeinsame Bedingung' },
+  itemStates: { CONFIRMED: 'Bestätigt', WAIVED: 'Verzichtet', OPEN: 'Offen' },
+  signals: {
+    SOURCE_DISCREPANCY: 'Das Original geht rechnerisch nicht auf',
+    CONVERSION_MISMATCH: 'Konvertierungsabweichung, vor dem Hochladen behoben',
+    DUPLICATE_DIFFERS: 'Nahezu identisches Dokument mit anderen Zahlen',
+    METADATA_ANOMALY: 'Dateidaten passen nicht zum angegebenen Datum',
+  },
+  figures: {
+    title: 'Wesentliche Zahlen',
+    empty: 'Noch keine Zahlen: Führen Sie die Prüfung aus, sobald Behauptungen, eine importierte GuV oder Brückenpositionen im Pact sind.',
+    handSourced: 'Von Hand erfasst: eine Behauptung, kein Dokumentenbeleg',
+    compared: 'Verglichene Dokumente: ',
+    noSources: 'Kein Quelldokument und keine Seite.',
+    finding: 'Feststellung öffnen',
+    pageOf: 'Seite {page}',
+  },
+  integrity: {
+    title: 'Integritätssignale',
+    description: 'Signale an den Dokumenten selbst, die Sie ansehen sollten, bevor Sie sich darauf stützen. Nie die Schlussfolgerung, dass ein Dokument gefälscht ist.',
+    empty: 'Keine Integritätssignale in dieser Prüfung.',
+    with: 'mit {name}',
+  },
+  checklist: {
+    title: 'Closing-Checkliste',
+    description: 'Jeder Punkt wird nur durch eine bestandene Bestätigung oder Ihren dokumentierten Verzicht erledigt. Gemeinsame Bedingungen bearbeiten beide Seiten unter Closing.',
+    empty: 'Noch keine Punkte.',
+    evidence: 'Belege: ',
+    waivedBy: 'Verzichtet von {name} am {when}: {reason}',
+    waiveLabel: 'Warum Sie verzichten (mit Ihrem Namen und der Uhrzeit erfasst)',
+    waive: 'Verzicht erfassen',
+    withdraw: 'Verzicht zurücknehmen',
+  },
+  outcomes: {
+    'ok-run': 'Die Bestätigungsprüfung wurde ausgeführt.',
+    'ok-waived': 'Verzicht erfasst.',
+    'ok-withdrawn': 'Verzicht zurückgenommen; der Punkt ist wieder offen.',
+    'error-JOINT_ITEM': 'Eine gemeinsame Closing-Bedingung bearbeiten beide Seiten unter Closing; eine Seite allein kann nicht auf sie verzichten.',
+    'error-ALREADY_CONFIRMED': 'Dieser Punkt ist bereits bestätigt.',
+    'error-ALREADY_WAIVED': 'Auf diesen Punkt wurde bereits verzichtet.',
+    'invalid-reason': 'Begründen Sie es in mindestens zehn Zeichen.',
+    forbidden: 'Das ist Sache des Deal Leads oder des Deal-Teams.',
+    conflict: 'Dieser Punkt hat sich geändert, seit Sie die Seite geöffnet haben: Laden Sie sie neu und versuchen Sie es erneut.',
+  },
+  notAvailable: { title: 'Nicht verfügbar', description: 'Dieser Teil des Pacts gehört dem Käuferteam.' },
+  utc: '{when} UTC',
+};
