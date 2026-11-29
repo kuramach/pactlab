@@ -59,6 +59,7 @@ import { notices } from './notices';
 import { pact } from './pact';
 import { profile } from './profile';
 import { reseller } from './reseller';
+import { marketing } from './marketing';
 import { settings } from './settings';
 import { shell } from './shell';
 
@@ -67,5 +68,5 @@ import { shell } from './shell';
  * the no-literal check (`lib/i18n/no-literals.test.ts`) keeps new strings from being written inline. A translation
  * is a `Localized<Messages>` overlay, so a renamed or missing key fails typecheck.
  */
-export const en = { admin, appHome, appSettings, appShell, audit, comparables, dealsHub, designSystem, developers, notificationsInbox, pactWizard, reports, valuation, sources, finances, qoe, documents, engineering, spv, energy, healthcare, catalog, ecommerce, telecom, syndication, pharma, foresight, regulatory, screening, criticals, confirmation, seller, structuring, claims, featureRequests, team, terms, ic, loi, closing, listing, services, fintech, financing, clinics, bid, bidders, raise, evidence, postClose, property, suggestions, sign, common, pact, home, findings, settings, profile, shell, notices, consolePricing, reseller };
+export const en = { admin, appHome, appSettings, appShell, audit, comparables, dealsHub, designSystem, developers, notificationsInbox, pactWizard, reports, valuation, sources, finances, qoe, documents, engineering, spv, energy, healthcare, catalog, ecommerce, telecom, syndication, pharma, foresight, regulatory, screening, criticals, confirmation, seller, structuring, claims, featureRequests, team, terms, ic, loi, closing, listing, services, fintech, financing, clinics, bid, bidders, raise, evidence, postClose, property, suggestions, sign, common, pact, home, findings, settings, profile, shell, notices, consolePricing, reseller, marketing };
 export type Messages = typeof en;

@@ -45,6 +45,8 @@ export async function createApp(deps: AppDependencies, options: { webOrigin?: st
   ]);
   adapter.getInstance().addHook('onRequest', async (request) => {
     if (request.method === 'POST' && RAW_WEBHOOKS.has(request.url.split('?')[0] ?? '')) request.headers['content-type'] = 'application/octet-stream';
+    // RFC 8058 one-click unsubscribe (T-088): mail apps POST a form body; the token is in the path, so the body is read raw and ignored.
+    if (request.method === 'POST' && /^\/v1\/leads\/unsubscribe\/[^/?]+$/.test(request.url.split('?')[0] ?? '')) request.headers['content-type'] = 'application/octet-stream';
   });
   // Document uploads (PDF and Word up to 10 MB, sent as base64 JSON) get a larger limit on that route only.
   adapter.getInstance().addHook('onRoute', (route) => {

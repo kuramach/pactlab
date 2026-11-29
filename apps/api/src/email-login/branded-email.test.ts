@@ -44,6 +44,7 @@ describe('branded emails', () => {
       emails.dealInvitation('a@example.com', { inviterName: 'Ann', dealName: 'Project Atlas', side: 'BUYER', role: 'ANALYST', link: 'https://x.example/invite/t', days: 14 }),
       emails.listingInterestConfirm('a@example.com', { codename: 'Project Atlas', link: 'https://x.example/listings/confirm/t', days: 7 }),
       emails.listingInterestDeclined('a@example.com', { codename: 'Project Atlas', note: 'Strategic buyers only.' }),
+      emails.leadConfirm('a@example.com', { title: 'The Raise Readiness Checklist', link: 'https://x.example/guides/confirm/t', days: 7, series: true }),
       emails.signupExistingAccount('a@example.com', 'https://x.example/login'),
       emails.operatorNewSignup('ops@example.com', { organizationName: 'Acme', slug: 'acme', ownerName: 'Ann', ownerEmail: 'a@example.com', ssoRequested: false }),
       emails.organizationApproved('a@example.com', 'Acme', 'https://x.example/login'),

@@ -3,10 +3,11 @@ import { siteConfig } from '../lib/config';
 import { site } from '../lib/i18n/catalog';
 import { localeHref, type Locale } from '../lib/i18n/locales';
 import { LEGAL_ENTITY } from '../lib/legal';
+import { SEGMENT_PAGES } from '../lib/segments';
 import { Lockup } from './lockup';
 
 export function SiteFooter({ locale = 'en' }: { locale?: Locale }) {
-  const { loginUrl, signUpUrl } = siteConfig();
+  const { loginUrl, signUpUrl, marketingPages } = siteConfig();
   const { content, ui, modules, industries } = site(locale);
   const words = ui.footer;
   const href = (path: string) => localeHref(locale, path);
@@ -26,6 +27,8 @@ export function SiteFooter({ locale = 'en' }: { locale?: Locale }) {
         { href: href('/rinse'), label: words.rinse },
         { href: href('/compare/valuation-software'), label: words.compare },
         { href: '/api', label: words.api },
+        // The audience pages (T-088), English only, once published.
+        ...(marketingPages && locale === 'en' ? SEGMENT_PAGES.map((page) => ({ href: `/for/${page.slug}`, label: page.eyebrow })) : []),
         ...account,
       ],
     },

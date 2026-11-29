@@ -144,8 +144,8 @@ describe('navigation', () => {
 
 describe('siteConfig', () => {
   it('hides calls to action that are not configured', () => {
-    expect(siteConfig({})).toEqual({ loginUrl: null, signUpUrl: null, contactHref: null, indexed: true, assistantUrl: null, analyticsToken: null, resellerApplyUrl: null });
-    expect(siteConfig({ NEXT_PUBLIC_APP_URL: ' ', NEXT_PUBLIC_CONTACT_EMAIL: '' })).toEqual({ loginUrl: null, signUpUrl: null, contactHref: null, indexed: true, assistantUrl: null, analyticsToken: null, resellerApplyUrl: null });
+    expect(siteConfig({})).toEqual({ loginUrl: null, signUpUrl: null, contactHref: null, indexed: true, assistantUrl: null, analyticsToken: null, resellerApplyUrl: null, marketingPages: false, guideRequestUrl: null });
+    expect(siteConfig({ NEXT_PUBLIC_APP_URL: ' ', NEXT_PUBLIC_CONTACT_EMAIL: '' })).toEqual({ loginUrl: null, signUpUrl: null, contactHref: null, indexed: true, assistantUrl: null, analyticsToken: null, resellerApplyUrl: null, marketingPages: false, guideRequestUrl: null });
   });
 
   it('builds sign-in and mailto links when configured', () => {
@@ -157,7 +157,16 @@ describe('siteConfig', () => {
       assistantUrl: 'https://app.example.test/assistant',
       analyticsToken: null,
       resellerApplyUrl: 'https://app.example.test/partners/apply',
+      marketingPages: false,
+      guideRequestUrl: null,
     });
+  });
+
+  it('keeps the audience pages unpublished and the guide form closed until each switch is on (T-088)', () => {
+    expect(siteConfig({ SITE_MARKETING_PAGES: 'on' }).marketingPages).toBe(true);
+    expect(siteConfig({ MARKETING_ENABLED: 'on' }).guideRequestUrl).toBeNull();
+    expect(siteConfig({ NEXT_PUBLIC_APP_URL: 'https://app.example.test', MARKETING_ENABLED: 'on' }).guideRequestUrl).toBe('https://app.example.test/guides/request');
+    expect(() => siteConfig({ SITE_MARKETING_PAGES: 'yes' })).toThrow();
   });
 
   it('turns on Cloudflare Web Analytics only with a well-formed token (T-085)', () => {

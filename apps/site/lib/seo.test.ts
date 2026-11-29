@@ -7,7 +7,8 @@ import { CASE_STUDIES } from './cases';
 import { BANNED_WORDS, MODULES } from './content';
 import { INDUSTRY_STORIES, PUBLISHED_INDUSTRIES } from './industry-stories';
 import { TRY_PACKS } from './try';
-import { AI_CRAWLERS, absolute, faqPageJsonLd, jsonLdScript, llmsText, organizationJsonLd, SITE_ROUTES, softwareApplicationJsonLd } from './seo';
+import { AI_CRAWLERS, absolute, faqPageJsonLd, jsonLdScript, llmsText, MARKETING_PUBLISHED, organizationJsonLd, SITE_ROUTES, softwareApplicationJsonLd } from './seo';
+import { SEGMENT_ROUTES } from './segments';
 
 /** English routes; /de, /fr and /ja mirror the translated ones under app/[locale] (T-171). */
 const APP = join(dirname(fileURLToPath(import.meta.url)), '../app/(en)');
@@ -26,13 +27,16 @@ function appRoutes(dir = APP): string[] {
     if (route === '/faq/[slug]') return FAQS.map((page) => `/faq/${page.slug}`);
     if (route === '/compare/[slug]') return COMPARISONS.map((comparison) => `/compare/${comparison.slug}`);
     if (route === '/try/[slug]') return TRY_PACKS.map((pack) => `/try/${pack.slug}`);
+    if (route === '/for/[slug]') return SEGMENT_ROUTES;
     return [route];
   });
 }
 
 describe('machine-readable site (T-085 Part 1)', () => {
   it('lists every page in the sitemap routes, and nothing that is not a page', () => {
-    expect([...SITE_ROUTES].sort()).toEqual(appRoutes().sort());
+    // The audience pages (T-088) are pages, but unlisted until SITE_MARKETING_PAGES=on.
+    const unlisted = MARKETING_PUBLISHED ? [] : SEGMENT_ROUTES;
+    expect([...SITE_ROUTES].sort()).toEqual(appRoutes().filter((route) => !unlisted.includes(route)).sort());
     // Only released packs are on the live site (Kumar, 2026-11-01).
     expect(SITE_ROUTES).toContain('/industries/software-saas');
     expect(SITE_ROUTES).toContain('/industries/multifamily');

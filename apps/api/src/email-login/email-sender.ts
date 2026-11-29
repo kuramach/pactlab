@@ -42,6 +42,11 @@ export interface OutboundEmail {
   readonly brand?: EmailBrand;
   /** The recipient's language (T-174): the branded HTML's chrome and `<html lang>`. English when absent. */
   readonly locale?: EmailLocale;
+  /**
+   * Extra message headers (T-088): marketing email carries `List-Unsubscribe` and `List-Unsubscribe-Post`
+   * (RFC 8058). Names are printable ASCII without a colon; values never carry an address.
+   */
+  readonly headers?: readonly { readonly name: string; readonly value: string }[];
 }
 
 /** Delivery port for sign-in, sign-up and operator emails. */
@@ -64,7 +69,7 @@ export class LocalFileEmailSender implements EmailSender {
 
   async send(message: OutboundEmail): Promise<void> {
     await mkdir(this.dir, { recursive: true, mode: 0o700 });
-    const body = [`To: ${message.to}`, `Subject: ${message.subject}`, '', message.text, ''].join('\n');
+    const body = [`To: ${message.to}`, `Subject: ${message.subject}`, ...(message.headers ?? []).map((header) => `${header.name}: ${header.value}`), '', message.text, ''].join('\n');
     const name = `${new Date().toISOString().replaceAll(':', '-')}-${randomUUID()}`;
     await writeFile(join(this.dir, `${name}.txt`), body, { mode: 0o600, flag: 'wx' });
     // The branded version beside it, to open in a browser.

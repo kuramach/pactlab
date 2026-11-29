@@ -5124,3 +5124,46 @@ model PactSellerOfRecord {
   @@index([organizationId, dealId, recordedAt], map: "pact_sellers_of_record_deal_idx")
   @@map("pact_sellers_of_record")
 }
+
+/// T-088 (ADR 0077): someone who asked the website for a guide. Not a tenant: no organization. Reached only
+/// through the app_lead_* (pactlab_public) and app_ops_leads_* (pactlab_ops) functions; FORCE RLS, no app policy.
+model MarketingLead {
+  id                   String    @id @db.Uuid
+  /// Blanked at unsubscribe or at the end of retention; the hash stays as suppression.
+  email                String?
+  emailHash            String    @unique(map: "marketing_leads_email_hash_key") @map("email_hash") @db.Char(64)
+  name                 String?
+  /// PE | CORP_DEV | FOUNDER
+  segment              String
+  /// PRE_DILIGENCE_SCREENING | POST_CLOSE_PRESERVATION | RAISE_READINESS
+  magnet               String
+  sourcePath           String?   @map("source_path")
+  ipHash               String    @map("ip_hash") @db.Char(64)
+  confirmTokenHash     String?   @unique(map: "marketing_leads_confirm_token_key") @map("confirm_token_hash") @db.Char(64)
+  confirmSentAt        DateTime  @default(now()) @map("confirm_sent_at") @db.Timestamptz(3)
+  confirmedAt          DateTime? @map("confirmed_at") @db.Timestamptz(3)
+  nurtureStep          Int       @default(0) @map("nurture_step")
+  nextSendAt           DateTime? @map("next_send_at") @db.Timestamptz(3)
+  leaseUntil           DateTime? @map("lease_until") @db.Timestamptz(3)
+  lastSentAt           DateTime? @map("last_sent_at") @db.Timestamptz(3)
+  unsubscribeTokenHash String    @unique(map: "marketing_leads_unsubscribe_token_key") @map("unsubscribe_token_hash") @db.Char(64)
+  unsubscribedAt       DateTime? @map("unsubscribed_at") @db.Timestamptz(3)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime  @default(now()) @map("updated_at") @db.Timestamptz(3)
+  purgeAfter           DateTime? @map("purge_after") @db.Timestamptz(3)
+
+  @@index([createdAt, id], map: "marketing_leads_created_idx")
+  @@map("marketing_leads")
+}
+
+/// T-088: one request for a guide, hashed only, for the rate limits; kept a day.
+model MarketingLeadFiling {
+  id        String   @id @db.Uuid
+  ipHash    String   @map("ip_hash") @db.Char(64)
+  emailHash String   @map("email_hash") @db.Char(64)
+  at        DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([ipHash, at], map: "marketing_lead_filings_ip_idx")
+  @@index([emailHash, at], map: "marketing_lead_filings_email_idx")
+  @@map("marketing_lead_filings")
+}
