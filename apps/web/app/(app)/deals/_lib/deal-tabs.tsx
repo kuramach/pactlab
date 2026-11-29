@@ -94,6 +94,8 @@ export const DEAL_GROUPS: readonly DealGroup[] = [
       { path: '/terms', label: EN_TABS.sections['/terms'] },
       // The letter of intent from the agreed terms (T-119).
       { path: '/loi', label: EN_TABS.sections['/loi'] },
+      // The seller's own price guidance, posture and justification pack (T-196); never the bidders'.
+      { path: '/seller', label: EN_TABS.sections['/seller'] },
     ],
   },
   {
@@ -134,7 +136,7 @@ const visible = (sections: readonly DealSection[], companyType: CompanyType | nu
 
 /** Four tabs across the deal, and the open tab's sections beneath them; sub-pages keep their section highlighted. */
 /** Sections only the pact's own side ever sees, not even as a tab name (T-118). */
-const OWN_SIDE_ONLY = new Set(['/ic', '/confirmation', '/criticals', '/suggestions', '/qoe', '/syndication', '/property', '/catalog', '/energy', '/fintech', '/healthcare', '/clinics', '/pharma', '/ecommerce', '/services', '/telecom', '/spv']);
+const OWN_SIDE_ONLY = new Set(['/ic', '/confirmation', '/seller', '/criticals', '/suggestions', '/qoe', '/syndication', '/property', '/catalog', '/energy', '/fintech', '/healthcare', '/clinics', '/pharma', '/ecommerce', '/services', '/telecom', '/spv']);
 
 export function DealTabs({
   dealId,

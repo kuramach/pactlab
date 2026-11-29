@@ -82,6 +82,8 @@ export const DEAL_SECTION_RULES: Readonly<Record<string, (context: SectionContex
   '/financing': notRaise,
   // Buyer protection at close (T-197): the confirmation pass and the closing checklist, a buyer-led pact's own side.
   '/confirmation': buyerLedAcquisition,
+  // Seller success (T-196): price guidance, the justification pack and the sell-fast posture, a seller-led pact's own side.
+  '/seller': (context) => context.initiatedBy === 'SELLER' && notRaise(context),
   '/closing': buyerLedAcquisition,
   '/post-close': notRaise,
 };
