@@ -22,6 +22,27 @@ describe('SesEmailSender', () => {
     expect(sent[0]?.input.Content?.Simple?.Body).toEqual({ Text: { Data: 'Code 123456', Charset: 'UTF-8' }, Html: { Data: '<p>Code 123456</p>', Charset: 'UTF-8' } });
   });
 
+  it('passes message headers to SES, and none when there are none (T-088)', async () => {
+    const sent: SendEmailCommand[] = [];
+    const client = { send: async (command: SendEmailCommand) => void sent.push(command) } as unknown as SESv2Client;
+    const sender = new SesEmailSender(client, 'no-reply@pactlab.ai');
+    await sender.send({
+      to: 'lead@example.com',
+      subject: 'A guide',
+      text: 'Lesson one',
+      headers: [
+        { name: 'List-Unsubscribe', value: '<https://app.pactlab.ai/v1/leads/unsubscribe/t>' },
+        { name: 'List-Unsubscribe-Post', value: 'List-Unsubscribe=One-Click' },
+      ],
+    });
+    await sender.send({ to: 'lead@example.com', subject: 'Code', text: 'Code 123456' });
+    expect(sent[0]?.input.Content?.Simple?.Headers).toEqual([
+      { Name: 'List-Unsubscribe', Value: '<https://app.pactlab.ai/v1/leads/unsubscribe/t>' },
+      { Name: 'List-Unsubscribe-Post', Value: 'List-Unsubscribe=One-Click' },
+    ]);
+    expect(sent[1]?.input.Content?.Simple).not.toHaveProperty('Headers');
+  });
+
   it('fails without echoing the address or the body', async () => {
     const client = {
       send: async () => {

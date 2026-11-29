@@ -161,6 +161,12 @@ export interface ServiceConfig {
   readonly signupRequiresApproval: boolean;
   /** Who is emailed when an organization signs up and waits for approval (`OPERATOR_EMAIL`). */
   readonly operatorEmail?: string;
+  /**
+   * Marketing (T-088, docs/runbooks/marketing.md): `enabled` takes the website's guide requests
+   * (`MARKETING_ENABLED`); `postalAddress` (`MARKETING_POSTAL_ADDRESS`, CAN-SPAM) lets nurture email go out.
+   * Omitted: both off (Kumar, 2026-11-29: built, not started).
+   */
+  readonly marketing?: { readonly enabled: boolean; readonly postalAddress?: string };
 }
 
 export interface EnvironmentSiteConfig {

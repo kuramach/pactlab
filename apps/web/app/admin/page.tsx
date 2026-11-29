@@ -10,6 +10,7 @@ import { endDemoShare, resetDemoSlot } from './demo-actions';
 import { AiModels } from './ai-models';
 import { FeatureRequests } from './feature-requests';
 import { Resellers } from './resellers';
+import { Leads } from './leads';
 import { HostingCost } from './hosting-cost';
 import { Pricing } from './pricing';
 import { fieldLabel } from './pricing-form';
@@ -22,7 +23,7 @@ import { COMPANY_TYPES, COMPANY_TYPE_LABELS } from '@pactlab/domain';
 
 export const dynamic = 'force-dynamic';
 
-const TABS = ['approvals', 'organizations', 'users', 'health', 'audit', 'bugs', 'requests', 'resellers', 'promo', 'pricing', 'demos', 'cost', 'models'] as const;
+const TABS = ['approvals', 'organizations', 'users', 'health', 'audit', 'bugs', 'requests', 'resellers', 'leads', 'promo', 'pricing', 'demos', 'cost', 'models'] as const;
 type Tab = (typeof TABS)[number];
 
 const OUTCOMES: Record<string, string> = {
@@ -160,6 +161,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         />
       ) : null}
       {tab === 'resellers' ? <Resellers search={search} /> : null}
+      {tab === 'leads' ? <Leads /> : null}
       {tab === 'requests' ? <FeatureRequests status={typeof search['status'] === 'string' ? search['status'] : ''} q={q} search={search} /> : null}
       {tab === 'bugs' ? <Bugs status={typeof search['status'] === 'string' ? search['status'] : ''} severity={typeof search['severity'] === 'string' ? search['severity'] : ''} search={search} /> : null}
     </>

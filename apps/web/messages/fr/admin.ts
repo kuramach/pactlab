@@ -238,6 +238,7 @@ export const admin: Localized<typeof source> = {
       bugs: 'Boîte des bugs',
       requests: 'Demandes de fonctionnalités',
       resellers: 'Revendeurs',
+      leads: 'Prospects',
       promo: 'Codes promo',
       pricing: 'Tarifs',
       demos: 'Démos',

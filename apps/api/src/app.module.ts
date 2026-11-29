@@ -83,6 +83,7 @@ import { SellerModule } from './seller/seller.module';
 import { StructuringModule } from './structuring/structuring.module';
 import { BillingModule } from './billing/billing.module';
 import { ResellersModule } from './resellers/resellers.module';
+import { LeadsModule } from './leads/leads.module';
 import { PactPricingModule } from './pact-pricing/pact-pricing.module';
 import { FixtureBillingProvider, FixturePayoutProvider, type BillingProvider, type PayoutProvider, type LineChannel, type SlackApp, type TeamsBot, type TelegramBot, type WebPushSender, type WhatsAppSender } from '@pactlab/connectors';
 import type { ExamBank } from '@pactlab/domain';
@@ -217,6 +218,11 @@ export interface AppDependencies {
   featureRequests?: { taskRepository?: string | null; callbackSecret?: string | null };
   /** Pack and finding-rule registries. Omitted: the domain registries (tests inject a test-only rule). */
   packs?: PackRegistry;
+  /**
+   * Marketing leads and nurture (T-088, docs/runbooks/marketing.md). Omitted: no guide requests are taken and
+   * nothing is sent (tests that run the sweep directly pass `scheduled: false`).
+   */
+  marketing?: { capture: boolean; postalAddress: string | null; siteOrigin: string; apiOrigin?: string; scheduled: boolean; intervalMs?: number };
 }
 
 /** The passkey relying party for a web origin: its host, unless configured otherwise. */
@@ -474,6 +480,19 @@ export class AppModule {
           secrets: deps.providers?.secrets ?? null,
           hashSecret: deps.emailLogin?.tokenSecret ?? randomBytes(32).toString('hex'),
           appOrigin: webOrigin,
+        }),
+        // Marketing leads (T-088): the website's guide requests, off unless MARKETING_ENABLED; nurture also needs the postal address.
+        LeadsModule.register({
+          emailSender: deps.emailLogin?.emailSender ?? null,
+          suppression: deps.emailLogin?.tokenSecret ? new DatabaseSuppressionList(deps.prisma, deps.emailLogin.tokenSecret) : null,
+          hashSecret: deps.emailLogin?.tokenSecret ?? randomBytes(32).toString('hex'),
+          appOrigin: webOrigin,
+          apiOrigin: deps.marketing?.apiOrigin ?? webOrigin,
+          siteOrigin: deps.marketing?.siteOrigin ?? 'https://pactlab.ai',
+          capture: deps.marketing?.capture ?? false,
+          postalAddress: deps.marketing?.postalAddress ?? null,
+          scheduled: deps.marketing?.scheduled ?? false,
+          intervalMs: deps.marketing?.intervalMs ?? 600_000,
         }),
         EmailEventsModule.register({ verifier: deps.emailEvents?.verifier ?? null, fetcher: deps.webFetcher ?? new HttpsWebFetcher(), hashSecret: deps.emailLogin?.tokenSecret ?? randomBytes(32).toString('hex') }),
         ...(tokens && deps.emailLogin

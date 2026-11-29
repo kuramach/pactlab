@@ -489,6 +489,10 @@ export class PactlabCompute extends Construct {
       SIGNUP_REQUIRES_APPROVAL: String(service.signupRequiresApproval),
       SIGNING_PROVIDER: service.signing.providers.join(','),
       ...(service.operatorEmail ? { OPERATOR_EMAIL: service.operatorEmail } : {}),
+      // Marketing (T-088): off unless the environment's config says otherwise; nurture also needs the postal address.
+      MARKETING_ENABLED: service.marketing?.enabled ? 'on' : 'off',
+      ...(service.marketing?.postalAddress ? { MARKETING_POSTAL_ADDRESS: service.marketing.postalAddress } : {}),
+      ...(config.site ? { SITE_ORIGIN: `https://${config.site.domain}` } : {}),
       ...(costRoleArn ? { COST_EXPLORER_ROLE_ARN: costRoleArn } : {}),
       ...(kept.powerRoles ? { ENVIRONMENT_POWER_ROLES: kept.powerRoles } : {}),
       // The Hosting cost page reads this environment's own power state directly (ADR 0063).
