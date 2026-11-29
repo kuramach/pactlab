@@ -1,6 +1,6 @@
 'use server';
 
-import { decideRegistrationSchema, decideResellerApplicationSchema, reassignCustomerSchema, resellerStandingSchema } from '@pactlab/contracts';
+import { certificationActionSchema, decideRegistrationSchema, decideResellerApplicationSchema, publishExamSchema, reassignCustomerSchema, resellerStandingSchema, trainingVideoSchema } from '@pactlab/contracts';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { apiSend } from '../(app)/deals/_lib/api';
@@ -31,4 +31,25 @@ export async function reassignCustomer(formData: FormData): Promise<void> {
   const parsed = reassignCustomerSchema.safeParse({ customerOrganizationId: formData.get('customer'), toResellerId: formData.get('to'), reason: formData.get('reason') });
   if (!parsed.success) back('reseller-invalid');
   done(await apiSend('POST', '/v1/admin/resellers/reassign', parsed.data), 'ok-reseller-reassigned');
+}
+
+// --- Certification (T-191) -----------------------------------------------------------------------
+
+export async function setCertification(id: string, formData: FormData): Promise<void> {
+  const parsed = certificationActionSchema.safeParse({ action: formData.get('action'), reason: formData.get('reason') });
+  if (!uuid.safeParse(id).success || !parsed.success) back('reseller-invalid');
+  done(await apiSend('POST', `/v1/admin/reseller-certification/resellers/${id}`, parsed.data), 'ok-reseller-certification');
+}
+
+export async function publishExam(version: number): Promise<void> {
+  const parsed = publishExamSchema.safeParse({ version });
+  if (!parsed.success) back('reseller-invalid');
+  done(await apiSend('POST', '/v1/admin/reseller-certification/publish', parsed.data), 'ok-reseller-published');
+}
+
+export async function setTrainingVideo(module: number, formData: FormData): Promise<void> {
+  const raw = formData.get('clear') === '1' ? null : String(formData.get('url') ?? '').trim();
+  const parsed = trainingVideoSchema.safeParse({ url: raw === '' ? null : raw });
+  if (![1, 2, 3, 4].includes(module) || !parsed.success) back('reseller-invalid');
+  done(await apiSend('PUT', `/v1/admin/reseller-certification/modules/${module}`, parsed.data), 'ok-reseller-video');
 }
