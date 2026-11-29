@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { newId } from '@pactlab/domain';
+import { newId, RESEARCH_PRICE_BOOKS } from '@pactlab/domain';
 import { promoCodes } from './billing';
 import { OperatorRequiredError } from './ops';
 import { pactQuotes, PricingStorageError, priceBooks, pricingPromos, type QuoteRecordInput, type StoredPriceBook } from './price-books';
@@ -30,6 +30,7 @@ describe('price books, promos and quotes (database)', () => {
   /** A $10M USD quote on `book`, as the engine itemizes it: $5,000 fixed + 5 bps on $10M. */
   const tenMillion = (book: StoredPriceBook, extra: Partial<QuoteRecordInput> = {}): QuoteRecordInput => ({
     versionId: book.id,
+    market: 'US',
     currency: 'USD',
     enterpriseValue: '10000000.00',
     pilot: false,
@@ -59,15 +60,17 @@ describe('price books, promos and quotes (database)', () => {
   }, 60_000);
   afterAll(async () => db?.stop());
 
-  it('seeds USD v1 from the T-177 numbers; other markets have no book; the runtime role cannot touch the tables', async () => {
-    const usd = await priceBooks.live(db.prisma, 'USD');
-    expect(usd).toMatchObject({ id: SEED, currency: 'USD', version: 1, status: 'PUBLISHED', fixedFee: '5000.00', variableCap: '50000.00', pilotFlat: '5000.00', rounding: '0.01' });
+  it('seeds USD v1 from the T-177 numbers; markets with no book have none; the runtime role cannot touch the tables', async () => {
+    const usd = await priceBooks.live(db.prisma, 'US');
+    expect(usd).toMatchObject({ id: SEED, market: 'US', currency: 'USD', seededFrom: null, version: 1, status: 'PUBLISHED', fixedFee: '5000.00', variableCap: '50000.00', pilotFlat: '5000.00', rounding: '0.01' });
     expect(usd?.bands).toEqual([
       { upTo: '25000000.00', bps: '5', includes: { documents: 1000, aiBudget: '100.00' } },
       { upTo: '100000000.00', bps: '2', includes: { documents: 2500, aiBudget: '250.00' } },
       { upTo: null, bps: '1', includes: { documents: 5000, aiBudget: '500.00' } },
     ]);
-    for (const currency of ['GBP', 'EUR', 'JPY', 'INR']) expect(await priceBooks.live(db.prisma, currency)).toBeNull();
+    // A currency still selects the one market it names (the release before T-195 asks by currency).
+    expect((await priceBooks.live(db.prisma, 'USD'))?.id).toBe(SEED);
+    for (const market of ['CH', 'MX']) expect(await priceBooks.live(db.prisma, market)).toBeNull();
     for (const table of ['price_book_versions', 'price_book_bands', 'pricing_promos', 'pact_quotes', 'pact_quote_lines', 'pricing_promo_redemptions', 'pricing_promo_changes']) {
       await expect(db.prisma.$transaction(async (tx) => {
         await tx.$executeRawUnsafe('SET LOCAL ROLE pactlab_app');
@@ -76,12 +79,31 @@ describe('price books, promos and quotes (database)', () => {
     }
   });
 
+  it('seeds version 1 of the seven local books, exactly the research numbers, attributed to the research (T-195)', async () => {
+    for (const research of RESEARCH_PRICE_BOOKS) {
+      const live = await priceBooks.live(db.prisma, research.market);
+      expect(live, research.market).toMatchObject({ market: research.market, currency: research.currency, version: 1, status: 'PUBLISHED', createdBy: null, publishedBy: null });
+      expect(live?.seededFrom).toEqual({ kind: 'RESEARCH', approvedOn: '2026-11-28', source: 'docs/pricing-research.md' });
+      const money = (value: string) => (live?.rounding === '1' && live.currency === 'JPY' ? value : `${value}.00`);
+      expect([live?.fixedFee, live?.variableCap, live?.pilotFlat, live?.rounding]).toEqual([money(research.fixedFee), money(research.variableCap), money(research.pilotFlat), research.rounding]);
+      expect(live?.baseIncludes).toEqual({ ...research.baseIncludes, aiBudget: money(research.baseIncludes.aiBudget) });
+      expect(live?.bands).toEqual(research.bands.map((band) => ({ upTo: band.upTo === null ? null : money(band.upTo), bps: band.bps, includes: { ...band.includes, aiBudget: money(band.includes.aiBudget) } })));
+    }
+    // Germany and France: two euro books. The euro alone selects Germany, the one euro book before T-195.
+    const [germany, france] = [await priceBooks.live(db.prisma, 'DE'), await priceBooks.live(db.prisma, 'FR')];
+    expect([germany?.currency, france?.currency, germany?.fixedFee, france?.fixedFee]).toEqual(['EUR', 'EUR', '4500.00', '3500.00']);
+    expect((await priceBooks.live(db.prisma, 'EUR'))?.id).toBe(germany?.id);
+    const euroHistory = await priceBooks.page(db.prisma, operator, 'EUR', { limit: 10 });
+    expect(euroHistory.items.map((item) => item.market).sort()).toEqual(['DE', 'FR']);
+    expect((await priceBooks.page(db.prisma, operator, 'FR', { limit: 10 })).items.map((item) => item.market)).toEqual(['FR']);
+  });
+
   it('a published version never changes, even for the schema owner; a draft from it publishes as the next version', async () => {
     await expect(db.owner.query(`UPDATE price_book_versions SET fixed_fee = 1 WHERE id = $1`, [SEED])).rejects.toThrow(/VERSION_PUBLISHED/);
     await expect(db.owner.query(`UPDATE price_book_bands SET bps = 9 WHERE version_id = $1`, [SEED])).rejects.toThrow(/VERSION_PUBLISHED/);
     await expect(db.owner.query(`DELETE FROM price_book_versions WHERE id = $1`, [SEED])).rejects.toThrow(/VERSION_PUBLISHED/);
 
-    const seed = (await priceBooks.live(db.prisma, 'USD'))!;
+    const seed = (await priceBooks.live(db.prisma, 'US'))!;
     await expect(priceBooks.updateDraft(db.prisma, operator, SEED, seed)).rejects.toEqual(new PricingStorageError('VERSION_PUBLISHED'));
     const outsider = await organization('Outsider');
     await expect(priceBooks.createDraft(db.prisma, outsider.userId, seed, { basedOnVersionId: SEED, suggestedFrom: null })).rejects.toBeInstanceOf(OperatorRequiredError);
@@ -96,16 +118,16 @@ describe('price books, promos and quotes (database)', () => {
 
   it('a quote binds the live version and re-reads unchanged after a new version is published; another organization reads nothing', async () => {
     const ana = await organization('Ana');
-    const usd = (await priceBooks.live(db.prisma, 'USD'))!;
+    const usd = (await priceBooks.live(db.prisma, 'US'))!;
     const id = await pactQuotes.record(db.prisma, ana.organizationId, ana.userId, tenMillion(usd));
     const before = await pactQuotes.get(db.prisma, ana.organizationId, id);
-    expect(before).toMatchObject({ bookVersionId: SEED, bookVersion: 1, subtotal: '10000.00', total: '10000.00', status: 'OPEN', enterpriseValue: '10000000.00' });
+    expect(before).toMatchObject({ market: 'US', bookVersionId: SEED, bookVersion: 1, subtotal: '10000.00', total: '10000.00', status: 'OPEN', enterpriseValue: '10000000.00' });
     expect(new Date(before!.expiresAt).getTime() - new Date(before!.createdAt).getTime()).toBe(30 * 86_400_000);
     expect((await priceBooks.get(db.prisma, operator, SEED))?.firstQuotedAt).not.toBeNull();
 
     const draft = await priceBooks.createDraft(db.prisma, operator, { ...usd, fixedFee: '7000' }, { basedOnVersionId: SEED, suggestedFrom: null });
     const v2 = await priceBooks.publish(db.prisma, operator, draft, null);
-    expect((await priceBooks.live(db.prisma, 'USD'))?.id).toBe(v2.id);
+    expect((await priceBooks.live(db.prisma, 'US'))?.id).toBe(v2.id);
     expect(await pactQuotes.get(db.prisma, ana.organizationId, id)).toEqual(before);
 
     // The old version no longer prices fresh quotes; the footing is checked against the version.
@@ -127,7 +149,7 @@ describe('price books, promos and quotes (database)', () => {
     const promoId = await pricingPromos.create(db.prisma, operator, { ...base, code: 'TEN-OFF' });
     await expect(promoCodes.create(db.prisma, operator, { code: 'TEN-OFF', description: 'x', kind: 'FREE_PACTS', percentOff: null, amountOff: null, currency: null, duration: null, durationMonths: null, planKeys: [], freePacts: 1, packs: [], validFrom: null, validUntil: null, maxRedemptions: null, skipsApproval: true })).rejects.toThrow(/promo_codes_code_key/);
 
-    const usd = (await priceBooks.live(db.prisma, 'USD'))!;
+    const usd = (await priceBooks.live(db.prisma, 'US'))!;
     const withPromo = (extra: Partial<QuoteRecordInput> = {}) => {
       const base = tenMillion(usd);
       const subtotal = (Number(usd.fixedFee) + 5000).toFixed(2);

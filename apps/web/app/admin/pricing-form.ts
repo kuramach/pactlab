@@ -1,4 +1,5 @@
 import { priceBookDraftBodySchema, type PriceBookDraftBody } from '@pactlab/contracts';
+import { isPricingMarket, marketCurrency } from '@pactlab/domain';
 import { EN, type I18n } from '../../lib/i18n';
 
 /** The most bands a book holds (the contract's limit). */
@@ -15,7 +16,7 @@ const count = (form: FormData, name: string) => {
  * a band is removed; an empty "up to" makes a band open-ended. Amounts stay decimal strings; the contract
  * runs the domain's checks and names the first field that is wrong.
  */
-export function draftFromForm(form: FormData, currency: string): { ok: true; book: PriceBookDraftBody } | { ok: false; field: string } {
+export function draftFromForm(form: FormData, market: string): { ok: true; book: PriceBookDraftBody } | { ok: false; field: string } {
   const bands = [];
   for (let index = 0; index < MAX_BANDS; index += 1) {
     if (text(form, `band-${index}-bps`) === '') continue;
@@ -27,7 +28,9 @@ export function draftFromForm(form: FormData, currency: string): { ok: true; boo
     });
   }
   const parsed = priceBookDraftBodySchema.safeParse({
-    currency,
+    // The market is the book's key; its currency follows it (T-195).
+    market,
+    currency: isPricingMarket(market) ? marketCurrency(market) : '',
     fixedFee: text(form, 'fixedFee'),
     baseIncludes: { documents: count(form, 'baseDocuments'), aiBudget: text(form, 'baseAiBudget') },
     bands,

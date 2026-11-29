@@ -1,4 +1,4 @@
-import { priceBookProblems, type CheckoutPrice, type PactQuote } from '@pactlab/domain';
+import { PRICING_MARKET_CURRENCY, PRICING_MARKETS, priceBookProblems, type CheckoutPrice, type PactQuote } from '@pactlab/domain';
 import { z } from 'zod';
 import { pageQuerySchema } from './pagination';
 
@@ -9,9 +9,14 @@ import { pageQuerySchema } from './pagination';
  */
 const amount = z.string().trim().regex(/^\d{1,15}(\.\d{1,6})?$/, 'A plain amount, like 5000 or 5000.00.');
 const allowanceSchema = z.strictObject({ documents: z.number().int().min(0).max(1_000_000), aiBudget: amount });
+/** A pricing market (ISO 3166-1 alpha-2, T-195): the key a book is selected by; its currency follows. */
+const market = z.enum(PRICING_MARKETS);
+/** In a book the domain's checks name an unknown market, or a currency that is not the market's. */
+const bookMarket = z.string().regex(/^[A-Z]{2}$/);
 
 export const priceBookSchema = z
   .strictObject({
+    market: bookMarket,
     currency: z.string().regex(/^[A-Z]{3}$/),
     version: z.number().int().min(1),
     effectiveFrom: z.iso.datetime({ offset: true }),
@@ -27,13 +32,25 @@ export const priceBookSchema = z
   });
 export type PriceBookInput = z.infer<typeof priceBookSchema>;
 
-/** A pact quote: enterprise value as declared at purchase, in the pact's own currency. */
-export const pactQuoteRequestSchema = z.strictObject({
-  currency: z.string().regex(/^[A-Z]{3}$/),
-  enterpriseValue: amount.nullable(),
-  partnerCode: z.string().trim().min(4).max(40).regex(/^[A-Za-z0-9-]+$/).nullable().default(null),
-  promoCode: z.string().trim().min(4).max(40).regex(/^[A-Za-z0-9-]+$/).nullable().default(null),
-});
+/**
+ * A pact quote: enterprise value as declared at purchase, in the market's currency. The book is selected by
+ * the pact's market (T-195); a currency alone selects the one market it names (the euro names two, so a
+ * euro quote must say Germany or France). Given both, the currency must be the market's.
+ */
+export const pactQuoteRequestSchema = z
+  .strictObject({
+    market: market.optional(),
+    currency: z.string().regex(/^[A-Z]{3}$/).optional(),
+    enterpriseValue: amount.nullable(),
+    partnerCode: z.string().trim().min(4).max(40).regex(/^[A-Za-z0-9-]+$/).nullable().default(null),
+    promoCode: z.string().trim().min(4).max(40).regex(/^[A-Za-z0-9-]+$/).nullable().default(null),
+  })
+  .superRefine((request, ctx) => {
+    if (!request.market && !request.currency) ctx.addIssue({ code: 'custom', path: ['market'], message: 'Name the pact’s market.' });
+    if (request.market && request.currency && PRICING_MARKET_CURRENCY[request.market] !== request.currency) {
+      ctx.addIssue({ code: 'custom', path: ['currency'], message: `The ${request.market} book is written in ${PRICING_MARKET_CURRENCY[request.market]}.` });
+    }
+  });
 export type PactQuoteRequest = z.infer<typeof pactQuoteRequestSchema>;
 
 /** What checkout shows: the quote itemized, and each code's effect apart (Partner code, Promo code). */
@@ -46,6 +63,7 @@ export interface PactQuoteView {
 
 const currency = z.string().regex(/^[A-Z]{3}$/);
 const bookBody = z.strictObject({
+  market: bookMarket,
   currency,
   fixedFee: amount,
   baseIncludes: allowanceSchema,
@@ -67,14 +85,14 @@ export type PriceBookDraftBody = z.infer<typeof priceBookDraftBodySchema>;
 export const createPriceBookDraftSchema = z.union([
   z.strictObject({ fromVersionId: z.uuid() }),
   z.strictObject({ book: priceBookDraftBodySchema, basedOnVersionId: z.uuid().nullable().default(null) }),
-  z.strictObject({ suggest: z.strictObject({ fromVersionId: z.uuid(), currency, rate: amount, rateDate: z.iso.date(), rounding: amount }) }),
+  z.strictObject({ suggest: z.strictObject({ fromVersionId: z.uuid(), market, rate: amount, rateDate: z.iso.date(), rounding: amount }) }),
 ]);
 export type CreatePriceBookDraft = z.infer<typeof createPriceBookDraftSchema>;
 
 export const updatePriceBookDraftSchema = z.strictObject({ book: priceBookDraftBodySchema });
 export const publishPriceBookSchema = z.strictObject({ effectiveFrom: z.iso.datetime({ offset: true }).nullable().default(null) });
 export const previewPriceBookSchema = z.strictObject({ enterpriseValues: z.array(amount).min(1).max(10) });
-export const priceBooksQuerySchema = z.strictObject({ currency: currency.optional() }).extend(pageQuerySchema.shape);
+export const priceBooksQuerySchema = z.strictObject({ market: market.optional(), currency: currency.optional() }).extend(pageQuerySchema.shape);
 
 /** A stored version (operators see drafts and history; organizations only the live one). */
 export interface PriceBookVersionView extends Omit<PriceBookInput, 'effectiveFrom'> {
@@ -82,7 +100,9 @@ export interface PriceBookVersionView extends Omit<PriceBookInput, 'effectiveFro
   status: 'DRAFT' | 'PUBLISHED';
   effectiveFrom: string | null;
   basedOnVersionId: string | null;
-  suggestedFrom: { currency: string; version: number; rate: string; rateDate: string } | null;
+  suggestedFrom: { market?: string; currency: string; version: number; rate: string; rateDate: string } | null;
+  /** A version written by a migration from approved research, not by an operator (T-195): its date and source. */
+  seededFrom: { kind: 'RESEARCH'; approvedOn: string; source: string } | null;
   createdAt: string;
   publishedAt: string | null;
   firstQuotedAt: string | null;
@@ -107,8 +127,8 @@ export interface PriceBookHistoryView extends PriceBookVersionView {
 /**
  * The sample deal sizes the console previews a draft at (T-177b): $10M, $25M, $50M, $100M, $250M and $500M,
  * and the same in each market's currency at the FX snapshot of the approved local books (28 Nov 2026:
- * £1 = $1.310, €1 = $1.094, $1 = ¥159.5, $1 = ₹93.0), rounded to a round figure. A market not listed previews at
- * the dollar figures.
+ * £1 = $1.310, €1 = $1.094, $1 = ¥159.5, $1 = ₹93.0, $1 = C$1.425, A$1 = $0.665), rounded to a round figure.
+ * A currency not listed previews at the dollar figures.
  */
 const USD_SAMPLE_SIZES = ['10000000', '25000000', '50000000', '100000000', '250000000', '500000000'] as const;
 const SAMPLE_SIZES: Record<string, readonly string[]> = {
@@ -117,8 +137,11 @@ const SAMPLE_SIZES: Record<string, readonly string[]> = {
   EUR: ['9100000', '22900000', '45700000', '91400000', '228500000', '457000000'],
   JPY: ['1595000000', '3987500000', '7975000000', '15950000000', '39875000000', '79750000000'],
   INR: ['930000000', '2325000000', '4650000000', '9300000000', '23250000000', '46500000000'],
+  CAD: ['14250000', '35625000', '71250000', '142500000', '356250000', '712500000'],
+  AUD: ['15000000', '37600000', '75200000', '150400000', '375900000', '751900000'],
 };
-export const PRICING_MARKETS = ['USD', 'GBP', 'EUR', 'JPY', 'INR'] as const;
+/** The currencies the pricing markets price in (a promo code is scoped by currency). */
+export const PRICING_CURRENCIES = [...new Set(PRICING_MARKETS.map((code) => PRICING_MARKET_CURRENCY[code]))];
 export function previewSampleSizes(currency: string): { usd: string; amount: string }[] {
   const sizes = SAMPLE_SIZES[currency] ?? USD_SAMPLE_SIZES;
   return USD_SAMPLE_SIZES.map((usd, index) => ({ usd, amount: sizes[index] ?? usd }));

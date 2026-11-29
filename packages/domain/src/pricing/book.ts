@@ -1,10 +1,12 @@
 import { currencyMinorUnits, isCurrencyCode } from '../money/currencies';
 import { FACTOR, fromScaled, roundToUnit, toScaled } from './decimal';
+import { isPricingMarket, marketCurrency, PRICING_MARKETS } from './markets';
 
 /**
  * The per-deal price book (T-177, ADR 0025 addendum): a fixed fee per pact plus a small variable on the
  * deal's enterprise value, on a declining scale of basis-point bands, with a cap. One book per market
- * currency, versioned; a quote binds to the version live when it is made. These are data, never code:
+ * (T-195: Germany and France share the euro and hold different books), written in the market's
+ * currency and versioned; a quote binds to the version live when it is made. These are data, never code:
  * the numbers Kumar tunes live in the stored book, and this module only checks and applies them.
  */
 
@@ -27,9 +29,11 @@ export interface PriceBand {
 }
 
 export interface PriceBook {
-  /** ISO 4217: the market this book prices, and the currency of every amount in it. */
+  /** ISO 3166-1 alpha-2: the market this book prices (one of PRICING_MARKETS). */
+  market: string;
+  /** ISO 4217: the market's currency, and the currency of every amount in the book. */
   currency: string;
-  /** Versions count up per currency; each book's history is its own. */
+  /** Versions count up per market; each book's history is its own. */
   version: number;
   /** When this version starts pricing new quotes (ISO 8601). */
   effectiveFrom: string;
@@ -80,7 +84,9 @@ function allowance(problems: PriceBookProblem[], path: string, value: PriceBookA
  */
 export function priceBookProblems(book: PriceBook): PriceBookProblem[] {
   const problems: PriceBookProblem[] = [];
+  if (!isPricingMarket(book.market)) problems.push({ path: 'market', message: `A pricing market: ${PRICING_MARKETS.join(', ')}.` });
   if (!isCurrencyCode(book.currency)) problems.push({ path: 'currency', message: 'An ISO 4217 code, like USD.' });
+  else if (isPricingMarket(book.market) && marketCurrency(book.market) !== book.currency) problems.push({ path: 'currency', message: `The ${book.market} book is written in ${marketCurrency(book.market)}.` });
   if (!Number.isInteger(book.version) || book.version < 1) problems.push({ path: 'version', message: 'Versions start at 1.' });
   if (Number.isNaN(Date.parse(book.effectiveFrom))) problems.push({ path: 'effectiveFrom', message: 'A date and time.' });
 
@@ -132,13 +138,14 @@ export function assertPriceBook(book: PriceBook): void {
 }
 
 /**
- * The version that prices a quote made at `at`, in `currency`: the latest that has taken effect.
- * Null when that market has no book yet (the quote is refused, never priced off another book).
+ * The version that prices a quote made at `at` in `market`: the latest that has taken effect.
+ * Null when that market has no book yet (the quote is refused, never priced off another book, even
+ * one in the same currency).
  */
-export function liveBook<T extends Pick<PriceBook, 'currency' | 'version' | 'effectiveFrom'>>(books: readonly T[], currency: string, at: Date): T | null {
+export function liveBook<T extends Pick<PriceBook, 'market' | 'version' | 'effectiveFrom'>>(books: readonly T[], market: string, at: Date): T | null {
   let live: T | null = null;
   for (const book of books) {
-    if (book.currency !== currency || Date.parse(book.effectiveFrom) > at.getTime()) continue;
+    if (book.market !== market || Date.parse(book.effectiveFrom) > at.getTime()) continue;
     if (!live || Date.parse(book.effectiveFrom) > Date.parse(live.effectiveFrom) || (book.effectiveFrom === live.effectiveFrom && book.version > live.version)) live = book;
   }
   return live;
@@ -147,7 +154,7 @@ export function liveBook<T extends Pick<PriceBook, 'currency' | 'version' | 'eff
 /** A suggested starting point for a new market's book, with the rate and its date shown. Never live. */
 export interface SuggestedPriceBook {
   book: PriceBook;
-  suggestedFrom: { currency: string; version: number; rate: string; rateDate: string };
+  suggestedFrom: { market: string; currency: string; version: number; rate: string; rateDate: string };
 }
 
 /**
@@ -155,12 +162,14 @@ export interface SuggestedPriceBook {
  * Kumar has a starting point to edit and confirm. Pactlab never derives or updates a live book this
  * way: the result is a draft, and the rate and date travel with it (T-170's rule, applied to pricing).
  */
-export function suggestConvertedBook(source: PriceBook, target: { currency: string; rate: string; rateDate: string; rounding: string; effectiveFrom: string }): SuggestedPriceBook {
+export function suggestConvertedBook(source: PriceBook, target: { market: string; rate: string; rateDate: string; rounding: string; effectiveFrom: string }): SuggestedPriceBook {
+  if (!isPricingMarket(target.market)) throw new PriceBookError([{ path: 'market', message: `A pricing market: ${PRICING_MARKETS.join(', ')}.` }]);
+  const currency = marketCurrency(target.market);
   const rate = toScaled(target.rate);
   const unit = toScaled(target.rounding);
   if (rate === null || rate <= 0n) throw new PriceBookError([{ path: 'rate', message: 'A positive rate.' }]);
   if (unit === null || unit <= 0n) throw new PriceBookError([{ path: 'rounding', message: 'A positive unit.' }]);
-  const decimals = Math.min(currencyMinorUnits(target.currency), 6);
+  const decimals = Math.min(currencyMinorUnits(currency), 6);
   const convert = (raw: string): string => {
     const value = toScaled(raw) ?? 0n;
     return fromScaled(roundToUnit(value * rate, 1n, unit), decimals);
@@ -168,7 +177,8 @@ export function suggestConvertedBook(source: PriceBook, target: { currency: stri
   const includes = (value: PriceBookAllowance): PriceBookAllowance => ({ documents: value.documents, aiBudget: convert(value.aiBudget) });
   return {
     book: {
-      currency: target.currency,
+      market: target.market,
+      currency,
       version: 1,
       effectiveFrom: target.effectiveFrom,
       fixedFee: convert(source.fixedFee),
@@ -178,6 +188,6 @@ export function suggestConvertedBook(source: PriceBook, target: { currency: stri
       pilotFlat: convert(source.pilotFlat),
       rounding: target.rounding,
     },
-    suggestedFrom: { currency: source.currency, version: source.version, rate: target.rate, rateDate: target.rateDate },
+    suggestedFrom: { market: source.market, currency: source.currency, version: source.version, rate: target.rate, rateDate: target.rateDate },
   };
 }
