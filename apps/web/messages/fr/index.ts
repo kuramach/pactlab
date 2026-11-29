@@ -23,6 +23,14 @@ import { regulatory } from './regulatory';
 import { foresight } from './foresight';
 import { engineering } from './engineering';
 import { documents } from './documents';
+import { spv } from './spv';
+import { energy } from './energy';
+import { healthcare } from './healthcare';
+import { catalog } from './catalog';
+import { ecommerce } from './ecommerce';
+import { telecom } from './telecom';
+import { syndication } from './syndication';
+import { pharma } from './pharma';
 import { common } from './common';
 import { consolePricing } from './consolePricing';
 import { featureRequests } from './featureRequests';
@@ -36,4 +44,4 @@ import { settings } from './settings';
 import { shell } from './shell';
 
 /** French (T-173): machine-made, awaiting a native speaker's review (docs/runbooks/app-translations.md). */
-export const fr: Localized<Messages> = { admin, appHome, appSettings, appShell, audit, comparables, dealsHub, designSystem, developers, notificationsInbox, pactWizard, reports, valuation, sources, finances, qoe, documents, engineering, foresight, regulatory, screening, criticals, claims, featureRequests, common, pact, home, findings, settings, profile, shell, notices, consolePricing, reseller };
+export const fr: Localized<Messages> = { admin, appHome, appSettings, appShell, audit, comparables, dealsHub, designSystem, developers, notificationsInbox, pactWizard, reports, valuation, sources, finances, qoe, documents, engineering, spv, energy, healthcare, catalog, ecommerce, telecom, syndication, pharma, foresight, regulatory, screening, criticals, claims, featureRequests, common, pact, home, findings, settings, profile, shell, notices, consolePricing, reseller };

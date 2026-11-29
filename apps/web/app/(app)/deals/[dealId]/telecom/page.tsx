@@ -1,8 +1,11 @@
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, type SectionAccent } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import type { I18n } from '../../../../../lib/i18n';
+import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet } from '../../_lib/api';
 import { OutcomeBanner } from '../../_lib/outcome';
+import { Slots } from '../../_lib/slots';
 import { ApiState } from '../../_lib/states';
 import { percentOf } from '../fintech/format';
 import { runChecks } from './actions';
@@ -76,13 +79,11 @@ const grouped = (value: string | null) => {
   return `${negative ? '−' : ''}${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${fraction && /[1-9]/.test(fraction) ? `.${fraction.slice(0, 2)}` : ''}`;
 };
 const CLAIM_BADGE = { VERIFIED: 'reviewed', CONTRADICTED: 'danger', UNVERIFIED: 'draft', WITHIN_TOLERANCE: 'draft' } as const;
-const CLAIM_WORD: Record<ClaimStatus, string> = { VERIFIED: 'verified', CONTRADICTED: 'contradicted', UNVERIFIED: 'unverified', WITHIN_TOLERANCE: 'close, not drafted' };
 const STATE_BADGE = { ENDS_BEFORE_CLOSING: 'danger', ENDS_IN_WINDOW: 'danger', RENEWS: 'reviewed', ENDS_LATER: 'reviewed', NO_END: 'draft' } as const;
-const OUTCOMES: Record<string, string> = {};
-const outcomeMessage = (outcome: string | undefined): Record<string, string> => {
+const outcomeMessage = (outcome: string | undefined, t: I18n): Record<string, string> => {
   const checks = outcome?.match(/^ok-checks-(\d+)$/);
-  if (checks) return { [checks[0]]: `Checks ran. ${checks[1]} new draft${checks[1] === '1' ? '' : 's'} on Findings. A person decides each one.` };
-  return OUTCOMES;
+  if (checks) return { [checks[0]]: t.plural(Number(checks[1]), t.m.telecom.checksRan) };
+  return {};
 };
 
 /**
@@ -93,6 +94,8 @@ const outcomeMessage = (outcome: string | undefined): Record<string, string> => 
  * into Findings. Documents, dates and arithmetic only; the buyer's own side.
  */
 export default async function TelecomPage({ params, searchParams }: { params: Promise<{ dealId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const t = await getI18n();
+  const c = t.m.telecom;
   const { dealId } = await params;
   const search = await searchParams;
   const outcome = typeof search['outcome'] === 'string' ? search['outcome'] : undefined;
@@ -102,7 +105,7 @@ export default async function TelecomPage({ params, searchParams }: { params: Pr
   const money = (value: string | null) => (value === null ? '—' : `${view.currency} ${grouped(value)}`);
   const cite = (source: Source) => (
     <Link className="underline" href={`/deals/${dealId}/documents?documentId=${source.documentId}&page=${source.pageNumber}`}>
-      {source.documentName ?? 'Document'} p.{source.pageNumber}
+      {source.documentName ?? c.document} {t.fill(c.page, { page: source.pageNumber })}
     </Link>
   );
   const claimFigure = (key: string, value: string | null) => (value === null ? '—' : key === 'SUBSCRIBERS' ? grouped(value) : key === 'CHURN' ? percentOf(value, 2) : money(value));
@@ -111,40 +114,39 @@ export default async function TelecomPage({ params, searchParams }: { params: Pr
 
   return (
     <div className="flex max-w-7xl flex-col gap-6">
-      <OutcomeBanner outcome={outcome} messages={outcomeMessage(outcome)} />
+      <OutcomeBanner outcome={outcome} messages={outcomeMessage(outcome, t)} />
       <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm">
-        <strong>Diligence support.</strong> {view.guardrail} {view.noInventedFigures} Only you and your team see this page; the seller never does.
+        <strong>{c.guardrailLead}</strong> {view.guardrail} {view.noInventedFigures} {c.visibility}
       </p>
 
-      <Section title="Subscribers, churn and ARPU" accent="indigo">
+      <Section title={c.subscribers.title} accent="indigo">
         {!trailing ? (
-          <p className="text-muted-foreground">No subscriber movements export yet. Import it on Sources (Industry data).</p>
+          <p className="text-muted-foreground">{c.subscribers.none}</p>
         ) : (
           <>
             <dl className="grid gap-3 sm:grid-cols-4">
-              <Figure label={`Subscribers, ${trailing.to}`} value={grouped(trailing.closing)} />
-              <Figure label="Monthly churn (disconnects ÷ opening)" value={percentOf(trailing.churn, 2)} />
-              <Figure label="ARPU a month" value={money(trailing.arpu)} />
-              <Figure label="Net additions" value={grouped(trailing.netAdditions)} />
+              <Figure label={t.fill(c.subscribers.closing, { date: trailing.to })} value={grouped(trailing.closing)} />
+              <Figure label={c.subscribers.churn} value={percentOf(trailing.churn, 2)} />
+              <Figure label={c.subscribers.arpu} value={money(trailing.arpu)} />
+              <Figure label={c.subscribers.net} value={grouped(trailing.netAdditions)} />
             </dl>
             <p className="text-muted-foreground">
-              From {view.subscribers.movementRows} rows of the subscriber movements export, {trailing.from} to {trailing.to}: {grouped(trailing.adds)} gross additions and {grouped(trailing.disconnects)} disconnects on {grouped(trailing.opening)} opening subscribers, {money(trailing.revenue)} of service revenue.
-              {trailing.missing.length ? ` Missing months: ${trailing.missing.join(', ')}.` : ''}
+              {t.fill(c.subscribers.from, { rows: view.subscribers.movementRows, from: trailing.from, to: trailing.to, adds: grouped(trailing.adds), disconnects: grouped(trailing.disconnects), opening: grouped(trailing.opening), revenue: money(trailing.revenue), missing: trailing.missing.length ? t.fill(c.missingMonths, { months: trailing.missing.join(', ') }) : '' })}
             </p>
           </>
         )}
         {view.subscribers.years.length === 0 ? (
-          <p className="text-muted-foreground">No complete calendar year in the export yet; a year is read only when all twelve months are there.</p>
+          <p className="text-muted-foreground">{c.subscribers.noYears}</p>
         ) : (
           <table className="w-full text-left">
-            <caption className="sr-only">Closing subscribers, monthly churn, ARPU and service revenue by calendar year, from the subscriber movements export</caption>
+            <caption className="sr-only">{c.subscribers.caption}</caption>
             <thead>
               <tr className="text-xs text-muted-foreground">
-                <th scope="col">Year</th>
-                <th scope="col" className="text-right">Closing subscribers</th>
-                <th scope="col" className="text-right">Monthly churn</th>
-                <th scope="col" className="text-right">ARPU</th>
-                <th scope="col" className="text-right">Service revenue</th>
+                <th scope="col">{c.subscribers.year}</th>
+                <th scope="col" className="text-right">{c.subscribers.closingColumn}</th>
+                <th scope="col" className="text-right">{c.subscribers.churnColumn}</th>
+                <th scope="col" className="text-right">{c.subscribers.arpuColumn}</th>
+                <th scope="col" className="text-right">{c.subscribers.revenue}</th>
               </tr>
             </thead>
             <tbody>
@@ -162,16 +164,25 @@ export default async function TelecomPage({ params, searchParams }: { params: Pr
         )}
       </Section>
 
-      <Section title="Subscriber claims" accent="violet">
+      <Section title={c.claims.title} accent="violet">
         {view.claims.length === 0 ? (
-          <p className="text-muted-foreground">{view.documentsRead ? 'No subscriber, churn or ARPU claim found in the documents.' : 'No documents read yet: the deck’s claims are checked once it is uploaded.'}</p>
+          <p className="text-muted-foreground">{view.documentsRead ? c.claims.noneRead : c.claims.noneUnread}</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {view.claims.map((claim) => (
               <li key={claim.key} className="rounded-lg border border-border p-3">
                 <p>
-                  <Badge variant={CLAIM_BADGE[claim.status]}>{CLAIM_WORD[claim.status]}</Badge> {claim.label}: stated {claimFigure(claim.key, claim.stated)}
-                  {claim.annual ? ' a year (compared as a twelfth a month)' : ''}, measured {claimFigure(claim.key, claim.measured)}. {claim.source ? <>“{claim.source.quote}” ({cite(claim.source)})</> : null}
+                  <Slots
+                    text={c.claims.line}
+                    slots={{
+                      badge: <Badge variant={CLAIM_BADGE[claim.status]}>{c.claims.words[claim.status]}</Badge>,
+                      label: claim.label,
+                      stated: claimFigure(claim.key, claim.stated),
+                      annual: claim.annual ? c.claims.annual : '',
+                      measured: claimFigure(claim.key, claim.measured),
+                      source: claim.source ? <Slots text={c.claims.quoted} slots={{ quote: claim.source.quote, source: cite(claim.source) }} /> : '',
+                    }}
+                  />
                 </p>
               </li>
             ))}
@@ -179,36 +190,41 @@ export default async function TelecomPage({ params, searchParams }: { params: Pr
         )}
       </Section>
 
-      <Section title="Rights and carriage register" accent="cobalt">
+      <Section title={c.rights.title} accent="cobalt">
         <p className="text-muted-foreground">
           {rights.from
-            ? `Measured from ${rights.from.basis === 'EXPECTED_CLOSING' ? 'the expected closing' : 'the latest month in the exports (no closing date is stated)'}, ${rights.from.date}, to ${rights.windowEnd}. `
-            : 'No exports or closing date yet to measure from. '}
-          An agreement is material at {percentOf(rights.materialShare, 0)} of trailing revenue or more{rights.revenue ? ` (${money(rights.revenue.total)}, ${rights.revenue.from} to ${rights.revenue.to})` : ''}. An agreement’s own end date governs over the register.
-          {rights.from?.source ? <> “{rights.from.source.quote}” ({cite(rights.from.source)})</> : null}
+            ? t.fill(c.rights.measuredFrom, { basis: rights.from.basis === 'EXPECTED_CLOSING' ? c.rights.expectedClosing : c.rights.latestMonth, date: rights.from.date, end: rights.windowEnd ?? '' })
+            : c.rights.noMeasure}
+          {t.fill(c.rights.material, { share: percentOf(rights.materialShare, 0), revenue: rights.revenue ? t.fill(c.rights.revenue, { total: money(rights.revenue.total), from: rights.revenue.from, to: rights.revenue.to }) : '' })}
+          {rights.from?.source ? (
+            <>
+              {' '}
+              <Slots text={c.claims.quoted} slots={{ quote: rights.from.source.quote, source: cite(rights.from.source) }} />
+            </>
+          ) : null}
         </p>
-        {!view.documentsRead ? <p className="text-muted-foreground">No documents read yet: end dates are the register’s until the agreements are uploaded.</p> : null}
+        {!view.documentsRead ? <p className="text-muted-foreground">{c.rights.noDocuments}</p> : null}
         {rights.agreements.length === 0 ? (
-          <p className="text-muted-foreground">No rights and carriage register yet. Import it on Sources (Industry data).</p>
+          <p className="text-muted-foreground">{c.rights.none}</p>
         ) : (
           <>
             <table className="w-full text-left">
-              <caption className="sr-only">Content, affiliate, carriage and sports-rights agreements, their annual value and end date against the window after the closing</caption>
+              <caption className="sr-only">{c.rights.caption}</caption>
               <thead>
                 <tr className="text-xs text-muted-foreground">
-                  <th scope="col">Agreement</th>
-                  <th scope="col">Kind</th>
-                  <th scope="col" className="text-right">Annual value</th>
-                  <th scope="col" className="text-right">Of revenue</th>
-                  <th scope="col">Ends</th>
-                  <th scope="col">Against the closing</th>
+                  <th scope="col">{c.rights.agreement}</th>
+                  <th scope="col">{c.rights.kind}</th>
+                  <th scope="col" className="text-right">{c.rights.annualValue}</th>
+                  <th scope="col" className="text-right">{c.rights.ofRevenue}</th>
+                  <th scope="col">{c.rights.ends}</th>
+                  <th scope="col">{c.rights.againstClosing}</th>
                 </tr>
               </thead>
               <tbody>
                 {rights.agreements.map((agreement) => (
                   <tr key={agreement.agreementId} className="border-t border-border align-top">
                     <td>
-                      {agreement.agreementId} · {agreement.counterparty} {agreement.material ? <Badge variant="draft">material</Badge> : null}
+                      {agreement.agreementId} · {agreement.counterparty} {agreement.material ? <Badge variant="draft">{c.rights.materialBadge}</Badge> : null}
                     </td>
                     <td>
                       {agreement.kind}
@@ -220,51 +236,52 @@ export default async function TelecomPage({ params, searchParams }: { params: Pr
                       {agreement.endsOn ?? '—'}
                       {agreement.endBasis === 'DOCUMENT' && agreement.source ? (
                         <span className="block text-xs text-muted-foreground">
-                          from {cite(agreement.source)}
-                          {agreement.registerEndsOn && agreement.registerEndsOn !== agreement.endsOn ? `; the register says ${agreement.registerEndsOn}` : ''}
+                          <Slots
+                            text={c.rights.from}
+                            slots={{ source: cite(agreement.source), register: agreement.registerEndsOn && agreement.registerEndsOn !== agreement.endsOn ? t.fill(c.rights.registerSays, { date: agreement.registerEndsOn }) : '' }}
+                          />
                         </span>
                       ) : agreement.endBasis === 'REGISTER' ? (
-                        <span className="block text-xs text-muted-foreground">from the register</span>
+                        <span className="block text-xs text-muted-foreground">{c.rights.fromRegister}</span>
                       ) : null}
                     </td>
                     <td>
                       <Badge variant={STATE_BADGE[agreement.state]}>{agreement.stateLabel}</Badge>
-                      {agreement.monthsAfter !== null && agreement.state === 'ENDS_IN_WINDOW' ? <span className="block text-xs text-muted-foreground">{agreement.monthsAfter} months after</span> : null}
-                      {agreement.renewalSource ? <span className="block text-xs text-muted-foreground">Renewal: {cite(agreement.renewalSource)}</span> : null}
+                      {agreement.monthsAfter !== null && agreement.state === 'ENDS_IN_WINDOW' ? <span className="block text-xs text-muted-foreground">{t.fill(c.rights.monthsAfter, { count: agreement.monthsAfter })}</span> : null}
+                      {agreement.renewalSource ? <span className="block text-xs text-muted-foreground"><Slots text={c.rights.renewal} slots={{ source: cite(agreement.renewalSource) }} /></span> : null}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {rights.agreementsTotal > rights.agreements.length ? <p className="text-muted-foreground">Showing the {rights.agreements.length} largest of {rights.agreementsTotal}.</p> : null}
+            {rights.agreementsTotal > rights.agreements.length ? <p className="text-muted-foreground">{t.fill(c.rights.showing, { shown: rights.agreements.length, total: rights.agreementsTotal })}</p> : null}
           </>
         )}
       </Section>
 
-      <Section title="Advertising and affiliate revenue by counterparty" accent="teal">
+      <Section title={c.concentration.title} accent="teal">
         {view.concentration.streams.length === 0 ? (
-          <p className="text-muted-foreground">No advertising or affiliate revenue by counterparty yet. Import it on Sources (Industry data).</p>
+          <p className="text-muted-foreground">{c.concentration.none}</p>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {view.concentration.streams.map((stream) => (
               <div key={stream.stream} className="flex flex-col gap-2">
                 <table className="w-full text-left">
                   <caption className="text-left text-xs text-muted-foreground">
-                    {stream.label}, {stream.from} to {stream.to}: {money(stream.total)}
-                    {stream.missing.length ? `. Missing months: ${stream.missing.join(', ')}` : ''}
+                    {t.fill(c.concentration.caption, { label: stream.label, from: stream.from, to: stream.to, total: money(stream.total), missing: stream.missing.length ? t.fill(c.concentration.captionMissing, { months: stream.missing.join(', ') }) : '' })}
                   </caption>
                   <thead>
                     <tr className="text-xs text-muted-foreground">
-                      <th scope="col">Counterparty</th>
-                      <th scope="col" className="text-right">Revenue</th>
-                      <th scope="col" className="text-right">Share</th>
+                      <th scope="col">{c.concentration.counterparty}</th>
+                      <th scope="col" className="text-right">{c.concentration.revenue}</th>
+                      <th scope="col" className="text-right">{c.concentration.share}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {stream.counterparties.map((entry) => (
                       <tr key={entry.counterparty} className="border-t border-border">
                         <td>
-                          {entry.counterparty} {entry.share && Number(entry.share) >= Number(view.concentration.threshold) ? <Badge variant="danger">dominant</Badge> : null}
+                          {entry.counterparty} {entry.share && Number(entry.share) >= Number(view.concentration.threshold) ? <Badge variant="danger">{c.concentration.dominant}</Badge> : null}
                         </td>
                         <td className="text-right" data-numeric>{money(entry.amount)}</td>
                         <td className="text-right" data-numeric>{percentOf(entry.share, 1)}</td>
@@ -272,28 +289,28 @@ export default async function TelecomPage({ params, searchParams }: { params: Pr
                     ))}
                   </tbody>
                 </table>
-                {stream.counterpartiesTotal > stream.counterparties.length ? <p className="text-muted-foreground">Showing the {stream.counterparties.length} largest of {stream.counterpartiesTotal}.</p> : null}
+                {stream.counterpartiesTotal > stream.counterparties.length ? <p className="text-muted-foreground">{t.fill(c.concentration.showing, { shown: stream.counterparties.length, total: stream.counterpartiesTotal })}</p> : null}
               </div>
             ))}
           </div>
         )}
-        <p className="text-muted-foreground">One counterparty at {percentOf(view.concentration.threshold, 0)} of its stream or more is drafted as a finding.</p>
+        <p className="text-muted-foreground">{t.fill(c.concentration.note, { threshold: percentOf(view.concentration.threshold, 0) })}</p>
       </Section>
 
-      <Section title="Content cost and capex against ARPU" accent="bronze">
+      <Section title={c.squeeze.title} accent="bronze">
         {view.squeeze.years.length === 0 ? (
-          <p className="text-muted-foreground">Needs the P&L and the subscriber movements export for the same complete years; capital expenditure by year adds capex intensity.</p>
+          <p className="text-muted-foreground">{c.squeeze.none}</p>
         ) : (
           <>
             <table className="w-full text-left">
-              <caption className="sr-only">ARPU, content cost per subscriber and capex intensity by year</caption>
+              <caption className="sr-only">{c.squeeze.caption}</caption>
               <thead>
                 <tr className="text-xs text-muted-foreground">
-                  <th scope="col">Year</th>
-                  <th scope="col" className="text-right">ARPU a month</th>
-                  <th scope="col" className="text-right">Content per subscriber a month</th>
-                  <th scope="col" className="text-right">Capex</th>
-                  <th scope="col" className="text-right">Capex ÷ revenue</th>
+                  <th scope="col">{c.squeeze.year}</th>
+                  <th scope="col" className="text-right">{c.squeeze.arpu}</th>
+                  <th scope="col" className="text-right">{c.squeeze.content}</th>
+                  <th scope="col" className="text-right">{c.squeeze.capex}</th>
+                  <th scope="col" className="text-right">{c.squeeze.intensity}</th>
                 </tr>
               </thead>
               <tbody>
@@ -308,31 +325,31 @@ export default async function TelecomPage({ params, searchParams }: { params: Pr
                 ))}
               </tbody>
             </table>
-            <p className="text-muted-foreground">{view.squeeze.arpuFlat ? 'ARPU is flat or falling across these years: rising costs per subscriber come out of the margin.' : 'ARPU rose across these years.'}</p>
+            <p className="text-muted-foreground">{view.squeeze.arpuFlat ? c.squeeze.flat : c.squeeze.rose}</p>
           </>
         )}
       </Section>
 
-      <Section title="P&L by year" accent="plum">
+      <Section title={c.pnl.title} accent="plum">
         {view.trend.years.length === 0 ? (
-          <p className="text-muted-foreground">No P&L imported yet. Import one or more fiscal years on Sources (Profit and loss); every year imported is read.</p>
+          <p className="text-muted-foreground">{c.pnl.none}</p>
         ) : (
           <>
             <table className="w-full text-left">
-              <caption className="sr-only">Revenue, margins and key expense ratios by fiscal year, from the imported P&L</caption>
+              <caption className="sr-only">{c.pnl.caption}</caption>
               <thead>
                 <tr className="text-xs text-muted-foreground">
-                  <th scope="col">Year</th>
-                  <th scope="col" className="text-right">Revenue</th>
-                  <th scope="col" className="text-right">Growth</th>
-                  <th scope="col" className="text-right">Gross margin</th>
-                  <th scope="col" className="text-right">Operating margin</th>
+                  <th scope="col">{c.pnl.year}</th>
+                  <th scope="col" className="text-right">{c.pnl.revenue}</th>
+                  <th scope="col" className="text-right">{c.pnl.growth}</th>
+                  <th scope="col" className="text-right">{c.pnl.grossMargin}</th>
+                  <th scope="col" className="text-right">{c.pnl.operatingMargin}</th>
                   {view.trend.years[0]?.ratios.map((ratio) => (
                     <th key={ratio.key} scope="col" className="text-right">
-                      {ratio.label} ÷ revenue
+                      {t.fill(c.pnl.ratio, { label: ratio.label })}
                     </th>
                   ))}
-                  <th scope="col">From</th>
+                  <th scope="col">{c.pnl.from}</th>
                 </tr>
               </thead>
               <tbody>
@@ -347,26 +364,26 @@ export default async function TelecomPage({ params, searchParams }: { params: Pr
                       <td key={ratio.key} className="text-right" data-numeric>{percentOf(ratio.ratio, 1)}</td>
                     ))}
                     <td className="text-xs text-muted-foreground">
-                      {year.lines} rows, {year.files.map((file) => file.fileName).join(', ') || 'no file'}
+                      {t.fill(c.pnl.rows, { rows: year.lines, files: year.files.map((file) => file.fileName).join(', ') || c.pnl.noFile })}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {view.trend.years.length === 1 ? <p className="text-muted-foreground">One fiscal year imported: there is no trend yet. Import earlier years to read one.</p> : null}
-            {view.trend.partialYears.length ? <p className="text-muted-foreground">Left out because not every month is imported: {view.trend.partialYears.join(', ')}.</p> : null}
+            {view.trend.years.length === 1 ? <p className="text-muted-foreground">{c.pnl.oneYear}</p> : null}
+            {view.trend.partialYears.length ? <p className="text-muted-foreground">{t.fill(c.pnl.partial, { years: view.trend.partialYears.join(', ') })}</p> : null}
           </>
         )}
-        <Conventions items={[...view.conventions, ...view.trend.conventions]} />
+        <Conventions label={c.conventions} items={[...view.conventions, ...view.trend.conventions]} />
       </Section>
 
       {view.canRunChecks ? (
-        <Section title="Telecom and media checks" accent="moss">
+        <Section title={c.checks.title} accent="moss">
           <p className="text-muted-foreground">
-            Runs the pack&apos;s rules over billing, subscribers by month, subscriber movements, the rights register, advertising and affiliate revenue, capex, the P&L and documents: reported against billed subscribers, the subscriber claims, the rights window, counterparty concentration, content cost and capex against ARPU and the multi-year trend. Drafts go to Findings; running again adds nothing already drafted.
+            {c.checks.body}
           </p>
           <form action={runChecks.bind(null, dealId)}>
-            <Button type="submit">Run telecom and media checks</Button>
+            <Button type="submit">{c.checks.run}</Button>
           </form>
         </Section>
       ) : null}
@@ -396,10 +413,10 @@ function Figure({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Conventions({ items }: { items: readonly string[] }) {
+function Conventions({ items, label }: { items: readonly string[]; label: string }) {
   return (
     <details className="text-xs text-muted-foreground">
-      <summary className="cursor-pointer">How this is computed</summary>
+      <summary className="cursor-pointer">{label}</summary>
       <ul className="mt-1 list-disc pl-5">
         {items.map((item) => (
           <li key={item}>{item}</li>

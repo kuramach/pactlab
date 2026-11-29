@@ -3,10 +3,13 @@ import { ACCREDITATION_STATUS_LABELS, ACCREDITATION_STATUSES, type Accreditation
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import type { I18n } from '../../../../../lib/i18n';
+import { getI18n } from '../../../../../lib/i18n/server';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../../../_components/pager';
 import { formatRatio } from '../../../metrics/_lib/format';
 import { apiGet } from '../../_lib/api';
 import { OutcomeBanner } from '../../_lib/outcome';
+import { Slots } from '../../_lib/slots';
 import { ApiState } from '../../_lib/states';
 import { dealViewer } from '../../_lib/viewer';
 import { addSeat, inviteInvestor, publish, runChecks, saveVehicle, updateAccreditation, withdrawSeat } from './actions';
@@ -100,25 +103,15 @@ interface Mine {
   view: { version: number; publishedAt: string; contentSha256: string; content: InvestorContent } | null;
 }
 
-const OUTCOMES: Record<string, string> = {
-  'ok-vehicle': 'Saved. The return scenarios now run on these exit paths.',
-  'ok-seat': 'Seat added. Run the SPV checks to see whether every investor meets the vehicle’s exemption.',
-  'ok-accreditation': 'Recorded. Pactlab tracks what the specialist found; it determines nothing.',
-  'ok-withdrawn': 'Seat withdrawn. Its people no longer reach the pact.',
-  'ok-invited': 'Invitation sent. They join this pact only, as that investor.',
-  'ok-invited-unsent': 'Invitation created, but the email could not be sent. Try again later.',
-  'already-invited': 'That address already has an invitation waiting.',
-  reference: 'Another seat already has that reference.',
-  vehicle: 'Name the vehicle first: the investor view needs it.',
-  invalid: 'Check the fields and try again.',
-  forbidden: 'Only the deal lead can publish the investor view.',
-};
-const outcomeMessage = (outcome: string | undefined): Record<string, string> => {
+type Copy = I18n['m']['spv'];
+
+const outcomeMessage = (outcome: string | undefined, t: I18n): Record<string, string> => {
+  const c = t.m.spv;
   const checks = outcome?.match(/^ok-checks-(\d+)$/);
-  if (checks) return { [checks[0]]: `Checks ran. ${checks[1]} new draft${checks[1] === '1' ? '' : 's'} on Findings. A person decides each one.` };
+  if (checks) return { [checks[0]]: t.plural(Number(checks[1]), c.checksRan) };
   const published = outcome?.match(/^ok-published-(\d+)$/);
-  if (published) return { [published[0]]: `Published version ${published[1]}. Investors now see it; it never changes.` };
-  return OUTCOMES;
+  if (published) return { [published[0]]: t.fill(c.published, { version: published[1] ?? '' }) };
+  return c.outcomes;
 };
 const grouped = (value: string | null) => {
   if (value === null) return '—';
@@ -127,7 +120,7 @@ const grouped = (value: string | null) => {
 };
 const inputClass = 'rounded-md border border-border bg-background px-2 py-1 text-sm';
 const CLAIM_BADGE: Record<string, 'reviewed' | 'danger' | 'draft'> = { VERIFIED: 'reviewed', CONTRADICTED: 'danger', UNVERIFIED: 'draft' };
-const tie = (ties: boolean | null) => (ties === null ? <Badge variant="draft">not stated</Badge> : ties ? <Badge variant="reviewed">ties</Badge> : <Badge variant="danger">does not tie</Badge>);
+const tie = (ties: boolean | null, c: Copy['round']) => (ties === null ? <Badge variant="draft">{c.notStated}</Badge> : ties ? <Badge variant="reviewed">{c.ties}</Badge> : <Badge variant="danger">{c.doesNotTie}</Badge>);
 
 /**
  * Startup equity SPV (T-141). The organizer sees the round verification, the claims register, the
@@ -135,11 +128,13 @@ const tie = (ties: boolean | null) => (ties === null ? <Badge variant="draft">no
  * their own seat and the latest published view. Diligence support only.
  */
 export default async function SpvPage({ params, searchParams }: { params: Promise<{ dealId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const t = await getI18n();
+  const c = t.m.spv;
   const { dealId } = await params;
   const search = await searchParams;
   const outcome = typeof search['outcome'] === 'string' ? search['outcome'] : undefined;
   const viewer = await dealViewer(dealId);
-  if (viewer.role === 'INVESTOR') return <InvestorPage dealId={dealId} />;
+  if (viewer.role === 'INVESTOR') return <InvestorPage dealId={dealId} t={t} />;
 
   const seatsAt = readPage(search, 'seats');
   const preview = search['preview'] === '1';
@@ -156,7 +151,7 @@ export default async function SpvPage({ params, searchParams }: { params: Promis
     citation ? (
       <span className="text-muted-foreground">
         <Link className="underline" href={`/deals/${dealId}/documents?documentId=${citation.documentId}&page=${citation.pageNumber}`}>
-          {citation.documentName ?? 'Document'} p.{citation.pageNumber}
+          {citation.documentName ?? c.document} {t.fill(c.page, { page: citation.pageNumber })}
         </Link>
         : “{citation.quote}”
       </span>
@@ -164,63 +159,63 @@ export default async function SpvPage({ params, searchParams }: { params: Promis
 
   return (
     <div className="flex max-w-7xl flex-col gap-6">
-      <OutcomeBanner outcome={outcome} messages={outcomeMessage(outcome)} />
+      <OutcomeBanner outcome={outcome} messages={outcomeMessage(outcome, t)} />
       <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm">
-        <strong>Diligence support.</strong> {view.guardrail} {view.noInventedFigures} Only you and your team see this page; investors see only the view you publish, and the startup never sees the investor list.
+        <strong>{c.guardrailLead}</strong> {view.guardrail} {view.noInventedFigures} {c.visibility}
       </p>
 
-      <Section title="The vehicle">
+      <Section title={c.vehicle.title}>
         {view.canEdit ? (
           <form action={saveVehicle.bind(null, dealId)} className="grid gap-2 sm:grid-cols-5">
             <label className="flex flex-col gap-1 text-xs font-medium sm:col-span-2">
-              Vehicle name
+              {c.vehicle.name}
               <input name="vehicleName" required defaultValue={view.vehicle?.vehicleName ?? ''} className={inputClass} />
             </label>
             {(['downside', 'base', 'upside'] as const).map((key) => (
               <label key={key} className="flex flex-col gap-1 text-xs font-medium">
-                {key === 'downside' ? 'Downside' : key === 'base' ? 'Base' : 'Upside'} exit (× post-money)
-                <input name={`${key}Multiple`} defaultValue={view.vehicle?.[key] ?? ''} inputMode="decimal" placeholder="e.g. 3" className={inputClass} />
+                {c.vehicle.exitLabels[key]}
+                <input name={`${key}Multiple`} defaultValue={view.vehicle?.[key] ?? ''} inputMode="decimal" placeholder={c.vehicle.exitPlaceholder} className={inputClass} />
               </label>
             ))}
             <div className="sm:col-span-5">
               <Button type="submit" size="sm">
-                Save the vehicle
+                {c.vehicle.save}
               </Button>
             </div>
           </form>
         ) : (
-          <p>{view.vehicle?.vehicleName ?? 'Not named yet.'}</p>
+          <p>{view.vehicle?.vehicleName ?? c.vehicle.notNamed}</p>
         )}
-        <p className="text-xs text-muted-foreground">Exit paths are your stated assumptions: the company’s equity value at exit as a multiple of the round’s post-money. The scenarios below are computed from them, never promised.</p>
+        <p className="text-xs text-muted-foreground">{c.vehicle.note}</p>
         {view.canEdit ? (
           <form action={runChecks.bind(null, dealId)}>
             <Button type="submit" size="sm" variant="outline">
-              Run SPV checks
+              {c.vehicle.runChecks}
             </Button>
           </form>
         ) : null}
       </Section>
 
-      <RoundSection check={view.round.check} money={money} citations={<>{cite(view.round.citations.postRoundShares)}</>} />
-      <ClaimsSection claims={view.claims} />
-      <EconomicsSection economics={view.economics} money={money} />
-      <ScenariosSection scenarios={view.scenarios} money={money} label={view.scenarioLabel} />
+      <RoundSection c={c} t={t} check={view.round.check} money={money} citations={<>{cite(view.round.citations.postRoundShares)}</>} />
+      <ClaimsSection c={c.claims} claims={view.claims} />
+      <EconomicsSection conventions={c.conventions} c={c.economics} economics={view.economics} money={money} />
+      <ScenariosSection c={c.scenarios} scenarios={view.scenarios} money={money} label={view.scenarioLabel} />
 
-      <Section title="Side letters (organizer only)">
+      <Section title={c.sideLetters.title}>
         {view.sideLetters.length === 0 ? (
-          <p className="text-muted-foreground">No side letters in the evidence.</p>
+          <p className="text-muted-foreground">{c.sideLetters.none}</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {view.sideLetters.map((letter) => (
               <li key={letter.documentId} className="rounded-md border border-border p-2">
                 <p>
-                  <strong>{letter.investorRef ?? 'An investor'}</strong> — {letter.documentName ?? 'Side letter'} {letter.disclosed ? <Badge variant="reviewed">summary discloses side letters</Badge> : letter.effects.some((effect) => effect.economic) ? <Badge variant="danger">economics not disclosed</Badge> : null}
+                  <strong>{letter.investorRef ?? c.sideLetters.anInvestor}</strong> — {letter.documentName ?? c.sideLetters.sideLetter} {letter.disclosed ? <Badge variant="reviewed">{c.sideLetters.disclosed}</Badge> : letter.effects.some((effect) => effect.economic) ? <Badge variant="danger">{c.sideLetters.notDisclosed}</Badge> : null}
                 </p>
                 <ul className="list-disc pl-5">
                   {letter.effects.map((effect) => (
                     <li key={effect.kind}>
                       {effect.kind.toLowerCase().replaceAll('_', ' ')}
-                      {effect.economic ? ' (economic)' : ''}: {cite(effect.citation)}
+                      {effect.economic ? ` ${c.sideLetters.economic}` : ''}: {cite(effect.citation)}
                     </li>
                   ))}
                 </ul>
@@ -228,95 +223,95 @@ export default async function SpvPage({ params, searchParams }: { params: Promis
             ))}
           </ul>
         )}
-        <p className="text-xs text-muted-foreground">One investor’s terms never appear in another investor’s view: side letters are never part of the published view.</p>
+        <p className="text-xs text-muted-foreground">{c.sideLetters.note}</p>
       </Section>
 
-      <Section title="Offering and accreditation">
+      <Section title={c.offering.title}>
         <p>
           {view.offering.exemptionLabel ? (
             <>
               <strong>{view.offering.exemptionLabel}</strong> {cite(view.offering.exemptionCitation)}
             </>
           ) : (
-            'No document states the vehicle’s exemption yet.'
+            c.offering.noExemption
           )}
         </p>
-        <p>{view.offering.formD ? <>Form D on file: {cite(view.offering.formD)}</> : <Badge variant="danger">No Form D filing evidence</Badge>}</p>
+        <p>{view.offering.formD ? <>{c.offering.formD} {cite(view.offering.formD)}</> : <Badge variant="danger">{c.offering.noFormD}</Badge>}</p>
         {view.offering.seatsSufficient !== null ? (
           <p>
-            {view.offering.seatsSufficient} of {view.offering.seats} active investor{view.offering.seats === 1 ? '' : 's'} recorded as enough for the exemption. Accreditation is tracked, never determined: verification is a specialist’s.
+            {t.plural(view.offering.seats, c.offering.sufficient, { sufficient: view.offering.seatsSufficient })}
           </p>
         ) : null}
       </Section>
 
-      <Section title="Investor seats">
+      <Section title={c.seats.title}>
         {seats.kind !== 'ok' ? (
           <ApiState result={seats} />
         ) : seats.data.items.length === 0 ? (
-          <p className="text-muted-foreground">No seats yet. Add each investor below.</p>
+          <p className="text-muted-foreground">{c.seats.none}</p>
         ) : (
           <>
             <table className="w-full text-left">
-              <caption className="sr-only">Investor seats</caption>
+              <caption className="sr-only">{c.seats.title}</caption>
               <thead>
                 <tr className="text-xs text-muted-foreground">
-                  <th scope="col">Investor</th>
-                  <th scope="col" className="text-right">Commitment</th>
-                  <th scope="col">Accreditation</th>
-                  <th scope="col">On the pact</th>
+                  <th scope="col">{c.seats.investor}</th>
+                  <th scope="col" className="text-right">{c.seats.commitment}</th>
+                  <th scope="col">{c.seats.accreditation}</th>
+                  <th scope="col">{c.seats.onThePact}</th>
                 </tr>
               </thead>
               <tbody>
                 {seats.data.items.map((seat) => (
                   <tr key={seat.id} className="border-t border-border align-top">
                     <td>
-                      {seat.label} <span className="text-xs text-muted-foreground">{seat.reference}</span> {seat.status === 'WITHDRAWN' ? <Badge variant="draft">withdrawn</Badge> : null}
+                      {seat.label} <span className="text-xs text-muted-foreground">{seat.reference}</span> {seat.status === 'WITHDRAWN' ? <Badge variant="draft">{c.seats.withdrawn}</Badge> : null}
                     </td>
                     <td className="text-right" data-numeric>{seat.commitment ? formatAmount(seat.commitment, seat.currency, { fraction: 'trim' }) : '—'}</td>
                     <td>
-                      {seat.accreditationLabel} {seat.sufficient === false ? <Badge variant="danger">not enough for the exemption</Badge> : null}
+                      {seat.accreditationLabel} {seat.sufficient === false ? <Badge variant="danger">{c.seats.notEnough}</Badge> : null}
                       {seat.accreditationUrl ? (
                         <>
                           {' '}
                           <a className="underline" href={seat.accreditationUrl} rel="noreferrer noopener" target="_blank">
-                            {seat.accreditationProvider ?? 'Verification'}
+                            {seat.accreditationProvider ?? c.seats.verification}
                           </a>
                         </>
                       ) : null}
                       {view.canEdit && seat.status === 'ACTIVE' ? (
                         <details>
-                          <summary className="cursor-pointer text-xs">Record accreditation</summary>
+                          <summary className="cursor-pointer text-xs">{c.seats.record}</summary>
                           <form action={updateAccreditation.bind(null, dealId, seat.id)} className="mt-1 flex flex-col gap-1">
-                            <select name="accreditationStatus" aria-label="Accreditation status" defaultValue={seat.accreditationStatus} className={inputClass}>
+                            <select name="accreditationStatus" aria-label={c.seats.accreditationStatus} defaultValue={seat.accreditationStatus} className={inputClass}>
                               {ACCREDITATION_STATUSES.map((status) => (
                                 <option key={status} value={status}>
                                   {ACCREDITATION_STATUS_LABELS[status]}
                                 </option>
                               ))}
                             </select>
-                            <input name="accreditationProvider" aria-label="Verification provider" placeholder="Verification provider" defaultValue={seat.accreditationProvider ?? ''} className={inputClass} />
-                            <input name="accreditationUrl" aria-label="Link to the verification" placeholder="https://…" defaultValue={seat.accreditationUrl ?? ''} className={inputClass} />
-                            <input name="accreditationEvidence" aria-label="Evidence pointer" placeholder="Evidence pointer (e.g. letter ref.)" defaultValue={seat.accreditationEvidence ?? ''} className={inputClass} />
+                            <input name="accreditationProvider" aria-label={c.seats.provider} placeholder={c.seats.provider} defaultValue={seat.accreditationProvider ?? ''} className={inputClass} />
+                            <input name="accreditationUrl" aria-label={c.seats.url} placeholder={c.seats.urlPlaceholder} defaultValue={seat.accreditationUrl ?? ''} className={inputClass} />
+                            <input name="accreditationEvidence" aria-label={c.seats.evidence} placeholder={c.seats.evidencePlaceholder} defaultValue={seat.accreditationEvidence ?? ''} className={inputClass} />
                             <Button type="submit" size="sm" variant="outline">
-                              Record
+                              {c.seats.recordButton}
                             </Button>
                           </form>
                         </details>
                       ) : null}
                     </td>
                     <td>
-                      {seat.member === 'JOINED' ? 'Joined' : seat.member === 'INVITED' ? 'Invited' : 'Not invited'}
+                      {c.seats.member[seat.member]}
                       {view.canEdit && seat.status === 'ACTIVE' ? (
                         <>
                           <form action={inviteInvestor.bind(null, dealId, seat.id)} className="mt-1 flex gap-1">
-                            <input name="email" type="email" required aria-label={`Invite to ${seat.reference}`} placeholder="email" className={inputClass} />
+                            <input name="email" type="email" required aria-label={t.fill(c.seats.inviteTo, { reference: seat.reference })} placeholder={c.seats.email} className={inputClass} />
                             <Button type="submit" size="sm" variant="outline">
-                              Invite
+                              {c.seats.invite}
                             </Button>
                           </form>
                           <form action={withdrawSeat.bind(null, dealId, seat.id)} className="mt-1">
                             <Button type="submit" size="sm" variant="ghost">
-                              Withdraw seat
+                              {c.seats.withdraw}
                             </Button>
                           </form>
                         </>
@@ -326,15 +321,15 @@ export default async function SpvPage({ params, searchParams }: { params: Promis
                 ))}
               </tbody>
             </table>
-            <Pager label="Seat pages" base={base} links={pagerLinks({ ...seats.data, itemCount: seats.data.items.length }, seatsAt, keepParams(search), 'seats')} />
+            <Pager label={c.seats.pages} base={base} links={pagerLinks({ ...seats.data, itemCount: seats.data.items.length }, seatsAt, keepParams(search), 'seats')} />
           </>
         )}
         {view.canEdit ? (
           <form action={addSeat.bind(null, dealId)} className="grid gap-2 sm:grid-cols-5">
-            <input name="label" required aria-label="Investor name" placeholder="Investor (firm or person)" className={`${inputClass} sm:col-span-2`} />
-            <input name="reference" required aria-label="Reference" placeholder="Reference, e.g. INV-06" className={inputClass} />
-            <input name="commitment" aria-label="Commitment" placeholder={`Commitment (${view.currency})`} inputMode="decimal" className={inputClass} />
-            <select name="accreditationStatus" aria-label="Accreditation status" className={inputClass}>
+            <input name="label" required aria-label={c.seats.investorName} placeholder={c.seats.investorPlaceholder} className={`${inputClass} sm:col-span-2`} />
+            <input name="reference" required aria-label={c.seats.reference} placeholder={c.seats.referencePlaceholder} className={inputClass} />
+            <input name="commitment" aria-label={c.seats.commitment} placeholder={t.fill(c.seats.commitmentPlaceholder, { currency: view.currency })} inputMode="decimal" className={inputClass} />
+            <select name="accreditationStatus" aria-label={c.seats.accreditationStatus} className={inputClass}>
               {ACCREDITATION_STATUSES.map((status) => (
                 <option key={status} value={status}>
                   {ACCREDITATION_STATUS_LABELS[status]}
@@ -343,120 +338,124 @@ export default async function SpvPage({ params, searchParams }: { params: Promis
             </select>
             <div className="sm:col-span-5">
               <Button type="submit" size="sm">
-                Add seat
+                {c.seats.add}
               </Button>
             </div>
           </form>
         ) : null}
       </Section>
 
-      <Section title="Investor view">
+      <Section title={c.investorView.title}>
         <p>
-          Investors see a frozen, versioned snapshot of four sections only: the round claims register, the cap-table verification, the vehicle economics check and the return scenarios. Side letters, seats, findings and your own analysis never enter it.{' '}
-          {view.published ? (
-            <>
-              Version {view.published.version} published {view.published.publishedAt.slice(0, 10)}.
-            </>
-          ) : (
-            'Nothing published yet.'
-          )}
+          {c.investorView.body}{' '}
+          {view.published ? t.fill(c.investorView.published, { version: view.published.version, date: view.published.publishedAt.slice(0, 10) }) : c.investorView.notPublished}
         </p>
         <div className="flex gap-2">
           <Link className="text-sm underline" href={preview ? base : `${base}?preview=1`}>
-            {preview ? 'Hide the preview' : 'Preview'}
+            {preview ? c.investorView.hidePreview : c.investorView.preview}
           </Link>
           {view.canPublish ? (
             <form action={publish.bind(null, dealId)}>
               <Button type="submit" size="sm">
-                Publish version {(view.published?.version ?? 0) + 1}
+                {t.fill(c.investorView.publish, { version: (view.published?.version ?? 0) + 1 })}
               </Button>
             </form>
           ) : null}
         </div>
-        {previewResult ? previewResult.kind === 'ok' ? <InvestorSections content={previewResult.data} /> : <ApiState result={previewResult} /> : null}
+        {previewResult ? previewResult.kind === 'ok' ? <InvestorSections c={c} t={t} content={previewResult.data} /> : <ApiState result={previewResult} /> : null}
       </Section>
     </div>
   );
 }
 
 /** An investor's own page: their seat, and the latest published view (nothing else of the pact). */
-async function InvestorPage({ dealId }: { dealId: string }) {
+async function InvestorPage({ dealId, t }: { dealId: string; t: I18n }) {
+  const c = t.m.spv;
   const result = await apiGet<Mine>(`/v1/deals/${dealId}/spv/mine`);
   if (result.kind !== 'ok') return <ApiState result={result} />;
   const { seat, view, guardrail } = result.data;
   return (
     <div className="flex max-w-6xl flex-col gap-6">
       <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm">
-        <strong>Diligence support.</strong> {guardrail}
+        <strong>{c.guardrailLead}</strong> {guardrail}
       </p>
-      <Section title="Your seat">
+      <Section title={c.mine.title}>
         <p>
-          {seat.label} <span className="text-xs text-muted-foreground">{seat.reference}</span> — commitment {seat.commitment ? formatAmount(seat.commitment, seat.currency, { fraction: 'trim' }) : 'not recorded'}; accreditation: {seat.accreditationLabel}
-          {seat.accreditationProvider ? ` (${seat.accreditationProvider})` : ''}.
+          <Slots
+            text={c.mine.seat}
+            slots={{
+              label: seat.label,
+              reference: <span className="text-xs text-muted-foreground">{seat.reference}</span>,
+              commitment: seat.commitment ? formatAmount(seat.commitment, seat.currency, { fraction: 'trim' }) : c.mine.notRecorded,
+              accreditation: seat.accreditationLabel,
+              provider: seat.accreditationProvider ? ` (${seat.accreditationProvider})` : '',
+            }}
+          />
         </p>
       </Section>
       {view ? (
         <>
           <p className="text-sm text-muted-foreground">
-            Investor view version {view.version}, published {view.publishedAt.slice(0, 10)} by the organizer of {view.content.meta.vehicleName}. It does not change once published.
+            {t.fill(c.mine.version, { version: view.version, date: view.publishedAt.slice(0, 10), vehicle: view.content.meta.vehicleName })}
           </p>
-          <InvestorSections content={view.content} />
+          <InvestorSections c={c} t={t} content={view.content} />
         </>
       ) : (
-        <p className="text-muted-foreground">The organizer has not published the investor view yet.</p>
+        <p className="text-muted-foreground">{c.mine.notPublished}</p>
       )}
     </div>
   );
 }
 
-function InvestorSections({ content }: { content: InvestorContent }) {
+function InvestorSections({ content, c, t }: { content: InvestorContent; c: Copy; t: I18n }) {
   const money = (value: string | null) => (value === null ? '—' : formatAmount(value, content.meta.currency, { fraction: 'trim' }));
   return (
     <div className="flex flex-col gap-4">
-      <ClaimsSection claims={content.claims} />
-      <RoundSection check={content.capTable} money={money} citations={null} />
-      <EconomicsSection economics={content.economics} money={money} />
-      <ScenariosSection scenarios={content.scenarios} money={money} label={content.meta.scenarioLabel} />
+      <ClaimsSection c={c.claims} claims={content.claims} />
+      <RoundSection c={c} t={t} check={content.capTable} money={money} citations={null} />
+      <EconomicsSection conventions={c.conventions} c={c.economics} economics={content.economics} money={money} />
+      <ScenariosSection c={c.scenarios} scenarios={content.scenarios} money={money} label={content.meta.scenarioLabel} />
     </div>
   );
 }
 
-function RoundSection({ check, money, citations }: { check: RoundCheck; money: (value: string | null) => string; citations: ReactNode }) {
+function RoundSection({ check, money, citations, c: all, t }: { check: RoundCheck; money: (value: string | null) => string; citations: ReactNode; c: Copy; t: I18n }) {
+  const c = all.round;
   return (
-    <Section title="Round verification">
+    <Section title={c.title}>
       {check.pricePerShare === null ? (
-        <p className="text-muted-foreground">No round summary states the price per share yet. Upload the round summary on Documents and import the cap table on Sources.</p>
+        <p className="text-muted-foreground">{c.none}</p>
       ) : (
         <>
           <table className="w-full text-left">
-            <caption className="sr-only">The round, stated and recomputed</caption>
+            <caption className="sr-only">{c.caption}</caption>
             <thead>
               <tr className="text-xs text-muted-foreground">
-                <th scope="col">Figure</th>
-                <th scope="col" className="text-right">Stated</th>
-                <th scope="col" className="text-right">Recomputed</th>
-                <th scope="col">Check</th>
+                <th scope="col">{c.figure}</th>
+                <th scope="col" className="text-right">{c.stated}</th>
+                <th scope="col" className="text-right">{c.recomputed}</th>
+                <th scope="col">{c.check}</th>
               </tr>
             </thead>
             <tbody>
               <tr className="border-t border-border">
-                <td>Pre-money (price × pre-round shares)</td>
+                <td>{c.preMoney}</td>
                 <td className="text-right" data-numeric>{money(check.preMoney.stated)}</td>
                 <td className="text-right" data-numeric>{money(check.preMoney.recomputed)}</td>
-                <td>{tie(check.preMoney.ties)}</td>
+                <td>{tie(check.preMoney.ties, c)}</td>
               </tr>
               <tr className="border-t border-border">
-                <td>Round size (new shares × price)</td>
+                <td>{c.roundSize}</td>
                 <td className="text-right" data-numeric>{money(check.roundSize.stated)}</td>
                 <td className="text-right" data-numeric>{money(check.roundSize.recomputed)}</td>
-                <td>{tie(check.roundSize.ties)}</td>
+                <td>{tie(check.roundSize.ties, c)}</td>
               </tr>
               <tr className="border-t border-border">
-                <td>Fully diluted shares after the round</td>
+                <td>{c.postShares}</td>
                 <td className="text-right" data-numeric>{grouped(check.postRoundShares.stated)}</td>
                 <td className="text-right" data-numeric>{grouped(check.postRoundShares.recomputed)}</td>
                 <td>
-                  {tie(check.postRoundShares.ties)} {check.explainedBy ? <span className="text-xs">off by exactly {check.explainedBy.join(' and ')}’s conversion</span> : null}
+                  {tie(check.postRoundShares.ties, c)} {check.explainedBy ? <span className="text-xs">{t.fill(c.offBy, { names: check.explainedBy.join(all.listAnd) })}</span> : null}
                 </td>
               </tr>
             </tbody>
@@ -464,15 +463,15 @@ function RoundSection({ check, money, citations }: { check: RoundCheck; money: (
           {citations}
           {check.conversions.length ? (
             <table className="w-full text-left">
-              <caption className="text-left text-xs font-bold uppercase tracking-wide text-muted-foreground">SAFE and note conversions</caption>
+              <caption className="text-left text-xs font-bold uppercase tracking-wide text-muted-foreground">{c.conversions}</caption>
               <thead>
                 <tr className="text-xs text-muted-foreground">
-                  <th scope="col">Instrument</th>
-                  <th scope="col" className="text-right">Principal</th>
-                  <th scope="col">Terms</th>
-                  <th scope="col" className="text-right">Price</th>
-                  <th scope="col" className="text-right">Shares</th>
-                  <th scope="col">Pro-rata</th>
+                  <th scope="col">{c.instrument}</th>
+                  <th scope="col" className="text-right">{c.principal}</th>
+                  <th scope="col">{c.terms}</th>
+                  <th scope="col" className="text-right">{c.price}</th>
+                  <th scope="col" className="text-right">{c.shares}</th>
+                  <th scope="col">{c.proRata}</th>
                 </tr>
               </thead>
               <tbody>
@@ -481,33 +480,36 @@ function RoundSection({ check, money, citations }: { check: RoundCheck; money: (
                     <td>{entry.securityId}</td>
                     <td className="text-right" data-numeric>{money(entry.principal)}</td>
                     <td>
-                      {[entry.cap ? `cap ${money(entry.cap)}` : null, entry.discount ? `${formatRatio(entry.discount)} discount` : null, entry.mfnFrom ? `MFN from ${entry.mfnFrom}` : null].filter(Boolean).join(', ') || '—'} · converts on its {entry.basis === 'CAP' ? 'cap' : entry.basis === 'DISCOUNT' ? 'discount' : 'round price'}
+                      {t.fill(c.convertsOn, {
+                        terms: [entry.cap ? t.fill(c.cap, { amount: money(entry.cap) }) : null, entry.discount ? t.fill(c.discount, { ratio: formatRatio(entry.discount) }) : null, entry.mfnFrom ? t.fill(c.mfn, { from: entry.mfnFrom }) : null].filter(Boolean).join(', ') || '—',
+                        basis: c.bases[entry.basis === 'CAP' ? 'CAP' : entry.basis === 'DISCOUNT' ? 'DISCOUNT' : 'ROUND'],
+                      })}
                     </td>
                     <td className="text-right" data-numeric>{entry.price}</td>
                     <td className="text-right" data-numeric>{grouped(entry.shares)}</td>
-                    <td>{entry.proRata ? 'yes' : 'no'}</td>
+                    <td>{entry.proRata ? c.yes : c.no}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           ) : null}
-          <Conventions items={check.conventions} />
+          <Conventions label={all.conventions} items={check.conventions} />
         </>
       )}
     </Section>
   );
 }
 
-function ClaimsSection({ claims }: { claims: Claim[] }) {
+function ClaimsSection({ claims, c }: { claims: Claim[]; c: Copy['claims'] }) {
   return (
-    <Section title="Round claims register">
+    <Section title={c.title}>
       {claims.length === 0 ? (
-        <p className="text-muted-foreground">No claims checked yet. Run the SPV checks.</p>
+        <p className="text-muted-foreground">{c.none}</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {claims.map((claim) => (
             <li key={claim.statement}>
-              <Badge variant={CLAIM_BADGE[claim.status] ?? 'draft'}>{claim.status.toLowerCase()}</Badge> “{claim.statement}” <span className="text-muted-foreground">{claim.rationale}</span>
+              <Badge variant={CLAIM_BADGE[claim.status] ?? 'draft'}>{(c.status as Record<string, string>)[claim.status] ?? claim.status.toLowerCase()}</Badge> “{claim.statement}” <span className="text-muted-foreground">{claim.rationale}</span>
             </li>
           ))}
         </ul>
@@ -516,24 +518,24 @@ function ClaimsSection({ claims }: { claims: Claim[] }) {
   );
 }
 
-function EconomicsSection({ economics, money }: { economics: Economics; money: (value: string | null) => string }) {
+function EconomicsSection({ economics, money, c, conventions }: { economics: Economics; money: (value: string | null) => string; c: Copy['economics']; conventions: string }) {
   return (
-    <Section title="Vehicle economics">
+    <Section title={c.title}>
       <dl className="grid gap-3 sm:grid-cols-5">
-        <Figure label="Commitments" value={money(economics.commitments)} />
-        <Figure label="Management fee" value={money(economics.feeAmount)} />
-        <Figure label="Expenses (at their cap)" value={money(economics.expenseAmount)} />
-        <Figure label="Invested in the round" value={money(economics.invested)} />
-        <Figure label="Fee load" value={formatRatio(economics.feeLoad)} />
+        <Figure label={c.commitments} value={money(economics.commitments)} />
+        <Figure label={c.managementFee} value={money(economics.feeAmount)} />
+        <Figure label={c.expenses} value={money(economics.expenseAmount)} />
+        <Figure label={c.invested} value={money(economics.invested)} />
+        <Figure label={c.feeLoad} value={formatRatio(economics.feeLoad)} />
       </dl>
       <table className="w-full text-left">
-        <caption className="sr-only">Operating agreement against the investor summary</caption>
+        <caption className="sr-only">{c.caption}</caption>
         <thead>
           <tr className="text-xs text-muted-foreground">
-            <th scope="col">Term</th>
-            <th scope="col">Operating agreement</th>
-            <th scope="col">Investor summary</th>
-            <th scope="col">Check</th>
+            <th scope="col">{c.term}</th>
+            <th scope="col">{c.agreement}</th>
+            <th scope="col">{c.summary}</th>
+            <th scope="col">{c.check}</th>
           </tr>
         </thead>
         <tbody>
@@ -542,19 +544,19 @@ function EconomicsSection({ economics, money }: { economics: Economics; money: (
               <td>{comparison.label}</td>
               <td>{comparison.agreement ?? '—'}</td>
               <td>{comparison.summary ?? '—'}</td>
-              <td>{comparison.matches === null ? <Badge variant="draft">not stated</Badge> : comparison.matches ? <Badge variant="reviewed">matches</Badge> : <Badge variant="danger">differs</Badge>}</td>
+              <td>{comparison.matches === null ? <Badge variant="draft">{c.notStated}</Badge> : comparison.matches ? <Badge variant="reviewed">{c.matches}</Badge> : <Badge variant="danger">{c.differs}</Badge>}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <Conventions items={economics.conventions} />
+      <Conventions label={conventions} items={economics.conventions} />
     </Section>
   );
 }
 
-function ScenariosSection({ scenarios, money, label }: { scenarios: Scenarios; money: (value: string | null) => string; label: string }) {
+function ScenariosSection({ scenarios, money, label, c }: { scenarios: Scenarios; money: (value: string | null) => string; label: string; c: Copy['scenarios'] }) {
   return (
-    <Section title="Net-of-fees return scenarios">
+    <Section title={c.title}>
       <p className="text-xs">
         <Badge variant="calculation">{label}</Badge>
       </p>
@@ -562,22 +564,22 @@ function ScenariosSection({ scenarios, money, label }: { scenarios: Scenarios; m
         <p className="text-muted-foreground">{scenarios.unavailable}</p>
       ) : (
         <table className="w-full text-left">
-          <caption className="sr-only">Return scenarios</caption>
+          <caption className="sr-only">{c.caption}</caption>
           <thead>
             <tr className="text-xs text-muted-foreground">
-              <th scope="col">Scenario</th>
-              <th scope="col" className="text-right">Exit (× post-money)</th>
-              <th scope="col" className="text-right">Vehicle’s share</th>
-              <th scope="col" className="text-right">Proceeds</th>
-              <th scope="col" className="text-right">Carry</th>
-              <th scope="col" className="text-right">Net to investors</th>
-              <th scope="col" className="text-right">Net multiple</th>
+              <th scope="col">{c.scenario}</th>
+              <th scope="col" className="text-right">{c.exit}</th>
+              <th scope="col" className="text-right">{c.share}</th>
+              <th scope="col" className="text-right">{c.proceeds}</th>
+              <th scope="col" className="text-right">{c.carry}</th>
+              <th scope="col" className="text-right">{c.net}</th>
+              <th scope="col" className="text-right">{c.netMultiple}</th>
             </tr>
           </thead>
           <tbody>
             {scenarios.items.map((item) => (
               <tr key={item.scenario} className="border-t border-border">
-                <td>{item.scenario.charAt(0) + item.scenario.slice(1).toLowerCase()}</td>
+                <td>{(c.names as Record<string, string>)[item.scenario] ?? item.scenario.charAt(0) + item.scenario.slice(1).toLowerCase()}</td>
                 <td className="text-right" data-numeric>{item.exitMultiple}×</td>
                 <td className="text-right" data-numeric>{formatRatio(item.ownership)}</td>
                 <td className="text-right" data-numeric>{money(item.proceeds)}</td>
@@ -615,10 +617,10 @@ function Figure({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Conventions({ items }: { items: readonly string[] }) {
+function Conventions({ items, label }: { items: readonly string[]; label: string }) {
   return (
     <details className="text-xs text-muted-foreground">
-      <summary className="cursor-pointer">How this is computed</summary>
+      <summary className="cursor-pointer">{label}</summary>
       <ul className="mt-1 list-disc pl-5">
         {items.map((item) => (
           <li key={item}>{item}</li>

@@ -3,10 +3,13 @@ import { MUSIC_ITEM_KINDS, MUSIC_ITEM_REGISTRY, type MusicItemKind, formatAmount
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import type { I18n } from '../../../../../lib/i18n';
+import { getI18n } from '../../../../../lib/i18n/server';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../../../_components/pager';
 import { formatRatio } from '../../../metrics/_lib/format';
 import { apiGet } from '../../_lib/api';
 import { OutcomeBanner } from '../../_lib/outcome';
+import { Slots } from '../../_lib/slots';
 import { ApiState } from '../../_lib/states';
 import { addItem, decideItem, readDocument, runChecks } from './actions';
 
@@ -71,31 +74,16 @@ interface Item {
   citation: { documentId: string; documentName: string | null; pageNumber: number; quote: string; valid: boolean };
 }
 
-const OUTCOMES: Record<string, string> = {
-  'ok-confirmed': 'Confirmed. Confirmed entries join the register, the income model and the catalog checks.',
-  'ok-rejected': 'Rejected. It no longer counts anywhere.',
-  'ok-added': 'Recorded and confirmed, with its citation.',
-  figure: 'Every figure and date must be written in the quoted text. Check it against the quote.',
-  citation: 'That quote is not on the cited page. Copy it exactly from the document.',
-  page: 'That document page is not available. Check the document and page number.',
-  'not-citable': 'That document cannot be cited for the register (people or restricted data).',
-  'not-for-ai': 'That document is kept away from AI. Enter its entries by hand below.',
-  work: 'Name the work for a split, grant or statement line; leave it empty for a balance or a lien.',
-  detail: 'Give the writer reference, grant type or income source the entry needs.',
-  value: 'Give the figure the document states (a share is at most 100%).',
-  date: 'Give the date the entry needs, as YYYY-MM-DD.',
-  'ai-unavailable': 'AI is not available right now, so nothing was read and nothing was lost. Try again later, or enter the entries by hand below.',
-};
-const outcomeMessage = (outcome: string | undefined): Record<string, string> => {
+const outcomeMessage = (outcome: string | undefined, t: I18n): Record<string, string> => {
+  const c = t.m.catalog;
   const read = outcome?.match(/^ok-read-(\d+)-(\d+)$/);
-  if (read) return { [read[0]]: `Read. ${read[1]} new entr${read[1] === '1' ? 'y' : 'ies'} to confirm${read[2] !== '0' ? `; ${read[2]} dropped because the figure or quote was not on the page` : ''}.` };
+  if (read) return { [read[0]]: t.plural(Number(read[1]), c.readDone, { dropped: read[2] !== '0' ? t.fill(c.dropped, { count: read[2] ?? '0' }) : '' }) };
   const checks = outcome?.match(/^ok-checks-(\d+)$/);
-  if (checks) return { [checks[0]]: `Checks ran. ${checks[1]} new draft${checks[1] === '1' ? '' : 's'} on Findings. A person decides each one.` };
-  return OUTCOMES;
+  if (checks) return { [checks[0]]: t.plural(Number(checks[1]), c.checksRan) };
+  return c.outcomes;
 };
 const percent = (fraction: string | null) => formatRatio(fraction);
 const inputClass = 'rounded-md border border-border bg-background px-2 py-1 text-sm';
-const HOLD_SOURCES = { CHOSEN: 'the hold you chose', STATED: 'the hold a document states', DEFAULT: 'the pack’s default hold' } as const;
 
 /**
  * Music rights (T-140): the works and rights register, the royalty income model with decay by
@@ -104,6 +92,8 @@ const HOLD_SOURCES = { CHOSEN: 'the hold you chose', STATED: 'the hold a documen
  * the buyer's own side (the seller never sees this page).
  */
 export default async function CatalogPage({ params, searchParams }: { params: Promise<{ dealId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const t = await getI18n();
+  const c = t.m.catalog;
   const { dealId } = await params;
   const search = await searchParams;
   const outcome = typeof search['outcome'] === 'string' ? search['outcome'] : undefined;
@@ -126,37 +116,37 @@ export default async function CatalogPage({ params, searchParams }: { params: Pr
   const source = (item: Item) => (
     <span className="text-muted-foreground">
       <Link className="underline" href={`/deals/${dealId}/documents?documentId=${item.citation.documentId}&page=${item.citation.pageNumber}`}>
-        {item.citation.documentName ?? 'Document'} p.{item.citation.pageNumber}
+        {item.citation.documentName ?? c.document} {t.fill(c.page, { page: item.citation.pageNumber })}
       </Link>
-      : “{item.citation.quote}” {item.citation.valid ? null : <Badge variant="danger">quote no longer on the page</Badge>}
+      : “{item.citation.quote}” {item.citation.valid ? null : <Badge variant="danger">{c.quoteGone}</Badge>}
     </span>
   );
-  const reading = (item: Item) => [item.work, item.detail, item.value !== null ? (MUSIC_ITEM_REGISTRY[item.kind].value === 'PERCENT' ? `${item.value}%` : money(item.value)) : null, item.date].filter(Boolean).join(' · ');
+  const reading = (item: Item) => [item.work, item.detail, item.value !== null ? (MUSIC_ITEM_REGISTRY[item.kind].value === 'PERCENT' ? t.fill(c.percent, { value: item.value }) : money(item.value)) : null, item.date].filter(Boolean).join(' · ');
 
   return (
     <div className="flex max-w-7xl flex-col gap-6">
-      <OutcomeBanner outcome={outcome} messages={outcomeMessage(outcome)} />
+      <OutcomeBanner outcome={outcome} messages={outcomeMessage(outcome, t)} />
       <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm">
-        <strong>Diligence support.</strong> {view.guardrail} {view.noInventedIncome} Only you and your team see this page; the seller never does.
+        <strong>{c.guardrailLead}</strong> {view.guardrail} {view.noInventedIncome} {c.visibility}
       </p>
 
-      <Section title="Royalty income">
+      <Section title={c.income.title}>
         {view.income.latestPeriodEnd === null ? (
-          <p className="text-muted-foreground">No royalty statements yet. Import the statements on Sources (Industry data) to build the income model.</p>
+          <p className="text-muted-foreground">{c.income.none}</p>
         ) : (
           <>
             <dl className="grid gap-3 sm:grid-cols-4">
-              <Figure label={`Trailing net income (to ${view.income.latestPeriodEnd})`} value={money(view.income.trailing)} />
-              <Figure label="Prior year" value={money(view.income.prior)} />
-              <Figure label="Year-on-year change" value={percent(view.income.change)} />
-              <Figure label="Decay-adjusted income (the royalty multiple applies to this)" value={money(view.income.decayAdjusted)} />
+              <Figure label={t.fill(c.income.trailing, { date: view.income.latestPeriodEnd })} value={money(view.income.trailing)} />
+              <Figure label={c.income.prior} value={money(view.income.prior)} />
+              <Figure label={c.income.change} value={percent(view.income.change)} />
+              <Figure label={c.income.decayAdjusted} value={money(view.income.decayAdjusted)} />
             </dl>
             <table className="w-full text-left">
-              <caption className="sr-only">Trailing income by source</caption>
+              <caption className="sr-only">{c.income.bySourceCaption}</caption>
               <thead>
                 <tr className="text-xs text-muted-foreground">
-                  <th scope="col">Source</th>
-                  <th scope="col" className="text-right">Trailing income</th>
+                  <th scope="col">{c.income.source}</th>
+                  <th scope="col" className="text-right">{c.income.trailingIncome}</th>
                 </tr>
               </thead>
               <tbody>
@@ -169,15 +159,15 @@ export default async function CatalogPage({ params, searchParams }: { params: Pr
               </tbody>
             </table>
             <table className="w-full text-left">
-              <caption className="text-left text-xs font-bold uppercase tracking-wide text-muted-foreground">Decay by catalog age</caption>
+              <caption className="text-left text-xs font-bold uppercase tracking-wide text-muted-foreground">{c.income.decayCaption}</caption>
               <thead>
                 <tr className="text-xs text-muted-foreground">
-                  <th scope="col">Age band</th>
-                  <th scope="col" className="text-right">Works</th>
-                  <th scope="col" className="text-right">Prior year</th>
-                  <th scope="col" className="text-right">Trailing</th>
-                  <th scope="col" className="text-right">Change</th>
-                  <th scope="col" className="text-right">Decay-adjusted</th>
+                  <th scope="col">{c.income.ageBand}</th>
+                  <th scope="col" className="text-right">{c.income.works}</th>
+                  <th scope="col" className="text-right">{c.income.priorColumn}</th>
+                  <th scope="col" className="text-right">{c.income.trailingColumn}</th>
+                  <th scope="col" className="text-right">{c.income.changeColumn}</th>
+                  <th scope="col" className="text-right">{c.income.decayColumn}</th>
                 </tr>
               </thead>
               <tbody>
@@ -187,7 +177,7 @@ export default async function CatalogPage({ params, searchParams }: { params: Pr
                     <td className="text-right" data-numeric>{band.works}</td>
                     <td className="text-right" data-numeric>{money(band.prior)}</td>
                     <td className="text-right" data-numeric>{money(band.trailing)}</td>
-                    <td className="text-right" data-numeric>{band.change === null ? 'no prior year' : percent(band.change)}</td>
+                    <td className="text-right" data-numeric>{band.change === null ? c.income.noPrior : percent(band.change)}</td>
                     <td className="text-right" data-numeric>{money(band.decayAdjusted)}</td>
                   </tr>
                 ))}
@@ -195,41 +185,48 @@ export default async function CatalogPage({ params, searchParams }: { params: Pr
             </table>
             {view.income.gaps.length ? (
               <p>
-                <Badge variant="danger">Missing statements</Badge>{' '}
-                {view.income.gaps.map((gap) => `${gap.payer}: ${gap.missing.join(', ')}`).join('; ')} — shown as absence, never estimated.
+                <Badge variant="danger">{c.income.missing}</Badge>{' '}
+                {t.fill(c.income.gaps, { gaps: view.income.gaps.map((gap) => `${gap.payer}: ${gap.missing.join(', ')}`).join('; ') })}
               </p>
             ) : (
-              <p className="text-muted-foreground">Statement periods: {view.income.periods.join(', ')}. No payer skipped a period.</p>
+              <p className="text-muted-foreground">{t.fill(c.income.periods, { periods: view.income.periods.join(', ') })}</p>
             )}
-            <Conventions items={view.income.conventions} />
+            <Conventions label={c.conventions} items={view.income.conventions} />
           </>
         )}
       </Section>
 
-      <Section title="Termination exposure">
+      <Section title={c.termination.title}>
         <form className="flex flex-wrap items-end gap-2" action={base}>
           <label className="flex flex-col gap-1 text-xs font-medium">
-            Hold period (years)
+            {c.termination.hold}
             <input name="hold" defaultValue={hold || String(view.termination.holdYears)} inputMode="numeric" className={`${inputClass} w-24`} />
           </label>
           <Button type="submit" size="sm" variant="outline">
-            Recompute
+            {c.termination.recompute}
           </Button>
-          <span className="text-xs text-muted-foreground">Now using {HOLD_SOURCES[view.termination.holdSource]} of {view.termination.holdYears} years, to {view.termination.holdEnds ?? '—'}.</span>
+          <span className="text-xs text-muted-foreground">{t.fill(c.termination.using, { source: c.termination.holdSources[view.termination.holdSource], years: view.termination.holdYears, end: view.termination.holdEnds ?? '—' })}</span>
         </form>
         <p>
-          {view.termination.material ? <Badge variant="danger">Material</Badge> : <Badge variant="reviewed">Below {percent(view.termination.threshold)}</Badge>} Grants behind <strong>{percent(view.termination.share)}</strong> of trailing income ({money(view.termination.exposedIncome)} a year) become terminable inside the hold. Priced as its own line on the bridge: a price reduction on that share.
+          <Slots
+            text={c.termination.exposure}
+            slots={{
+              badge: view.termination.material ? <Badge variant="danger">{c.termination.material}</Badge> : <Badge variant="reviewed">{t.fill(c.termination.below, { threshold: percent(view.termination.threshold) })}</Badge>,
+              share: <strong>{percent(view.termination.share)}</strong>,
+              income: money(view.termination.exposedIncome),
+            }}
+          />
         </p>
         {view.termination.grants.length ? (
           <table className="w-full text-left">
-            <caption className="sr-only">Grants terminable inside the hold</caption>
+            <caption className="sr-only">{c.termination.caption}</caption>
             <thead>
               <tr className="text-xs text-muted-foreground">
-                <th scope="col">Work</th>
-                <th scope="col">Statute</th>
-                <th scope="col">Window</th>
-                <th scope="col" className="text-right">Share of the work</th>
-                <th scope="col" className="text-right">Exposed income</th>
+                <th scope="col">{c.termination.work}</th>
+                <th scope="col">{c.termination.statute}</th>
+                <th scope="col">{c.termination.window}</th>
+                <th scope="col" className="text-right">{c.termination.shareOfWork}</th>
+                <th scope="col" className="text-right">{c.termination.exposed}</th>
               </tr>
             </thead>
             <tbody>
@@ -249,34 +246,34 @@ export default async function CatalogPage({ params, searchParams }: { params: Pr
             </tbody>
           </table>
         ) : null}
-        {view.termination.grantCount > view.termination.grants.length ? <p className="text-xs text-muted-foreground">The {view.termination.grants.length} largest of {view.termination.grantCount} grants; the works register below shows every work&apos;s window.</p> : null}
-        {view.termination.undated.length ? <p className="text-xs">No dates to compute a window from: {view.termination.undated.join(', ')}.</p> : null}
-        <Conventions items={view.termination.conventions} />
+        {view.termination.grantCount > view.termination.grants.length ? <p className="text-xs text-muted-foreground">{t.fill(c.termination.largest, { shown: view.termination.grants.length, count: view.termination.grantCount })}</p> : null}
+        {view.termination.undated.length ? <p className="text-xs">{t.fill(c.termination.undated, { list: view.termination.undated.join(', ') })}</p> : null}
+        <Conventions label={c.conventions} items={view.termination.conventions} />
       </Section>
 
-      <Section title={`Works register (${view.register.works} works, ${view.register.grants} grants, ${view.register.statementLines} statement lines)`}>
+      <Section title={t.fill(c.works.title, { works: view.register.works, grants: view.register.grants, lines: view.register.statementLines })}>
         {view.register.withoutTitleEvidence ? (
           <p>
-            <Badge variant="danger">Title gaps</Badge> {view.register.withoutTitleEvidence} earning work{view.register.withoutTitleEvidence === 1 ? '' : 's'} without both a registration and an assignment in the chain of title.
+            <Badge variant="danger">{c.works.titleGaps}</Badge> {t.plural(view.register.withoutTitleEvidence, c.works.gapsLine)}
           </p>
         ) : null}
         {works.kind !== 'ok' ? (
           <ApiState result={works} />
         ) : works.data.items.length === 0 ? (
-          <p className="text-muted-foreground">No works yet. Import the works register, splits, chain of title and statements on Sources (Industry data).</p>
+          <p className="text-muted-foreground">{c.works.none}</p>
         ) : (
           <>
             <table className="w-full text-left">
-              <caption className="sr-only">Works by trailing income</caption>
+              <caption className="sr-only">{c.works.caption}</caption>
               <thead>
                 <tr className="text-xs text-muted-foreground">
-                  <th scope="col">Work</th>
-                  <th scope="col">Released</th>
-                  <th scope="col" className="text-right">Trailing income</th>
-                  <th scope="col" className="text-right">Share</th>
-                  <th scope="col">Title evidence</th>
-                  <th scope="col" className="text-right">Split sheet</th>
-                  <th scope="col">Termination window</th>
+                  <th scope="col">{c.works.work}</th>
+                  <th scope="col">{c.works.released}</th>
+                  <th scope="col" className="text-right">{c.works.trailing}</th>
+                  <th scope="col" className="text-right">{c.works.share}</th>
+                  <th scope="col">{c.works.titleEvidence}</th>
+                  <th scope="col" className="text-right">{c.works.splitSheet}</th>
+                  <th scope="col">{c.works.window}</th>
                 </tr>
               </thead>
               <tbody>
@@ -290,36 +287,36 @@ export default async function CatalogPage({ params, searchParams }: { params: Pr
                     <td className="text-right" data-numeric>{percent(work.share)}</td>
                     <td>
                       {work.title_evidence.registration && work.title_evidence.assignment ? (
-                        'Registered and assigned'
+                        c.works.registeredAssigned
                       ) : (
-                        <Badge variant="danger">{[work.title_evidence.registration ? null : 'no registration', work.title_evidence.assignment ? null : 'no assignment'].filter(Boolean).join(', ')}</Badge>
+                        <Badge variant="danger">{[work.title_evidence.registration ? null : c.works.noRegistration, work.title_evidence.assignment ? null : c.works.noAssignment].filter(Boolean).join(', ')}</Badge>
                       )}
                     </td>
                     <td className="text-right" data-numeric>
                       {work.splitSheetTotal === null ? '—' : work.splitSheetTotal === '100' ? '100%' : <Badge variant="danger">{work.splitSheetTotal}%</Badge>}
                     </td>
-                    <td>{work.termination ? `${work.termination.statute} ${work.termination.opens} – ${work.termination.closes}${work.termination.insideHold ? ' (inside the hold)' : ''}` : work.usWork ? 'none' : 'not a US work'}</td>
+                    <td>{work.termination ? t.fill(c.works.termination, { statute: work.termination.statute, opens: work.termination.opens, closes: work.termination.closes, inside: work.termination.insideHold ? c.works.insideHold : '' }) : work.usWork ? c.works.none2 : c.works.notUs}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <Pager label="Works pages" base={base} links={pagerLinks({ ...works.data, itemCount: works.data.items.length }, worksAt, keepParams(search), 'works')} />
+            <Pager label={c.works.pages} base={base} links={pagerLinks({ ...works.data, itemCount: works.data.items.length }, worksAt, keepParams(search), 'works')} />
           </>
         )}
       </Section>
 
-      <Section title="Read the rights documents">
-        <p className="text-muted-foreground">AI reads a royalty statement, split sheet, publishing agreement, Copyright Office record or lien search and proposes the register entries it states, each with its exact quote. Nothing counts until you confirm it.</p>
-        {view.documents.length === 0 ? <p className="text-muted-foreground">No documents yet. Upload the rights documents on Documents.</p> : null}
+      <Section title={c.read.title}>
+        <p className="text-muted-foreground">{c.read.body}</p>
+        {view.documents.length === 0 ? <p className="text-muted-foreground">{c.read.none}</p> : null}
         <ul className="flex flex-col gap-2">
           {view.documents.map((document) => (
             <li key={document.id} className="flex flex-wrap items-center gap-2">
               <span className="min-w-64">{document.fileName}</span>
-              {document.rights ? <Badge variant="reviewed">rights document</Badge> : null}
+              {document.rights ? <Badge variant="reviewed">{c.read.rightsDocument}</Badge> : null}
               {view.canEdit ? (
                 <form action={readDocument.bind(null, dealId, document.id)}>
                   <Button type="submit" size="sm" variant="outline">
-                    Read with AI
+                    {c.read.button}
                   </Button>
                 </form>
               ) : null}
@@ -328,26 +325,26 @@ export default async function CatalogPage({ params, searchParams }: { params: Pr
         </ul>
       </Section>
 
-      <Section title={`To confirm (${view.register.proposedEntries})`}>
-        {proposed.length === 0 ? <p className="text-muted-foreground">Nothing waiting.</p> : null}
+      <Section title={t.fill(c.toConfirm.title, { count: view.register.proposedEntries })}>
+        {proposed.length === 0 ? <p className="text-muted-foreground">{c.toConfirm.none}</p> : null}
         {proposed.map((item) => (
           <div key={item.id} className="flex flex-col gap-1 border-t border-border pt-2">
             <div>
-              <Badge variant="draft">AI proposed</Badge> <strong>{item.kindLabel}</strong> — {reading(item)}
+              <Badge variant="draft">{c.toConfirm.aiProposed}</Badge> <strong>{item.kindLabel}</strong> — {reading(item)}
             </div>
             {source(item)}
             {view.canEdit ? (
               <form action={decideItem.bind(null, dealId, item.id)} className="flex flex-wrap items-center gap-2">
-                {MUSIC_ITEM_REGISTRY[item.kind].work ? <input name="work" defaultValue={item.work ?? ''} aria-label="Work" className={`${inputClass} w-32`} /> : null}
-                {MUSIC_ITEM_REGISTRY[item.kind].detail ? <input name="detail" defaultValue={item.detail ?? ''} aria-label={MUSIC_ITEM_REGISTRY[item.kind].detail ?? 'Detail'} className={`${inputClass} w-40`} /> : null}
-                {MUSIC_ITEM_REGISTRY[item.kind].value !== 'NONE' ? <input name="value" defaultValue={item.value ?? ''} aria-label="Figure" className={`${inputClass} w-28`} /> : null}
-                {MUSIC_ITEM_REGISTRY[item.kind].date ? <input name="date" defaultValue={item.date ?? ''} aria-label={MUSIC_ITEM_REGISTRY[item.kind].date ?? 'Date'} placeholder="YYYY-MM-DD" className={`${inputClass} w-32`} /> : null}
-                <input name="note" placeholder="Note (optional)" aria-label="Note" className={`${inputClass} w-56`} />
+                {MUSIC_ITEM_REGISTRY[item.kind].work ? <input name="work" defaultValue={item.work ?? ''} aria-label={c.toConfirm.work} className={`${inputClass} w-32`} /> : null}
+                {MUSIC_ITEM_REGISTRY[item.kind].detail ? <input name="detail" defaultValue={item.detail ?? ''} aria-label={MUSIC_ITEM_REGISTRY[item.kind].detail ?? c.toConfirm.detail} className={`${inputClass} w-40`} /> : null}
+                {MUSIC_ITEM_REGISTRY[item.kind].value !== 'NONE' ? <input name="value" defaultValue={item.value ?? ''} aria-label={c.toConfirm.figure} className={`${inputClass} w-28`} /> : null}
+                {MUSIC_ITEM_REGISTRY[item.kind].date ? <input name="date" defaultValue={item.date ?? ''} aria-label={MUSIC_ITEM_REGISTRY[item.kind].date ?? c.toConfirm.date} placeholder={c.toConfirm.datePlaceholder} className={`${inputClass} w-32`} /> : null}
+                <input name="note" placeholder={c.toConfirm.notePlaceholder} aria-label={c.toConfirm.note} className={`${inputClass} w-56`} />
                 <Button type="submit" size="sm" name="decision" value="CONFIRM">
-                  Confirm
+                  {c.toConfirm.confirm}
                 </Button>
                 <Button type="submit" size="sm" variant="outline" name="decision" value="REJECT">
-                  Reject
+                  {c.toConfirm.reject}
                 </Button>
               </form>
             ) : null}
@@ -355,52 +352,52 @@ export default async function CatalogPage({ params, searchParams }: { params: Pr
         ))}
       </Section>
 
-      <Section title={`Register entries from documents (${view.register.confirmedEntries} confirmed, ${view.register.corroboratedEntries} already in the import)`}>
+      <Section title={t.fill(c.entries.title, { confirmed: view.register.confirmedEntries, corroborated: view.register.corroboratedEntries })}>
         {entries.kind !== 'ok' ? (
           <ApiState result={entries} />
         ) : entries.data.items.length === 0 ? (
-          <p className="text-muted-foreground">None yet. Read a rights document above, or enter an entry by hand below.</p>
+          <p className="text-muted-foreground">{c.entries.none}</p>
         ) : (
           <>
             {entries.data.items.map((item) => (
               <div key={item.id} className="flex flex-col gap-1 border-t border-border pt-2">
                 <div>
-                  <Badge variant={item.status === 'CONFIRMED' ? 'reviewed' : item.status === 'REJECTED' ? 'danger' : 'draft'}>{item.status === 'CONFIRMED' ? 'Confirmed' : item.status === 'REJECTED' ? 'Rejected' : 'To confirm'}</Badge> <strong>{item.kindLabel}</strong> — {reading(item)}{' '}
-                  <span className="text-xs text-muted-foreground">({item.origin === 'AI' ? 'read by AI' : 'entered by a person'})</span>
+                  <Badge variant={item.status === 'CONFIRMED' ? 'reviewed' : item.status === 'REJECTED' ? 'danger' : 'draft'}>{c.entries.statuses[item.status]}</Badge> <strong>{item.kindLabel}</strong> — {reading(item)}{' '}
+                  <span className="text-xs text-muted-foreground">({c.entries.origins[item.origin]})</span>
                 </div>
                 {source(item)}
               </div>
             ))}
-            <Pager label="Register entry pages" base={base} links={pagerLinks({ ...entries.data, itemCount: entries.data.items.length }, entriesAt, keepParams(search), 'entries')} />
+            <Pager label={c.entries.pages} base={base} links={pagerLinks({ ...entries.data, itemCount: entries.data.items.length }, entriesAt, keepParams(search), 'entries')} />
           </>
         )}
         {view.canEdit ? (
           <details>
-            <summary className="cursor-pointer font-medium">Enter an entry by hand</summary>
+            <summary className="cursor-pointer font-medium">{c.entries.byHand}</summary>
             <form action={addItem.bind(null, dealId)} className="mt-2 grid gap-2 sm:grid-cols-4">
-              <select name="kind" aria-label="Kind" className={inputClass}>
+              <select name="kind" aria-label={c.entries.kind} className={inputClass}>
                 {MUSIC_ITEM_KINDS.map((kind) => (
                   <option key={kind} value={kind}>
                     {MUSIC_ITEM_REGISTRY[kind].label}
                   </option>
                 ))}
               </select>
-              <select name="documentId" aria-label="Document" className={inputClass}>
+              <select name="documentId" aria-label={c.entries.document} className={inputClass}>
                 {view.documents.map((document) => (
                   <option key={document.id} value={document.id}>
                     {document.fileName}
                   </option>
                 ))}
               </select>
-              <input name="pageNumber" placeholder="Page" aria-label="Page" inputMode="numeric" className={inputClass} />
-              <input name="work" placeholder="Work id or title (splits, grants, income)" aria-label="Work" className={inputClass} />
-              <input name="detail" placeholder="Writer ref, grant type, income source or party" aria-label="Detail" className={inputClass} />
-              <input name="value" placeholder="Figure as written (50, 412500)" aria-label="Figure" className={inputClass} />
-              <input name="date" placeholder="Date (YYYY-MM-DD)" aria-label="Date" className={inputClass} />
-              <textarea name="quote" placeholder="The exact quote from the page" aria-label="Quote" className={`${inputClass} sm:col-span-4`} rows={2} />
+              <input name="pageNumber" placeholder={c.entries.pageLabel} aria-label={c.entries.pageLabel} inputMode="numeric" className={inputClass} />
+              <input name="work" placeholder={c.entries.workPlaceholder} aria-label={c.toConfirm.work} className={inputClass} />
+              <input name="detail" placeholder={c.entries.detailPlaceholder} aria-label={c.toConfirm.detail} className={inputClass} />
+              <input name="value" placeholder={c.entries.figurePlaceholder} aria-label={c.toConfirm.figure} className={inputClass} />
+              <input name="date" placeholder={c.entries.datePlaceholder} aria-label={c.toConfirm.date} className={inputClass} />
+              <textarea name="quote" placeholder={c.entries.quotePlaceholder} aria-label={c.entries.quote} className={`${inputClass} sm:col-span-4`} rows={2} />
               <div>
                 <Button type="submit" size="sm">
-                  Record with citation
+                  {c.entries.record}
                 </Button>
               </div>
             </form>
@@ -409,10 +406,10 @@ export default async function CatalogPage({ params, searchParams }: { params: Pr
       </Section>
 
       {view.canEdit ? (
-        <Section title="Catalog checks">
-          <p className="text-muted-foreground">Runs the pack&apos;s rules over the register, the statements, the confirmed entries and the documents: chain of title, splits, termination exposure, concentration, recoupment, leakage, encumbrances and missing statements. Drafts go to Findings; running again adds nothing already drafted.</p>
+        <Section title={c.checks.title}>
+          <p className="text-muted-foreground">{c.checks.body}</p>
           <form action={runChecks.bind(null, dealId)}>
-            <Button type="submit">Run catalog checks</Button>
+            <Button type="submit">{c.checks.run}</Button>
           </form>
         </Section>
       ) : null}
@@ -442,10 +439,10 @@ function Figure({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Conventions({ items }: { items: readonly string[] }) {
+function Conventions({ items, label }: { items: readonly string[]; label: string }) {
   return (
     <details className="text-xs text-muted-foreground">
-      <summary className="cursor-pointer">How this is computed</summary>
+      <summary className="cursor-pointer">{label}</summary>
       <ul className="mt-1 list-disc pl-5">
         {items.map((item) => (
           <li key={item}>{item}</li>
