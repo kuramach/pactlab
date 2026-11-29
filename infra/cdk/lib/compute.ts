@@ -439,6 +439,13 @@ export class PactlabCompute extends Construct {
     const desired = (size: TaskSize) => (firstDeploy ? 0 : size.desiredCount);
 
     const cluster = new ecs.Cluster(this, 'Cluster', { vpc, clusterName: `pactlab-${config.name}` });
+    // A setting value older code rejects must not reach services still on that code. During a release with migrations
+    // the deploy first updates the stack with the services on their current image (step 2), then rolls them (step 4).
+    // Code before T-103 accepts only MALWARE_SCANNER=signature, so until the services run the release they keep it
+    // (live, 2026-11-29: the old worker refused `guardduty` and the circuit breaker rolled the deploy back).
+    const servicesLag = !firstDeploy && (['api', 'worker'] as const).some((name) => serviceTag(name) !== props.imageTag);
+    const releaseScanner = service.malwareScanner;
+    const serviceScanner = servicesLag && releaseScanner === 'guardduty' ? 'signature' : releaseScanner;
     // --- Configuration every server task shares. Credentials arrive as separate secret fields (applyDatabaseUrls).
     const serverEnvironment: Record<string, string> = {
       APP_ENV: APP_ENV[config.name],
@@ -452,7 +459,7 @@ export class PactlabCompute extends Construct {
       DOCUMENT_STORE: 's3',
       DOCUMENT_BUCKET: evidenceBucket.bucketName,
       DOCUMENT_KMS_KEY_ID: dataKey.keyArn,
-      MALWARE_SCANNER: service.malwareScanner,
+      MALWARE_SCANNER: serviceScanner,
       AI_PROVIDER: service.bedrock.provider ?? 'bedrock',
       ...(service.bedrock.modelOverrides
         ? {
@@ -550,7 +557,7 @@ export class PactlabCompute extends Construct {
     migrateTask.addContainer('migrate', {
       image: image('server', `${toolsTag}-tools`),
       ...run('apps/api', 'src/ops/migrate.ts'),
-      environment: { ...serverEnvironment },
+      environment: { ...serverEnvironment, MALWARE_SCANNER: releaseScanner },
       secrets: { DB_PASSWORD: runtimePassword, ...ownerFields },
       logging: logging('migrate'),
     });
@@ -558,7 +565,7 @@ export class PactlabCompute extends Construct {
     seedTask.addContainer('seed', {
       image: image('server', `${toolsTag}-tools`),
       ...run('apps/api', 'src/ops/seed-deployed.ts'),
-      environment: { ...apiEnvironment, EMAIL_PROVIDER: '', EMAIL_FROM: '' },
+      environment: { ...apiEnvironment, EMAIL_PROVIDER: '', EMAIL_FROM: '', MALWARE_SCANNER: releaseScanner },
       secrets: { DB_PASSWORD: runtimePassword, AUTH_TOKEN_SECRET: ecs.Secret.fromSecretsManager(tokenSecret), ...ownerFields },
       logging: logging('seed'),
     });
