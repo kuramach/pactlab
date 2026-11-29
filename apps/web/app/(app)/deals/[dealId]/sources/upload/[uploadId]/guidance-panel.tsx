@@ -5,6 +5,7 @@ import { GUIDANCE_MAX_NOTE, GUIDANCE_MAX_TEXT, GUIDANCE_STARTERS, normalizeGuida
 import { Button } from '@pactlab/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
+import { sources } from '../../../../../../../messages/en/sources';
 import { saveGuidance } from '../actions';
 
 const inputClass = 'w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring';
@@ -26,6 +27,7 @@ export function GuidancePanel({
   grid,
   disabled,
   explaining = false,
+  copy = sources.guidance,
 }: {
   dealId: string;
   uploadId: string;
@@ -34,6 +36,7 @@ export function GuidancePanel({
   disabled: boolean;
   /** The person said the reading was not quite right: open, in view, ready to type. */
   explaining?: boolean;
+  copy?: typeof sources.guidance;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -71,18 +74,18 @@ export function GuidancePanel({
     });
 
   return (
-    <section ref={panel} aria-label="Guide the AI" className="flex flex-col gap-3 rounded-lg border border-border px-3 py-3 text-sm">
+    <section ref={panel} aria-label={copy.title} className="flex flex-col gap-3 rounded-lg border border-border px-3 py-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-medium">Guide the AI</span>
+        <span className="font-medium">{copy.title}</span>
         {open ? null : (
           <Button size="sm" variant="outline" onClick={() => setOpen(true)} disabled={disabled}>
-            Add instructions or row notes
+            {copy.add}
           </Button>
         )}
       </div>
       {guidance ? (
         <figure className="flex flex-col gap-1 rounded-md bg-muted/40 px-3 py-2">
-          <figcaption className="text-xs text-muted-foreground">The AI was told:</figcaption>
+          <figcaption className="text-xs text-muted-foreground">{copy.told}</figcaption>
           {guidance.instructions ? <blockquote className="border-l-2 border-border pl-2">{guidance.instructions}</blockquote> : null}
           {guidance.annotations.map((entry) => (
             <blockquote key={`${entry.fromRow}-${entry.toRow}`} className="border-l-2 border-border pl-2">
@@ -91,23 +94,23 @@ export function GuidancePanel({
           ))}
         </figure>
       ) : (
-        <p className="text-muted-foreground">Nothing yet. Tell the AI how to read this file instead of correcting the mapping afterwards.</p>
+        <p className="text-muted-foreground">{copy.nothing}</p>
       )}
       {open ? (
         <div className="flex flex-col gap-3">
           <label className="flex flex-col gap-1 font-medium">
-            Instructions for the whole file
+            {copy.wholeFile}
             <textarea
-              aria-label="Instructions for the whole file"
+              aria-label={copy.wholeFile}
               rows={2}
               maxLength={GUIDANCE_MAX_TEXT}
               className={inputClass}
               value={text}
               onChange={(event) => setText(event.target.value)}
-              placeholder="For example: this is a rent roll, amounts are monthly"
+              placeholder={copy.placeholder}
             />
           </label>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Starter instructions">
+          <div className="flex flex-wrap gap-2" role="group" aria-label={copy.starters}>
             {GUIDANCE_STARTERS.map((starter) => (
               <Button key={starter} size="sm" variant="outline" onClick={() => setText((current) => (current.includes(starter) ? current : `${current.trim()}${current.trim() ? '. ' : ''}${starter}.`))}>
                 {starter}
@@ -116,16 +119,16 @@ export function GuidancePanel({
           </div>
           {rows.length > 0 ? (
             <fieldset className="flex flex-col gap-2">
-              <legend className="font-medium">Notes on rows: select the rows, then say what they are</legend>
+              <legend className="font-medium">{copy.notesLegend}</legend>
               <div className="max-h-56 overflow-auto rounded-md border border-border">
                 <table className="w-full text-left text-xs">
                   <tbody>
                     {rows.map((cells, index) => (
                       <tr key={index} className={selected.has(index + 1) ? 'bg-sky-50' : undefined}>
                         <td className="w-8 px-2 py-1">
-                          <input type="checkbox" aria-label={`Select row ${index + 1}`} checked={selected.has(index + 1)} onChange={() => toggle(index + 1)} />
+                          <input type="checkbox" aria-label={copy.selectRow.replace('{n}', String(index + 1))} checked={selected.has(index + 1)} onChange={() => toggle(index + 1)} />
                         </td>
-                        <td className="w-14 px-1 py-1 text-muted-foreground">Row {index + 1}</td>
+                        <td className="w-14 px-1 py-1 text-muted-foreground">{copy.row.replace('{n}', String(index + 1))}</td>
                         <td className="truncate px-1 py-1 font-mono">{gist(cells)}</td>
                       </tr>
                     ))}
@@ -134,18 +137,18 @@ export function GuidancePanel({
               </div>
               <div className="flex flex-wrap items-end gap-2">
                 <label className="flex min-w-60 flex-1 flex-col gap-1 font-medium">
-                  Note for {selected.size > 0 ? rangeLabel({ fromRow: Math.min(...selected), toRow: Math.max(...selected) }) : 'the selected rows'}
+                  {copy.noteFor.replace('{range}', selected.size > 0 ? rangeLabel({ fromRow: Math.min(...selected), toRow: Math.max(...selected) }) : copy.selectedRows)}
                   <input
-                    aria-label="Note for the selected rows"
+                    aria-label={copy.noteAria}
                     className={inputClass}
                     maxLength={GUIDANCE_MAX_NOTE}
                     value={note}
                     onChange={(event) => setNote(event.target.value)}
-                    placeholder="For example: title rows, skip them"
+                    placeholder={copy.notePlaceholder}
                   />
                 </label>
                 <Button size="sm" variant="outline" onClick={addNote} disabled={selected.size === 0 || note.trim() === ''}>
-                  Add note
+                  {copy.addNote}
                 </Button>
               </div>
             </fieldset>
@@ -158,7 +161,7 @@ export function GuidancePanel({
                     <span className="font-medium">{rangeLabel(entry)}:</span> {entry.note}
                   </span>
                   <Button size="sm" variant="outline" onClick={() => setNotes((current) => current.filter((other) => other !== entry))}>
-                    Remove
+                    {copy.remove}
                   </Button>
                 </li>
               ))}
@@ -166,9 +169,9 @@ export function GuidancePanel({
           ) : null}
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" onClick={save} disabled={pending || disabled}>
-              Save and read the file again
+              {copy.save}
             </Button>
-            <span className="text-xs text-muted-foreground">Guidance steers the mapping only. Values are read from the cells, and totals are still checked.</span>
+            <span className="text-xs text-muted-foreground">{copy.steers}</span>
           </div>
           {message ? (
             <p role="alert" className="text-red-700">

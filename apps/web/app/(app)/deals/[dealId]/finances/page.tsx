@@ -12,6 +12,9 @@ import { BarChart3, CalendarClock, Gauge, Grid3x3, PieChart, Repeat, ShieldCheck
 import Link from 'next/link';
 import { DonutChart, HeatmapChart, LineChart, WaterfallChart } from '../../../_lib/charts';
 import { notFound } from 'next/navigation';
+import { getI18n } from '../../../../../lib/i18n/server';
+import type { I18n } from '../../../../../lib/i18n';
+import { Slots } from '../../_lib/slots';
 import { isUuidParam } from '../../_lib/filters';
 import { withReturn } from '../../_lib/return-to';
 import { ApiState } from '../../_lib/states';
@@ -49,17 +52,6 @@ const HEADLINE = [
   'TOP_CUSTOMER_SHARE',
 ];
 
-const OUTCOMES: Record<string, string> = {
-  approved: 'Difference approved and recorded.',
-  recorded: 'Reconciliation recorded.',
-  conflict: 'Evidence changed since this page loaded. Review the new figures before approving.',
-  forbidden: 'Your role cannot perform this action.',
-  invalid: 'Add a note of at least three characters explaining the decision.',
-  'signed-out': 'Sign in to record decisions.',
-  'history-start-saved': 'History start saved. Years before it are no longer asked for.',
-  'history-start-cleared': 'History start cleared. Pactlab expects five years again.',
-  'history-start-invalid': 'Enter a year between 1800 and this year.',
-};
 
 function metricValue(metric: MetricView): string {
   if (metric.value === null) return '—';
@@ -104,13 +96,14 @@ function negate(amount: string): string {
 }
 
 /** Top five customers' share of ARR, the rest grouped. */
-function concentrationSlices(customers: readonly { customerName: string | null; customerId: string; share: string | null }[]) {
+function concentrationSlices(customers: readonly { customerName: string | null; customerId: string; share: string | null }[], others: string) {
   const top = customers.slice(0, 5).map((customer) => ({ name: customer.customerName ?? customer.customerId, value: Number(customer.share ?? 0) }));
   const rest = customers.slice(5).reduce((sum, customer) => sum + Number(customer.share ?? 0), 0);
-  return rest > 0 ? [...top, { name: 'All others', value: rest, color: '#cbd5e1' }] : top;
+  return rest > 0 ? [...top, { name: others, value: rest, color: '#cbd5e1' }] : top;
 }
 
-function MetricCard({ dealId, metric, asOf, open }: { dealId: string; metric: MetricView; asOf: string | undefined; open: string | undefined }) {
+function MetricCard({ dealId, metric, asOf, open, t }: { dealId: string; metric: MetricView; asOf: string | undefined; open: string | undefined; t: I18n }) {
+  const c = t.m.finances.metric;
   const section = `metric-${metric.key.toLowerCase()}`;
   const look = METRIC_ICONS[metric.key.toLowerCase()] ?? { icon: Gauge, accent: 'indigo' as Accent };
   return (
@@ -120,7 +113,7 @@ function MetricCard({ dealId, metric, asOf, open }: { dealId: string; metric: Me
           <IconTile accent={look.accent}>
             <look.icon />
           </IconTile>
-          <Badge variant="calculation">calculated</Badge>
+          <Badge variant="calculation">{c.calculated}</Badge>
         </div>
         <CardDescription className="text-xs font-bold uppercase tracking-wide text-slate-text">
           <Glossed text={metric.label} />
@@ -132,26 +125,26 @@ function MetricCard({ dealId, metric, asOf, open }: { dealId: string; metric: Me
       </CardHeader>
       <CardContent>
         <details id={section} open={open === section} className="scroll-mt-6 text-xs">
-          <summary className="cursor-pointer text-muted-foreground">Definition and inputs</summary>
+          <summary className="cursor-pointer text-muted-foreground">{c.definition}</summary>
           <dl className="mt-2 flex flex-col gap-1">
-            <dt className="font-medium">Formula</dt>
+            <dt className="font-medium">{c.formula}</dt>
             <dd>
               <Glossed text={metric.formula} />
             </dd>
-            <dt className="font-medium">Time basis</dt>
+            <dt className="font-medium">{c.timeBasis}</dt>
             <dd>
               <Glossed text={metric.timeBasis} />
             </dd>
-            <dt className="font-medium">Inclusion policy</dt>
+            <dt className="font-medium">{c.inclusionPolicy}</dt>
             <dd>
               <Glossed text={metric.inclusionPolicy} />
             </dd>
-            <dt className="font-medium">Source records ({metric.inputs.length})</dt>
+            <dt className="font-medium">{t.fill(c.sourceRecords, { count: metric.inputs.length })}</dt>
             <dd className="flex flex-wrap gap-x-2">
               {metric.inputs.slice(0, 12).map((input) => (
                 <EvidenceLink key={input.evidenceId} dealId={dealId} source={input} from={financesReturn(dealId, asOf, section)} />
               ))}
-              {metric.inputs.length > 12 ? <span>+{metric.inputs.length - 12} more</span> : null}
+              {metric.inputs.length > 12 ? <span>{t.fill(c.more, { count: metric.inputs.length - 12 })}</span> : null}
             </dd>
           </dl>
         </details>
@@ -160,7 +153,8 @@ function MetricCard({ dealId, metric, asOf, open }: { dealId: string; metric: Me
   );
 }
 
-function Reconciliation({ dealId, data, pageAsOf }: { dealId: string; data: MetricsSummaryView; pageAsOf: string | undefined }) {
+function Reconciliation({ dealId, data, pageAsOf, t }: { dealId: string; data: MetricsSummaryView; pageAsOf: string | undefined; t: I18n }) {
+  const c = t.m.finances.reconciliation;
   const { reconciliation, approval } = data;
   const asOf = data.report.asOfMonth;
   const canDecide =
@@ -169,7 +163,7 @@ function Reconciliation({ dealId, data, pageAsOf }: { dealId: string; data: Metr
     <Card id="reconciliation" className="scroll-mt-6">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          ARR reconciliation
+          {c.title}
           <Badge
             variant={
               reconciliation.status === 'DIFFERENCE'
@@ -182,21 +176,20 @@ function Reconciliation({ dealId, data, pageAsOf }: { dealId: string; data: Metr
             {RECONCILIATION_LABELS[reconciliation.status] ?? reconciliation.status}
           </Badge>
           {approval.status === 'APPROVED' ? (
-            <Badge variant="reviewed">approved by reviewer</Badge>
+            <Badge variant="reviewed">{c.approvedByReviewer}</Badge>
           ) : null}
           {approval.status === 'STALE' ? (
-            <Badge variant="draft">earlier approval is stale</Badge>
+            <Badge variant="draft">{c.stale}</Badge>
           ) : null}
         </CardTitle>
         <CardDescription>
-          Management-reported ARR against ARR computed from billing transactions at the end of{' '}
-          {asOf}. Tolerance {formatRatio(reconciliation.tolerance)}.
+          {t.fill(c.description, { month: asOf, tolerance: formatRatio(reconciliation.tolerance) })}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-2 md:grid-cols-4">
           <div>
-            <dt className="text-muted-foreground">Reported</dt>
+            <dt className="text-muted-foreground">{c.reported}</dt>
             <dd className="font-medium">{formatMoney(reconciliation.reported?.value)}</dd>
             {reconciliation.reported ? (
               <dd className="text-xs">
@@ -206,15 +199,15 @@ function Reconciliation({ dealId, data, pageAsOf }: { dealId: string; data: Metr
             ) : null}
           </div>
           <div>
-            <dt className="text-muted-foreground">Calculated</dt>
+            <dt className="text-muted-foreground">{c.calculated}</dt>
             <dd className="font-medium">{formatMoney(reconciliation.calculated)}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">Delta (calculated − reported)</dt>
+            <dt className="text-muted-foreground">{c.delta}</dt>
             <dd className="font-medium">{formatMoney(reconciliation.delta)}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">Delta %</dt>
+            <dt className="text-muted-foreground">{c.deltaPercent}</dt>
             <dd className="font-medium">{formatRatio(reconciliation.deltaRatio)}</dd>
           </div>
         </dl>
@@ -222,14 +215,14 @@ function Reconciliation({ dealId, data, pageAsOf }: { dealId: string; data: Metr
         {reconciliation.explanation.length > 0 ? (
           <table className="w-full">
             <caption className="text-left text-muted-foreground">
-              Excluded billing activity in {asOf}
+              {t.fill(c.excluded, { month: asOf })}
             </caption>
             <thead className="text-left text-muted-foreground">
               <tr className="border-b border-border">
-                <th className="py-1 font-medium">Exclusion</th>
-                <th className="py-1 font-medium">Lines</th>
-                <th className="py-1 font-medium">Amount</th>
-                <th className="py-1 font-medium">Basis</th>
+                <th className="py-1 font-medium">{c.exclusion}</th>
+                <th className="py-1 font-medium">{c.lines}</th>
+                <th className="py-1 font-medium">{c.amount}</th>
+                <th className="py-1 font-medium">{c.basis}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -239,10 +232,10 @@ function Reconciliation({ dealId, data, pageAsOf }: { dealId: string; data: Metr
                   <td className="py-1">{group.lines}</td>
                   <td className="py-1">
                     {formatMoney(group.amount)}
-                    {group.unconvertedLines > 0 ? ` (+${group.unconvertedLines} unconverted)` : ''}
+                    {group.unconvertedLines > 0 ? t.fill(c.unconverted, { count: group.unconvertedLines }) : ''}
                   </td>
                   <td className="py-1">
-                    {group.basis === 'ANNUALIZED_MRR' ? 'annualized' : 'as billed'}
+                    {group.basis === 'ANNUALIZED_MRR' ? c.annualized : c.asBilled}
                   </td>
                 </tr>
               ))}
@@ -252,10 +245,7 @@ function Reconciliation({ dealId, data, pageAsOf }: { dealId: string; data: Metr
 
         {approval.status === 'APPROVED' || approval.status === 'STALE' ? (
           <p className="text-muted-foreground">
-            {approval.status === 'APPROVED'
-              ? 'Approved'
-              : 'Previously approved for different evidence'}{' '}
-            on {approval.approvedAt?.slice(0, 10)}: “{approval.note}”
+            {t.fill(approval.status === 'APPROVED' ? c.approved : c.previouslyApproved, { date: approval.approvedAt?.slice(0, 10) ?? '', note: approval.note ?? '' })}
           </p>
         ) : null}
 
@@ -265,7 +255,7 @@ function Reconciliation({ dealId, data, pageAsOf }: { dealId: string; data: Metr
               <Button variant="outline" size="sm"
                 type="submit"
               >
-                Record reconciliation
+                {c.record}
               </Button>
             </form>
             {approval.status !== 'APPROVED' ? (
@@ -279,7 +269,7 @@ function Reconciliation({ dealId, data, pageAsOf }: { dealId: string; data: Metr
                   value={reconciliation.reconciliationId}
                 />
                 <label className="flex flex-col gap-1">
-                  <span className="font-medium">Reviewer note</span>
+                  <span className="font-medium">{c.reviewerNote}</span>
                   <textarea
                     name="note"
                     required
@@ -287,16 +277,16 @@ function Reconciliation({ dealId, data, pageAsOf }: { dealId: string; data: Metr
                     maxLength={2000}
                     rows={3}
                     className="rounded-md border border-border bg-background px-2 py-1"
-                    placeholder="Why the difference is accepted, and how it should be treated."
+                    placeholder={c.notePlaceholder}
                   />
                 </label>
                 <Button size="sm" className="self-start"
                   type="submit"
                 >
-                  Approve difference
+                  {c.approveDifference}
                 </Button>
                 <p className="text-xs text-muted-foreground">
-                  Only a reviewer or the deal lead can approve.
+                  {c.onlyReviewer}
                 </p>
               </form>
             ) : null}
@@ -315,28 +305,31 @@ const hasHistory = (report: PackMetricsView) => Boolean(report.history?.rows.som
  * The year the business started (T-185): asked once, here or by the ask of the seller. Prefilled from a pack field that
  * holds it (the year built) until a person saves it; the API checks the role (deal lead or analyst) and audits it.
  */
-function HistoryStartForm({ dealId, start }: { dealId: string; start: NonNullable<PackMetricsView['historyStart']> }) {
+function HistoryStartForm({ dealId, start, t }: { dealId: string; start: NonNullable<PackMetricsView['historyStart']>; t: I18n }) {
+  const c = t.m.finances.historyStart;
   const year = start.year ?? start.suggested?.year;
   return (
     <form action={saveHistoryStart.bind(null, dealId)} className="mt-2 flex flex-wrap items-end gap-3 rounded-xl border border-navy/10 p-4 text-sm">
       <label className="flex flex-col gap-1 font-medium">
-        What’s the first year this business traded?
+        {c.question}
         <input name="year" type="number" inputMode="numeric" min={1800} max={new Date().getUTCFullYear()} defaultValue={year ?? ''} className="w-32 rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
         <span className="text-xs font-normal text-muted-foreground">
           {start.year !== null
-            ? `Set to ${start.year}: years before it are never asked for.`
+            ? t.fill(c.setTo, { year: start.year })
             : start.suggested
-              ? `Prefilled from ${start.suggested.from.toLowerCase()}; not saved yet. Or the year the property was acquired, or the earliest year the seller can provide.`
-              : 'Or the year the property was built or acquired, or the earliest year the seller can provide. Until it is set, Pactlab expects five years.'}
+              ? t.fill(c.prefilled, { from: t.inText(start.suggested.from) })
+              : c.fallback}
         </span>
       </label>
-      <Button type="submit" name="intent" value="save" size="sm">Save</Button>
-      {start.year !== null ? <Button type="submit" name="intent" value="clear" size="sm" variant="outline">Clear</Button> : null}
+      <Button type="submit" name="intent" value="save" size="sm">{c.save}</Button>
+      {start.year !== null ? <Button type="submit" name="intent" value="clear" size="sm" variant="outline">{c.clear}</Button> : null}
     </form>
   );
 }
 
-function PackMetricsCard({ dealId, report, marketRents, canWrite }: { dealId: string; report: PackMetricsView; marketRents: MarketRentsOffer | null; canWrite: boolean }) {
+function PackMetricsCard({ dealId, report, marketRents, canWrite, t }: { dealId: string; report: PackMetricsView; marketRents: MarketRentsOffer | null; canWrite: boolean; t: I18n }) {
+  const c = t.m.finances.pack;
+  const packTitles: Record<string, string> = c.titles;
   const shown = (metric: PackMetricsView['metrics'][number]) =>
     metric.value === null
       ? '—'
@@ -349,9 +342,9 @@ function PackMetricsCard({ dealId, report, marketRents, canWrite }: { dealId: st
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-        <CardTitle>{report.calculator === 'multifamily-metrics' ? 'Property metrics' : report.calculator === 'music-royalties' ? 'Royalty income' : report.calculator === 'energy-assets' ? 'Assets and interests' : report.calculator === 'fintech-payments' ? 'Payments and lending' : report.calculator === 'healthcare-collections' ? 'Collections and credentials' : report.calculator === 'clinics-practice' ? 'Collections, service lines and referrals' : report.calculator === 'pharma-pipeline' ? 'Pipeline, patents and R&D' : report.calculator === 'ecommerce-channels' ? 'Channels, unit economics and stock' : report.calculator === 'services-practice' ? 'Fees, realization and concentration' : report.calculator === 'telecom-subscribers' ? 'Subscribers, churn and ARPU' : report.calculator === 'cre-leases' ? 'Leases, recoveries and capex' : report.calculator === 'hotels-operations' ? 'Occupancy, franchise and PIP' : report.calculator === 'saas-metrics' ? 'Recurring revenue by year' : 'Industry metrics'}</CardTitle>
+        <CardTitle>{packTitles[report.calculator] ?? c.titles.other}</CardTitle>
         <CardDescription>
-          From {report.calculator === 'saas-metrics' ? 'the billing export and the imported P&L' : 'the imported industry extracts'}, in {report.currency}. Deterministic ({report.version}); each figure shows its formula.
+          {t.fill(c.description, { source: report.calculator === 'saas-metrics' ? c.sourceSaas : c.sourceIndustry, currency: report.currency, version: report.version })}
         </CardDescription>
         </div>
         {marketRents ? <MarketRentsButton dealId={dealId} offer={marketRents} /> : null}
@@ -366,7 +359,7 @@ function PackMetricsCard({ dealId, report, marketRents, canWrite }: { dealId: st
                 {shown(metric)}
               </dd>
               <dd className="text-xs text-muted-foreground">
-                {metric.value === null ? metric.unavailableReason : `${metric.formula} · ${metric.sourceCount} records`}
+                {metric.value === null ? metric.unavailableReason : t.fill(c.metricHow, { formula: metric.formula, count: metric.sourceCount })}
               </dd>
               {metric.value === null ? null : <MetricSource dealId={dealId} metric={metric} />}
             </div>
@@ -375,9 +368,9 @@ function PackMetricsCard({ dealId, report, marketRents, canWrite }: { dealId: st
         )}
         {hasHistory(report) && report.history ? (
           <div className={report.metrics.length === 0 ? 'flex flex-col gap-2' : 'mt-6 flex flex-col gap-2'}>
-            <h3 className="text-sm font-semibold">{report.history.years.length > 5 ? `Every year read (${report.history.years.length})` : 'The years side by side'}</h3>
+            <h3 className="text-sm font-semibold">{report.history.years.length > 5 ? t.fill(c.everyYear, { count: report.history.years.length }) : c.yearsSideBySide}</h3>
             <HistoryTable history={report.history} currency={report.currency} />
-            {canWrite ? <HistoryStartForm dealId={dealId} start={report.historyStart ?? { year: null, suggested: null }} /> : null}
+            {canWrite ? <HistoryStartForm dealId={dealId} start={report.historyStart ?? { year: null, suggested: null }} t={t} /> : null}
           </div>
         ) : null}
       </CardContent>
@@ -394,10 +387,13 @@ export default async function DealFinancesPage({
 }) {
   const { dealId } = await params;
   if (!isUuidParam(dealId)) notFound();
+  const t = await getI18n();
+  const c = t.m.finances;
+  const outcomes: Record<string, string> = c.outcomes;
   const search = await searchParams;
   const asOf = parseMonthParam(search['asOf']);
   const open = typeof search['open'] === 'string' && SECTION_ID.test(search['open']) ? search['open'] : undefined;
-  const outcome = typeof search['outcome'] === 'string' ? OUTCOMES[search['outcome']] : undefined;
+  const outcome = typeof search['outcome'] === 'string' ? outcomes[search['outcome']] : undefined;
   const [result, cohorts, pack, balanceSheet, parties] = await Promise.all([
     metricsApi.summary(dealId, asOf),
     metricsApi.cohorts(dealId, asOf),
@@ -417,21 +413,21 @@ export default async function DealFinancesPage({
   return (
     <div className="flex max-w-6xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">Finances</h2>
+        <h2 className="text-lg font-semibold tracking-tight">{c.title}</h2>
         <p className="text-sm text-muted-foreground">
-          <Glossed text={subscription ? 'Deterministic SaaS metrics from billing evidence. Every number links to the source records it was computed from.' : 'The pack’s own metrics and the debt and cash on the bridge, each from its evidence.'} />
+          <Glossed text={subscription ? c.descriptionSubscription : c.descriptionPack} />
         </p>
       </div>
 
-      {packMetrics && (packMetrics.metrics.length > 0 || hasHistory(packMetrics)) ? <PackMetricsCard dealId={dealId} report={packMetrics} marketRents={marketRents} canWrite={can.draft(viewerRole)} /> : null}
+      {packMetrics && (packMetrics.metrics.length > 0 || hasHistory(packMetrics)) ? <PackMetricsCard dealId={dealId} report={packMetrics} marketRents={marketRents} canWrite={can.draft(viewerRole)} t={t} /> : null}
 
       {/* Buyer-side only: the API refuses roles without analysis access, and then nothing shows. */}
-      {balanceSheet.kind === 'ok' ? <DebtAndCashCard dealId={dealId} view={balanceSheet.data} /> : null}
+      {balanceSheet.kind === 'ok' ? <DebtAndCashCard dealId={dealId} view={balanceSheet.data} t={t} /> : null}
 
       {subscription ? (
-      <form method="get" className="flex items-end gap-3 text-sm" aria-label="Choose as-of month">
+      <form method="get" className="flex items-end gap-3 text-sm" aria-label={c.asOfAria}>
         <label className="flex flex-col gap-1">
-          <span className="text-muted-foreground">As of (month end)</span>
+          <span className="text-muted-foreground">{c.asOf}</span>
           <input
             type="month"
             name="asOf"
@@ -440,7 +436,7 @@ export default async function DealFinancesPage({
           />
         </label>
         <Button variant="outline" size="sm" type="submit">
-          Apply
+          {c.apply}
         </Button>
       </form>
       ) : null}
@@ -453,19 +449,19 @@ export default async function DealFinancesPage({
         <ApiState result={result} />
       ) : result.data.report.series.length === 0 ? (
         <EmptyState
-          title="No billing evidence"
-          description="Connect a billing source and run a sync to compute metrics for this deal."
+          title={c.noBilling}
+          description={c.noBillingDescription}
         />
       ) : (
         <>
           <section
             className="grid gap-4 md:grid-cols-2 lg:grid-cols-4"
-            aria-label="Headline metrics"
+            aria-label={c.headlineAria}
           >
             {HEADLINE.map((key) => result.data.report.metrics.find((metric) => metric.key === key))
               .filter((metric): metric is MetricView => metric !== undefined)
               .map((metric) => (
-                <MetricCard key={metric.key} dealId={dealId} metric={metric} asOf={asOf} open={open} />
+                <MetricCard key={metric.key} dealId={dealId} metric={metric} asOf={asOf} open={open} t={t} />
               ))}
           </section>
 
@@ -477,17 +473,17 @@ export default async function DealFinancesPage({
                 </IconTile>
                 <div>
                   <CardTitle>
-                    <Term term="ARR" /> over time
+                    <Slots text={c.arrOverTime} slots={{ arr: <Term term="ARR" /> }} />
                   </CardTitle>
-                  <CardDescription>Month-end recurring revenue rebuilt from billing records.</CardDescription>
+                  <CardDescription>{c.arrOverTimeDescription}</CardDescription>
                 </div>
               </CardHeader>
               <CardContent>
                 <LineChart
-                  label="ARR by month"
+                  label={c.arrChart}
                   categories={result.data.report.series.map((point) => point.month)}
                   currency={result.data.report.baseCurrency}
-                  series={[{ name: 'ARR', values: result.data.report.series.map((point) => point.arr.amount) }]}
+                  series={[{ name: c.arrSeries, values: result.data.report.series.map((point) => point.arr.amount) }]}
                 />
               </CardContent>
             </Card>
@@ -497,35 +493,32 @@ export default async function DealFinancesPage({
                   <PieChart />
                 </IconTile>
                 <div>
-                  <CardTitle>Customer concentration</CardTitle>
-                  <CardDescription>Share of ARR, largest customers.</CardDescription>
+                  <CardTitle>{c.concentrationChartTitle}</CardTitle>
+                  <CardDescription>{c.concentrationChartDescription}</CardDescription>
                 </div>
               </CardHeader>
               <CardContent>
                 <DonutChart
-                  label="Share of ARR by customer"
-                  slices={concentrationSlices(result.data.report.customers)}
+                  label={c.concentrationChart}
+                  slices={concentrationSlices(result.data.report.customers, c.allOthers)}
                 />
               </CardContent>
             </Card>
           </div>
 
-          <Reconciliation dealId={dealId} data={result.data} pageAsOf={asOf} />
+          <Reconciliation dealId={dealId} data={result.data} pageAsOf={asOf} t={t} />
 
           {result.data.draftFinding ? (
             <Card id="draft-finding" className="scroll-mt-6">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   {result.data.draftFinding.title}
-                  <Badge variant="draft">draft finding</Badge>
+                  <Badge variant="draft">{c.draftFinding.badge}</Badge>
                   <Badge variant="danger">{result.data.draftFinding.severity.toLowerCase()}</Badge>
                 </CardTitle>
                 <CardDescription>
-                  Proposed by {result.data.draftFinding.generatedBy} (deterministic, not AI).
-                  Requires a human reviewer.
-                  {result.data.draftFindingRecorded
-                    ? ' Sent to findings review.'
-                    : ' Record the reconciliation to send it to findings review.'}
+                  {t.fill(c.draftFinding.proposedBy, { name: result.data.draftFinding.generatedBy })} {c.draftFinding.requires}
+                  {result.data.draftFindingRecorded ? c.draftFinding.sent : c.draftFinding.recordToSend}
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col gap-3 text-sm">
@@ -533,7 +526,7 @@ export default async function DealFinancesPage({
                 <ul className="flex flex-col gap-1">
                   {result.data.draftFinding.evidence.map((cited) => (
                     <li key={cited.evidenceId} className="flex gap-2">
-                      <Badge variant="evidence">cited</Badge>
+                      <Badge variant="evidence">{c.draftFinding.cited}</Badge>
                       <EvidenceLink dealId={dealId} source={{ ...cited }} from={financesReturn(dealId, asOf, 'draft-finding')} />
                       <span className="text-muted-foreground">{cited.claim}</span>
                     </li>
@@ -541,8 +534,7 @@ export default async function DealFinancesPage({
                 </ul>
                 {result.data.draftFinding.omittedCitations > 0 ? (
                   <p className="text-xs text-muted-foreground">
-                    {result.data.draftFinding.omittedCitations} more source records are listed on
-                    the reconciliation.
+                    {t.fill(c.draftFinding.omitted, { count: result.data.draftFinding.omittedCitations })}
                   </p>
                 ) : null}
               </CardContent>
@@ -557,40 +549,40 @@ export default async function DealFinancesPage({
                 </IconTile>
                 <div>
                   <CardTitle>
-                    <Term term="MRR" /> bridge
+                    <Slots text={c.bridge.title} slots={{ mrr: <Term term="MRR" /> }} />
                   </CardTitle>
                   <CardDescription>
-                    {result.data.report.bridge.fromMonth} → {result.data.report.bridge.toMonth}: what moved recurring revenue.
+                    {t.fill(c.bridge.description, { from: result.data.report.bridge.fromMonth, to: result.data.report.bridge.toMonth })}
                   </CardDescription>
                 </div>
               </CardHeader>
               <CardContent className="flex flex-col gap-4">
                 <WaterfallChart
-                  label="MRR bridge from opening to closing"
+                  label={c.bridge.chart}
                   currency={result.data.report.bridge.opening.currency}
                   steps={[
-                    { name: 'Opening', amount: result.data.report.bridge.opening.amount, kind: 'total' },
-                    { name: 'New', amount: result.data.report.bridge.newMrr.amount, kind: 'step' },
-                    { name: 'Expansion', amount: result.data.report.bridge.expansion.amount, kind: 'step' },
-                    { name: 'Reactivation', amount: result.data.report.bridge.reactivation.amount, kind: 'step' },
-                    { name: 'Contraction', amount: negate(result.data.report.bridge.contraction.amount), kind: 'step' },
-                    { name: 'Churn', amount: negate(result.data.report.bridge.churned.amount), kind: 'step' },
-                    { name: 'Closing', amount: result.data.report.bridge.closing.amount, kind: 'total' },
+                    { name: c.bridge.steps.opening, amount: result.data.report.bridge.opening.amount, kind: 'total' },
+                    { name: c.bridge.steps.new, amount: result.data.report.bridge.newMrr.amount, kind: 'step' },
+                    { name: c.bridge.steps.expansion, amount: result.data.report.bridge.expansion.amount, kind: 'step' },
+                    { name: c.bridge.steps.reactivation, amount: result.data.report.bridge.reactivation.amount, kind: 'step' },
+                    { name: c.bridge.steps.contraction, amount: negate(result.data.report.bridge.contraction.amount), kind: 'step' },
+                    { name: c.bridge.steps.churn, amount: negate(result.data.report.bridge.churned.amount), kind: 'step' },
+                    { name: c.bridge.steps.closing, amount: result.data.report.bridge.closing.amount, kind: 'total' },
                   ]}
                 />
                 <details className="text-sm">
-                  <summary className="cursor-pointer text-muted-foreground">Show the numbers</summary>
+                  <summary className="cursor-pointer text-muted-foreground">{c.bridge.showNumbers}</summary>
                 <table className="mt-2 w-full text-sm">
                   <tbody className="divide-y divide-border">
                     {(
                       [
-                        ['Opening MRR', result.data.report.bridge.opening],
-                        ['+ New', result.data.report.bridge.newMrr],
-                        ['+ Expansion', result.data.report.bridge.expansion],
-                        ['+ Reactivation', result.data.report.bridge.reactivation],
-                        ['− Contraction', result.data.report.bridge.contraction],
-                        ['− Churn', result.data.report.bridge.churned],
-                        ['Closing MRR', result.data.report.bridge.closing],
+                        [c.bridge.rows.opening, result.data.report.bridge.opening],
+                        [c.bridge.rows.new, result.data.report.bridge.newMrr],
+                        [c.bridge.rows.expansion, result.data.report.bridge.expansion],
+                        [c.bridge.rows.reactivation, result.data.report.bridge.reactivation],
+                        [c.bridge.rows.contraction, result.data.report.bridge.contraction],
+                        [c.bridge.rows.churn, result.data.report.bridge.churned],
+                        [c.bridge.rows.closing, result.data.report.bridge.closing],
                       ] as const
                     ).map(([label, value]) => (
                       <tr key={label}>
@@ -609,21 +601,19 @@ export default async function DealFinancesPage({
 
           <Card id="concentration" className="scroll-mt-6">
             <CardHeader>
-              <CardTitle>Customer concentration</CardTitle>
-              <CardDescription>
-                Largest customers by ARR at the end of {result.data.report.asOfMonth}.
-              </CardDescription>
+              <CardTitle>{c.concentration.title}</CardTitle>
+              <CardDescription>{t.fill(c.concentration.description, { month: result.data.report.asOfMonth })}</CardDescription>
             </CardHeader>
             <CardContent className="p-0">
               <table className="w-full text-sm">
                 <thead className="text-left text-muted-foreground">
                   <tr className="border-b border-border">
-                    <th className="px-4 py-2 font-medium">Customer</th>
+                    <th className="px-4 py-2 font-medium">{c.concentration.customer}</th>
                     <th className="px-4 py-2 font-medium">
                       <Term term="ARR" />
                     </th>
-                    <th className="px-4 py-2 font-medium">Share</th>
-                    <th className="px-4 py-2 font-medium">Source lines</th>
+                    <th className="px-4 py-2 font-medium">{c.concentration.share}</th>
+                    <th className="px-4 py-2 font-medium">{c.concentration.sourceLines}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -642,7 +632,7 @@ export default async function DealFinancesPage({
                           <div key={contribution.ref.evidenceId}>
                             <EvidenceLink dealId={dealId} source={contribution.ref} from={financesReturn(dealId, asOf, 'concentration')} />
                             {contribution.fx
-                              ? ` · ${formatMoney(contribution.original)} at ${contribution.fx.rate} (${contribution.fx.source} ${contribution.fx.rateDate})`
+                              ? t.fill(c.concentration.fx, { original: formatMoney(contribution.original), rate: contribution.fx.rate, source: contribution.fx.source, date: contribution.fx.rateDate })
                               : ''}
                           </div>
                         ))}
@@ -661,32 +651,31 @@ export default async function DealFinancesPage({
                   <Grid3x3 />
                 </IconTile>
                 <div>
-                  <CardTitle>Revenue cohorts</CardTitle>
+                  <CardTitle>{c.cohorts.title}</CardTitle>
                   <CardDescription>
-                    {cohorts.data.formula}. Darker means more revenue kept. The first row is the opening balance: those customers may
-                    have started before the ledger&apos;s history.
+                    {t.fill(c.cohorts.description, { formula: cohorts.data.formula })}
                   </CardDescription>
                 </div>
               </CardHeader>
               <CardContent className="flex flex-col gap-4 overflow-x-auto">
                 <HeatmapChart
-                  label="Revenue retention by cohort and month since start"
+                  label={c.cohorts.chart}
                   rows={cohorts.data.rows.map((row) => (row.openingBalance ? `≤ ${row.cohort}` : row.cohort))}
                   columns={Array.from({ length: Math.max(...cohorts.data.rows.map((row) => row.cells.length), 0) }, (_, index) => `M${index}`)}
                   cells={cohorts.data.rows.map((row) => row.cells.map((cell) => cell.revenueRetention))}
                   height={Math.max(220, cohorts.data.rows.length * 34 + 70)}
                 />
                 <details className="text-xs">
-                  <summary className="cursor-pointer text-sm text-muted-foreground">Show the table</summary>
+                  <summary className="cursor-pointer text-sm text-muted-foreground">{c.cohorts.showTable}</summary>
                 <table className="mt-2 w-full text-xs">
                   <thead className="text-left text-muted-foreground">
                     <tr className="border-b border-border">
-                      <th className="px-3 py-2 font-medium">Cohort</th>
-                      <th className="px-3 py-2 font-medium">Logos</th>
+                      <th className="px-3 py-2 font-medium">{c.cohorts.cohort}</th>
+                      <th className="px-3 py-2 font-medium">{c.cohorts.logos}</th>
                       <th className="px-3 py-2 font-medium">
-                        Starting <Term term="MRR" />
+                        <Slots text={c.cohorts.starting} slots={{ mrr: <Term term="MRR" /> }} />
                       </th>
-                      <th className="px-3 py-2 font-medium">Revenue retention by month</th>
+                      <th className="px-3 py-2 font-medium">{c.cohorts.retention}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -711,22 +700,22 @@ export default async function DealFinancesPage({
 
           <Card id="exclusions" className="scroll-mt-6">
             <CardHeader>
-              <CardTitle>Exclusions</CardTitle>
+              <CardTitle>{c.exclusions.title}</CardTitle>
               <CardDescription>{result.data.report.inclusionPolicy}</CardDescription>
             </CardHeader>
             <CardContent className="p-0">
               {result.data.report.exclusions.length === 0 ? (
                 <p className="px-5 pb-5 text-sm text-muted-foreground">
-                  No billing lines were excluded.
+                  {c.exclusions.none}
                 </p>
               ) : (
                 <table className="w-full text-sm">
                   <thead className="text-left text-muted-foreground">
                     <tr className="border-b border-border">
-                      <th className="px-4 py-2 font-medium">Source record</th>
-                      <th className="px-4 py-2 font-medium">Reason</th>
-                      <th className="px-4 py-2 font-medium">Detail</th>
-                      <th className="px-4 py-2 font-medium">Monthly amount</th>
+                      <th className="px-4 py-2 font-medium">{c.exclusions.sourceRecord}</th>
+                      <th className="px-4 py-2 font-medium">{c.exclusions.reason}</th>
+                      <th className="px-4 py-2 font-medium">{c.exclusions.detail}</th>
+                      <th className="px-4 py-2 font-medium">{c.exclusions.monthlyAmount}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">

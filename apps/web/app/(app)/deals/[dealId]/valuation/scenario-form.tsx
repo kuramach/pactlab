@@ -2,6 +2,7 @@
 
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
 import { useActionState, useState } from 'react';
+import { valuation } from '../../../../../messages/en/valuation';
 import { fractionToPercent, MAX_PAYER_ROWS, MAX_YEARS, type ScenarioValues } from '../../../valuation/_lib/form';
 import type { ScenarioFormState } from './actions';
 
@@ -15,8 +16,6 @@ export interface CitedItem {
   source: string;
   citationValid: boolean;
 }
-
-const KIND_SIGNS = { CASH: 'adds', DEBT: 'reduces', DEBT_LIKE: 'reduces' } as const;
 
 export interface AcceptedFinding {
   id: string;
@@ -39,14 +38,6 @@ function Field({ label, name, defaultValue, hint, suffix }: { label: string; nam
 
 export type ScenarioMethod = ScenarioValues['assumptions']['method'];
 
-const METHOD_TEXT: Readonly<Record<ScenarioMethod, { label: string; help: string }>> = {
-  ARR_MULTIPLE: { label: 'ARR multiple', help: 'Enterprise value = ARR × multiple.' },
-  DCF: { label: 'Discounted cash flow', help: 'Year-by-year growth and free-cash-flow margin, discounted.' },
-  NOI_CAP_RATE: { label: 'NOI ÷ cap rate', help: 'Enterprise value = net operating income ÷ capitalization rate.' },
-  PAYER_MIX_EBITDA: { label: 'Payer-mix-adjusted EBITDA', help: 'Enterprise value = EBITDA, adjusted for each payer’s expected rate change, × multiple.' },
-  ROUND_PRE_MONEY: { label: 'Round at your ask', help: 'Your pre-money ask; accepted findings show where the round realistically lands.' },
-};
-
 /** Scenario inputs. Rates are entered as percents; the server converts them to fractions without floating point. */
 export function ScenarioForm({
   multipleHint,
@@ -61,6 +52,7 @@ export function ScenarioForm({
   methods = ['ARR_MULTIPLE', 'DCF'],
   methodLabels = {},
   fromPnl = null,
+  copy = valuation.scenarioForm,
 }: {
   action: (state: ScenarioFormState, data: FormData) => Promise<ScenarioFormState>;
   name: string;
@@ -79,7 +71,9 @@ export function ScenarioForm({
   methodLabels?: Readonly<Partial<Record<ScenarioMethod, { label: string; help: string; input: string }>>>;
   /** Trailing figures read from the imported P&L, offered as a new scenario's starting values (T-149). */
   fromPnl?: { revenue: string; ebitda: string; source: string } | null;
+  copy?: typeof valuation.scenarioForm;
 }) {
+  const METHOD_TEXT = copy.methods;
   const [state, formAction, pending] = useActionState(action, { error: null });
   const assumptions = values?.assumptions;
   const [method, setMethod] = useState<ScenarioMethod>(assumptions?.method ?? methods[0] ?? 'ARR_MULTIPLE');
@@ -102,24 +96,24 @@ export function ScenarioForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Method</CardTitle>
-          <CardDescription>All amounts in {currency}. Rates as percents.</CardDescription>
+          <CardTitle className="text-base">{copy.method}</CardTitle>
+          <CardDescription>{copy.allAmounts.replace('{currency}', currency)}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <label className="flex flex-col gap-1 text-sm font-medium">
-            Scenario name
+            {copy.name}
             <input name="name" defaultValue={name} required maxLength={200} className={inputClass} readOnly={values !== null} />
           </label>
           {values === null ? (
             <label className="flex flex-col gap-1 text-sm font-medium">
-              Case
+              {copy.case}
               <select name="scenarioCase" defaultValue="" className={inputClass}>
-                <option value="">No case</option>
-                <option value="DOWNSIDE">Downside</option>
-                <option value="BASE">Base</option>
-                <option value="UPSIDE">Upside</option>
+                <option value="">{copy.noCase}</option>
+                <option value="DOWNSIDE">{copy.downside}</option>
+                <option value="BASE">{copy.base}</option>
+                <option value="UPSIDE">{copy.upside}</option>
               </select>
-              <span className="text-xs font-normal text-muted-foreground">Buyer personas weight Downside, Base and Upside scenarios differently. You can change it later.</span>
+              <span className="text-xs font-normal text-muted-foreground">{copy.caseHint}</span>
             </label>
           ) : null}
           <input type="hidden" name="method" value={method} />
@@ -137,64 +131,64 @@ export function ScenarioForm({
 
           {method === 'ROUND_PRE_MONEY' ? (
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Pre-money valuation (your ask)" name="preMoney" defaultValue={assumptions?.method === 'ROUND_PRE_MONEY' ? assumptions.preMoney : ''} hint="The bridge below takes off what accepted findings will cost you in the round." />
+              <Field label={copy.preMoney} name="preMoney" defaultValue={assumptions?.method === 'ROUND_PRE_MONEY' ? assumptions.preMoney : ''} hint={copy.preMoneyHint} />
             </div>
           ) : method === 'PAYER_MIX_EBITDA' ? (
             <div className="flex flex-col gap-4">
               <div className="grid gap-4 sm:grid-cols-3">
-                <Field label="Reported EBITDA" name="ebitda" defaultValue={payerMix?.ebitda ?? fromPnl?.ebitda ?? ''} hint={fromPnl ? fromPnl.source : 'Annual, from the cost report or the management accounts.'} />
-                <Field label="Net patient revenue" name="netRevenue" defaultValue={payerMix?.netRevenue ?? ''} hint="Annual; the payer shares apply to it." />
-                <Field label="EBITDA multiple" name="ebitdaMultiple" defaultValue={payerMix?.multiple ?? ''} suffix="×" />
+                <Field label={copy.reportedEbitda} name="ebitda" defaultValue={payerMix?.ebitda ?? fromPnl?.ebitda ?? ''} hint={fromPnl ? fromPnl.source : copy.reportedEbitdaHint} />
+                <Field label={copy.netPatientRevenue} name="netRevenue" defaultValue={payerMix?.netRevenue ?? ''} hint={copy.netPatientRevenueHint} />
+                <Field label={copy.ebitdaMultiple} name="ebitdaMultiple" defaultValue={payerMix?.multiple ?? ''} suffix="×" />
               </div>
               <table className="w-full text-left text-sm">
                 <thead className="text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
-                    <th className="py-1 pr-3 font-medium">Payer</th>
-                    <th className="py-1 pr-3 font-medium">Share of net revenue %</th>
-                    <th className="py-1 font-medium">Rate change %</th>
+                    <th className="py-1 pr-3 font-medium">{copy.payer}</th>
+                    <th className="py-1 pr-3 font-medium">{copy.payerShare}</th>
+                    <th className="py-1 font-medium">{copy.payerRate}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {Array.from({ length: MAX_PAYER_ROWS }, (_, index) => (
                     <tr key={index}>
                       <td className="py-1 pr-3">
-                        <input name={`payer_${index + 1}`} defaultValue={payerMix?.payers[index]?.payer ?? ''} aria-label={`Payer ${index + 1}`} className={inputClass} autoComplete="off" />
+                        <input name={`payer_${index + 1}`} defaultValue={payerMix?.payers[index]?.payer ?? ''} aria-label={copy.payerN.replace('{n}', String(index + 1))} className={inputClass} autoComplete="off" />
                       </td>
                       <td className="py-1 pr-3">
-                        <input name={`payerShare_${index + 1}`} defaultValue={pct(payerMix?.payers[index]?.share)} aria-label={`Payer ${index + 1} share`} inputMode="decimal" className={inputClass} />
+                        <input name={`payerShare_${index + 1}`} defaultValue={pct(payerMix?.payers[index]?.share)} aria-label={copy.payerNShare.replace('{n}', String(index + 1))} inputMode="decimal" className={inputClass} />
                       </td>
                       <td className="py-1">
-                        <input name={`payerRate_${index + 1}`} defaultValue={pct(payerMix?.payers[index]?.rateChange)} aria-label={`Payer ${index + 1} rate change`} inputMode="decimal" className={inputClass} />
+                        <input name={`payerRate_${index + 1}`} defaultValue={pct(payerMix?.payers[index]?.rateChange)} aria-label={copy.payerNRate.replace('{n}', String(index + 1))} inputMode="decimal" className={inputClass} />
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <p className="text-xs text-muted-foreground">Each payer’s rate change moves its share of net revenue straight to EBITDA. Use a minus sign for a cut; leave a row empty to skip it.</p>
+              <p className="text-xs text-muted-foreground">{copy.payerNote}</p>
             </div>
           ) : method === 'NOI_CAP_RATE' ? (
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Net operating income" name="noi" defaultValue={noi?.noi ?? ''} hint="Annual NOI — use the T-12 figure from Finances, not the memorandum's pro forma." />
-              <Field label="Capitalization rate" name="capRate" defaultValue={pct(noi?.capRate)} suffix="%" />
+              <Field label={copy.noi} name="noi" defaultValue={noi?.noi ?? ''} hint={copy.noiHint} />
+              <Field label={copy.capRate} name="capRate" defaultValue={pct(noi?.capRate)} suffix="%" />
             </div>
           ) : method === 'ARR_MULTIPLE' ? (
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={methodLabels.ARR_MULTIPLE?.input ?? 'ARR'} name="arr" defaultValue={assumptions?.method === 'ARR_MULTIPLE' ? assumptions.arr : ''} hint={methodLabels.ARR_MULTIPLE ? undefined : 'Use the reconciled ARR from Finances.'} />
-              <Field label={methodLabels.ARR_MULTIPLE ? 'Multiple' : 'ARR multiple'} name="multiple" defaultValue={assumptions?.method === 'ARR_MULTIPLE' ? assumptions.multiple : ''} suffix="×" hint={multipleHint} />
+              <Field label={methodLabels.ARR_MULTIPLE?.input ?? copy.arr} name="arr" defaultValue={assumptions?.method === 'ARR_MULTIPLE' ? assumptions.arr : ''} hint={methodLabels.ARR_MULTIPLE ? undefined : copy.arrHint} />
+              <Field label={methodLabels.ARR_MULTIPLE ? copy.multiple : copy.arrMultiple} name="multiple" defaultValue={assumptions?.method === 'ARR_MULTIPLE' ? assumptions.multiple : ''} suffix="×" hint={multipleHint} />
             </div>
           ) : (
             <div className="flex flex-col gap-4">
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Base-year revenue" name="baseRevenue" defaultValue={dcf?.baseRevenue ?? fromPnl?.revenue} {...(fromPnl ? { hint: fromPnl.source } : {})} />
-                <Field label="Discount rate" name="discountRate" defaultValue={pct(dcf?.discountRate)} suffix="%" />
+                <Field label={copy.baseRevenue} name="baseRevenue" defaultValue={dcf?.baseRevenue ?? fromPnl?.revenue} {...(fromPnl ? { hint: fromPnl.source } : {})} />
+                <Field label={copy.discountRate} name="discountRate" defaultValue={pct(dcf?.discountRate)} suffix="%" />
               </div>
               <input type="hidden" name="yearCount" value={yearCount} />
               <table className="w-full text-left text-sm">
                 <thead className="text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
-                    <th className="py-1 pr-3 font-medium">Year</th>
-                    <th className="py-1 pr-3 font-medium">Revenue growth %</th>
-                    <th className="py-1 font-medium">FCF margin %</th>
+                    <th className="py-1 pr-3 font-medium">{copy.year}</th>
+                    <th className="py-1 pr-3 font-medium">{copy.revenueGrowth}</th>
+                    <th className="py-1 font-medium">{copy.fcfMargin}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -213,25 +207,25 @@ export function ScenarioForm({
               </table>
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" disabled={yearCount >= MAX_YEARS} onClick={() => setYearCount((count) => Math.min(count + 1, MAX_YEARS))}>
-                  Add year
+                  {copy.addYear}
                 </Button>
                 <Button size="sm" variant="ghost" disabled={yearCount <= 1} onClick={() => setYearCount((count) => Math.max(count - 1, 1))}>
-                  Remove year
+                  {copy.removeYear}
                 </Button>
               </div>
               <input type="hidden" name="terminalKind" value={terminalKind} />
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="flex flex-col gap-1 text-sm font-medium">
-                  Terminal value
+                  {copy.terminalValue}
                   <select value={terminalKind} onChange={(event) => setTerminalKind(event.target.value as 'GORDON' | 'EXIT_MULTIPLE')} className={inputClass}>
-                    <option value="GORDON">Perpetual growth</option>
-                    <option value="EXIT_MULTIPLE">Exit revenue multiple</option>
+                    <option value="GORDON">{copy.perpetualGrowth}</option>
+                    <option value="EXIT_MULTIPLE">{copy.exitRevenueMultiple}</option>
                   </select>
                 </label>
                 {terminalKind === 'GORDON' ? (
-                  <Field label="Terminal growth" name="terminalGrowth" defaultValue={dcf?.terminal.kind === 'GORDON' ? pct(dcf.terminal.growth) : ''} suffix="%" />
+                  <Field label={copy.terminalGrowth} name="terminalGrowth" defaultValue={dcf?.terminal.kind === 'GORDON' ? pct(dcf.terminal.growth) : ''} suffix="%" />
                 ) : (
-                  <Field label="Exit revenue multiple" name="terminalMultiple" defaultValue={dcf?.terminal.kind === 'EXIT_MULTIPLE' ? dcf.terminal.revenueMultiple : ''} suffix="×" />
+                  <Field label={copy.exitRevenueMultiple} name="terminalMultiple" defaultValue={dcf?.terminal.kind === 'EXIT_MULTIPLE' ? dcf.terminal.revenueMultiple : ''} suffix="×" />
                 )}
               </div>
             </div>
@@ -241,16 +235,16 @@ export function ScenarioForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Purchase-price bridge</CardTitle>
+          <CardTitle className="text-base">{copy.bridge}</CardTitle>
           <CardDescription>
-            From enterprise value to the equity price. Link cited cash, debt and debt-like items below; amounts typed here have no evidence behind them.
+            {copy.bridgeDescription}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-col gap-2 text-sm">
-            <span className="font-medium">Cited balance-sheet items</span>
+            <span className="font-medium">{copy.citedItems}</span>
             {items.length === 0 ? (
-              <p className="text-muted-foreground">No cited items yet. Add them in the Balance sheet section of Valuation, quoting the document they come from.</p>
+              <p className="text-muted-foreground">{copy.noCitedItems}</p>
             ) : (
               items.map((item) => (
                 <label key={item.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-border p-3">
@@ -259,33 +253,33 @@ export function ScenarioForm({
                     <span className="font-medium">{item.label}</span>
                     <span className="text-xs text-muted-foreground">
                       {item.source}
-                      {item.citationValid ? '' : ' · source no longer available'}
+                      {item.citationValid ? '' : copy.sourceGone}
                     </span>
                   </span>
                   <span className="font-mono text-xs">
-                    {item.amount} · {KIND_SIGNS[item.kind]} equity value
+                    {copy.equityEffect.replace('{amount}', item.amount).replace('{sign}', copy.kindSigns[item.kind])}
                   </span>
                 </label>
               ))
             )}
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Cash — entered without evidence" name="cash" defaultValue={values?.bridge.cash ?? '0'} hint="Leave 0 when the cash is a cited item." />
-            <Field label="Debt — entered without evidence" name="debt" defaultValue={values?.bridge.debt ?? '0'} hint="Leave 0 when every loan is a cited item." />
-            <Field label="Debt-like items — entered without evidence" name="debtLikeItems" defaultValue={values?.bridge.debtLikeItems ?? '0'} />
-            <Field label="Working-capital adjustment" name="workingCapitalAdjustment" defaultValue={values?.bridge.workingCapitalAdjustment ?? '0'} hint="Delivered working capital minus the agreed peg." />
+            <Field label={copy.cash} name="cash" defaultValue={values?.bridge.cash ?? '0'} hint={copy.cashHint} />
+            <Field label={copy.debt} name="debt" defaultValue={values?.bridge.debt ?? '0'} hint={copy.debtHint} />
+            <Field label={copy.debtLike} name="debtLikeItems" defaultValue={values?.bridge.debtLikeItems ?? '0'} />
+            <Field label={copy.workingCapital} name="workingCapitalAdjustment" defaultValue={values?.bridge.workingCapitalAdjustment ?? '0'} hint={copy.workingCapitalHint} />
           </div>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Priced risks</CardTitle>
-          <CardDescription>Accepted findings with a price. Choose which point of each range adjusts this scenario.</CardDescription>
+          <CardTitle className="text-base">{copy.pricedRisks}</CardTitle>
+          <CardDescription>{copy.pricedRisksDescription}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 text-sm">
           {accepted.length === 0 ? (
-            <p className="text-muted-foreground">No accepted, priced findings yet. Accept findings on the Findings tab to use them here.</p>
+            <p className="text-muted-foreground">{copy.noPricedFindings}</p>
           ) : (
             accepted.map((finding) => (
               <label key={finding.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3">
@@ -294,10 +288,10 @@ export function ScenarioForm({
                   <span className="font-mono text-xs text-muted-foreground">{finding.price}</span>
                 </span>
                 <select name={`link_${finding.id}`} defaultValue={links.get(finding.id) ?? ''} className="rounded-md border border-border bg-background px-2 py-1">
-                  <option value="">Not applied</option>
-                  <option value="LOW">Low end</option>
-                  <option value="MID">Midpoint</option>
-                  <option value="HIGH">High end</option>
+                  <option value="">{copy.notApplied}</option>
+                  <option value="LOW">{copy.lowEnd}</option>
+                  <option value="MID">{copy.midpoint}</option>
+                  <option value="HIGH">{copy.highEnd}</option>
                 </select>
               </label>
             ))
@@ -307,23 +301,23 @@ export function ScenarioForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Sponsor returns (LBO)</CardTitle>
-          <CardDescription>{takePrivate ? 'Required for take-private deals.' : 'Optional.'}</CardDescription>
+          <CardTitle className="text-base">{copy.lbo}</CardTitle>
+          <CardDescription>{takePrivate ? copy.lboRequired : copy.lboOptional}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="lboEnabled" checked={lboEnabled} disabled={takePrivate} onChange={(event) => setLboEnabled(event.target.checked)} />
-            Include LBO returns
+            {copy.includeLbo}
           </label>
           {takePrivate ? <input type="hidden" name="lboEnabled" value="on" /> : null}
           {lboEnabled ? (
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="Entry EBITDA" name="entryEbitda" defaultValue={values?.lbo?.entryEbitda ?? fromPnl?.ebitda} {...(fromPnl ? { hint: fromPnl.source } : {})} />
-              <Field label="Leverage" name="leverageMultiple" defaultValue={values?.lbo?.leverageMultiple} suffix="× EBITDA" />
-              <Field label="Debt repaid over hold" name="debtRepaid" defaultValue={values?.lbo?.debtRepaid} />
-              <Field label="Exit EBITDA" name="exitEbitda" defaultValue={values?.lbo?.exitEbitda} />
-              <Field label="Exit multiple" name="exitMultiple" defaultValue={values?.lbo?.exitMultiple} suffix="×" />
-              <Field label="Hold period" name="holdYears" defaultValue={values?.lbo ? String(values.lbo.holdYears) : '5'} suffix="years" />
+              <Field label={copy.entryEbitda} name="entryEbitda" defaultValue={values?.lbo?.entryEbitda ?? fromPnl?.ebitda} {...(fromPnl ? { hint: fromPnl.source } : {})} />
+              <Field label={copy.leverage} name="leverageMultiple" defaultValue={values?.lbo?.leverageMultiple} suffix={copy.leverageSuffix} />
+              <Field label={copy.debtRepaid} name="debtRepaid" defaultValue={values?.lbo?.debtRepaid} />
+              <Field label={copy.exitEbitda} name="exitEbitda" defaultValue={values?.lbo?.exitEbitda} />
+              <Field label={copy.exitMultiple} name="exitMultiple" defaultValue={values?.lbo?.exitMultiple} suffix="×" />
+              <Field label={copy.holdPeriod} name="holdYears" defaultValue={values?.lbo ? String(values.lbo.holdYears) : '5'} suffix={copy.years} />
             </div>
           ) : null}
         </CardContent>
@@ -331,7 +325,7 @@ export function ScenarioForm({
 
       <div className="flex gap-3">
         <Button type="submit" disabled={pending}>
-          {pending ? 'Saving…' : submitLabel}
+          {pending ? copy.saving : submitLabel}
         </Button>
       </div>
     </form>

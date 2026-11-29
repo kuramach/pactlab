@@ -8,6 +8,7 @@ import type { ScenarioValues } from '../../../valuation/_lib/form';
 import { apiGet, apiGetAll, dealsApi } from '../../_lib/api';
 import { saveScenario } from './actions';
 import { describeTrailing, type PnlBasisView } from './pnl-basis-card';
+import { getI18n } from '../../../../../lib/i18n/server';
 import { ScenarioForm } from './scenario-form';
 
 /** Shared body of the new and edit scenario pages. */
@@ -18,6 +19,8 @@ export async function ScenarioEditor({
   dealId: string;
   scenario: { id: string; name: string; version: number; values: ScenarioValues } | null;
 }) {
+  const t = await getI18n();
+  const c = t.m.valuation.scenarioPage;
   const [deal, accepted, benchmark, sheet, plan, pnl] = await Promise.all([
     dealsApi.get(dealId),
     // Accepted findings are each reviewed by a person, so the set stays small: read every page (T-126).
@@ -43,13 +46,11 @@ export async function ScenarioEditor({
     <div className="flex max-w-4xl flex-col gap-6">
       <div className="flex flex-col gap-1">
         <Link href={`/deals/${dealId}/valuation`} className="text-sm text-muted-foreground hover:underline">
-          ← Valuation
+          {c.back}
         </Link>
-        <h2 className="text-lg font-semibold tracking-tight">{scenario ? `Edit ${scenario.name}` : 'New scenario'}</h2>
+        <h2 className="text-lg font-semibold tracking-tight">{scenario ? t.fill(c.edit, { name: scenario.name }) : c.new}</h2>
         <p className="text-sm text-muted-foreground">
-          {scenario
-            ? 'Saving creates a new assumption version; re-run the scenario afterwards.'
-            : 'Assumptions are versioned. Run the scenario after saving to compute value and the bridge.'}
+          {scenario ? c.editNote : c.newNote}
         </p>
       </div>
       <ScenarioForm
@@ -73,7 +74,8 @@ export async function ScenarioEditor({
               }))
             : []
         }
-        submitLabel={scenario ? 'Save new version' : 'Create scenario'}
+        submitLabel={scenario ? c.saveNew : c.create}
+        copy={t.m.valuation.scenarioForm}
         multipleHint={multipleHint}
         fromPnl={scenario ? null : fromPnl}
       />

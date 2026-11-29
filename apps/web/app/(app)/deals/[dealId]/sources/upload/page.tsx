@@ -2,7 +2,9 @@ import { IMPORT_FILE_ACCEPT } from '@pactlab/contracts';
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, FileDrop } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { getI18n } from '../../../../../../lib/i18n/server';
 import { dealsApi } from '../../../_lib/api';
+import { Slots } from '../../../_lib/slots';
 import { isUuidParam } from '../../../_lib/filters';
 import { ApiState } from '../../../_lib/states';
 import { GuidanceField } from './_lib/guidance-field';
@@ -11,21 +13,6 @@ import { uploadBillingExport } from './actions';
 
 // Per-user data: never prerender.
 export const dynamic = 'force-dynamic';
-
-const ERRORS: Record<string, string> = {
-  'no-file': 'Choose a CSV, TSV or Excel file to upload.',
-  'no-system': 'Choose the system the export came from.',
-  'too-large': 'The file is larger than 50 MB. Split it by period and upload each part.',
-  'too-many-rows': 'The file has more than 200,000 rows. Split it by period and upload each part.',
-  'not-text': 'The file is not text or a spreadsheet Pactlab can read. Export it as CSV, TSV or Excel (.xlsx) and try again.',
-  'legacy-excel': 'Older Excel files (.xls) are not accepted. Open it in Excel and save it as .xlsx (or CSV), then upload that.',
-  macros: 'Workbooks with macros (.xlsm) are not accepted. Save it as a plain .xlsx workbook, then upload that.',
-  unreadable: 'The file could not be read as a table (check the header row and column counts), or it was blocked by the virus scan.',
-  scanner: 'Uploads are paused because the virus scanner is unavailable. Try again shortly.',
-  forbidden: 'Your role cannot upload data to this deal.',
-  'signed-out': 'Your session ended. Log in again.',
-  error: 'The upload failed. Try again.',
-};
 
 /** Step 1 of a billing import: which system, which file. */
 export default async function BillingUploadPage({
@@ -36,6 +23,9 @@ export default async function BillingUploadPage({
   searchParams: Promise<{ error?: string; target?: string }>;
 }) {
   const { dealId } = await params;
+  const t = await getI18n();
+  const c = t.m.sources.upload;
+  const ERRORS: Record<string, string> = c.errors;
   const { error, target } = await searchParams;
   if (!isUuidParam(dealId)) notFound();
   const [systems, targets] = await Promise.all([dealsApi.billingSystems(), dealsApi.importTargets(dealId)]);
@@ -48,12 +38,12 @@ export default async function BillingUploadPage({
       <div className="flex max-w-3xl flex-col gap-6">
         <header className="flex flex-col gap-1">
           <Link href={`/deals/${dealId}/sources`} className="text-sm text-muted-foreground hover:underline">
-            ← Sources
+            {c.back}
           </Link>
-          <h2 className="text-lg font-semibold tracking-tight">Upload {pack.label.toLowerCase()}</h2>
+          <h2 className="text-lg font-semibold tracking-tight">{t.fill(c.packTitle, { label: t.inText(pack.label) })}</h2>
           <p className="text-sm text-muted-foreground">
-            A CSV, TSV or Excel file on the Pactlab standard template for this extract. Next you&apos;ll confirm the column mapping before anything is imported.
-            {pack.people === 'NONE' ? ' It must not contain people data.' : ' People appear only as aggregates or pseudonymous references — files with names, contact, identity, health or pay columns are refused.'}
+            {c.packIntro}
+            {pack.people === 'NONE' ? c.noPeople : c.people}
           </p>
         </header>
         <Card>
@@ -66,19 +56,24 @@ export default async function BillingUploadPage({
               ) : null}
               <input type="hidden" name="target" value={pack.target} />
               <div className="flex flex-col gap-2 text-sm font-medium">
-                <span>Choose the file</span>
-                <FileDrop name="file" accept={IMPORT_FILE_ACCEPT} required formats={['CSV', 'TSV', 'Excel']} hint="Up to 50 MB · comma, semicolon or tab separated · first sheet with data" />
+                <span>{c.chooseFile}</span>
+                <FileDrop name="file" accept={IMPORT_FILE_ACCEPT} required formats={['CSV', 'TSV', 'Excel']} hint={c.fileHint} />
               </div>
-              <GuidanceField />
+              <GuidanceField copy={t.m.sources.guidanceField} />
               <p className="text-xs text-muted-foreground">
-                Columns: {pack.fields.map((field) => field.name).join(', ')}.{' '}
-                <a href={`data:text/csv;charset=utf-8,${encodeURIComponent(pack.templateCsv)}`} download={pack.fileName} className="text-indigo-ink underline">
-                  Download the template
-                </a>
-                .
+                <Slots
+                  text={t.fill(c.columns, { columns: pack.fields.map((field) => field.name).join(', ') })}
+                  slots={{
+                    link: (
+                      <a href={`data:text/csv;charset=utf-8,${encodeURIComponent(pack.templateCsv)}`} download={pack.fileName} className="text-indigo-ink underline">
+                        {c.downloadTemplate}
+                      </a>
+                    ),
+                  }}
+                />
               </p>
               <div>
-                <Button type="submit">Upload and map columns</Button>
+                <Button type="submit">{c.uploadAndMap}</Button>
               </div>
             </form>
           </CardContent>
@@ -91,24 +86,18 @@ export default async function BillingUploadPage({
     <div className="flex max-w-3xl flex-col gap-6">
       <header className="flex flex-col gap-1">
         <Link href={`/deals/${dealId}/sources`} className="text-sm text-muted-foreground hover:underline">
-          ← Sources
+          {c.back}
         </Link>
-        <h2 className="text-lg font-semibold tracking-tight">Upload a billing export</h2>
-        <p className="text-sm text-muted-foreground">
-          One row per invoice line, from any billing or ERP system. Next you’ll confirm how its columns map to Pactlab’s standard
-          invoice line before anything is imported.
-        </p>
+        <h2 className="text-lg font-semibold tracking-tight">{c.billingTitle}</h2>
+        <p className="text-sm text-muted-foreground">{c.billingIntro}</p>
       </header>
       {systems.kind !== 'ok' ? (
         <ApiState result={systems} />
       ) : (
         <Card>
           <CardHeader>
-            <CardTitle>1. Where is the export from?</CardTitle>
-            <CardDescription>
-              Verified systems come with a known column layout. For the others Pactlab suggests a mapping from the column names and
-              you check it.
-            </CardDescription>
+            <CardTitle>{c.step1}</CardTitle>
+            <CardDescription>{c.step1Description}</CardDescription>
           </CardHeader>
           <CardContent>
             <form action={upload} className="flex flex-col gap-5">
@@ -118,7 +107,7 @@ export default async function BillingUploadPage({
                 </p>
               ) : null}
               <fieldset className="grid gap-2 sm:grid-cols-2">
-                <legend className="sr-only">Billing system</legend>
+                <legend className="sr-only">{c.billingSystem}</legend>
                 {systems.data.items.map((system) => (
                   <label key={system.system} className="flex cursor-pointer flex-col gap-1 rounded-lg border border-border p-3 text-sm has-[:checked]:border-indigo-ink has-[:checked]:bg-muted">
                     <span className="flex items-center justify-between gap-2 font-medium">
@@ -127,26 +116,31 @@ export default async function BillingUploadPage({
                         <SystemLogo system={system.system} label={system.label} />
                         {system.label}
                       </span>
-                      {system.verified ? <Badge variant="calculation">Verified layout</Badge> : <Badge>Suggested mapping</Badge>}
+                      {system.verified ? <Badge variant="calculation">{c.verifiedLayout}</Badge> : <Badge>{c.suggestedMapping}</Badge>}
                     </span>
                     <span className="text-muted-foreground">{system.exportHint}</span>
                   </label>
                 ))}
               </fieldset>
               <div className="flex flex-col gap-2 text-sm font-medium">
-                <span>2. Choose the file</span>
-                <FileDrop name="file" accept={IMPORT_FILE_ACCEPT} required formats={['CSV', 'TSV', 'Excel']} hint="Up to 50 MB · comma, semicolon or tab separated · first sheet with data" />
+                <span>{c.step2}</span>
+                <FileDrop name="file" accept={IMPORT_FILE_ACCEPT} required formats={['CSV', 'TSV', 'Excel']} hint={c.fileHint} />
               </div>
-              <GuidanceField />
+              <GuidanceField copy={t.m.sources.guidanceField} />
               <p className="text-xs text-muted-foreground">
-                The file is virus-scanned and stored with this deal. Only the mapped invoice-line fields become evidence.{' '}
-                <a href="/billing-template.csv" className="text-indigo-ink underline">
-                  Download the Pactlab standard template
-                </a>
-                .
+                <Slots
+                  text={c.stored}
+                  slots={{
+                    link: (
+                      <a href="/billing-template.csv" className="text-indigo-ink underline">
+                        {c.standardTemplate}
+                      </a>
+                    ),
+                  }}
+                />
               </p>
               <div>
-                <Button type="submit">Upload and map columns</Button>
+                <Button type="submit">{c.uploadAndMap}</Button>
               </div>
             </form>
           </CardContent>

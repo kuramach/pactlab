@@ -2,6 +2,9 @@ import { Badge, Button, buttonVariants, Card, CardContent, CardHeader, CardTitle
 import { Handshake, Landmark, Wallet } from 'lucide-react';
 import { WaterfallChart } from '../../../_lib/charts';
 import Link from 'next/link';
+import { Slots } from '../../_lib/slots';
+import { getI18n } from '../../../../../lib/i18n/server';
+import { EN, type I18n } from '../../../../../lib/i18n';
 import { apiGet, dealsApi } from '../../_lib/api';
 import { OutcomeBanner } from '../../_lib/outcome';
 import { BENCHMARK_OUTCOMES, MultipleContext, MultipleContextLine } from '../../_lib/multiple-context';
@@ -40,7 +43,8 @@ function axisValue(variable: string, value: string): string {
   return isRateVariable(variable) ? formatRatio(value) : formatDecimal(value);
 }
 
-function Bridge({ dealId, result, items }: { dealId: string; result: ValuationResultView; items: ReadonlyMap<string, BalanceSheetItemView> }) {
+function Bridge({ dealId, result, items, t }: { dealId: string; result: ValuationResultView; items: ReadonlyMap<string, BalanceSheetItemView>; t: I18n }) {
+  const c = t.m.valuation.page;
   const hasItems = result.bridge.lines.some((line) => line.balanceSheetItemId);
   return (
     <table className="w-full text-sm">
@@ -59,17 +63,17 @@ function Bridge({ dealId, result, items }: { dealId: string; result: ValuationRe
                 item ? (
                   <Link href={citationHref(dealId, item.citation)} title={`“${item.citation.quote}”`} className="ml-2">
                     <Badge variant={item.citationValid ? 'evidence' : 'danger'}>
-                      {item.citation.documentName ?? 'document'}, p. {item.citation.pageNumber}
+                      {t.fill(c.page, { name: item.citation.documentName ?? c.document, page: item.citation.pageNumber })}
                     </Badge>
                   </Link>
                 ) : (
                   <Badge variant="danger" className="ml-2">
-                    item withdrawn
+                    {c.itemWithdrawn}
                   </Badge>
                 )
               ) : ENTERED_BRIDGE_KINDS.has(line.kind) && !/^-?0(\.0+)?$/.test(line.amount.amount) ? (
-                <Badge variant="draft" className="ml-2" title="Typed into the scenario with no document behind it">
-                  no evidence
+                <Badge variant="draft" className="ml-2" title={c.noEvidenceTitle}>
+                  {c.noEvidence}
                 </Badge>
               ) : null}
               {line.findingId ? (
@@ -79,7 +83,7 @@ function Bridge({ dealId, result, items }: { dealId: string; result: ValuationRe
                     href={`/deals/${dealId}/findings`}
                     className="text-muted-foreground hover:underline"
                   >
-                    <Badge variant="reviewed">accepted finding</Badge>
+                    <Badge variant="reviewed">{c.acceptedFinding}</Badge>
                   </Link>
                 </>
               ) : null}
@@ -93,12 +97,11 @@ function Bridge({ dealId, result, items }: { dealId: string; result: ValuationRe
   );
 }
 
-function Sensitivity({ grid }: { grid: NonNullable<ValuationResultView['sensitivity']> }) {
+function Sensitivity({ grid, t }: { grid: NonNullable<ValuationResultView['sensitivity']>; t: I18n }) {
   return (
     <table className="text-sm">
       <caption className="pb-2 text-left text-muted-foreground">
-        Enterprise value — rows: {SENSITIVITY_LABELS[grid.rowVariable] ?? grid.rowVariable};
-        columns: {SENSITIVITY_LABELS[grid.columnVariable] ?? grid.columnVariable}
+        {t.fill(t.m.valuation.page.sensitivityCaption, { rows: SENSITIVITY_LABELS[grid.rowVariable] ?? grid.rowVariable, columns: SENSITIVITY_LABELS[grid.columnVariable] ?? grid.columnVariable })}
       </caption>
       <thead>
         <tr>
@@ -118,7 +121,7 @@ function Sensitivity({ grid }: { grid: NonNullable<ValuationResultView['sensitiv
               const cell = grid.cells[rowIndex]?.[columnIndex] ?? null;
               return (
                 <td key={column} className="px-3 py-1 text-right font-mono">
-                  {cell ? formatDecimal(cell.amount) : 'n/a'}
+                  {cell ? formatDecimal(cell.amount) : t.m.valuation.page.notAvailable}
                 </td>
               );
             })}
@@ -129,25 +132,13 @@ function Sensitivity({ grid }: { grid: NonNullable<ValuationResultView['sensitiv
   );
 }
 
-const OUTCOMES: Record<string, string> = {
-  'ok-created': 'Scenario created. Run it to compute value.',
-  'ok-asking': 'Asking price recorded. Every scenario is now tested against it.',
-  'asking-invalid': 'Enter the asking price as a number, its basis and source; the earn-out cannot exceed the price.',
-  'ok-saved': 'New assumption version saved. Re-run to refresh the result.',
-  'ok-run': 'Scenario run with the current assumptions.',
-  'ok-submitted': 'Submitted and frozen. A second person must approve it.',
-  'ok-approved': 'Submission approved.',
-  'ok-rejected': 'Submission rejected.',
-  rationale: 'Write a short rationale for the decision.',
-  'own-submission': 'You cannot decide on a submission you made yourself — a second person must.',
-  frozen: 'Submitted and approved scenarios are frozen and cannot be edited.',
-  conflict: 'The scenario changed, or its result is stale. Re-run it, then try again.',
-};
+const OUTCOMES: Record<string, string> = EN.m.valuation.page.outcomes;
 
 const inputClass = 'w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring';
 
 /** What can be done with a scenario now, by whom. The API re-checks each action. */
-function ScenarioActions({ dealId, view, viewer }: { dealId: string; view: ScenarioView; viewer: DealViewer }) {
+function ScenarioActions({ dealId, view, viewer, t }: { dealId: string; view: ScenarioView; viewer: DealViewer; t: I18n }) {
+  const c = t.m.valuation.page;
   const { scenario } = view;
   const writer = can.draft(viewer.role);
   const pending = view.submissions.find((submission) => !view.decisions.some((decision) => decision.submissionId === submission.id));
@@ -157,15 +148,15 @@ function ScenarioActions({ dealId, view, viewer }: { dealId: string; view: Scena
       <div className="flex flex-wrap gap-2 border-t border-border pt-4">
         <form action={runScenario.bind(null, dealId, scenario.id, scenario.version)}>
           <Button type="submit" size="sm" variant={needsRun ? 'default' : 'outline'}>
-            {view.latestRun ? 'Re-run' : 'Run'}
+            {view.latestRun ? c.rerun : c.run}
           </Button>
         </form>
         <Link href={`/deals/${dealId}/valuation/${scenario.id}/edit`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>
-          Edit assumptions
+          {c.editAssumptions}
         </Link>
         <form action={submitScenario.bind(null, dealId, scenario.id, scenario.version)}>
-          <Button type="submit" size="sm" variant={needsRun ? 'ghost' : 'default'} disabled={needsRun} title={needsRun ? 'Run the current assumptions first' : undefined}>
-            Submit for approval
+          <Button type="submit" size="sm" variant={needsRun ? 'ghost' : 'default'} disabled={needsRun} title={needsRun ? c.runFirst : undefined}>
+            {c.submit}
           </Button>
         </form>
       </div>
@@ -175,21 +166,21 @@ function ScenarioActions({ dealId, view, viewer }: { dealId: string; view: Scena
     if (!can.review(viewer.role) || pending.submittedBy === viewer.userId) {
       return (
         <p className="border-t border-border pt-4 text-muted-foreground">
-          Waiting for a deal lead or reviewer other than {viewer.name(pending.submittedBy)} to approve.
+          {t.fill(c.waiting, { name: viewer.name(pending.submittedBy) })}
         </p>
       );
     }
     return (
       <form action={decideSubmission.bind(null, dealId, scenario.id, pending.id)} className="flex flex-col gap-2 border-t border-border pt-4">
         <input type="hidden" name="expectedVersion" value={scenario.version} />
-        <span className="font-medium">Your decision on this frozen submission</span>
-        <textarea name="rationale" rows={2} required placeholder="Why you approve or reject it" className={inputClass} />
+        <span className="font-medium">{c.yourDecision}</span>
+        <textarea name="rationale" rows={2} required placeholder={c.rationalePlaceholder} className={inputClass} />
         <div className="flex gap-2">
           <Button type="submit" name="decision" value="APPROVED" size="sm">
-            Approve
+            {c.approve}
           </Button>
           <Button type="submit" name="decision" value="REJECTED" size="sm" variant="outline">
-            Reject
+            {c.reject}
           </Button>
         </div>
       </form>
@@ -201,28 +192,29 @@ function ScenarioActions({ dealId, view, viewer }: { dealId: string; view: Scena
 const VERDICT_VARIANT = { BELOW: 'danger', AT: 'calculation', ABOVE: 'calculation' } as const;
 
 /** Asking vs Sextant for one scenario: before and after the accepted priced risks. */
-function AskingRow({ dealId, comparison }: { dealId: string; comparison: AskingComparisonView | null }) {
+function AskingRow({ dealId, comparison, t }: { dealId: string; comparison: AskingComparisonView | null; t: I18n }) {
+  const c = t.m.valuation.page;
   if (!comparison) return null;
   if (!comparison.comparable) {
     return (
       <p className="rounded-md border border-border px-3 py-2 text-muted-foreground">
-        The asking price is in a different currency from this scenario, so they are not compared.
+        {c.differentCurrency}
       </p>
     );
   }
   return (
     <section className="flex flex-col gap-3 rounded-lg border border-indigo/30 bg-secondary/60 p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-semibold">Asking vs Sextant</h3>
+        <h3 className="font-semibold">{c.askingVsSextant}</h3>
         <span className="text-xs text-muted-foreground">
-          Asking price v{comparison.askingVersion} · {formatMoney(comparison.asking)} {BASIS_LABELS[comparison.basis]}
+          {t.fill(c.askingVersion, { version: comparison.askingVersion, amount: formatMoney(comparison.asking), basis: BASIS_LABELS[comparison.basis] })}
         </span>
       </div>
       <dl className="grid gap-4 sm:grid-cols-2" data-numeric>
         {(
           [
-            ['Before risks', comparison.beforeRisks],
-            ['After accepted risks', comparison.afterRisks],
+            [c.beforeRisks, comparison.beforeRisks],
+            [c.afterRisks, comparison.afterRisks],
           ] as const
         ).map(([label, side]) => (
           <div key={label} className="flex flex-col gap-1">
@@ -242,7 +234,7 @@ function AskingRow({ dealId, comparison }: { dealId: string; comparison: AskingC
               <Link href={`/deals/${dealId}/findings/${line.findingId}`} className="text-indigo-ink hover:underline">
                 {line.label}
               </Link>{' '}
-              <span className="font-mono">{formatMoney(line.amount)}</span> off the price
+              <Slots text={c.offThePrice} slots={{ amount: <span className="font-mono">{formatMoney(line.amount)}</span> }} />
             </li>
           ))}
           {comparison.holdbacks.map((line) => (
@@ -250,19 +242,20 @@ function AskingRow({ dealId, comparison }: { dealId: string; comparison: AskingC
               <Link href={`/deals/${dealId}/findings/${line.findingId}`} className="text-indigo-ink hover:underline">
                 {line.label}
               </Link>{' '}
-              <span className="font-mono">{formatMoney(line.amount)}</span> held back from cash at close (price unchanged)
+              <Slots text={c.heldBack} slots={{ amount: <span className="font-mono">{formatMoney(line.amount)}</span> }} />
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-muted-foreground">No accepted priced risks are linked to this scenario yet.</p>
+        <p className="text-muted-foreground">{c.noPricedRisks}</p>
       )}
     </section>
   );
 }
 
 /** The seller's price with its history, and recording a revision. */
-async function AskingPanel({ dealId, viewer, currency }: { dealId: string; viewer: DealViewer; currency: string }) {
+async function AskingPanel({ dealId, viewer, currency, t }: { dealId: string; viewer: DealViewer; currency: string; t: I18n }) {
+  const c = t.m.valuation.page.asking;
   const asking = await dealsApi.askingPrice(dealId);
   if (asking.kind !== 'ok') return null;
   const { current, history } = asking.data;
@@ -271,20 +264,20 @@ async function AskingPanel({ dealId, viewer, currency }: { dealId: string; viewe
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <CardTitle className="text-base">Asking price</CardTitle>
+          <CardTitle className="text-base">{c.title}</CardTitle>
           {current ? (
             <p className="font-mono text-2xl font-semibold" data-numeric>
               {formatMoney({ amount: current.amount, currency: current.currency })}{' '}
               <span className="font-sans text-sm font-normal text-muted-foreground">{BASIS_LABELS[current.basis]}</span>
             </p>
           ) : (
-            <p className="text-sm text-muted-foreground">No asking price recorded yet.</p>
+            <p className="text-sm text-muted-foreground">{c.none}</p>
           )}
           {current ? (
             <p className="text-sm text-muted-foreground">
               v{current.version} · {SOURCE_LABELS[current.source]}
-              {current.quotedOn ? ` · quoted ${current.quotedOn}` : ''}
-              {current.earnOutAmount ? ` · of which ${formatMoney({ amount: current.earnOutAmount, currency: current.currency })} earn-out` : ''}
+              {current.quotedOn ? t.fill(c.quoted, { date: current.quotedOn }) : ''}
+              {current.earnOutAmount ? t.fill(c.earnOut, { amount: formatMoney({ amount: current.earnOutAmount, currency: current.currency }) }) : ''}
               {current.note ? ` · ${current.note}` : ''}
             </p>
           ) : null}
@@ -292,9 +285,9 @@ async function AskingPanel({ dealId, viewer, currency }: { dealId: string; viewe
       </CardHeader>
       <CardContent className="grid gap-6 text-sm lg:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <span className="font-medium">History</span>
+          <span className="font-medium">{c.history}</span>
           {history.length === 0 ? (
-            <p className="text-muted-foreground">Revisions will be listed here.</p>
+            <p className="text-muted-foreground">{c.historyEmpty}</p>
           ) : (
             <ol className="flex flex-col gap-1">
               {history.map((entry) => (
@@ -302,7 +295,7 @@ async function AskingPanel({ dealId, viewer, currency }: { dealId: string; viewe
                   <span className="font-mono">v{entry.version}</span>
                   <span className="font-mono">{formatMoney({ amount: entry.amount, currency: entry.currency })}</span>
                   <span className="text-muted-foreground">
-                    {SOURCE_LABELS[entry.source]} · recorded by {viewer.name(entry.recordedBy)} on {entry.recordedAt.slice(0, 10)}
+                    {t.fill(c.recordedBy, { source: SOURCE_LABELS[entry.source] ?? entry.source, name: viewer.name(entry.recordedBy), date: entry.recordedAt.slice(0, 10) })}
                   </span>
                 </li>
               ))}
@@ -311,15 +304,15 @@ async function AskingPanel({ dealId, viewer, currency }: { dealId: string; viewe
         </div>
         {writer ? (
           <form action={recordAskingPrice.bind(null, dealId)} className="flex flex-col gap-2">
-            <span className="font-medium">{current ? 'Record a revised price' : 'Record the asking price'}</span>
+            <span className="font-medium">{current ? c.recordRevised : c.recordFirst}</span>
             <div className="grid grid-cols-[2fr_1fr] gap-2">
               <input name="amount" required inputMode="decimal" placeholder="25,000,000" defaultValue={current?.amount ?? ''} className={inputClass} />
               <input name="currency" required maxLength={3} defaultValue={current?.currency ?? currency} className={`${inputClass} uppercase`} />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <select name="basis" defaultValue={current?.basis ?? 'ENTERPRISE_VALUE'} className={inputClass}>
-                <option value="ENTERPRISE_VALUE">Enterprise value</option>
-                <option value="EQUITY_VALUE">Equity value</option>
+                <option value="ENTERPRISE_VALUE">{c.enterpriseValue}</option>
+                <option value="EQUITY_VALUE">{c.equityValue}</option>
               </select>
               <select name="source" defaultValue={current?.source ?? 'MANAGEMENT'} className={inputClass}>
                 {Object.entries(SOURCE_LABELS).map(([value, label]) => (
@@ -330,13 +323,13 @@ async function AskingPanel({ dealId, viewer, currency }: { dealId: string; viewe
               </select>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <input name="quotedOn" type="date" className={inputClass} aria-label="Date quoted" />
-              <input name="earnOutAmount" inputMode="decimal" placeholder="Earn-out (optional)" className={inputClass} />
+              <input name="quotedOn" type="date" className={inputClass} aria-label={c.dateQuoted} />
+              <input name="earnOutAmount" inputMode="decimal" placeholder={c.earnOutPlaceholder} className={inputClass} />
             </div>
-            <input name="note" maxLength={500} placeholder="Note (optional)" className={inputClass} />
+            <input name="note" maxLength={500} placeholder={c.notePlaceholder} className={inputClass} />
             <div>
               <Button type="submit" size="sm">
-                Save as v{(current?.version ?? 0) + 1}
+                {t.fill(c.save, { version: (current?.version ?? 0) + 1 })}
               </Button>
             </div>
           </form>
@@ -352,13 +345,16 @@ function ScenarioCard({
   viewer,
   benchmark,
   items,
+  t,
 }: {
   dealId: string;
   view: ScenarioView;
   viewer: DealViewer;
   benchmark: BenchmarkView | null;
   items: ReadonlyMap<string, BalanceSheetItemView>;
+  t: I18n;
 }) {
+  const c = t.m.valuation.page.scenario;
   const { scenario, latestRun } = view;
   const result = latestRun?.result;
   const fresh = freshness(view);
@@ -367,9 +363,9 @@ function ScenarioCard({
       <CardHeader className="flex flex-row flex-wrap items-center gap-2">
         <CardTitle className="mr-auto">{scenario.name}</CardTitle>
         {can.draft(viewer.role) ? (
-          <form action={setScenarioCase.bind(null, dealId, scenario.id)} className="flex items-center gap-1" title="The case buyer personas weight this scenario as">
-            <select name="scenarioCase" defaultValue={scenario.scenarioCase ?? ''} className="rounded-md border border-border bg-background px-2 py-1 text-xs" aria-label="Scenario case">
-              <option value="">No case</option>
+          <form action={setScenarioCase.bind(null, dealId, scenario.id)} className="flex items-center gap-1" title={c.caseTitle}>
+            <select name="scenarioCase" defaultValue={scenario.scenarioCase ?? ''} className="rounded-md border border-border bg-background px-2 py-1 text-xs" aria-label={c.caseLabel}>
+              <option value="">{c.noCase}</option>
               {(['DOWNSIDE', 'BASE', 'UPSIDE'] as const).map((value) => (
                 <option key={value} value={value}>
                   {CASE_LABELS[value]}
@@ -377,7 +373,7 @@ function ScenarioCard({
               ))}
             </select>
             <Button size="sm" variant="ghost" type="submit">
-              Set
+              {c.set}
             </Button>
           </form>
         ) : scenario.scenarioCase ? (
@@ -393,22 +389,21 @@ function ScenarioCard({
               <Term term="DCF" /> ·{' '}
             </>
           ) : result?.method.method === 'NOI_CAP_RATE' ? (
-            <>NOI ÷ cap rate · </>
+            <>{c.noiCapRate} · </>
           ) : result?.method.method === 'PAYER_MIX_EBITDA' ? (
-            <>Payer-mix-adjusted EBITDA · </>
+            <>{c.payerMix} · </>
           ) : result?.method.method === 'ROUND_PRE_MONEY' ? (
-            <>Round at your ask · </>
+            <>{c.roundAtAsk} · </>
           ) : result ? (
             <>
-              <Term term="ARR" /> multiple ·{' '}
+              <Term term="ARR" /> {c.multipleSuffix} ·{' '}
             </>
           ) : null}
-          {scenario.transactionType.replaceAll('_', ' ').toLowerCase()} · {scenario.currency} ·
-          assumptions v{scenario.assumptionVersion}
-          {latestRun ? ` · last run on assumptions v${latestRun.assumptionVersion}` : ''}
+          {scenario.transactionType.replaceAll('_', ' ').toLowerCase()} · {scenario.currency} · {t.fill(c.assumptions, { version: scenario.assumptionVersion })}
+          {latestRun ? t.fill(c.lastRun, { version: latestRun.assumptionVersion }) : ''}
         </div>
 
-        <AskingRow dealId={dealId} comparison={view.askingComparison} />
+        <AskingRow dealId={dealId} comparison={view.askingComparison} t={t} />
         <ConfirmedValue dealId={dealId} ledger={view.confirmedValue} />
         {benchmark ? (
           <div className="rounded-lg bg-mist px-3 py-2">
@@ -416,7 +411,7 @@ function ScenarioCard({
           </div>
         ) : null}
 
-        <SourceWithdrawnNotice dealId={dealId} flags={view.sourceWithdrawn} subject="the latest run" />
+        <SourceWithdrawnNotice dealId={dealId} flags={view.sourceWithdrawn} subject={c.subjectLatestRun} />
         {view.staleReasons.length > 0 ? (
           <ul className="list-disc pl-5 text-red-800">
             {view.staleReasons.map((reason, index) => (
@@ -427,8 +422,8 @@ function ScenarioCard({
 
         {!result ? (
           <EmptyState
-            title="Not run yet"
-            description="Run the scenario to compute enterprise value and the purchase-price bridge."
+            title={c.notRun}
+            description={c.notRunDescription}
           />
         ) : (
           <>
@@ -439,7 +434,7 @@ function ScenarioCard({
                 </IconTile>
                 <div>
                   <div className="text-xs font-bold uppercase tracking-wide text-slate-text">
-                    Enterprise value (<Term term="EV" />)
+                    <Slots text={c.enterpriseValue} slots={{ ev: <Term term="EV" /> }} />
                   </div>
                   <div className="font-mono text-xl font-bold">{formatMoney(result.enterpriseValue)}</div>
                 </div>
@@ -449,7 +444,7 @@ function ScenarioCard({
                   <Handshake />
                 </IconTile>
                 <div>
-                  <div className="text-xs font-bold uppercase tracking-wide text-slate-text">Equity purchase price</div>
+                  <div className="text-xs font-bold uppercase tracking-wide text-slate-text">{c.equityPurchasePrice}</div>
                   <div className="font-mono text-xl font-bold">{formatMoney(result.bridge.equityPurchasePrice)}</div>
                 </div>
               </div>
@@ -458,7 +453,7 @@ function ScenarioCard({
                   <Wallet />
                 </IconTile>
                 <div>
-                  <div className="text-xs font-bold uppercase tracking-wide text-slate-text">Cash at close</div>
+                  <div className="text-xs font-bold uppercase tracking-wide text-slate-text">{c.cashAtClose}</div>
                   <div className="font-mono text-xl font-bold">{formatMoney(result.bridge.cashAtClose)}</div>
                 </div>
               </div>
@@ -470,9 +465,9 @@ function ScenarioCard({
             </div>
 
             <section className="flex flex-col gap-2">
-              <h3 className="font-bold">Purchase-price bridge</h3>
+              <h3 className="font-bold">{c.bridge}</h3>
               <WaterfallChart
-                label="Purchase-price bridge from enterprise value to cash at close"
+                label={c.bridgeChart}
                 currency={result.enterpriseValue.currency}
                 steps={result.bridge.lines.map((line) => ({
                   name: line.label,
@@ -481,27 +476,27 @@ function ScenarioCard({
                 }))}
                 reference={
                   view.askingComparison?.comparable
-                    ? { name: 'Asking', amount: view.askingComparison.asking.amount }
+                    ? { name: c.bridgeAsking, amount: view.askingComparison.asking.amount }
                     : null
                 }
               />
               <details className="text-sm">
-                <summary className="cursor-pointer text-muted-foreground">Show the bridge lines</summary>
-                <Bridge dealId={dealId} result={result} items={items} />
+                <summary className="cursor-pointer text-muted-foreground">{c.showBridgeLines}</summary>
+                <Bridge dealId={dealId} result={result} items={items} t={t} />
               </details>
             </section>
 
-            {result.sensitivity ? <Sensitivity grid={result.sensitivity} /> : null}
+            {result.sensitivity ? <Sensitivity grid={result.sensitivity} t={t} /> : null}
 
             {result.lbo ? (
               <section className="flex flex-wrap gap-6">
                 <h3 className="w-full font-bold">
-                  Sponsor returns (<Term term="LBO" />, take-private)
+                  <Slots text={c.sponsorReturns} slots={{ lbo: <Term term="LBO" /> }} />
                 </h3>
-                <div>Entry equity {formatMoney(result.lbo.entryEquity)}</div>
-                <div>Exit equity {formatMoney(result.lbo.exitEquity)}</div>
+                <div>{t.fill(c.entryEquity, { amount: formatMoney(result.lbo.entryEquity) })}</div>
+                <div>{t.fill(c.exitEquity, { amount: formatMoney(result.lbo.exitEquity) })}</div>
                 <div>
-                  <Term term="MOIC" /> {result.lbo.moic ? `${result.lbo.moic}x` : 'n/a'}
+                  <Term term="MOIC" /> {result.lbo.moic ? `${result.lbo.moic}x` : c.notApplicable}
                 </div>
                 <div>
                   <Term term="IRR" /> {formatRatio(result.lbo.irr)}
@@ -511,24 +506,23 @@ function ScenarioCard({
 
             {result.accretionDilution ? (
               <section className="flex flex-wrap gap-6">
-                <h3 className="w-full font-medium">Accretion / dilution (stock consideration)</h3>
-                <div>New shares {formatDecimal(result.accretionDilution.newSharesIssued)}</div>
-                <div>Standalone EPS {result.accretionDilution.standaloneEps}</div>
-                <div>Pro-forma EPS {result.accretionDilution.proFormaEps}</div>
+                <h3 className="w-full font-medium">{c.accretion}</h3>
+                <div>{t.fill(c.newShares, { count: formatDecimal(result.accretionDilution.newSharesIssued) })}</div>
+                <div>{t.fill(c.standaloneEps, { value: result.accretionDilution.standaloneEps })}</div>
+                <div>{t.fill(c.proFormaEps, { value: result.accretionDilution.proFormaEps })}</div>
                 <div>
-                  {result.accretionDilution.accretive ? 'Accretive' : 'Dilutive'}{' '}
-                  {formatRatio(result.accretionDilution.accretion)}
+                  {t.fill(result.accretionDilution.accretive ? c.accretive : c.dilutive, { value: formatRatio(result.accretionDilution.accretion) })}
                 </div>
               </section>
             ) : null}
           </>
         )}
 
-        <ScenarioActions dealId={dealId} view={view} viewer={viewer} />
+        <ScenarioActions dealId={dealId} view={view} viewer={viewer} t={t} />
 
         {view.submissions.length > 0 ? (
           <section className="flex flex-col gap-1">
-            <h3 className="font-medium">Frozen submissions</h3>
+            <h3 className="font-medium">{c.frozen}</h3>
             <ul className="flex flex-col gap-1">
               {view.submissions.map((submission) => {
                 const decision = view.decisions.find((d) => d.submissionId === submission.id);
@@ -536,14 +530,14 @@ function ScenarioCard({
                   <li key={submission.id}>
                     <span className="font-mono">sha256 {submission.digest.slice(0, 16)}</span>{' '}
                     <span className="text-muted-foreground">
-                      submitted by {viewer.name(submission.submittedBy)} on {submission.submittedAt.slice(0, 10)}
+                      {t.fill(c.submittedBy, { name: viewer.name(submission.submittedBy), date: submission.submittedAt.slice(0, 10) })}
                     </span>{' '}
                     {decision ? (
                       <Badge variant={decision.decision === 'APPROVED' ? 'reviewed' : 'danger'}>
                         {decision.decision.toLowerCase()}
                       </Badge>
                     ) : (
-                      <Badge variant="draft">awaiting decision</Badge>
+                      <Badge variant="draft">{c.awaiting}</Badge>
                     )}
                   </li>
                 );
@@ -568,6 +562,8 @@ export default async function ValuationPage({
   params: Promise<{ dealId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const t = await getI18n();
+  const c = t.m.valuation.page;
   const outcome = (await searchParams)['outcome'];
   const dealId = parseDealParam((await params).dealId);
   const [result, viewer, deal] = dealId
@@ -606,25 +602,25 @@ export default async function ValuationPage({
     <div className="flex max-w-6xl flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold tracking-tight">Valuation · Sextant</h2>
+          <h2 className="text-lg font-semibold tracking-tight">{c.title}</h2>
           <p className="text-sm text-muted-foreground">
-            Engines compute; people decide. Only accepted findings adjust price, and a submitted scenario is frozen.
+            {c.description}
           </p>
         </div>
         {dealId && viewer && can.draft(viewer.role) ? (
           <Link href={`/deals/${dealId}/valuation/new`} className={buttonVariants({ size: 'sm' })}>
-            New scenario
+            {c.newScenario}
           </Link>
         ) : null}
       </div>
 
-      <OutcomeBanner outcome={typeof outcome === 'string' ? outcome : undefined} messages={{ ...BENCHMARK_OUTCOMES, ...ANCHOR_OUTCOMES, ...BALANCE_SHEET_OUTCOMES, ...OUTCOMES, 'ok-case': 'Scenario case saved.' }} />
+      <OutcomeBanner outcome={typeof outcome === 'string' ? outcome : undefined} messages={{ ...BENCHMARK_OUTCOMES, ...ANCHOR_OUTCOMES, ...BALANCE_SHEET_OUTCOMES, ...OUTCOMES, 'ok-case': c.caseSaved }} />
 
-      {dealId && viewer ? <AskingPanel dealId={dealId} viewer={viewer} currency={currency} /> : null}
+      {dealId && viewer ? <AskingPanel dealId={dealId} viewer={viewer} currency={currency} t={t} /> : null}
 
-      {dealId && pnl?.kind === 'ok' ? <PnlBasisCard dealId={dealId} view={pnl.data} /> : null}
+      {dealId && pnl?.kind === 'ok' ? <PnlBasisCard dealId={dealId} view={pnl.data} t={t} /> : null}
 
-      {dealId && sheet?.kind === 'ok' ? <BalanceSheetCard dealId={dealId} view={sheet.data} currency={currency} /> : null}
+      {dealId && sheet?.kind === 'ok' ? <BalanceSheetCard dealId={dealId} view={sheet.data} currency={currency} t={t} /> : null}
 
       {dealId && leadBenchmark ? <MultipleContext dealId={dealId} benchmark={leadBenchmark} returnTo={`/deals/${dealId}/valuation`} /> : null}
 
@@ -636,19 +632,19 @@ export default async function ValuationPage({
 
       {!dealId || !viewer ? (
         <EmptyState
-          title="Choose a deal"
-          description="Open valuation from a deal to see its scenarios."
+          title={c.chooseDeal}
+          description={c.chooseDealDescription}
         />
       ) : result && result.kind !== 'ok' ? (
         <ApiState result={result} />
       ) : !result || result.data.items.length === 0 ? (
         <EmptyState
-          title="No scenarios"
-          description="Create a scenario with versioned assumptions to value this deal."
+          title={c.noScenarios}
+          description={c.noScenariosDescription}
         />
       ) : (
         result.data.items.map((view) => (
-          <ScenarioCard key={view.scenario.id} dealId={dealId} view={view} viewer={viewer} benchmark={benchmarks.get(view.scenario.id) ?? null} items={items} />
+          <ScenarioCard key={view.scenario.id} dealId={dealId} view={view} viewer={viewer} benchmark={benchmarks.get(view.scenario.id) ?? null} items={items} t={t} />
         ))
       )}
     </div>

@@ -2,7 +2,10 @@ import { QOE_ADJUSTMENT_CATEGORIES, QOE_CATEGORY_REGISTRY, QOE_COMPONENT_REGISTR
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { getI18n } from '../../../../../lib/i18n/server';
+import type { I18n } from '../../../../../lib/i18n';
 import { apiGet } from '../../_lib/api';
+import { Slots } from '../../_lib/slots';
 import { OutcomeBanner } from '../../_lib/outcome';
 import { ApiState } from '../../_lib/states';
 import { addEntry, addPegTerm, decideAddBack, raisePnlConflicts } from './actions';
@@ -72,21 +75,6 @@ interface QoeView {
   entries: { entryKey: string; citation: { documentId: string; documentName: string | null; valid: boolean } }[];
 }
 
-const OUTCOMES: Record<string, string> = {
-  'ok-entry': 'Recorded, with its citation. Adjustments and add-backs are also drafted on Findings, where they are reviewed and priced.',
-  'ok-included': 'Included by your decision. The reason is recorded with the add-back.',
-  'ok-excluded': 'Excluded by your decision. The reason is recorded with the add-back.',
-  'ok-peg': 'The peg is on your draft terms as a working-capital true-up. Review it on Proposed terms before proposing.',
-  citation: 'That quote is not on the cited page. Copy it exactly from the document.',
-  page: 'That document page is not available. Check the document and page number.',
-  'people-data': 'People and compensation documents cannot be cited here.',
-  currency: 'Enter figures in the pact’s base currency.',
-  'no-peg': 'A peg needs at least three balance-sheet dates.',
-  'peg-conflict': 'Draft terms first (Proposed terms), or this version already has a peg.',
-  'decision-invalid': 'Give a reason for the decision.',
-  'ok-conflicts': 'Each disagreement between the imported P&L and a filed statement is now a draft finding to review.',
-};
-const REPORTED_FROM = { IMPORTED_PNL: 'Imported EBITDA', FILED_STATEMENT: 'Filed EBITDA', BOTH: 'Imported EBITDA (the filed figure agrees)' } as const;
 const STATUS_TONE = { VERIFIED: 'reviewed', PARTIALLY_VERIFIED: 'draft', UNVERIFIED: 'danger' } as const;
 /** Thousands separators on a decimal string, without passing money through a float. */
 const inputClass = 'rounded-md border border-border bg-background px-2 py-1 text-sm';
@@ -98,6 +86,8 @@ const inputClass = 'rounded-md border border-border bg-background px-2 py-1 text
  */
 export default async function QoePage({ params, searchParams }: { params: Promise<{ dealId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { dealId } = await params;
+  const t = await getI18n();
+  const c = t.m.qoe;
   const outcome = (await searchParams)['outcome'];
   const [result, documents] = await Promise.all([
     apiGet<QoeView>(`/v1/deals/${dealId}/qoe`),
@@ -112,16 +102,16 @@ export default async function QoePage({ params, searchParams }: { params: Promis
     return (
       <span className="text-muted-foreground">
         <Link className="underline" href={`/deals/${dealId}/documents?documentId=${citation.documentId}&page=${citation.pageNumber}`}>
-          {entry?.citation.documentName ?? 'Document'} p.{citation.pageNumber}
+          {t.fill(c.sourceLabel, { name: entry?.citation.documentName ?? c.document, page: citation.pageNumber })}
         </Link>
-        : “{citation.quote}”{entry && !entry.citation.valid ? <Badge variant="danger">quote no longer on the page</Badge> : null}
+        : “{citation.quote}”{entry && !entry.citation.valid ? <Badge variant="danger">{c.quoteGone}</Badge> : null}
       </span>
     );
   };
-  const finding = (id: string | null) => (id ? <Link className="text-xs underline" href={`/deals/${dealId}/findings/${id}`}>finding</Link> : null);
+  const finding = (id: string | null) => (id ? <Link className="text-xs underline" href={`/deals/${dealId}/findings/${id}`}>{c.findingLink}</Link> : null);
   const imported = (period: QoeView['schedule'][number]) => (
     <span className="text-muted-foreground">
-      <Badge variant="evidence">Imported P&L</Badge>{' '}
+      <Badge variant="evidence">{c.importedPnl}</Badge>{' '}
       {period.pnlFiles.map((file, index) => (
         <span key={file.uploadId}>
           {index ? ', ' : ''}
@@ -130,31 +120,31 @@ export default async function QoePage({ params, searchParams }: { params: Promis
           </Link>
         </span>
       ))}
-      {` · ${period.pnl?.sources.length ?? 0} rows`}
-      {period.pnl?.rolledUpFrom ? ` · ${period.pnl.rolledUpFrom[0]} to ${period.pnl.rolledUpFrom.at(-1)}` : ''}
+      {t.fill(c.rowsCount, { count: period.pnl?.sources.length ?? 0 })}
+      {period.pnl?.rolledUpFrom ? t.fill(c.rolledUp, { from: period.pnl.rolledUpFrom[0] ?? '', to: period.pnl.rolledUpFrom.at(-1) ?? '' }) : ''}
     </span>
   );
   const unraised = view.conflicts.filter((conflict) => !conflict.findingId);
 
   return (
     <div className="flex max-w-7xl flex-col gap-6">
-      <OutcomeBanner outcome={typeof outcome === 'string' ? outcome : undefined} messages={OUTCOMES} />
+      <OutcomeBanner outcome={typeof outcome === 'string' ? outcome : undefined} messages={c.outcomes} />
       <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm">
-        <strong>Platform-prepared analysis.</strong> {view.disclaimer} Arithmetic: {view.engineVersion}.
+        <strong>{c.bannerStrong}</strong> {t.fill(c.bannerRest, { disclaimer: view.disclaimer, version: view.engineVersion })}
       </p>
 
-      <Section title="Adjusted-EBITDA schedule">
-        {view.schedule.length === 0 ? <p className="text-muted-foreground">Nothing recorded yet. Import the P&L on <Link className="underline" href={`/deals/${dealId}/sources/upload`}>Sources</Link>, or record the reported EBITDA cited from the income statement.</p> : null}
-        {view.importedPnl.periods > 0 ? <p className="text-muted-foreground">Revenue, costs and EBITDA come from the imported P&L where it covers a period ({view.importedPnl.readerVersion}). {view.importedPnl.ebitdaBasis}</p> : null}
+      <Section title={c.schedule.title}>
+        {view.schedule.length === 0 ? <p className="text-muted-foreground"><Slots text={c.schedule.nothing} slots={{ link: <Link className="underline" href={`/deals/${dealId}/sources/upload`}>{c.schedule.sources}</Link> }} /></p> : null}
+        {view.importedPnl.periods > 0 ? <p className="text-muted-foreground">{t.fill(c.schedule.basis, { version: view.importedPnl.readerVersion, basis: view.importedPnl.ebitdaBasis })}</p> : null}
         {view.conflicts.length > 0 ? (
           <div role="alert" className="flex flex-col gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900">
             <p>
-              <strong>The imported P&L and a filed statement disagree</strong> for {view.conflicts.map((conflict) => conflict.period).join(', ')}. Pactlab picks neither: adjusted EBITDA for those periods waits until one is corrected or withdrawn.
+              <Slots text={t.fill(c.schedule.conflict, { periods: view.conflicts.map((conflict) => conflict.period).join(', ') })} slots={{ strong: <strong>{c.schedule.conflictStrong}</strong> }} />
             </p>
             {unraised.length > 0 && view.canEdit ? (
               <form action={raisePnlConflicts.bind(null, dealId)}>
                 <Button type="submit" size="sm" variant="outline">
-                  Raise {unraised.length === 1 ? 'it' : 'them'} as findings to review
+                  {unraised.length === 1 ? c.schedule.raiseOne : c.schedule.raiseMany}
                 </Button>
               </form>
             ) : null}
@@ -166,25 +156,25 @@ export default async function QoePage({ params, searchParams }: { params: Promis
             <table className="w-full text-left">
               <thead className="text-xs text-muted-foreground">
                 <tr>
-                  <th className="py-1">Line</th>
-                  <th className="py-1 text-right">Amount</th>
-                  <th className="py-1 pl-4">Source</th>
+                  <th className="py-1">{c.schedule.line}</th>
+                  <th className="py-1 text-right">{c.schedule.amount}</th>
+                  <th className="py-1 pl-4">{c.schedule.source}</th>
                 </tr>
               </thead>
               <tbody>
                 {period.pnl ? (
                   <>
-                    <Row cells={['Revenue', money(period.pnl.revenue), imported(period)]} />
-                    <Row cells={['Cost of revenue', money(period.pnl.costOfRevenue), imported(period)]} />
-                    <Row cells={['Operating expenses', money(period.pnl.operatingExpenses), imported(period)]} />
-                    <Row cells={[<>EBITDA (imported) <Badge variant="calculation">calculated</Badge></>, money(period.pnl.ebitda), imported(period)]} />
+                    <Row cells={[c.schedule.revenue, money(period.pnl.revenue), imported(period)]} />
+                    <Row cells={[c.schedule.costOfRevenue, money(period.pnl.costOfRevenue), imported(period)]} />
+                    <Row cells={[c.schedule.operatingExpenses, money(period.pnl.operatingExpenses), imported(period)]} />
+                    <Row cells={[<>{c.schedule.ebitdaImported} <Badge variant="calculation">{c.schedule.calculated}</Badge></>, money(period.pnl.ebitda), imported(period)]} />
                   </>
                 ) : null}
                 {period.reported ? (
                   <Row
                     cells={[
                       <>
-                        Reported EBITDA (filed) {period.conflict ? <Badge variant="danger">disagrees by {money(period.conflict.difference)}</Badge> : null}{' '}
+                        {c.schedule.reportedFiled} {period.conflict ? <Badge variant="danger">{t.fill(c.schedule.disagrees, { amount: money(period.conflict.difference) })}</Badge> : null}{' '}
                         {period.conflict ? finding(view.conflicts.find((conflict) => conflict.period === period.period)?.findingId ?? null) : null}
                       </>,
                       money(period.reported.amount),
@@ -193,13 +183,13 @@ export default async function QoePage({ params, searchParams }: { params: Promis
                   />
                 ) : null}
                 {period.adjustments.map((line) => (
-                  <Row key={line.entryKey} cells={[<>{QOE_CATEGORY_REGISTRY[line.category as keyof typeof QOE_CATEGORY_REGISTRY]?.label ?? line.category}: {line.label} {finding(line.findingId)}</>, money(line.amount), source(line.citation)]} />
+                  <Row key={line.entryKey} cells={[<>{t.fill(c.schedule.adjustment, { category: QOE_CATEGORY_REGISTRY[line.category as keyof typeof QOE_CATEGORY_REGISTRY]?.label ?? line.category, label: line.label })} {finding(line.findingId)}</>, money(line.amount), source(line.citation)]} />
                 ))}
                 {period.addBacks.map((line) => (
-                  <Row key={line.entryKey} cells={[<>Add-back: {line.label} <Badge variant={STATUS_TONE[line.status]}>{QOE_VERIFICATION_LABELS[line.status]}</Badge> <span className="text-xs text-muted-foreground">{line.treatment}</span></>, money(line.counted), source(line.citation)]} />
+                  <Row key={line.entryKey} cells={[<>{t.fill(c.schedule.addBack, { label: line.label })} <Badge variant={STATUS_TONE[line.status]}>{QOE_VERIFICATION_LABELS[line.status]}</Badge> <span className="text-xs text-muted-foreground">{line.treatment}</span></>, money(line.counted), source(line.citation)]} />
                 ))}
-                <Row cells={[<strong key="a">Adjusted EBITDA (as analysed)</strong>, <strong key="b">{money(period.adjustedEbitda)}</strong>, period.reportedEbitda ? `${REPORTED_FROM[period.reportedEbitda.source]} + adjustments + counted add-backs` : 'Reported + adjustments + counted add-backs']} />
-                <Row cells={['Seller-adjusted EBITDA (as claimed)', money(period.sellerAdjustedEbitda), 'Every add-back at the seller’s figure; shown apart, never merged']} />
+                <Row cells={[<strong key="a">{c.schedule.adjusted}</strong>, <strong key="b">{money(period.adjustedEbitda)}</strong>, period.reportedEbitda ? t.fill(c.schedule.adjustedBasis, { from: c.reportedFrom[period.reportedEbitda.source] }) : c.schedule.adjustedBasisNone]} />
+                <Row cells={[c.schedule.sellerAdjusted, money(period.sellerAdjustedEbitda), c.schedule.sellerNote]} />
               </tbody>
             </table>
             {period.flags.map((flag) => (
@@ -211,33 +201,34 @@ export default async function QoePage({ params, searchParams }: { params: Promis
         ))}
       </Section>
 
-      <Section title="Add-back register">
-        <p className="text-muted-foreground">What the seller claims (said) and what the evidence supports (observed) stay in separate columns. Unverified add-backs are excluded unless a reviewer includes one, with a reason.</p>
-        {view.register.length === 0 ? <p className="text-muted-foreground">No add-backs claimed yet.</p> : null}
+      <Section title={c.register.title}>
+        <p className="text-muted-foreground">{c.register.intro}</p>
+        {view.register.length === 0 ? <p className="text-muted-foreground">{c.register.none}</p> : null}
         {view.register.map((line) => (
           <div key={line.entryKey} className="flex flex-col gap-1 rounded-md border border-border p-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-medium">{line.label}</span>
               <Badge variant={STATUS_TONE[line.status]}>{QOE_VERIFICATION_LABELS[line.status]}</Badge>
               <span className="text-muted-foreground">
-                {line.period} · {line.recurrence === 'ONE_OFF' ? 'one-off' : 'recurring'} · claimed {money(line.claimed)}
-                {line.verified ? ` · verified ${money(line.verified)}` : ''} · counted {line.counts ? money(line.counted) : 'none'} ({line.treatment})
+                {t.fill(c.register.meta, { period: line.period, recurrence: line.recurrence === 'ONE_OFF' ? c.register.oneOff : c.register.recurring, claimed: money(line.claimed) })}
+                {line.verified ? t.fill(c.register.verified, { amount: money(line.verified) }) : ''}
+                {t.fill(c.register.counted, { amount: line.counts ? money(line.counted) : c.register.countedNone, treatment: line.treatment })}
               </span>
               {finding(line.findingId)}
             </div>
-            {line.sellerRationale ? <p>Seller’s rationale: {line.sellerRationale}</p> : null}
-            <p>Claim: {source(line.citation)}</p>
-            {line.verificationCitation ? <p>Verified against: {source(line.verificationCitation)}</p> : null}
-            {line.decisionReason ? <p>Reviewer {line.inclusion === 'INCLUDE' ? 'included' : 'excluded'} it: {line.decisionReason}</p> : null}
+            {line.sellerRationale ? <p>{t.fill(c.register.rationale, { text: line.sellerRationale })}</p> : null}
+            <p><Slots text={c.register.claim} slots={{ source: source(line.citation) }} /></p>
+            {line.verificationCitation ? <p><Slots text={c.register.verifiedAgainst} slots={{ source: source(line.verificationCitation) }} /></p> : null}
+            {line.decisionReason ? <p>{t.fill(line.inclusion === 'INCLUDE' ? c.register.included : c.register.excluded, { reason: line.decisionReason })}</p> : null}
             {view.canDecide ? (
               <form action={decideAddBack.bind(null, dealId, line.entryKey, line.version)} className="mt-1 flex flex-wrap items-center gap-2">
-                <select name="decision" aria-label={`Decision on ${line.label}`} className={inputClass} defaultValue={line.counts ? 'EXCLUDE' : 'INCLUDE'}>
-                  <option value="INCLUDE">Include</option>
-                  <option value="EXCLUDE">Exclude</option>
+                <select name="decision" aria-label={t.fill(c.register.decisionOn, { label: line.label })} className={inputClass} defaultValue={line.counts ? 'EXCLUDE' : 'INCLUDE'}>
+                  <option value="INCLUDE">{c.register.include}</option>
+                  <option value="EXCLUDE">{c.register.exclude}</option>
                 </select>
-                <input name="reason" required minLength={3} placeholder="Why (recorded)" aria-label={`Reason for the decision on ${line.label}`} className={`${inputClass} min-w-64 flex-1`} />
+                <input name="reason" required minLength={3} placeholder={c.register.why} aria-label={t.fill(c.register.reasonFor, { label: line.label })} className={`${inputClass} min-w-64 flex-1`} />
                 <Button type="submit" size="sm" variant="outline">
-                  Record decision
+                  {c.register.record}
                 </Button>
               </form>
             ) : null}
@@ -245,18 +236,18 @@ export default async function QoePage({ params, searchParams }: { params: Promis
         ))}
       </Section>
 
-      <Section title="Working capital">
+      <Section title={c.workingCapital.title}>
         {view.workingCapital.periods.length === 0 ? (
-          <p className="text-muted-foreground">No balance-sheet lines yet. Record receivables, inventory, payables and the like for each month-end; cash and debt are never components.</p>
+          <p className="text-muted-foreground">{c.workingCapital.none}</p>
         ) : (
           <>
             <table className="w-full text-left">
               <thead className="text-xs text-muted-foreground">
                 <tr>
-                  <th className="py-1">Balance-sheet date</th>
-                  <th className="py-1 text-right">Current assets</th>
-                  <th className="py-1 text-right">Current liabilities</th>
-                  <th className="py-1 text-right">Net working capital</th>
+                  <th className="py-1">{c.workingCapital.date}</th>
+                  <th className="py-1 text-right">{c.workingCapital.assets}</th>
+                  <th className="py-1 text-right">{c.workingCapital.liabilities}</th>
+                  <th className="py-1 text-right">{c.workingCapital.net}</th>
                 </tr>
               </thead>
               <tbody>
@@ -266,22 +257,22 @@ export default async function QoePage({ params, searchParams }: { params: Promis
               </tbody>
             </table>
             <dl className="grid gap-1 sm:grid-cols-[12rem_1fr]">
-              <dt className="text-muted-foreground">Average</dt>
+              <dt className="text-muted-foreground">{c.workingCapital.average}</dt>
               <dd>{money(view.workingCapital.average)}</dd>
-              <dt className="text-muted-foreground">Seasonal range</dt>
-              <dd>{view.workingCapital.low && view.workingCapital.high ? `${money(view.workingCapital.low.amount)} (${view.workingCapital.low.periodEnd}) to ${money(view.workingCapital.high.amount)} (${view.workingCapital.high.periodEnd})` : '—'}</dd>
-              <dt className="text-muted-foreground">What moves it</dt>
-              <dd>{view.workingCapital.drivers.slice(0, 3).map((driver) => `${driver.label} swings ${money(driver.range)}`).join('; ') || '—'}</dd>
-              <dt className="text-muted-foreground">Proposed peg</dt>
+              <dt className="text-muted-foreground">{c.workingCapital.seasonal}</dt>
+              <dd>{view.workingCapital.low && view.workingCapital.high ? t.fill(c.workingCapital.range, { low: money(view.workingCapital.low.amount), lowDate: view.workingCapital.low.periodEnd, high: money(view.workingCapital.high.amount), highDate: view.workingCapital.high.periodEnd }) : '—'}</dd>
+              <dt className="text-muted-foreground">{c.workingCapital.moves}</dt>
+              <dd>{view.workingCapital.drivers.slice(0, 3).map((driver) => t.fill(c.workingCapital.swings, { label: driver.label, range: money(driver.range) })).join('; ') || '—'}</dd>
+              <dt className="text-muted-foreground">{c.workingCapital.peg}</dt>
               <dd>{view.workingCapital.peg ? <strong>{money(view.workingCapital.peg.amount)}</strong> : view.workingCapital.pegUnavailable}</dd>
             </dl>
             {view.workingCapital.peg ? <p className="text-muted-foreground">{view.workingCapital.peg.derivation}</p> : null}
             {view.workingCapital.peg && view.canEdit ? (
               <form action={addPegTerm.bind(null, dealId)}>
                 <Button type="submit" size="sm">
-                  Add the peg to draft terms
+                  {c.workingCapital.addPeg}
                 </Button>
-                <span className="ml-2 text-xs text-muted-foreground">A working-capital true-up the seller answers like any term; it never moves the price bridge.</span>
+                <span className="ml-2 text-xs text-muted-foreground">{c.workingCapital.pegNote}</span>
               </form>
             ) : null}
           </>
@@ -289,23 +280,23 @@ export default async function QoePage({ params, searchParams }: { params: Promis
       </Section>
 
       {view.canEdit ? (
-        <Section title="Record a cited figure">
-          <p className="text-muted-foreground">Every figure cites the exact passage it comes from. Amounts are in {view.currency}; an adjustment that lowers EBITDA is negative.</p>
+        <Section title={c.record.title}>
+          <p className="text-muted-foreground">{t.fill(c.record.intro, { currency: view.currency })}</p>
           {(
             [
-              ['REPORTED_EBITDA', 'Reported EBITDA', null],
-              ['ADJUSTMENT', 'Normalization adjustment', QOE_ADJUSTMENT_CATEGORIES.map((category) => [category, QOE_CATEGORY_REGISTRY[category].label] as const)],
-              ['ADD_BACK', 'Seller-claimed add-back', QOE_ADJUSTMENT_CATEGORIES.map((category) => [category, QOE_CATEGORY_REGISTRY[category].label] as const)],
-              ['WORKING_CAPITAL', 'Working-capital line', QOE_WORKING_CAPITAL_COMPONENTS.map((component) => [component, QOE_COMPONENT_REGISTRY[component].label] as const)],
+              ['REPORTED_EBITDA', c.record.kinds.REPORTED_EBITDA, null],
+              ['ADJUSTMENT', c.record.kinds.ADJUSTMENT, QOE_ADJUSTMENT_CATEGORIES.map((category) => [category, QOE_CATEGORY_REGISTRY[category].label] as const)],
+              ['ADD_BACK', c.record.kinds.ADD_BACK, QOE_ADJUSTMENT_CATEGORIES.map((category) => [category, QOE_CATEGORY_REGISTRY[category].label] as const)],
+              ['WORKING_CAPITAL', c.record.kinds.WORKING_CAPITAL, QOE_WORKING_CAPITAL_COMPONENTS.map((component) => [component, QOE_COMPONENT_REGISTRY[component].label] as const)],
             ] as const
           ).map(([kind, label, categories]) => (
             <details key={kind} className="rounded-md border border-border p-3">
               <summary className="cursor-pointer font-medium">{label}</summary>
               <form action={addEntry.bind(null, dealId, kind)} className="mt-2 grid gap-2 sm:grid-cols-2">
                 <input type="hidden" name="currency" value={view.currency} />
-                {kind === 'WORKING_CAPITAL' ? <input name="periodEnd" required placeholder="Balance-sheet date (YYYY-MM-DD)" aria-label="Balance-sheet date" className={inputClass} /> : <input name="period" required placeholder="Period, e.g. FY2025" aria-label="Period" className={inputClass} />}
+                {kind === 'WORKING_CAPITAL' ? <input name="periodEnd" required placeholder={c.record.periodEndPlaceholder} aria-label={c.record.periodEndLabel} className={inputClass} /> : <input name="period" required placeholder={c.record.periodPlaceholder} aria-label={c.record.periodLabel} className={inputClass} />}
                 {categories ? (
-                  <select name="category" aria-label={`${label} category`} className={inputClass}>
+                  <select name="category" aria-label={t.fill(c.record.categoryLabel, { label })} className={inputClass}>
                     {categories.map(([value, name]) => (
                       <option key={value} value={value}>
                         {name}
@@ -313,28 +304,28 @@ export default async function QoePage({ params, searchParams }: { params: Promis
                     ))}
                   </select>
                 ) : null}
-                <input name="label" required placeholder="Label" aria-label={`${label} label`} className={inputClass} />
-                <input name="amount" required placeholder={kind === 'ADD_BACK' ? 'Amount the seller claims' : 'Amount'} aria-label={`${label} amount`} className={inputClass} />
-                {kind === 'ADJUSTMENT' || kind === 'ADD_BACK' ? <input name="rationale" required placeholder={kind === 'ADD_BACK' ? 'Seller’s stated rationale' : 'Why this normalization'} aria-label={`${label} rationale`} className={`${inputClass} sm:col-span-2`} /> : null}
+                <input name="label" required placeholder={c.record.labelPlaceholder} aria-label={t.fill(c.record.labelLabel, { label })} className={inputClass} />
+                <input name="amount" required placeholder={kind === 'ADD_BACK' ? c.record.amountClaims : c.record.amount} aria-label={t.fill(c.record.amountLabel, { label })} className={inputClass} />
+                {kind === 'ADJUSTMENT' || kind === 'ADD_BACK' ? <input name="rationale" required placeholder={kind === 'ADD_BACK' ? c.record.rationaleClaims : c.record.rationaleNorm} aria-label={t.fill(c.record.rationaleLabel, { label })} className={`${inputClass} sm:col-span-2`} /> : null}
                 {kind === 'ADD_BACK' ? (
                   <>
-                    <select name="recurrence" aria-label="Recurring or one-off" className={inputClass}>
-                      <option value="ONE_OFF">One-off</option>
-                      <option value="RECURRING">Recurring</option>
+                    <select name="recurrence" aria-label={c.record.recurrenceLabel} className={inputClass}>
+                      <option value="ONE_OFF">{c.record.oneOff}</option>
+                      <option value="RECURRING">{c.record.recurring}</option>
                     </select>
-                    <select name="verificationStatus" aria-label="Verification status" className={inputClass} defaultValue="UNVERIFIED">
-                      <option value="UNVERIFIED">Unverified</option>
-                      <option value="PARTIALLY_VERIFIED">Partially verified</option>
-                      <option value="VERIFIED">Verified</option>
+                    <select name="verificationStatus" aria-label={c.record.verificationLabel} className={inputClass} defaultValue="UNVERIFIED">
+                      <option value="UNVERIFIED">{c.record.unverified}</option>
+                      <option value="PARTIALLY_VERIFIED">{c.record.partially}</option>
+                      <option value="VERIFIED">{c.record.verified}</option>
                     </select>
-                    <input name="verifiedAmount" placeholder="Verified amount (partially verified only)" aria-label="Verified amount" className={inputClass} />
-                    <Citation docs={docs} prefix="v-" label="Verification evidence (verified or partially verified only)" required={false} />
+                    <input name="verifiedAmount" placeholder={c.record.verifiedAmount} aria-label={c.record.verifiedAmountLabel} className={inputClass} />
+                    <Citation docs={docs} prefix="v-" label={c.record.verificationEvidence} required={false} t={t} />
                   </>
                 ) : null}
-                <Citation docs={docs} prefix="" label={kind === 'ADD_BACK' ? 'Where the seller claims it' : 'Where the figure is stated'} required />
+                <Citation docs={docs} prefix="" label={kind === 'ADD_BACK' ? c.record.whereClaims : c.record.whereStated} required t={t} />
                 <div>
                   <Button type="submit" size="sm" variant="outline">
-                    Record {label.toLowerCase()}
+                    {t.fill(c.record.button, { label: t.inText(label) })}
                   </Button>
                 </div>
               </form>
@@ -346,11 +337,12 @@ export default async function QoePage({ params, searchParams }: { params: Promis
   );
 }
 
-function Citation({ docs, prefix, label, required }: { docs: { id: string; fileName: string }[]; prefix: string; label: string; required: boolean }) {
+function Citation({ docs, prefix, label, required, t }: { docs: { id: string; fileName: string }[]; prefix: string; label: string; required: boolean; t: I18n }) {
+  const c = t.m.qoe.citation;
   return (
     <fieldset className="grid gap-2 sm:col-span-2 sm:grid-cols-[1fr_6rem_2fr]">
       <legend className="mb-1 text-xs text-muted-foreground">{label}</legend>
-      <select name={`${prefix}documentId`} required={required} aria-label={`${label}: document`} className={inputClass}>
+      <select name={`${prefix}documentId`} required={required} aria-label={t.fill(c.documentLabel, { label })} className={inputClass}>
         {required ? null : <option value="">—</option>}
         {docs.map((document) => (
           <option key={document.id} value={document.id}>
@@ -358,8 +350,8 @@ function Citation({ docs, prefix, label, required }: { docs: { id: string; fileN
           </option>
         ))}
       </select>
-      <input name={`${prefix}pageNumber`} defaultValue="1" aria-label={`${label}: page`} className={inputClass} />
-      <input name={`${prefix}quote`} required={required} placeholder="Passage, copied exactly" aria-label={`${label}: passage`} className={inputClass} />
+      <input name={`${prefix}pageNumber`} defaultValue="1" aria-label={t.fill(c.pageLabel, { label })} className={inputClass} />
+      <input name={`${prefix}quote`} required={required} placeholder={c.passagePlaceholder} aria-label={t.fill(c.passageLabel, { label })} className={inputClass} />
     </fieldset>
   );
 }
