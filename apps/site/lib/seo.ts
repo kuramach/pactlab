@@ -5,6 +5,8 @@ import { COMPARISONS, FAQS, GUIDES } from './answers';
 import { API_ORIGIN, API_PAGE } from './api-docs';
 import { CASE_STUDIES } from './cases';
 import { INDUSTRY_STORIES, PUBLISHED_INDUSTRIES } from './industry-stories';
+import { siteConfig } from './config';
+import { SEGMENT_PAGES, SEGMENT_ROUTES } from './segments';
 import { site } from './i18n/catalog';
 import { isPublished, TRAINING_LISTED, TRAINING_PAGE, TRAINING_SERIES } from './training';
 import { HTML_LANG, isLocalizedPath, isPublishedLocale, localeHref, OG_LOCALE, PUBLISHED_LOCALES, type Locale } from './i18n/locales';
@@ -19,6 +21,12 @@ export const SITE_URL = 'https://pactlab.ai';
 
 /** Absolute URL for a site path, with the trailing slash the static export serves. */
 export const absolute = (path: string) => new URL(path === '/' ? '/' : `${path.replace(/\/$/, '')}/`, SITE_URL).toString();
+
+/**
+ * The audience pages (T-088) are listed only once published (SITE_MARKETING_PAGES=on); until then they
+ * build, open by direct URL and carry noindex, and appear in no sitemap, navigation or llms.txt.
+ */
+export const MARKETING_PUBLISHED = siteConfig().marketingPages;
 
 /** Every page on the site, in navigation order. */
 export const SITE_ROUTES: readonly string[] = [
@@ -43,6 +51,7 @@ export const SITE_ROUTES: readonly string[] = [
   ...TRY_PACKS.map((pack) => `/try/${pack.slug}`),
   '/training',
   '/pilot',
+  ...(MARKETING_PUBLISHED ? SEGMENT_ROUTES : []),
   '/resellers',
   '/about',
   '/about/story',
@@ -225,6 +234,7 @@ export function llmsText(): string {
       ? [`- [${TRAINING_PAGE.title}](${absolute('/training')}): ${TRAINING_PAGE.description} Published: ${TRAINING_SERIES.entries.filter(isPublished).map((entry) => entry.title).join('; ') || 'none yet'}.`]
       : []),
     `- [Pilot](${absolute('/pilot')}): ${PILOT.body}`,
+    ...(MARKETING_PUBLISHED ? SEGMENT_PAGES.map((page) => `- [${page.eyebrow}](${absolute(`/for/${page.slug}`)}): ${page.description}`) : []),
     `- [Partner program](${absolute('/resellers')}): advisory firms, consultants and ecosystem partners resell Pactlab with demo access, co-marketing and a partner portal; apply on the page.`,
     `- [About](${absolute('/about')}): why the company is called Pactlab, its story and its vision.`,
     '',

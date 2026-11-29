@@ -74,6 +74,30 @@ export const emails = {
     };
   },
 
+  /**
+   * A website visitor asked for a guide (T-088): confirm the address, which is also the download. The only
+   * email sent before consent; it promises the short series only when one will follow.
+   */
+  leadConfirm(to: string, request: { title: string; link: string; days: number; series: boolean }): OutboundEmail {
+    const series = request.series ? ' After you confirm, we send a short series: 5 emails over about 3 weeks, each with an unsubscribe link.' : '';
+    return {
+      to,
+      subject: `Your guide: ${request.title}`,
+      text: [
+        `You asked for “${request.title}” on pactlab.ai.`,
+        `Confirm your email address to download it: ${request.link}`,
+        `The link works for ${request.days} days.${series} If you did not ask, ignore this email and nothing more is sent.`,
+      ].join('\n'),
+      content: {
+        heading: 'Confirm to download your guide',
+        paragraphs: [`You asked for “${request.title}” on pactlab.ai. Confirm your email address to download it.`],
+        action: { label: 'Confirm and download', url: request.link },
+        footnote: `The link works for ${request.days} days.${series} If you did not ask, ignore this email and nothing more is sent.`,
+        reason: 'You received this email because this address was entered on pactlab.ai to ask for a guide.',
+      },
+    };
+  },
+
   /** The seller decided not to go ahead with a request; their note, if any, is passed on. */
   listingInterestDeclined(to: string, request: { codename: string; note: string | null }): OutboundEmail {
     return {

@@ -245,6 +245,7 @@ const home = {
     bugs: 'Bug inbox',
     requests: 'Feature requests',
     resellers: 'Resellers',
+    leads: 'Leads',
     promo: 'Promo codes',
     pricing: 'Pricing',
     demos: 'Demos',

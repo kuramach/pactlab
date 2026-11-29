@@ -35,3 +35,4 @@ export * from './resellers';
 export * from './confirmation';
 export * from './seller';
 export * from './structuring';
+export * from './leads';

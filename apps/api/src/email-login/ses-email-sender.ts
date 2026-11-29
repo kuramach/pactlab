@@ -62,6 +62,8 @@ export class SesEmailSender implements EmailSender {
               Subject: { Data: message.subject, Charset: 'UTF-8' },
               // Plain text always; the branded HTML alongside when there is one (mail apps pick).
               Body: { Text: { Data: message.text, Charset: 'UTF-8' }, ...(message.html ? { Html: { Data: message.html, Charset: 'UTF-8' } } : {}) },
+              // Marketing email's one-click unsubscribe (T-088, RFC 8058); SES adds them to the message as given.
+              ...(message.headers?.length ? { Headers: message.headers.map((header) => ({ Name: header.name, Value: header.value })) } : {}),
             },
           },
         }),

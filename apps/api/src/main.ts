@@ -29,6 +29,7 @@ import { SignatureMalwareScanner } from './documents/upload-policy';
 import { FixtureMalwareQuarantine, QuarantineMalwareScanner, S3MalwareQuarantine } from './documents/malware-quarantine';
 import { SecretsManagerSecretStore } from './connections/secrets-manager-store';
 import { stripeKeys } from './billing/stripe-keys';
+import { marketingSettings } from './leads/marketing-config';
 import { FixtureMacroForecastProvider, ImfMacroForecastProvider } from '@pactlab/connectors';
 
 // Deployed tasks get database credentials as separate secret fields; build the URL from them.
@@ -249,6 +250,13 @@ const app = await createApp(
     emailEvents: { verifier: snsVerifier },
     // Pact activity notifications (T-145): the dispatcher sends due emails every minute (claims keep it at most once across tasks).
     notifications: { dispatch: true },
+    // Marketing leads (T-088, docs/runbooks/marketing.md): off unless MARKETING_ENABLED=on; nurture email also needs
+    // MARKETING_POSTAL_ADDRESS (CAN-SPAM). The sweep runs every 10 minutes for retention either way. (Read directly
+    // until packages/config lists them.)
+    marketing: marketingSettings(process.env, {
+      webOrigin: config.APP_WEB_ORIGIN,
+      apiOrigin: config.API_PUBLIC_ORIGIN ?? (config.APP_ENV === 'local' ? `http://localhost:${config.API_PORT}` : config.APP_WEB_ORIGIN),
+    }),
     // Contact details (T-180): Auth0's verified email claim; Telegram and WhatsApp, both off unless configured.
     contacts: {
       identityEmails: config.AUTH0_DOMAIN && config.AUTH0_AUDIENCE ? new Auth0UserInfo(config.AUTH0_DOMAIN) : null,
