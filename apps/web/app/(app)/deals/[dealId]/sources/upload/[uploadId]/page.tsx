@@ -2,6 +2,7 @@ import { IMPORT_TARGET_DEFINITIONS, formatNumber } from '@pactlab/domain';
 import { Badge } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { getI18n } from '../../../../../../../lib/i18n/server';
 import { metricsApi } from '../../../../../metrics/_lib/api';
 import { apiGet, dealsApi } from '../../../../_lib/api';
 import { can, dealViewer } from '../../../../_lib/viewer';
@@ -26,6 +27,8 @@ export default async function MapUploadPage({
   searchParams: Promise<{ withdrawn?: string; voided?: string; findings?: string; runs?: string; withdraw?: string; reimport?: string; delete?: string; imported?: string; checked?: string }>;
 }) {
   const { dealId, uploadId } = await params;
+  const t = await getI18n();
+  const c = t.m.sources.detail;
   const query = await searchParams;
   if (!isUuidParam(dealId) || !isUuidParam(uploadId)) notFound();
   const upload = await dealsApi.upload(dealId, uploadId);
@@ -34,7 +37,7 @@ export default async function MapUploadPage({
   const inChain = upload.kind === 'ok' && (upload.data.status === 'WITHDRAWN' || upload.data.supersedesUploadId !== null);
   const history = canManage && inChain ? await dealsApi.uploadHistory(dealId, uploadId) : null;
   const chain = history?.kind === 'ok' ? history.data.chain : null;
-  const failure = withdrawalFailure(query.withdraw ?? query.reimport);
+  const failure = withdrawalFailure(query.withdraw ?? query.reimport, t);
   const definition = upload.kind === 'ok' ? IMPORT_TARGET_DEFINITIONS[upload.data.target] : null;
   const billing = !definition || definition.target === 'BILLING_INVOICE_LINE';
   // After an import (and on a deleted one): what it picked up, the metrics it feeds and where it shows (Kumar, 2026-11-25).
@@ -62,6 +65,7 @@ export default async function MapUploadPage({
         canDelete={canManage}
         justImported={query.imported === '1'}
         checked={query.checked === '1'}
+        t={t}
       />
     ) : null;
 
@@ -69,27 +73,27 @@ export default async function MapUploadPage({
     <div className="flex max-w-5xl flex-col gap-6">
       <header className="flex flex-col gap-1">
         <Link href={`/deals/${dealId}/sources`} className="text-sm text-muted-foreground hover:underline">
-          ← Sources
+          {c.back}
         </Link>
-        <h2 className="text-lg font-semibold tracking-tight">{billing ? 'Map a billing export' : `Map a ${definition?.label.toLowerCase() ?? 'file'}`}</h2>
+        <h2 className="text-lg font-semibold tracking-tight">{billing ? c.mapBilling : t.fill(c.mapOther, { label: definition ? t.inText(definition.label) : c.file })}</h2>
         {upload.kind === 'ok' ? (
           <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <span className="font-medium text-foreground">{upload.data.fileName}</span>
-            <span>· {number.format(upload.data.rowCount)} rows</span>
+            <span>{t.fill(c.rows, { count: number.format(upload.data.rowCount) })}</span>
             {billing ? (
               <>
                 <span>· {upload.data.template.label}</span>
-                {upload.data.template.verified ? <Badge variant="calculation">Verified layout</Badge> : <Badge>Suggested mapping — please check it</Badge>}
+                {upload.data.template.verified ? <Badge variant="calculation">{c.verified}</Badge> : <Badge>{c.suggestedCheck}</Badge>}
               </>
             ) : (
               <>
-                <span>· Pactlab standard template</span>
-                <Badge>Suggested mapping — please check it</Badge>
+                <span>{c.standardTemplate}</span>
+                <Badge>{c.suggestedCheck}</Badge>
               </>
             )}
-            {upload.data.status === 'IMPORTED' ? <Badge variant="reviewed">Imported</Badge> : null}
-            {upload.data.status === 'WITHDRAWN' ? <Badge variant="danger">Deleted</Badge> : null}
-            {upload.data.supersedesUploadId ? <Badge>Re-import</Badge> : null}
+            {upload.data.status === 'IMPORTED' ? <Badge variant="reviewed">{c.imported}</Badge> : null}
+            {upload.data.status === 'WITHDRAWN' ? <Badge variant="danger">{c.deleted}</Badge> : null}
+            {upload.data.supersedesUploadId ? <Badge>{c.reimport}</Badge> : null}
           </p>
         ) : null}
       </header>
@@ -108,22 +112,23 @@ export default async function MapUploadPage({
           chain={chain}
           supersededByUploadId={upload.data.supersededByUploadId}
           canManage={canManage}
+          t={t}
           done={query.withdrawn ? { voided: Number(query.voided ?? 0), findings: Number(query.findings ?? 0), runs: Number(query.runs ?? 0) } : null}
         />
         {picked}
         </>
       ) : upload.data.status === 'PURGED' ? (
         <p role="status" className="rounded-md border border-border bg-muted px-3 py-2 text-sm">
-          This upload was cancelled; nothing was imported and the stored file was deleted.
+          {c.cancelled}
         </p>
       ) : (
         <>
         {picked}
-        {chain && chain.length > 1 ? <ImportHistory dealId={dealId} chain={chain} current={uploadId} /> : null}
-        {upload.data.status === 'IMPORTED' && canManage ? <WithdrawPanel dealId={dealId} uploadId={uploadId} open={query.delete === '1' || failure !== null} /> : null}
+        {chain && chain.length > 1 ? <ImportHistory dealId={dealId} chain={chain} current={uploadId} t={t} /> : null}
+        {upload.data.status === 'IMPORTED' && canManage ? <WithdrawPanel dealId={dealId} uploadId={uploadId} open={query.delete === '1' || failure !== null} t={t} /> : null}
         {upload.data.status === 'IMPORTED' ? (
           <details className="rounded-md border border-border px-3 py-2 text-sm">
-            <summary className="cursor-pointer font-medium">See how the columns were read</summary>
+            <summary className="cursor-pointer font-medium">{c.seeHow}</summary>
             <div className="mt-3">
         <MappingEditor
           // A different sheet is a different table: start the mapping afresh.
@@ -139,6 +144,9 @@ export default async function MapUploadPage({
           headerRow={upload.data.headerRow}
           preview={upload.data.preview}
           rowCount={upload.data.rowCount}
+          copy={t.m.sources.mapping}
+          readingCopy={t.m.sources.reading}
+          guidanceCopy={t.m.sources.guidance}
         />
             </div>
           </details>
@@ -157,6 +165,9 @@ export default async function MapUploadPage({
           headerRow={upload.data.headerRow}
           preview={upload.data.preview}
           rowCount={upload.data.rowCount}
+          copy={t.m.sources.mapping}
+          readingCopy={t.m.sources.reading}
+          guidanceCopy={t.m.sources.guidance}
         />
         )}
         </>

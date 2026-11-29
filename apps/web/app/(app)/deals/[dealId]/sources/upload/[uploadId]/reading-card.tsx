@@ -4,6 +4,7 @@ import type { UploadDetailView } from '@pactlab/contracts';
 import { isPnlLine, type ImportLayout, type PnlKind, type TargetDefinition, formatNumber, formatMonth } from '@pactlab/domain';
 import { Button } from '@pactlab/ui';
 import { useState } from 'react';
+import { sources } from '../../../../../../../messages/en/sources';
 
 type Reading = NonNullable<NonNullable<UploadDetailView['assist']>['reading']>;
 
@@ -12,14 +13,6 @@ const plural = (n: number, one: string, many = `${one}s`) => `${count.format(n)}
 /** A month as "Jan 2026"; a year (a statement by year) as itself. */
 const monthName = (period: string) => (/^\d{4}$/.test(period) ? period : formatMonth(period));
 
-const GROUP_LABELS: Record<Reading['rowGroups'][number]['kind'], string> = {
-  TITLE: 'Titles',
-  HEADER: 'Column names',
-  DATA: 'Data',
-  SUBTOTAL: 'Totals',
-  NOTES: 'Notes',
-  BLANK: 'Blank',
-};
 const GROUP_STYLES: Record<Reading['rowGroups'][number]['kind'], string> = {
   TITLE: 'bg-muted text-muted-foreground',
   HEADER: 'bg-sky-100 text-sky-900',
@@ -74,14 +67,14 @@ export function readingFacts(input: {
  * assistant's own words and row groups come after the facts, marked as its reading; the fields below stay the
  * person's to confirm.
  */
-export function ReadingCard({ facts, reading, onExplain }: { facts: readonly string[]; reading: Reading | null; onExplain: () => void }) {
+export function ReadingCard({ facts, reading, onExplain, copy = sources.reading }: { facts: readonly string[]; reading: Reading | null; onExplain: () => void; copy?: typeof sources.reading }) {
   const [answer, setAnswer] = useState<'yes' | 'no' | null>(null);
   if (answer === 'yes') {
     return (
       <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
-        Thanks. Pactlab will read the file this way. Check the columns below, then import.{' '}
+        {copy.thanks}{' '}
         <Button size="sm" variant="link" className="h-auto p-0" onClick={() => setAnswer(null)}>
-          Change your answer
+          {copy.change}
         </Button>
       </p>
     );
@@ -89,7 +82,7 @@ export function ReadingCard({ facts, reading, onExplain }: { facts: readonly str
   return (
     <section aria-labelledby="reading" className="flex flex-col gap-3 rounded-lg border border-sky-200 bg-sky-50/60 px-4 py-3 text-sm">
       <h3 id="reading" className="text-base font-semibold">
-        Here’s how Pactlab read your file
+        {copy.heading}
       </h3>
       <ul className="flex list-disc flex-col gap-1 pl-5">
         {facts.map((fact) => (
@@ -98,23 +91,23 @@ export function ReadingCard({ facts, reading, onExplain }: { facts: readonly str
       </ul>
       {reading?.summary ? (
         <figure className="flex flex-col gap-1 rounded-md bg-background px-3 py-2">
-          <figcaption className="text-xs text-muted-foreground">In the AI’s words</figcaption>
+          <figcaption className="text-xs text-muted-foreground">{copy.aiWords}</figcaption>
           <blockquote>{reading.summary}</blockquote>
         </figure>
       ) : null}
       {reading && reading.rowGroups.length > 0 ? (
-        <ol aria-label="How the rows are set up" className="flex flex-wrap gap-1.5">
+        <ol aria-label={copy.rowsAria} className="flex flex-wrap gap-1.5">
           {reading.rowGroups.map((group) => (
             <li key={`${group.from}-${group.to}`} className={`rounded-full px-2.5 py-0.5 text-xs ${GROUP_STYLES[group.kind]}`} title={group.note || undefined}>
-              {group.from === group.to ? `Row ${group.from}` : `Rows ${group.from}–${group.to}`}: {GROUP_LABELS[group.kind]}
+              {group.from === group.to ? copy.rowOne.replace('{from}', String(group.from)).replace('{group}', copy.groups[group.kind]) : copy.rowRange.replace('{from}', String(group.from)).replace('{to}', String(group.to)).replace('{group}', copy.groups[group.kind])}
             </li>
           ))}
         </ol>
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium">Is that right?</span>
+        <span className="font-medium">{copy.isRight}</span>
         <Button size="sm" onClick={() => setAnswer('yes')}>
-          Yes, that’s right
+          {copy.yes}
         </Button>
         <Button
           size="sm"
@@ -124,10 +117,10 @@ export function ReadingCard({ facts, reading, onExplain }: { facts: readonly str
             onExplain();
           }}
         >
-          Not quite, let me explain
+          {copy.no}
         </Button>
       </div>
-      {answer === 'no' ? <p className="text-muted-foreground">Tell Pactlab what it got wrong below, in your own words, then read the file again.</p> : null}
+      {answer === 'no' ? <p className="text-muted-foreground">{copy.tell}</p> : null}
     </section>
   );
 }

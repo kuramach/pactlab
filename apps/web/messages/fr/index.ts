@@ -12,6 +12,10 @@ import { developers } from './developers';
 import { notificationsInbox } from './notificationsInbox';
 import { pactWizard } from './pactWizard';
 import { reports } from './reports';
+import { valuation } from './valuation';
+import { sources } from './sources';
+import { finances } from './finances';
+import { qoe } from './qoe';
 import { common } from './common';
 import { consolePricing } from './consolePricing';
 import { featureRequests } from './featureRequests';
@@ -25,4 +29,4 @@ import { settings } from './settings';
 import { shell } from './shell';
 
 /** French (T-173): machine-made, awaiting a native speaker's review (docs/runbooks/app-translations.md). */
-export const fr: Localized<Messages> = { admin, appHome, appSettings, appShell, audit, comparables, dealsHub, designSystem, developers, notificationsInbox, pactWizard, reports, featureRequests, common, pact, home, findings, settings, profile, shell, notices, consolePricing, reseller };
+export const fr: Localized<Messages> = { admin, appHome, appSettings, appShell, audit, comparables, dealsHub, designSystem, developers, notificationsInbox, pactWizard, reports, valuation, sources, finances, qoe, featureRequests, common, pact, home, findings, settings, profile, shell, notices, consolePricing, reseller };

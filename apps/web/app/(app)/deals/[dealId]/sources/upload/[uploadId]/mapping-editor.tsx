@@ -5,6 +5,8 @@ import { AMOUNT_UNITS, DATE_FORMATS, guessLayout, layoutProblems, namesOnly, NUM
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, useTransition } from 'react';
+import { sources } from '../../../../../../../messages/en/sources';
+import { Slots } from '../../../../_lib/slots';
 import { choiceOf, cleanMapping, definitionFor, importedUrl, sourceFromChoice, unmappedRequired } from '../_lib/mapping-form';
 import { GuidancePanel } from './guidance-panel';
 import { ReadingCard, readingFacts } from './reading-card';
@@ -17,34 +19,9 @@ const NUMBER_LABELS: Record<(typeof NUMBER_FORMATS)[number], string> = {
   DOT_DECIMAL: '1,234.56',
   COMMA_DECIMAL: '1.234,56',
 };
-const UNIT_LABELS: Record<(typeof AMOUNT_UNITS)[number], string> = {
-  MAJOR: 'Whole units (12.50)',
-  MINOR: 'Smallest unit, e.g. cents (1250)',
-};
 const DELIMITER_LABELS: Record<string, string> = { ',': 'comma-separated', ';': 'semicolon-separated', '\t': 'tab-separated' };
-const PHASE_LABELS: Record<ImportProgressView['phase'], string> = {
-  QUEUED: 'Waiting for the import worker…',
-  READING: 'Reading the file…',
-  VALIDATING: 'Checking every row…',
-  WRITING: 'Writing evidence…',
-  DONE: 'Finishing…',
-};
 const POLL_MS = 2_000;
 
-const KIND_LABELS: Record<PnlKind, string> = {
-  REVENUE: 'Revenue',
-  COGS: 'Cost of revenue',
-  OPEX: 'Operating expense',
-  OTHER_INCOME: 'Other income',
-  OTHER_EXPENSE: 'Other expense',
-  TOTAL_REVENUE: 'Total: revenue',
-  TOTAL_COGS: 'Total: cost of revenue',
-  GROSS_PROFIT: 'Total: gross profit',
-  TOTAL_OPEX: 'Total: operating expenses',
-  OPERATING_INCOME: 'Total: operating income',
-  NET_INCOME: 'Total: net income',
-  OTHER_SUBTOTAL: 'Other subtotal (not checked)',
-};
 const SYNTHETIC = new Set([PERIOD_COLUMN, VALUE_COLUMN]);
 
 /** A preview row in a few words, for choosing the header: "Row 3: Unit # · Bldg · Occupancy…". */
@@ -62,14 +39,6 @@ export function describeRead(read: ReadInfo): string {
 
 type ReadInfo = Pick<UploadDetailView, 'format' | 'encoding' | 'delimiter' | 'sheet' | 'sheets'>;
 
-const ISSUE_TEXT: Record<string, string> = {
-  MISSING_RECORD_ID: 'Rows without a record id',
-  MISSING_FIELD: 'Rows missing a required value',
-  INVALID_DATE: 'Dates that don’t match the chosen format',
-  INVALID_VALUE: 'Amounts or values that couldn’t be read',
-  DUPLICATE_RECORD_ID: 'Repeated record ids',
-  MISSING_COLUMN: 'Mapping problems',
-};
 
 /**
  * Step 2 and 3: confirm how each column maps to the import target's fields —
@@ -89,6 +58,9 @@ export function MappingEditor({
   headerRow = null,
   preview: grid = [],
   rowCount = null,
+  copy = sources.mapping,
+  readingCopy = sources.reading,
+  guidanceCopy = sources.guidance,
 }: {
   dealId: string;
   uploadId: string;
@@ -106,7 +78,15 @@ export function MappingEditor({
   preview?: string[][];
   /** Rows below the header, for saying how the file was read. */
   rowCount?: number | null;
+  copy?: typeof sources.mapping;
+  readingCopy?: typeof sources.reading;
+  guidanceCopy?: typeof sources.guidance;
 }) {
+  const KIND_LABELS = copy.kinds;
+  const UNIT_LABELS = copy.units;
+  const PHASE_LABELS = copy.phases;
+  const ISSUE_TEXT: Record<string, string> = copy.issues;
+  const fill = (message: string, values: Record<string, string | number>) => message.replace(/\{(\w+)\}/g, (whole, name: string) => (name in values ? String(values[name]) : whole));
   const router = useRouter();
   const [mapping, setMapping] = useState<ImportMapping>(suggested as ImportMapping);
   const [preview, setPreview] = useState<ImportPreviewView | null>(null);
@@ -209,8 +189,8 @@ export function MappingEditor({
               <tr key={account} className={needsLook(account) ? 'bg-amber-50' : undefined}>
                 <td className="py-1 pr-3">{account}</td>
                 <td className="py-1">
-                  <select aria-label={`Kind of line ${account}`} className={inputClass} value={kind} onChange={(event) => setKind(account, event.target.value as PnlKind | '')}>
-                    <option value="">— Choose —</option>
+                  <select aria-label={fill(copy.kindOfLine, { account })} className={inputClass} value={kind} onChange={(event) => setKind(account, event.target.value as PnlKind | '')}>
+                    <option value="">{copy.chooseKind}</option>
                     {PNL_KINDS.map((option) => (
                       <option key={option} value={option}>
                         {KIND_LABELS[option]}
@@ -257,7 +237,7 @@ export function MappingEditor({
         return;
       }
       if (next?.status === 'FAILED') {
-        setMessage('The import failed before all evidence was written. Nothing partial was kept — import again to retry.');
+        setMessage(copy.importFailed);
         setRunId(null);
         return;
       }
@@ -280,22 +260,20 @@ export function MappingEditor({
     <div className="flex flex-col gap-6">
       <Card>
         <CardHeader>
-          <CardTitle>2. Map columns to the {billing ? 'standard invoice line' : definition.label.toLowerCase()}</CardTitle>
+          <CardTitle>{fill(copy.title, { what: billing ? copy.standardInvoiceLine : definition.label.toLowerCase() })}</CardTitle>
           <CardDescription>
-            {billing
-              ? 'Pick the column for each field, or a fixed value when every line shares one (for example a billing interval of “month”). Required fields are marked.'
-              : 'Pick the column for each field, or a fixed value when every row shares one. Required fields are marked.'}
+            {billing ? copy.descriptionBilling : copy.descriptionOther}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
           {read ? (
             <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-              <span>Read as {describeRead(read)}.</span>
+              <span>{fill(copy.readAs, { how: describeRead(read) })}</span>
               {read.format === 'XLSX' && read.sheets.length > 1 ? (
                 <label className="flex items-center gap-2 font-medium text-foreground">
-                  Sheet
+                  {copy.sheet}
                   <select
-                    aria-label="Sheet"
+                    aria-label={copy.sheet}
                     className={`${inputClass} w-auto`}
                     value={read.sheet ?? ''}
                     disabled={pending || runId !== null}
@@ -313,14 +291,17 @@ export function MappingEditor({
             <div className="flex flex-col gap-1 rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm">
               {assist.source === 'AI' ? (
                 <span>
-                  Pactlab read this file and filled in what it was sure of (marked <Badge variant="evidence">AI</Badge>). Check each field; nothing is imported until you do.
+                  <Slots text={copy.aiRead} slots={{ badge: <Badge variant="evidence">{copy.ai}</Badge> }} />
                 </span>
               ) : null}
               {assist.source === 'FORMAT' && assist.format ? (
                 <span className="flex flex-wrap items-center gap-2">
                   <span>
-                    Read the same way as <span className="font-medium">{assist.format.fileName}</span>, confirmed {formatDate(assist.format.confirmedAt, { locale: 'en-GB' })}. Nothing was sent to AI.
-                    {assist.unsureLines.length > 0 ? ` ${assist.unsureLines.length === 1 ? 'One line is' : `${assist.unsureLines.length} lines are`} new: say what ${assist.unsureLines.length === 1 ? 'it is' : 'they are'} below.` : ''}
+                    <Slots
+                      text={fill(copy.formatRead, { date: formatDate(assist.format.confirmedAt, { locale: 'en-GB' }) })}
+                      slots={{ file: <span className="font-medium">{assist.format.fileName}</span> }}
+                    />
+                    {assist.unsureLines.length > 0 ? (assist.unsureLines.length === 1 ? copy.unsureOne : fill(copy.unsureMany, { count: assist.unsureLines.length })) : ''}
                   </span>
                   <Button
                     size="sm"
@@ -334,18 +315,18 @@ export function MappingEditor({
                       })
                     }
                   >
-                    Read it fresh
+                    {copy.readFresh}
                   </Button>
                 </span>
               ) : null}
               {assist.note ? <span className="text-muted-foreground">{assist.note}</span> : null}
             </div>
           ) : null}
-          {grid.length > 0 && !billing && needsReading ? <ReadingCard facts={facts} reading={assist?.reading ?? null} onExplain={() => setExplain((n) => n + 1)} /> : null}
-          {grid.length > 0 && !billing ? <GuidancePanel key={explain} dealId={dealId} uploadId={uploadId} guidance={guidance} grid={grid} disabled={pending || runId !== null} explaining={explain > 0} /> : null}
+          {grid.length > 0 && !billing && needsReading ? <ReadingCard facts={facts} reading={assist?.reading ?? null} onExplain={() => setExplain((n) => n + 1)} copy={readingCopy} /> : null}
+          {grid.length > 0 && !billing ? <GuidancePanel key={explain} dealId={dealId} uploadId={uploadId} guidance={guidance} grid={grid} disabled={pending || runId !== null} explaining={explain > 0} copy={guidanceCopy} /> : null}
           {openQuestions.length > 0 ? (
-            <section aria-label="Pactlab needs you" className="flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-sm text-amber-950">
-              <span className="font-medium">Pactlab needs you before this can be imported</span>
+            <section aria-label={copy.needsYouAria} className="flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-sm text-amber-950">
+              <span className="font-medium">{copy.needsYou}</span>
               {openQuestions.map((question) => {
                 const field = question.field ? definition.fields.find((entry) => entry.name === question.field) : null;
                 return (
@@ -365,11 +346,11 @@ export function MappingEditor({
                           ))
                         : null}
                       <Button size="sm" variant="outline" onClick={() => setSettled(new Set([...settled, question.index]))}>
-                        {field ? (field.required ? 'I’ll pick it below' : 'Not in this file') : 'Understood'}
+                        {field ? (field.required ? copy.pickBelow : copy.notInFile) : copy.understood}
                       </Button>
                       {grid.length > 0 && !billing ? (
                         <Button size="sm" variant="outline" onClick={() => setExplain((n) => n + 1)}>
-                          Explain in your own words
+                          {copy.explain}
                         </Button>
                       ) : null}
                     </div>
@@ -382,9 +363,9 @@ export function MappingEditor({
             <div className="flex flex-wrap items-center gap-3 text-sm">
               {grid.length > 1 ? (
                 <label className="flex items-center gap-2 font-medium">
-                  The column names are on
+                  {copy.namesOn}
                   <select
-                    aria-label="Header row"
+                    aria-label={copy.headerRow}
                     className={`${inputClass} w-auto max-w-md`}
                     value={headerRow ?? 1}
                     disabled={pending || runId !== null}
@@ -400,21 +381,21 @@ export function MappingEditor({
               ) : null}
               {across ? (
                 <span className="flex flex-wrap items-center gap-2">
-                  Months run across the columns: {across.periods[0]?.column} – {across.periods.at(-1)?.column} ({across.periods.length}).
+                  {fill(copy.monthsAcross, { from: across.periods[0]?.column ?? '', to: across.periods.at(-1)?.column ?? '', count: across.periods.length })}
                   <Button size="sm" variant="outline" onClick={() => setAcross(false)}>
-                    No, one row per record
+                    {copy.oneRowPerRecord}
                   </Button>
                 </span>
               ) : guessed && guessed.kind !== 'ROWS' ? (
                 <Button size="sm" variant="outline" onClick={() => setAcross(true)}>
-                  Months run across the columns
+                  {copy.monthsAcrossButton}
                 </Button>
               ) : null}
             </div>
           ) : null}
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="flex flex-col gap-1 text-sm font-medium">
-              Date format
+              {copy.dateFormat}
               <select
                 className={inputClass}
                 value={mapping.dateFormat}
@@ -426,7 +407,7 @@ export function MappingEditor({
               </select>
             </label>
             <label className="flex flex-col gap-1 text-sm font-medium">
-              Number format
+              {copy.numberFormat}
               <select
                 className={inputClass}
                 value={mapping.numberFormat}
@@ -441,7 +422,7 @@ export function MappingEditor({
             </label>
             {hasMoney ? (
             <label className="flex flex-col gap-1 text-sm font-medium">
-              Amounts are in
+              {copy.amountsAre}
               <select
                 className={inputClass}
                 value={mapping.amountUnit}
@@ -463,21 +444,21 @@ export function MappingEditor({
               checked={mapping.negateAmounts}
               onChange={(event) => update({ ...mapping, negateAmounts: event.target.checked })}
             />
-            This export holds credit notes — flip every amount’s sign
+            {copy.creditNotes}
           </label>
           ) : null}
 
           {/* Once every field is matched and nothing is asked, the matching folds away (Kumar, 2026-11-25: "make it simple"). */}
           <details key={matchedAll ? 'matched' : 'open'} open={!matchedAll} className="rounded-lg border border-border px-3 py-2">
             <summary className="cursor-pointer text-sm font-medium">
-              {matchedAll ? `Every column is matched (${matchedCount} of ${definition.fields.length}). See or change how each column is read` : 'How each column of your file is read'}
+              {matchedAll ? fill(copy.matchedAll, { matched: matchedCount, total: definition.fields.length }) : copy.howRead}
             </summary>
           <table className="mt-2 w-full text-left text-sm">
             <thead className="text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
-                <th className="py-2 pr-3 font-medium">What Pactlab needs</th>
-                <th className="py-2 pr-3 font-medium">Column in your file</th>
-                <th className="py-2 font-medium">Example from your file</th>
+                <th className="py-2 pr-3 font-medium">{copy.whatNeeds}</th>
+                <th className="py-2 pr-3 font-medium">{copy.columnInFile}</th>
+                <th className="py-2 font-medium">{copy.example}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -491,31 +472,31 @@ export function MappingEditor({
                       {field.required ? <span className="ml-1 text-red-700">*</span> : null}
                       {(assist?.picks[field.name]?.by === 'AI' || assist?.picks[field.name]?.by === 'GUIDED') && choiceOf(source) === choiceOf(suggested.fields[field.name]) ? (
                         <Badge variant={assist.picks[field.name]?.by === 'GUIDED' ? 'reviewed' : 'evidence'} className="ml-2" title={assist.picks[field.name]?.reason ?? undefined}>
-                          {assist.picks[field.name]?.by === 'GUIDED' ? 'Guided by you' : 'AI'}
+                          {assist.picks[field.name]?.by === 'GUIDED' ? copy.guidedByYou : copy.ai}
                         </Badge>
                       ) : null}
                       <span className="block text-xs text-muted-foreground">{field.hint}</span>
                     </td>
                     <td className="py-2 pr-3">
                       <select
-                        aria-label={`Source for ${field.label}`}
+                        aria-label={fill(copy.sourceFor, { label: field.label })}
                         className={inputClass}
                         value={choice}
                         onChange={(event) =>
                           update({ ...mapping, fields: { ...mapping.fields, [field.name]: sourceFromChoice(event.target.value, source) } })
                         }
                       >
-                        <option value="none">— Not in this file —</option>
+                        <option value="none">{copy.notInThisFile}</option>
                         {columns.map((column) => (
                           <option key={column} value={`column:${column}`}>
-                            {column === PERIOD_COLUMN ? 'Periods across the columns' : column === VALUE_COLUMN ? 'The figure under each period' : column}
+                            {column === PERIOD_COLUMN ? copy.periodsAcross : column === VALUE_COLUMN ? copy.figureUnder : column}
                           </option>
                         ))}
-                        {field.name === definition.recordIdField ? null : <option value="constant">Fixed value…</option>}
+                        {field.name === definition.recordIdField ? null : <option value="constant">{copy.fixedValue}</option>}
                       </select>
                       {source?.kind === 'constant' ? (
                         <input
-                          aria-label={`Fixed value for ${field.label}`}
+                          aria-label={fill(copy.fixedValueFor, { label: field.label })}
                           className={`${inputClass} mt-1`}
                           value={source.value}
                           onChange={(event) =>
@@ -538,15 +519,15 @@ export function MappingEditor({
           </details>
           {definition.lineItems && accounts.length > 0 ? (
             <div className="flex flex-col gap-2">
-              <span className="text-sm font-medium">What each line is</span>
+              <span className="text-sm font-medium">{copy.whatEachLine}</span>
               <span className="text-xs text-muted-foreground">
-                Income and cost lines are imported; totals are checked against them, never imported.
+                {copy.lineNote}
               </span>
               {lineRows(lineAccounts.filter(needsLook))}
               {lineAccounts.some((account) => !needsLook(account)) ? (
                 <details className="rounded-lg border border-border px-3 py-2">
                   <summary className="cursor-pointer text-sm">
-                    {lineAccounts.some(needsLook) ? 'The other' : 'All'} {lineAccounts.filter((account) => !needsLook(account)).length} lines: Pactlab is sure of these. See or change them
+                    {fill(lineAccounts.some(needsLook) ? copy.otherSure : copy.allSure, { count: lineAccounts.filter((account) => !needsLook(account)).length })}
                   </summary>
                   {lineRows(lineAccounts.filter((account) => !needsLook(account)))}
                 </details>
@@ -554,13 +535,13 @@ export function MappingEditor({
             </div>
           ) : null}
           {missing.length > 0 ? (
-            <p className="text-sm text-muted-foreground">Before checking, choose the column in your file for: {missing.join(', ')}.</p>
+            <p className="text-sm text-muted-foreground">{fill(copy.beforeChecking, { fields: missing.join(', ') })}</p>
           ) : null}
           <div>
             <Button onClick={check} disabled={pending || missing.length > 0}>
-              {pending && !preview ? 'Checking…' : 'Check every row'}
+              {pending && !preview ? copy.checking : copy.checkRows}
             </Button>
-            {openQuestions.length > 0 ? <span className="ml-3 text-xs text-muted-foreground">Answer Pactlab’s questions above to import.</span> : null}
+            {openQuestions.length > 0 ? <span className="ml-3 text-xs text-muted-foreground">{copy.answerQuestions}</span> : null}
           </div>
         </CardContent>
       </Card>
@@ -568,9 +549,9 @@ export function MappingEditor({
       {preview ? (
         <Card>
           <CardHeader>
-            <CardTitle>3. Validation report</CardTitle>
+            <CardTitle>{copy.validation}</CardTitle>
             <CardDescription>
-              {preview.validRows} of {preview.rowCount} {billing ? 'lines' : 'rows'} are ready to import. Nothing has been imported yet.
+              {fill(billing ? copy.readyLines : copy.readyRows, { valid: preview.validRows, total: preview.rowCount })}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4 text-sm">
@@ -578,19 +559,21 @@ export function MappingEditor({
             {!billing && preview.currency ? (
               <div className="flex flex-col gap-2">
                 <p>
-                  Amounts are read in <span className="font-medium">{preview.currency.pact}</span>, the pact’s currency
-                  {preview.currency.detected.length > 0 ? ` · the file shows ${preview.currency.detected.join(' and ')}` : ''}. Pactlab never converts amounts.
+                  <Slots
+                    text={fill(copy.amountsRead, { detected: preview.currency.detected.length > 0 ? fill(copy.fileShows, { codes: preview.currency.detected.join(copy.codesJoin) }) : '' })}
+                    slots={{ currency: <span className="font-medium">{preview.currency.pact}</span> }}
+                  />
                 </p>
                 {preview.currency.question || preview.currency.declared ? (
                   <label className="flex flex-wrap items-center gap-2">
-                    <span>{preview.currency.question ?? 'The amounts in this file are in'}</span>
+                    <span>{preview.currency.question ?? copy.currencyQuestion}</span>
                     <select
-                      aria-label="Currency of the amounts"
+                      aria-label={copy.currencyAria}
                       className="rounded-md border border-border bg-background px-2 py-1"
                       value={mapping.currency ?? ''}
                       onChange={(event) => update({ ...mapping, ...(event.target.value ? { currency: event.target.value } : { currency: undefined }) })}
                     >
-                      <option value="">Choose…</option>
+                      <option value="">{copy.choose}</option>
                       {[...new Set([preview.currency.pact, ...preview.currency.detected])].map((code) => (
                         <option key={code} value={code}>
                           {code}
@@ -610,17 +593,20 @@ export function MappingEditor({
             ) : null}
             {preview.tieOut.length > 0 ? (
               <div className="flex flex-col gap-2">
-                <span className="font-medium">Totals in the file that don’t add up to its lines</span>
+                <span className="font-medium">{copy.tieOutTitle}</span>
                 <ul className="flex flex-col gap-1" data-numeric>
                   {preview.tieOut.map((gap) => (
                     <li key={`${gap.account}|${gap.month}`}>
-                      {gap.account}, {gap.month}: the file says <span className="font-mono">{gap.stated}</span>; its lines add up to <span className="font-mono">{gap.computed}</span>
+                      <Slots
+                        text={fill(copy.tieOutGap, { account: gap.account, month: gap.month })}
+                        slots={{ stated: <span className="font-mono">{gap.stated}</span>, computed: <span className="font-mono">{gap.computed}</span> }}
+                      />
                     </li>
                   ))}
                 </ul>
                 <label className="flex items-center gap-2">
                   <input type="checkbox" checked={mapping.acceptTieOutGaps ?? false} onChange={(event) => update({ ...mapping, acceptTieOutGaps: event.target.checked })} />
-                  The line kinds are right; import the lines anyway (the gaps stay visible)
+                  {copy.acceptTieOut}
                 </label>
               </div>
             ) : null}
@@ -629,7 +615,7 @@ export function MappingEditor({
                 {preview.totals.map((total) => (
                   <div key={total.currency} className="rounded-lg border border-border px-3 py-2">
                     <dt className="text-xs text-muted-foreground">
-                      {total.currency} · {total.lines} lines
+                      {fill(copy.totalLines, { currency: total.currency, lines: total.lines })}
                     </dt>
                     <dd className="font-mono text-base">{total.amount}</dd>
                   </div>
@@ -638,12 +624,12 @@ export function MappingEditor({
             ) : null}
             {preview.issues.length > 0 ? (
               <div className="flex flex-col gap-1">
-                <span className="font-medium">Rows that will be skipped</span>
+                <span className="font-medium">{copy.skipped}</span>
                 <ul className="flex flex-col gap-1">
                   {preview.issues.map((issue) => (
                     <li key={issue.code}>
                       <Badge variant="draft">{issue.count}</Badge> {ISSUE_TEXT[issue.code] ?? issue.code}
-                      {issue.rows.length > 0 ? <span className="text-muted-foreground"> — e.g. rows {issue.rows.join(', ')}</span> : null}
+                      {issue.rows.length > 0 ? <span className="text-muted-foreground">{fill(copy.skippedRows, { rows: issue.rows.join(', ') })}</span> : null}
                     </li>
                   ))}
                 </ul>
@@ -651,11 +637,12 @@ export function MappingEditor({
             ) : null}
             {preview.emptyFields.length > 0 ? (
               <p className="text-muted-foreground">
-                Empty on some lines:{' '}
-                {preview.emptyFields
-                  .map((entry) => `${definition.fields.find((field) => field.name === entry.field)?.label ?? entry.field} (${entry.rows})`)
-                  .join(', ')}
-                .{billing ? ' Lines without a customer, interval or service period are imported but left out of ARR, with the reason shown in Finances.' : ' Empty optional values are imported as missing, never filled in.'}
+                {fill(copy.emptyOn, {
+                  fields: preview.emptyFields
+                    .map((entry) => `${definition.fields.find((field) => field.name === entry.field)?.label ?? entry.field} (${entry.rows})`)
+                    .join(', '),
+                })}
+                {billing ? copy.emptyBilling : copy.emptyOther}
               </p>
             ) : null}
             {preview.sample.length > 0 ? (
@@ -685,19 +672,19 @@ export function MappingEditor({
               </div>
             ) : null}
             {runId ? (
-              <div role="status" aria-label="Import progress" className="flex flex-col gap-2 rounded-lg border border-border p-3">
+              <div role="status" aria-label={copy.progress} className="flex flex-col gap-2 rounded-lg border border-border p-3">
                 <span className="font-medium">{PHASE_LABELS[progress?.phase ?? 'QUEUED']}</span>
                 <progress className="h-2 w-full" max={progress?.total ?? preview.validRows} value={progress?.processed ?? 0} />
                 <span className="text-xs text-muted-foreground" data-numeric>
-                  {formatNumber((progress?.processed ?? 0))} of {formatNumber((progress?.total ?? preview.validRows))} {billing ? 'lines' : 'rows'} · large files import in the background, so you can leave this page and check Sources later.
+                  {fill(copy.progressText, { done: formatNumber(progress?.processed ?? 0), total: formatNumber(progress?.total ?? preview.validRows), unit: billing ? copy.lines : copy.rows })}
                 </span>
               </div>
             ) : (
               <div className="flex items-center gap-3">
                 <Button onClick={runImport} disabled={!ready || pending}>
-                  {pending ? 'Importing…' : `Import ${preview.validRows} ${billing ? 'lines' : 'rows'}`}
+                  {pending ? copy.importing : fill(copy.importN, { count: preview.validRows, unit: billing ? copy.lines : copy.rows })}
                 </Button>
-                <span className="text-xs text-muted-foreground">Importing the same file and mapping twice changes nothing.</span>
+                <span className="text-xs text-muted-foreground">{copy.twice}</span>
               </div>
             )}
           </CardContent>
@@ -705,9 +692,9 @@ export function MappingEditor({
       ) : null}
 
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-border px-4 py-3 text-sm">
-        <span className="text-muted-foreground">Wrong file? Cancel discards this upload — nothing is imported and the stored copy is deleted.</span>
+        <span className="text-muted-foreground">{copy.wrongFile}</span>
         <Button variant="outline" size="sm" onClick={cancel} disabled={pending || runId !== null}>
-          Cancel upload
+          {copy.cancelUpload}
         </Button>
       </div>
 

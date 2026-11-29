@@ -3,6 +3,8 @@ import type { TargetDefinition } from '@pactlab/domain';
 import Link from 'next/link';
 import { formatDecimal, formatMoney, formatRatio } from '../../../../../metrics/_lib/format';
 import type { MetricsSummaryView, PackMetricsView } from '../../../../../metrics/_lib/api';
+import { EN, type I18n } from '../../../../../../../lib/i18n';
+import { Slots } from '../../../../_lib/slots';
 import { AskSellerButton } from '../../../../_lib/ask-seller';
 import { missingImports, needsLabel, requestNote } from '../../../../_lib/property-metrics';
 import { formatNumber, formatMonth } from '@pactlab/domain';
@@ -64,6 +66,7 @@ export function ImportResults({
   checked = false,
   askSeller = false,
   requested = new Set<string>(),
+  t = EN,
 }: {
   dealId: string;
   uploadId: string;
@@ -80,7 +83,9 @@ export function ImportResults({
   askSeller?: boolean;
   /** Import ids already asked for in an open request. */
   requested?: ReadonlySet<string>;
+  t?: I18n;
 }) {
+  const c = t.m.sources.results;
   const stillMissing = missingImports(metrics.map((metric) => ({ label: metric.label, value: metric.needs ? null : metric.value, needs: metric.needs }))).filter((entry) => !requested.has(entry.id));
   const { run } = results;
   const deleted = results.status === 'WITHDRAWN';
@@ -88,25 +93,25 @@ export function ImportResults({
     <section aria-labelledby="picked-up" className="flex flex-col gap-4 rounded-lg border border-emerald-200 bg-emerald-50/40 px-4 py-4 text-sm">
       <div className="flex flex-col gap-1">
         <h3 id="picked-up" className="text-base font-semibold">
-          What Pactlab picked up
+          {c.heading}
         </h3>
         {justImported ? (
           <p role="status" className="text-emerald-900">
-            {definition.label} imported: {count.format(run.recordsCreated)} new records, {count.format(run.recordsUnchanged)} already known.
-            {checked ? ' Industry checks ran on them.' : ''}
+            {t.fill(c.justImported, { label: definition.label, created: count.format(run.recordsCreated), unchanged: count.format(run.recordsUnchanged) })}
+            {checked ? c.checked : ''}
           </p>
         ) : null}
         <p>
           {deleted
-            ? `This import was deleted, so none of its ${count.format(run.recordsSeen)} records count any more.`
-            : `${count.format(results.activeRecords)} ${definition.label.toLowerCase()} records from this file now count in the pact.`}
-          {run.issuesCount > 0 ? ` ${count.format(run.issuesCount)} rows were left out because they could not be read.` : ''}
+            ? t.fill(c.deleted, { count: count.format(run.recordsSeen) })
+            : t.fill(c.active, { count: count.format(results.activeRecords), label: t.inText(definition.label) })}
+          {run.issuesCount > 0 ? t.fill(c.left, { count: count.format(run.issuesCount) }) : ''}
         </p>
       </div>
 
       {results.sample && results.sample.rows.length > 0 ? (
         <div className="flex flex-col gap-1">
-          <span className="font-medium">The first {results.sample.rows.length} records</span>
+          <span className="font-medium">{t.fill(c.firstRecords, { count: results.sample.rows.length })}</span>
           <div className="overflow-x-auto rounded-md border border-border bg-background">
             <table className="w-full text-left text-xs">
               <thead className="bg-muted/60">
@@ -133,21 +138,21 @@ export function ImportResults({
           </div>
         </div>
       ) : results.sample === null ? (
-        <p className="text-muted-foreground">This file is about people, so only counts are shown here.</p>
+        <p className="text-muted-foreground">{c.peopleOnly}</p>
       ) : null}
 
       {results.pnlMonths && results.pnlMonths.length > 0 ? (
         <div className="flex flex-col gap-1">
-          <span className="font-medium">What the P&amp;L adds up to, period by period</span>
-          <span className="text-xs text-muted-foreground">Worked out from the lines you confirmed; the file’s own totals were checked against them, not imported.</span>
+          <span className="font-medium">{c.pnlTitle}</span>
+          <span className="text-xs text-muted-foreground">{c.pnlNote}</span>
           <div className="overflow-x-auto rounded-md border border-border bg-background">
-            <table className="w-full text-right text-xs" aria-label="P&L period by period">
+            <table className="w-full text-right text-xs" aria-label={c.pnlAria}>
               <thead className="bg-muted/60">
                 <tr>
                   <th scope="col" className="px-2 py-1 text-left font-medium">
-                    Period
+                    {c.period}
                   </th>
-                  {['Revenue', 'Cost of revenue', 'Gross profit', 'Operating expenses', 'Operating income', 'Net income'].map((label) => (
+                  {Object.values(c.pnlColumns).map((label) => (
                     <th key={label} scope="col" className="whitespace-nowrap px-2 py-1 font-medium">
                       {label}
                     </th>
@@ -175,9 +180,9 @@ export function ImportResults({
 
       {!deleted && results.metrics ? (
         <div className="flex flex-col gap-2">
-          <span className="font-medium">Metrics worked out from it</span>
+          <span className="font-medium">{c.metricsTitle}</span>
           {metricsHidden ? (
-            <p className="text-muted-foreground">The buyer’s team sees the metrics this data feeds.</p>
+            <p className="text-muted-foreground">{c.metricsHidden}</p>
           ) : metrics.length > 0 ? (
             <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {metrics.map((metric) => (
@@ -191,18 +196,18 @@ export function ImportResults({
               ))}
             </dl>
           ) : (
-            <p className="text-muted-foreground">The metrics are still being worked out; open Finances to see them.</p>
+            <p className="text-muted-foreground">{c.metricsPending}</p>
           )}
           {!metricsHidden && stillMissing.length > 0 ? (
             <div className="flex flex-wrap items-center gap-2 rounded-md border border-dashed border-amber/40 bg-amber/5 px-3 py-2">
               <span>
-                Some figures still need {needsLabel(stillMissing.map((entry) => entry.id))}.
+                {t.fill(c.stillNeed, { what: needsLabel(stillMissing.map((entry) => entry.id)) })}
               </span>
               {askSeller ? (
-                <AskSellerButton dealId={dealId} items={stillMissing.map((entry) => entry.id)} note={stillMissing.map((entry) => requestNote([entry.id], entry.metrics)).join('\n')} label="Ask the seller for it" />
+                <AskSellerButton dealId={dealId} items={stillMissing.map((entry) => entry.id)} note={stillMissing.map((entry) => requestNote([entry.id], entry.metrics)).join('\n')} label={c.askSeller} copy={t.m.dealsHub.askSeller} />
               ) : (
                 <Link href={`/deals/${dealId}/sources/upload`} className="underline">
-                  Import it
+                  {c.importIt}
                 </Link>
               )}
             </div>
@@ -212,29 +217,47 @@ export function ImportResults({
 
       {!deleted ? (
         <div className="flex flex-col gap-1">
-          <span className="font-medium">Where it shows</span>
+          <span className="font-medium">{c.whereShows}</span>
           <ul className="flex list-disc flex-col gap-0.5 pl-5">
             {results.metrics && !metricsHidden ? (
               <li>
-                <Link href={`/deals/${dealId}/finances`} className="underline">
-                  Finances
-                </Link>
-                : the metrics above, with every input traceable to these records.
+                <Slots
+                  text={c.financesLine}
+                  slots={{
+                    link: (
+                      <Link href={`/deals/${dealId}/finances`} className="underline">
+                        {c.finances}
+                      </Link>
+                    ),
+                  }}
+                />
               </li>
             ) : null}
-            {results.pnlMonths ? <li>Quality of earnings and valuation will read this P&amp;L once they are switched on for it.</li> : null}
+            {results.pnlMonths ? <li>{c.pnlLine}</li> : null}
             <li>
-              <Link href={`/deals/${dealId}/evidence`} className="underline">
-                Evidence
-              </Link>
-              : every record, with the file and row it came from.
+              <Slots
+                text={c.evidenceLine}
+                slots={{
+                  link: (
+                    <Link href={`/deals/${dealId}/evidence`} className="underline">
+                      {c.evidence}
+                    </Link>
+                  ),
+                }}
+              />
             </li>
             {results.findings !== null ? (
               <li>
-                <Link href={`/deals/${dealId}/findings`} className="underline">
-                  Findings
-                </Link>
-                : {results.findings === 0 ? 'none cite it yet; run the industry checks there to draft some.' : `${count.format(results.findings)} cite these records.`}
+                <Slots
+                  text={t.fill(c.findingsLine, { detail: results.findings === 0 ? c.findingsNone : t.fill(c.findingsCite, { count: count.format(results.findings) }) })}
+                  slots={{
+                    link: (
+                      <Link href={`/deals/${dealId}/findings`} className="underline">
+                        {c.findings}
+                      </Link>
+                    ),
+                  }}
+                />
               </li>
             ) : null}
           </ul>
@@ -243,11 +266,16 @@ export function ImportResults({
 
       {!deleted && canDelete ? (
         <p className="text-muted-foreground">
-          Doesn’t look right?{' '}
-          <Link href={`/deals/${dealId}/sources/upload/${uploadId}?delete=1#delete`} className="font-medium text-foreground underline">
-            Delete it and import again
-          </Link>
-          .
+          <Slots
+            text={c.doesntLookRight}
+            slots={{
+              link: (
+                <Link href={`/deals/${dealId}/sources/upload/${uploadId}?delete=1#delete`} className="font-medium text-foreground underline">
+                  {c.deleteAndImport}
+                </Link>
+              ),
+            }}
+          />
         </p>
       ) : null}
     </section>
