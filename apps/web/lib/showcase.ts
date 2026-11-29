@@ -184,6 +184,11 @@ export const SHOWCASE: Readonly<Record<string, ShowcaseEntry>> = {
     why: 'Every figure the price rests on, checked for its source page, agreement across documents and whether it is evidence or a claim. Each closing item completes on its evidence or on the buyer’s recorded waiver. Sellers never see it.',
     lookFor: ['An inconsistent figure naming the pages compared', 'A hand-sourced entry still shown as a claim', 'Every waiver with who, when and why, flagged to the committee'],
   },
+  '/seller': {
+    title: 'Advice in the seller’s interest',
+    why: 'On a sale the seller runs: where to ask, the defensible top and the floor, each likely buyer objection with the seller’s answer, a justification pack cited line by line, and, to sell fast, the price moves that buy speed. Bidders never see any of it.',
+    lookFor: ['Every figure marked evidence (with its source) or claim', 'The moves under sell fast and what each buys', 'A pack line that lost its citation when edited, shown as a claim'],
+  },
   '/loi': {
     title: 'Intent agreed, exclusivity secured',
     why: 'A letter of intent written from the agreed terms: the economics as non-binding intent, exclusivity and confidentiality binding, signed by both sides.',

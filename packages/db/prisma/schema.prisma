@@ -4858,3 +4858,68 @@ model ClosingWaiver {
   @@index([organizationId, dealId, itemKey, createdAt], map: "closing_waivers_deal_idx")
   @@map("closing_waivers")
 }
+
+/// T-196 (ADR 0073): one explicit run of the seller's price guidance, stamped with the valuation runs it
+/// derives from; refreshed only when the seller re-runs it. Append-only; seller-confidential (RLS).
+model SellerGuidanceRun {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  engineVersion  String   @map("engine_version")
+  /// READY | NO_VALUATION_RUN | NO_RUN_IN_CURRENCY
+  outcome        String
+  derivedFrom    Json     @map("derived_from")
+  guidance       Json?
+  runBy          String   @map("run_by") @db.Uuid
+  runAt          DateTime @default(now()) @map("run_at") @db.Timestamptz(3)
+
+  @@unique([organizationId, dealId, id], map: "seller_guidance_runs_org_deal_id_key")
+  @@index([organizationId, dealId, runAt], map: "seller_guidance_runs_deal_idx")
+  @@map("seller_guidance_runs")
+}
+
+/// T-196: the seller's posture on a pact (maximize price, balanced, sell fast). Append-only; the latest counts.
+model SellerPosture {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  posture        String
+  setBy          String   @map("set_by") @db.Uuid
+  setAt          DateTime @default(now()) @map("set_at") @db.Timestamptz(3)
+
+  @@index([organizationId, dealId, setAt], map: "seller_postures_deal_idx")
+  @@map("seller_postures")
+}
+
+/// T-196: the seller-facing position, versioned: the terms put forward, stamped with the posture and move.
+model SellerPosition {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  version        Int
+  posture        String
+  moveKey        String   @map("move_key")
+  guidanceRunId  String   @map("guidance_run_id") @db.Uuid
+  terms          Json
+  bridge         Json
+  createdBy      String   @map("created_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([organizationId, dealId, version], map: "seller_positions_version_key")
+  @@map("seller_positions")
+}
+
+/// T-196: the justification pack, versioned; every line cited to its source or labelled a claim.
+model SellerPackDraft {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  version        Int
+  guidanceRunId  String   @map("guidance_run_id") @db.Uuid
+  items          Json
+  createdBy      String   @map("created_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([organizationId, dealId, version], map: "seller_pack_drafts_version_key")
+  @@map("seller_pack_drafts")
+}

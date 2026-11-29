@@ -44,7 +44,7 @@ const STRIPE = rgb(0.965, 0.97, 0.98);
 export const formatMoney = (money: Money | null | undefined, copy: DocumentCopy = EN_DOCUMENTS): string => formatSharedMoney(money, copy.locale ? { locale: copy.locale } : {});
 const rangeIn = (copy: DocumentCopy) => (low: string, high: string, currency: string) => formatMoneyRange(low, high, currency, copy.locale ? { locale: copy.locale } : {});
 
-class ReportWriter {
+export class ReportWriter {
   private page!: PDFPage;
   private y = 0;
   private readonly pages: PDFPage[] = [];
