@@ -182,7 +182,7 @@ describe('quote to checkout', () => {
     expect({ amount: String(paid.amount_total), currency: paid.currency }).toEqual({ amount: total, currency: 'jpy' });
   }, 60_000);
 
-  it('a 20% promo and a partner code: the customer is tagged, the better discount applies, both effects are itemized, commission accrues on what was collected; a refund reverses it', async () => {
+  it('a 20% promo and a partner code: the customer is tagged, the better discount applies, both effects are itemized, commission accrues on what was collected; a refund reverses it and voids the quote and its promo use', async () => {
     const partner = await reseller('Harbour');
     const buyer = await organization('Acme', 'acme-quote.example');
     const promo = await call('POST', '/v1/admin/pricing/promos', { code: 'LAUNCH-20', description: 'Launch', effect: 'PERCENT_TOTAL', percent: '20' }, operator.token);
@@ -214,8 +214,21 @@ describe('quote to checkout', () => {
     const ledger = async () => ((await call('GET', '/v1/reseller/statement', undefined, partner.token)).body as { lines: { kind: string; rate: string; amount: { amount: string; currency: string } }[] }).lines;
     expect(await ledger()).toEqual([expect.objectContaining({ kind: 'COMMISSION', rate: '15', amount: { amount: '3900.000000', currency: 'USD' } })]);
 
-    expect((await webhook(stripe.refund(paid.customer, paid.payment_intent, '26000.00', 'USD'))).status).toBe(200);
-    expect((await ledger()).map((line) => line.kind)).toEqual(['COMMISSION', 'REVERSAL']);
+    // A partial refund voids nothing (T-087b); the full refund voids the quote and the promo's use.
+    expect((await webhook(stripe.refund(paid.customer, paid.payment_intent, '1000.00', 'USD', false))).status).toBe(200);
+    expect((await call('GET', `/v1/pricing/quotes/${stored['id']}`, undefined, buyer.token)).body).toMatchObject({ status: 'CONSUMED' });
+    const refund = stripe.refund(paid.customer, paid.payment_intent, '26000.00', 'USD');
+    expect((await webhook(refund)).status).toBe(200);
+    expect((await webhook(refund)).status).toBe(200);
+    // The commission is reversed for the part refunded, then the rest; the replay adds nothing.
+    expect((await ledger()).map((line) => line.kind)).toEqual(['COMMISSION', 'REVERSAL', 'REVERSAL']);
+    expect((await call('GET', `/v1/pricing/quotes/${stored['id']}`, undefined, buyer.token)).body).toMatchObject({ status: 'VOIDED', dealId });
+    const after = await call('GET', `/v1/admin/pricing/promos/${promo.body['id']}/redemptions`, undefined, operator.token);
+    expect(after.body['items']).toEqual([expect.objectContaining({ dealId, voidedAt: expect.any(String) })]);
+    const promos = (await call('GET', '/v1/admin/pricing/promos', undefined, operator.token)).body['items'] as { id: string; redemptions: number }[];
+    expect(promos.find((row) => row.id === promo.body['id'])).toMatchObject({ redemptions: 0 });
+    // The pact it paid for keeps its live period.
+    expect((await call('GET', `/v1/deals/${dealId}`, undefined, buyer.token)).status).toBe(200);
   }, 90_000);
 
   it('only an open quote for a named pact, of your own organization, by an owner or admin, checks out', async () => {

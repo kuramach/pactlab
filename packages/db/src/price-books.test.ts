@@ -174,4 +174,44 @@ describe('price books, promos and quotes (database)', () => {
     const redemptions = await pricingPromos.redemptions(db.prisma, operator, promoId, { limit: 10 });
     expect(redemptions).toMatchObject({ total: 1, items: [{ organizationId: ana.organizationId, currency: 'USD', amountForgone: '1200.00' }] });
   });
+
+  it('a full refund voids the quote and its promo redemption, so the code is usable again; replays change nothing (T-177c)', async () => {
+    const promoId = await pricingPromos.create(db.prisma, operator, { code: 'REFUND-ONE', description: 'Refund test', effect: 'PERCENT_TOTAL', percent: '10', amount: null, pilotFlat: null, currency: null, markets: [], stackable: false, scope: 'ANY', organizationIds: [], validFrom: null, validUntil: null, maxRedemptions: 1, maxPerOrganization: 1 });
+    const usd = (await priceBooks.live(db.prisma, 'US'))!;
+    const base = tenMillion(usd);
+    const subtotal = (Number(usd.fixedFee) + 5000).toFixed(2);
+    const off = (Number(subtotal) / 10).toFixed(2);
+    const quote = { ...base, subtotal, total: (Number(subtotal) - Number(off)).toFixed(2), applied: 'PROMO' as const, promoCode: 'REFUND-ONE', promoId, lines: [...base.lines, { kind: 'PROMO' as const, from: null, upTo: null, bps: null, slice: null, percent: null, amount: off, applied: true }] };
+    const buyer = await organization('Refund A');
+    const next = await organization('Refund B');
+    const pact = await deal(buyer.organizationId, buyer.userId);
+    const id = await pactQuotes.record(db.prisma, buyer.organizationId, buyer.userId, quote);
+
+    expect(await pactQuotes.voidRefunded(db.prisma, 'pi_refund_unknown')).toBe('NONE');
+    expect(await pactQuotes.consume(db.prisma, buyer.organizationId, id, pact, 'pi_refund_one')).toBe('CONSUMED');
+    expect((await pricingPromos.check(db.prisma, next.organizationId, 'REFUND-ONE', 'ip')).reason).toBe('USED_UP');
+    // The payment intent is set once; a consumed quote's figures stay frozen.
+    await expect(db.owner.query(`UPDATE pact_quotes SET stripe_payment_intent_id = 'pi_other' WHERE id = $1`, [id])).rejects.toThrow(/QUOTE_FROZEN/);
+    await expect(db.owner.query(`UPDATE pact_quotes SET status = 'OPEN' WHERE id = $1`, [id])).rejects.toThrow(/QUOTE_FROZEN/);
+
+    expect(await pactQuotes.voidRefunded(db.prisma, 'pi_refund_one')).toBe('VOIDED');
+    expect(await pactQuotes.voidRefunded(db.prisma, 'pi_refund_one')).toBe('VOIDED');
+    const stored = await pactQuotes.get(db.prisma, buyer.organizationId, id);
+    expect(stored).toMatchObject({ status: 'VOIDED', total: quote.total });
+    expect(stored?.consumedAt).not.toBeNull();
+    const redemption = (await db.owner.query<{ voided_at: Date | null }>(`SELECT voided_at FROM pricing_promo_redemptions WHERE quote_id = $1`, [id])).rows;
+    expect(redemption).toHaveLength(1);
+    expect(redemption[0]?.voided_at).not.toBeNull();
+    // The cap and the reporting no longer count it; the pact it paid for is untouched.
+    expect((await pricingPromos.check(db.prisma, next.organizationId, 'REFUND-ONE', 'ip')).reason).toBe('OK');
+    expect((await pricingPromos.redemptions(db.prisma, operator, promoId, { limit: 10 })).items[0]?.voidedAt).not.toBeNull();
+    const promo = (await pricingPromos.page(db.prisma, operator, { limit: 100 })).items.find((p) => p.id === promoId);
+    expect(promo).toMatchObject({ redemptions: 0 });
+    expect((await db.owner.query<{ n: number }>(`SELECT count(*)::int AS n FROM deals WHERE id = $1`, [pact])).rows[0]?.n).toBe(1);
+    const audit = (await db.owner.query<{ action: string }>(`SELECT action FROM audit_events WHERE organization_id = $1 AND action LIKE 'pricing.%' ORDER BY chain_seq`, [buyer.organizationId])).rows.map((r) => r.action);
+    expect(audit).toEqual(expect.arrayContaining(['pricing.quote_consumed', 'pricing.quote_voided', 'pricing.promo_redemption_voided']));
+    expect(audit.filter((a) => a === 'pricing.quote_voided')).toHaveLength(1);
+    // A voided quote never moves again.
+    await expect(db.owner.query(`UPDATE pact_quotes SET status = 'CONSUMED', voided_at = NULL WHERE id = $1`, [id])).rejects.toThrow(/QUOTE_FROZEN/);
+  });
 });

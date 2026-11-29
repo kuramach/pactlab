@@ -233,7 +233,7 @@ export class BillingService {
         if (!event.organizationId) return;
         if (event.customerId) await billing.linkCustomer(this.prisma, event.organizationId, event.customerId);
         if (event.mode === 'payment') {
-          if (event.paid && event.quoteId && event.dealId) await this.consumeQuote(event.organizationId, event.quoteId, event.dealId);
+          if (event.paid && event.quoteId && event.dealId) await this.consumeQuote(event.organizationId, event.quoteId, event.dealId, event.collected?.paymentIntentId ?? null);
           else if (event.paid && event.planKey) await billing.grantPurchase(this.prisma, event.organizationId, event.planKey, event.id, event.collected?.paymentIntentId ?? null);
           if (event.collected) await this.resellers?.onCollected(event.organizationId, event.collected.paymentIntentId ? `pi:${event.collected.paymentIntentId}` : `evt:${event.id}`, event.collected);
           return;
@@ -249,7 +249,11 @@ export class BillingService {
       }
       case 'charge.refunded':
         // A one-time purchase refunded in full voids its credit while unused (T-087b); a pact it already paid for keeps its live period.
-        if (event.fullyRefunded && event.paymentIntentId) await billing.voidRefunded(this.prisma, event.paymentIntentId);
+        // A refunded quote purchase (T-177c) voids its promo redemption too, so the code's caps and reporting stay right.
+        if (event.fullyRefunded && event.paymentIntentId) {
+          await billing.voidRefunded(this.prisma, event.paymentIntentId);
+          await pactQuotes.voidRefunded(this.prisma, event.paymentIntentId);
+        }
         await this.resellers?.onRefunded(event.id, event.paymentIntentId, event.refunded, event.at);
         return;
       case 'invoice.failed':
@@ -281,8 +285,8 @@ export class BillingService {
    * the quote already consumed and changes nothing. Any other refusal (the promo's last use taken while the
    * buyer paid) is logged for an operator: Stripe has the money, so the payment itself is never undone here.
    */
-  private async consumeQuote(organizationId: string, quoteId: string, dealId: string): Promise<void> {
-    const result = await pactQuotes.consume(this.prisma, organizationId, quoteId, dealId);
+  private async consumeQuote(organizationId: string, quoteId: string, dealId: string, paymentIntentId: string | null): Promise<void> {
+    const result = await pactQuotes.consume(this.prisma, organizationId, quoteId, dealId, paymentIntentId);
     if (result !== 'CONSUMED' && result !== 'NOT_OPEN') this.logger.warn({ organizationId, quoteId, dealId, result }, 'paid quote not consumed');
   }
 
