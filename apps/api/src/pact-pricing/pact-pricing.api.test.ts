@@ -57,6 +57,7 @@ describe('pact pricing storage', () => {
   }
 
   const quote = (token: string, currency: string, enterpriseValue: string | null, promoCode: string | null = null) => call('POST', '/v1/pricing/quotes', { currency, enterpriseValue, promoCode }, token);
+  const marketQuote = (token: string, market: string, enterpriseValue: string | null) => call('POST', '/v1/pricing/quotes', { market, enterpriseValue }, token);
   const liveUsd = async () => (await call('GET', '/v1/pricing/books/USD', undefined, buyer)).body;
 
   beforeAll(async () => {
@@ -81,11 +82,69 @@ describe('pact pricing storage', () => {
 
   it('organizations read the live book; a market with no book refuses a quote; only owners and admins quote', async () => {
     expect(await liveUsd()).toMatchObject({ currency: 'USD', version: 1, status: 'PUBLISHED', fixedFee: '5000.00', variableCap: '50000.00' });
-    expect((await call('GET', '/v1/pricing/books/GBP', undefined, buyer)).status).toBe(404);
-    expect((await quote(buyer, 'GBP', '1000000')).body).toMatchObject({ code: 'NO_PRICE_BOOK' });
+    expect((await call('GET', '/v1/pricing/books/CH', undefined, buyer)).status).toBe(404);
+    expect((await marketQuote(buyer, 'CH', '1000000')).body).toMatchObject({ code: 'NO_PRICE_BOOK' });
     const member = await signIn((await organization('Member', 'MEMBER')).email);
     expect((await quote(member, 'USD', '1000000')).status).toBe(403);
     expect((await call('GET', '/v1/pricing/books/USD')).status).toBe(401);
+  });
+
+  it('lists eight market books; Germany and France hold distinct euro books, each version 1 with the research attribution (T-195)', async () => {
+    const markets = ['US', 'GB', 'DE', 'FR', 'JP', 'IN', 'CA', 'AU'];
+    const live = await Promise.all(markets.map(async (market) => (await call('GET', `/v1/pricing/books/${market}`, undefined, buyer)).body));
+    expect(live.map((book) => [book['market'], book['currency'], book['version']])).toEqual([
+      ['US', 'USD', 1],
+      ['GB', 'GBP', 1],
+      ['DE', 'EUR', 1],
+      ['FR', 'EUR', 1],
+      ['JP', 'JPY', 1],
+      ['IN', 'INR', 1],
+      ['CA', 'CAD', 1],
+      ['AU', 'AUD', 1],
+    ]);
+    expect(live[2]?.['id']).not.toBe(live[3]?.['id']);
+    expect([live[2]?.['fixedFee'], live[3]?.['fixedFee']]).toEqual(['4500.00', '3500.00']);
+    for (const market of markets.slice(1)) {
+      const history = await call('GET', `/v1/admin/pricing/books?market=${market}`, undefined, opsToken);
+      expect(history.body, market).toMatchObject({ total: 1, items: [{ market, version: 1, status: 'PUBLISHED', basedOnVersion: null, changes: [], attribution: 'Local market price books (researched, approved 2026-11-28), docs/pricing-research.md' }] });
+    }
+    // A currency alone names its one market; the euro has two, so it must name one.
+    expect((await call('GET', '/v1/pricing/books/GBP', undefined, buyer)).body).toMatchObject({ market: 'GB' });
+    expect((await call('GET', '/v1/pricing/books/EUR', undefined, buyer)).status).toBe(404);
+    expect((await call('GET', '/v1/admin/pricing/books?currency=EUR', undefined, opsToken)).body).toMatchObject({ code: 'MARKET_REQUIRED' });
+  });
+
+  it('a German and a French pact at the same enterprise value quote the two researched totals', async () => {
+    const [germany, france] = [await marketQuote(buyer, 'DE', '91400000'), await marketQuote(buyer, 'FR', '91400000')];
+    expect(germany.status, JSON.stringify(germany.body)).toBe(201);
+    expect(germany.body).toMatchObject({ quote: { market: 'DE', currency: 'EUR', fixed: '4500.00', total: '30280.00' }, price: { currency: 'EUR', total: '30280.00' } });
+    expect(france.body).toMatchObject({ quote: { market: 'FR', currency: 'EUR', fixed: '3500.00', total: '29280.00' }, price: { currency: 'EUR', total: '29280.00' } });
+    // Re-shown from storage, the quote keeps its market.
+    expect((await call('GET', `/v1/pricing/quotes/${france.body['id']}`, undefined, buyer)).body).toMatchObject({ quote: { market: 'FR', total: '29280.00' } });
+    expect((await quote(buyer, 'EUR', '91400000')).body).toMatchObject({ code: 'MARKET_REQUIRED' });
+    expect((await call('POST', '/v1/pricing/quotes', { market: 'DE', currency: 'GBP', enterpriseValue: '1' }, buyer)).body).toMatchObject({ code: 'WRONG_CURRENCY' });
+  });
+
+  it('every seeded book quotes the worked totals in the pricing doc, India’s ₹100 crore and capped ₹930 crore cases included', async () => {
+    const cases: [string, string, string][] = [
+      ['GB', '10000000', '9000.00'],
+      ['GB', '76300000', '25260.00'],
+      ['DE', '10000000', '9500.00'],
+      ['FR', '10000000', '8500.00'],
+      ['JP', '1000000000', '1250000'],
+      ['JP', '15950000000', '4745000'],
+      ['IN', '1000000000', '700000.00'],
+      ['IN', '9300000000', '2200000.00'],
+      ['CA', '15000000', '15000.00'],
+      ['CA', '142500000', '46250.00'],
+      ['AU', '15000000', '15000.00'],
+      ['AU', '150400000', '49540.00'],
+    ];
+    for (const [market, ev, total] of cases) {
+      const response = await marketQuote(buyer, market, ev);
+      expect(response.body, `${market} ${ev}`).toMatchObject({ quote: { market, bookVersion: 1, total }, price: { total } });
+    }
+    expect((await marketQuote(buyer, 'IN', '9300000000')).body).toMatchObject({ quote: { variable: { capped: true, uncapped: '2330000.00', amount: '2000000.00' } } });
   });
 
   it('publishing a new USD version changes fresh quotes with no deploy; an existing quote re-shows unchanged', async () => {
@@ -99,7 +158,7 @@ describe('pact pricing storage', () => {
     const draft = await call('POST', '/v1/admin/pricing/books/drafts', { fromVersionId: v1['id'] }, opsToken);
     expect(draft.status, JSON.stringify(draft.body)).toBe(201);
     const book = draft.body;
-    const edited = await call('PUT', `/v1/admin/pricing/books/drafts/${draft.body['id']}`, { book: { currency: 'USD', fixedFee: '6000', baseIncludes: book['baseIncludes'], bands: book['bands'], variableCap: book['variableCap'], pilotFlat: book['pilotFlat'], rounding: book['rounding'] } }, opsToken);
+    const edited = await call('PUT', `/v1/admin/pricing/books/drafts/${draft.body['id']}`, { book: { market: 'US', currency: 'USD', fixedFee: '6000', baseIncludes: book['baseIncludes'], bands: book['bands'], variableCap: book['variableCap'], pilotFlat: book['pilotFlat'], rounding: book['rounding'] } }, opsToken);
     expect(edited.body).toMatchObject({ status: 'DRAFT', version: 2, fixedFee: '6000.00', basedOnVersionId: v1['id'] });
     expect((await call('POST', `/v1/admin/pricing/books/drafts/${draft.body['id']}/preview`, { enterpriseValues: ['100000000'] }, opsToken)).body).toMatchObject({ draft: [{ total: '33500.00' }], live: [{ total: '32500.00' }] });
     const published = await call('POST', `/v1/admin/pricing/books/drafts/${draft.body['id']}/publish`, {}, opsToken);
@@ -118,7 +177,7 @@ describe('pact pricing storage', () => {
   it('editing a version that has quoted is refused; a new version is created from it instead', async () => {
     const v2 = await liveUsd();
     expect(v2['firstQuotedAt']).not.toBeNull();
-    const body = { currency: 'USD', fixedFee: '1', baseIncludes: v2['baseIncludes'], bands: v2['bands'], variableCap: v2['variableCap'], pilotFlat: v2['pilotFlat'], rounding: v2['rounding'] };
+    const body = { market: 'US', currency: 'USD', fixedFee: '1', baseIncludes: v2['baseIncludes'], bands: v2['bands'], variableCap: v2['variableCap'], pilotFlat: v2['pilotFlat'], rounding: v2['rounding'] };
     expect((await call('PUT', `/v1/admin/pricing/books/drafts/${v2['id']}`, { book: body }, opsToken)).body).toMatchObject({ code: 'VERSION_PUBLISHED' });
     expect((await call('DELETE', `/v1/admin/pricing/books/drafts/${v2['id']}`, undefined, opsToken)).body).toMatchObject({ code: 'VERSION_PUBLISHED' });
     const draft = await call('POST', '/v1/admin/pricing/books/drafts', { fromVersionId: v2['id'] }, opsToken);
@@ -132,10 +191,11 @@ describe('pact pricing storage', () => {
   });
 
   it('a JPY-scoped promo applies to a JPY pact and not to a USD one', async () => {
+    // A market Pactlab has no book for yet starts from a suggested conversion, with its rate and date kept.
     const usd = await liveUsd();
-    const jpy = await call('POST', '/v1/admin/pricing/books/drafts', { suggest: { fromVersionId: usd['id'], currency: 'JPY', rate: '150', rateDate: '2026-11-27', rounding: '1' } }, opsToken);
-    expect(jpy.body).toMatchObject({ currency: 'JPY', version: 1, fixedFee: '900000', suggestedFrom: { currency: 'USD', version: 2, rate: '150', rateDate: '2026-11-27' } });
-    expect((await call('POST', `/v1/admin/pricing/books/drafts/${jpy.body['id']}/publish`, {}, opsToken)).status).toBe(200);
+    const chf = await call('POST', '/v1/admin/pricing/books/drafts', { suggest: { fromVersionId: usd['id'], market: 'CH', currency: 'CHF', rate: '0.9', rateDate: '2026-11-27', rounding: '1' } }, opsToken);
+    expect(chf.body).toMatchObject({ market: 'CH', currency: 'CHF', version: 1, fixedFee: '5400.00', attribution: null, suggestedFrom: { market: 'US', currency: 'USD', version: 2, rate: '0.9', rateDate: '2026-11-27' } });
+    expect((await call('POST', `/v1/admin/pricing/books/drafts/${chf.body['id']}/publish`, {}, opsToken)).status).toBe(200);
 
     const created = await call('POST', '/v1/admin/pricing/promos', { code: 'japan-launch', description: 'Japan launch', effect: 'PERCENT_TOTAL', percent: '20', markets: ['JPY'] }, opsToken);
     expect(created.status, JSON.stringify(created.body)).toBe(201);

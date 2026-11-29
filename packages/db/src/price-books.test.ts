@@ -30,6 +30,7 @@ describe('price books, promos and quotes (database)', () => {
   /** A $10M USD quote on `book`, as the engine itemizes it: $5,000 fixed + 5 bps on $10M. */
   const tenMillion = (book: StoredPriceBook, extra: Partial<QuoteRecordInput> = {}): QuoteRecordInput => ({
     versionId: book.id,
+    market: 'US',
     currency: 'USD',
     enterpriseValue: '10000000.00',
     pilot: false,
@@ -60,14 +61,17 @@ describe('price books, promos and quotes (database)', () => {
   afterAll(async () => db?.stop());
 
   it('seeds USD v1 from the T-177 numbers; other markets have no book; the runtime role cannot touch the tables', async () => {
-    const usd = await priceBooks.live(db.prisma, 'USD');
-    expect(usd).toMatchObject({ id: SEED, currency: 'USD', version: 1, status: 'PUBLISHED', fixedFee: '5000.00', variableCap: '50000.00', pilotFlat: '5000.00', rounding: '0.01' });
+    const usd = await priceBooks.live(db.prisma, 'US');
+    expect(usd).toMatchObject({ id: SEED, market: 'US', currency: 'USD', attribution: null, version: 1, status: 'PUBLISHED', fixedFee: '5000.00', variableCap: '50000.00', pilotFlat: '5000.00', rounding: '0.01' });
     expect(usd?.bands).toEqual([
       { upTo: '25000000.00', bps: '5', includes: { documents: 1000, aiBudget: '100.00' } },
       { upTo: '100000000.00', bps: '2', includes: { documents: 2500, aiBudget: '250.00' } },
       { upTo: null, bps: '1', includes: { documents: 5000, aiBudget: '500.00' } },
     ]);
-    for (const currency of ['GBP', 'EUR', 'JPY', 'INR']) expect(await priceBooks.live(db.prisma, currency)).toBeNull();
+    // A currency alone still finds its one market (callers before T-195); the euro has two, so it finds none.
+    expect((await priceBooks.live(db.prisma, 'USD'))?.id).toBe(SEED);
+    expect(await priceBooks.live(db.prisma, 'EUR')).toBeNull();
+    for (const market of ['CH', 'CHF', 'NZ']) expect(await priceBooks.live(db.prisma, market)).toBeNull();
     for (const table of ['price_book_versions', 'price_book_bands', 'pricing_promos', 'pact_quotes', 'pact_quote_lines', 'pricing_promo_redemptions', 'pricing_promo_changes']) {
       await expect(db.prisma.$transaction(async (tx) => {
         await tx.$executeRawUnsafe('SET LOCAL ROLE pactlab_app');
@@ -76,12 +80,44 @@ describe('price books, promos and quotes (database)', () => {
     }
   });
 
+  it('seeds version 1 of the seven researched market books, attributed to the 2026-11-28 research (T-195)', async () => {
+    const seeded: [string, string, string, string, string][] = [
+      ['GB', 'GBP', '4000.00', '40000.00', '4000.00'],
+      ['DE', 'EUR', '4500.00', '45000.00', '4500.00'],
+      ['FR', 'EUR', '3500.00', '35000.00', '3500.00'],
+      ['JP', 'JPY', '750000', '7500000', '750000'],
+      ['IN', 'INR', '200000.00', '2000000.00', '100000.00'],
+      ['CA', 'CAD', '7500.00', '70000.00', '7500.00'],
+      ['AU', 'AUD', '7500.00', '75000.00', '7500.00'],
+    ];
+    for (const [market, currency, fixedFee, variableCap, pilotFlat] of seeded) {
+      const book = await priceBooks.live(db.prisma, market);
+      expect(book, market).toMatchObject({ market, currency, version: 1, status: 'PUBLISHED', fixedFee, variableCap, pilotFlat, basedOnVersionId: null, attribution: expect.stringContaining('approved 2026-11-28') });
+    }
+    expect((await priceBooks.live(db.prisma, 'IN'))?.bands.map((band) => band.upTo)).toEqual(['2000000000.00', '8000000000.00', null]);
+    expect((await priceBooks.live(db.prisma, 'JP'))?.bands.map((band) => band.upTo)).toEqual(['3000000000', '15000000000', null]);
+    // A currency with one market still finds it; Germany and France are distinct euro books.
+    expect((await priceBooks.live(db.prisma, 'GBP'))?.market).toBe('GB');
+    expect((await priceBooks.live(db.prisma, 'DE'))?.id).not.toBe((await priceBooks.live(db.prisma, 'FR'))?.id);
+    const page = await priceBooks.page(db.prisma, operator, 'FR', { limit: 10 });
+    expect(page).toMatchObject({ total: 1, items: [{ market: 'FR', version: 1 }] });
+  });
+
+  it('a market charges in one currency; an attribution cannot be written by an operator', async () => {
+    const france = (await priceBooks.live(db.prisma, 'FR'))!;
+    await expect(priceBooks.createDraft(db.prisma, operator, { ...france, currency: 'GBP' }, { basedOnVersionId: null, suggestedFrom: null })).rejects.toEqual(new PricingStorageError('MARKET_CURRENCY'));
+    const book = { market: 'FR', currency: 'EUR', fixedFee: '3600', variableCap: france.variableCap, pilotFlat: france.pilotFlat, rounding: france.rounding, baseIncludes: france.baseIncludes, bands: france.bands, attribution: 'forged' };
+    const draft = (await db.owner.query<{ id: string }>(`SELECT app_pricing_draft_save($1, NULL, $2::jsonb, $3, NULL)::text AS id`, [operator, JSON.stringify(book), france.id])).rows[0]?.id ?? '';
+    expect(await priceBooks.get(db.prisma, operator, draft)).toMatchObject({ market: 'FR', version: 2, attribution: null });
+    expect(await priceBooks.discardDraft(db.prisma, operator, draft)).toBe(true);
+  });
+
   it('a published version never changes, even for the schema owner; a draft from it publishes as the next version', async () => {
     await expect(db.owner.query(`UPDATE price_book_versions SET fixed_fee = 1 WHERE id = $1`, [SEED])).rejects.toThrow(/VERSION_PUBLISHED/);
     await expect(db.owner.query(`UPDATE price_book_bands SET bps = 9 WHERE version_id = $1`, [SEED])).rejects.toThrow(/VERSION_PUBLISHED/);
     await expect(db.owner.query(`DELETE FROM price_book_versions WHERE id = $1`, [SEED])).rejects.toThrow(/VERSION_PUBLISHED/);
 
-    const seed = (await priceBooks.live(db.prisma, 'USD'))!;
+    const seed = (await priceBooks.live(db.prisma, 'US'))!;
     await expect(priceBooks.updateDraft(db.prisma, operator, SEED, seed)).rejects.toEqual(new PricingStorageError('VERSION_PUBLISHED'));
     const outsider = await organization('Outsider');
     await expect(priceBooks.createDraft(db.prisma, outsider.userId, seed, { basedOnVersionId: SEED, suggestedFrom: null })).rejects.toBeInstanceOf(OperatorRequiredError);

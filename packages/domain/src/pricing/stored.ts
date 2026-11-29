@@ -37,6 +37,7 @@ export function quoteLines(quote: PactQuote, price: CheckoutPrice): StoredQuoteL
 }
 
 export interface StoredQuoteHeader {
+  market: string;
   currency: string;
   bookVersion: number;
   pilot: boolean;
@@ -66,6 +67,7 @@ export function reshowQuote(stored: StoredQuoteHeader): { quote: PactQuote; pric
   const reseller = stored.lines.find((entry) => entry.kind === 'RESELLER');
   return {
     quote: {
+      market: stored.market,
       currency: stored.currency,
       bookVersion: stored.bookVersion,
       pilot: stored.pilot,

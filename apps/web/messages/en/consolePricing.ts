@@ -100,6 +100,7 @@ export const consolePricing = {
     suggested: 'Suggested from {currency} v{version} at {rate} ({date})',
     suggestedUnchanged: 'Suggested from {currency} v{version} at {rate} ({date}), unchanged',
     first: 'First version',
+    seeded: 'Version 1, seeded from {source}',
     unchanged: 'From v{version}, unchanged',
     from: 'From v{version}:',
     changesLabel: 'Changes in v{version}',

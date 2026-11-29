@@ -18,7 +18,9 @@ export interface StoredPriceBook extends Omit<PriceBook, 'effectiveFrom'> {
   status: PriceBookStatus;
   effectiveFrom: string | null;
   basedOnVersionId: string | null;
-  suggestedFrom: { currency: string; version: number; rate: string; rateDate: string } | null;
+  suggestedFrom: { market?: string; currency: string; version: number; rate: string; rateDate: string } | null;
+  /** Where a seeded version's numbers came from (T-195); null for an operator's own version. */
+  attribution: string | null;
   createdBy: string | null;
   createdAt: string;
   publishedBy: string | null;
@@ -72,6 +74,8 @@ export type QuoteApplied = 'NONE' | 'RESELLER' | 'PROMO' | 'BOTH';
 
 export interface QuoteRecordInput {
   versionId: string;
+  /** The market whose book priced the quote (T-195). */
+  market: string;
   currency: string;
   enterpriseValue: string | null;
   pilot: boolean;
@@ -124,7 +128,7 @@ export class PricingStorageError extends Error {
   }
 }
 
-const CODES = ['VERSION_PUBLISHED', 'DRAFT_EXISTS', 'NO_SUCH_VERSION', 'BACKDATED', 'INVALID_BOOK', 'NO_SUCH_PROMO', 'PROMO_IN_USE', 'NOT_LIVE_BOOK', 'PILOT_MISMATCH', 'NO_SUCH_PACT', 'QUOTE_DOES_NOT_FOOT', 'PROMO_NOT_VALID', 'FORBIDDEN'] as const;
+const CODES = ['VERSION_PUBLISHED', 'DRAFT_EXISTS', 'MARKET_CURRENCY', 'NO_SUCH_VERSION', 'BACKDATED', 'INVALID_BOOK', 'NO_SUCH_PROMO', 'PROMO_IN_USE', 'NOT_LIVE_BOOK', 'PILOT_MISMATCH', 'NO_SUCH_PACT', 'QUOTE_DOES_NOT_FOOT', 'PROMO_NOT_VALID', 'FORBIDDEN'] as const;
 
 async function guarded<T>(run: () => Promise<T>): Promise<T> {
   try {
@@ -163,6 +167,7 @@ function bookFrom(row: Json): StoredPriceBook {
   const allowance = (value: Json): PriceBookAllowance => ({ documents: Number(value['documents']), aiBudget: money(value['aiBudget']) });
   return {
     id: row['id'] as string,
+    market: (row['market'] as string).trim(),
     currency,
     version: Number(row['version']),
     status: row['status'] as PriceBookStatus,
@@ -175,6 +180,7 @@ function bookFrom(row: Json): StoredPriceBook {
     rounding: decimalText(row['rounding'] as string, 'trim') ?? '1',
     basedOnVersionId: (row['basedOnVersionId'] as string | null) ?? null,
     suggestedFrom: (row['suggestedFrom'] as StoredPriceBook['suggestedFrom']) ?? null,
+    attribution: (row['attribution'] as string | null) ?? null,
     createdBy: (row['createdBy'] as string | null) ?? null,
     createdAt: iso(row['createdAt']) ?? '',
     publishedBy: (row['publishedBy'] as string | null) ?? null,
@@ -222,6 +228,7 @@ function quoteFrom(row: Json): StoredQuote {
     id: row['id'] as string,
     organizationId: row['organizationId'] as string,
     dealId: (row['dealId'] as string | null) ?? null,
+    market: (row['market'] as string).trim(),
     currency,
     bookVersionId: row['bookVersionId'] as string,
     bookVersion: Number(row['bookVersion']),
@@ -258,7 +265,7 @@ function quoteFrom(row: Json): StoredQuote {
 
 /** The book as the database stores it (the engine's shape; effective time is set at publish). */
 function bookJson(book: Omit<PriceBook, 'effectiveFrom' | 'version'>): string {
-  return JSON.stringify({ currency: book.currency, fixedFee: book.fixedFee, variableCap: book.variableCap, pilotFlat: book.pilotFlat, rounding: book.rounding, baseIncludes: book.baseIncludes, bands: book.bands });
+  return JSON.stringify({ market: book.market, currency: book.currency, fixedFee: book.fixedFee, variableCap: book.variableCap, pilotFlat: book.pilotFlat, rounding: book.rounding, baseIncludes: book.baseIncludes, bands: book.bands });
 }
 
 function pageOf<T>(rows: Json[], request: PageRequest, map: (row: Json) => T, keyField = 'created_at'): PageResult<T> {
@@ -279,9 +286,9 @@ function after(request: PageRequest): { at: Date | null; id: string | null } {
 }
 
 export const priceBooks = {
-  /** The version that prices a quote made now in this market; null when the market has no book. */
-  async live(prisma: PrismaClient, currency: string): Promise<StoredPriceBook | null> {
-    const [row] = await asApp(prisma, (tx) => tx.$queryRaw<{ book: Json | null }[]>`SELECT app_pricing_live_book(${currency}) AS book`);
+  /** The version that prices a quote made now in this market (ISO 3166, T-195); null when the market has no book. */
+  async live(prisma: PrismaClient, market: string): Promise<StoredPriceBook | null> {
+    const [row] = await asApp(prisma, (tx) => tx.$queryRaw<{ book: Json | null }[]>`SELECT app_pricing_live_book(${market}) AS book`);
     return row?.book ? bookFrom(row.book) : null;
   },
 
@@ -292,11 +299,11 @@ export const priceBooks = {
     return row?.book ? bookFrom(row.book) : null;
   },
 
-  /** Version history, newest first, a page at a time (T-126). */
-  async page(prisma: PrismaClient, actor: string, currency: string | null, request: PageRequest): Promise<PageResult<StoredPriceBook>> {
+  /** Version history, newest first, a page at a time (T-126); optionally one market. */
+  async page(prisma: PrismaClient, actor: string, market: string | null, request: PageRequest): Promise<PageResult<StoredPriceBook>> {
     const position = after(request);
     const rows = await guarded(() => asApp(prisma, (tx) =>
-      tx.$queryRaw<Json[]>`SELECT book, created_at, id::text, total FROM app_pricing_book_page(${actor}::uuid, ${currency}, ${position.at}::timestamptz, ${position.id}::uuid, ${request.limit + 1}::int)`,
+      tx.$queryRaw<Json[]>`SELECT book, created_at, id::text, total FROM app_pricing_book_page(${actor}::uuid, ${market}, ${position.at}::timestamptz, ${position.id}::uuid, ${request.limit + 1}::int)`,
     ));
     return pageOf(rows, request, (row) => bookFrom(row['book'] as Json));
   },

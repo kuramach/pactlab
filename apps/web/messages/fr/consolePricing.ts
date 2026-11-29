@@ -102,6 +102,7 @@ export const consolePricing: Localized<typeof source> = {
     suggested: 'Proposée à partir de {currency} v{version} au taux de {rate} ({date})',
     suggestedUnchanged: 'Proposée à partir de {currency} v{version} au taux de {rate} ({date}), inchangée',
     first: 'Première version',
+    seeded: 'Version 1, reprise de {source}',
     unchanged: 'À partir de la v{version}, inchangée',
     from: 'À partir de la v{version} :',
     changesLabel: 'Modifications de la v{version}',

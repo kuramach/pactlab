@@ -135,5 +135,7 @@ Kumar approved these books on 2026-11-28. Method: each book is priced against th
 - **Canada:** first C$35M / C$35–140M / above C$140M. Worked: C$15M deal → C$15,000.
 - **Australia:** first A$40M / A$40–150M / above A$150M. Worked: A$15M deal → A$15,000.
 
+**Quoting them (T-195):** the books are live as version 1 of each market. The small-deal totals are exact. The $100M-equivalent totals above are rounded to the hundred; quoted at the console's sample size in each currency they are £25,260 (£76.3M), €30,280 (DE) and €29,280 (FR) (€91.4M), ¥4,745,000 (¥15.95B), ₹22,00,000 (₹930 crore, capped), C$46,250 (C$142.5M) and A$49,540 (A$150.4M).
+
 **Notes:** five of the seven markets sit at or near the converted USD book once rounded — their local alternatives cost about what the US one does. France (a lower EUR book) and India (a rebuilt book) are the two genuine localizations. Evidence: published fee guides/provider lists for the UK, Germany, France, Australia and India; boutique list prices for Canada (no published fee survey exists); Japanese-language fee guides for Japan. The yen and rupee are both historically weak at the snapshot — revisit the JPY and INR books if either strengthens materially.
 

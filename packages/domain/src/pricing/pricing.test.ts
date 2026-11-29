@@ -6,6 +6,7 @@ import { checkoutPromo, quoteLines, reshowQuote } from './stored';
 
 /** Kumar's schedule (2026-11-26) as a stored book would hold it; a test fixture, never a code default. */
 const USD: PriceBook = {
+  market: 'US',
   currency: 'USD',
   version: 1,
   effectiveFrom: '2026-12-01T00:00:00Z',
@@ -22,6 +23,7 @@ const USD: PriceBook = {
 };
 
 const JPY: PriceBook = {
+  market: 'JP',
   currency: 'JPY',
   version: 1,
   effectiveFrom: '2026-12-01T00:00:00Z',
@@ -138,6 +140,11 @@ describe('priceBookProblems: the footguns', () => {
     expect(priceBookProblems({ ...USD, bands: [] }).map((p) => p.path)).toEqual(['bands']);
   });
 
+  it('refuses a market that is not a country code, or a currency the market does not price in', () => {
+    expect(priceBookProblems({ ...USD, market: 'USD' }).map((p) => p.path)).toEqual(['market']);
+    expect(priceBookProblems({ ...USD, market: 'FR' }).map((p) => p.path)).toEqual(['currency']);
+  });
+
   it('refuses amounts finer than the currency or the book’s rounding', () => {
     expect(priceBookProblems({ ...JPY, rounding: '0.01' }).map((p) => p.path)).toEqual(['rounding']);
     expect(priceBookProblems({ ...JPY, fixedFee: '750000.5' }).map((p) => p.path)).toEqual(['fixedFee']);
@@ -146,34 +153,40 @@ describe('priceBookProblems: the footguns', () => {
 
 describe('liveBook: quotes bind to the version live at quote time', () => {
   const v2 = { ...USD, version: 2, effectiveFrom: '2027-01-01T00:00:00Z', fixedFee: '6000' };
-  const eur = { ...USD, currency: 'EUR', version: 7, effectiveFrom: '2026-06-01T00:00:00Z' };
-  const books = [USD, v2, eur];
+  const germany = { ...USD, market: 'DE', currency: 'EUR', version: 7, effectiveFrom: '2026-06-01T00:00:00Z' };
+  const france = { ...USD, market: 'FR', currency: 'EUR', version: 2, effectiveFrom: '2026-07-01T00:00:00Z' };
+  const books = [USD, v2, germany, france];
 
-  it('picks the latest version that has taken effect, per currency', () => {
-    expect(liveBook(books, 'USD', new Date('2026-12-15T00:00:00Z'))?.version).toBe(1);
-    expect(liveBook(books, 'USD', new Date('2027-01-02T00:00:00Z'))?.version).toBe(2);
-    expect(liveBook(books, 'EUR', new Date('2027-01-02T00:00:00Z'))?.version).toBe(7);
+  it('picks the latest version that has taken effect, per market', () => {
+    expect(liveBook(books, 'US', new Date('2026-12-15T00:00:00Z'))?.version).toBe(1);
+    expect(liveBook(books, 'US', new Date('2027-01-02T00:00:00Z'))?.version).toBe(2);
+    expect(liveBook(books, 'DE', new Date('2027-01-02T00:00:00Z'))?.version).toBe(7);
+  });
+
+  it('keeps two markets in one currency apart', () => {
+    expect(liveBook(books, 'FR', new Date('2027-01-02T00:00:00Z'))?.version).toBe(2);
+    expect(liveBook(books, 'FR', new Date('2026-06-15T00:00:00Z'))).toBeNull();
   });
 
   it('has no book for a market without one, and none before the first takes effect', () => {
-    expect(liveBook(books, 'JPY', new Date('2027-01-02T00:00:00Z'))).toBeNull();
-    expect(liveBook(books, 'USD', new Date('2026-11-01T00:00:00Z'))).toBeNull();
+    expect(liveBook(books, 'JP', new Date('2027-01-02T00:00:00Z'))).toBeNull();
+    expect(liveBook(books, 'US', new Date('2026-11-01T00:00:00Z'))).toBeNull();
   });
 
   it('an in-flight quote keeps its price: it was made on the earlier version', () => {
-    const quoted = quotePact(liveBook(books, 'USD', new Date('2026-12-31T00:00:00Z'))!, { enterpriseValue: '100000000' });
-    const fresh = quotePact(liveBook(books, 'USD', new Date('2027-01-02T00:00:00Z'))!, { enterpriseValue: '100000000' });
+    const quoted = quotePact(liveBook(books, 'US', new Date('2026-12-31T00:00:00Z'))!, { enterpriseValue: '100000000' });
+    const fresh = quotePact(liveBook(books, 'US', new Date('2027-01-02T00:00:00Z'))!, { enterpriseValue: '100000000' });
     expect([quoted.total, fresh.total]).toEqual(['32500.00', '33500.00']);
   });
 });
 
 describe('suggestConvertedBook: a starting point, never a live book', () => {
   it('converts at the stated rate, rounds to the target unit and carries the rate and date', () => {
-    const suggested = suggestConvertedBook(USD, { currency: 'INR', rate: '84.12', rateDate: '2026-11-26', rounding: '1', effectiveFrom: '2027-01-01T00:00:00Z' });
+    const suggested = suggestConvertedBook(USD, { market: 'IN', currency: 'INR', rate: '84.12', rateDate: '2026-11-26', rounding: '1', effectiveFrom: '2027-01-01T00:00:00Z' });
     expect(suggested.book.fixedFee).toBe('420600.00');
     expect(suggested.book.bands[0]?.upTo).toBe('2103000000.00');
     expect(suggested.book.bands[0]?.bps).toBe('5');
-    expect(suggested.suggestedFrom).toEqual({ currency: 'USD', version: 1, rate: '84.12', rateDate: '2026-11-26' });
+    expect(suggested.suggestedFrom).toEqual({ market: 'US', currency: 'USD', version: 1, rate: '84.12', rateDate: '2026-11-26' });
     expect(priceBookProblems(suggested.book)).toEqual([]);
   });
 });
@@ -231,7 +244,7 @@ describe('stored quotes: kept as lines, re-shown exactly (T-177a)', () => {
     const quote = quotePact(book, { enterpriseValue: ev, pilot });
     const price = priceCheckout(quote, { promo, resellerPercent }, book.rounding);
     const lines = quoteLines(quote, price);
-    const again = reshowQuote({ currency: book.currency, bookVersion: book.version, pilot, enterpriseValue: quote.enterpriseValue, variableCap: book.variableCap, subtotal: quote.total, total: price.total, applied: price.applied, includes: quote.includes, promoCode: promo?.code ?? null, promoRefusal: price.promo?.refusal ?? null, lines });
+    const again = reshowQuote({ market: book.market, currency: book.currency, bookVersion: book.version, pilot, enterpriseValue: quote.enterpriseValue, variableCap: book.variableCap, subtotal: quote.total, total: price.total, applied: price.applied, includes: quote.includes, promoCode: promo?.code ?? null, promoRefusal: price.promo?.refusal ?? null, lines });
     return { quote, price, lines, again };
   };
   const cases: [string, PriceBook, string | null, boolean, CheckoutPromo | null, string | null][] = [

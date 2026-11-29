@@ -16,6 +16,8 @@ import type {
 import { billing, OperatorRequiredError, pactQuotes, PricingStorageError, priceBooks, pricingPromos, withTenant, type PrismaClient, type PricingPromoRow, type StoredPriceBook, type StoredQuote } from '@pactlab/db';
 import {
   checkoutPromo,
+  isMarketCode,
+  marketForCurrency,
   priceBookProblems,
   priceCheckout,
   PRICING_ENGINE_VERSION,
@@ -45,6 +47,8 @@ function httpError(error: unknown): never {
   switch (error.code) {
     case 'VERSION_PUBLISHED':
       throw new UnprocessableEntityException({ code: 'VERSION_PUBLISHED', detail: 'A published version never changes. Create a draft from it (POST /v1/admin/pricing/books/drafts with fromVersionId) and publish that as the next version.' });
+    case 'MARKET_CURRENCY':
+      throw new UnprocessableEntityException({ code: 'MARKET_CURRENCY', detail: 'A market charges in one currency: keep its existing currency.' });
     case 'DRAFT_EXISTS':
       throw new UnprocessableEntityException({ code: 'DRAFT_EXISTS', detail: 'This market already has an open draft: edit or discard it first.' });
     case 'NOT_LIVE_BOOK':
@@ -61,6 +65,16 @@ function httpError(error: unknown): never {
   }
 }
 
+/** A market key from a request: a market as given, or a currency's one market (null when it has none or several). */
+function marketOf(key: string): string | null {
+  return isMarketCode(key) ? key : marketForCurrency(key);
+}
+
+/** Why a currency alone cannot pick a book: the euro is priced by Germany and France. */
+function needsMarket(currency: string): never {
+  throw new UnprocessableEntityException({ code: 'MARKET_REQUIRED', detail: `Name the market: ${currency} has no single price book.` });
+}
+
 async function mapped<T>(run: () => Promise<T>): Promise<T> {
   try {
     return await run();
@@ -72,6 +86,7 @@ async function mapped<T>(run: () => Promise<T>): Promise<T> {
 /** The engine's book from a stored version; a draft quotes as if it were live now (previews only). */
 function engineBook(stored: StoredPriceBook): PriceBook {
   return {
+    market: stored.market,
     currency: stored.currency,
     version: stored.version,
     effectiveFrom: stored.effectiveFrom ?? new Date().toISOString(),
@@ -87,6 +102,7 @@ function engineBook(stored: StoredPriceBook): PriceBook {
 function versionView(stored: StoredPriceBook): PriceBookVersionView {
   return {
     id: stored.id,
+    market: stored.market,
     currency: stored.currency,
     version: stored.version,
     status: stored.status,
@@ -99,6 +115,7 @@ function versionView(stored: StoredPriceBook): PriceBookVersionView {
     rounding: stored.rounding,
     basedOnVersionId: stored.basedOnVersionId,
     suggestedFrom: stored.suggestedFrom,
+    attribution: stored.attribution,
     createdAt: stored.createdAt,
     publishedAt: stored.publishedAt,
     firstQuotedAt: stored.firstQuotedAt,
@@ -123,7 +140,7 @@ function quoteView(stored: StoredQuote): StoredPactQuoteView {
 }
 
 /**
- * Pact pricing storage (T-177a, ADR 0061): versioned price books per market, pact promo codes and
+ * Pact pricing storage (T-177a, ADR 0061): versioned price books per market (a country since T-195), pact promo codes and
  * stored quotes. The engine (packages/domain/src/pricing) does every sum; the database stores what
  * it produced, re-checks it, freezes a version at publish and audits every change.
  */
@@ -136,18 +153,30 @@ export class PactPricingService {
 
   // --- Organizations ----------------------------------------------------------------------------
 
-  /** The version that prices a quote made now in this market. */
-  async liveBook(currency: string): Promise<PriceBookVersionView> {
-    const live = await priceBooks.live(this.prisma, currency);
+  /** The version that prices a quote made now in this market (or a currency's one market). */
+  async liveBook(key: string): Promise<PriceBookVersionView> {
+    const market = marketOf(key);
+    const live = market ? await priceBooks.live(this.prisma, market) : null;
     if (!live) throw new NotFoundException({ code: 'NO_PRICE_BOOK' });
     return versionView(live);
+  }
+
+  /** The pact's market picks the book (T-195); its currency follows the book. */
+  private async quotedBook(request: PactQuoteCreate): Promise<StoredPriceBook> {
+    const market = request.market ?? (request.currency ? marketForCurrency(request.currency) : null);
+    if (!market) return needsMarket(request.currency ?? '');
+    const live = await priceBooks.live(this.prisma, market);
+    if (!live) throw new UnprocessableEntityException({ code: 'NO_PRICE_BOOK', detail: `There is no ${market} price book yet.` });
+    if (request.currency && request.currency !== live.currency) {
+      throw new UnprocessableEntityException({ code: 'WRONG_CURRENCY', detail: `The ${market} book prices in ${live.currency}.` });
+    }
+    return live;
   }
 
   /** Quote a pact off the live book and store it; owners and admins only (Kumar, decision 5). */
   async quote(tenant: TenantContext, request: PactQuoteCreate, ip: string): Promise<StoredPactQuoteView> {
     if (tenant.organizationRole !== 'ORG_OWNER' && tenant.organizationRole !== 'ORG_ADMIN') throw new ForbiddenException();
-    const live = await priceBooks.live(this.prisma, request.currency);
-    if (!live) throw new UnprocessableEntityException({ code: 'NO_PRICE_BOOK', detail: `There is no ${request.currency} price book yet.` });
+    const live = await this.quotedBook(request);
     // Pilot is the organization's flag, decided here, never taken from the request.
     const pilot = (await billing.state(this.prisma, tenant.organizationId, tenant.userId))?.pilot ?? false;
 
@@ -167,6 +196,7 @@ export class PactPricingService {
     const id = await mapped(() =>
       pactQuotes.record(this.prisma, tenant.organizationId, tenant.userId, {
         versionId: live.id,
+        market: live.market,
         currency: live.currency,
         enterpriseValue: quote.enterpriseValue,
         pilot,
@@ -197,8 +227,10 @@ export class PactPricingService {
   // --- Operators: books ------------------------------------------------------------------------
 
   /** Version history, newest first: who drafted and published each version, and what changed from the one it was based on. */
-  async books(tenant: TenantContext, currency: string | null, request: { cursor?: string | undefined; limit: number }): Promise<Page<PriceBookHistoryView>> {
-    const page = await mapped(() => priceBooks.page(this.prisma, tenant.userId, currency, request));
+  async books(tenant: TenantContext, key: string | null, request: { cursor?: string | undefined; limit: number }): Promise<Page<PriceBookHistoryView>> {
+    const market = key === null ? null : marketOf(key);
+    if (key !== null && market === null) return needsMarket(key);
+    const page = await mapped(() => priceBooks.page(this.prisma, tenant.userId, market, request));
     const basedOnIds = [...new Set(page.items.flatMap((item) => (item.basedOnVersionId ? [item.basedOnVersionId] : [])))];
     const basedOn = new Map((await Promise.all(basedOnIds.map((id) => mapped(() => priceBooks.get(this.prisma, tenant.userId, id))))).flatMap((stored) => (stored ? [[stored.id, stored] as const] : [])));
     const userIds = [...new Set(page.items.flatMap((item) => [item.createdBy, item.publishedBy]).filter((id): id is string => id !== null))];
@@ -244,7 +276,7 @@ export class PactPricingService {
       basedOnVersionId = source.id;
     } else if ('suggest' in input) {
       const source = await this.version(tenant, input.suggest.fromVersionId);
-      if (source.currency === input.suggest.currency) throw new UnprocessableEntityException({ code: 'SAME_MARKET', detail: 'Copy the version instead of converting it.' });
+      if (source.market === input.suggest.market) throw new UnprocessableEntityException({ code: 'SAME_MARKET', detail: 'Copy the version instead of converting it.' });
       const suggested = suggestConvertedBook(engineBook(source), { ...input.suggest, effectiveFrom: new Date().toISOString() });
       book = suggested.book;
       suggestedFrom = suggested.suggestedFrom;
@@ -259,7 +291,7 @@ export class PactPricingService {
   /** Edit a draft. A published version (one that may have quoted) is refused with VERSION_PUBLISHED. */
   async updateDraft(tenant: TenantContext, id: string, book: PriceBookDraftBody): Promise<PriceBookVersionView> {
     const stored = await this.version(tenant, id);
-    if (stored.currency !== book.currency) throw new UnprocessableEntityException({ code: 'WRONG_MARKET', detail: 'A version keeps its market.' });
+    if (stored.market !== book.market || stored.currency !== book.currency) throw new UnprocessableEntityException({ code: 'WRONG_MARKET', detail: 'A version keeps its market and currency.' });
     await mapped(() => priceBooks.updateDraft(this.prisma, tenant.userId, id, PactPricingService.checked(book)));
     return versionView(await this.version(tenant, id));
   }
@@ -280,7 +312,7 @@ export class PactPricingService {
   /** Sample sizes against a draft and the market's live version, for the operator to compare before publishing. */
   async preview(tenant: TenantContext, id: string, enterpriseValues: readonly string[]): Promise<PriceBookPreviewView> {
     const draft = await this.version(tenant, id);
-    const live = await priceBooks.live(this.prisma, draft.currency);
+    const live = await priceBooks.live(this.prisma, draft.market);
     const quotes = (stored: StoredPriceBook) => enterpriseValues.map((enterpriseValue) => quotePact(engineBook(stored), { enterpriseValue }));
     return { draft: quotes(draft), live: live ? quotes(live) : null };
   }

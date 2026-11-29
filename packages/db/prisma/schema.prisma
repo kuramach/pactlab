@@ -3268,6 +3268,8 @@ model PromoAttempt {
 /// A per-deal price book version for one market (T-177a, ADR 0061): frozen at publish. Reached only through pactlab_billing functions.
 model PriceBookVersion {
   id               String    @id @default(uuid(7)) @db.Uuid
+  /// ISO 3166 market the book prices (T-195): DE and FR are separate euro books.
+  market           String    @db.Char(2)
   currency         String    @db.Char(3)
   version          Int
   status           String    @default("DRAFT")
@@ -3280,6 +3282,8 @@ model PriceBookVersion {
   baseAiBudget     Decimal   @map("base_ai_budget") @db.Decimal(21, 6)
   basedOnVersionId String?   @map("based_on_version_id") @db.Uuid
   suggestedFrom    Json?     @map("suggested_from")
+  /// Where a seeded version's numbers came from (T-195); set only by the schema owner.
+  attribution      String?
   createdBy        String?   @map("created_by") @db.Uuid
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   publishedBy      String?   @map("published_by") @db.Uuid
@@ -3291,7 +3295,7 @@ model PriceBookVersion {
   bands   PriceBookBand[]
   quotes  PactQuote[]
 
-  @@unique([currency, version], map: "price_book_versions_currency_version_key")
+  @@unique([market, version], map: "price_book_versions_market_version_key")
   @@index([createdAt(sort: Desc), id(sort: Desc)], map: "price_book_versions_history_idx")
   @@map("price_book_versions")
 }

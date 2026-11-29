@@ -17,6 +17,8 @@ export interface QuoteBandLine {
  * their deal adds. Every amount is in the book's currency, rounded to its unit; lines foot as shown.
  */
 export interface PactQuote {
+  /** The market whose book priced the quote (T-195). */
+  market: string;
   currency: string;
   bookVersion: number;
   pilot: boolean;
@@ -51,6 +53,7 @@ export function quotePact(book: PriceBook, input: { enterpriseValue: string | nu
 
   if (input.pilot) {
     return {
+      market: book.market,
       currency: book.currency,
       bookVersion: book.version,
       pilot: true,
@@ -88,6 +91,7 @@ export function quotePact(book: PriceBook, input: { enterpriseValue: string | nu
   const variable = capped ? cap : uncapped;
   const fixed = toScaled(book.fixedFee) ?? 0n;
   return {
+    market: book.market,
     currency: book.currency,
     bookVersion: book.version,
     pilot: false,
