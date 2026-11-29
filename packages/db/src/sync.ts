@@ -1,4 +1,4 @@
-import { canonicalJson, isCounterpartyRole, type EvidenceSource, type NormalizedEvidence } from '@pactlab/domain';
+import { canonicalJson, isCounterpartyRole, newId, type EvidenceSource, type NormalizedEvidence, type StoredEvidenceVisibility, type ProviderResponse } from '@pactlab/domain';
 import { appendAuditEvent, enqueueOutboxEvent } from './audit';
 import type { PrismaClient, TransactionClient } from './client';
 import { sha256Hex } from './hash';
@@ -34,8 +34,9 @@ export function evidenceContentHash(record: NormalizedEvidence): string {
 async function ingestRecord(
   tx: TransactionClient,
   run: { id: string; organizationId: string; dealId: string; connectionId: string },
-  visibility: 'BUYER_ONLY' | 'SHARED',
+  visibility: StoredEvidenceVisibility,
   record: NormalizedEvidence,
+  provenance: { trustLevel: number; providerPullId: string } | null = null,
 ): Promise<{ outcome: 'CREATED' | 'UNCHANGED'; evidenceItemId: string }> {
   const contentHash = evidenceContentHash(record);
   // void-ok: ingestion matches a record's identity, voided or not; a later import restores what it reads again.
@@ -77,6 +78,7 @@ async function ingestRecord(
       canonical: { ...record.canonical },
       contentHash,
       visibility,
+      ...(provenance ? { trustLevel: provenance.trustLevel, providerPullId: provenance.providerPullId } : {}),
     },
     select: { id: true },
   });
@@ -106,6 +108,46 @@ async function ingestRecord(
 
 /** Rows per insert when recording which evidence a run read. */
 const RUN_EVIDENCE_BATCH = 5_000;
+
+/** The trust level of a record pulled server to server from a verified source (T-200, ADR 0078 §1). */
+export const PULLED_TRUST_LEVEL = 4;
+
+/**
+ * Record each provider response a verified-source pull read (T-200): endpoint, time, request id and the
+ * SHA-256 of the exact body. Returns the stored id per response key. Bodies are not stored here.
+ */
+async function recordProviderPulls(
+  tx: TransactionClient,
+  run: { id: string; organizationId: string; dealId: string; connectionId: string },
+  responses: readonly ProviderResponse[],
+  objectKeys: ReadonlyMap<string, string>,
+): Promise<Map<string, string>> {
+  const ids = new Map<string, string>();
+  if (responses.length === 0) return ids;
+  const rows = responses.map((response) => {
+    const id = newId();
+    ids.set(response.key, id);
+    return {
+      id,
+      organizationId: run.organizationId,
+      dealId: run.dealId,
+      connectionId: run.connectionId,
+      syncRunId: run.id,
+      pullKey: response.key,
+      provider: response.provider,
+      accountRef: response.accountRef,
+      endpoint: response.endpoint.slice(0, 2000),
+      pulledAt: new Date(response.pulledAt),
+      requestId: response.requestId?.slice(0, 200) ?? null,
+      httpStatus: response.httpStatus,
+      bytes: response.bytes,
+      responseSha256: response.sha256,
+      objectKey: objectKeys.get(response.key) ?? null,
+    };
+  });
+  await tx.providerPull.createMany({ data: rows });
+  return ids;
+}
 
 /**
  * Record every evidence item the run read, created or unchanged (T-154): a
@@ -150,6 +192,11 @@ export interface SyncRunOptions {
    * failures are always told.
    */
   notifySuccess?: boolean;
+  /**
+   * Verified sources only (T-200): keep each provider response's exact body (encrypted, outside the
+   * database) before its pull is recorded. Returns the object key per response key.
+   */
+  retainResponses?: (responses: readonly ProviderResponse[]) => Promise<ReadonlyMap<string, string>>;
 }
 
 /** Source issues kept on a run (T-056); the count is always complete. */
@@ -176,7 +223,7 @@ export async function executeSyncRun(
     const found = await tx.syncRun.findFirst({
       where: { id: job.syncRunId, dealId: job.dealId },
       include: {
-        connection: { select: { provider: true, evidenceVisibility: true, status: true } },
+        connection: { select: { provider: true, evidenceVisibility: true, status: true, origin: true } },
       },
     });
     if (!found) throw new Error('Sync run not found');
@@ -203,6 +250,9 @@ export async function executeSyncRun(
 
   try {
     const pull = await source.pull();
+    // Only a verified source records provider responses; a record naming none is never level 4.
+    const responses = run.connection.origin === 'VERIFIED_SOURCE' ? (pull.responses ?? []) : [];
+    const objectKeys = responses.length > 0 && options.retainResponses ? await options.retainResponses(responses) : new Map<string, string>();
     return await withTenant(prisma, tenant, async (tx) => {
       // Serialize concurrent executions of the same run; the loser sees SUCCEEDED.
       const [locked] = await tx.$queryRaw<{ status: string }[]>`
@@ -221,8 +271,10 @@ export async function executeSyncRun(
       let created = 0;
       let unchanged = 0;
       const read: string[] = [];
+      const pullIds = await recordProviderPulls(tx, run, responses, objectKeys);
       for (const [index, record] of pull.records.entries()) {
-        const ingested = await ingestRecord(tx, run, run.connection.evidenceVisibility, record);
+        const pullId = record.responseKey ? pullIds.get(record.responseKey) : undefined;
+        const ingested = await ingestRecord(tx, run, run.connection.evidenceVisibility, record, pullId ? { trustLevel: PULLED_TRUST_LEVEL, providerPullId: pullId } : null);
         read.push(ingested.evidenceItemId);
         if (ingested.outcome === 'CREATED') created += 1;
         else unchanged += 1;

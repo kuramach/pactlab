@@ -2,7 +2,11 @@ import type { FindingDomain, ValuationDirection } from '@pactlab/domain';
 import { CODE_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE, ISSUE_LINK_EVIDENCE_TYPE, PULL_REQUEST_EVIDENCE_TYPE, REPOSITORY_HEAD_EVIDENCE_TYPE } from './github/evidence';
 import { DELIVERY_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE, JIRA_ISSUE_EVIDENCE_TYPE, JIRA_SPRINT_EVIDENCE_TYPE } from './jira/evidence';
 import { DEPENDENCY_ALERT_EVIDENCE_TYPE } from './mcp/evidence-types';
+import { LEDGER_COMPANY_EVIDENCE, LEDGER_TRANSACTION_EVIDENCE } from './ledger/quickbooks';
 import { INVOICE_LINE_EVIDENCE_TYPE } from './stripe/invoice-line';
+
+/** A forensic check over a verified pull (T-200): the buyer-side evidence its draft cites. */
+export const FORENSIC_RESULT_EVIDENCE_TYPE = 'forensics.result';
 
 /**
  * How a signal reaches valuation:
@@ -114,6 +118,50 @@ const driverTrend = (findingDomain: DirectionRule['findingDomain']): DirectionRu
  * clean diligence confirms the thesis; it never raises the price.
  */
 export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly DirectionRule[]>> = {
+  // Verified-source forensics (T-200, ADR 0078 §3): is the system itself genuine? Drafts a person decides.
+  [LEDGER_COMPANY_EVIDENCE]: [
+    // The company file is younger than the history it holds (or a migration nobody has evidenced).
+    { signal: 'company-age', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    // The ledger's legal name or tax id is not the target's.
+    { signal: 'identity', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+  ],
+  [LEDGER_TRANSACTION_EVIDENCE]: [
+    { signal: 'posting-lag', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'round-amounts', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'smooth-series', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'duplicate-numbers', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    {
+      signal: 'benford',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A first-digit screen is a question for the seller, never proof; pricing tiers and fixed fees can produce it honestly.',
+    },
+  ],
+  [FORENSIC_RESULT_EVIDENCE_TYPE]: [
+    { signal: 'company-age', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'identity', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'posting-lag', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'round-amounts', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'smooth-series', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'duplicate-numbers', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    {
+      signal: 'benford',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A first-digit screen is a question for the seller, never proof; pricing tiers and fixed fees can produce it honestly.',
+    },
+    {
+      signal: 'edit-activity',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'Read only where the provider offers an audit log; QuickBooks exposes none Pactlab has verified, so it is never drafted.',
+    },
+    // Two independent systems by period: a mismatch beyond tolerance is a drag; agreement raises the figure to level 5, never the price.
+    { signal: 'triangulation-mismatch', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+  ],
   [REPOSITORY_HEAD_EVIDENCE_TYPE]: [
     { signal: 'ghost-commit', findingDomain: 'CODE_PROVENANCE', defaultDirection: -1, channel: 'PRICED_TERM' },
     { signal: 'key-person', findingDomain: 'KEY_PERSON', defaultDirection: -1, channel: 'PRICED_TERM' },
@@ -677,6 +725,9 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
 
 /** Evidence types the connector adapters emit (the contract test checks each is mapped). */
 export const ADAPTER_EVIDENCE_TYPES = [
+  LEDGER_COMPANY_EVIDENCE,
+  LEDGER_TRANSACTION_EVIDENCE,
+  FORENSIC_RESULT_EVIDENCE_TYPE,
   REPOSITORY_HEAD_EVIDENCE_TYPE,
   CODE_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE,
   PULL_REQUEST_EVIDENCE_TYPE,

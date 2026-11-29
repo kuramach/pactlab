@@ -37,3 +37,4 @@ export * from './seller';
 export * from './structuring';
 export * from './leads';
 export * from './agent-evidence';
+export * from './verified-sources';
