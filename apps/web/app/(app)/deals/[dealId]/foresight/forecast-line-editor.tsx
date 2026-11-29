@@ -2,6 +2,7 @@
 
 import { Button } from '@pactlab/ui';
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { foresight } from '../../../../../messages/en/foresight';
 import { chartRange, clamp, formatValue, snap, valueAt, yOf } from './forecast-line';
 
 const WIDTH = 560;
@@ -27,6 +28,7 @@ export function ForecastLineEditor({
   published,
   ai,
   initial,
+  copy = foresight.editor,
 }: {
   formId: string;
   label: string;
@@ -35,6 +37,7 @@ export function ForecastLineEditor({
   published: readonly string[] | null;
   ai: readonly string[] | null;
   initial: readonly string[];
+  copy?: typeof foresight.editor;
 }) {
   const [values, setValues] = useState<number[]>(initial.map(Number));
   const [typing, setTyping] = useState(false);
@@ -79,14 +82,14 @@ export function ForecastLineEditor({
                   const parsed = Number(event.target.value);
                   if (Number.isFinite(parsed)) set(index, parsed);
                 }}
-                aria-label={`Your ${label} forecast for ${year}, percent`}
+                aria-label={copy.typedAria.replace('{label}', label).replace('{year}', String(year))}
                 className="w-20 rounded-md border border-border bg-background px-2 py-1 font-mono text-sm text-foreground"
               />
             </label>
           ))}
         </div>
       ) : (
-        <svg ref={svg} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full max-w-2xl touch-none select-none" role="group" aria-label={`Your ${label} forecast: drag each year's point`}>
+        <svg ref={svg} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full max-w-2xl touch-none select-none" role="group" aria-label={copy.chartAria.replace('{label}', label)}>
           {ticks.map((tick) => (
             <g key={tick}>
               <line x1={PAD.left} x2={WIDTH - PAD.right} y1={y(tick)} y2={y(tick)} className="stroke-border" strokeWidth={1} />
@@ -142,21 +145,21 @@ export function ForecastLineEditor({
       )}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
-          <span className="inline-block h-0.5 w-5 bg-teal" /> Yours
+          <span className="inline-block h-0.5 w-5 bg-teal" /> {copy.yours}
         </span>
         {published ? (
           <span className="flex items-center gap-1.5">
-            <span className="inline-block w-5 border-t-2 border-dashed border-navy/50" /> Published
+            <span className="inline-block w-5 border-t-2 border-dashed border-navy/50" /> {copy.published}
           </span>
         ) : null}
         {ai ? (
           <span className="flex items-center gap-1.5">
-            <span className="inline-block w-5 border-t-2 border-dotted border-indigo" /> AI
+            <span className="inline-block w-5 border-t-2 border-dotted border-indigo" /> {copy.ai}
           </span>
         ) : null}
-        <span>Neutral {neutral}%</span>
+        <span>{copy.neutral.replace('{neutral}', neutral)}</span>
         <Button type="button" size="sm" variant="ghost" onClick={() => setTyping((value) => !value)}>
-          {typing ? 'Drag the line' : 'Type numbers'}
+          {typing ? copy.drag : copy.type}
         </Button>
       </div>
     </div>

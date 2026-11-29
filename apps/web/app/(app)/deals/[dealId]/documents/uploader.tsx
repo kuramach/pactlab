@@ -3,6 +3,8 @@
 import { Badge, Button } from '@pactlab/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { documents } from '../../../../../messages/en/documents';
+import { fill } from '@pactlab/ui';
 import { uploadArchive, uploadOne, type ArchiveFile } from './actions';
 import { sortDocument } from './sorting';
 import { ACCEPT, checkFile, guessDataClass, isArchive, UPLOAD_PROBLEMS } from './upload-rules';
@@ -37,22 +39,6 @@ interface Item {
   message?: string;
 }
 
-const STATUS_LABEL: Record<Status, string> = {
-  ready: 'Ready to upload',
-  uploading: 'Uploading…',
-  unpacked: 'Unpacked',
-  uploaded: 'Uploaded',
-  duplicate: 'Already uploaded',
-  failed: 'Upload failed',
-  skipped: 'Not uploaded',
-  classifying: 'Reading what it is…',
-  filed: 'Filed',
-  'needs-you': 'Pactlab needs you',
-  extracting: 'Filed · AI extraction running…',
-  extracted: 'Filed · AI drafts ready',
-  'not-extracted': 'Uploaded · AI did not run',
-};
-
 const STATUS_TONE: Record<Status, 'neutral' | 'calculation' | 'danger' | 'reviewed' | 'draft'> = {
   ready: 'neutral',
   uploading: 'neutral',
@@ -69,15 +55,6 @@ const STATUS_TONE: Record<Status, 'neutral' | 'calculation' | 'danger' | 'review
   'not-extracted': 'danger',
 };
 
-const SKIP_REASONS: Readonly<Record<string, string>> = {
-  UNSUPPORTED_TYPE: 'Pactlab does not read this kind of file (PDF, Word, Excel, CSV, text and Markdown only).',
-  NESTED_TOO_DEEP: 'A zip inside a zip inside the zip — unpack it and upload it on its own.',
-  TOO_LARGE: 'Too large (10 MB for PDF, Word and Excel; 512 KB for CSV, text and Markdown).',
-  EMPTY_OR_UNREADABLE: 'Empty or unreadable.',
-  UNREADABLE_OR_INFECTED: 'Unreadable, password-protected, a scanned PDF with no text, or flagged by the virus scan.',
-  FAILED: 'The upload failed. Upload this file again on its own.',
-};
-
 /**
  * Upload (T-094 B1–B3, T-098): pick or drop many files, or a zip of a whole
  * data room. Every file — including each one unpacked from a zip — gets its
@@ -86,7 +63,7 @@ const SKIP_REASONS: Readonly<Record<string, string>> = {
  * exports to their import, balance sheets to the debt-and-cash reader. When
  * it is unsure it asks, under "Pactlab needs you". Nothing is dropped silently.
  */
-export function DocumentUploader({ dealId, aiOn, shareLabel = null }: { dealId: string; aiOn: boolean; shareLabel?: string | null }) {
+export function DocumentUploader({ dealId, aiOn, shareLabel = null, copy = documents.uploader }: { dealId: string; aiOn: boolean; shareLabel?: string | null; copy?: typeof documents.uploader }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<Item[]>([]);
@@ -125,7 +102,7 @@ export function DocumentUploader({ dealId, aiOn, shareLabel = null }: { dealId: 
   /** After upload: the AI files the document, then the next step for its kind runs. */
   const sort = async (key: string, documentId: string) => {
     if (!aiOn) {
-      update(key, { status: 'uploaded', message: 'AI is off here; Pactlab will sort this file once it is switched on.' });
+      update(key, { status: 'uploaded', message: copy.aiOff });
       return;
     }
     update(key, { status: 'classifying' });
@@ -143,7 +120,7 @@ export function DocumentUploader({ dealId, aiOn, shareLabel = null }: { dealId: 
     const refused = count('REJECTED') + count('SKIPPED');
     update(item.key, {
       status: 'unpacked',
-      message: `${result.files.length} file(s) inside: ${count('UPLOADED')} uploaded, ${count('DUPLICATE')} already here${refused > 0 ? `, ${refused} not uploaded (listed below)` : ''}.`,
+      message: fill(copy.unpacked, { total: result.files.length, uploaded: count('UPLOADED'), duplicates: count('DUPLICATE'), refused: refused > 0 ? fill(copy.refused, { count: refused }) : '' }),
     });
     const children = result.files.map(
       (file): Item & { documentId: string | null } => ({
@@ -155,8 +132,8 @@ export function DocumentUploader({ dealId, aiOn, shareLabel = null }: { dealId: 
         shared: item.shared,
         documentId: file.documentId,
         status: file.outcome === 'UPLOADED' ? 'uploaded' : file.outcome === 'DUPLICATE' ? 'duplicate' : file.outcome === 'SKIPPED' ? 'skipped' : 'failed',
-        ...(file.outcome === 'DUPLICATE' ? { message: 'Already in this deal; not added twice.' } : {}),
-        ...(file.reason ? { message: SKIP_REASONS[file.reason] ?? SKIP_REASONS['FAILED'] } : {}),
+        ...(file.outcome === 'DUPLICATE' ? { message: copy.duplicateInDeal } : {}),
+        ...(file.reason ? { message: (copy.skip as Record<string, string>)[file.reason] ?? copy.skip.FAILED } : {}),
       }),
     );
     setItems((current) => {
@@ -194,7 +171,7 @@ export function DocumentUploader({ dealId, aiOn, shareLabel = null }: { dealId: 
         continue;
       }
       if (result.duplicate) {
-        update(item.key, { status: 'duplicate', message: 'The same file is already in this deal; it was not added twice.' });
+        update(item.key, { status: 'duplicate', message: copy.duplicateSame });
         continue;
       }
       router.refresh();
@@ -220,49 +197,49 @@ export function DocumentUploader({ dealId, aiOn, shareLabel = null }: { dealId: 
         }}
         className={`flex cursor-pointer flex-col items-center gap-1 rounded-lg border-2 border-dashed p-6 text-center ${over ? 'border-primary bg-muted' : 'border-border'}`}
       >
-        <span className="font-medium">Drop everything here — many files at once, or one zip of the whole data room</span>
-        <span className="text-xs text-muted-foreground">PDF, Word, Excel and zip up to 10 MB; CSV, text and Markdown up to 512 KB. Pactlab works out what each file is.</span>
-        <input ref={input} type="file" multiple accept={ACCEPT} className="sr-only" aria-label="Choose documents" onChange={(event) => add(event.target.files)} />
+        <span className="font-medium">{copy.drop}</span>
+        <span className="text-xs text-muted-foreground">{copy.dropHint}</span>
+        <input ref={input} type="file" multiple accept={ACCEPT} className="sr-only" aria-label={copy.chooseAria} onChange={(event) => add(event.target.files)} />
       </label>
 
       {items.length > 0 ? (
-        <ul className="flex flex-col divide-y divide-border rounded-md border border-border" aria-label="Files to upload" aria-live="polite">
+        <ul className="flex flex-col divide-y divide-border rounded-md border border-border" aria-label={copy.filesAria} aria-live="polite">
           {items.map((item) => (
             <li key={item.key} className="flex flex-col gap-2 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className={item.from ? 'pl-4 font-medium' : 'font-medium'}>{item.name}</span>
-                <Badge variant={STATUS_TONE[item.status]}>{STATUS_LABEL[item.status]}</Badge>
+                <Badge variant={STATUS_TONE[item.status]}>{copy.status[item.status]}</Badge>
               </div>
               {item.status === 'ready' ? (
                 <div className="flex flex-wrap items-center gap-4 text-xs">
                   <label className="flex items-center gap-2">
-                    Contains
+                    {copy.contains}
                     <select
                       value={item.dataClass}
                       onChange={(event) => update(item.key, { dataClass: event.target.value === 'FINANCIAL' ? 'FINANCIAL' : 'BUSINESS' })}
                       className="rounded-md border border-border bg-background px-2 py-1"
                     >
-                      <option value="BUSINESS">business information</option>
-                      <option value="FINANCIAL">financial information</option>
+                      <option value="BUSINESS">{copy.business}</option>
+                      <option value="FINANCIAL">{copy.financial}</option>
                     </select>
                   </label>
                   <label className="flex items-center gap-2">
-                    <input type="checkbox" checked={item.aiExcluded} onChange={(event) => update(item.key, { aiExcluded: event.target.checked })} /> Keep away from AI
+                    <input type="checkbox" checked={item.aiExcluded} onChange={(event) => update(item.key, { aiExcluded: event.target.checked })} /> {copy.keepAway}
                   </label>
                   {shareLabel ? (
-                    <label className="flex items-center gap-2" title="Chosen now; it cannot be changed after upload.">
+                    <label className="flex items-center gap-2" title={copy.shareTitle}>
                       <input type="checkbox" checked={item.shared} onChange={(event) => update(item.key, { shared: event.target.checked })} /> {shareLabel}
                     </label>
                   ) : null}
                   <Button variant="link" size="sm" type="button" onClick={() => setItems((current) => current.filter((entry) => entry.key !== item.key))}>
-                    Remove
+                    {copy.remove}
                   </Button>
                 </div>
               ) : null}
               {item.message ? <p className={`text-xs ${item.status === 'failed' || item.status === 'skipped' || item.status === 'not-extracted' ? 'text-red-700' : 'text-muted-foreground'}`}>{item.message}</p> : null}
               {item.status === 'failed' && item.file && 'contentType' in checkFile(item.file.name, item.file.size) ? (
                 <Button variant="link" size="sm" className="self-start" type="button" onClick={() => update(item.key, { status: 'ready', message: undefined })}>
-                  Try again
+                  {copy.tryAgain}
                 </Button>
               ) : null}
             </li>
@@ -272,20 +249,19 @@ export function DocumentUploader({ dealId, aiOn, shareLabel = null }: { dealId: 
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="button" size="sm" disabled={busy || waiting === 0} onClick={() => void uploadAll()}>
-          {busy ? 'Uploading…' : waiting > 1 ? `Upload ${waiting} files` : 'Upload'}
+          {busy ? copy.uploading : waiting > 1 ? fill(copy.uploadMany, { count: waiting }) : copy.upload}
         </Button>
         {items.length > 0 && !busy ? (
           <Button variant="link" size="sm"
             type="button"
             onClick={() => setItems((current) => current.filter((item) => item.status === 'ready'))}
           >
-            Clear finished
+            {copy.clear}
           </Button>
         ) : null}
       </div>
       <p className="text-xs text-muted-foreground">
-        With AI on, Pactlab reads each file as it arrives and files it: contracts go on to extraction, exports to their import, balance sheets to the debt-and-cash reader. When it is unsure it asks you.
-        HR, pay and performance documents are never sent to a model.
+        {copy.note}
       </p>
     </div>
   );

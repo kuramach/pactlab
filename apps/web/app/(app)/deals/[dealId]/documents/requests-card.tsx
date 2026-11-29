@@ -3,6 +3,8 @@
 import { Badge, Button } from '@pactlab/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { documents } from '../../../../../messages/en/documents';
+import { fill } from '@pactlab/ui';
 import { closeRequest } from './actions';
 
 export interface DocumentRequestView {
@@ -17,7 +19,7 @@ export interface DocumentRequestView {
  * Requests for missing inputs (T-098), seen by both sides of the pact. The
  * seller uploads here; each item ticks off once their file is filed under it.
  */
-export function RequestsCard({ dealId, requests, buyer }: { dealId: string; requests: readonly DocumentRequestView[]; buyer: boolean }) {
+export function RequestsCard({ dealId, requests, buyer, copy = documents.requests }: { dealId: string; requests: readonly DocumentRequestView[]; buyer: boolean; copy?: typeof documents.requests }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const open = requests.filter((request) => request.status === 'OPEN');
@@ -25,7 +27,7 @@ export function RequestsCard({ dealId, requests, buyer }: { dealId: string; requ
   return (
     <section aria-labelledby="requests" className="flex flex-col gap-2 text-sm">
       <h3 id="requests" className="font-semibold">
-        {buyer ? 'Requested from the seller' : 'The buyer has asked for'}
+        {buyer ? copy.fromSeller : copy.asked}
       </h3>
       {open.map((request) => {
         const received = request.items.filter((item) => item.received).length;
@@ -33,7 +35,7 @@ export function RequestsCard({ dealId, requests, buyer }: { dealId: string; requ
           <div key={request.id} className="flex flex-col gap-2 rounded-md border border-border p-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
               <span>
-                Sent {request.createdAt.slice(0, 10)} · {received} of {request.items.length} received
+                {fill(copy.sent, { date: request.createdAt.slice(0, 10), received, total: request.items.length })}
               </span>
               {buyer ? (
                 <Button variant="link" size="sm"
@@ -45,7 +47,7 @@ export function RequestsCard({ dealId, requests, buyer }: { dealId: string; requ
                     })
                   }
                 >
-                  Close request
+                  {copy.close}
                 </Button>
               ) : null}
             </div>
@@ -54,11 +56,11 @@ export function RequestsCard({ dealId, requests, buyer }: { dealId: string; requ
               {request.items.map((item) => (
                 <li key={item.id} className="flex items-center justify-between gap-2">
                   <span>{item.label}</span>
-                  <Badge variant={item.received ? 'reviewed' : 'draft'}>{item.received ? 'Received' : 'Waiting'}</Badge>
+                  <Badge variant={item.received ? 'reviewed' : 'draft'}>{item.received ? copy.received : copy.waiting}</Badge>
                 </li>
               ))}
             </ul>
-            {!buyer ? <p className="text-xs text-muted-foreground">Upload the files above — one at a time, several together, or one zip. They tick off here once the buyer’s team has them filed.</p> : null}
+            {!buyer ? <p className="text-xs text-muted-foreground">{copy.uploadNote}</p> : null}
           </div>
         );
       })}

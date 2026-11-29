@@ -1,6 +1,7 @@
 'use client';
 
-import { Badge, Button } from '@pactlab/ui';
+import { Badge, Button, fill } from '@pactlab/ui';
+import { documents } from '../../../../../messages/en/documents';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { addChosenFiles, connectSource, disconnectSource, pickerFor, signInForFolder, syncSource, type RinseSyncSummary, type SourceSyncFile } from './actions';
@@ -47,41 +48,32 @@ export interface SourcesView {
 }
 
 /** How a source reads, in words. */
-export function readsWith(source: DocumentSourceView): string | null {
-  if (source.kind === 'PERSON') return source.signedInAs ? `Signed in as ${source.signedInAs}` : 'Signed in for this folder';
-  if (source.kind === 'ORGANIZATION' || source.viaOrganization) return 'Organization sign-in';
-  if (source.kind === 'TOKEN') return 'Pasted access token';
+export function readsWith(source: DocumentSourceView, copy = documents.sourcesPanel): string | null {
+  if (source.kind === 'PERSON') return source.signedInAs ? fill(copy.signedInAs, { name: source.signedInAs }) : copy.signedInFolder;
+  if (source.kind === 'ORGANIZATION' || source.viaOrganization) return copy.organization;
+  if (source.kind === 'TOKEN') return copy.token;
   return null;
 }
 
-export const OUTCOME: Record<SourceSyncFile['outcome'], string> = {
-  NEW: 'New',
-  UPDATED: 'New version',
-  UNCHANGED: 'Unchanged',
-  DUPLICATE: 'Already here',
-  REMOVED: 'Removed at the source',
-  SKIPPED: 'Not a file Pactlab reads',
-  REJECTED: 'Refused',
-  WAITING: 'Waiting for the next sync',
-};
+export const OUTCOME: Record<SourceSyncFile['outcome'], string> = documents.sourcesPanel.outcome;
 
 /** Why a file of a folder finished in Pactlab Rinse was handled as it was (T-178). */
-export const RINSE_REASONS: Readonly<Record<string, string>> = {
-  RINSE_MANIFEST: 'The Pactlab Rinse manifest: read for provenance, not kept as a document.',
-  RINSE_ORIGINAL: 'The seller’s original: kept at the source. Its rinsed copy is read, and names it.',
-  HAND_SOURCED_CLAIM: 'Hand-sourced: recorded as a seller claim, labelled hand-sourced. It is not documentary evidence.',
-  NOT_IN_RINSE_MANIFEST: 'Added after the rinse. It isn’t in the manifest, so it wasn’t read. Ask the seller to rinse it.',
-  CHANGED_SINCE_RINSE: 'Changed since the rinse, so it no longer matches the manifest. Ask the seller to rinse it again.',
-};
+export const RINSE_REASONS: Readonly<Record<string, string>> = documents.sourcesPanel.rinseReasons;
 
 /** The manifest's account of the set, in a few lines: who prepared it, what was audited, what travels as a note. */
-export function rinseLines(rinse: RinseSyncSummary): string[] {
-  if (rinse.status === 'INVALID') return ['This folder has a Pactlab Rinse manifest that Pactlab cannot read, so its files came in as an ordinary folder. Ask the seller to rinse it again.'];
+export function rinseLines(rinse: RinseSyncSummary, copy = documents.sourcesPanel): string[] {
+  if (rinse.status === 'INVALID') return [copy.rinseInvalid];
   const lines = [
-    `Finished in Pactlab Rinse by ${rinse.set?.preparedBy ?? 'the seller'}: ${rinse.documents} document${rinse.documents === 1 ? '' : 's'}, ${rinse.audited} conversion${rinse.audited === 1 ? '' : 's'} checked against the originals.`,
-    ...rinse.notedGaps.map((gap) => `${gap.label}: ${gap.state === 'NOT_APPLICABLE' ? 'marked not applicable' : 'noted'} by the seller${gap.note ? `: “${gap.note}”` : ''}`),
-    ...rinse.sourceDiscrepancies.map((item) => `${item.document} doesn’t add up in the seller’s own original. ${item.label} on page ${item.page} says ${item.stated}, but its lines sum to ${item.computed}. ${rinse.claimsWaitForDealTeam ? 'The deal team reviews it.' : 'Drafted as a finding for a person to decide.'}`),
-    ...rinse.handSourced.map((entry) => `${entry.title}: entered by hand, ${entry.claimId ? 'in the claims register as a hand-sourced seller claim' : 'becomes a seller claim when the deal team syncs'}.`),
+    fill(copy.rinseFinished, {
+      by: rinse.set?.preparedBy ?? copy.rinseTheSeller,
+      documents: fill(rinse.documents === 1 ? copy.documentsOne : copy.documentsMany, { count: rinse.documents }),
+      audits: fill(rinse.audited === 1 ? copy.conversionsOne : copy.conversionsMany, { count: rinse.audited }),
+    }),
+    ...rinse.notedGaps.map((gap) => fill(copy.gapLine, { label: gap.label, state: gap.state === 'NOT_APPLICABLE' ? copy.gapNa : copy.gapNoted, note: gap.note ? fill(copy.gapNote, { note: gap.note }) : '' })),
+    ...rinse.sourceDiscrepancies.map((item) =>
+      fill(copy.discrepancy, { document: item.document, label: item.label, page: item.page, stated: item.stated, computed: item.computed, outcome: rinse.claimsWaitForDealTeam ? copy.dealTeamReviews : copy.draftedAsFinding }),
+    ),
+    ...rinse.handSourced.map((entry) => fill(copy.handSourced, { title: entry.title, where: entry.claimId ? copy.inRegister : copy.becomesClaim })),
   ];
   return lines;
 }
@@ -96,14 +88,13 @@ const PROVIDERS = [
  * Drive is read through Google's picker under `drive.file`: only the files chosen, never the rest of a
  * folder. OneDrive reads the whole folder, including files added later.
  */
-export const GOOGLE_LIMIT =
-  'With Google Drive, you pick the files to share. Files you add to the folder later won’t appear here until you add them too (use Add files). Changes to files you picked do come through.';
-export const ONEDRIVE_READS = 'With OneDrive, you pick a folder next. Everything in it is shared with this pact, including files you add later.';
+export const GOOGLE_LIMIT = documents.sourcesPanel.googleLimit;
+export const ONEDRIVE_READS = documents.sourcesPanel.onedriveReads;
 
 /** What a source reads, in a few words, for its row. */
-export function readsWhat(source: DocumentSourceView): string | null {
-  if (source.provider === 'google-drive' && typeof source.filesChosen === 'number') return `${source.filesChosen} file${source.filesChosen === 1 ? '' : 's'} shared · new files in the folder need Add files`;
-  if (source.provider === 'onedrive' && source.mode === 'LIVE') return source.needsFolder ? 'No folder chosen yet' : 'Whole folder · new files come in automatically';
+export function readsWhat(source: DocumentSourceView, copy = documents.sourcesPanel): string | null {
+  if (source.provider === 'google-drive' && typeof source.filesChosen === 'number') return fill(source.filesChosen === 1 ? copy.chosenOne : copy.chosenMany, { count: source.filesChosen });
+  if (source.provider === 'onedrive' && source.mode === 'LIVE') return source.needsFolder ? copy.noFolder : copy.wholeFolder;
   return null;
 }
 
@@ -129,7 +120,7 @@ interface Row {
  * writes, moves or shares files at the source. "Sync now" reads new and
  * changed files, then the AI sorts each one as it does uploads.
  */
-export function SourcesPanel({ dealId, sources, aiOn, justConnected = null }: { dealId: string; sources: SourcesView; aiOn: boolean; justConnected?: string | null }) {
+export function SourcesPanel({ dealId, sources, aiOn, justConnected = null, copy = documents.sourcesPanel, folderCopy = documents.folder }: { dealId: string; sources: SourcesView; aiOn: boolean; justConnected?: string | null; copy?: typeof documents.sourcesPanel; folderCopy?: typeof documents.folder }) {
   const router = useRouter();
   const [syncing, setSyncing] = useState<string | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
@@ -147,7 +138,7 @@ export function SourcesPanel({ dealId, sources, aiOn, justConnected = null }: { 
     setError(null);
     setRows([]);
     setRinse(null);
-    const result = await syncSource(dealId, sourceId).catch(() => ({ kind: 'error' as const, message: 'The data room could not be read. Try again.' }));
+    const result = await syncSource(dealId, sourceId).catch(() => ({ kind: 'error' as const, message: copy.readFailed }));
     if (result.kind === 'error') {
       setError(result.message);
       setSyncing(null);
@@ -156,14 +147,14 @@ export function SourcesPanel({ dealId, sources, aiOn, justConnected = null }: { 
     // Large rooms are read across syncs (T-126): say what is left, never stop silently.
     setProgress(
       [
-        result.waiting > 0 ? `${result.waiting} more file${result.waiting === 1 ? '' : 's'} to read — sync again to continue (up to 200 are read each time).` : null,
-        result.complete ? null : `This room has more than ${formatNumber(result.listedLimit)} files; only the first ${formatNumber(result.listedLimit)} are listed, and nothing is marked removed until a sync can list it all.`,
+        result.waiting > 0 ? fill(result.waiting === 1 ? copy.moreToReadOne : copy.moreToReadMany, { count: result.waiting }) : null,
+        result.complete ? null : fill(copy.incomplete, { limit: formatNumber(result.listedLimit) }),
       ]
         .filter(Boolean)
         .join(' ') || null,
     );
     const changed = result.files.filter((file) => file.outcome !== 'UNCHANGED' && file.outcome !== 'WAITING');
-    setRows(changed.map((file) => ({ path: file.path, outcome: file.outcome, ...(file.reason && RINSE_REASONS[file.reason] ? { message: RINSE_REASONS[file.reason], settledByRinse: file.outcome === 'SKIPPED' } : {}) })));
+    setRows(changed.map((file) => ({ path: file.path, outcome: file.outcome, ...(file.reason && (copy.rinseReasons as Record<string, string>)[file.reason] ? { message: copy.rinseReasons[file.reason as keyof typeof copy.rinseReasons], settledByRinse: file.outcome === 'SKIPPED' } : {}) })));
     setRinse(result.rinse);
     router.refresh();
     // Files the Rinse manifest filed keep the seller's classification; only the rest are sorted by the AI.
@@ -191,7 +182,7 @@ export function SourcesPanel({ dealId, sources, aiOn, justConnected = null }: { 
     try {
       chosen = await chooseDriveFiles(keys);
     } catch {
-      setError('Google’s file picker could not open. Check that pop-ups and third-party content from Google are allowed, then try again.');
+      setError(copy.pickerFailed);
       return;
     }
     if (chosen.length === 0) return;
@@ -227,39 +218,50 @@ export function SourcesPanel({ dealId, sources, aiOn, justConnected = null }: { 
             <li key={source.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2">
               <span className="flex flex-col">
                 <span className="font-medium">
-                  {source.displayName} <span className="font-normal text-muted-foreground">· {source.providerLabel}{source.mode === 'FIXTURE' ? ' (synthetic)' : ''}</span>
+                  {source.displayName} <span className="font-normal text-muted-foreground">· {source.providerLabel}{source.mode === 'FIXTURE' ? copy.synthetic : ''}</span>
                 </span>
-                {readsWith(source) || source.shared ? (
+                {readsWith(source, copy) || source.shared ? (
                   <span className="text-xs text-muted-foreground">
-                    {[readsWith(source), source.shared ? 'shared with the deal team' : null, source.status === 'DISABLED' ? 'disconnected' : null].filter(Boolean).join(' · ')}
+                    {[readsWith(source, copy), source.shared ? copy.sharedWithTeam : null, source.status === 'DISABLED' ? copy.disconnected : null].filter(Boolean).join(' · ')}
                   </span>
                 ) : null}
-                {readsWhat(source) ? <span className="text-xs text-muted-foreground">{readsWhat(source)}</span> : null}
+                {readsWhat(source, copy) ? <span className="text-xs text-muted-foreground">{readsWhat(source, copy)}</span> : null}
                 <span className="text-xs text-muted-foreground">
                   {source.lastSyncedAt
-                    ? `Last read ${source.lastSyncedAt.slice(0, 16).replace('T', ' ')} UTC${source.lastSyncSummary ? ` — ${source.lastSyncSummary['NEW'] ?? 0} new, ${source.lastSyncSummary['UPDATED'] ?? 0} updated, ${source.lastSyncSummary['REMOVED'] ?? 0} removed${(source.lastSyncSummary['WAITING'] ?? 0) > 0 ? `, ${source.lastSyncSummary['WAITING']} still to read (sync again)` : ''}${source.lastSyncSummary['LISTING_COMPLETE'] === 0 ? ' — larger than one listing' : ''}` : ''}`
-                    : 'Not read yet'}
+                    ? fill(copy.lastRead, {
+                        when: source.lastSyncedAt.slice(0, 16).replace('T', ' '),
+                        summary: source.lastSyncSummary
+                          ? fill(copy.summary, {
+                              added: source.lastSyncSummary['NEW'] ?? 0,
+                              updated: source.lastSyncSummary['UPDATED'] ?? 0,
+                              removed: source.lastSyncSummary['REMOVED'] ?? 0,
+                              waiting: (source.lastSyncSummary['WAITING'] ?? 0) > 0 ? fill(copy.stillToRead, { count: source.lastSyncSummary['WAITING'] ?? 0 }) : '',
+                              larger: source.lastSyncSummary['LISTING_COMPLETE'] === 0 ? copy.larger : '',
+                            })
+                          : '',
+                      })
+                    : copy.notRead}
                 </span>
               </span>
               <span className="flex items-center gap-2">
                 {source.canChooseFolder && source.needsFolder ? (
                   <Button type="button" size="sm" disabled={syncing !== null} onClick={() => setChoosingFolder(source.id)}>
-                    Choose folder
+                    {copy.chooseFolder}
                   </Button>
                 ) : null}
                 {source.canChooseFiles ? (
                   <Button type="button" size="sm" variant="outline" disabled={syncing !== null} onClick={() => void choose(source.id)}>
-                    Add files
+                    {copy.addFiles}
                   </Button>
                 ) : null}
                 {source.status === 'ACTIVE' && !source.needsFolder ? (
                   <Button type="button" size="sm" variant="outline" disabled={syncing !== null} onClick={() => void sync(source.id)}>
-                    {syncing === source.id ? 'Reading…' : 'Sync now'}
+                    {syncing === source.id ? copy.reading : copy.syncNow}
                   </Button>
                 ) : null}
                 {source.canDisconnect ? (
                   <Button type="button" size="sm" variant="link" disabled={syncing !== null} onClick={() => void disconnect(source.id)}>
-                    Disconnect
+                    {copy.disconnect}
                   </Button>
                 ) : null}
               </span>
@@ -270,6 +272,7 @@ export function SourcesPanel({ dealId, sources, aiOn, justConnected = null }: { 
 
       {choosingFolder ? (
         <FolderChooser
+          copy={folderCopy}
           dealId={dealId}
           sourceId={choosingFolder}
           onChosen={() => {
@@ -289,21 +292,21 @@ export function SourcesPanel({ dealId, sources, aiOn, justConnected = null }: { 
       ) : null}
 
       {rinse ? (
-        <ul role="status" aria-label="From the Pactlab Rinse manifest" className="flex flex-col gap-1 rounded-md border border-border px-3 py-2 text-xs">
-          {rinseLines(rinse).map((line) => (
+        <ul role="status" aria-label={copy.manifestAria} className="flex flex-col gap-1 rounded-md border border-border px-3 py-2 text-xs">
+          {rinseLines(rinse, copy).map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
       ) : null}
 
       {rows.length > 0 ? (
-        <ul className="flex flex-col divide-y divide-border rounded-md border border-border" aria-label="What the sync found" aria-live="polite">
+        <ul className="flex flex-col divide-y divide-border rounded-md border border-border" aria-label={copy.foundAria} aria-live="polite">
           {rows.map((row) => (
             <li key={row.path} className="flex flex-col gap-1 px-3 py-2">
               <span className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-medium">{row.path}</span>
                 <Badge variant={row.settledByRinse ? 'reviewed' : row.outcome === 'REJECTED' || row.outcome === 'SKIPPED' ? 'danger' : row.outcome === 'REMOVED' ? 'draft' : 'reviewed'}>
-                  {row.sorting ? 'Reading what it is…' : row.settledByRinse ? 'Handled by the manifest' : OUTCOME[row.outcome]}
+                  {row.sorting ? copy.readingWhat : row.settledByRinse ? copy.handled : copy.outcome[row.outcome]}
                 </Badge>
               </span>
               {row.message ? <span className="text-xs text-muted-foreground">{row.message}</span> : null}
@@ -319,6 +322,7 @@ export function SourcesPanel({ dealId, sources, aiOn, justConnected = null }: { 
           signedIn={sources.signedIn ?? []}
           providers={sources.providers ?? []}
           seller={sources.seller ?? false}
+          copy={copy}
           onDone={(id) => {
             setAdding(false);
             // A OneDrive folder through the organization's sign-in: choose it right away.
@@ -327,7 +331,7 @@ export function SourcesPanel({ dealId, sources, aiOn, justConnected = null }: { 
         />
       ) : (
         <Button variant="link" size="sm" className="self-start" type="button" onClick={() => setAdding(true)}>
-          Connect another data room or drive
+          {copy.connectAnother}
         </Button>
       )}
     </div>
@@ -340,6 +344,7 @@ function ConnectForm({
   signedIn,
   providers,
   seller,
+  copy,
   onDone,
 }: {
   dealId: string;
@@ -347,6 +352,7 @@ function ConnectForm({
   signedIn: readonly string[];
   providers: NonNullable<SourcesView['providers']>;
   seller: boolean;
+  copy: typeof documents.sourcesPanel;
   onDone: (sourceId?: string) => void;
 }) {
   const router = useRouter();
@@ -359,13 +365,13 @@ function ConnectForm({
   const live = PROVIDERS.find((provider) => provider.id === kind);
   // OneDrive through the organization's sign-in, when there is one: no second sign-in.
   const organization = kind === 'onedrive' && signedIn.includes('onedrive');
-  const displayName = name.trim() || (seller ? 'My documents' : 'Data room');
+  const displayName = name.trim() || (seller ? copy.myDocuments : copy.dataRoom);
 
   const connect = async (useOrganization: boolean) => {
     setBusy(true);
     setError(null);
     if (kind === 'fixture') {
-      const result = await connectSource(dealId, { provider: 'vdr', mode: 'FIXTURE', displayName: fixtureRooms.find((r) => r.id === room)?.label ?? 'Synthetic data room', folder: room });
+      const result = await connectSource(dealId, { provider: 'vdr', mode: 'FIXTURE', displayName: fixtureRooms.find((r) => r.id === room)?.label ?? copy.syntheticRoom, folder: room });
       setBusy(false);
       if (result.kind === 'error') setError(result.message);
       else {
@@ -391,13 +397,13 @@ function ConnectForm({
   };
 
   if (offered.length === 0 && fixtureRooms.length === 0) {
-    return <p className="text-xs text-muted-foreground">Connecting Google Drive or OneDrive isn’t set up on this Pactlab yet. You can upload files instead.</p>;
+    return <p className="text-xs text-muted-foreground">{copy.notSetUp}</p>;
   }
   return (
     <div className="flex flex-col gap-3 rounded-md border border-dashed border-border p-3">
       <div className="flex flex-col gap-2">
-        <span className="font-medium">Add documents from</span>
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Add documents from">
+        <span className="font-medium">{copy.addFrom}</span>
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={copy.addFrom}>
           {offered.map((provider) => (
             <Button key={provider.id} type="button" size="sm" role="radio" aria-checked={kind === provider.id} variant={kind === provider.id ? 'default' : 'outline'} onClick={() => setKind(provider.id)}>
               {provider.label}
@@ -405,13 +411,13 @@ function ConnectForm({
           ))}
           {fixtureRooms.length > 0 ? (
             <Button type="button" size="sm" role="radio" aria-checked={kind === 'fixture'} variant={kind === 'fixture' ? 'default' : 'outline'} onClick={() => setKind('fixture')}>
-              Test data room
+              {copy.testRoom}
             </Button>
           ) : null}
         </div>
       </div>
       {kind === 'fixture' ? (
-        <select value={room} onChange={(event) => setRoom(event.target.value)} aria-label="Test data room" className="rounded-md border border-border bg-background px-2 py-1">
+        <select value={room} onChange={(event) => setRoom(event.target.value)} aria-label={copy.testRoom} className="rounded-md border border-border bg-background px-2 py-1">
           {fixtureRooms.map((entry) => (
             <option key={entry.id} value={entry.id}>
               {entry.label}
@@ -421,34 +427,34 @@ function ConnectForm({
       ) : (
         <>
           <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-            Name (optional)
-            <input value={name} onChange={(event) => setName(event.target.value)} placeholder={seller ? 'My documents' : 'Data room'} aria-label="Name" className="rounded-md border border-border bg-background px-2 py-1 text-sm text-foreground" />
+            {copy.name}
+            <input value={name} onChange={(event) => setName(event.target.value)} placeholder={seller ? copy.myDocuments : copy.dataRoom} aria-label={copy.nameAria} className="rounded-md border border-border bg-background px-2 py-1 text-sm text-foreground" />
           </label>
           <p role="note" className={`rounded-md px-3 py-2 text-xs ${kind === 'google-drive' ? 'border border-amber-200 bg-amber-50 text-amber-950' : 'bg-muted text-foreground'}`}>
-            {kind === 'google-drive' ? GOOGLE_LIMIT : ONEDRIVE_READS}
+            {kind === 'google-drive' ? copy.googleLimit : copy.onedriveReads}
           </p>
           <p className="text-xs text-muted-foreground">
-            {seller ? 'What you share here is visible to the deal team. ' : ''}Pactlab only reads your files. It never changes, moves or deletes anything.
+            {seller ? copy.sellerVisible : ''}{copy.onlyReads}
           </p>
         </>
       )}
       <div className="flex flex-wrap items-center gap-2">
         {kind === 'fixture' ? (
           <Button type="button" size="sm" disabled={busy || !room} onClick={() => void connect(false)}>
-            {busy ? 'Connecting…' : 'Connect'}
+            {busy ? copy.connecting : copy.connect}
           </Button>
         ) : organization ? (
           <>
             <Button type="button" size="sm" disabled={busy} onClick={() => void connect(true)}>
-              {busy ? 'Connecting…' : `Connect ${live?.label}`}
+              {busy ? copy.connecting : fill(copy.connectNamed, { provider: live?.label ?? '' })}
             </Button>
             <Button type="button" size="sm" variant="link" disabled={busy} onClick={() => void connect(false)}>
-              Use a different Microsoft account
+              {copy.differentAccount}
             </Button>
           </>
         ) : (
           <Button type="button" size="sm" disabled={busy} onClick={() => void connect(false)}>
-            {busy ? 'Opening…' : `Connect ${live?.label}`}
+            {busy ? copy.opening : fill(copy.connectNamed, { provider: live?.label ?? '' })}
           </Button>
         )}
         {error ? <span className="text-xs text-red-700">{error}</span> : null}

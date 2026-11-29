@@ -1,8 +1,9 @@
 'use client';
 
-import { Badge, Button } from '@pactlab/ui';
+import { Badge, Button, fill } from '@pactlab/ui';
 import Link from 'next/link';
 import { useActionState } from 'react';
+import { documents } from '../../../../../messages/en/documents';
 import { askQuestion, type AskCoverage, type AskState } from './actions';
 
 /** One page of the library: what a question can be narrowed to. */
@@ -12,7 +13,7 @@ export interface AskChoice {
 }
 
 /** Ask across the deal's documents. Answers carry citations and say what was searched; unsupported claims are withheld. */
-export function AskBox({ dealId, choices = [] }: { dealId: string; choices?: readonly AskChoice[] }) {
+export function AskBox({ dealId, choices = [], copy = documents.ask }: { dealId: string; choices?: readonly AskChoice[]; copy?: typeof documents.ask }) {
   const [state, action, pending] = useActionState<AskState, FormData>(askQuestion.bind(null, dealId), { kind: 'idle' });
   const answered = state.kind === 'answer' && state.claims.length > 0;
   // Over a partial read, an unanswered question may be in pages that were not read: offer to narrow it.
@@ -22,11 +23,11 @@ export function AskBox({ dealId, choices = [] }: { dealId: string; choices?: rea
       <form action={action} className="flex flex-col gap-2 sm:flex-row">
         <input
           name="question"
-          placeholder="e.g. Can any customer terminate on a change of control?"
+          placeholder={copy.placeholder}
           className="w-full rounded-md border border-border bg-background px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ring"
         />
         <Button type="submit" disabled={pending}>
-          {pending ? 'Asking…' : 'Ask'}
+          {pending ? copy.asking : copy.ask}
         </Button>
       </form>
       {state.kind === 'error' ? <p className="text-amber-900">{state.message}</p> : null}
@@ -36,8 +37,8 @@ export function AskBox({ dealId, choices = [] }: { dealId: string; choices?: rea
           {state.claims.length === 0 ? (
             <p className="text-muted-foreground">
               {state.coverage?.partial
-                ? 'No cited answer in the pages read. That does not mean it is not in the data room: only the most relevant pages were read.'
-                : 'No cited answer found in the documents.'}
+                ? copy.noAnswerPartial
+                : copy.noAnswer}
             </p>
           ) : (
             <ul className="flex flex-col gap-2">
@@ -51,7 +52,7 @@ export function AskBox({ dealId, choices = [] }: { dealId: string; choices?: rea
                         href={`/deals/${dealId}/documents?documentId=${citation.documentId}&page=${citation.pageNumber}`}
                       >
                         <Badge variant="evidence">
-                          {citation.documentName ?? 'document'} p. {citation.pageNumber}
+                          {fill(copy.citation, { name: citation.documentName ?? copy.document, page: citation.pageNumber })}
                         </Badge>
                       </Link>
                     ))}
@@ -60,11 +61,11 @@ export function AskBox({ dealId, choices = [] }: { dealId: string; choices?: rea
               ))}
             </ul>
           )}
-          {state.coverage ? <CoverageNote coverage={state.coverage} /> : null}
-          {narrowing ? <NarrowForm action={action} pending={pending} question={state.question} coverage={narrowing} choices={choices} /> : null}
+          {state.coverage ? <CoverageNote coverage={state.coverage} copy={copy} /> : null}
+          {narrowing ? <NarrowForm action={action} pending={pending} question={state.question} coverage={narrowing} choices={choices} copy={copy} /> : null}
           <p className="text-xs text-muted-foreground">
-            {state.model ? `AI-generated, requires human review · ${state.model}` : 'No pages matched, so nothing was sent to the AI'}
-            {state.withheld > 0 ? ` · ${state.withheld} unsupported statement(s) withheld` : ''}
+            {state.model ? fill(copy.aiGenerated, { model: state.model }) : copy.noPages}
+            {state.withheld > 0 ? fill(copy.withheld, { count: state.withheld }) : ''}
             {state.languageLabel ? ` · ${state.languageLabel}` : ''}
           </p>
         </div>
@@ -74,7 +75,7 @@ export function AskBox({ dealId, choices = [] }: { dealId: string; choices?: rea
 }
 
 /** What was searched and which pages were read. */
-export function CoverageNote({ coverage }: { coverage: AskCoverage }) {
+export function CoverageNote({ coverage, copy = documents.ask }: { coverage: AskCoverage; copy?: typeof documents.ask }) {
   return (
     <div className="flex flex-col gap-1 rounded-md bg-muted px-3 py-2 text-xs">
       <span className="font-medium">{coverage.summary}</span>
@@ -82,10 +83,10 @@ export function CoverageNote({ coverage }: { coverage: AskCoverage }) {
         <ul className="flex flex-col gap-0.5 text-muted-foreground">
           {coverage.documents.map((document) => (
             <li key={document.documentId}>
-              {document.documentName}: p. {document.pageNumbers.join(', ')}
+              {fill(copy.pages, { name: document.documentName, pages: document.pageNumbers.join(', ') })}
             </li>
           ))}
-          {coverage.moreDocuments > 0 ? <li>and pages of {coverage.moreDocuments} more documents</li> : null}
+          {coverage.moreDocuments > 0 ? <li>{fill(copy.moreDocuments, { count: coverage.moreDocuments })}</li> : null}
         </ul>
       ) : null}
     </div>
@@ -99,12 +100,14 @@ export function NarrowForm({
   question,
   coverage,
   choices,
+  copy = documents.ask,
 }: {
   action: (formData: FormData) => void;
   pending: boolean;
   question: string;
   coverage: AskCoverage;
   choices: readonly AskChoice[];
+  copy?: typeof documents.ask;
 }) {
   const options = new Map<string, string>(coverage.documents.map((document) => [document.documentId, document.documentName]));
   for (const choice of choices) if (!options.has(choice.id)) options.set(choice.id, choice.fileName);
@@ -112,7 +115,7 @@ export function NarrowForm({
   return (
     <form action={action} className="flex flex-col gap-2 border-t border-border pt-3">
       <input type="hidden" name="question" value={question} />
-      <span className="font-medium">Narrow the question to chosen documents</span>
+      <span className="font-medium">{copy.narrow}</span>
       <div className="flex flex-col gap-1">
         {[...options].map(([id, name]) => (
           <label key={id} className="flex items-center gap-2">
@@ -122,7 +125,7 @@ export function NarrowForm({
       </div>
       <div>
         <Button type="submit" variant="outline" disabled={pending}>
-          {pending ? 'Asking…' : 'Ask these documents'}
+          {pending ? copy.asking : copy.askThese}
         </Button>
       </div>
     </form>

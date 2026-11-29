@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { documents } from '../../../../../messages/en/documents';
+import { fill } from '@pactlab/ui';
 import { quoteSpans } from './quote-spans';
 
 type Box = { left: number; top: number; width: number; height: number };
@@ -11,7 +13,7 @@ type Box = { left: number; top: number; width: number; height: number };
  * in the file are not run. The file comes through this app's own route (the
  * API checks access and audits the read).
  */
-export function PdfPageView({ src, pageNumber, quotes, fileName }: { src: string; pageNumber: number; quotes: readonly string[]; fileName: string }) {
+export function PdfPageView({ src, pageNumber, quotes, fileName, copy = documents.pdf }: { src: string; pageNumber: number; quotes: readonly string[]; fileName: string; copy?: typeof documents.pdf }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [boxes, setBoxes] = useState<Box[]>([]);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
@@ -74,9 +76,9 @@ export function PdfPageView({ src, pageNumber, quotes, fileName }: { src: string
   }, [src, pageNumber, quoteKey]);
 
   return (
-    <figure className="flex flex-col gap-2" aria-label={`${fileName}, page ${pageNumber}, as the original PDF`}>
+    <figure className="flex flex-col gap-2" aria-label={fill(copy.aria, { file: fileName, page: pageNumber })}>
       <div className="relative overflow-hidden rounded-lg border border-border bg-white" style={size ? { width: size.width, height: size.height } : undefined}>
-        <canvas ref={canvas} role="img" aria-label={`Page ${pageNumber} of ${fileName}`} />
+        <canvas ref={canvas} role="img" aria-label={fill(copy.canvasAria, { page: pageNumber, file: fileName })} />
         {boxes.map((box, index) => (
           <mark
             key={index}
@@ -85,14 +87,14 @@ export function PdfPageView({ src, pageNumber, quotes, fileName }: { src: string
             style={{ left: box.left, top: box.top, width: box.width, height: box.height }}
           />
         ))}
-        {state === 'loading' ? <p className="p-6 text-sm text-muted-foreground">Loading the original page…</p> : null}
+        {state === 'loading' ? <p className="p-6 text-sm text-muted-foreground">{copy.loading}</p> : null}
       </div>
       <figcaption className="text-xs text-muted-foreground">
         {state === 'error'
-          ? 'The original PDF could not be shown here. The extracted text below is what citations are checked against.'
+          ? copy.error
           : missing > 0
-            ? `${missing} cited quote${missing === 1 ? '' : 's'} could not be placed on the drawn page; the extracted text below shows ${missing === 1 ? 'it' : 'them'}.`
-            : 'Original page with cited quotes highlighted.'}
+            ? fill(missing === 1 ? copy.missingOne : copy.missingMany, { count: missing })
+            : copy.ok}
       </figcaption>
     </figure>
   );

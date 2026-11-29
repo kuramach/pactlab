@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { OwnershipNetworkChart } from '../../../_lib/charts';
+import { engineering } from '../../../../../messages/en/engineering';
 import { ownershipGraph, type EngineeringView, type PointView } from './view';
 
 /**
@@ -9,7 +10,7 @@ import { ownershipGraph, type EngineeringView, type PointView } from './view';
  * people who own them, everyone else counted on the area; clicking an area
  * shows or hides its people.
  */
-export function PeopleNetwork({ points, areas, dealId }: { points: readonly PointView[]; areas: EngineeringView['areas']; dealId: string }) {
+export function PeopleNetwork({ points, areas, dealId, copy = engineering.network }: { points: readonly PointView[]; areas: EngineeringView['areas']; dealId: string; copy?: typeof engineering.network }) {
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const graph = ownershipGraph(points, areas, dealId, expanded);
   const toggle = (area: string) =>
@@ -23,11 +24,10 @@ export function PeopleNetwork({ points, areas, dealId }: { points: readonly Poin
     <div className="flex flex-col gap-2">
       {graph.mode === 'AREAS' ? (
         <p className="text-xs text-muted-foreground">
-          {points.length} people: showing the code areas and the people who own them; “+n” counts everyone else in an area. Click an area to show its people
-          {expanded.size > 0 ? ` (showing ${[...expanded].join(', ')})` : ''}.
+          {copy.areas.replace('{count}', String(points.length)).replace('{expanded}', expanded.size > 0 ? copy.expanded.replace('{areas}', [...expanded].join(', ')) : '')}
         </p>
       ) : null}
-      <OwnershipNetworkChart label="Contributors linked to the code areas they work in" graph={graph} onAreaClick={graph.mode === 'AREAS' ? toggle : undefined} />
+      <OwnershipNetworkChart label={copy.chart} graph={graph} onAreaClick={graph.mode === 'AREAS' ? toggle : undefined} />
     </div>
   );
 }

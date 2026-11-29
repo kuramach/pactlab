@@ -2,6 +2,8 @@ import { AiBadge, Card, CardContent, CardHeader, CardTitle, EmptyState, Glossed 
 import type { DocumentProvenanceView, Page, PrepInviteView, RinseSetView } from '@pactlab/contracts';
 import Link from 'next/link';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../../../_components/pager';
+import type { I18n } from '../../../../../lib/i18n';
+import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet, dealsApi } from '../../_lib/api';
 import { PrepInvites } from './prep-invites';
 import { RinseImport } from './rinse-import';
@@ -13,7 +15,7 @@ import { ExtractionAssistant, ReadSpreadsheet } from './extraction-assistant';
 import { IntakePanel, type IntakeView } from './intake-panel';
 import { RequestsCard, type DocumentRequestView } from './requests-card';
 import { SourcesPanel, type SourcesView } from './sources-panel';
-import { DocumentLibrary, MALWARE_COPY } from './library';
+import { DocumentLibrary } from './library';
 import { Pending } from '../../../../_components/pending';
 import { importTargetOf, TABLE_TYPES } from './spreadsheets';
 import { libraryHref } from './library-href';
@@ -41,22 +43,6 @@ interface AiStatus {
   routes: { alias: string; modelId: string; label: string }[];
 }
 
-const OUTCOMES: Record<string, string> = {
-  'ok-uploaded': 'Document uploaded, scanned and split into pages.',
-  'ok-accept': 'Draft accepted — its citations were re-checked against the page.',
-  'ok-reject': 'Draft rejected.',
-  'no-file': 'Choose a file to upload.',
-  type: 'Upload a PDF, Word (.docx), Excel (.xlsx), CSV, text or Markdown file. Older .xls workbooks: save as .xlsx first.',
-  'too-large': 'PDF, Word and Excel files can be up to 10 MB; CSV, text and Markdown up to 512 KB.',
-  rejected:
-    'The file was rejected — it may be empty, unreadable, password-protected, a scanned PDF with no text (OCR is not available yet) or flagged by the virus scan.',
-  unavailable: 'Uploads are not available in this environment.',
-  'ai-off': 'AI is not switched on for this environment yet. Drafts will appear once the Claude connection is enabled.',
-  'ai-excluded': 'This document is excluded from AI, or holds data that may never be sent to a model.',
-  rationale: 'Write a short rationale (a few words) for the decision.',
-};
-
-
 /**
  * Document review: page on the left, AI drafts and decisions on the right.
  * Every draft shows its model label and prompt version; citation chips open
@@ -69,6 +55,9 @@ export default async function DocumentsPage({
   params: Promise<{ dealId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const t = await getI18n();
+  const c = t.m.documents;
+  const p = c.page;
   const search = await searchParams;
   const view = parseDocumentsView({ ...search, dealId: (await params).dealId });
   // The library and the review queue page in the database (T-126), each with its own position in the URL.
@@ -82,8 +71,8 @@ export default async function DocumentsPage({
     return (
       <div className="flex max-w-6xl flex-col gap-6">
         <EmptyState
-          title="Choose a deal"
-          description="Open documents from a deal to review pages, answers and AI drafts."
+          title={p.chooseTitle}
+          description={p.chooseDescription}
         />
       </div>
     );
@@ -137,24 +126,24 @@ export default async function DocumentsPage({
   const nextCited = citedAt === -1 ? citedPages[0] : citedPages[citedAt + 1];
   const names = new Map<string, string>(queue.flatMap((finding) => (finding.documentName ? [[finding.documentId, finding.documentName] as const] : [])));
   if (openDocument) names.set(openDocument.id, openDocument.fileName);
-  const documentName = (id: string) => names.get(id) ?? 'another document';
+  const documentName = (id: string) => names.get(id) ?? p.anotherDocument;
 
   return (
     <div className="flex max-w-7xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">Documents</h2>
+        <h2 className="text-lg font-semibold tracking-tight">{p.title}</h2>
         <p className="text-sm text-muted-foreground">
-          <Glossed text="Uploaded documents, cited answers and AI drafts. Every citation opens the exact page." />
+          <Glossed text={p.description} />
         </p>
         <div className="mt-1">
           {aiOn ? (
             <AiBadge>
               <span title={balanced?.modelId}>
-                AI on — {balanced?.label ?? 'Claude'} via Amazon Bedrock{ai.kind === 'ok' && ai.data.region ? ` (${ai.data.region})` : ''}
+                {t.fill(p.aiOn, { model: balanced?.label ?? 'Claude', region: ai.kind === 'ok' && ai.data.region ? t.fill(p.aiRegion, { region: ai.data.region }) : '' })}
               </span>
             </AiBadge>
           ) : (
-            <AiBadge className="border-border bg-muted text-muted-foreground">AI off — uploads, pages and citations still work; drafts and answers need the Claude connection</AiBadge>
+            <AiBadge className="border-border bg-muted text-muted-foreground">{p.aiOff}</AiBadge>
           )}
         </div>
       </div>
@@ -162,7 +151,7 @@ export default async function DocumentsPage({
       <OutcomeBanner
         outcome={drafted !== undefined ? 'ok-drafted' : outcome}
         messages={{
-          ...OUTCOMES,
+          ...p.outcomes,
           // With AI configured, an unknown failure is a failed call, not "AI is off".
           ...(aiOn ? { 'ai-off': AI_UNAVAILABLE['ai-failed'] } : {}),
           'ai-access': AI_UNAVAILABLE['ai-access'],
@@ -170,28 +159,29 @@ export default async function DocumentsPage({
           'ai-delayed': AI_UNAVAILABLE['ai-delayed'],
           'ai-failed': AI_UNAVAILABLE['ai-failed'],
           'ai-not-approved': AI_UNAVAILABLE['ai-not-approved'],
-          'ok-drafted': `AI extraction finished: ${drafted ?? 0} new cited draft(s) in the review queue.` }}
+          'ok-drafted': t.fill(p.drafted, { count: drafted ?? 0 }) }}
       />
 
       <div className="grid gap-4 lg:grid-cols-[1fr_1.2fr]">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{viewer.role === 'TARGET_CONTRIBUTOR' ? 'Share documents with the buyer' : 'Upload documents'}</CardTitle>
+            <CardTitle className="text-base">{viewer.role === 'TARGET_CONTRIBUTOR' ? p.shareTitle : p.uploadTitle}</CardTitle>
           </CardHeader>
           <CardContent>
             <DocumentUploader
               dealId={dealId}
               aiOn={aiOn}
-              shareLabel={viewer.role === 'TARGET_CONTRIBUTOR' || viewer.role === 'BIDDER' ? null : pact.kind === 'ok' && pact.data.initiatedBy === 'SELLER' ? 'Share with bidders' : 'Share with the seller'}
+              shareLabel={viewer.role === 'TARGET_CONTRIBUTOR' || viewer.role === 'BIDDER' ? null : pact.kind === 'ok' && pact.data.initiatedBy === 'SELLER' ? p.shareWithBidders : p.shareWithSeller}
+              copy={c.uploader}
             />
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Ask the documents</CardTitle>
+            <CardTitle className="text-base">{p.askTitle}</CardTitle>
           </CardHeader>
           <CardContent>
-            <AskBox dealId={dealId} choices={documents.kind === 'ok' ? documents.data.items.map((item) => ({ id: item.id, fileName: item.fileName })) : []} />
+            <AskBox copy={c.ask} dealId={dealId} choices={documents.kind === 'ok' ? documents.data.items.map((item) => ({ id: item.id, fileName: item.fileName })) : []} />
           </CardContent>
         </Card>
       </div>
@@ -199,7 +189,7 @@ export default async function DocumentsPage({
       {requests.kind === 'ok' && requests.data.items.some((request) => request.status === 'OPEN') ? (
         <Card>
           <CardContent className="pt-6">
-            <RequestsCard dealId={dealId} requests={requests.data.items} buyer={writer && viewer.role !== 'TARGET_CONTRIBUTOR'} />
+            <RequestsCard copy={c.requests} dealId={dealId} requests={requests.data.items} buyer={writer && viewer.role !== 'TARGET_CONTRIBUTOR'} />
           </CardContent>
         </Card>
       ) : null}
@@ -207,10 +197,10 @@ export default async function DocumentsPage({
       {sources.kind === 'ok' ? (
         <Card id="data-room">
           <CardHeader>
-            <CardTitle className="text-base">{sources.data.seller ? 'Your drive folders' : 'Data room'}</CardTitle>
+            <CardTitle className="text-base">{sources.data.seller ? p.driveFolders : p.dataRoom}</CardTitle>
           </CardHeader>
           <CardContent>
-            <SourcesPanel dealId={dealId} sources={sources.data} aiOn={aiOn} justConnected={typeof search['source'] === 'string' ? search['source'] : null} />
+            <SourcesPanel copy={c.sourcesPanel} folderCopy={c.folder} dealId={dealId} sources={sources.data} aiOn={aiOn} justConnected={typeof search['source'] === 'string' ? search['source'] : null} />
           </CardContent>
         </Card>
       ) : null}
@@ -218,23 +208,23 @@ export default async function DocumentsPage({
       {sources.kind === 'ok' && (writer || sources.data.seller) ? (
         <Card id="rinse">
           <CardHeader>
-            <CardTitle className="text-base">Sets finished in Pactlab Rinse</CardTitle>
+            <CardTitle className="text-base">{p.rinseTitle}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-6">
             {rinseSets.kind === 'ok' ? (
               <div className="flex flex-col gap-2">
-                <RinseSets dealId={dealId} sets={rinseSets.data.items} />
-                <Pager label="Rinsed set pages" base={`/deals/${dealId}/documents`} links={pagerLinks({ ...rinseSets.data, itemCount: rinseSets.data.items.length }, setsAt, keepParams(search), 'sets')} />
+                <RinseSets dealId={dealId} sets={rinseSets.data.items} t={t} />
+                <Pager label={p.rinsedPages} base={`/deals/${dealId}/documents`} links={pagerLinks({ ...rinseSets.data, itemCount: rinseSets.data.items.length }, setsAt, keepParams(search), 'sets')} />
               </div>
             ) : (
               <ApiState result={rinseSets} />
             )}
-            <RinseImport dealId={dealId} seller={sources.data.seller ?? false} />
+            <RinseImport dealId={dealId} seller={sources.data.seller ?? false} copy={c.rinseImport} panelCopy={c.sourcesPanel} />
             {writer && prepInvites?.kind === 'ok' ? (
               <div className="flex flex-col gap-2 border-t border-border pt-4">
-                <h3 className="text-sm font-semibold">Preparers</h3>
-                <PrepInvites dealId={dealId} invites={prepInvites.data.items} />
-                <Pager label="Prep invite pages" base={`/deals/${dealId}/documents`} links={pagerLinks({ ...prepInvites.data, itemCount: prepInvites.data.items.length }, invitesAt, keepParams(search), 'invites')} />
+                <h3 className="text-sm font-semibold">{p.preparers}</h3>
+                <PrepInvites dealId={dealId} invites={prepInvites.data.items} copy={c.prep} />
+                <Pager label={p.prepPages} base={`/deals/${dealId}/documents`} links={pagerLinks({ ...prepInvites.data, itemCount: prepInvites.data.items.length }, invitesAt, keepParams(search), 'invites')} />
               </div>
             ) : null}
           </CardContent>
@@ -244,10 +234,10 @@ export default async function DocumentsPage({
       {intake.kind === 'ok' ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Intake</CardTitle>
+            <CardTitle className="text-base">{p.intake}</CardTitle>
           </CardHeader>
           <CardContent>
-            <IntakePanel dealId={dealId} intake={intake.data} writer={writer} aiOn={aiOn} hasSeller={hasSeller} />
+            <IntakePanel copy={c.intake} dealId={dealId} intake={intake.data} writer={writer} aiOn={aiOn} hasSeller={hasSeller} />
           </CardContent>
         </Card>
       ) : null}
@@ -256,14 +246,15 @@ export default async function DocumentsPage({
         <ApiState result={documents} />
       ) : documents.data.total === 0 && !library.filtered ? (
         <EmptyState
-          title="No documents"
-          description="Upload a contract or data-room file to this deal to start."
+          title={p.noDocsTitle}
+          description={p.noDocsDescription}
         />
       ) : (
         <div className="flex flex-col gap-2">
           {/* T-103: while a file is checked for malware (usually seconds), the page refreshes itself until it is ready or refused. */}
-          {documents.data.items.some((row) => row.status === 'SCANNING') ? <Pending label={MALWARE_COPY.checking} slow={MALWARE_COPY.slow} slowAfterMs={120_000} /> : null}
+          {documents.data.items.some((row) => row.status === 'SCANNING') ? <Pending label={c.library.malware.checking} slow={c.library.malware.slow} slowAfterMs={120_000} /> : null}
           <DocumentLibrary
+            copy={c.library}
             dealId={dealId}
             openId={view.documentId}
             aiOn={aiOn}
@@ -274,7 +265,7 @@ export default async function DocumentsPage({
             filters={library.filters}
             params={keepParams(search)}
           />
-          <Pager label="Document pages" base={`/deals/${dealId}/documents`} links={pagerLinks({ ...documents.data, itemCount: documents.data.items.length }, docsAt, keepParams(search), 'docs')} />
+          <Pager label={p.docPages} base={`/deals/${dealId}/documents`} links={pagerLinks({ ...documents.data, itemCount: documents.data.items.length }, docsAt, keepParams(search), 'docs')} />
         </div>
       )}
 
@@ -284,52 +275,52 @@ export default async function DocumentsPage({
             <CardTitle>
               {page?.kind === 'ok'
                 ? page.data.fileName
-                : 'Document'}
+                : p.document}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {provenance?.kind === 'ok' ? <RinseProvenance items={provenance.data.items} /> : null}
+            {provenance?.kind === 'ok' ? <RinseProvenance items={provenance.data.items} t={t} /> : null}
             {page?.kind === 'ok' && writer && openDocument && openDocument.status === 'AVAILABLE' && !openDocument.aiExcluded ? (
               <div className="mb-4">
                 {TABLE_TYPES.has(openDocument.contentType) ? (
-                  <ReadSpreadsheet dealId={dealId} documentId={openDocument.id} target={importTargetOf(openDocument)} />
+                  <ReadSpreadsheet copy={c.extraction} dealId={dealId} documentId={openDocument.id} target={importTargetOf(openDocument)} />
                 ) : aiOn ? (
-                  <ExtractionAssistant key={openDocument.id} dealId={dealId} documentId={openDocument.id} />
+                  <ExtractionAssistant copy={c.extraction} key={openDocument.id} dealId={dealId} documentId={openDocument.id} />
                 ) : null}
               </div>
             ) : null}
             {page === null ? (
               <EmptyState
-                title="No page open"
-                description="Select a document or a citation chip."
+                title={p.noPageTitle}
+                description={p.noPageDescription}
               />
             ) : page.kind !== 'ok' ? (
               <ApiState result={page} />
             ) : !page.data.available || page.data.text === null ? (
               <EmptyState
-                title="Source unavailable"
-                description="This document was purged under its retention policy. Hashes and decisions are preserved."
+                title={p.unavailableTitle}
+                description={p.unavailableDescription}
               />
             ) : (
               <>
-                <PagePager dealId={dealId} documentId={page.data.documentId} pageNumber={page.data.pageNumber} pageCount={page.data.pageCount} />
+                <PagePager dealId={dealId} documentId={page.data.documentId} pageNumber={page.data.pageNumber} pageCount={page.data.pageCount} t={t} />
                 {citedPages.length > 0 ? (
-                  <nav aria-label="Cited quotes" className="mb-3 flex items-center justify-between gap-2 text-sm">
+                  <nav aria-label={p.citedAria} className="mb-3 flex items-center justify-between gap-2 text-sm">
                     {previousCited ? (
                       <Link href={citationHref(dealId, previousCited)} className="hover:underline">
-                        ← Previous quoted page{previousCited.documentId !== view.documentId ? ` (${documentName(previousCited.documentId)} p. ${previousCited.pageNumber})` : ` (p. ${previousCited.pageNumber})`}
+                        {t.fill(p.previousQuoted, { where: previousCited.documentId !== view.documentId ? t.fill(p.whereOther, { name: documentName(previousCited.documentId), page: previousCited.pageNumber }) : t.fill(p.whereSame, { page: previousCited.pageNumber }) })}
                       </Link>
                     ) : (
                       <span />
                     )}
                     <span className="text-xs text-muted-foreground">
                       {citedAt === -1
-                        ? `${citedPages.length} page${citedPages.length === 1 ? '' : 's'} with quotes in the review queue — none on this page`
-                        : `Quoted page ${citedAt + 1} of ${citedPages.length} in the review queue · ${quotesOnPage.length} quote${quotesOnPage.length === 1 ? '' : 's'} highlighted here`}
+                        ? t.plural(citedPages.length, p.noneOnPage)
+                        : t.fill(p.quotedAt, { at: citedAt + 1, total: citedPages.length, quotes: t.plural(quotesOnPage.length, p.quotes) })}
                     </span>
                     {nextCited ? (
                       <Link href={citationHref(dealId, nextCited)} className="hover:underline">
-                        Next quoted page{nextCited.documentId !== view.documentId ? ` (${documentName(nextCited.documentId)} p. ${nextCited.pageNumber})` : ` (p. ${nextCited.pageNumber})`} →
+                        {t.fill(p.nextQuoted, { where: nextCited.documentId !== view.documentId ? t.fill(p.whereOther, { name: documentName(nextCited.documentId), page: nextCited.pageNumber }) : t.fill(p.whereSame, { page: nextCited.pageNumber }) })}
                       </Link>
                     ) : (
                       <span />
@@ -342,18 +333,19 @@ export default async function DocumentsPage({
                     pageNumber={page.data.pageNumber}
                     quotes={quotesOnPage}
                     fileName={page.data.fileName}
+                    copy={c.pdf}
                   />
                 ) : null}
                 {isPdf ? (
                   <details className="mt-3 text-sm">
-                    <summary className="cursor-pointer font-semibold text-indigo-ink">Extracted text (what citations are checked against)</summary>
+                    <summary className="cursor-pointer font-semibold text-indigo-ink">{p.extracted}</summary>
                     <ExtractedText text={page.data.text} quotes={quotesOnPage} />
                   </details>
                 ) : (
                   <ExtractedText text={page.data.text} quotes={quotesOnPage} />
                 )}
                 <div className="mt-4">
-                  <PagePager dealId={dealId} documentId={page.data.documentId} pageNumber={page.data.pageNumber} pageCount={page.data.pageCount} />
+                  <PagePager dealId={dealId} documentId={page.data.documentId} pageNumber={page.data.pageNumber} pageCount={page.data.pageCount} t={t} />
                 </div>
               </>
             )}
@@ -362,9 +354,9 @@ export default async function DocumentsPage({
 
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-            <CardTitle>Review queue</CardTitle>
-            <nav aria-label="Review queue" className="flex gap-2 text-sm">
-              {([['drafts', 'To review'], ['decided', 'Decided']] as const).map(([key, label]) => (
+            <CardTitle>{p.queueTitle}</CardTitle>
+            <nav aria-label={p.queueTitle} className="flex gap-2 text-sm">
+              {([['drafts', p.toReview], ['decided', p.decided]] as const).map(([key, label]) => (
                 <Link
                   key={key}
                   href={`/deals/${dealId}/documents?${libraryHref(keepParams(search), { queue: key === 'drafts' ? undefined : key, 'queue.cursor': undefined, 'queue.trail': undefined })}`}
@@ -381,16 +373,16 @@ export default async function DocumentsPage({
             {findings.kind !== 'ok' ? (
               <ApiState result={findings} />
             ) : queue.length === 0 && decidedTab ? (
-              <EmptyState title="Nothing decided yet" description="Accepted and rejected drafts appear here." />
+              <EmptyState title={p.nothingDecidedTitle} description={p.nothingDecidedDescription} />
             ) : queue.length === 0 ? (
               <EmptyState
-                title="Nothing to review"
-                description="Upload documents above. With AI on, extraction starts on its own and drafts appear here."
+                title={p.nothingTitle}
+                description={p.nothingDescription}
               />
             ) : (
-              <ReviewQueue dealId={dealId} findings={queue} reviewer={reviewer} reviewerName={viewer.name(viewer.userId)} openPage={view.documentId ? { documentId: view.documentId, pageNumber: view.page } : null} />
+              <ReviewQueue copy={c.review} dealId={dealId} findings={queue} reviewer={reviewer} reviewerName={viewer.name(viewer.userId)} openPage={view.documentId ? { documentId: view.documentId, pageNumber: view.page } : null} />
             )}
-            {findings.kind === 'ok' ? <Pager label="Review queue pages" base={`/deals/${dealId}/documents`} links={pagerLinks({ ...findings.data, itemCount: queue.length }, queueAt, keepParams(search), 'queue')} /> : null}
+            {findings.kind === 'ok' ? <Pager label={p.queuePages} base={`/deals/${dealId}/documents`} links={pagerLinks({ ...findings.data, itemCount: queue.length }, queueAt, keepParams(search), 'queue')} /> : null}
           </CardContent>
         </Card>
       </div>
@@ -415,22 +407,22 @@ function ExtractedText({ text, quotes }: { text: string; quotes: readonly string
 }
 
 /** One page concept: "Page X of N" for the open document, with previous and next. */
-function PagePager({ dealId, documentId, pageNumber, pageCount }: { dealId: string; documentId: string; pageNumber: number; pageCount: number }) {
+function PagePager({ dealId, documentId, pageNumber, pageCount, t }: { dealId: string; documentId: string; pageNumber: number; pageCount: number; t: I18n }) {
   return (
-    <nav aria-label="Pages" className="mb-3 flex items-center justify-between gap-2 text-sm">
+    <nav aria-label={t.m.documents.page.pagesAria} className="mb-3 flex items-center justify-between gap-2 text-sm">
       {pageNumber > 1 ? (
         <Link href={citationHref(dealId, { documentId, pageNumber: pageNumber - 1 })} scroll={false} className="hover:underline">
-          ← Previous page
+          {t.m.documents.page.previousPage}
         </Link>
       ) : (
         <span />
       )}
       <span className="font-medium">
-        Page {pageNumber} of {pageCount}
+        {t.fill(t.m.documents.page.pageOf, { page: pageNumber, count: pageCount })}
       </span>
       {pageNumber < pageCount ? (
         <Link href={citationHref(dealId, { documentId, pageNumber: pageNumber + 1 })} scroll={false} className="hover:underline">
-          Next page →
+          {t.m.documents.page.nextPage}
         </Link>
       ) : (
         <span />
