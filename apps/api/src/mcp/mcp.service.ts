@@ -5,6 +5,7 @@ import type { TenantContext } from '@pactlab/domain';
 import type { Logger } from '@pactlab/observability';
 import { PAGE_CURSOR_PATTERN, PAGE_LIMIT_DEFAULT, PAGE_LIMIT_MAX } from '@pactlab/contracts';
 import { z } from 'zod';
+import { AgentEvidenceService } from '../agent-evidence/agent-evidence.service';
 import { AgentProposalsService } from '../agent-proposals/agent-proposals.service';
 import { AGENT_PROPOSAL_STATUSES } from '../agent-proposals/agent-proposals.schemas';
 import { DealsService } from '../deals/deals.service';
@@ -51,8 +52,9 @@ const text = (value: unknown) => ({ content: [{ type: 'text' as const, text: JSO
  * permission and confidentiality rule applies unchanged. On top of that, without the
  * `mcp:confidential` scope the confirmed-value ledger and value-confirmation findings are
  * left out of every result. With `mcp:propose` (T-084b) a client may also file suggestions —
- * a term on a finding, a document request — that wait for a person to approve them in the app;
- * no tool approves anything. Every tool call is audited; arguments and results never are logged.
+ * a term on a finding, a document request — that wait for a person to approve them in the app,
+ * and submit candidate evidence, which only feeds the checks a person runs; no tool approves
+ * anything. Every tool call is audited; arguments and results never are logged.
  */
 @Injectable()
 export class McpService {
@@ -71,6 +73,7 @@ export class McpService {
     @Inject(DocumentsService) private readonly documents: DocumentsService,
     @Inject(VentureService) private readonly venture: VentureService,
     @Inject(LivePeriod) private readonly livePeriod: LivePeriod,
+    @Inject(AgentEvidenceService) private readonly agentEvidence: AgentEvidenceService,
   ) {}
 
   get resource(): string {
@@ -113,7 +116,7 @@ export class McpService {
     const { tenant } = caller;
     const confidential = caller.claims.scopes.includes('mcp:confidential');
     // Each tool: audit, then the service. A service refusal (403/404) becomes a tool error; a
-    // refused suggestion (422) says why, from the service's own message.
+    // refused suggestion or submission (422, 429) says why, from the service's own message.
     const tool: RegisterTool = (name, description, shape, run, dealOf, annotations = READ_ONLY) => {
       server.registerTool(name, { description, inputSchema: shape, annotations }, (async (args: never) => {
         try {
@@ -128,7 +131,7 @@ export class McpService {
           const response = (error as { getResponse?: () => unknown }).getResponse?.();
           const body = typeof response === 'object' && response !== null ? (response as { message?: unknown; code?: unknown }) : {};
           const reason =
-            status !== 422 ? null : body.code === 'PACT_READ_ONLY' ? "This pact's live period has ended: it is read-only." : typeof body.message === 'string' ? body.message : null;
+            status !== 422 && status !== 429 ? null : body.code === 'PACT_READ_ONLY' ? "This pact's live period has ended: it is read-only." : typeof body.message === 'string' ? body.message : null;
           return {
             isError: true,
             content: [{ type: 'text' as const, text: status === 404 || status === 403 ? 'Not found, or not available to you.' : reason ?? (annotations === SUGGESTS ? 'That suggestion could not be filed right now.' : 'That could not be read right now.') }],
@@ -248,6 +251,20 @@ export class McpService {
         if (items.length === 0) return { filed: false, reason: 'Nothing on the checklist is missing or unrequested.' };
         return this.proposals.file(tenant, args.dealId, { kind: 'DOCUMENT_REQUEST', payload: { items, ...(args.note ? { note: args.note } : {}) } }, args.rationale, origin, requestId);
       },
+      (args) => args.dealId,
+      SUGGESTS,
+    );
+
+    tool(
+      'submit_evidence',
+      'Submit one candidate evidence record you found (for example an invoice line or a licence), as its evidence type\'s canonical fields, all values as strings (dates YYYY-MM-DD, decimals like "1200.50"). Optionally cite where it comes from: an https URL or a document reference, and the exact quote. Pactlab reads it with that type\'s own schema; a type with no registered valuation direction, people data (names, contact, HR, pay) and source code are refused. It is stored as submitted evidence (trust level 2) labelled with you and this app — never documentary or system evidence — and it never becomes a finding by itself: a person decides.',
+      {
+        dealId,
+        evidenceType: z.string().max(100).describe('The evidence type, e.g. billing.invoice_line, fintech.licence, telecom.agreement.'),
+        payload: z.record(z.string(), z.string().nullable()).describe('The record: canonical field name to value, as strings.'),
+        citation: z.object({ url: z.string().optional(), document: z.string().optional(), quote: z.string().optional() }).optional(),
+      },
+      async (args) => this.agentEvidence.submit(tenant, args, { clientId: caller.claims.clientId }, requestId),
       (args) => args.dealId,
       SUGGESTS,
     );

@@ -113,7 +113,7 @@ export default function ApiPage() {
               </ul>
             </div>
             <div>
-              <h3 className="text-xl font-bold text-navy">Suggestions, decided by a person</h3>
+              <h3 className="text-xl font-bold text-navy">Suggestions and evidence, decided by a person</h3>
               <ul className="mt-3 flex flex-col gap-2 text-sm">
                 {MCP_TOOLS.propose.map((tool) => (
                   <li key={tool.name}>

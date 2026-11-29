@@ -23,6 +23,15 @@ Other MCP clients work the same way: they discover everything from the address a
 - **What the other side sees:** `export_counterparty_view` returns only that (the investor view on a Venture Raise; otherwise proposed terms and open requests).
 - **Audit:** `agent_proposal.created`, `agent_proposal.approved`, `agent_proposal.rejected` and `agent_proposal.failed`.
 
+## Submitted evidence (`submit_evidence`, `mcp:propose`, T-084)
+- **What it is:** an app submits one record it found (an invoice line, a licence, an agreement…) as its evidence type's fields, with an optional citation (an https URL or a document reference, and a quote).
+- **What Pactlab checks:** the type must be one an import accepts, describe no people, and have a registered valuation direction; the record is read by that type's own import schema. People data, contact details, source code and anything over the caps are refused with the reason.
+- **Where it lands:** the pact's **Evidence** page, source `mcp-agent`, under a source named "Submitted through MCP by <person> via <app>" (one per person and app). It is trust level 2: submitted, never documentary or system evidence. A seller contributor's submissions are shared with the seller side; a buyer's stay buyer-only.
+- **Never a finding by itself:** it only feeds the checks a person runs; a person decides every finding.
+- **Limits:** 60 submissions an hour per person and 200 per pact; the app hears "Too many submissions".
+- **Audit:** `evidence.submitted` with the target "type · result · client" (CREATED, UNCHANGED or the refusal code, such as NOT_REGISTERED or PEOPLE_DATA). The payload is never logged.
+- **Removing it:** the evidence is versioned like any source; to take a person's submissions out of view, raise it as a support task (there is no delete).
+
 ## Revoke access
 - **The person:** Settings → **Connected apps** → **Disconnect**.
 - **Everyone in an organization:** switch MCP off for that organization.

@@ -397,6 +397,151 @@ describe('MCP server with Pactlab OAuth', () => {
     }
   });
 
+  describe('submit_evidence (T-084): candidate evidence from an external agent', () => {
+    const suffix = newId().slice(-12);
+    const line = (id: string, extra: Record<string, string | null> = {}) => ({ line_id: `agent-${suffix}-${id}`, customer_id: 'cus_agent', currency: 'USD', amount: '1200.50', interval: 'month', created: '2026-10-01', ...extra });
+    const submit = (client: Client, args: Body) => client.callTool({ name: 'submit_evidence', arguments: { dealId: TROUBLED, ...args } });
+    const text = (result: unknown) => JSON.stringify((result as { content?: unknown }).content);
+    const count = async (sql: string, params: unknown[]) => ((await db.owner.query(sql, params)).rows[0] as { n: number }).n;
+    async function member(role: string, label: string) {
+      const user = newId();
+      const email = `${label}-${suffix}@charlie.example`;
+      await db.owner.query(`INSERT INTO users (id, auth0_subject, display_name, email) VALUES ($1, $2, $3, $4)`, [user, `pactlab|${user}`, `${label} (synthetic)`, email]);
+      await db.owner.query(`INSERT INTO organization_memberships (id, organization_id, user_id, role) VALUES ($1, $2, $3, 'MEMBER')`, [newId(), CHARLIE, user]);
+      await db.owner.query(`INSERT INTO deal_memberships (id, organization_id, deal_id, user_id, role) VALUES ($1, $2, $3, $4, $5)`, [newId(), CHARLIE, TROUBLED, user, role]);
+      return { user, email };
+    }
+    const audits = async (clientId: string) =>
+      (await db.owner.query(`SELECT organization_id::text, deal_id::text, outcome::text, target_id FROM audit_events WHERE action = 'evidence.submitted' AND target_id LIKE $1 ORDER BY occurred_at`, [`%${clientId}`])).rows as { organization_id: string; deal_id: string | null; outcome: string; target_id: string }[];
+
+    it('only with mcp:propose; a valid record lands as level-2 evidence, labelled with the person and the client, and drafts nothing', async () => {
+      const session = await signIn('lead@charlie.example');
+      expect((await (await mcp((await connect(await registerClient(), session)).access_token)).listTools()).tools.map((tool) => tool.name)).not.toContain('submit_evidence');
+      const client = await mcp((await connect(CIMD, session, 'mcp:read mcp:propose')).access_token);
+      expect((await client.listTools()).tools.find((tool) => tool.name === 'submit_evidence')?.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false });
+
+      const findingsBefore = await count(`SELECT count(*)::int AS n FROM findings WHERE deal_id = $1`, [TROUBLED]);
+      const result = await submit(client, { evidenceType: 'billing.invoice_line', payload: line('1'), citation: { url: 'https://billing.example/invoices/1', quote: 'Line 1: 1,200.50 USD (synthetic)' } });
+      expect(result.isError, text(result)).toBeFalsy();
+      const body = json(result);
+      expect(body).toMatchObject({ evidenceType: 'billing.invoice_line', recordId: `agent-${suffix}-1`, outcome: 'CREATED', trustLevel: 2, visibility: 'BUYER_ONLY' });
+      expect(body['label']).toMatch(/^Submitted through MCP by .+ via claude\.example$/);
+
+      const stored = (await db.owner.query(
+        `SELECT e.source_system, e.canonical, c.provider, c.display_name, c.config, c.mode::text AS mode FROM evidence_items e JOIN connections c ON c.id = e.connection_id WHERE e.id = $1`,
+        [body['evidenceId']],
+      )).rows[0] as { source_system: string; canonical: Body; provider: string; display_name: string; config: Body; mode: string };
+      expect(stored).toMatchObject({ source_system: 'mcp-agent', provider: 'external-agent', display_name: body['label'], mode: 'LIVE', config: { kind: 'external_agent', clientId: CIMD, trustLevel: 2, documentary: false } });
+      expect(stored.canonical).toMatchObject({ amount: '1200.5', currency: 'USD', citation_url: 'https://billing.example/invoices/1' });
+
+      // It appears in the pact's Evidence view, with its lineage back to the client.
+      const listed = await call('GET', `/v1/deals/${TROUBLED}/evidence?recordId=agent-${suffix}-1`, undefined, session);
+      expect(listed.status).toBe(200);
+      expect((listed.body['items'] as Body[]).map((item) => item['id'])).toEqual([body['evidenceId']]);
+      const lineage = await call('GET', `/v1/deals/${TROUBLED}/evidence/${body['evidenceId'] as string}/lineage`, undefined, session);
+      expect(lineage.body).toMatchObject({ connection: { provider: 'external-agent', displayName: body['label'] }, citations: [{ locator: { kind: 'provider_record', system: 'mcp-agent', site: 'claude.example' } }] });
+
+      // The same record again stores nothing new; one connection per client and person.
+      const again = json(await submit(client, { evidenceType: 'billing.invoice_line', payload: line('1'), citation: { url: 'https://billing.example/invoices/1', quote: 'Line 1: 1,200.50 USD (synthetic)' } }));
+      expect(again).toMatchObject({ outcome: 'UNCHANGED', evidenceId: body['evidenceId'] });
+      expect(await count(`SELECT count(*)::int AS n FROM connections WHERE deal_id = $1 AND provider = 'external-agent' AND config->>'clientId' = $2`, [TROUBLED, CIMD])).toBe(1);
+
+      // Never a finding by itself.
+      expect(await count(`SELECT count(*)::int AS n FROM findings WHERE deal_id = $1`, [TROUBLED])).toBe(findingsBefore);
+
+      // Audited with the client and the outcome; no payload.
+      const audited = await audits(CIMD);
+      expect(audited.map((row) => row.target_id)).toEqual(expect.arrayContaining([`billing.invoice_line · CREATED · ${CIMD}`, `billing.invoice_line · UNCHANGED · ${CIMD}`]));
+      expect(JSON.stringify(audited)).not.toContain('1200');
+      expect(await count(`SELECT count(*)::int AS n FROM audit_events WHERE action = 'mcp.tool_called' AND target_id = $1`, [`submit_evidence · ${CIMD}`])).toBeGreaterThanOrEqual(2);
+    });
+
+    it('refuses unregistered and unknown types, people data, source code and oversized payloads — each audited', async () => {
+      const client = await mcp((await connect(CIMD, await signIn('lead@charlie.example'), 'mcp:read mcp:propose')).access_token);
+      const before = await count(`SELECT count(*)::int AS n FROM evidence_items WHERE deal_id = $1`, [TROUBLED]);
+      const cases: [Body, RegExp, string][] = [
+        // A real import type with no registered valuation direction: it could never produce a finding.
+        [{ evidenceType: 'multifamily.unit', payload: { unit_id: `agent-${suffix}` } }, /no registered valuation direction/, 'NOT_REGISTERED'],
+        [{ evidenceType: 'made.up', payload: { id: '1' } }, /not an evidence type/, 'UNKNOWN_EVIDENCE_TYPE'],
+        [{ evidenceType: 'services.headcount_month', payload: { month: '2026-10' } }, /describes people/, 'PEOPLE_DATA'],
+        [{ evidenceType: 'billing.invoice_line', payload: line('2', { customer_name: 'jane.doe@acme.example' }) }, /contact details/, 'PEOPLE_DATA'],
+        [{ evidenceType: 'billing.invoice_line', payload: { ...line('3'), salary: '90000' } }, /Not a field|pay data/, 'INVALID_PAYLOAD'],
+        [{ evidenceType: 'billing.invoice_line', payload: line('4'), citation: { document: 'billing.ts', quote: 'function bill(customer) { return charge(customer); }' } }, /source code/, 'SOURCE_CODE'],
+        [{ evidenceType: 'billing.invoice_line', payload: line('5', { customer_id: 'x'.repeat(600) }) }, /payload/, 'INVALID_INPUT'],
+        [{ evidenceType: 'billing.invoice_line', payload: line('6', { amount: 'a lot' }) }, /could not be read/, 'INVALID_PAYLOAD'],
+      ];
+      for (const [args, message, code] of cases) {
+        const result = await submit(client, args);
+        expect(result.isError, `${code}: ${text(result)}`).toBe(true);
+        expect(text(result), code).toMatch(message);
+      }
+      expect(await count(`SELECT count(*)::int AS n FROM evidence_items WHERE deal_id = $1`, [TROUBLED])).toBe(before);
+      const outcomes = (await audits(CIMD)).filter((row) => row.outcome === 'FAILED').map((row) => row.target_id.split(' · ')[1]);
+      for (const code of ['NOT_REGISTERED', 'UNKNOWN_EVIDENCE_TYPE', 'PEOPLE_DATA', 'SOURCE_CODE', 'INVALID_INPUT', 'INVALID_PAYLOAD']) expect(outcomes, code).toContain(code);
+    });
+
+    it('authorization: no draft access and another organization are refused; a seller contributor submits to the seller side only', async () => {
+      const viewer = await member('VIEWER', 'agent-viewer');
+      const viewerClient = await registerClient();
+      const denied = await submit(await mcp((await connect(viewerClient, await signIn(viewer.email), 'mcp:read mcp:propose')).access_token), { evidenceType: 'billing.invoice_line', payload: line('7') });
+      expect(denied.isError).toBe(true);
+      expect(text(denied)).toContain('Not found, or not available to you.');
+      expect(await count(`SELECT count(*)::int AS n FROM audit_events WHERE action = 'evidence.submitted' AND actor_user_id = $1 AND outcome = 'DENIED' AND deal_id = $2`, [viewer.user, TROUBLED])).toBe(1);
+
+      const other = newId();
+      const outsider = newId();
+      const outsiderEmail = `agent-outsider-${suffix}@elsewhere.example`;
+      await db.owner.query(`INSERT INTO organizations (id, name, slug, auth_method, updated_at) VALUES ($1, 'Agent elsewhere (synthetic)', $2, 'EMAIL_CODE', now())`, [other, `agent-elsewhere-${suffix}`]);
+      await db.owner.query(`INSERT INTO organization_flags (organization_id, mcp_enabled) VALUES ($1, true)`, [other]);
+      await db.owner.query(`INSERT INTO users (id, auth0_subject, display_name, email) VALUES ($1, $2, 'Outsider (synthetic)', $3)`, [outsider, `pactlab|${outsider}`, outsiderEmail]);
+      await db.owner.query(`INSERT INTO organization_memberships (id, organization_id, user_id, role) VALUES ($1, $2, $3, 'ORG_OWNER')`, [newId(), other, outsider]);
+      const elsewhereClient = await registerClient();
+      const foreign = await submit(await mcp((await connect(elsewhereClient, await signIn(outsiderEmail), 'mcp:read mcp:propose')).access_token), { evidenceType: 'billing.invoice_line', payload: line('8') });
+      expect(foreign.isError).toBe(true);
+      // Audited in the caller's own organization, never on the other's pact.
+      expect(await audits(elsewhereClient)).toEqual([expect.objectContaining({ organization_id: other, deal_id: null, outcome: 'DENIED' })]);
+
+      const sellerClient = await registerClient();
+      const contributor = await member('TARGET_CONTRIBUTOR', 'agent-seller');
+      const seller = await mcp((await connect(sellerClient, await signIn(contributor.email), 'mcp:read mcp:propose')).access_token);
+      const submitted = await submit(seller, { evidenceType: 'billing.invoice_line', payload: line('9') });
+      expect(submitted.isError, text(submitted)).toBeFalsy();
+      expect(json(submitted)).toMatchObject({ visibility: 'SHARED', label: expect.stringContaining('agent-seller (synthetic)') });
+      expect(await count(`SELECT count(*)::int AS n FROM evidence_items WHERE deal_id = $1 AND source_record_id LIKE $2`, [TROUBLED, `agent-${suffix}-%`])).toBe(2);
+      expect(await count(`SELECT count(*)::int AS n FROM evidence_items WHERE deal_id = $1 AND source_record_id = $2 AND visibility = 'SHARED'`, [TROUBLED, `agent-${suffix}-9`])).toBe(1);
+    });
+
+    it('rate limits per person and per pact', async () => {
+      const analyst = await member('ANALYST', 'agent-analyst');
+      const client = await mcp((await connect(await registerClient(), await signIn(analyst.email), 'mcp:read mcp:propose')).access_token);
+      const first = await submit(client, { evidenceType: 'billing.invoice_line', payload: line('10') });
+      expect(first.isError, text(first)).toBeFalsy();
+      const connection = ((await db.owner.query(`SELECT id::text FROM connections WHERE deal_id = $1 AND provider = 'external-agent' AND created_by = $2`, [TROUBLED, analyst.user])).rows[0] as { id: string }).id;
+      // Earlier submissions in the window, as their sync runs record them.
+      const fill = (n: number, by: string) =>
+        db.owner.query(
+          `INSERT INTO sync_runs (id, organization_id, deal_id, connection_id, connector_version, idempotency_key, status, requested_by, correlation_id)
+           SELECT gen_random_uuid(), $1, $2, $3, 'external-agent-1', 'agent-fill-' || gen_random_uuid(), 'SUCCEEDED', $4, 'fill' FROM generate_series(1, $5)`,
+          [CHARLIE, TROUBLED, connection, by, n],
+        );
+      const age = () => db.owner.query(`UPDATE sync_runs SET created_at = now() - interval '2 hours' WHERE connection_id = $1`, [connection]);
+      try {
+        await fill(59, analyst.user);
+        const person = await submit(client, { evidenceType: 'billing.invoice_line', payload: line('11') });
+        expect(person.isError).toBe(true);
+        expect(text(person)).toContain('Too many submissions from you');
+        await age();
+        await fill(199, newId());
+        const deal = await submit(client, { evidenceType: 'billing.invoice_line', payload: line('12') });
+        expect(deal.isError).toBe(true);
+        expect(text(deal)).toContain('Too many submissions on this pact');
+        expect(await count(`SELECT count(*)::int AS n FROM audit_events WHERE action = 'evidence.submitted' AND actor_user_id = $1 AND target_id LIKE '%RATE_LIMITED%'`, [analyst.user])).toBe(2);
+      } finally {
+        await age();
+      }
+    });
+  });
+
   it('switching MCP off gives 403; disconnecting in Settings ends access (401)', async () => {
     const session = await signIn('lead@charlie.example');
     const tokens = await connect(await registerClient(), session);
