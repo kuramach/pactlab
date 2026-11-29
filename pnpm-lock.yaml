@@ -482,9 +482,15 @@ importers:
       globals:
         specifier: 17.13.0
         version: 17.13.0
+      pdf-lib:
+        specifier: 1.17.1
+        version: 1.17.1
       tailwindcss:
         specifier: 4.3.3
         version: 4.3.3
+      tsx:
+        specifier: 4.23.15
+        version: 4.23.15
       typescript:
         specifier: 6.0.3
         version: 6.0.3
