@@ -63,6 +63,9 @@ export function verifyStripeEvent(stripe: Stripe, rawBody: string, signature: st
         subscriptionId: idOf(session.subscription),
         // A subscription's money arrives with its invoice; a one-time purchase is collected here.
         collected: session.mode === 'payment' && session.payment_status === 'paid' ? collected(session.amount_total, session.currency, session.payment_intent, at(event.created)) : null,
+        // A pact quote's checkout (T-177c) names the quote and the pact it buys.
+        quoteId: session.metadata?.['quoteId'] ?? null,
+        dealId: session.metadata?.['dealId'] ?? null,
       };
     }
     case 'invoice.paid':
@@ -88,6 +91,22 @@ export function verifyStripeEvent(stripe: Stripe, rawBody: string, signature: st
     default:
       return { id: event.id, type: 'ignored', stripeType: event.type };
   }
+}
+
+/**
+ * A decimal amount to Stripe's integer minor units at the currency's own minor unit (JPY none, so "12500"
+ * is 12500), without floating point. Trailing zeros past the minor unit are accepted ("12500.000000");
+ * any other digit there is refused, never rounded away.
+ */
+export function toMinorUnits(amount: string, currency: string): number {
+  const digits = currencyMinorUnits(currency);
+  const match = /^(\d{1,15})(?:\.(\d{1,12}))?$/.exec(amount);
+  if (!match) throw new Error('Amount must be a non-negative decimal');
+  const fraction = match[2] ?? '';
+  if (/[1-9]/.test(fraction.slice(digits))) throw new Error(`${currency.toUpperCase()} has ${digits} minor digits; ${amount} has more`);
+  const minor = BigInt(match[1] ?? '0') * 10n ** BigInt(digits) + BigInt(fraction.slice(0, digits).padEnd(digits, '0') || '0');
+  if (minor > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error('Amount is too large');
+  return Number(minor);
 }
 
 /** "12.50" → 1250 without floating point (two-decimal currencies, as Pactlab prices). */

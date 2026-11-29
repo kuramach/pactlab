@@ -1,7 +1,7 @@
 import { ForbiddenException, Inject, Injectable, NotFoundException, Optional, ServiceUnavailableException, UnprocessableEntityException } from '@nestjs/common';
-import { BillingSignatureError, FixtureBillingProvider, type BillingEvent, type BillingProvider } from '@pactlab/connectors';
+import { BillingSignatureError, FixtureBillingProvider, type BillingEvent, type BillingProvider, type ItemizedCheckout } from '@pactlab/connectors';
 import type { AdminBillingAccountView, BillingPlanKey, BillingPlanView, BillingView, CreatePromoCodeInput, Page, PromoCheckView, PromoCodeView } from '@pactlab/contracts';
-import { appendAuditEvent, billing, OperatorRequiredError, promoCodes, withTenant, type BillingPlanRow, type PactCreditKind, type PrismaClient, type PromoCodeRow } from '@pactlab/db';
+import { appendAuditEvent, billing, OperatorRequiredError, pactQuotes, promoCodes, withTenant, type BillingPlanRow, type PactCreditKind, type PrismaClient, type PromoCodeRow } from '@pactlab/db';
 import { COMPANY_TYPE_LABELS, type CompanyType, type TenantContext } from '@pactlab/domain';
 import type { Logger } from '@pactlab/observability';
 import { keyedHash } from '../email-login/client-address';
@@ -151,6 +151,37 @@ export class BillingService {
     return { url: session.url };
   }
 
+  /**
+   * Stripe Checkout for a stored pact quote (T-177c, called by pact pricing once it has checked the quote):
+   * a one-time payment of the quote's itemized lines in its currency. The session names the quote and its
+   * pact, so the verified payment consumes the quote; it grants no plan credit.
+   */
+  async checkoutQuote(tenant: TenantContext, input: { quoteId: string; dealId: string; itemized: ItemizedCheckout; total: string }, email: string | null): Promise<{ url: string }> {
+    BillingService.admin(tenant);
+    const state = await billing.state(this.prisma, tenant.organizationId, tenant.userId);
+    const back = new URL(`/deals/${input.dealId}`, this.deps.appOrigin);
+    const done = new URL(back);
+    done.searchParams.set('billing', 'returned');
+    const session = await this.deps.provider.createCheckout({
+      organizationId: tenant.organizationId,
+      planKey: 'PACT',
+      priceId: null,
+      itemized: input.itemized,
+      metadata: { quoteId: input.quoteId, dealId: input.dealId },
+      mode: 'payment',
+      customerId: state?.stripeCustomerId ?? null,
+      email,
+      promotionCodeId: null,
+      successUrl: done.toString(),
+      cancelUrl: back.toString(),
+      automaticTax: this.deps.automaticTax,
+      expected: { amount: input.total, currency: input.itemized.currency },
+    });
+    if (session.customerId) await billing.linkCustomer(this.prisma, tenant.organizationId, session.customerId);
+    await this.audit(tenant, 'billing.checkout_started', input.quoteId);
+    return { url: session.url };
+  }
+
   /** The reseller discount as a Stripe promotion code, created once per terms version. */
   private async partnerDiscount(organizationId: string): Promise<{ promotionCodeId: string; percent: string } | null> {
     const discount = await this.resellers?.checkoutDiscount(organizationId);
@@ -202,7 +233,8 @@ export class BillingService {
         if (!event.organizationId) return;
         if (event.customerId) await billing.linkCustomer(this.prisma, event.organizationId, event.customerId);
         if (event.mode === 'payment') {
-          if (event.paid && event.planKey) await billing.grantPurchase(this.prisma, event.organizationId, event.planKey, event.id, event.collected?.paymentIntentId ?? null);
+          if (event.paid && event.quoteId && event.dealId) await this.consumeQuote(event.organizationId, event.quoteId, event.dealId, event.collected?.paymentIntentId ?? null);
+          else if (event.paid && event.planKey) await billing.grantPurchase(this.prisma, event.organizationId, event.planKey, event.id, event.collected?.paymentIntentId ?? null);
           if (event.collected) await this.resellers?.onCollected(event.organizationId, event.collected.paymentIntentId ? `pi:${event.collected.paymentIntentId}` : `evt:${event.id}`, event.collected);
           return;
         }
@@ -217,7 +249,11 @@ export class BillingService {
       }
       case 'charge.refunded':
         // A one-time purchase refunded in full voids its credit while unused (T-087b); a pact it already paid for keeps its live period.
-        if (event.fullyRefunded && event.paymentIntentId) await billing.voidRefunded(this.prisma, event.paymentIntentId);
+        // A refunded quote purchase (T-177c) voids its promo redemption too, so the code's caps and reporting stay right.
+        if (event.fullyRefunded && event.paymentIntentId) {
+          await billing.voidRefunded(this.prisma, event.paymentIntentId);
+          await pactQuotes.voidRefunded(this.prisma, event.paymentIntentId);
+        }
         await this.resellers?.onRefunded(event.id, event.paymentIntentId, event.refunded, event.at);
         return;
       case 'invoice.failed':
@@ -242,6 +278,16 @@ export class BillingService {
       case 'ignored':
         return;
     }
+  }
+
+  /**
+   * A paid quote (T-177c) is consumed against its pact: its promo redemption is counted now. A replay finds
+   * the quote already consumed and changes nothing. Any other refusal (the promo's last use taken while the
+   * buyer paid) is logged for an operator: Stripe has the money, so the payment itself is never undone here.
+   */
+  private async consumeQuote(organizationId: string, quoteId: string, dealId: string, paymentIntentId: string | null): Promise<void> {
+    const result = await pactQuotes.consume(this.prisma, organizationId, quoteId, dealId, paymentIntentId);
+    if (result !== 'CONSUMED' && result !== 'NOT_OPEN') this.logger.warn({ organizationId, quoteId, dealId, result }, 'paid quote not consumed');
   }
 
   /** Mirror a subscription from Stripe itself (the source of truth). */

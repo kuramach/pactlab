@@ -1,7 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import Stripe from 'stripe';
-import { currencyMinorUnits } from '@pactlab/domain/money';
-import { verifyStripeEvent } from './stripe-events';
+import { toMinorUnits, verifyStripeEvent } from './stripe-events';
 import type { BillingEvent, BillingProvider, CheckoutRequest, DiscountRequest, SubscriptionSnapshot } from './types';
 
 /** A signed webhook delivery, as Stripe would send it. */
@@ -13,11 +12,16 @@ export interface FixtureDelivery {
 const id = (prefix: string) => `${prefix}_fixture_${randomBytes(9).toString('hex')}`;
 const now = () => Math.floor(Date.now() / 1000);
 
-/** A decimal amount to Stripe's integer minor units, without floating point. */
-function toMinor(amount: string, currency: string): number {
-  const digits = currencyMinorUnits(currency);
-  const [whole = '0', fraction = ''] = amount.split('.');
-  return Number(BigInt(whole) * 10n ** BigInt(digits) + BigInt(fraction.padEnd(digits, '0').slice(0, digits) || '0'));
+const toMinor = toMinorUnits;
+
+/** What Stripe collects on a session: an itemized one charges its lines less its coupon, as Checkout does. */
+function charged(request: CheckoutRequest): { amount: number; currency: string } | null {
+  if (request.itemized) {
+    const { currency, lines, discount } = request.itemized;
+    const gross = lines.reduce((sum, line) => sum + toMinor(line.amount, currency), 0);
+    return { amount: Math.max(0, gross - (discount ? toMinor(discount.amount, currency) : 0)), currency: currency.toLowerCase() };
+  }
+  return request.expected ? { amount: toMinor(request.expected.amount, request.expected.currency), currency: request.expected.currency.toLowerCase() } : null;
 }
 
 /**
@@ -37,6 +41,9 @@ export class FixtureBillingProvider implements BillingProvider {
   ) {}
 
   async createCheckout(request: CheckoutRequest): Promise<{ url: string; customerId: string | null }> {
+    if (!request.itemized && !request.priceId) throw new Error('A checkout needs a price or itemized lines');
+    // The same minor-unit check Stripe's adapter makes, so a JPY amount with sen fails here too.
+    if (request.itemized) charged(request);
     const session = id('cs');
     const customerId = request.customerId ?? id('cus');
     this.sessions.set(session, { ...request, customerId });
@@ -77,8 +84,8 @@ export class FixtureBillingProvider implements BillingProvider {
     const session = this.sessions.get(sessionId);
     if (!session) throw new Error('Unknown fixture checkout session');
     this.sessions.delete(sessionId);
-    const metadata = { organizationId: session.organizationId, planKey: session.planKey };
-    const money = session.expected ? { amount: toMinor(session.expected.amount, session.expected.currency), currency: session.expected.currency.toLowerCase() } : null;
+    const metadata = { ...session.metadata, organizationId: session.organizationId, planKey: session.planKey };
+    const money = charged(session);
     const paymentIntent = id('pi');
     if (session.mode === 'payment') {
       return [this.sign('checkout.session.completed', { id: sessionId, object: 'checkout.session', mode: 'payment', payment_status: 'paid', client_reference_id: session.organizationId, metadata, customer: session.customerId, subscription: null, amount_total: money?.amount ?? null, currency: money?.currency ?? null, payment_intent: paymentIntent })];

@@ -403,8 +403,20 @@ export const pactQuotes = {
   },
 
   /** The pact is bought on this quote: its promo is counted now, under its caps (T-177c wires checkout to it). */
-  async consume(prisma: PrismaClient, organizationId: string, id: string, dealId: string): Promise<QuoteConsumeResult> {
-    const [row] = await asApp(prisma, (tx) => tx.$queryRaw<{ result: QuoteConsumeResult }[]>`SELECT app_pricing_quote_consume(${organizationId}::uuid, ${id}::uuid, ${dealId}::uuid) AS result`);
+  async consume(prisma: PrismaClient, organizationId: string, id: string, dealId: string, paymentIntentId: string | null = null): Promise<QuoteConsumeResult> {
+    const [row] = await asApp(prisma, (tx) =>
+      tx.$queryRaw<{ result: QuoteConsumeResult }[]>`SELECT app_pricing_quote_consume(${organizationId}::uuid, ${id}::uuid, ${dealId}::uuid, ${paymentIntentId}::text) AS result`,
+    );
     return row?.result ?? 'UNKNOWN';
+  },
+
+  /**
+   * A fully refunded quote purchase (T-177c, following T-087b): the quote becomes VOIDED and its promo
+   * redemption is voided, so the code's caps and reporting stop counting it; the pact keeps its live period.
+   * VOIDED (now or on an earlier delivery) or NONE when no quote was paid by that payment.
+   */
+  async voidRefunded(prisma: PrismaClient, paymentIntentId: string): Promise<'VOIDED' | 'NONE'> {
+    const [row] = await asApp(prisma, (tx) => tx.$queryRaw<{ result: 'VOIDED' | 'NONE' }[]>`SELECT app_pricing_quote_void_refunded(${paymentIntentId}) AS result`);
+    return row?.result ?? 'NONE';
   },
 };

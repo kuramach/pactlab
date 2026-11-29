@@ -3393,6 +3393,8 @@ model PactQuote {
   expiresAt       DateTime  @map("expires_at") @db.Timestamptz(3)
   status          String    @default("OPEN")
   consumedAt      DateTime? @map("consumed_at") @db.Timestamptz(3)
+  stripePaymentIntentId String? @unique(map: "pact_quotes_payment_intent_key") @map("stripe_payment_intent_id")
+  voidedAt        DateTime? @map("voided_at") @db.Timestamptz(3)
 
   organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict, map: "pact_quotes_organization_fkey")
   bookVersion  PriceBookVersion        @relation(fields: [bookVersionId], references: [id], onDelete: Restrict, map: "pact_quotes_version_fkey")
