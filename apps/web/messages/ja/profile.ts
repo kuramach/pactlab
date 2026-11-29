@@ -38,6 +38,7 @@ export const profile: Localized<typeof source> = {
     LINE_LOGIN_FAILED: 'LINE ログインが完了しませんでした。「LINE を接続」からもう一度お試しください。',
     LINK_EXPIRED: 'この LINE サインインは期限切れか、すでに使用されています。「LINE を接続」からもう一度お試しください。',
     LINE_ALLOWANCE_REACHED: '今月の LINE メッセージの上限に達しました。通知は引き続きメールで届きます。LINE は来月再開します。',
+    RATE_LIMITED: 'この1時間にテストメッセージを3回送信しました。しばらくしてからもう一度お試しください。',
   },
   name: { title: '名前', description: 'レビュー、承認、監査ログに表示される名前です。' },
   email: {
