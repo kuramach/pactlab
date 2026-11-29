@@ -151,7 +151,9 @@ export function isBuyerSideRole(role: DealRole): boolean {
   return !isCounterpartyRole(role);
 }
 
-export function canSeeEvidence(role: DealRole, visibility: EvidenceVisibility): boolean {
+export function canSeeEvidence(role: DealRole, visibility: StoredEvidenceVisibility): boolean {
+  // A verified-source pull is the seller's party's to read; the buyer side sees it only through staged disclosure (ADR 0078).
+  if (visibility === SELLER_RESTRICTED_VISIBILITY) return !isBuyerSideRole(role);
   return visibility === 'SHARED' || isBuyerSideRole(role);
 }
 

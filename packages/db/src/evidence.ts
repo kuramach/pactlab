@@ -5,6 +5,7 @@ import type {
   EvidenceLineage,
   EvidenceVisibility,
   SourceLocator,
+  StoredEvidenceVisibility,
 } from '@pactlab/domain';
 import type { Prisma, TransactionClient } from './client';
 import { ACTIVE_EVIDENCE } from './withdrawal';
@@ -19,7 +20,7 @@ export interface ConnectionRecord {
   credentialRef: string | null;
   config: Prisma.JsonValue;
   status: 'ACTIVE' | 'DISABLED';
-  evidenceVisibility: EvidenceVisibility;
+  evidenceVisibility: StoredEvidenceVisibility;
   createdBy: string;
   createdAt: Date;
   updatedAt: Date;
