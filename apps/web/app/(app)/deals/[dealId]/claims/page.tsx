@@ -3,32 +3,24 @@ import type { Finding } from '@pactlab/domain';
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet } from '../../_lib/api';
 import { isUuidParam } from '../../_lib/filters';
 import { OutcomeBanner } from '../../_lib/outcome';
 import { ApiState } from '../../_lib/states';
 import { createClaim, updateClaim } from './actions';
-import { CLAIM_VERDICT, HAND_SOURCED_HELP } from '../../_lib/seller-claims';
+import { CLAIM_VERDICT } from '../../_lib/seller-claims';
 
 export const dynamic = 'force-dynamic';
 
 const inputClass = 'w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring';
 
-const OUTCOMES: Record<string, string> = {
-  'ok-go': 'Screening said go: the pact is in Diligence, and each red flag is now a claim to verify below.',
-  'ok-created': 'Claim added.',
-  'ok-updated': 'Claim updated.',
-  'invalid-statement': 'Write the claim in a few words (3 to 1,000 characters).',
-  'invalid-RATIONALE_REQUIRED': 'Say what the evidence showed before marking a claim verified or contradicted.',
-  'invalid-LINK_NOT_FOUND': 'A linked finding is not in this deal any more — reload and try again.',
-  conflict: 'Someone else changed this claim in the meantime — reload and try again.',
-  forbidden: 'Your role cannot change claims on this deal.',
-};
-
 const STATUS_LOOK = CLAIM_VERDICT;
 
 /** Diligence: what the seller says, tested against what the evidence shows. */
 export default async function ClaimsPage({ params, searchParams }: { params: Promise<{ dealId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const t = await getI18n();
+  const c = t.m.claims;
   const { dealId } = await params;
   if (!isUuidParam(dealId)) notFound();
   const search = await searchParams;
@@ -49,21 +41,20 @@ export default async function ClaimsPage({ params, searchParams }: { params: Pro
   return (
     <div className="flex max-w-5xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">Seller statements</h2>
+        <h2 className="text-lg font-semibold tracking-tight">{c.title}</h2>
         <p className="text-sm text-muted-foreground">
-          What the seller asserts — in the CIM, on management calls, in the data room — tested against the evidence. {counts['UNVERIFIED']} not checked yet · {counts['VERIFIED']} confirmed ·{' '}
-          {counts['CONTRADICTED']} contradicted. Each verdict also shows on the findings it is linked to.
+          {t.fill(c.description, { unverified: counts['UNVERIFIED'] ?? 0, verified: counts['VERIFIED'] ?? 0, contradicted: counts['CONTRADICTED'] ?? 0 })}
         </p>
       </div>
-      <OutcomeBanner outcome={typeof outcome === 'string' ? outcome : undefined} messages={OUTCOMES} />
+      <OutcomeBanner outcome={typeof outcome === 'string' ? outcome : undefined} messages={c.outcomes} />
       {linkableTotal > linkable.length || findingQuery ? (
         <form method="get" role="search" className="flex flex-wrap items-end gap-2 text-sm">
           <label className="flex flex-col gap-1 font-medium">
-            Find a finding to link
-            <input name="finding" defaultValue={findingQuery} maxLength={200} placeholder="Words in its title" className={inputClass} />
+            {c.findFinding}
+            <input name="finding" defaultValue={findingQuery} maxLength={200} placeholder={c.findPlaceholder} className={inputClass} />
           </label>
           <Button type="submit" size="sm" variant="outline">
-            Search
+            {c.search}
           </Button>
         </form>
       ) : null}
@@ -71,20 +62,20 @@ export default async function ClaimsPage({ params, searchParams }: { params: Pro
       {claims.data.canEdit ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Add a claim</CardTitle>
+            <CardTitle className="text-base">{c.addTitle}</CardTitle>
           </CardHeader>
           <CardContent>
             <form action={createClaim.bind(null, dealId)} className="grid gap-3 sm:grid-cols-[2fr_1fr_auto] sm:items-end">
               <label className="flex flex-col gap-1 text-sm font-medium">
-                What the seller says
-                <input name="statement" required minLength={3} maxLength={1000} placeholder="e.g. Net revenue retention is above 120%" className={inputClass} />
+                {c.saysLabel}
+                <input name="statement" required minLength={3} maxLength={1000} placeholder={c.saysPlaceholder} className={inputClass} />
               </label>
               <label className="flex flex-col gap-1 text-sm font-medium">
-                Where it was said
-                <input name="source" maxLength={300} placeholder="e.g. CIM p.12, management call 3 Oct" className={inputClass} />
+                {c.whereLabel}
+                <input name="source" maxLength={300} placeholder={c.wherePlaceholder} className={inputClass} />
               </label>
               <Button type="submit" size="sm">
-                Add claim
+                {c.add}
               </Button>
             </form>
           </CardContent>
@@ -92,32 +83,32 @@ export default async function ClaimsPage({ params, searchParams }: { params: Pro
       ) : null}
 
       {claims.data.items.length === 0 ? (
-        <EmptyState title="No claims yet" description="Add what the seller asserts; red flags from screening arrive here when the pact goes into diligence." />
+        <EmptyState title={c.emptyTitle} description={c.emptyDescription} />
       ) : (
-        <ul className="flex flex-col gap-3" aria-label="Claims">
+        <ul className="flex flex-col gap-3" aria-label={c.listAria}>
           {claims.data.items.map((claim) => (
             <li key={claim.id}>
               <Card>
                 <CardHeader className="flex flex-col gap-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant={STATUS_LOOK[claim.status].variant}>{STATUS_LOOK[claim.status].label}</Badge>
-                    {claim.origin === 'SCREENING_RED_FLAG' ? <Badge>From screening</Badge> : null}
+                    <Badge variant={STATUS_LOOK[claim.status].variant}>{t.m.common.claims.verdicts[claim.status].label}</Badge>
+                    {claim.origin === 'SCREENING_RED_FLAG' ? <Badge>{c.fromScreening}</Badge> : null}
                     {claim.origin === 'HAND_SOURCED' ? (
-                      <Badge variant="draft" title={HAND_SOURCED_HELP}>
-                        Hand-sourced
+                      <Badge variant="draft" title={t.m.common.claims.handSourcedHelp}>
+                        {t.m.common.claims.handSourced}
                       </Badge>
                     ) : null}
                     <CardTitle className="text-base">{claim.statement}</CardTitle>
                   </div>
                   <CardDescription>
-                    {claim.source ?? 'Source not recorded'} · v{claim.version} by {claim.updatedByName ?? 'a team member'}
+                    {t.fill(c.byline, { source: claim.source ?? c.sourceNotRecorded, version: claim.version, name: claim.updatedByName ?? c.teamMember })}
                     {claim.rationale ? ` · “${claim.rationale}”` : ''}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-3 text-sm">
                   {claim.findings.length > 0 ? (
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-muted-foreground">Findings:</span>
+                      <span className="text-muted-foreground">{c.findingsLabel}</span>
                       {claim.findings.map((finding) => (
                         <Link key={finding.id} href={`/deals/${dealId}/findings/${finding.id}`}>
                           <Badge variant="evidence">{finding.title}</Badge>
@@ -127,27 +118,27 @@ export default async function ClaimsPage({ params, searchParams }: { params: Pro
                   ) : null}
                   {claims.data.canEdit ? (
                     <details>
-                      <summary className="cursor-pointer font-semibold text-indigo-ink">Test against evidence</summary>
+                      <summary className="cursor-pointer font-semibold text-indigo-ink">{c.test}</summary>
                       <form action={updateClaim.bind(null, dealId, claim.id)} className="mt-3 grid gap-3 sm:grid-cols-2">
                         <input type="hidden" name="expectedVersion" value={claim.version} />
                         <label className="flex flex-col gap-1 font-medium">
-                          Status
+                          {c.status}
                           <select name="status" defaultValue={claim.status} className={inputClass}>
-                            <option value="UNVERIFIED">Not checked yet</option>
-                            <option value="VERIFIED">Verified by the evidence</option>
-                            <option value="CONTRADICTED">Contradicted by the evidence</option>
+                            <option value="UNVERIFIED">{c.statusUnverified}</option>
+                            <option value="VERIFIED">{c.statusVerified}</option>
+                            <option value="CONTRADICTED">{c.statusContradicted}</option>
                           </select>
                         </label>
                         <label className="flex flex-col gap-1 font-medium">
-                          What the evidence shows
+                          {c.rationale}
                           <input name="rationale" defaultValue={claim.rationale ?? ''} maxLength={2000} className={inputClass} />
                         </label>
                         {optionsFor(claim).length > 0 ? (
                           <fieldset className="flex flex-col gap-1 sm:col-span-2">
-                            <legend className="mb-1 font-medium">Findings it produced</legend>
+                            <legend className="mb-1 font-medium">{c.produced}</legend>
                             {linkableTotal > linkable.length || findingQuery ? (
                               <span className="text-xs text-muted-foreground">
-                                {findingQuery ? `${linkableTotal} open findings match “${findingQuery}”.` : `Showing the first ${linkable.length} of ${linkableTotal} open findings.`} Search above the list of claims to find another.
+                                {findingQuery ? t.fill(c.matching, { total: linkableTotal, query: findingQuery }) : t.fill(c.showing, { shown: linkable.length, total: linkableTotal })}
                               </span>
                             ) : null}
                             {optionsFor(claim).map((finding) => (
@@ -160,7 +151,7 @@ export default async function ClaimsPage({ params, searchParams }: { params: Pro
                         ) : null}
                         <div>
                           <Button type="submit" size="sm">
-                            Save
+                            {c.save}
                           </Button>
                         </div>
                       </form>

@@ -4,6 +4,7 @@ import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../../../../_components/pager';
 import { apiGet } from '../../../_lib/api';
+import { getI18n } from '../../../../../../lib/i18n/server';
 import { ApiState } from '../../../_lib/states';
 import { activityHref, peoplePageHref } from '../view';
 import { formatMonth } from '@pactlab/domain';
@@ -49,7 +50,7 @@ interface ActivityView {
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const monthLabel = (value: string) => formatMonth(value, { style: 'long' });
 const day = (iso: string | null) => (iso ? iso.slice(0, 10) : '—');
-const STATUS: Record<string, string> = { TO_DO: 'To do', IN_PROGRESS: 'In progress', DONE: 'Done' };
+const STATUS_KEYS = { TO_DO: 'todo', IN_PROGRESS: 'inProgress', DONE: 'done' } as const;
 const shift = (value: string, months: number) => {
   const date = new Date(`${value}-01T00:00:00Z`);
   date.setUTCMonth(date.getUTCMonth() + months);
@@ -70,12 +71,15 @@ const Out = ({ href, children }: { href: string | null; children: React.ReactNod
  * out only to real systems (a live connection, or the recorded apache/kafka data).
  */
 export default async function EngineeringActivityPage({ params, searchParams }: { params: Promise<{ dealId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const t = await getI18n();
+  const c = t.m.engineering.activity;
+  const STATUS: Record<string, string> = { TO_DO: c.todo, IN_PROGRESS: c.inProgress, DONE: c.done };
   const { dealId } = await params;
   const search = await searchParams;
   const kind = search['kind'] === 'delivery' ? 'delivery' : 'code';
   const month = typeof search['month'] === 'string' && MONTH.test(search['month']) ? search['month'] : new Date().toISOString().slice(0, 7);
   const type = typeof search['type'] === 'string' && ['Story', 'Bug', 'Task'].includes(search['type']) ? search['type'] : undefined;
-  const status = typeof search['status'] === 'string' && Object.hasOwn(STATUS, search['status']) ? search['status'] : undefined;
+  const status = typeof search['status'] === 'string' && Object.hasOwn(STATUS_KEYS, search['status']) ? search['status'] : undefined;
   const position = readPage(search);
   const query = new URLSearchParams({ kind, month, ...(type ? { type } : {}), ...(status ? { status } : {}) });
   const result = await apiGet<ActivityView>(`/v1/deals/${dealId}/engineering/activity?${query.toString()}&${pageApiQuery(position)}`);
@@ -88,13 +92,13 @@ export default async function EngineeringActivityPage({ params, searchParams }: 
     <div className="flex max-w-6xl flex-col gap-6">
       <header className="flex flex-col gap-2">
         <Link href={`/deals/${dealId}/engineering`} className="text-sm text-muted-foreground hover:underline">
-          ← Engineering
+          {c.back}
         </Link>
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="mr-auto text-lg font-semibold tracking-tight">
-            {kind === 'delivery' ? 'Jira issues resolved' : 'Code activity'} · {monthLabel(month)}
+            {kind === 'delivery' ? c.deliveryTitle : c.codeTitle} · {monthLabel(month)}
           </h2>
-          <nav aria-label="Months" className="flex gap-3 text-sm">
+          <nav aria-label={c.monthsAria} className="flex gap-3 text-sm">
             <Link href={activityHref(dealId, kind, shift(month, -1), { type, status })} className="font-semibold text-indigo-ink hover:underline">
               ← {monthLabel(shift(month, -1))}
             </Link>
@@ -103,18 +107,18 @@ export default async function EngineeringActivityPage({ params, searchParams }: 
             </Link>
           </nav>
         </div>
-        <nav aria-label="Code or delivery" className="inline-flex w-fit rounded-lg border border-navy/10 bg-mist p-1 text-sm font-semibold">
+        <nav aria-label={c.kindAria} className="inline-flex w-fit rounded-lg border border-navy/10 bg-mist p-1 text-sm font-semibold">
           {(['code', 'delivery'] as const).map((entry) => (
             <Link key={entry} href={activityHref(dealId, entry, month)} aria-current={entry === kind ? 'page' : undefined} className={`rounded-md px-3 py-1 ${entry === kind ? 'bg-white shadow-sm' : 'text-slate-text'}`}>
-              {entry === 'code' ? 'Pull requests and commits' : 'Jira issues'}
+              {entry === 'code' ? c.codeTab : c.deliveryTab}
             </Link>
           ))}
         </nav>
         {view.health ? (
           <p className="text-sm text-slate-text">
             {kind === 'code'
-              ? `${view.health.commits} commits by ${view.health.codeContributors} people this month.`
-              : `${view.health.issuesResolved} issues and ${view.health.pointsResolved} story points resolved this month.`}
+              ? t.fill(c.codeHealth, { commits: view.health.commits, people: view.health.codeContributors })
+              : t.fill(c.deliveryHealth, { issues: view.health.issuesResolved, points: view.health.pointsResolved })}
           </p>
         ) : null}
       </header>
@@ -122,20 +126,19 @@ export default async function EngineeringActivityPage({ params, searchParams }: 
       {kind === 'code' && view.committers ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Who committed</CardTitle>
+            <CardTitle className="text-base">{c.whoTitle}</CardTitle>
             <CardDescription>
-              {view.committerCount > view.committers.length ? `The ${view.committers.length} most active of ${view.committerCount} people` : `${view.committerCount} people`}, by commits this month,
-              with the areas they worked in. Activity, not performance.
+              {t.fill(c.whoDescription, { who: view.committerCount > view.committers.length ? t.fill(c.whoMost, { shown: view.committers.length, total: view.committerCount }) : t.fill(c.whoAll, { total: view.committerCount }) })}
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <ul className="divide-y divide-border text-sm" aria-label="Committers this month">
+            <ul className="divide-y divide-border text-sm" aria-label={c.committersAria}>
               {view.committers.map((person) => (
                 <li key={person.contributorKey} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-1.5">
                   <Link href={`/deals/${dealId}/engineering/contributors/${person.contributorKey}`} className="font-bold text-indigo-ink hover:underline">
                     {person.label}
                   </Link>
-                  <span>{person.commits} commits</span>
+                  <span>{t.fill(c.commitsCount, { count: person.commits })}</span>
                   <span className="flex flex-wrap gap-1">
                     {person.areas.slice(0, 5).map((area) => (
                       <Link key={area} href={peoplePageHref(dealId, { q: '', tag: null, area, keep: false, page: 1 }, 1)}>
@@ -149,34 +152,34 @@ export default async function EngineeringActivityPage({ params, searchParams }: 
           </CardContent>
         </Card>
       ) : kind === 'code' && view.suppressed ? (
-        <p className="text-sm text-slate-text">Fewer than 5 people contribute, so who committed is not shown — it would identify people.</p>
+        <p className="text-sm text-slate-text">{c.suppressed}</p>
       ) : null}
 
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-end gap-3">
           <div className="mr-auto flex flex-col gap-1">
-            <CardTitle className="text-base">{kind === 'delivery' ? 'Issues' : 'Pull requests opened or merged'}</CardTitle>
+            <CardTitle className="text-base">{kind === 'delivery' ? c.issuesTitle : c.pullsTitle}</CardTitle>
             <CardDescription>
-              {kind === 'delivery' ? 'Each issue with the commits and pull requests that name it.' : 'Each pull request with its reviews, CI and the issues it names.'}
+              {kind === 'delivery' ? c.issuesDescription : c.pullsDescription}
             </CardDescription>
           </div>
           {kind === 'delivery' ? (
-            <form method="get" className="flex flex-wrap items-end gap-2 text-sm" aria-label="Filter issues">
+            <form method="get" className="flex flex-wrap items-end gap-2 text-sm" aria-label={c.filterAria}>
               <input type="hidden" name="kind" value="delivery" />
               <input type="hidden" name="month" value={month} />
               <label className="flex flex-col gap-1 font-medium">
-                Type
+                {c.type}
                 <select name="type" defaultValue={type ?? ''} className="rounded-md border border-border bg-background px-2 py-1.5">
-                  <option value="">All</option>
-                  <option value="Story">Story</option>
-                  <option value="Bug">Bug</option>
-                  <option value="Task">Task</option>
+                  <option value="">{c.all}</option>
+                  <option value="Story">{c.story}</option>
+                  <option value="Bug">{c.bug}</option>
+                  <option value="Task">{c.task}</option>
                 </select>
               </label>
               <label className="flex flex-col gap-1 font-medium">
-                Status
+                {c.status}
                 <select name="status" defaultValue={status ?? ''} className="rounded-md border border-border bg-background px-2 py-1.5">
-                  <option value="">All</option>
+                  <option value="">{c.all}</option>
                   {Object.entries(STATUS).map(([value, text]) => (
                     <option key={value} value={value}>
                       {text}
@@ -185,7 +188,7 @@ export default async function EngineeringActivityPage({ params, searchParams }: 
                 </select>
               </label>
               <Button type="submit" size="sm" variant="outline">
-                Filter
+                {c.filter}
               </Button>
             </form>
           ) : null}
@@ -193,20 +196,20 @@ export default async function EngineeringActivityPage({ params, searchParams }: 
         <CardContent className="overflow-x-auto p-0">
           {items.length === 0 ? (
             <div className="p-6">
-              <EmptyState title="Nothing this month" description={kind === 'delivery' ? 'No issues were resolved in this month (with these filters).' : 'No pull requests were opened or merged this month.'} />
+              <EmptyState title={c.emptyTitle} description={kind === 'delivery' ? c.emptyDelivery : c.emptyCode} />
             </div>
           ) : kind === 'delivery' ? (
-            <table className="w-full text-left text-sm" aria-label="Issues resolved this month">
+            <table className="w-full text-left text-sm" aria-label={c.issuesAria}>
               <thead className="text-xs uppercase text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-2">Issue</th>
-                  <th className="px-4 py-2">Type</th>
-                  <th className="px-4 py-2">Priority</th>
-                  <th className="px-4 py-2">Status</th>
-                  <th className="px-4 py-2">Created</th>
-                  <th className="px-4 py-2">Resolved</th>
-                  <th className="px-4 py-2">Reopened</th>
-                  <th className="px-4 py-2">Code</th>
+                  <th className="px-4 py-2">{c.issue}</th>
+                  <th className="px-4 py-2">{c.type}</th>
+                  <th className="px-4 py-2">{c.priority}</th>
+                  <th className="px-4 py-2">{c.status}</th>
+                  <th className="px-4 py-2">{c.created}</th>
+                  <th className="px-4 py-2">{c.resolved}</th>
+                  <th className="px-4 py-2">{c.reopened}</th>
+                  <th className="px-4 py-2">{c.code}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -223,7 +226,7 @@ export default async function EngineeringActivityPage({ params, searchParams }: 
                     <td className="px-4 py-2">{issue.reopenCount > 0 ? <Badge variant="danger">{issue.reopenCount}×</Badge> : '—'}</td>
                     <td className="px-4 py-2 text-xs">
                       {issue.code.length === 0 ? (
-                        <span className="text-muted-foreground">None linked</span>
+                        <span className="text-muted-foreground">{c.noneLinked}</span>
                       ) : (
                         <span className="flex flex-wrap gap-x-2">
                           {issue.code.slice(0, 6).map((link) => (
@@ -231,7 +234,7 @@ export default async function EngineeringActivityPage({ params, searchParams }: 
                               {link.kind === 'COMMIT' ? link.id.slice(0, 7) : `PR #${link.id}`}
                             </Out>
                           ))}
-                          {issue.code.length > 6 ? <span>+{issue.code.length - 6} more</span> : null}
+                          {issue.code.length > 6 ? <span>{t.fill(c.more, { count: issue.code.length - 6 })}</span> : null}
                         </span>
                       )}
                     </td>
@@ -240,17 +243,17 @@ export default async function EngineeringActivityPage({ params, searchParams }: 
               </tbody>
             </table>
           ) : (
-            <table className="w-full text-left text-sm" aria-label="Pull requests this month">
+            <table className="w-full text-left text-sm" aria-label={c.pullsAria}>
               <thead className="text-xs uppercase text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-2">Pull request</th>
-                  <th className="px-4 py-2">State</th>
-                  <th className="px-4 py-2">Author</th>
-                  <th className="px-4 py-2">Reviews</th>
-                  <th className="px-4 py-2">CI</th>
-                  <th className="px-4 py-2">Opened</th>
-                  <th className="px-4 py-2">Merged</th>
-                  <th className="px-4 py-2">Issues</th>
+                  <th className="px-4 py-2">{c.pull}</th>
+                  <th className="px-4 py-2">{c.state}</th>
+                  <th className="px-4 py-2">{c.author}</th>
+                  <th className="px-4 py-2">{c.reviews}</th>
+                  <th className="px-4 py-2">{c.ci}</th>
+                  <th className="px-4 py-2">{c.opened}</th>
+                  <th className="px-4 py-2">{c.merged}</th>
+                  <th className="px-4 py-2">{c.issuesColumn}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -264,10 +267,10 @@ export default async function EngineeringActivityPage({ params, searchParams }: 
                     </td>
                     <td className="px-4 py-2 text-xs">{pull.author ?? '—'}</td>
                     <td className="px-4 py-2 text-xs">
-                      {pull.approvals === null ? '—' : `${pull.approvals} approved${pull.changesRequested ? `, ${pull.changesRequested} changes asked` : ''}`}
+                      {pull.approvals === null ? '—' : `${t.fill(c.approved, { count: pull.approvals })}${pull.changesRequested ? t.fill(c.changes, { count: pull.changesRequested }) : ''}`}
                     </td>
                     <td className="px-4 py-2 text-xs">
-                      {pull.checksTotal === null || pull.checksTotal === 0 ? '—' : pull.checksFailed ? <Badge variant="danger">{pull.checksFailed} of {pull.checksTotal} failed</Badge> : `${pull.checksTotal} passed`}
+                      {pull.checksTotal === null || pull.checksTotal === 0 ? '—' : pull.checksFailed ? <Badge variant="danger">{t.fill(c.failed, { failed: pull.checksFailed, total: pull.checksTotal })}</Badge> : t.fill(c.passed, { count: pull.checksTotal })}
                     </td>
                     <td className="px-4 py-2 text-xs">{day(pull.createdAt)}</td>
                     <td className="px-4 py-2 text-xs">{day(pull.mergedAt)}</td>
@@ -287,7 +290,7 @@ export default async function EngineeringActivityPage({ params, searchParams }: 
               </tbody>
             </table>
           )}
-          <Pager label={kind === 'delivery' ? 'Issue pages' : 'Pull request pages'} base={base} links={pagerLinks({ ...view.page, itemCount: items.length }, position, keepParams(search))} />
+          <Pager label={kind === 'delivery' ? c.issuePages : c.pullPages} base={base} links={pagerLinks({ ...view.page, itemCount: items.length }, position, keepParams(search))} />
         </CardContent>
       </Card>
     </div>

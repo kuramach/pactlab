@@ -1,6 +1,8 @@
 'use client';
 
-import { AiBadge, Badge, Button } from '@pactlab/ui';
+import { AiBadge, Badge, Button, fill } from '@pactlab/ui';
+import { documents } from '../../../../../messages/en/documents';
+import { Slots } from '../../_lib/slots';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
@@ -9,8 +11,6 @@ import { extractWithGuidance, importDocument, understandOne, type CitedQuote, ty
 
 const inputClass = 'w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring';
 const humanize = (value: string) => value.charAt(0) + value.slice(1).toLowerCase().replaceAll('_', ' ');
-const KIND_LABELS: Record<string, string> = { PARTIES: 'Parties', KEY_DATES: 'Key dates' };
-const GROUP_LABELS: Record<string, string> = { PARTY: 'Parties', DATE: 'Dates', CLAUSE: 'Clauses', CONSISTENCY: 'Drafting problems' };
 const GROUP_ORDER = ['PARTY', 'DATE', 'CLAUSE', 'CONSISTENCY'];
 
 /** The person's answers, as the guidance the extraction reads: each question with its answer, then anything else. */
@@ -24,18 +24,18 @@ export function guidanceFrom(questions: readonly string[], answers: readonly str
 }
 
 /** Drafts grouped as a person reads them: parties, dates, clauses, drafting problems. */
-export function groupDrafts(drafts: readonly DraftView[]): { kind: string; label: string; drafts: DraftView[] }[] {
+export function groupDrafts(drafts: readonly DraftView[], labels: Record<string, string> = documents.extraction.groups): { kind: string; label: string; drafts: DraftView[] }[] {
   return GROUP_ORDER.flatMap((kind) => {
     const inGroup = drafts.filter((draft) => draft.kind === kind);
-    return inGroup.length > 0 ? [{ kind, label: GROUP_LABELS[kind] ?? humanize(kind), drafts: inGroup }] : [];
+    return inGroup.length > 0 ? [{ kind, label: labels[kind] ?? humanize(kind), drafts: inGroup }] : [];
   });
 }
 
-function PageLink({ dealId, citation }: { dealId: string; citation: CitedQuote | undefined }) {
+function PageLink({ dealId, citation, copy }: { dealId: string; citation: CitedQuote | undefined; copy: typeof documents.extraction }) {
   if (!citation) return null;
   return (
     <Link href={citationHref(dealId, citation)} className="whitespace-nowrap text-xs text-muted-foreground underline">
-      p. {citation.pageNumber}
+      {fill(copy.page, { page: citation.pageNumber })}
     </Link>
   );
 }
@@ -44,11 +44,11 @@ function PageLink({ dealId, citation }: { dealId: string; citation: CitedQuote |
  * A spreadsheet in the data room is imported as data, so its numbers feed the metrics (Kumar, 2026-11-25), never
  * read as a contract. Without a target to import it as, the person is told what to do instead.
  */
-export function ReadSpreadsheet({ dealId, documentId, target }: { dealId: string; documentId: string; target: string | null }) {
+export function ReadSpreadsheet({ dealId, documentId, target, copy = documents.extraction }: { dealId: string; documentId: string; target: string | null; copy?: typeof documents.extraction }) {
   const [pending, start] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   if (!target) {
-    return <p className="text-xs text-muted-foreground">This is a spreadsheet. Sort it with AI (or say what it is) in the library to import it as data; or ask a question about it below.</p>;
+    return <p className="text-xs text-muted-foreground">{copy.noTarget}</p>;
   }
   return (
     <div className="flex flex-col gap-1">
@@ -63,10 +63,10 @@ export function ReadSpreadsheet({ dealId, documentId, target }: { dealId: string
             })
           }
         >
-          {pending ? 'Reading…' : 'Read this spreadsheet'}
+          {pending ? copy.reading : copy.readSpreadsheet}
         </Button>
       </div>
-      <p className="text-xs text-muted-foreground">Pactlab reads its columns and rows, asks what it needs, then imports it so its numbers feed the metrics.</p>
+      <p className="text-xs text-muted-foreground">{copy.spreadsheetNote}</p>
       {message ? (
         <p role="alert" className="text-xs text-red-700">
           {message}
@@ -81,7 +81,7 @@ export function ReadSpreadsheet({ dealId, documentId, target }: { dealId: string
  * drafted and what Pactlab needs to know; take the answers; extract; then show what was picked up and where it goes.
  * Drafts stay drafts until a person accepts them.
  */
-export function ExtractionAssistant({ dealId, documentId }: { dealId: string; documentId: string }) {
+export function ExtractionAssistant({ dealId, documentId, copy = documents.extraction }: { dealId: string; documentId: string; copy?: typeof documents.extraction }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [understanding, setUnderstanding] = useState<DocumentUnderstandingView | null>(null);
@@ -112,16 +112,16 @@ export function ExtractionAssistant({ dealId, documentId }: { dealId: string; do
     });
 
   if (result) {
-    const groups = groupDrafts(result.drafts);
+    const groups = groupDrafts(result.drafts, copy.groups);
     const priced = result.drafts.filter((draft) => draft.kind === 'CLAUSE' && (draft.severity === 'HIGH' || draft.severity === 'CRITICAL'));
     return (
       <section aria-labelledby="doc-picked-up" className="flex flex-col gap-3 rounded-lg border border-emerald-200 bg-emerald-50/40 px-3 py-3 text-sm">
         <h3 id="doc-picked-up" className="font-semibold">
-          What Pactlab picked up
+          {copy.pickedUp}
         </h3>
         <p role="status">
-          {result.drafted === 0 ? 'No new drafts.' : `${result.drafted} new draft${result.drafted === 1 ? '' : 's'}, each quoting its page.`}
-          {result.duplicates > 0 ? ` ${result.duplicates} already drafted before.` : ''}
+          {result.drafted === 0 ? copy.noNew : fill(result.drafted === 1 ? copy.newOne : copy.newMany, { count: result.drafted })}
+          {result.duplicates > 0 ? fill(copy.duplicates, { count: result.duplicates }) : ''}
         </p>
         {groups.map((group) => (
           <div key={group.kind} className="flex flex-col gap-1">
@@ -132,7 +132,7 @@ export function ExtractionAssistant({ dealId, documentId }: { dealId: string; do
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{draft.title}</span>
                     {draft.kind === 'CLAUSE' ? <Badge variant={draft.severity === 'HIGH' || draft.severity === 'CRITICAL' ? 'danger' : 'neutral'}>{humanize(draft.severity)}</Badge> : null}
-                    <PageLink dealId={dealId} citation={draft.citations[0]} />
+                    <PageLink dealId={dealId} citation={draft.citations[0]} copy={copy} />
                   </span>
                   {draft.citations[0] ? <q className="text-xs text-muted-foreground">{draft.citations[0].quote}</q> : null}
                 </li>
@@ -142,28 +142,39 @@ export function ExtractionAssistant({ dealId, documentId }: { dealId: string; do
         ))}
         {priced.length > 0 ? (
           <p>
-            {priced.length === 1 ? '1 clause matters' : `${priced.length} clauses matter`} for value. Once a reviewer accepts {priced.length === 1 ? 'it' : 'them'}, price {priced.length === 1 ? 'it' : 'them'} in the{' '}
-            <Link href={`/deals/${dealId}/valuation`} className="underline">
-              valuation
-            </Link>
-            .
+            <Slots
+              text={fill(priced.length === 1 ? copy.pricedOne : copy.pricedMany, { count: priced.length, link: '{link}' })}
+              slots={{
+                link: (
+                  <Link href={`/deals/${dealId}/valuation`} className="underline">
+                    {copy.valuation}
+                  </Link>
+                ),
+              }}
+            />
           </p>
         ) : null}
         <div className="flex flex-col gap-0.5">
-          <span className="font-medium">Where it shows</span>
+          <span className="font-medium">{copy.whereShows}</span>
           <ul className="list-disc pl-5">
-            <li>The review queue on this page: a reviewer accepts or rejects each draft.</li>
+            <li>{copy.whereQueue}</li>
             <li>
-              <Link href={`/deals/${dealId}/findings`} className="underline">
-                Findings
-              </Link>
-              : accepted drafts, with their pages.
+              <Slots
+                text={copy.whereFindings}
+                slots={{
+                  link: (
+                    <Link href={`/deals/${dealId}/findings`} className="underline">
+                      {copy.findings}
+                    </Link>
+                  ),
+                }}
+              />
             </li>
           </ul>
         </div>
         <div>
           <Button size="sm" variant="outline" onClick={() => setResult(null)} disabled={pending}>
-            Run again with more guidance
+            {copy.runAgain}
           </Button>
         </div>
       </section>
@@ -174,21 +185,21 @@ export function ExtractionAssistant({ dealId, documentId }: { dealId: string; do
     return (
       <section aria-labelledby="doc-reading" className="flex flex-col gap-3 rounded-lg border border-sky-200 bg-sky-50/60 px-3 py-3 text-sm">
         <h3 id="doc-reading" className="flex flex-wrap items-center gap-2 font-semibold">
-          Here’s how Pactlab read this document <Badge>{understanding.documentType}</Badge>
+          <Slots text={copy.howRead} slots={{ type: <Badge>{understanding.documentType}</Badge> }} />
         </h3>
         <figure className="flex flex-col gap-1 rounded-md bg-background px-3 py-2">
           <figcaption className="flex items-center gap-1 text-xs text-muted-foreground">
-            <AiBadge /> In the AI’s words
+            <AiBadge /> {copy.inWords}
           </figcaption>
           <blockquote>{understanding.summary}</blockquote>
         </figure>
         {understanding.sections.length > 0 ? (
           <div className="flex flex-col gap-1">
-            <span className="font-medium">How it is set up</span>
+            <span className="font-medium">{copy.setUp}</span>
             <ol className="flex list-decimal flex-col gap-0.5 pl-5">
               {understanding.sections.map((section, index) => (
                 <li key={`${section.title}-${index}`}>
-                  {section.title} <PageLink dealId={dealId} citation={section.citations[0]} />
+                  {section.title} <PageLink dealId={dealId} citation={section.citations[0]} copy={copy} />
                 </li>
               ))}
             </ol>
@@ -196,11 +207,11 @@ export function ExtractionAssistant({ dealId, documentId }: { dealId: string; do
         ) : null}
         {understanding.willExtract.length > 0 ? (
           <div className="flex flex-col gap-1">
-            <span className="font-medium">What Pactlab will draft from it</span>
+            <span className="font-medium">{copy.willDraft}</span>
             <ul className="flex flex-wrap gap-1.5">
               {understanding.willExtract.map((entry, index) => (
                 <li key={`${entry.kind}-${index}`} title={entry.note || undefined} className="flex items-center gap-1 rounded-full bg-background px-2.5 py-0.5 text-xs ring-1 ring-border">
-                  {KIND_LABELS[entry.kind] ?? humanize(entry.kind)} <PageLink dealId={dealId} citation={entry.citations[0]} />
+                  {(copy.kinds as Record<string, string>)[entry.kind] ?? humanize(entry.kind)} <PageLink dealId={dealId} citation={entry.citations[0]} copy={copy} />
                 </li>
               ))}
             </ul>
@@ -208,11 +219,11 @@ export function ExtractionAssistant({ dealId, documentId }: { dealId: string; do
         ) : null}
         {understanding.questions.length > 0 ? (
           <fieldset className="flex flex-col gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2">
-            <legend className="px-1 font-medium text-amber-950">Pactlab needs you</legend>
+            <legend className="px-1 font-medium text-amber-950">{copy.needsYou}</legend>
             {understanding.questions.map((entry, index) => (
               <label key={entry.question} className="flex flex-col gap-1">
                 <span>
-                  {entry.question} <PageLink dealId={dealId} citation={entry.citations[0]} />
+                  {entry.question} <PageLink dealId={dealId} citation={entry.citations[0]} copy={copy} />
                 </span>
                 <textarea
                   rows={2}
@@ -220,21 +231,21 @@ export function ExtractionAssistant({ dealId, documentId }: { dealId: string; do
                   className={inputClass}
                   value={answers[index] ?? ''}
                   onChange={(event) => setAnswers((current) => current.map((answer, at) => (at === index ? event.target.value : answer)))}
-                  placeholder="Your answer, in your own words (optional)"
+                  placeholder={copy.answerPlaceholder}
                 />
               </label>
             ))}
           </fieldset>
         ) : null}
         <label className="flex flex-col gap-1 font-medium">
-          Tell Pactlab more (optional)
-          <textarea rows={2} maxLength={800} className={inputClass} value={more} onChange={(event) => setMore(event.target.value)} placeholder="For example: Northwind is the company being bought" />
+          {copy.tellMore}
+          <textarea rows={2} maxLength={800} className={inputClass} value={more} onChange={(event) => setMore(event.target.value)} placeholder={copy.morePlaceholder} />
         </label>
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" onClick={extract} disabled={pending}>
-            {pending ? 'Extracting…' : 'Looks right, extract'}
+            {pending ? copy.extracting : copy.lookRight}
           </Button>
-          <span className="text-xs text-muted-foreground">Your answers guide the reading only; every draft still quotes its page.</span>
+          <span className="text-xs text-muted-foreground">{copy.guideNote}</span>
         </div>
         {message ? (
           <p role="alert" className="text-red-700">
@@ -249,13 +260,13 @@ export function ExtractionAssistant({ dealId, documentId }: { dealId: string; do
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" onClick={read} disabled={pending}>
-          {pending ? 'Reading…' : 'Read with AI'}
+          {pending ? copy.reading : copy.readWithAi}
         </Button>
         <Button size="sm" variant="outline" onClick={extract} disabled={pending}>
-          Extract straight away
+          {copy.extractNow}
         </Button>
       </div>
-      <p className="text-xs text-muted-foreground">Pactlab reads it first, says how it is set up and asks what it needs, before drafting anything.</p>
+      <p className="text-xs text-muted-foreground">{copy.readFirst}</p>
       {message ? (
         <p role="alert" className="text-xs text-red-700">
           {message}

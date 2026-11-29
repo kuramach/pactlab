@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { LineChart } from '../../../_lib/charts';
 import { formatMoney } from '../../../metrics/_lib/format';
+import type { I18n } from '../../../../../lib/i18n';
+import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet } from '../../_lib/api';
 import { isUuidParam } from '../../_lib/filters';
 import { OutcomeBanner } from '../../_lib/outcome';
@@ -16,56 +18,33 @@ import { fractionToPercent } from './format';
 export const dynamic = 'force-dynamic';
 
 const inputClass = 'rounded-md border border-border bg-background px-2 py-1 text-sm';
-const DIRECTION = { UP: '↑ rises', FLAT: '→ holds', DOWN: '↓ falls' } as const;
-
-const OUTCOMES: Record<string, string> = {
-  'ok-forecast': 'Your forecast is saved as a new version; the value under yours is updated below.',
-  'invalid-forecast': 'Enter five yearly values as percents, e.g. 2.5 or -1.',
-  'error-UNKNOWN_METRIC': 'That metric is not forecast for this pact.',
-  'ok-refreshing': 'Preparing the published and AI forecasts again; this page updates by itself.',
-  'ok-metric': 'Metric added. Ask the AI to forecast it, or drag your own line.',
-  'invalid-metric': 'Give the metric a name, a one-line definition, a neutral level as a percent (e.g. 3) and how it moves value.',
-  'ok-metric-forecast': 'The AI forecast is in, shown dashed next to your line.',
-  'error-AI_DECLINED': 'The AI could not forecast this metric. Set your own line instead.',
-  'ok-metric-archived': 'Metric removed from this pact.',
-  'ok-scenario': 'Scenario saved and projected.',
-  'error-NO_APPROVED_MODEL': 'Your organization is limited to chosen AI models, and none of them covers Foresight. Ask Pactlab to add one.',
-  'error-AI_OFF': 'AI is not switched on for this environment yet, so no baseline can be generated. Scenarios need a baseline.',
-  'error-AI_ACCESS': 'AI is unavailable: the AWS sign-in for this environment has expired. An operator needs to sign in again.',
-  'error-AI_UNAVAILABLE': 'The model call failed. Try again in a moment.',
-  'error-UNKNOWN_TREND': 'That scenario overrides a trend that is not in the baseline.',
-  'invalid-baseGrowth': 'Enter growth as a percent between −50 and 200, e.g. 12.',
-  'invalid-baseMargin': 'Enter the margin as a percent between 0 and 100, e.g. 20.',
-  'invalid-name': 'Give the scenario a name.',
-  conflict: 'Someone else changed this scenario in the meantime — reload and try again.',
-  forbidden: 'Your role cannot change Foresight on this deal.',
-};
 
 type Posture = ForesightView['posture'];
 
 /** The cited posture signals behind the government-posture trend: one record, kept on the Regulatory screen. */
-function PostureEvidence({ dealId, posture }: { dealId: string; posture: Posture }) {
+function PostureEvidence({ dealId, posture, t }: { dealId: string; posture: Posture; t: I18n }) {
   const { summary } = posture;
+  const c = t.m.foresight.evidence;
   return (
     <span className="mt-1 block text-xs">
-      Evidence: {summary.signals} cited posture signal(s) — {summary.tightening} tightening, {summary.holding} holding, {summary.loosening} loosening
-      {summary.latest ? `, latest ${summary.latest}` : ''}.{' '}
+      {t.fill(c.summary, { signals: summary.signals, tightening: summary.tightening, holding: summary.holding, loosening: summary.loosening, latest: summary.latest ? t.fill(c.latest, { date: summary.latest }) : '' })}{' '}
       <Link href={`/deals/${dealId}/regulatory#posture`} className="underline">
-        See them on Regulatory
+        {c.link}
       </Link>
     </span>
   );
 }
 
-function TrendTable({ line, dealId, posture }: { line: ForesightLineView; dealId: string; posture: Posture }) {
+function TrendTable({ line, dealId, posture, t }: { line: ForesightLineView; dealId: string; posture: Posture; t: I18n }) {
+  const c = t.m.foresight;
   return (
-    <table className="w-full text-left text-sm" aria-label={`Trends in ${line.name}`}>
+    <table className="w-full text-left text-sm" aria-label={t.fill(c.trends.aria, { name: line.name })}>
       <thead className="text-xs uppercase text-muted-foreground">
         <tr>
-          <th className="py-1 pr-2">Trend</th>
-          <th className="py-1 pr-2">5-year direction</th>
-          <th className="py-1 pr-2">Confidence</th>
-          <th className="py-1">Source</th>
+          <th className="py-1 pr-2">{c.trends.trend}</th>
+          <th className="py-1 pr-2">{c.trends.direction}</th>
+          <th className="py-1 pr-2">{c.trends.confidence}</th>
+          <th className="py-1">{c.trends.source}</th>
         </tr>
       </thead>
       <tbody className="divide-y divide-border">
@@ -74,15 +53,15 @@ function TrendTable({ line, dealId, posture }: { line: ForesightLineView; dealId
             <td className="py-1.5 pr-2">
               <span className="font-medium">{trend.label}</span>
               <span className="block text-xs text-muted-foreground">{trend.narrative}</span>
-              {trend.key === posture.trendKey && posture.signals.length > 0 ? <PostureEvidence dealId={dealId} posture={posture} /> : null}
+              {trend.key === posture.trendKey && posture.signals.length > 0 ? <PostureEvidence dealId={dealId} posture={posture} t={t} /> : null}
             </td>
             <td className="py-1.5 pr-2">
-              {DIRECTION[trend.direction]} · {trend.magnitude.toLowerCase()}
-              {trend.weight !== '1' ? ` · weight ${trend.weight}` : ''}
+              {c.direction[trend.direction]} · {c.level[trend.magnitude]}
+              {trend.weight !== '1' ? t.fill(c.trends.weight, { weight: trend.weight }) : ''}
             </td>
-            <td className="py-1.5 pr-2">{trend.confidence.toLowerCase()}</td>
+            <td className="py-1.5 pr-2">{c.level[trend.confidence]}</td>
             <td className="py-1.5">
-              {trend.provenance === 'AI' ? <AiBadge /> : <Badge variant="calculation">{trend.adjusted ? 'Yours (adjusted)' : 'Yours'}</Badge>}
+              {trend.provenance === 'AI' ? <AiBadge /> : <Badge variant="calculation">{trend.adjusted ? c.trends.yoursAdjusted : c.trends.yours}</Badge>}
             </td>
           </tr>
         ))}
@@ -91,7 +70,8 @@ function TrendTable({ line, dealId, posture }: { line: ForesightLineView; dealId
   );
 }
 
-function ScenarioForm({ dealId, baseline, scenario }: { dealId: string; baseline: ForesightLineView; scenario?: ForesightLineView }) {
+function ScenarioForm({ dealId, baseline, scenario, t }: { dealId: string; baseline: ForesightLineView; scenario?: ForesightLineView; t: I18n }) {
+  const c = t.m.foresight.scenario;
   const source = scenario ?? baseline;
   return (
     <form action={saveScenario.bind(null, dealId, scenario?.id ?? null)} className="flex flex-col gap-3 text-sm">
@@ -99,25 +79,25 @@ function ScenarioForm({ dealId, baseline, scenario }: { dealId: string; baseline
       {scenario ? <input type="hidden" name="keepCustomTrends" value={JSON.stringify(scenario.customTrends)} /> : null}
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="flex flex-col gap-1 font-medium">
-          Scenario name
-          <input name="name" required maxLength={120} defaultValue={scenario?.name ?? 'My view'} className={inputClass} />
+          {c.name}
+          <input name="name" required maxLength={120} defaultValue={scenario?.name ?? c.defaultName} className={inputClass} />
         </label>
         <label className="flex flex-col gap-1 font-medium">
-          Growth before trends (% a year)
+          {c.growth}
           <input name="baseGrowth" inputMode="decimal" defaultValue={fractionToPercent(source.baseGrowth)} className={inputClass} />
         </label>
         <label className="flex flex-col gap-1 font-medium">
-          Margin trends move (%)
+          {c.margin}
           <input name="baseMargin" inputMode="decimal" defaultValue={fractionToPercent(source.baseMargin)} className={inputClass} />
         </label>
       </div>
-      <table className="w-full text-left" aria-label="Override trends">
+      <table className="w-full text-left" aria-label={c.overrideAria}>
         <thead className="text-xs uppercase text-muted-foreground">
           <tr>
-            <th className="py-1">Trend (AI baseline)</th>
-            <th className="py-1">Your direction</th>
-            <th className="py-1">Your size</th>
-            <th className="py-1">Weight (0–2)</th>
+            <th className="py-1">{c.trendBaseline}</th>
+            <th className="py-1">{c.yourDirection}</th>
+            <th className="py-1">{c.yourSize}</th>
+            <th className="py-1">{c.weight}</th>
           </tr>
         </thead>
         <tbody>
@@ -127,26 +107,26 @@ function ScenarioForm({ dealId, baseline, scenario }: { dealId: string; baseline
               <tr key={trend.key}>
                 <td className="py-1 pr-2">
                   <input type="hidden" name="trendKey" value={trend.key} />
-                  {trend.label} <span className="text-xs text-muted-foreground">(AI: {DIRECTION[trend.direction]}, {trend.magnitude.toLowerCase()})</span>
+                  {trend.label} <span className="text-xs text-muted-foreground">{t.fill(c.ai, { direction: t.m.foresight.direction[trend.direction], magnitude: t.m.foresight.level[trend.magnitude] })}</span>
                 </td>
                 <td className="py-1 pr-2">
-                  <select name={`direction:${trend.key}`} defaultValue={override?.direction ?? ''} aria-label={`Your direction for ${trend.label}`} className={inputClass}>
-                    <option value="">As AI</option>
-                    <option value="UP">Rises</option>
-                    <option value="FLAT">Holds</option>
-                    <option value="DOWN">Falls</option>
+                  <select name={`direction:${trend.key}`} defaultValue={override?.direction ?? ''} aria-label={t.fill(c.directionFor, { trend: trend.label })} className={inputClass}>
+                    <option value="">{c.asAi}</option>
+                    <option value="UP">{c.rises}</option>
+                    <option value="FLAT">{c.holds}</option>
+                    <option value="DOWN">{c.falls}</option>
                   </select>
                 </td>
                 <td className="py-1 pr-2">
-                  <select name={`magnitude:${trend.key}`} defaultValue={override?.magnitude ?? ''} aria-label={`Your size for ${trend.label}`} className={inputClass}>
-                    <option value="">As AI</option>
-                    <option value="LOW">Low</option>
-                    <option value="MEDIUM">Medium</option>
-                    <option value="HIGH">High</option>
+                  <select name={`magnitude:${trend.key}`} defaultValue={override?.magnitude ?? ''} aria-label={t.fill(c.sizeFor, { trend: trend.label })} className={inputClass}>
+                    <option value="">{c.asAi}</option>
+                    <option value="LOW">{c.low}</option>
+                    <option value="MEDIUM">{c.medium}</option>
+                    <option value="HIGH">{c.high}</option>
                   </select>
                 </td>
                 <td className="py-1">
-                  <input name={`weight:${trend.key}`} defaultValue={override?.weight ?? '1'} aria-label={`Weight for ${trend.label}`} className={`${inputClass} w-16`} />
+                  <input name={`weight:${trend.key}`} defaultValue={override?.weight ?? '1'} aria-label={t.fill(c.weightFor, { trend: trend.label })} className={`${inputClass} w-16`} />
                 </td>
               </tr>
             );
@@ -154,37 +134,37 @@ function ScenarioForm({ dealId, baseline, scenario }: { dealId: string; baseline
         </tbody>
       </table>
       <fieldset className="grid gap-2 rounded-lg border border-border p-3 sm:grid-cols-3">
-        <legend className="px-1 font-medium">Add your own trend (optional)</legend>
-        <input name="customLabel" placeholder="e.g. Rates stay above 6% through 2028" aria-label="Your trend" className={`${inputClass} sm:col-span-3`} />
-        <select name="customDirection" aria-label="Its direction" className={inputClass}>
-          <option value="UP">Rises</option>
-          <option value="DOWN">Falls</option>
+        <legend className="px-1 font-medium">{c.addOwn}</legend>
+        <input name="customLabel" placeholder={c.ownPlaceholder} aria-label={c.ownAria} className={`${inputClass} sm:col-span-3`} />
+        <select name="customDirection" aria-label={c.itsDirection} className={inputClass}>
+          <option value="UP">{c.rises}</option>
+          <option value="DOWN">{c.falls}</option>
         </select>
-        <select name="customMagnitude" defaultValue="MEDIUM" aria-label="Its size" className={inputClass}>
-          <option value="LOW">Low</option>
-          <option value="MEDIUM">Medium</option>
-          <option value="HIGH">High</option>
+        <select name="customMagnitude" defaultValue="MEDIUM" aria-label={c.itsSize} className={inputClass}>
+          <option value="LOW">{c.low}</option>
+          <option value="MEDIUM">{c.medium}</option>
+          <option value="HIGH">{c.high}</option>
         </select>
-        <select name="customLever" aria-label="What it moves" className={inputClass}>
-          <option value="GROWTH">Moves growth</option>
-          <option value="MARGIN">Moves margin</option>
-          <option value="MULTIPLE">Moves the exit multiple</option>
-          <option value="DISCOUNT_RATE">Moves the discount rate</option>
+        <select name="customLever" aria-label={c.whatMoves} className={inputClass}>
+          <option value="GROWTH">{c.movesGrowth}</option>
+          <option value="MARGIN">{c.movesMargin}</option>
+          <option value="MULTIPLE">{c.movesMultiple}</option>
+          <option value="DISCOUNT_RATE">{c.movesDiscount}</option>
         </select>
-        <select name="customSign" aria-label="Rising is" className={inputClass}>
-          <option value="1">Rising pushes it up</option>
-          <option value="-1">Rising pushes it down</option>
+        <select name="customSign" aria-label={c.risingIs} className={inputClass}>
+          <option value="1">{c.pushUp}</option>
+          <option value="-1">{c.pushDown}</option>
         </select>
-        <select name="customConfidence" defaultValue="MEDIUM" aria-label="Your confidence" className={inputClass}>
-          <option value="LOW">Low confidence</option>
-          <option value="MEDIUM">Medium confidence</option>
-          <option value="HIGH">High confidence</option>
+        <select name="customConfidence" defaultValue="MEDIUM" aria-label={c.confidence} className={inputClass}>
+          <option value="LOW">{c.lowConfidence}</option>
+          <option value="MEDIUM">{c.mediumConfidence}</option>
+          <option value="HIGH">{c.highConfidence}</option>
         </select>
-        <input name="customNarrative" placeholder="Why you think so" aria-label="Why" className={inputClass} />
+        <input name="customNarrative" placeholder={c.whyPlaceholder} aria-label={c.whyAria} className={inputClass} />
       </fieldset>
       <div>
         <Button type="submit" size="sm">
-          {scenario ? 'Save scenario' : 'Create scenario'}
+          {scenario ? c.save : c.create}
         </Button>
       </div>
     </form>
@@ -193,6 +173,8 @@ function ScenarioForm({ dealId, baseline, scenario }: { dealId: string; baseline
 
 /** Foresight: five-year trend lines and the projected value of the business under them. */
 export default async function ForesightPage({ params, searchParams }: { params: Promise<{ dealId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const t = await getI18n();
+  const c = t.m.foresight;
   const { dealId } = await params;
   if (!isUuidParam(dealId)) notFound();
   const outcome = (await searchParams)['outcome'];
@@ -206,52 +188,52 @@ export default async function ForesightPage({ params, searchParams }: { params: 
   return (
     <div className="flex max-w-6xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">Foresight</h2>
+        <h2 className="text-lg font-semibold tracking-tight">{c.title}</h2>
         <p className="text-sm text-muted-foreground">
-          Five-year forecasts and trend lines for this deal, and the projected value of the business under them. Every figure is a projection under the assumptions shown — not a prediction.
+          {c.description}
         </p>
       </div>
-      <OutcomeBanner outcome={typeof outcome === 'string' ? outcome : undefined} messages={OUTCOMES} />
+      <OutcomeBanner outcome={typeof outcome === 'string' ? outcome : undefined} messages={c.outcomes} />
 
-      <ForecastsSection dealId={dealId} forecasts={view.forecasts} canEdit={view.canEdit} aiEnabled={view.ai.enabled} />
+      <ForecastsSection dealId={dealId} forecasts={view.forecasts} canEdit={view.canEdit} aiEnabled={view.ai.enabled} t={t} />
 
       {view.posture.signals.length > 0 ? (
-        <Card aria-label="Government and regulatory posture">
+        <Card aria-label={c.posture.aria}>
           <CardHeader>
-            <CardTitle className="text-base">Government and regulatory posture: the evidence</CardTitle>
+            <CardTitle className="text-base">{c.posture.title}</CardTitle>
             <CardDescription>
-              The dated, cited signals recorded on Regulatory, read here for the five-year posture question. They inform your forecast; they do not set it.
+              {c.posture.description}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <ul className="flex flex-col gap-1 text-sm">
               {view.posture.signals.map((signal) => (
                 <li key={signal.id} className="flex flex-wrap items-center gap-2">
-                  <Badge variant={signal.direction === 'TIGHTENING' ? 'danger' : signal.direction === 'LOOSENING' ? 'reviewed' : 'neutral'}>{signal.direction.toLowerCase()}</Badge>
+                  <Badge variant={signal.direction === 'TIGHTENING' ? 'danger' : signal.direction === 'LOOSENING' ? 'reviewed' : 'neutral'}>{c.postureDirection[signal.direction]}</Badge>
                   <span>
                     {signal.date} · {signal.authority}: {signal.signal}
                   </span>
                 </li>
               ))}
             </ul>
-            <PostureEvidence dealId={dealId} posture={view.posture} />
+            <PostureEvidence dealId={dealId} posture={view.posture} t={t} />
           </CardContent>
         </Card>
       ) : null}
 
       {!view.baseline ? (
         <EmptyState
-          title="No trend lines yet"
+          title={c.noTrends.title}
           description={
             view.ai.enabled
-              ? 'The AI trend lines are being prepared with the forecasts above; they appear here on their own.'
-              : 'AI is not switched on for this environment yet; the trend lines and AI forecasts need it. Published forecasts and yours work without it.'
+              ? c.noTrends.aiOn
+              : c.noTrends.aiOff
           }
         />
       ) : (
         <>
           <div className="text-xs text-muted-foreground">
-            AI trend lines as of {view.baseline.asOf} · model {view.baseline.modelId} · prompt {view.baseline.promptVersion}. AI trends are labelled AI; yours are labelled Yours.
+            {t.fill(c.baseline, { asOf: view.baseline.asOf, model: view.baseline.modelId, prompt: view.baseline.promptVersion })}
           </div>
 
           {view.projectionUnavailable ? (
@@ -259,23 +241,23 @@ export default async function ForesightPage({ params, searchParams }: { params: 
           ) : (
             <Card>
               <CardHeader>
-                <CardTitle>Projected value under these assumptions</CardTitle>
-                <CardDescription>{projected[0]?.projection?.assumptions.startValueSource} · base path for each line; ranges in the table.</CardDescription>
+                <CardTitle>{c.projected.title}</CardTitle>
+                <CardDescription>{t.fill(c.projected.description, { source: projected[0]?.projection?.assumptions.startValueSource ?? '' })}</CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col gap-4">
                 <LineChart
-                  label="Projected value by year"
+                  label={c.projected.chart}
                   currency={currency}
-                  categories={['Today', 'Year 1', 'Year 2', 'Year 3', 'Year 4', 'Year 5']}
+                  categories={[c.projected.today, ...[1, 2, 3, 4, 5].map((n) => t.fill(c.projected.year, { n }))]}
                   series={projected.map((line) => ({ name: line.name, values: line.projection?.path.map((year) => year.base) ?? [] }))}
                 />
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm" aria-label="Projected value range" data-numeric>
+                  <table className="w-full text-left text-sm" aria-label={c.projected.rangeAria} data-numeric>
                     <thead className="text-xs uppercase text-muted-foreground">
                       <tr>
-                        <th className="py-1 pr-2">Line</th>
+                        <th className="py-1 pr-2">{c.projected.line}</th>
                         {[1, 2, 3, 4, 5].map((year) => (
-                          <th key={year} className="py-1 pr-2">Year {year} (low – high)</th>
+                          <th key={year} className="py-1 pr-2">{t.fill(c.projected.yearRange, { n: year })}</th>
                         ))}
                       </tr>
                     </thead>
@@ -303,23 +285,23 @@ export default async function ForesightPage({ params, searchParams }: { params: 
                 <CardHeader>
                   <CardTitle className="text-base">{line.name}</CardTitle>
                   <CardDescription>
-                    Growth before trends {fractionToPercent(line.baseGrowth)}% a year · margin {fractionToPercent(line.baseMargin)}%
+                    {t.fill(c.line.growth, { growth: fractionToPercent(line.baseGrowth), margin: fractionToPercent(line.baseMargin) })}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-3">
-                  <TrendTable line={line} dealId={dealId} posture={view.posture} />
+                  <TrendTable line={line} dealId={dealId} posture={view.posture} t={t} />
                   {line.projection ? (
                     <details className="text-sm">
-                      <summary className="cursor-pointer font-semibold text-indigo-ink">What the projection rests on</summary>
+                      <summary className="cursor-pointer font-semibold text-indigo-ink">{c.line.rests}</summary>
                       <ul className="mt-2 list-disc pl-5">
                         {line.projection.impacts.map((impact, index) => (
                           <li key={index}>
-                            {impact.explanation} <span className="text-xs text-muted-foreground">({impact.provenance === 'AI' ? 'AI trend' : 'your trend'})</span>
+                            {impact.explanation} <span className="text-xs text-muted-foreground">({impact.provenance === 'AI' ? c.line.aiTrend : c.line.yourTrend})</span>
                           </li>
                         ))}
-                        {line.projection.impacts.length === 0 ? <li>No trend moves the value: only growth before trends.</li> : null}
+                        {line.projection.impacts.length === 0 ? <li>{c.line.none}</li> : null}
                       </ul>
-                      <p className="mt-2 font-semibold">What moves year 5 most</p>
+                      <p className="mt-2 font-semibold">{c.line.moves}</p>
                       <ol className="list-decimal pl-5">
                         {line.projection.sensitivity.slice(0, 5).map((entry) => (
                           <li key={entry.trendKey}>
@@ -327,14 +309,14 @@ export default async function ForesightPage({ params, searchParams }: { params: 
                           </li>
                         ))}
                       </ol>
-                      <p className="mt-2 text-xs text-muted-foreground">Engine {line.projection.engineVersion}: impacts from a fixed table; a discount-rate point moves the exit multiple {line.projection.assumptions.rateToMultiple}%.</p>
+                      <p className="mt-2 text-xs text-muted-foreground">{t.fill(c.line.engine, { version: line.projection.engineVersion, rate: line.projection.assumptions.rateToMultiple })}</p>
                     </details>
                   ) : null}
                   {view.canEdit && line.kind === 'SCENARIO' && baseline ? (
                     <details className="text-sm">
-                      <summary className="cursor-pointer font-semibold text-indigo-ink">Edit this scenario</summary>
+                      <summary className="cursor-pointer font-semibold text-indigo-ink">{c.line.edit}</summary>
                       <div className="mt-2">
-                        <ScenarioForm dealId={dealId} baseline={baseline} scenario={line} />
+                        <ScenarioForm dealId={dealId} baseline={baseline} scenario={line} t={t} />
                       </div>
                     </details>
                   ) : null}
@@ -346,37 +328,37 @@ export default async function ForesightPage({ params, searchParams }: { params: 
           {view.canEdit && baseline && view.lines.length < 4 ? (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Your view of the next five years</CardTitle>
-                <CardDescription>A scenario layers your overrides and trends on the AI baseline; the baseline itself never changes.</CardDescription>
+                <CardTitle className="text-base">{c.yourView.title}</CardTitle>
+                <CardDescription>{c.yourView.description}</CardDescription>
               </CardHeader>
               <CardContent>
-                <ScenarioForm dealId={dealId} baseline={baseline} />
+                <ScenarioForm dealId={dealId} baseline={baseline} t={t} />
               </CardContent>
             </Card>
           ) : null}
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Ask Foresight</CardTitle>
-              <CardDescription>Answers come only from these trends, assumptions and projections, and name what they rely on. Spoken questions are transcribed; the audio is not kept.</CardDescription>
+              <CardTitle className="text-base">{c.ask.title}</CardTitle>
+              <CardDescription>{c.ask.description}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
               {view.canEdit && view.ai.enabled ? (
-                <AskForesight dealId={dealId} lines={view.lines.map((line) => ({ id: line.id, name: line.name }))} voice={view.voice} />
+                <AskForesight dealId={dealId} lines={view.lines.map((line) => ({ id: line.id, name: line.name }))} voice={view.voice} copy={c.ask} />
               ) : (
-                <p className="text-sm text-muted-foreground">{view.ai.enabled ? 'Your role can read Foresight but not ask it.' : 'AI is not switched on for this environment yet.'}</p>
+                <p className="text-sm text-muted-foreground">{view.ai.enabled ? c.ask.readOnly : c.ask.aiOff}</p>
               )}
               {view.questions.length > 0 ? (
-                <ul className="flex flex-col gap-2 text-sm" aria-label="Earlier questions">
+                <ul className="flex flex-col gap-2 text-sm" aria-label={c.ask.earlier}>
                   {view.questions.map((question) => (
                     <li key={question.id} className="rounded-lg border border-border p-2">
                       <span className="text-xs text-muted-foreground">
-                        {question.via === 'VOICE' ? 'Spoken' : 'Typed'} · {question.askedAt.slice(0, 10)}
-                        {question.scenarioName ? ` · ${question.scenarioName}` : ' · AI baseline'}
+                        {t.fill(c.ask.meta, { via: question.via === 'VOICE' ? c.ask.spoken : c.ask.typed, date: question.askedAt.slice(0, 10) })}
+                        {` · ${question.scenarioName ?? c.ask.aiBaseline}`}
                       </span>
                       <p className="font-medium">{question.question}</p>
                       <p>{question.answer}</p>
-                      <span className="text-xs text-muted-foreground">Relies on: {question.reliesOn.join(', ')}</span>
+                      <span className="text-xs text-muted-foreground">{t.fill(c.ask.relies, { items: question.reliesOn.join(', ') })}</span>
                     </li>
                   ))}
                 </ul>

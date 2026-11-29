@@ -16,6 +16,13 @@ import { valuation } from './valuation';
 import { sources } from './sources';
 import { finances } from './finances';
 import { qoe } from './qoe';
+import { claims } from './claims';
+import { criticals } from './criticals';
+import { screening } from './screening';
+import { regulatory } from './regulatory';
+import { foresight } from './foresight';
+import { engineering } from './engineering';
+import { documents } from './documents';
 import { common } from './common';
 import { consolePricing } from './consolePricing';
 import { featureRequests } from './featureRequests';
@@ -29,4 +36,4 @@ import { settings } from './settings';
 import { shell } from './shell';
 
 /** Japanese (T-173): machine-made, awaiting a native speaker's review (docs/runbooks/app-translations.md). */
-export const ja: Localized<Messages> = { admin, appHome, appSettings, appShell, audit, comparables, dealsHub, designSystem, developers, notificationsInbox, pactWizard, reports, valuation, sources, finances, qoe, featureRequests, common, pact, home, findings, settings, profile, shell, notices, consolePricing, reseller };
+export const ja: Localized<Messages> = { admin, appHome, appSettings, appShell, audit, comparables, dealsHub, designSystem, developers, notificationsInbox, pactWizard, reports, valuation, sources, finances, qoe, documents, engineering, foresight, regulatory, screening, criticals, claims, featureRequests, common, pact, home, findings, settings, profile, shell, notices, consolePricing, reseller };

@@ -1,0 +1,71 @@
+import type { Localized } from '@pactlab/ui';
+import type { screening as source } from '../en/screening';
+
+/** Screening d’un pacte (T-172g) : traduction automatique, en attente de relecture par un locuteur natif. */
+export const screening: Localized<typeof source> = {
+  outcomes: {
+    'ok-saved': 'Screening enregistré.',
+    'ok-needs_more': 'Verdict enregistré : besoin d’en savoir plus. Le pacte reste en pré-due diligence, avec les lacunes listées.',
+    'ok-no_go': 'Verdict enregistré : no-go. Le pacte est archivé avec votre justification.',
+    'invalid-valueHigh': 'Le haut de la fourchette doit être au moins égal au bas.',
+    'invalid-headlineRevenue': 'Saisissez le chiffre d’affaires sous forme de nombre, p. ex. 12 000 000.',
+    'invalid-redFlags': 'Chaque signal d’alerte demande au moins quelques mots (un par ligne, jusqu’à 30).',
+    'invalid-rationale': 'Justifiez le verdict en une phrase.',
+    'invalid-gaps': 'Indiquez ce qui manque avant de choisir « Besoin d’en savoir plus ».',
+    conflict: 'Quelqu’un d’autre a enregistré ce screening entre-temps — rechargez la page et réessayez.',
+    forbidden: 'Votre rôle ne permet pas cela ici. Seul le responsable du deal enregistre le verdict.',
+  },
+  verdictLabels: { GO: 'Go — lancer la due diligence', NO_GO: 'No-go — archiver le pacte', NEEDS_MORE: 'Besoin d’en savoir plus — rester en screening' },
+  sanity: {
+    below: 'Le prix demandé est inférieur à votre fourchette approximative.',
+    above: 'Le prix demandé est supérieur à votre fourchette approximative — vérifiez si l’écart justifie une due diligence.',
+    inside: 'Le prix demandé se situe dans votre fourchette approximative.',
+  },
+  title: 'Screening',
+  description: 'Pré-due diligence : ce deal mérite-t-il seulement une due diligence ? Tout ici est de {grade} — indicatif, jamais un constat ni une valorisation.',
+  grade: 'niveau screening',
+  clearance: {
+    title: 'Risque d’autorisation (T-091)',
+    go: 'GO — rien dans le pré-examen réglementaire n’appelle de remède.',
+    remedy: 'GO avec remède chiffré — le chevauchement appelle un remède ; intégrez-le dans le pont dès le premier jour.',
+    noGo: 'NO-GO en l’état — le chevauchement exige un remède, et le remède proposé comporte un défaut critique.',
+    link: 'Voir l’examen réglementaire',
+  },
+  verdict: {
+    title: 'Verdict',
+    by: 'Par {name}',
+    decided: 'Décidé',
+    on: ' le {date}',
+    line: '{who}{on} : « {rationale} »',
+    gaps: 'Lacunes à combler : {gaps}',
+  },
+  intake: {
+    title: 'Saisie',
+    description: 'Le teaser ou le CIM en quelques lignes, les chiffres clés et votre fourchette approximative de valeur.',
+    notes: 'Ce que disent le teaser ou le CIM',
+    revenue: 'Chiffre d’affaires (année dernière)',
+    currency: 'Devise',
+    low: 'Valeur approximative — basse',
+    high: 'Valeur approximative — haute',
+    redFlags: 'Signaux d’alerte (un par ligne)',
+    redFlagsPlaceholder: 'p. ex. Le premier client représente 35 % du chiffre d’affaires\nLe fondateur gère toutes les ventes',
+    redFlagsHelp: 'Avec « Go », chaque signal d’alerte devient une affirmation à vérifier en due diligence.',
+    save: 'Enregistrer le screening',
+  },
+  range: {
+    title: 'Prix demandé par rapport à votre fourchette',
+    description: 'Un contrôle de cohérence de niveau screening — pas le pont de prix, qui vient avec la due diligence.',
+    asking: 'Prix demandé : {price}',
+    unknown: 'pas encore connu (à ajouter dans Valorisation)',
+    yours: 'Votre fourchette : {range}',
+    notSet: 'non définie',
+  },
+  decide: {
+    title: 'Verdict',
+    description: 'Go lance la due diligence et reporte vos signaux d’alerte comme affirmations à vérifier. Enregistré avec votre nom dans le journal d’audit.',
+    rationale: 'Justification',
+    gaps: 'Lacunes (pour « Besoin d’en savoir plus »)',
+    record: 'Enregistrer le verdict',
+    left: 'Ce pacte a quitté le screening ; la saisie ci-dessus est conservée telle qu’elle a été décidée.',
+  },
+};

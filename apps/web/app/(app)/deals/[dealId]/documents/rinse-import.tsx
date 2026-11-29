@@ -3,14 +3,17 @@
 import { Badge, Button } from '@pactlab/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { documents } from '../../../../../messages/en/documents';
+import { Slots } from '../../_lib/slots';
 import { importRinsedArchive, type RinseArchiveResult } from './actions';
-import { OUTCOME, RINSE_REASONS, rinseLines } from './sources-panel';
+import { rinseLines } from './sources-panel';
 
 /**
  * Injection path (b), T-178d: a folder finished in Pactlab Rinse, zipped with its manifest and imported
  * once. Every file is checked against the manifest as a connected folder's would be; each outcome is shown.
  */
-export function RinseImport({ dealId, seller }: { dealId: string; seller: boolean }) {
+export function RinseImport({ dealId, seller, copy = documents.rinseImport, panelCopy = documents.sourcesPanel }: { dealId: string; seller: boolean; copy?: typeof documents.rinseImport; panelCopy?: typeof documents.sourcesPanel }) {
+  const reasons = panelCopy.rinseReasons as Record<string, string>;
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<RinseArchiveResult | null>(null);
@@ -19,7 +22,7 @@ export function RinseImport({ dealId, seller }: { dealId: string; seller: boolea
   if (!open)
     return (
       <Button variant="link" size="sm" className="self-start" type="button" onClick={() => setOpen(true)}>
-        Import a set finished in Pactlab Rinse (zip)
+        {copy.open}
       </Button>
     );
   return (
@@ -37,19 +40,19 @@ export function RinseImport({ dealId, seller }: { dealId: string; seller: boolea
       }}
     >
       <p className="text-muted-foreground">
-        A set finished in Pactlab Rinse, as one zip with its <code>pactlab-manifest.json</code>. Every file must match the manifest; anything added or changed after the rinse is refused.
+        <Slots text={copy.intro} slots={{ manifest: <code>pactlab-manifest.json</code> }} />
       </p>
       <label className="flex flex-col gap-1">
-        <span className="font-medium">Zip of the finished set</span>
+        <span className="font-medium">{copy.zip}</span>
         <input type="file" name="file" accept=".zip,application/zip" required />
       </label>
       {seller ? null : (
         <label className="flex items-center gap-2">
-          <input type="checkbox" name="shared" /> Share the set with the seller
+          <input type="checkbox" name="shared" /> {copy.share}
         </label>
       )}
       <Button type="submit" className="self-start" disabled={busy}>
-        {busy ? 'Importing…' : 'Import the set'}
+        {busy ? copy.importing : copy.import}
       </Button>
       {result?.kind === 'error' ? (
         <p role="alert" className="text-destructive">
@@ -59,18 +62,18 @@ export function RinseImport({ dealId, seller }: { dealId: string; seller: boolea
       {result?.kind === 'ok' ? (
         <div className="flex flex-col gap-2" role="status">
           <ul className="flex flex-col gap-1 rounded-md border border-border px-3 py-2 text-xs">
-            {rinseLines(result.rinse).map((line) => (
+            {rinseLines(result.rinse, panelCopy).map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
-          <ul className="flex flex-col divide-y divide-border rounded-md border border-border" aria-label="What the import found">
+          <ul className="flex flex-col divide-y divide-border rounded-md border border-border" aria-label={copy.foundAria}>
             {result.files.map((file) => (
               <li key={file.path} className="flex flex-col gap-1 px-3 py-2">
                 <span className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">{file.path}</span>
-                  <Badge variant={file.outcome === 'REJECTED' ? 'danger' : 'reviewed'}>{file.outcome === 'SKIPPED' && file.reason && RINSE_REASONS[file.reason] ? 'Handled by the manifest' : OUTCOME[file.outcome]}</Badge>
+                  <Badge variant={file.outcome === 'REJECTED' ? 'danger' : 'reviewed'}>{file.outcome === 'SKIPPED' && file.reason && reasons[file.reason] ? copy.handled : panelCopy.outcome[file.outcome]}</Badge>
                 </span>
-                {file.reason && RINSE_REASONS[file.reason] ? <span className="text-xs text-muted-foreground">{RINSE_REASONS[file.reason]}</span> : null}
+                {file.reason && reasons[file.reason] ? <span className="text-xs text-muted-foreground">{reasons[file.reason]}</span> : null}
               </li>
             ))}
           </ul>

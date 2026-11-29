@@ -1,6 +1,7 @@
 'use client';
 
-import { Badge, Button } from '@pactlab/ui';
+import { Badge, Button, fill } from '@pactlab/ui';
+import { documents } from '../../../../../messages/en/documents';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -50,12 +51,7 @@ export interface IntakeView {
 const PROVIDER_LABEL: Readonly<Record<string, string>> = { github: 'GitHub', jira: 'Jira', stripe: 'Stripe' };
 const provider = (id: string) => PROVIDER_LABEL[id] ?? id;
 
-const STATE: Record<ChecklistItemView['state'], { label: string; tone: 'reviewed' | 'calculation' | 'draft' | 'neutral' }> = {
-  RECEIVED: { label: 'Received', tone: 'reviewed' },
-  PARTIAL: { label: 'Some missing', tone: 'draft' },
-  CONNECTED: { label: 'Connected', tone: 'calculation' },
-  MISSING: { label: 'Missing', tone: 'draft' },
-};
+const STATE_TONE: Record<ChecklistItemView['state'], 'reviewed' | 'calculation' | 'draft' | 'neutral'> = { RECEIVED: 'reviewed', PARTIAL: 'draft', CONNECTED: 'calculation', MISSING: 'draft' };
 
 /**
  * Intake (T-098): what this pact expects and whether each is received,
@@ -63,7 +59,7 @@ const STATE: Record<ChecklistItemView['state'], { label: string; tone: 'reviewed
  * question and a one-click answer; and the request list for what is
  * missing, ready to send to the counterparty.
  */
-export function IntakePanel({ dealId, intake, writer, aiOn, hasSeller }: { dealId: string; intake: IntakeView; writer: boolean; aiOn: boolean; hasSeller: boolean }) {
+export function IntakePanel({ dealId, intake, writer, aiOn, hasSeller, copy = documents.intake }: { dealId: string; intake: IntakeView; writer: boolean; aiOn: boolean; hasSeller: boolean; copy?: typeof documents.intake }) {
   const router = useRouter();
   const missingRequired = intake.checklist.filter((item) => (item.state === 'MISSING' || item.state === 'PARTIAL') && item.need === 'REQUIRED').length;
   const missing = intake.checklist.filter((item) => item.state === 'MISSING' || item.state === 'PARTIAL');
@@ -91,14 +87,14 @@ export function IntakePanel({ dealId, intake, writer, aiOn, hasSeller }: { dealI
     <div className="flex flex-col gap-4 text-sm">
       {sorting !== null ? (
         <p role="status" className="text-xs text-muted-foreground">
-          Sorting new files… {sorting} to go.
+          {fill(copy.sorting, { count: sorting })}
         </p>
       ) : null}
 
       {intake.refiled.length > 0 ? (
         <section aria-labelledby="refiled" className="flex flex-col gap-1 rounded-md border border-border p-3">
           <h3 id="refiled" className="font-semibold">
-            Re-filed — check what was built from these
+            {copy.refiledTitle}
           </h3>
           <ul className="flex flex-col gap-1">
             {intake.refiled.map((entry) => (
@@ -106,15 +102,17 @@ export function IntakePanel({ dealId, intake, writer, aiOn, hasSeller }: { dealI
                 <Link href={citationHref(dealId, { documentId: entry.documentId, pageNumber: 1 })} scroll={false} className="font-medium hover:underline">
                   {entry.fileName}
                 </Link>{' '}
-                moved from {entry.from.toLowerCase()} to {entry.to?.toLowerCase() ?? 'unsorted'}:{' '}
-                {[
-                  entry.recheck.draftFindings ? `${entry.recheck.draftFindings} draft(s) in the review queue` : null,
-                  entry.recheck.acceptedFindings ? `${entry.recheck.acceptedFindings} accepted finding(s)` : null,
-                  entry.recheck.balanceSheetItems ? `${entry.recheck.balanceSheetItems} balance-sheet line(s) on Valuation` : null,
-                ]
-                  .filter(Boolean)
-                  .join(', ')}
-                .
+                {fill(copy.moved, {
+                  from: entry.from.toLowerCase(),
+                  to: entry.to?.toLowerCase() ?? copy.unsorted,
+                  parts: [
+                    entry.recheck.draftFindings ? fill(copy.drafts, { count: entry.recheck.draftFindings }) : null,
+                    entry.recheck.acceptedFindings ? fill(copy.accepted, { count: entry.recheck.acceptedFindings }) : null,
+                    entry.recheck.balanceSheetItems ? fill(copy.balance, { count: entry.recheck.balanceSheetItems }) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(', '),
+                })}
               </li>
             ))}
           </ul>
@@ -123,19 +121,18 @@ export function IntakePanel({ dealId, intake, writer, aiOn, hasSeller }: { dealI
 
       {intake.removedAtSource.length > 0 ? (
         <p className="text-xs text-muted-foreground">
-          Removed from the data room since it was read (kept here, with everything built from it):{' '}
-          {intake.removedAtSource.map((entry) => entry.fileName).join(', ')}.
+          {fill(copy.removed, { files: intake.removedAtSource.map((entry) => entry.fileName).join(', ') })}
         </p>
       ) : null}
 
       {intake.needsYou.length > 0 ? (
         <section aria-labelledby="needs-you" className="flex flex-col gap-2 rounded-md border border-amber-300 bg-amber-50/60 p-3">
           <h3 id="needs-you" className="font-semibold">
-            Pactlab needs you · {intake.needsYou.length} file{intake.needsYou.length === 1 ? '' : 's'}
+            {fill(intake.needsYou.length === 1 ? copy.needsYouOne : copy.needsYouMany, { count: intake.needsYou.length })}
           </h3>
           <ul className="flex flex-col divide-y divide-amber-200">
             {intake.needsYou.map((item) => (
-              <NeedsYouRow key={item.documentId} dealId={dealId} item={item} categories={intake.categories} writer={writer} />
+              <NeedsYouRow key={item.documentId} dealId={dealId} item={item} categories={intake.categories} writer={writer} copy={copy} />
             ))}
           </ul>
         </section>
@@ -144,13 +141,13 @@ export function IntakePanel({ dealId, intake, writer, aiOn, hasSeller }: { dealI
       <section aria-labelledby="checklist" className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 id="checklist" className="font-semibold">
-            What this {intake.pack.label} pact needs
-            {missingRequired > 0 ? <span className="ml-2 font-normal text-muted-foreground">{missingRequired} required item(s) missing</span> : null}
+            {fill(copy.checklist, { pack: intake.pack.label })}
+            {missingRequired > 0 ? <span className="ml-2 font-normal text-muted-foreground">{fill(copy.missingRequired, { count: missingRequired })}</span> : null}
           </h3>
           {missing.length > 0 ? (
             <span className="flex flex-wrap items-center gap-2">
-              {writer && hasSeller ? <RequestButton dealId={dealId} items={missing.map((item) => item.id)} /> : null}
-              <CopyButton text={intake.request} label="Copy request for missing items" />
+              {writer && hasSeller ? <RequestButton dealId={dealId} items={missing.map((item) => item.id)} copy={copy} /> : null}
+              <CopyButton text={intake.request} label={copy.copyRequest} />
             </span>
           ) : null}
         </div>
@@ -159,40 +156,40 @@ export function IntakePanel({ dealId, intake, writer, aiOn, hasSeller }: { dealI
             <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2">
               <span>
                 {item.label}
-                {item.need === 'OPTIONAL' ? <span className="ml-1 text-xs text-muted-foreground">(if available)</span> : null}
+                {item.need === 'OPTIONAL' ? <span className="ml-1 text-xs text-muted-foreground">{copy.optional}</span> : null}
               </span>
               <span className="flex items-center gap-2 text-xs">
                 {item.state === 'RECEIVED' && item.documentIds[0] ? (
                   <Link href={citationHref(dealId, { documentId: item.documentIds[0], pageNumber: 1 })} scroll={false} className="text-muted-foreground hover:underline">
-                    {item.documentIds.length} file{item.documentIds.length === 1 ? '' : 's'}
+                    {fill(item.documentIds.length === 1 ? copy.fileOne : copy.fileMany, { count: item.documentIds.length })}
                   </Link>
                 ) : null}
                 {item.state === 'CONNECTED' ? <span className="text-muted-foreground">{item.connections.map(provider).join(', ')}</span> : null}
                 {item.missingFor.length > 0 ? (
                   <span className="text-muted-foreground" title={item.missingFor.join(', ')}>
-                    none yet for {item.missingFor.slice(0, 3).join(', ')}
-                    {item.missingFor.length > 3 ? ` +${item.missingFor.length - 3} more` : ''}
+                    {fill(copy.noneYet, { names: item.missingFor.slice(0, 3).join(', ') })}
+                    {item.missingFor.length > 3 ? fill(copy.more, { count: item.missingFor.length - 3 }) : ''}
                   </span>
                 ) : null}
                 {item.state === 'MISSING' && item.connectable.length > 0 ? (
                   <Link href={`/deals/${dealId}/sources`} className="text-indigo-ink hover:underline">
-                    Connect {item.connectable.map(provider).join(' or ')}, or upload
+                    {fill(copy.connect, { providers: item.connectable.map(provider).join(copy.or) })}
                   </Link>
                 ) : null}
-                <Badge variant={STATE[item.state].tone}>{STATE[item.state].label}</Badge>
+                <Badge variant={STATE_TONE[item.state]}>{copy.states[item.state]}</Badge>
               </span>
             </li>
           ))}
         </ul>
         {intake.unclassified.length > 0 && !aiOn ? (
-          <p className="text-xs text-muted-foreground">{intake.unclassified.length} file(s) are not sorted yet; Pactlab sorts them once AI is switched on.</p>
+          <p className="text-xs text-muted-foreground">{fill(copy.unsortedNote, { count: intake.unclassified.length })}</p>
         ) : null}
       </section>
     </div>
   );
 }
 
-function NeedsYouRow({ dealId, item, categories, writer }: { dealId: string; item: NeedsYouView; categories: IntakeView['categories']; writer: boolean }) {
+function NeedsYouRow({ dealId, item, categories, writer, copy }: { dealId: string; item: NeedsYouView; categories: IntakeView['categories']; writer: boolean; copy: typeof documents.intake }) {
   const router = useRouter();
   const [category, setCategory] = useState(item.category ?? '');
   const [saving, setSaving] = useState(false);
@@ -201,7 +198,7 @@ function NeedsYouRow({ dealId, item, categories, writer }: { dealId: string; ite
   const file = async () => {
     setSaving(true);
     setError(null);
-    const result = await categorizeDocument(dealId, item.documentId, category).catch(() => ({ kind: 'error' as const, message: 'The answer was not saved. Try again.' }));
+    const result = await categorizeDocument(dealId, item.documentId, category).catch(() => ({ kind: 'error' as const, message: copy.notSaved }));
     setSaving(false);
     if (result.kind === 'error') setError(result.message);
     else router.refresh();
@@ -214,21 +211,21 @@ function NeedsYouRow({ dealId, item, categories, writer }: { dealId: string; ite
           {item.fileName}
         </Link>
         {item.confidence !== null && item.category ? (
-          <span className="text-xs text-muted-foreground">AI’s best guess: {categories.find((c) => c.id === item.category)?.label ?? item.category} ({Math.round(item.confidence * 100)}% sure)</span>
+          <span className="text-xs text-muted-foreground">{fill(copy.bestGuess, { category: categories.find((c) => c.id === item.category)?.label ?? item.category, percent: Math.round(item.confidence * 100) })}</span>
         ) : null}
       </div>
       <p>{item.question}</p>
-      {item.reason ? <p className="text-xs text-muted-foreground">Why: {item.reason}</p> : null}
+      {item.reason ? <p className="text-xs text-muted-foreground">{fill(copy.why, { reason: item.reason })}</p> : null}
       {writer ? (
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={category}
             onChange={(event) => setCategory(event.target.value)}
-            aria-label={`What is ${item.fileName}?`}
+            aria-label={fill(copy.whatIs, { file: item.fileName })}
             className="rounded-md border border-border bg-background px-2 py-1"
           >
             <option value="" disabled>
-              Choose what this file is…
+              {copy.choose}
             </option>
             {categories.map((option) => (
               <option key={option.id} value={option.id}>
@@ -237,7 +234,7 @@ function NeedsYouRow({ dealId, item, categories, writer }: { dealId: string; ite
             ))}
           </select>
           <Button type="button" size="sm" disabled={!category || saving} onClick={() => void file()}>
-            {saving ? 'Saving…' : 'File it'}
+            {saving ? copy.saving : copy.fileIt}
           </Button>
           {error ? <span className="text-xs text-red-700">{error}</span> : null}
         </div>
@@ -246,23 +243,23 @@ function NeedsYouRow({ dealId, item, categories, writer }: { dealId: string; ite
   );
 }
 
-function RequestButton({ dealId, items }: { dealId: string; items: readonly string[] }) {
+function RequestButton({ dealId, items, copy }: { dealId: string; items: readonly string[]; copy: typeof documents.intake }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [error, setError] = useState<string | null>(null);
-  if (state === 'sent') return <span className="text-xs text-muted-foreground">Request sent to the seller.</span>;
+  if (state === 'sent') return <span className="text-xs text-muted-foreground">{copy.requestSent}</span>;
   if (!open) {
     return (
       <Button type="button" size="sm" onClick={() => setOpen(true)}>
-        Ask the seller
+        {copy.askSeller}
       </Button>
     );
   }
   return (
     <span className="flex flex-wrap items-center gap-2">
-      <input value={note} onChange={(event) => setNote(event.target.value)} placeholder="Note for the seller (optional)" aria-label="Note for the seller" className="w-64 rounded-md border border-border bg-background px-2 py-1 text-xs" />
+      <input value={note} onChange={(event) => setNote(event.target.value)} placeholder={copy.notePlaceholder} aria-label={copy.noteAria} className="w-64 rounded-md border border-border bg-background px-2 py-1 text-xs" />
       <Button
         type="button"
         size="sm"
@@ -280,7 +277,7 @@ function RequestButton({ dealId, items }: { dealId: string; items: readonly stri
           });
         }}
       >
-        {state === 'sending' ? 'Sending…' : `Send request (${items.length} item${items.length === 1 ? '' : 's'})`}
+        {state === 'sending' ? copy.sending : fill(items.length === 1 ? copy.sendOne : copy.sendMany, { count: items.length })}
       </Button>
       {error ? <span className="text-xs text-red-700">{error}</span> : null}
     </span>

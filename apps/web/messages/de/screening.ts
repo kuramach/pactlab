@@ -1,0 +1,71 @@
+import type { Localized } from '@pactlab/ui';
+import type { screening as source } from '../en/screening';
+
+/** Screening eines Pacts (T-172g): maschinell übersetzt, wartet auf muttersprachliche Prüfung. */
+export const screening: Localized<typeof source> = {
+  outcomes: {
+    'ok-saved': 'Screening gespeichert.',
+    'ok-needs_more': 'Votum erfasst: weitere Informationen nötig. Der Pact bleibt in der Vorprüfung, die Lücken sind aufgeführt.',
+    'ok-no_go': 'Votum erfasst: No-go. Der Pact wird mit Ihrer Begründung archiviert.',
+    'invalid-valueHigh': 'Das obere Ende der Spanne muss mindestens dem unteren Ende entsprechen.',
+    'invalid-headlineRevenue': 'Geben Sie den Umsatz als Zahl ein, z. B. 12.000.000.',
+    'invalid-redFlags': 'Jedes Warnsignal braucht mindestens ein paar Worte (eines pro Zeile, bis zu 30).',
+    'invalid-rationale': 'Begründen Sie das Votum in einem Satz.',
+    'invalid-gaps': 'Nennen Sie, was fehlt, bevor Sie „Weitere Informationen nötig“ wählen.',
+    conflict: 'Jemand anderes hat dieses Screening zwischenzeitlich gespeichert — laden Sie die Seite neu und versuchen Sie es erneut.',
+    forbidden: 'Ihre Rolle darf das hier nicht. Nur die Deal-Leitung erfasst das Votum.',
+  },
+  verdictLabels: { GO: 'Go — Due Diligence starten', NO_GO: 'No-go — Pact archivieren', NEEDS_MORE: 'Weitere Informationen nötig — im Screening bleiben' },
+  sanity: {
+    below: 'Der Angebotspreis liegt unter Ihrer groben Spanne.',
+    above: 'Der Angebotspreis liegt über Ihrer groben Spanne — prüfen Sie, ob sich die Lücke für eine Due Diligence lohnt.',
+    inside: 'Der Angebotspreis liegt innerhalb Ihrer groben Spanne.',
+  },
+  title: 'Screening',
+  description: 'Vorprüfung: Lohnt sich dieser Deal überhaupt für eine Due Diligence? Alles hier ist {grade} — richtungsweisend, nie ein Befund oder eine Bewertung.',
+  grade: 'auf Screening-Niveau',
+  clearance: {
+    title: 'Genehmigungsrisiko (T-091)',
+    go: 'GO — nichts in der regulatorischen Vorprüfung verlangt eine Abhilfemaßnahme.',
+    remedy: 'GO mit bepreister Abhilfe — die Überschneidung verlangt eine Abhilfemaßnahme; preisen Sie sie von Anfang an in die Brücke ein.',
+    noGo: 'NO-GO im jetzigen Stand — die Überschneidung braucht eine Abhilfemaßnahme, und die angebotene Abhilfe hat einen kritischen Mangel.',
+    link: 'Zur regulatorischen Prüfung',
+  },
+  verdict: {
+    title: 'Votum',
+    by: 'Von {name}',
+    decided: 'Entschieden',
+    on: ' am {date}',
+    line: '{who}{on}: „{rationale}“',
+    gaps: 'Zu schließende Lücken: {gaps}',
+  },
+  intake: {
+    title: 'Erfassung',
+    description: 'Teaser oder CIM in wenigen Zeilen, die Eckzahlen und Ihre grobe Spanne für den Wert.',
+    notes: 'Was der Teaser oder das CIM sagt',
+    revenue: 'Umsatz (Vorjahr)',
+    currency: 'Währung',
+    low: 'Grober Wert — niedrig',
+    high: 'Grober Wert — hoch',
+    redFlags: 'Warnsignale (eines pro Zeile)',
+    redFlagsPlaceholder: 'z. B. Der größte Kunde macht 35 % des Umsatzes aus\nDer Gründer verantwortet den gesamten Vertrieb',
+    redFlagsHelp: 'Bei „Go“ wird jedes Warnsignal zu einer Angabe, die in der Due Diligence zu prüfen ist.',
+    save: 'Screening speichern',
+  },
+  range: {
+    title: 'Angebotspreis im Vergleich zu Ihrer Spanne',
+    description: 'Eine Plausibilitätsprüfung auf Screening-Niveau — nicht die Kaufpreisbrücke, die mit der Due Diligence kommt.',
+    asking: 'Angebotspreis: {price}',
+    unknown: 'noch nicht bekannt (unter Bewertung ergänzen)',
+    yours: 'Ihre Spanne: {range}',
+    notSet: 'nicht festgelegt',
+  },
+  decide: {
+    title: 'Votum',
+    description: 'Go startet die Due Diligence und übernimmt Ihre Warnsignale als zu prüfende Angaben. Wird mit Ihrem Namen im Prüfprotokoll erfasst.',
+    rationale: 'Begründung',
+    gaps: 'Lücken (für „Weitere Informationen nötig“)',
+    record: 'Votum erfassen',
+    left: 'Dieser Pact hat das Screening verlassen; die obige Erfassung bleibt so erhalten, wie entschieden wurde.',
+  },
+};

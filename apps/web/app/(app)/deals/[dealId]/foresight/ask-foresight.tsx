@@ -2,6 +2,7 @@
 
 import { Button } from '@pactlab/ui';
 import { useRef, useState, useTransition } from 'react';
+import { foresight } from '../../../../../messages/en/foresight';
 import { askForesight, askForesightByVoice, type AskOutcome } from './actions';
 
 const SAMPLE_RATE = 16_000;
@@ -30,7 +31,7 @@ const base64 = (bytes: Uint8Array) => {
  * only while recording; audio goes to the server once, is transcribed there
  * and discarded. Answers name the trends and assumptions they rely on.
  */
-export function AskForesight({ dealId, lines, voice }: { dealId: string; lines: { id: string | null; name: string }[]; voice: { speechToText: boolean; textToSpeech: boolean } }) {
+export function AskForesight({ dealId, lines, voice, copy = foresight.ask }: { dealId: string; lines: { id: string | null; name: string }[]; voice: { speechToText: boolean; textToSpeech: boolean }; copy?: typeof foresight.ask }) {
   const [scenarioId, setScenarioId] = useState<string>('');
   const [speak, setSpeak] = useState(false);
   const [outcome, setOutcome] = useState<AskOutcome | null>(null);
@@ -55,7 +56,7 @@ export function AskForesight({ dealId, lines, voice }: { dealId: string; lines: 
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      setOutcome({ ok: false, message: 'The microphone is not available. Allow it in the browser, or type the question.' });
+      setOutcome({ ok: false, message: copy.noMic });
       return;
     }
     const context = new AudioContext();
@@ -91,13 +92,13 @@ export function AskForesight({ dealId, lines, voice }: { dealId: string; lines: 
     <div className="flex flex-col gap-3 text-sm">
       <form action={ask} className="flex flex-col gap-2">
         <label className="flex flex-col gap-1 font-medium">
-          Ask about the trends and the projected value
-          <input name="question" required minLength={3} maxLength={1000} placeholder="What happens to the exit value if rates stay high?" className="rounded-md border border-border bg-background px-3 py-2" />
+          {copy.label}
+          <input name="question" required minLength={3} maxLength={1000} placeholder={copy.placeholder} className="rounded-md border border-border bg-background px-3 py-2" />
         </label>
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2">
-            Against
-            <select value={scenarioId} onChange={(event) => setScenarioId(event.target.value)} className="rounded-md border border-border bg-background px-2 py-1" aria-label="Scenario to ask against">
+            {copy.against}
+            <select value={scenarioId} onChange={(event) => setScenarioId(event.target.value)} className="rounded-md border border-border bg-background px-2 py-1" aria-label={copy.scenarioAria}>
               {lines.map((line) => (
                 <option key={line.id ?? 'baseline'} value={line.id ?? ''}>
                   {line.name}
@@ -107,27 +108,27 @@ export function AskForesight({ dealId, lines, voice }: { dealId: string; lines: 
           </label>
           {voice.textToSpeech ? (
             <label className="flex items-center gap-2">
-              <input type="checkbox" checked={speak} onChange={(event) => setSpeak(event.target.checked)} /> Speak the answer
+              <input type="checkbox" checked={speak} onChange={(event) => setSpeak(event.target.checked)} /> {copy.speak}
             </label>
           ) : null}
           <Button size="sm" type="submit" disabled={pending}>
-            {pending ? 'Thinking…' : 'Ask'}
+            {pending ? copy.thinking : copy.ask}
           </Button>
           {voice.speechToText ? (
             <Button variant="outline" size="sm" type="button" onClick={() => void record()} disabled={pending} aria-pressed={recording}>
-              {recording ? 'Stop and ask' : 'Ask by voice'}
+              {recording ? copy.stop : copy.byVoice}
             </Button>
           ) : (
-            <span className="text-xs text-muted-foreground">Voice is not available here; typing works.</span>
+            <span className="text-xs text-muted-foreground">{copy.noVoice}</span>
           )}
         </div>
       </form>
       {outcome ? (
         outcome.ok ? (
           <div role="status" className="flex flex-col gap-1 rounded-lg border border-border p-3">
-            <span className="text-xs text-muted-foreground">You asked: “{outcome.answer.question}”</span>
+            <span className="text-xs text-muted-foreground">{copy.youAsked.replace('{question}', outcome.answer.question)}</span>
             <p>{outcome.answer.answer}</p>
-            <span className="text-xs text-muted-foreground">Relies on: {outcome.answer.reliesOn.join(', ')}</span>
+            <span className="text-xs text-muted-foreground">{copy.relies.replace('{items}', outcome.answer.reliesOn.join(', '))}</span>
           </div>
         ) : (
           <p role="alert" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2">{outcome.message}</p>

@@ -1,20 +1,19 @@
 'use client';
 
 import type { PrepInviteView } from '@pactlab/contracts';
-import { Badge, Button } from '@pactlab/ui';
+import { Badge, Button, fill } from '@pactlab/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { CopyButton } from '../../../_lib/copy-button';
+import { documents } from '../../../../../messages/en/documents';
 import { createPrepInvite, revokePrepInvite, type PrepInviteResult } from './actions';
-
-const STATE: Record<PrepInviteView['state'], string> = { PENDING: 'Waiting', ACCEPTED: 'Bound', EXPIRED: 'Expired', REVOKED: 'Revoked' };
 
 /**
  * Prep invites (T-178b, ADR 0059): ask someone to prepare the documents in Pactlab Rinse. Their free
  * preparer account is bound to this pact only; it never sees the pact. Sets they finish come in here,
  * and a set bound to another pact is refused. Ending the binding refuses their sets from then on.
  */
-export function PrepInvites({ dealId, invites }: { dealId: string; invites: PrepInviteView[] }) {
+export function PrepInvites({ dealId, invites, copy = documents.prep }: { dealId: string; invites: PrepInviteView[]; copy?: typeof documents.prep }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<PrepInviteResult | null>(null);
@@ -22,7 +21,7 @@ export function PrepInvites({ dealId, invites }: { dealId: string; invites: Prep
   return (
     <div className="flex flex-col gap-3 text-sm">
       <p className="text-muted-foreground">
-        Ask the person preparing the documents to rinse them in Pactlab Rinse on their own machine. They get a free preparer account bound to this pact; it does not let them see the pact.
+        {copy.intro}
       </p>
       <form
         className="flex flex-wrap items-end gap-2"
@@ -38,11 +37,11 @@ export function PrepInvites({ dealId, invites }: { dealId: string; invites: Prep
         }}
       >
         <label className="flex flex-col gap-1">
-          <span className="font-medium">Preparer’s email</span>
+          <span className="font-medium">{copy.email}</span>
           <input type="email" name="email" required className="rounded-md border border-border px-2 py-1" />
         </label>
         <Button type="submit" disabled={busy}>
-          {busy ? 'Inviting…' : 'Invite a preparer'}
+          {busy ? copy.inviting : copy.invite}
         </Button>
       </form>
       {result?.kind === 'error' ? (
@@ -52,10 +51,10 @@ export function PrepInvites({ dealId, invites }: { dealId: string; invites: Prep
       ) : null}
       {result?.kind === 'ok' ? (
         <div role="status" className="flex flex-col gap-1 rounded-md border border-border px-3 py-2">
-          <span>{result.emailSent ? `Invite emailed to ${result.email}.` : `The email to ${result.email} was not sent: send them this link another way.`} The link works once, for 14 days, and is shown only now.</span>
+          <span>{fill(result.emailSent ? copy.sent : copy.notSent, { email: result.email })}</span>
           <span className="flex flex-wrap items-center gap-2">
             <code className="break-all text-xs">{result.link}</code>
-            <CopyButton text={result.link} label="Copy link" />
+            <CopyButton text={result.link} label={copy.copyLink} />
           </span>
         </div>
       ) : null}
@@ -65,14 +64,14 @@ export function PrepInvites({ dealId, invites }: { dealId: string; invites: Prep
         </p>
       ) : null}
       {invites.length > 0 ? (
-        <ul className="flex flex-col divide-y divide-border rounded-md border border-border" aria-label="Prep invites">
+        <ul className="flex flex-col divide-y divide-border rounded-md border border-border" aria-label={copy.listAria}>
           {invites.map((invite) => {
             const bound = invite.binding && !invite.binding.revokedAt;
             return (
               <li key={invite.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                 <span className="font-medium">{invite.email}</span>
                 <span className="flex items-center gap-2">
-                  <Badge variant={bound ? 'reviewed' : 'draft'}>{invite.binding?.revokedAt ? 'Unbound' : STATE[invite.state]}</Badge>
+                  <Badge variant={bound ? 'reviewed' : 'draft'}>{invite.binding?.revokedAt ? copy.unbound : copy.states[invite.state]}</Badge>
                   {invite.state === 'PENDING' || bound ? (
                     <Button
                       variant="link"
@@ -85,7 +84,7 @@ export function PrepInvites({ dealId, invites }: { dealId: string; invites: Prep
                         });
                       }}
                     >
-                      {bound ? 'End binding' : 'Revoke'}
+                      {bound ? copy.endBinding : copy.revoke}
                     </Button>
                   ) : null}
                 </span>
