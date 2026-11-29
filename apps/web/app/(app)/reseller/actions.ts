@@ -1,6 +1,6 @@
 'use server';
 
-import { acceptAgreementSchema, claimResellerSchema, createRegistrationSchema, payoutRequestSchema } from '@pactlab/contracts';
+import { acceptAgreementSchema, claimResellerSchema, createRegistrationSchema, payoutRequestSchema, submitAttemptSchema } from '@pactlab/contracts';
 import { redirect } from 'next/navigation';
 import { apiSend } from '../deals/_lib/api';
 
@@ -46,4 +46,38 @@ export async function claimPortal(formData: FormData): Promise<void> {
   if (!parsed.success) redirect('/reseller/claim?failed=1');
   const result = await apiSend('POST', '/v1/reseller/claim', parsed.data);
   redirect(result.kind === 'ok' ? '/reseller' : '/reseller/claim?failed=1');
+}
+
+// --- Certification (T-191) -----------------------------------------------------------------------
+
+/** The manual "mark as watched" fallback, for players that send no completion event. */
+export async function markWatched(module: number): Promise<void> {
+  if (![1, 2, 3, 4].includes(module)) back('invalid');
+  back(outcomeOf(await apiSend('POST', `/v1/reseller/certification/modules/${module}/watched`, { via: 'MANUAL' })));
+}
+
+/** The player's completion event (Vimeo's finish message): recorded, then the page refreshes itself. */
+export async function playerFinished(module: number): Promise<void> {
+  if (![1, 2, 3, 4].includes(module)) return;
+  await apiSend('POST', `/v1/reseller/certification/modules/${module}/watched`, { via: 'PLAYER' });
+}
+
+export async function startExam(): Promise<void> {
+  const result = await apiSend<{ id: string }>('POST', '/v1/reseller/certification/attempts', {});
+  if (result.kind === 'ok') redirect(`/reseller/exam/${result.data.id}`);
+  back(outcomeOf(result));
+}
+
+/** Answers are option positions as shown; the API grades them and answers with the score only. */
+export async function submitExam(attemptId: string, formData: FormData): Promise<void> {
+  if (!/^[0-9a-f-]{36}$/.test(attemptId)) back('invalid');
+  const answers: Record<string, number> = {};
+  for (const [key, value] of formData.entries()) {
+    const id = /^q:([A-Za-z0-9_-]{1,16})$/.exec(key)?.[1];
+    if (id && typeof value === 'string' && /^\d$/.test(value)) answers[id] = Number(value);
+  }
+  const parsed = submitAttemptSchema.safeParse({ answers });
+  if (!parsed.success) back('invalid');
+  const result = await apiSend<{ status: string }>('POST', `/v1/reseller/certification/attempts/${attemptId}/submit`, parsed.data);
+  back(result.kind === 'ok' ? (result.data.status === 'PASSED' ? 'passed' : result.data.status === 'EXPIRED' ? 'expired' : 'failed') : outcomeOf(result));
 }

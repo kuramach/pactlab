@@ -4604,6 +4604,62 @@ model FeatureRequestSupporter {
   @@map("feature_request_supporters")
 }
 
+// T-191: reseller certification (ADR 0073). Reached only through app_reseller_* functions (pactlab_billing).
+model ResellerExamVersion {
+  version     Int                   @id
+  bankSha256  String                @map("bank_sha256") @db.Char(64)
+  publishedAt DateTime              @default(now()) @map("published_at") @db.Timestamptz(3)
+  publishedBy String?               @map("published_by") @db.Uuid
+  attempts    ResellerExamAttempt[]
+
+  @@map("reseller_exam_versions")
+}
+
+model ResellerTrainingVideo {
+  module    Int      @id
+  provider  String
+  embedId   String   @map("embed_id")
+  updatedBy String?  @map("updated_by") @db.Uuid
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  @@map("reseller_training_videos")
+}
+
+model ResellerModuleProgress {
+  resellerId String   @map("reseller_id") @db.Uuid
+  module     Int
+  via        String
+  watchedBy  String   @map("watched_by") @db.Uuid
+  watchedAt  DateTime @map("watched_at") @db.Timestamptz(3)
+  reseller   Reseller @relation(fields: [resellerId], references: [id], map: "reseller_module_progress_reseller_fkey")
+
+  @@id([resellerId, module])
+  @@map("reseller_module_progress")
+}
+
+model ResellerExamAttempt {
+  id          String              @id @db.Uuid
+  resellerId  String              @map("reseller_id") @db.Uuid
+  examVersion Int                 @map("exam_version")
+  startedBy   String              @map("started_by") @db.Uuid
+  startedAt   DateTime            @map("started_at") @db.Timestamptz(3)
+  deadlineAt  DateTime            @map("deadline_at") @db.Timestamptz(3)
+  draw        Json
+  status      String              @default("OPEN")
+  answers     Json?
+  score       Int?
+  total       Int?
+  passMark    Int?                @map("pass_mark")
+  restudy     Json?
+  finishedBy  String?             @map("finished_by") @db.Uuid
+  finishedAt  DateTime?           @map("finished_at") @db.Timestamptz(3)
+  reseller    Reseller            @relation(fields: [resellerId], references: [id], map: "reseller_exam_attempts_reseller_fkey")
+  version     ResellerExamVersion @relation(fields: [examVersion], references: [version], map: "reseller_exam_attempts_version_fkey")
+
+  @@index([resellerId, startedAt, id], map: "reseller_exam_attempts_reseller_idx")
+  @@map("reseller_exam_attempts")
+}
+
 // T-093: the reseller program (ADR 0071). Reached only through app_reseller_* functions (pactlab_billing).
 model ResellerProgramTerms {
   version               Int                           @id
@@ -4649,32 +4705,42 @@ model ResellerApplication {
 }
 
 model Reseller {
-  id                String                        @id @db.Uuid
-  applicationId     String                        @unique(map: "resellers_application_key") @map("application_id") @db.Uuid
-  name              String
-  code              String                        @unique
-  codeStatus        String                        @default("ACTIVE") @map("code_status")
-  tier              String                        @default("STANDARD")
-  equityGrant       Json?                         @map("equity_grant")
-  standing          String                        @default("ACTIVE")
-  standingChangedAt DateTime?                     @map("standing_changed_at") @db.Timestamptz(3)
-  termsVersion      Int                           @map("terms_version")
-  country           String                        @db.Char(2)
-  language          String
-  payoutCurrency    String                        @map("payout_currency") @db.Char(3)
-  accessTokenHash   String?                       @unique(map: "resellers_access_token_key") @map("access_token_hash") @db.Char(64)
-  accessExpiresAt   DateTime?                     @map("access_expires_at") @db.Timestamptz(3)
-  connectAccountId  String?                       @map("connect_account_id")
-  connectReady      Boolean                       @default(false) @map("connect_ready")
-  createdAt         DateTime                      @default(now()) @map("created_at") @db.Timestamptz(3)
-  acceptances       ResellerAgreementAcceptance[]
-  attributions      ResellerAttribution[]
-  registrations     ResellerDealRegistration[]
-  ledger            ResellerLedgerEntry[]
-  members           ResellerMember[]
-  payouts           ResellerPayout[]
-  application       ResellerApplication           @relation(fields: [applicationId], references: [id], map: "resellers_application_fkey")
-  terms             ResellerProgramTerms          @relation(fields: [termsVersion], references: [version], map: "resellers_terms_fkey")
+  id                         String                        @id @db.Uuid
+  applicationId              String                        @unique(map: "resellers_application_key") @map("application_id") @db.Uuid
+  name                       String
+  code                       String                        @unique
+  codeStatus                 String                        @default("ACTIVE") @map("code_status")
+  tier                       String                        @default("STANDARD")
+  equityGrant                Json?                         @map("equity_grant")
+  standing                   String                        @default("ACTIVE")
+  standingChangedAt          DateTime?                     @map("standing_changed_at") @db.Timestamptz(3)
+  termsVersion               Int                           @map("terms_version")
+  country                    String                        @db.Char(2)
+  language                   String
+  payoutCurrency             String                        @map("payout_currency") @db.Char(3)
+  accessTokenHash            String?                       @unique(map: "resellers_access_token_key") @map("access_token_hash") @db.Char(64)
+  accessExpiresAt            DateTime?                     @map("access_expires_at") @db.Timestamptz(3)
+  connectAccountId           String?                       @map("connect_account_id")
+  connectReady               Boolean                       @default(false) @map("connect_ready")
+  createdAt                  DateTime                      @default(now()) @map("created_at") @db.Timestamptz(3)
+  // T-191: certification (ADR 0073). Only CERTIFIED attributes new customers.
+  certificationState         String                        @default("IN_TRAINING") @map("certification_state")
+  certifiedExamVersion       Int?                          @map("certified_exam_version")
+  certifiedAt                DateTime?                     @map("certified_at") @db.Timestamptz(3)
+  certifiedAttemptId         String?                       @map("certified_attempt_id") @db.Uuid
+  certificationExemptVersion Int?                          @map("certification_exempt_version")
+  certificationNote          String?                       @map("certification_note")
+  certificationChangedAt     DateTime?                     @map("certification_changed_at") @db.Timestamptz(3)
+  examAttempts               ResellerExamAttempt[]
+  moduleProgress             ResellerModuleProgress[]
+  acceptances                ResellerAgreementAcceptance[]
+  attributions               ResellerAttribution[]
+  registrations              ResellerDealRegistration[]
+  ledger                     ResellerLedgerEntry[]
+  members                    ResellerMember[]
+  payouts                    ResellerPayout[]
+  application                ResellerApplication           @relation(fields: [applicationId], references: [id], map: "resellers_application_fkey")
+  terms                      ResellerProgramTerms          @relation(fields: [termsVersion], references: [version], map: "resellers_terms_fkey")
 
   @@map("resellers")
 }

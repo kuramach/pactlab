@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../app';
 import { DisabledIdentityVerifier } from '../auth/identity';
 import type { EmailSender, OutboundEmail } from '../email-login/email-sender';
+import { loadBanks } from './certification/banks';
 
 const SECRET = 'reseller-test-secret-'.padEnd(48, 'x');
 type Body = Record<string, unknown>;
@@ -59,7 +60,19 @@ describe('reseller program', () => {
     return { organizationId, userId, email, token: await signIn(email) };
   }
 
-  /** Apply, approve, claim and accept: a reseller with a code and an accepted agreement. */
+  /** Train and pass (T-191): only a certified reseller's code attributes. Answers are mapped from the bank by text. */
+  const bank = loadBanks().get(1)!;
+  async function certify(token: string) {
+    for (const module of [1, 2, 3, 4]) expect((await call('POST', `/v1/reseller/certification/modules/${module}/watched`, { via: 'MANUAL' }, token)).status).toBe(200);
+    const attempt = (await call('POST', '/v1/reseller/certification/attempts', {}, token)).body as { id: string; questions: { questionId: string; options: string[] }[] };
+    const answers = Object.fromEntries(attempt.questions.map((shown) => {
+      const question = bank.questions.find((q) => q.id === shown.questionId)!;
+      return [shown.questionId, shown.options.indexOf(question.options[question.answer]!)];
+    }));
+    expect((await call('POST', `/v1/reseller/certification/attempts/${attempt.id}/submit`, { answers }, token)).body).toMatchObject({ status: 'PASSED' });
+  }
+
+  /** Apply, approve, claim, accept and certify: a reseller with a live code and an accepted agreement. */
   async function reseller(label: string, operatorToken: string, country = 'US', language = 'en') {
     const person = await organization(label, `${label.toLowerCase()}-partners.example`);
     const applied = await call('POST', '/v1/public/resellers/applications', { firmName: `${label} Advisory`, contactName: label, email: person.email, partnerType: 'ADVISORY', country, language, payoutCountry: country, message: '' });
@@ -74,6 +87,7 @@ describe('reseller program', () => {
     expect((await call('POST', '/v1/reseller/claim', { token }, person.token)).status).toBe(404);
     const portal = (await call('GET', '/v1/reseller', undefined, person.token)).body as { reseller: { code: string }; agreement: { version: number } };
     expect((await call('POST', '/v1/reseller/agreement', { locale: language, version: portal.agreement.version }, person.token)).status).toBe(200);
+    await certify(person.token);
     return { ...person, code: portal.reseller.code };
   }
 
@@ -113,7 +127,7 @@ describe('reseller program', () => {
   afterAll(async () => {
     await app?.close();
     await db?.stop();
-  });
+  }, 60_000);
 
   it('end to end: apply → approve → code → signup with code → discount at checkout → 15% accrues → payable after clearance → Connect → payout → statement', async () => {
     const partner = await reseller('Meridian', operator.token);
@@ -161,7 +175,7 @@ describe('reseller program', () => {
     const activity = (await call('GET', '/v1/reseller/activity?limit=100', undefined, partner.token)).body['items'] as { action: string }[];
     expect(activity.map((row) => row.action)).toEqual(expect.arrayContaining(['reseller.ledger_clawback', 'reseller.payout_paid', 'reseller.customer_tagged']));
     now = new Date();
-  });
+  }, 60_000);
 
   it('renewals: year 2 at 10%, year 3 at 5%, year 4 at nothing; a refund before payout reverses its accrual', async () => {
     const partner = await reseller('Renewals', operator.token);
@@ -184,7 +198,7 @@ describe('reseller program', () => {
     const thisMonth = (await ledger(partner.token)).lines;
     expect(thisMonth.map((line) => line.kind)).toEqual(['COMMISSION', 'REVERSAL']);
     expect(Number(thisMonth[0]!.amount.amount) + Number(thisMonth[1]!.amount.amount)).toBe(0);
-  });
+  }, 60_000);
 
   it("self-dealing: a reseller's own organization tagged with their code earns nothing and is flagged", async () => {
     const partner = await reseller('Selfie', operator.token);
@@ -194,7 +208,7 @@ describe('reseller program', () => {
     expect((await ledger(partner.token)).lines).toEqual([]);
     const flags = (await call('GET', '/v1/admin/resellers/flags?limit=100', undefined, operator.token)).body['items'] as { flag: string; resellerName: string }[];
     expect(flags).toEqual(expect.arrayContaining([expect.objectContaining({ flag: 'SELF_DEALING', resellerName: 'Selfie Advisory' })]));
-  });
+  }, 60_000);
 
   it('deal registration: an approved prospect signing up without a code is tagged inside the window, and not after it', async () => {
     const partner = await reseller('Registrar', operator.token);
@@ -213,7 +227,7 @@ describe('reseller program', () => {
     await buyPact(late.token);
     expect((await call('GET', '/v1/billing/partner', undefined, inside.token)).body).toMatchObject({ tagged: true, partner: 'Registrar Advisory' });
     expect((await call('GET', '/v1/billing/partner', undefined, late.token)).body).toMatchObject({ tagged: false });
-  });
+  }, 60_000);
 
   it('markets: a yen commission accrues and is stated in yen; its euro payout shows the rate and date used', async () => {
     const partner = await reseller('Osaka', operator.token, 'DE', 'de');
@@ -235,7 +249,7 @@ describe('reseller program', () => {
     expect(agreement.clauses[0]).toContain('Jahr 1: 15%');
     expect((await call('GET', '/v1/reseller', undefined, partner.token)).body['agreement']).toMatchObject({ accepted: true, locale: 'de' });
     now = new Date();
-  });
+  }, 60_000);
 
   it("walls: a reseller never reaches a customer's pact; the console is resellers' only; ops routes are operators' only", async () => {
     const partner = await reseller('Walled', operator.token);
@@ -253,7 +267,7 @@ describe('reseller program', () => {
     const everything = JSON.stringify([(await call('GET', '/v1/reseller', undefined, partner.token)).body, (await call('GET', '/v1/reseller/customers', undefined, partner.token)).body]);
     expect(everything).not.toContain(id);
     expect(everything).not.toContain('Customer pact');
-  });
+  }, 60_000);
 
   it('the application is public, never says whether it was stored, and its emails carry no program figure', async () => {
     const before = mail.sent.length;

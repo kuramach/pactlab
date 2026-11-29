@@ -2,9 +2,10 @@ import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { ForbiddenException, Inject, Injectable, NotFoundException, ServiceUnavailableException, UnprocessableEntityException } from '@nestjs/common';
 import { FixturePayoutProvider, type CollectedMoney, type PayoutProvider } from '@pactlab/connectors';
 import type { Page, ResellerApplicationInput, ResellerApplicationView, ResellerCustomerView, ResellerLanguageValue, ResellerLedgerLineView, ResellerPayoutView, ResellerPortalView, ResellerTermsView } from '@pactlab/contracts';
-import { OperatorRequiredError, resellers, type LedgerRow, type PrismaClient, type ProgramTermsRow, type ResellerApplicationRow, type ResellerRow, type ResellerStandingValue } from '@pactlab/db';
+import { OperatorRequiredError, resellerCertification, resellers, type LedgerRow, type PrismaClient, type ProgramTermsRow, type ResellerApplicationRow, type ResellerRow, type ResellerStandingValue } from '@pactlab/db';
 import {
   accrue,
+  attributesNewCustomers,
   balances,
   customerDiscountApplies,
   decideAttribution,
@@ -18,6 +19,7 @@ import {
   resellerCode,
   statement,
   type DealRegistration,
+  type ExamBank,
   type LedgerEntry,
   type ProgramTerms,
   type TenantContext,
@@ -40,6 +42,8 @@ export interface ResellerSettings {
   readonly hashSecret: string;
   /** Tests move time; everything else reads the wall clock. */
   readonly clock?: () => Date;
+  /** The exam banks (T-191): the repo's banks/v<N>.json unless a test supplies its own. */
+  readonly examBanks?: ReadonlyMap<number, ExamBank>;
 }
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -266,6 +270,7 @@ export class ResellersService {
     const terms = await this.terms(me.termsVersion);
     const ledger = (await resellers.ledger(this.prisma, me.id)).map(ledgerEntry); // whole-set: balances sum every movement; never returned as a list
     const link = new URL('/r/' + me.code, this.settings.appOrigin);
+    const certification = await resellerCertification.state(this.prisma, me.id);
     return {
       reseller: { name: me.name, code: me.code, codeStatus: me.codeStatus, referralLink: link.toString(), standing: me.standing, language: me.language, payoutCurrency: me.payoutCurrency, strategic: me.tier === 'STRATEGIC' },
       terms: termsView(terms),
@@ -273,6 +278,7 @@ export class ResellersService {
       connect: { connected: me.connectAccountId !== null, ready: me.connectReady, enabled: true },
       balances: balances(ledger),
       equityGrant: me.tier === 'STRATEGIC' ? me.equityGrant : null,
+      certification: { state: certification?.state ?? 'IN_TRAINING', certifiedVersion: certification?.certifiedVersion ?? null, commerceActive: attributesNewCustomers(certification?.state ?? 'IN_TRAINING') },
     };
   }
 
@@ -380,6 +386,8 @@ export class ResellersService {
 
   async register(tenant: TenantContext, input: { prospectName: string; prospectDomain: string; note: string }) {
     const me = await this.me(tenant);
+    // Registering a prospect is commerce: only a certified reseller (T-191).
+    if (!attributesNewCustomers((await resellerCertification.state(this.prisma, me.id))?.state ?? 'IN_TRAINING')) throw new UnprocessableEntityException({ code: 'CERTIFICATION_REQUIRED' });
     const id = await resellers.createRegistration(this.prisma, tenant.userId, me.id, input);
     if (!id) throw new ForbiddenException();
     return { id };
@@ -458,7 +466,7 @@ export class ResellersService {
   async attribute(customerOrgId: string, code: string | null, actor: string | null): Promise<'TAGGED' | 'ALREADY_TAGGED' | 'SELF_DEALING' | 'NONE'> {
     const context = await resellers.tagContext(this.prisma, customerOrgId, code);
     if (!context) return 'NONE';
-    const registrations: DealRegistration[] = context.registrations.map((r) => ({ id: r.id, resellerId: r.resellerId, status: r.status, prospectDomain: r.prospectDomain, approvedAt: r.approvedAt ? new Date(r.approvedAt) : null, expiresAt: r.expiresAt ? new Date(r.expiresAt) : null }));
+    const registrations: DealRegistration[] = context.registrations.map((r) => ({ id: r.id, resellerId: r.resellerId, status: r.status, prospectDomain: r.prospectDomain, approvedAt: r.approvedAt ? new Date(r.approvedAt) : null, expiresAt: r.expiresAt ? new Date(r.expiresAt) : null, active: r.active !== false }));
     const principals = new Map(context.principals.map((p) => [p.resellerId, p]));
     // A registration tags a prospect who signed up inside its window: the organization's creation is the signup.
     const outcome = decideAttribution({

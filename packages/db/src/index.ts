@@ -12,6 +12,7 @@ export * from './demo-shares';
 export * from './reports';
 export * from './billing';
 export * from './resellers';
+export * from './reseller-certification';
 export * from './price-books';
 export * from './oauth';
 export * from './memberships';

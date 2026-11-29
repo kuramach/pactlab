@@ -106,6 +106,8 @@ export interface ResellerPortalView {
   balances: { currency: string; inClearance: string; payable: string; paid: string }[];
   /** Equity is shown only as recorded after Kumar and counsel approved it; never computed. */
   equityGrant: Record<string, unknown> | null;
+  /** T-191: only CERTIFIED activates the link, the code, new attribution and the kit. */
+  certification: { state: CertificationStateValue; certifiedVersion: number | null; commerceActive: boolean };
 }
 
 export interface ResellerApplicationView {
@@ -123,4 +125,74 @@ export interface ResellerApplicationView {
   decisionNote: string | null;
   createdAt: string;
   code: string | null;
+}
+
+// --- Certification (T-191, ADR 0073) -----------------------------------------------------------------
+
+export const CERTIFICATION_STATES = ['IN_TRAINING', 'CERTIFIED', 'RECERT_REQUIRED', 'REVOKED'] as const;
+export type CertificationStateValue = (typeof CERTIFICATION_STATES)[number];
+export const EXAM_REFUSALS = ['MODULES_INCOMPLETE', 'COOLDOWN', 'ALREADY_CERTIFIED', 'REVOKED', 'NO_EXAM_PUBLISHED'] as const;
+
+export const trainingModuleParamsSchema = z.strictObject({ module: z.coerce.number().int().min(1).max(4) });
+export const moduleWatchedSchema = z.strictObject({ via: z.enum(['PLAYER', 'MANUAL']) });
+export const attemptParamsSchema = z.strictObject({ attemptId: z.uuid() });
+/** Question id → the index of the option as it was shown. Grading happens on the server. */
+export const submitAttemptSchema = z.strictObject({ answers: z.record(z.string().regex(/^[A-Za-z0-9_-]{1,16}$/), z.number().int().min(0).max(9)) });
+export const publishExamSchema = z.strictObject({ version: z.number().int().min(2) });
+export const certificationActionSchema = z.strictObject({ action: z.enum(['REVOKE', 'REINSTATE', 'EXEMPT']), reason: z.string().trim().min(3).max(500) });
+export const certificationAdminQuerySchema = pageQuerySchema.extend({ state: z.enum(CERTIFICATION_STATES).optional() }).strict();
+/** A module's video: a pasted Vimeo or YouTube link (only provider and id are kept), or null to clear it. */
+export const trainingVideoSchema = z.strictObject({ url: z.url({ protocol: /^https?$/ }).max(300).nullable() });
+export const kitAssetParamsSchema = z.strictObject({ asset: z.enum(['pactlab-logo.png', 'pactlab-icon.png']) });
+
+export interface TrainingModuleView {
+  module: number;
+  unlocked: boolean;
+  watched: boolean;
+  watchedAt: string | null;
+  video: { provider: 'VIMEO' | 'YOUTUBE'; embedId: string } | null;
+}
+
+export interface ExamAttemptSummaryView {
+  id: string;
+  examVersion: number;
+  status: 'OPEN' | 'PASSED' | 'FAILED' | 'EXPIRED';
+  startedAt: string;
+  finishedAt: string | null;
+  score: number | null;
+  total: number | null;
+  passMark: number | null;
+  /** Sections to restudy (never the answers). */
+  restudy: { section: string; title: string; module: number }[];
+}
+
+export interface CertificationView {
+  state: CertificationStateValue;
+  currentVersion: number | null;
+  certifiedVersion: number | null;
+  certifiedAt: string | null;
+  /** Only CERTIFIED activates commerce. */
+  commerceActive: boolean;
+  modules: TrainingModuleView[];
+  exam: {
+    draw: number;
+    passMark: number;
+    timeLimitMinutes: number;
+    cooldownHours: number;
+    eligible: boolean;
+    refusal: (typeof EXAM_REFUSALS)[number] | null;
+    retryAt: string | null;
+    openAttemptId: string | null;
+  } | null;
+  attempts: ExamAttemptSummaryView[];
+  certificateAvailable: boolean;
+}
+
+/** What a candidate sees of an open attempt: prompts and options in the drawn order; never the answers. */
+export interface ExamAttemptView {
+  id: string;
+  examVersion: number;
+  status: 'OPEN' | 'PASSED' | 'FAILED' | 'EXPIRED';
+  deadlineAt: string;
+  questions: { questionId: string; section: string; sectionTitle: string; prompt: string; options: string[] }[];
 }
