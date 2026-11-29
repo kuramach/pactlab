@@ -29,6 +29,24 @@ import { ecommerce } from './ecommerce';
 import { telecom } from './telecom';
 import { syndication } from './syndication';
 import { pharma } from './pharma';
+import { team } from './team';
+import { terms } from './terms';
+import { ic } from './ic';
+import { loi } from './loi';
+import { closing } from './closing';
+import { listing } from './listing';
+import { services } from './services';
+import { fintech } from './fintech';
+import { financing } from './financing';
+import { clinics } from './clinics';
+import { bid } from './bid';
+import { bidders } from './bidders';
+import { raise } from './raise';
+import { evidence } from './evidence';
+import { postClose } from './postClose';
+import { property } from './property';
+import { suggestions } from './suggestions';
+import { sign } from './sign';
 import { common } from './common';
 import { consolePricing } from './consolePricing';
 import { featureRequests } from './featureRequests';
@@ -46,5 +64,5 @@ import { shell } from './shell';
  * the no-literal check (`lib/i18n/no-literals.test.ts`) keeps new strings from being written inline. A translation
  * is a `Localized<Messages>` overlay, so a renamed or missing key fails typecheck.
  */
-export const en = { admin, appHome, appSettings, appShell, audit, comparables, dealsHub, designSystem, developers, notificationsInbox, pactWizard, reports, valuation, sources, finances, qoe, documents, engineering, spv, energy, healthcare, catalog, ecommerce, telecom, syndication, pharma, foresight, regulatory, screening, criticals, claims, featureRequests, common, pact, home, findings, settings, profile, shell, notices, consolePricing, reseller };
+export const en = { admin, appHome, appSettings, appShell, audit, comparables, dealsHub, designSystem, developers, notificationsInbox, pactWizard, reports, valuation, sources, finances, qoe, documents, engineering, spv, energy, healthcare, catalog, ecommerce, telecom, syndication, pharma, foresight, regulatory, screening, criticals, claims, featureRequests, team, terms, ic, loi, closing, listing, services, fintech, financing, clinics, bid, bidders, raise, evidence, postClose, property, suggestions, sign, common, pact, home, findings, settings, profile, shell, notices, consolePricing, reseller };
 export type Messages = typeof en;

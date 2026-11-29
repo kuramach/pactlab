@@ -1,6 +1,8 @@
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, type SectionAccent } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { getI18n } from '../../../../../lib/i18n/server';
+import type { I18n } from '../../../../../lib/i18n';
 import { apiGet } from '../../_lib/api';
 import { OutcomeBanner } from '../../_lib/outcome';
 import { ApiState } from '../../_lib/states';
@@ -55,13 +57,9 @@ const grouped = (value: string | null) => {
   return `${negative ? '−' : ''}${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${fraction && /[1-9]/.test(fraction) ? `.${fraction.slice(0, 2)}` : ''}`;
 };
 const CLAIM_BADGE = { VERIFIED: 'reviewed', CONTRADICTED: 'danger', UNVERIFIED: 'draft' } as const;
-const STATE = { LAPSED: 'Lapsed', NEAR_EXPIRY: 'Expires soon', PENDING: 'Pending', ACTIVE: 'Active', NO_EXPIRY: 'No expiry stated' } as const;
-const MEASURE = { CHARGEBACK: 'Chargeback rate', FRAUD: 'Fraud-loss rate' } as const;
-const OUTCOMES: Record<string, string> = {};
-const outcomeMessage = (outcome: string | undefined): Record<string, string> => {
+const outcomeMessage = (t: I18n, outcome: string | undefined): Record<string, string> => {
   const checks = outcome?.match(/^ok-checks-(\d+)$/);
-  if (checks) return { [checks[0]]: `Checks ran. ${checks[1]} new draft${checks[1] === '1' ? '' : 's'} on Findings. A person decides each one.` };
-  return OUTCOMES;
+  return checks ? { [checks[0]]: t.plural(Number(checks[1]), t.m.fintech.checksRan) } : {};
 };
 
 /**
@@ -72,6 +70,8 @@ const outcomeMessage = (outcome: string | undefined): Record<string, string> => 
  * into Findings. Diligence support only; the buyer's own side.
  */
 export default async function FintechPage({ params, searchParams }: { params: Promise<{ dealId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const t = await getI18n();
+  const c = t.m.fintech;
   const { dealId } = await params;
   const search = await searchParams;
   const outcome = typeof search['outcome'] === 'string' ? search['outcome'] : undefined;
@@ -81,46 +81,46 @@ export default async function FintechPage({ params, searchParams }: { params: Pr
   const money = (value: string | null) => (value === null ? '—' : formatAmount(value, view.currency, { fraction: 'trim' }));
   const cite = (source: Source) => (
     <Link className="underline" href={`/deals/${dealId}/documents?documentId=${source.documentId}&page=${source.pageNumber}`}>
-      {source.documentName ?? 'Document'} p.{source.pageNumber}
+      {source.documentName ?? c.document} {t.fill(c.page, { page: source.pageNumber })}
     </Link>
   );
   const trailing = view.volume.trailing;
 
   return (
     <div className="flex max-w-7xl flex-col gap-6">
-      <OutcomeBanner outcome={outcome} messages={outcomeMessage(outcome)} />
+      <OutcomeBanner outcome={outcome} messages={outcomeMessage(t, outcome)} t={t} />
       <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm">
-        <strong>Diligence support.</strong> {view.guardrail} {view.noInventedFigures} Only you and your team see this page; the seller never does.
+        <strong>{c.guardrailLead}</strong> {view.guardrail} {view.noInventedFigures} {c.visibility}
       </p>
 
-      <Section title="Processed volume and take rate" accent="indigo">
+      <Section title={c.volume.title} accent="indigo">
         {!trailing ? (
-          <p className="text-muted-foreground">No processor export yet. Import the processor or bank settlement export on Sources (Industry data).</p>
+          <p className="text-muted-foreground">{c.volume.none}</p>
         ) : (
           <>
             <dl className="grid gap-3 sm:grid-cols-4">
-              <Figure label={`TPV, ${trailing.from} to ${trailing.to}`} value={money(trailing.volume)} />
-              <Figure label="Growth on the year before" value={percentOf(view.volume.growth, 1)} />
-              <Figure label="Net revenue on volume" value={money(trailing.netRevenue)} />
-              <Figure label="Effective take rate" value={percentOf(trailing.takeRate, 2)} />
+              <Figure label={t.fill(c.volume.tpv, { from: trailing.from, to: trailing.to })} value={money(trailing.volume)} />
+              <Figure label={c.volume.growth} value={percentOf(view.volume.growth, 1)} />
+              <Figure label={c.volume.netRevenue} value={money(trailing.netRevenue)} />
+              <Figure label={c.volume.takeRate} value={percentOf(trailing.takeRate, 2)} />
             </dl>
             <p className="text-muted-foreground">
-              From {view.volume.processorRows} processor-months across {view.volume.processors.join(', ') || 'no processor'}; {grouped(trailing.transactions)} settled transactions in the trailing twelve months.
-              {trailing.missing.length ? ` Missing months: ${trailing.missing.join(', ')}.` : ''}
+              {t.fill(c.volume.from, { rows: view.volume.processorRows, processors: view.volume.processors.join(', ') || c.volume.noProcessor, transactions: grouped(trailing.transactions) })}
+              {trailing.missing.length ? t.fill(c.volume.missingMonths, { months: trailing.missing.join(', ') }) : ''}
             </p>
           </>
         )}
       </Section>
 
-      <Section title="Claims register" accent="cobalt">
+      <Section title={c.claims.title} accent="cobalt">
         {view.claims.length === 0 ? (
-          <p className="text-muted-foreground">No TPV, growth, take-rate or retention claim found in the documents.</p>
+          <p className="text-muted-foreground">{c.claims.none}</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {view.claims.map((claim) => (
               <li key={claim.title} className="rounded-lg border border-border p-3">
                 <p>
-                  <Badge variant={CLAIM_BADGE[claim.status]}>{claim.status.toLowerCase()}</Badge> “{claim.statement}” {claim.source ? <>({cite(claim.source)})</> : null}
+                  <Badge variant={CLAIM_BADGE[claim.status]}>{c.claimStatus[claim.status]}</Badge> “{claim.statement}” {claim.source ? <>({cite(claim.source)})</> : null}
                 </p>
                 <p className="text-muted-foreground">{claim.rationale}</p>
               </li>
@@ -129,30 +129,32 @@ export default async function FintechPage({ params, searchParams }: { params: Pr
         )}
       </Section>
 
-      <Section title="Chargebacks and fraud losses" accent="teal">
+      <Section title={c.losses.title} accent="teal">
         {view.thresholds.length ? (
           <ul className="flex flex-col gap-1">
             {view.thresholds.map((threshold) => (
               <li key={threshold.measure}>
-                {threshold.breached ? <Badge variant="danger">Breached</Badge> : <Badge variant="reviewed">Within</Badge>} {MEASURE[threshold.measure]} {threshold.latestQuarter ?? ''}: {percentOf(threshold.latestRate, 2)} against {percentOf(threshold.limit, 2)}{' '}
-                {threshold.basis === 'COUNT' ? 'by count' : 'of processed volume'}, as {cite(threshold.source)} states.
+                {threshold.breached ? <Badge variant="danger">{c.losses.breached}</Badge> : <Badge variant="reviewed">{c.losses.within}</Badge>}{' '}
+                {t.fill(c.losses.line.split('{source}')[0] ?? '', { measure: c.losses.measures[threshold.measure], quarter: threshold.latestQuarter ?? '', rate: percentOf(threshold.latestRate, 2), limit: percentOf(threshold.limit, 2), basis: threshold.basis === 'COUNT' ? c.losses.byCount : c.losses.ofVolume })}
+                {cite(threshold.source)}
+                {c.losses.line.split('{source}')[1]}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-muted-foreground">No document in the evidence states a chargeback or fraud-loss threshold. Rates are shown as computed; nothing is compared.</p>
+          <p className="text-muted-foreground">{c.losses.none}</p>
         )}
         {view.quarters.length ? (
           <table className="w-full text-left">
-            <caption className="sr-only">Loss rates by quarter, from the processor exports (latest {view.quartersShown} quarters)</caption>
+            <caption className="sr-only">{t.fill(c.losses.caption, { count: view.quartersShown })}</caption>
             <thead>
               <tr className="text-xs text-muted-foreground">
-                <th scope="col">Quarter</th>
-                <th scope="col" className="text-right">Volume</th>
-                <th scope="col" className="text-right">Transactions</th>
-                <th scope="col" className="text-right">Chargebacks</th>
-                <th scope="col" className="text-right">Chargeback rate</th>
-                <th scope="col" className="text-right">Fraud-loss rate</th>
+                <th scope="col">{c.losses.quarter}</th>
+                <th scope="col" className="text-right">{c.losses.volume}</th>
+                <th scope="col" className="text-right">{c.losses.transactions}</th>
+                <th scope="col" className="text-right">{c.losses.chargebacks}</th>
+                <th scope="col" className="text-right">{c.losses.chargebackRate}</th>
+                <th scope="col" className="text-right">{c.losses.fraudRate}</th>
               </tr>
             </thead>
             <tbody>
@@ -171,22 +173,22 @@ export default async function FintechPage({ params, searchParams }: { params: Pr
         ) : null}
       </Section>
 
-      <Section title="Licences and sponsor agreements" accent="violet">
+      <Section title={c.licences.title} accent="violet">
         <p className="text-muted-foreground">
-          Status at {view.analysisDate ?? 'no analysis date (no processor export)'}; a licence or agreement expiring within {view.nearExpiryDays} days is flagged. Where a document states the expiry, it governs.
+          {t.fill(c.licences.status, { date: view.analysisDate ?? c.licences.noAnalysisDate, days: view.nearExpiryDays })}
         </p>
         {view.licences.length === 0 ? (
-          <p className="text-muted-foreground">No licence register yet. Import it on Sources (Industry data).</p>
+          <p className="text-muted-foreground">{c.licences.none}</p>
         ) : (
           <table className="w-full text-left">
-            <caption className="sr-only">Licence and sponsor register</caption>
+            <caption className="sr-only">{c.licences.caption}</caption>
             <thead>
               <tr className="text-xs text-muted-foreground">
-                <th scope="col">Licence or agreement</th>
-                <th scope="col">Issued by</th>
-                <th scope="col">Register</th>
-                <th scope="col">Expires</th>
-                <th scope="col">Status</th>
+                <th scope="col">{c.licences.licence}</th>
+                <th scope="col">{c.licences.issuedBy}</th>
+                <th scope="col">{c.licences.register}</th>
+                <th scope="col">{c.licences.expires}</th>
+                <th scope="col">{c.licences.statusHeading}</th>
               </tr>
             </thead>
             <tbody>
@@ -198,13 +200,13 @@ export default async function FintechPage({ params, searchParams }: { params: Pr
                   <td>{licence.authority}</td>
                   <td>
                     {licence.registerStatus}
-                    {licence.registerExpiresOn ? `, to ${licence.registerExpiresOn}` : ''}
+                    {licence.registerExpiresOn ? t.fill(c.licences.registerTo, { date: licence.registerExpiresOn }) : ''}
                   </td>
                   <td>
                     {licence.expiresOn ?? '—'} {licence.source ? <span className="text-xs">({cite(licence.source)})</span> : null}
-                    {licence.registerDiffers ? <span className="block text-xs text-muted-foreground">The register gives another date.</span> : null}
+                    {licence.registerDiffers ? <span className="block text-xs text-muted-foreground">{c.licences.registerDiffers}</span> : null}
                   </td>
-                  <td>{licence.state === 'LAPSED' ? <Badge variant="danger">{STATE[licence.state]}</Badge> : licence.state === 'NEAR_EXPIRY' ? <Badge variant="draft">{STATE[licence.state]}</Badge> : STATE[licence.state]}</td>
+                  <td>{licence.state === 'LAPSED' ? <Badge variant="danger">{c.licences.states[licence.state]}</Badge> : licence.state === 'NEAR_EXPIRY' ? <Badge variant="draft">{c.licences.states[licence.state]}</Badge> : c.licences.states[licence.state]}</td>
                 </tr>
               ))}
             </tbody>
@@ -212,50 +214,50 @@ export default async function FintechPage({ params, searchParams }: { params: Pr
         )}
       </Section>
 
-      <Section title="Compliance evidence" accent="slate">
+      <Section title={c.compliance.title} accent="slate">
         <ul className="flex flex-col gap-2">
           {view.compliance.map((entry) => (
             <li key={entry.kind}>
-              {entry.present ? <Badge variant="evidence">On file</Badge> : <Badge variant="danger">Not in the evidence</Badge>} <strong>{entry.label}</strong>
+              {entry.present ? <Badge variant="evidence">{c.compliance.onFile}</Badge> : <Badge variant="danger">{c.compliance.absentBadge}</Badge>} <strong>{entry.label}</strong>
               {entry.documents.length ? (
                 <ul className="ml-5 list-disc text-muted-foreground">
                   {entry.documents.map((document) => (
                     <li key={document.documentId}>
-                      {document.source ? cite(document.source) : (document.documentName ?? 'Document')}
-                      {document.date ? `, dated ${document.date}` : ''}
-                      {document.consentOrder ? ' — a consent order, for counsel to read' : ''}
-                      {document.recognisedBy === 'CATEGORY' ? ' (filed under this category)' : ''}
+                      {document.source ? cite(document.source) : (document.documentName ?? c.document)}
+                      {document.date ? t.fill(c.compliance.dated, { date: document.date }) : ''}
+                      {document.consentOrder ? c.compliance.consentOrder : ''}
+                      {document.recognisedBy === 'CATEGORY' ? c.compliance.category : ''}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <span className="text-muted-foreground"> — absent; request it from the seller.</span>
+                <span className="text-muted-foreground">{c.compliance.absent}</span>
               )}
             </li>
           ))}
         </ul>
       </Section>
 
-      <Section title="P&L by year" accent="plum">
+      <Section title={c.pnl.title} accent="plum">
         {view.trend.years.length === 0 ? (
-          <p className="text-muted-foreground">No P&L imported yet. Import one or more fiscal years on Sources (Profit and loss); every year imported is read.</p>
+          <p className="text-muted-foreground">{c.pnl.none}</p>
         ) : (
           <>
             <table className="w-full text-left">
-              <caption className="sr-only">Revenue, margins and key expense ratios by fiscal year, from the imported P&L</caption>
+              <caption className="sr-only">{c.pnl.caption}</caption>
               <thead>
                 <tr className="text-xs text-muted-foreground">
-                  <th scope="col">Year</th>
-                  <th scope="col" className="text-right">Revenue</th>
-                  <th scope="col" className="text-right">Growth</th>
-                  <th scope="col" className="text-right">Gross margin</th>
-                  <th scope="col" className="text-right">Operating margin</th>
+                  <th scope="col">{c.pnl.year}</th>
+                  <th scope="col" className="text-right">{c.pnl.revenue}</th>
+                  <th scope="col" className="text-right">{c.pnl.growth}</th>
+                  <th scope="col" className="text-right">{c.pnl.grossMargin}</th>
+                  <th scope="col" className="text-right">{c.pnl.operatingMargin}</th>
                   {view.trend.years[0]?.ratios.map((ratio) => (
                     <th key={ratio.key} scope="col" className="text-right">
-                      {ratio.label} ÷ revenue
+                      {t.fill(c.pnl.overRevenue, { label: ratio.label })}
                     </th>
                   ))}
-                  <th scope="col">From</th>
+                  <th scope="col">{c.pnl.from}</th>
                 </tr>
               </thead>
               <tbody>
@@ -270,35 +272,35 @@ export default async function FintechPage({ params, searchParams }: { params: Pr
                       <td key={ratio.key} className="text-right" data-numeric>{percentOf(ratio.ratio, 2)}</td>
                     ))}
                     <td className="text-xs text-muted-foreground">
-                      {year.lines} rows, {year.files.map((file) => file.fileName).join(', ') || 'no file'}
+                      {t.fill(c.pnl.rows, { rows: year.lines, files: year.files.map((file) => file.fileName).join(', ') || c.pnl.noFile })}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {view.trend.years.length === 1 ? <p className="text-muted-foreground">One fiscal year imported: there is no trend yet. Import earlier years to read one.</p> : null}
-            {view.trend.partialYears.length ? <p className="text-muted-foreground">Left out because not every month is imported: {view.trend.partialYears.join(', ')}.</p> : null}
+            {view.trend.years.length === 1 ? <p className="text-muted-foreground">{c.pnl.oneYear}</p> : null}
+            {view.trend.partialYears.length ? <p className="text-muted-foreground">{t.fill(c.pnl.partial, { years: view.trend.partialYears.join(', ') })}</p> : null}
           </>
         )}
         {view.reconciliation.years.length ? (
           <ul className="flex flex-col gap-1">
             {view.reconciliation.years.map((year) => (
               <li key={year.year}>
-                {year.reconciles ? <Badge variant="reviewed">Reconciles</Badge> : <Badge variant="danger">Does not reconcile</Badge>} {year.year}: P&L payments revenue {money(year.pnlPaymentsRevenue)} ({year.accounts.join(', ')}) against {money(year.processorNetRevenue)} of net revenue in the processor exports.
+                {year.reconciles ? <Badge variant="reviewed">{c.pnl.reconciles}</Badge> : <Badge variant="danger">{c.pnl.doesNotReconcile}</Badge>} {t.fill(c.pnl.reconcileLine, { year: year.year, pnl: money(year.pnlPaymentsRevenue), accounts: year.accounts.join(', '), processor: money(year.processorNetRevenue) })}
               </li>
             ))}
           </ul>
         ) : null}
-        <Conventions items={view.trend.conventions} />
+        <Conventions label={c.howComputed} items={view.trend.conventions} />
       </Section>
 
       {view.canRunChecks ? (
-        <Section title="Fintech checks" accent="moss">
+        <Section title={c.checks.title} accent="moss">
           <p className="text-muted-foreground">
-            Runs the pack&apos;s rules over the loan tape, AML alerts, processor exports, licence register, P&L and documents: the claims register, licence status, loss rates against stated thresholds, compliance evidence and the multi-year trend. Drafts go to Findings; running again adds nothing already drafted.
+            {c.checks.description}
           </p>
           <form action={runChecks.bind(null, dealId)}>
-            <Button type="submit">Run fintech checks</Button>
+            <Button type="submit">{c.checks.run}</Button>
           </form>
         </Section>
       ) : null}
@@ -328,10 +330,10 @@ function Figure({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Conventions({ items }: { items: readonly string[] }) {
+function Conventions({ label, items }: { label: string; items: readonly string[] }) {
   return (
     <details className="text-xs text-muted-foreground">
-      <summary className="cursor-pointer">How this is computed</summary>
+      <summary className="cursor-pointer">{label}</summary>
       <ul className="mt-1 list-disc pl-5">
         {items.map((item) => (
           <li key={item}>{item}</li>

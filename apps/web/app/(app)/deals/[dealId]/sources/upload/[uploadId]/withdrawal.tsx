@@ -124,7 +124,7 @@ export function ImportHistory({ dealId, chain, current, t = EN }: { dealId: stri
       {chain.map((entry) => (
         <li key={entry.uploadId} className="flex flex-col gap-0.5 rounded-md border border-border px-3 py-2">
           <span className="flex flex-wrap items-center gap-2">
-            <span className="font-medium">v{entry.version}</span>
+            <span className="font-medium">{`v${entry.version}`}</span>
             {entry.uploadId === current ? <span className="font-medium">{entry.fileName}</span> : (
               <Link href={`/deals/${dealId}/sources/upload/${entry.uploadId}`} className="underline">
                 {entry.fileName}

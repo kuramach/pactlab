@@ -1,0 +1,33 @@
+/** A pact's Evidence browser and lineage screens (T-172i). */
+export const evidence = {
+  title: 'Evidence',
+  intro: 'Normalized source records. Open one to trace it back to its source system.',
+  filter: {
+    aria: 'Filter evidence',
+    type: 'Type',
+    allTypes: 'All types',
+    visibility: 'Visibility',
+    any: 'Any',
+    buyerOnly: 'Buyer only',
+    shared: 'Shared with target',
+    recordId: 'Source record id',
+    apply: 'Apply',
+  },
+  empty: { title: 'No evidence', description: 'No evidence matches these filters. Run a sync from a connection to ingest source records.' },
+  table: { sourceRecord: 'Source record', type: 'Type', source: 'Source', observed: 'Observed', visibility: 'Visibility', sharedShort: 'Shared' },
+  lineage: {
+    sourceRecordCrumb: 'Source record {id}',
+    sourceRecord: 'Source record',
+    synthetic: 'Synthetic fixture',
+    live: 'Live source',
+    title: 'Lineage',
+    description: 'From the source system to this evidence item.',
+    canonical: 'Canonical record',
+    canonicalDescription: 'Normalized fields. Empty source cells are shown as missing, never filled.',
+    missing: 'missing',
+    otherVersions: 'Other versions',
+    older: 'older version',
+    newer: 'newer version',
+    steps: { one: '{count} step', other: '{count} steps' },
+  },
+};

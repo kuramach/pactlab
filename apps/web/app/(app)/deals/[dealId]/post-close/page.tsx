@@ -4,6 +4,8 @@ import { formatMoney } from '../../../metrics/_lib/format';
 import { LEVER_LABELS, type SellerTermsView } from '../../../valuation/_lib/pricing';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import type { I18n } from '../../../../../lib/i18n';
+import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet, dealsApi } from '../../_lib/api';
 import { isUuidParam } from '../../_lib/filters';
 import { OutcomeBanner } from '../../_lib/outcome';
@@ -14,53 +16,43 @@ export const dynamic = 'force-dynamic';
 
 const inputClass = 'w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring';
 
-const OUTCOMES: Record<string, string> = {
-  'ok-updated': 'Item updated.',
-  invalid: 'Check the item’s fields and try again.',
-  conflict: 'Someone else changed this item in the meantime — reload and try again.',
-  forbidden: 'Your role cannot change post-close items on this deal.',
-};
-
-const REGISTERS = [
-  { kind: 'ASSET', title: 'Assets to preserve', description: 'What diligence found carries the value — accepted cushions. Review each on its cadence.' },
-  { kind: 'WATCH', title: 'Watch items', description: 'Escrow releases and indemnity claim windows from accepted priced risks.' },
-  { kind: 'ACTION', title: 'Actions', description: 'Priced remediation, and findings still open at close.' },
-] as const;
+const REGISTERS = ['ASSET', 'WATCH', 'ACTION'] as const;
 
 const STATUS_VARIANT = { OPEN: 'draft', DONE: 'calculation', LAPSED: 'danger' } as const;
 
-function ItemRow({ dealId, item, members, canEdit }: { dealId: string; item: PostCloseItemView; members: PostCloseView['members']; canEdit: boolean }) {
+function ItemRow({ dealId, item, members, canEdit, t }: { dealId: string; item: PostCloseItemView; members: PostCloseView['members']; canEdit: boolean; t: I18n }) {
+  const c = t.m.postClose;
   return (
     <li className="flex flex-col gap-2 rounded-xl border border-border p-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={STATUS_VARIANT[item.status]}>{item.status.toLowerCase()}</Badge>
+        <Badge variant={STATUS_VARIANT[item.status]}>{c.statuses[item.status]}</Badge>
         <span className="font-semibold">{item.title}</span>
         <Link href={`/deals/${dealId}/findings/${item.sourceId}`} className="text-xs text-indigo-ink hover:underline">
-          source finding →
+          {c.item.sourceFinding}
         </Link>
       </div>
       <p className="text-muted-foreground">{item.action}</p>
       <p className="text-xs text-muted-foreground">
-        Owner: {item.ownerName ?? 'not assigned'}
-        {item.dueDate ? ` · due ${item.dueDate}` : ''}
-        {item.cadence ? ` · reviewed ${item.cadence.toLowerCase()}` : ''}
-        {item.note ? ` · “${item.note}”` : ''}
+        {t.fill(c.item.owner, { name: item.ownerName ?? c.item.notAssigned })}
+        {item.dueDate ? t.fill(c.item.due, { date: item.dueDate }) : ''}
+        {item.cadence ? t.fill(c.item.reviewed, { cadence: c.cadences[item.cadence as keyof typeof c.cadences] ?? item.cadence.toLowerCase() }) : ''}
+        {item.note ? t.fill(c.item.note, { note: item.note }) : ''}
       </p>
       {canEdit ? (
         <details>
-          <summary className="cursor-pointer text-xs font-semibold text-indigo-ink">Update</summary>
+          <summary className="cursor-pointer text-xs font-semibold text-indigo-ink">{c.item.update}</summary>
           <form action={updatePostCloseItem.bind(null, dealId, item.id)} className="mt-2 grid gap-2 sm:grid-cols-5 sm:items-end">
             <input type="hidden" name="expectedVersion" value={item.version} />
             <label className="flex flex-col gap-1 text-xs font-medium">
-              Status
+              {c.item.status}
               <select name="status" defaultValue={item.status} className={inputClass}>
-                <option value="OPEN">Open</option>
-                <option value="DONE">Done</option>
-                <option value="LAPSED">Lapsed</option>
+                <option value="OPEN">{c.item.open}</option>
+                <option value="DONE">{c.item.done}</option>
+                <option value="LAPSED">{c.item.lapsed}</option>
               </select>
             </label>
             <label className="flex flex-col gap-1 text-xs font-medium">
-              Owner
+              {c.item.ownerLabel}
               <select name="ownerUserId" defaultValue={item.ownerUserId ?? ''} className={inputClass}>
                 <option value="">—</option>
                 {members.map((member) => (
@@ -71,25 +63,25 @@ function ItemRow({ dealId, item, members, canEdit }: { dealId: string; item: Pos
               </select>
             </label>
             <label className="flex flex-col gap-1 text-xs font-medium">
-              Due
+              {c.item.dueLabel}
               <input type="date" name="dueDate" defaultValue={item.dueDate ?? ''} className={inputClass} />
             </label>
             <label className="flex flex-col gap-1 text-xs font-medium">
-              Review
+              {c.item.review}
               <select name="cadence" defaultValue={item.cadence ?? ''} className={inputClass}>
                 <option value="">—</option>
-                <option value="MONTHLY">Monthly</option>
-                <option value="QUARTERLY">Quarterly</option>
-                <option value="ANNUAL">Annually</option>
+                <option value="MONTHLY">{c.item.monthly}</option>
+                <option value="QUARTERLY">{c.item.quarterly}</option>
+                <option value="ANNUAL">{c.item.annually}</option>
               </select>
             </label>
             <label className="flex flex-col gap-1 text-xs font-medium">
-              Note
+              {c.item.noteLabel}
               <input name="note" defaultValue={item.note ?? ''} maxLength={2000} className={inputClass} />
             </label>
             <div>
               <Button type="submit" size="sm">
-                Save
+                {c.item.save}
               </Button>
             </div>
           </form>
@@ -101,6 +93,8 @@ function ItemRow({ dealId, item, members, canEdit }: { dealId: string; item: Pos
 
 /** Post-Close: preserve and enhance what was bought. Registers come from diligence, by reference. */
 export default async function PostClosePage({ params, searchParams }: { params: Promise<{ dealId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const t = await getI18n();
+  const c = t.m.postClose;
   const { dealId } = await params;
   if (!isUuidParam(dealId)) notFound();
   const outcomeParam = (await searchParams)['outcome'];
@@ -115,23 +109,24 @@ export default async function PostClosePage({ params, searchParams }: { params: 
   return (
     <div className="flex max-w-5xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">Post-close</h2>
+        <h2 className="text-lg font-semibold tracking-tight">{c.title}</h2>
         <p className="text-sm text-muted-foreground">
-          Preserve and enhance what was bought. These registers are generated from diligence — accepted findings and priced risks — when the pact closes; nothing is re-typed.
+          {c.intro}
         </p>
       </div>
       <OutcomeBanner
         outcome={refreshed !== undefined ? 'ok-refreshed' : outcome}
-        messages={{ ...OUTCOMES, 'ok-refreshed': `Registers refreshed from diligence: ${refreshed ?? 0} new item(s).` }}
+        messages={{ ...c.outcomes, 'ok-refreshed': t.fill(c.refreshed, { count: refreshed ?? 0 }) }}
+        t={t}
       />
       {agreed ? (
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-start gap-2">
             <div className="mr-auto flex flex-col gap-1.5">
-              <CardTitle>Agreed terms</CardTitle>
-              <CardDescription>Version {agreed.version}, agreed on {agreed.agreedAt?.slice(0, 10)} by both sides.</CardDescription>
+              <CardTitle>{c.agreed.title}</CardTitle>
+              <CardDescription>{t.fill(c.agreed.description, { version: agreed.version, date: agreed.agreedAt?.slice(0, 10) ?? '' })}</CardDescription>
             </div>
-            <HumanBadge>Agreed v{agreed.version}</HumanBadge>
+            <HumanBadge>{t.fill(c.agreed.badge, { version: agreed.version })}</HumanBadge>
           </CardHeader>
           <CardContent>
             <table className="w-full text-sm">
@@ -149,31 +144,32 @@ export default async function PostClosePage({ params, searchParams }: { params: 
         </Card>
       ) : null}
       {!closed ? (
-        <EmptyState title="Not closed yet" description="The post-close registers are generated when the pact moves to Closed." />
+        <EmptyState title={c.notClosed.title} description={c.notClosed.description} />
       ) : (
         <>
           {view.data.canEdit ? (
             <form action={refreshPostClose.bind(null, dealId)}>
               <Button type="submit" size="sm" variant="outline">
-                Refresh from diligence
+                {c.refresh}
               </Button>
             </form>
           ) : null}
-          {REGISTERS.map((register) => {
-            const items = view.data.items.filter((item) => item.kind === register.kind);
+          {REGISTERS.map((kind) => {
+            const register = c.registers[kind];
+            const items = view.data.items.filter((item) => item.kind === kind);
             return (
-              <Card key={register.kind} aria-labelledby={`register-${register.kind}`}>
+              <Card key={kind} aria-labelledby={`register-${kind}`}>
                 <CardHeader>
-                  <CardTitle id={`register-${register.kind}`}>{register.title}</CardTitle>
+                  <CardTitle id={`register-${kind}`}>{register.title}</CardTitle>
                   <CardDescription>{register.description}</CardDescription>
                 </CardHeader>
                 <CardContent>
                   {items.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">Nothing here from diligence.</p>
+                    <p className="text-sm text-muted-foreground">{c.none}</p>
                   ) : (
                     <ul className="flex flex-col gap-2">
                       {items.map((item) => (
-                        <ItemRow key={item.id} dealId={dealId} item={item} members={view.data.members} canEdit={view.data.canEdit} />
+                        <ItemRow key={item.id} dealId={dealId} item={item} members={view.data.members} canEdit={view.data.canEdit} t={t} />
                       ))}
                     </ul>
                   )}

@@ -1,0 +1,73 @@
+import type { Localized } from '@pactlab/ui';
+import type { property as source } from '../en/property';
+
+/** Objekt eines Pacts, Mehrfamilienhaus (T-172i): maschinell übersetzt, wartet auf muttersprachliche Prüfung. */
+export const property: Localized<typeof source> = {
+  outcomes: {
+    'ok-populated': 'Aus dem öffentlichen Register gefüllt. Prüfen Sie jeden Wert, korrigieren Sie Falsches und übernehmen Sie, was Sie behalten.',
+    'ok-accepted': 'Übernommen. Die Werte sind nun Daten des Pacts, mit angehängter Quelle.',
+    'ok-photos': 'Fotos gefunden. Sie sind nur Referenzmaterial, nie ein Nachweis.',
+    'address-needed': 'Geben Sie zuerst die Adresse des Objekts ein.',
+    'us-only': 'Objektdaten aus öffentlichen Registern gibt es nur für US-Adressen (RentCast). Für diese Adresse bleibt das Profil manuell und importgesteuert.',
+    'no-record': 'Das öffentliche Register enthält nichts zu dieser Adresse. Prüfen Sie die Adresse oder füllen Sie das Profil von Hand.',
+    'not-started': 'Füllen Sie das Profil zuerst anhand der Adresse.',
+    absence: 'Ein Feld, das dem Register fehlt, bleibt „nicht im öffentlichen Register“, sofern Sie keinen eigenen Wert eingeben.',
+    'nothing-kept': 'Nichts wurde behalten. Haken Sie die Zeilen an, die Sie übernehmen möchten.',
+    'record-off': 'Objektregister sind in dieser Umgebung nicht eingerichtet (kein RentCast-Schlüssel).',
+    'photos-off': 'Fotos sind in dieser Umgebung nicht eingerichtet (kein Google-Maps-Schlüssel).',
+    busy: 'Der Anbieter ist gerade ausgelastet. Versuchen Sie es in einer Minute erneut.',
+    key: 'Der Anbieter hat den Schlüssel von Pactlab abgelehnt. Eine Administration muss ihn neu setzen.',
+    unavailable: 'Der Anbieter hat nicht geantwortet. Versuchen Sie es später erneut.',
+    forbidden: 'Nur Analysten und Leitung des Käuferteams können das Objektprofil ändern.',
+  },
+  checked: {
+    none: 'Mit der importierten Mieterliste abgeglichen. Nichts Neues widerspricht dem Profil.',
+    some: {
+      one: 'Abgeglichen. {count} Widerspruch bei den Angaben des Verkäufers erhoben; Mieterliste und Profil bleiben unverändert.',
+      other: 'Abgeglichen. {count} Widersprüche bei den Angaben des Verkäufers erhoben; Mieterliste und Profil bleiben unverändert.',
+    },
+  },
+  provenance: '{source} · Datensatz {id} · abgerufen {date}',
+  lead: 'Werte und Fotos aus öffentlichen Registern sind Referenzmaterial zur Orientierung. Sie sind nie Nachweis der Due Diligence und fließen nie in Befunde ein; widerspricht ein Dokument des Verkäufers, gilt das Dokument. Nur Ihr Team sieht diese Seite.',
+  address: {
+    title: 'Die Adresse',
+    label: 'Adresse des Objekts',
+    placeholder: 'Straße, Ort, Bundesland PLZ',
+    fill: 'Aus dem öffentlichen Register füllen',
+    again: 'Datensatz erneut abrufen',
+    notSetUp: 'Objektregister sind in dieser Umgebung nicht eingerichtet.',
+    fetched: 'Datensatz am {date} von {source} abgerufen.',
+    defaultSource: 'RentCast',
+  },
+  review: {
+    title: 'Prüfen und übernehmen',
+    accept: '{label} übernehmen',
+    absentPlaceholder: 'Eigenen Wert eingeben (optional)',
+    ownValue: '{label}, eigener Wert',
+    accepted: 'Übernommen',
+    edited: ' (bearbeitet)',
+    entered: ' (von Hand eingegeben)',
+    submit: 'Angehakte Werte übernehmen',
+  },
+  profile: {
+    title: 'Übernommenes Profil',
+    enteredByTeam: 'Von Ihrem Team eingegeben',
+    disagrees: 'Die importierte Mieterliste widerspricht diesem Profil.',
+    check: 'Mit der importierten Mieterliste abgleichen',
+  },
+  photos: {
+    title: 'Fotos',
+    note: 'Nur zur Veranschaulichung: Fotos von Google Street View und Google Maps, mit Quelle und Datum. Kein Nachweis der Due Diligence.',
+    captured: ' · Bild aufgenommen {date}',
+    photoBy: ' · Foto: ',
+    none: 'Google hat keine Fotos zu dieser Adresse.',
+    noneYet: 'Noch keine Fotos.',
+    credit: 'Bildmaterial © Google. Fotos {of}von {source}{found}.',
+    of: 'von {place} ',
+    found: ', gefunden {date}',
+    defaultSource: 'Google Maps Platform',
+    again: 'Fotos erneut suchen',
+    find: 'Fotos suchen',
+    notSetUp: 'Fotos sind in dieser Umgebung nicht eingerichtet.',
+  },
+};

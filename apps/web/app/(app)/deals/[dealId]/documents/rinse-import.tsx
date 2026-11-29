@@ -8,6 +8,8 @@ import { Slots } from '../../_lib/slots';
 import { importRinsedArchive, type RinseArchiveResult } from './actions';
 import { rinseLines } from './sources-panel';
 
+const MANIFEST_NAME = 'pactlab-manifest.json';
+
 /**
  * Injection path (b), T-178d: a folder finished in Pactlab Rinse, zipped with its manifest and imported
  * once. Every file is checked against the manifest as a connected folder's would be; each outcome is shown.
@@ -40,7 +42,7 @@ export function RinseImport({ dealId, seller, copy = documents.rinseImport, pane
       }}
     >
       <p className="text-muted-foreground">
-        <Slots text={copy.intro} slots={{ manifest: <code>pactlab-manifest.json</code> }} />
+        <Slots text={copy.intro} slots={{ manifest: <code>{MANIFEST_NAME}</code> }} />
       </p>
       <label className="flex flex-col gap-1">
         <span className="font-medium">{copy.zip}</span>

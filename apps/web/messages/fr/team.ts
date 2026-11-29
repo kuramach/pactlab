@@ -1,0 +1,66 @@
+import type { Localized } from '@pactlab/ui';
+import type { team as source } from '../en/team';
+
+/** Équipe d’un pacte (T-172i) : traduction automatique, en attente de relecture par un locuteur natif. */
+export const team: Localized<typeof source> = {
+  title: 'Équipe',
+  intro: 'Toutes les personnes de ce deal et ce que leur rôle leur permet de faire.',
+  you: '(vous)',
+  unsent: {
+    lead: 'L’invitation pour {email} est prête, mais nous n’avons pas pu l’envoyer par e-mail : {problem}. Copiez le lien et envoyez-le vous-même. Il ne fonctionne que pour {email}, pendant 14 jours.',
+    copy: 'Copier le lien',
+  },
+  emailProblem: {
+    SUPPRESSED: 'des e-mails précédents vers cette adresse ont été rejetés ou signalés comme spam, nous n’y envoyons donc plus rien',
+    UNAVAILABLE: 'l’e-mail n’a pas pu être envoyé à l’instant',
+  },
+  outcomes: {
+    'ok-added': 'Équipe mise à jour.',
+    'ok-invited': 'Invitation envoyée. La personne rejoint ce pacte uniquement — jamais votre organisation — une fois l’invitation acceptée.',
+    'ok-revoked': 'Invitation retirée ; son lien ne fonctionne plus.',
+    'already-invited': 'Cette adresse a déjà une invitation en attente pour ce pacte.',
+    'invalid-invite': 'Saisissez une adresse e-mail et choisissez un côté et un rôle.',
+    'error-COLLEAGUE_IS_BUYER_SIDE': 'Cette personne appartient à votre organisation : ajoutez-la côté acquéreur.',
+  },
+  sides: { SELLER: 'Côté vendeur', ADVISOR: 'Conseiller', BUYER: 'Côté acquéreur' },
+  roles: {
+    DEAL_LEAD: { label: 'Responsable du deal', detail: 'Pilote le deal : connecte les sources, tranche les constats, approuve les valorisations, gère l’équipe.' },
+    ANALYST: { label: 'Analyste', detail: 'Connecte les sources, rédige et chiffre les constats, construit et exécute les scénarios.' },
+    REVIEWER: { label: 'Réviseur', detail: 'Tranche les constats et approuve les soumissions de valorisation faites par d’autres.' },
+    ADVISER: { label: 'Conseiller', detail: 'Lit le deal et ses preuves. Ne peut rien modifier.' },
+    VIEWER: { label: 'Lecteur', detail: 'Lit le deal et son analyse. Ne peut rien modifier.' },
+    TARGET_CONTRIBUTOR: { label: 'Contributeur de la cible', detail: 'Côté vendeur : fournit des données et ne voit que ce qui est partagé avec lui.' },
+    BIDDER: { label: 'Soumissionnaire', detail: 'Issu d’une société soumissionnaire : ne voit que la vue partagée et sa propre offre — jamais les autres soumissionnaires.' },
+    INVESTMENT_COMMITTEE: { label: 'Comité d’investissement', detail: 'Lit le deal et son analyse, et décide du dossier du comité d’investissement. Ne modifie rien d’autre.' },
+    INVESTOR: { label: 'Investisseur', detail: 'Placé dans le véhicule : ne voit que sa propre place et la vue investisseur publiée — jamais les autres investisseurs.' },
+  },
+  invite: {
+    title: 'Inviter par e-mail',
+    email: 'E-mail',
+    sideAndRole: 'Côté et rôle',
+    sellerContributor: 'Contributeur vendeur — partage des données, ne voit que ce qui est partagé',
+    advisorEvidence: 'Conseiller — lit les preuves',
+    advisorAnalysis: 'Conseiller — lit l’analyse',
+    analyst: 'Analyste',
+    reviewer: 'Réviseur',
+    viewer: 'Lecteur',
+    note: 'Les collègues de votre organisation rejoignent immédiatement. Les autres reçoivent un lien par e-mail, valable 14 jours ; ils se connectent avec leur propre société et rejoignent ce pacte uniquement. Les personnes côté vendeur ne voient jamais les constats, la valorisation ou les conditions réservés à l’acquéreur.',
+    send: 'Envoyer l’invitation',
+    invitations: 'Invitations',
+    notDelivered: 'E-mail non distribué. Retirez l’invitation et invitez à nouveau, ou envoyez le lien vous-même.',
+    withdraw: 'Retirer',
+  },
+  add: {
+    title: 'Ajouter un collègue',
+    find: 'Trouver un collègue',
+    placeholder: 'Nom ou e-mail',
+    search: 'Rechercher',
+    matching: '{total} résultat(s)',
+    showing: 'Affichage des {count} premiers sur {total}',
+    person: 'Personne',
+    role: 'Rôle',
+    note: 'Choisir une personne déjà dans le deal change son rôle.',
+    save: 'Enregistrer',
+    leadOnly: 'Seul le responsable du deal peut modifier l’équipe.',
+  },
+};
