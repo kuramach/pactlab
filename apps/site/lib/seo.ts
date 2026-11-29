@@ -8,6 +8,7 @@ import { INDUSTRY_STORIES, PUBLISHED_INDUSTRIES } from './industry-stories';
 import { siteConfig } from './config';
 import { SEGMENT_PAGES, SEGMENT_ROUTES } from './segments';
 import { site } from './i18n/catalog';
+import { isPublished, TRAINING_LISTED, TRAINING_PAGE, TRAINING_SERIES } from './training';
 import { HTML_LANG, isLocalizedPath, isPublishedLocale, localeHref, OG_LOCALE, PUBLISHED_LOCALES, type Locale } from './i18n/locales';
 
 /**
@@ -48,6 +49,7 @@ export const SITE_ROUTES: readonly string[] = [
   '/pricing',
   '/try',
   ...TRY_PACKS.map((pack) => `/try/${pack.slug}`),
+  '/training',
   '/pilot',
   ...(MARKETING_PUBLISHED ? SEGMENT_ROUTES : []),
   '/resellers',
@@ -57,6 +59,9 @@ export const SITE_ROUTES: readonly string[] = [
   '/privacy',
   '/terms',
 ];
+
+/** Pages that exist but are kept out of the sitemap and llms.txt (and carry noindex) for now. */
+export const UNLISTED_ROUTES: readonly string[] = TRAINING_LISTED ? [] : ['/training'];
 
 /**
  * AI crawlers named explicitly so the intent is unambiguous: the marketing
@@ -225,6 +230,9 @@ export function llmsText(): string {
     `- [API and MCP server](${absolute('/api')}): ${API_PAGE.metaDescription} Per-person OAuth (device flow or authorization code with PKCE), no shared keys; reference at ${API_ORIGIN}/v1/openapi.json.`,
     `- [Try it with synthetic data](${absolute('/try')}): pick a pact (${TRY_PACKS.map((pack) => pack.name).join(', ')}), download a synthetic data room and extracts, and follow the steps.`,
     `- [Pricing](${absolute('/pricing')}): ${PRICING.title} ${PLANS.map((plan) => `${plan.name}: ${plan.price ? `${plan.price} ${plan.cadence}` : 'talk to us'}`).join('; ')}. Counterparty guests are free.`,
+    ...(TRAINING_LISTED
+      ? [`- [${TRAINING_PAGE.title}](${absolute('/training')}): ${TRAINING_PAGE.description} Published: ${TRAINING_SERIES.entries.filter(isPublished).map((entry) => entry.title).join('; ') || 'none yet'}.`]
+      : []),
     `- [Pilot](${absolute('/pilot')}): ${PILOT.body}`,
     ...(MARKETING_PUBLISHED ? SEGMENT_PAGES.map((page) => `- [${page.eyebrow}](${absolute(`/for/${page.slug}`)}): ${page.description}`) : []),
     `- [Partner program](${absolute('/resellers')}): advisory firms, consultants and ecosystem partners resell Pactlab with demo access, co-marketing and a partner portal; apply on the page.`,

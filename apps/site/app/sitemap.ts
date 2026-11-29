@@ -1,12 +1,12 @@
 import type { MetadataRoute } from 'next';
 import { localeHref, PUBLISHED_LOCALES } from '../lib/i18n/locales';
-import { SITE_ROUTES, absolute, languageAlternates } from '../lib/seo';
+import { SITE_ROUTES, UNLISTED_ROUTES, absolute, languageAlternates } from '../lib/seo';
 
 export const dynamic = 'force-static';
 
-/** Every page, and each published translation of it with its hreflang alternates (T-171). */
+/** Every listed page, and each published translation of it with its hreflang alternates (T-171). */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return SITE_ROUTES.flatMap((path) => {
+  return SITE_ROUTES.filter((path) => !UNLISTED_ROUTES.includes(path)).flatMap((path) => {
     const languages = languageAlternates(path);
     const locales = languages ? PUBLISHED_LOCALES : (['en'] as const);
     return locales.map((locale) => ({
