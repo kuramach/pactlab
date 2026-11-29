@@ -139,6 +139,7 @@ export class AgentEvidenceService {
 
     const outcome = await executeSyncRun(this.prisma, { organizationId: tenant.organizationId, dealId: input.dealId, requestedBy: tenant.userId, syncRunId: runId }, submittedSource(record), { notifySuccess: false });
     const stored = await withTenant(this.prisma, tenant, (tx) =>
+      // void-ok: finds the row this call just wrote, only to return its id to the caller; nothing is read into a figure.
       tx.evidenceItem.findFirst({ where: { dealId: input.dealId, connectionId, sourceRecordId: record.sourceRecordId, contentHash: evidenceContentHash(record) }, select: { id: true } }),
     );
     if (!stored) throw new NotFoundException();
