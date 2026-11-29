@@ -1,0 +1,197 @@
+{
+  "series": "Pactlab Academy",
+  "entries": [
+    {
+      "id": "core-1-run-your-first-pact",
+      "track": "core",
+      "order": 1,
+      "title": "Run your first pact",
+      "summary": "The whole loop in one pass: start a pact, connect evidence, read findings, see the bridge.",
+      "demoPact": "Software & SaaS demo (synthetic)",
+      "minutes": [6, 10],
+      "status": "scripted"
+    },
+    {
+      "id": "core-2-evidence-and-connectors",
+      "track": "core",
+      "order": 2,
+      "title": "Evidence and connectors",
+      "summary": "GitHub, Jira, Stripe and documents in; what normalized evidence is and how it traces back to its source.",
+      "demoPact": "Software & SaaS demo (synthetic)",
+      "minutes": [6, 10],
+      "status": "planned"
+    },
+    {
+      "id": "core-3-findings-and-claims",
+      "track": "core",
+      "order": 3,
+      "title": "Findings and the claims register",
+      "summary": "Drag, neutral and cushion; what the seller said against what the evidence shows; how a finding earns its place.",
+      "demoPact": "Software & SaaS demo (synthetic)",
+      "minutes": [6, 10],
+      "status": "planned"
+    },
+    {
+      "id": "core-4-bridge-and-scenarios",
+      "track": "core",
+      "order": 4,
+      "title": "The valuation bridge and scenarios",
+      "summary": "Drags and cushions against the price, the confirmed-value ledger, and running what-ifs across scenarios.",
+      "demoPact": "Software & SaaS demo (synthetic)",
+      "minutes": [6, 10],
+      "status": "planned"
+    },
+    {
+      "id": "core-5-phases-and-terms",
+      "track": "core",
+      "order": 5,
+      "title": "Phases and terms",
+      "summary": "Pre-deal, diligence and post-close, and proposed terms from first proposal through counter to acceptance.",
+      "demoPact": "Software & SaaS demo (synthetic)",
+      "minutes": [6, 10],
+      "status": "planned"
+    },
+    {
+      "id": "pack-fintech",
+      "track": "pack",
+      "order": 1,
+      "title": "Fintech: payments, licences and the processor",
+      "summary": "The deal this pack is for, its evidence, its signature findings, a worked pass from evidence to bridge, and the common pitfalls.",
+      "pack": "FINTECH",
+      "demoPact": "Fintech demo (synthetic)",
+      "minutes": [5, 8],
+      "status": "planned"
+    },
+    {
+      "id": "pack-healthcare",
+      "track": "pack",
+      "order": 2,
+      "title": "Healthcare services: payers, coding and the practice",
+      "summary": "The deal this pack is for, its evidence, its signature findings, a worked pass from evidence to bridge, and the common pitfalls.",
+      "pack": "HEALTHCARE",
+      "demoPact": "Healthcare demo (synthetic)",
+      "minutes": [5, 8],
+      "status": "planned"
+    },
+    {
+      "id": "pack-telecom-media",
+      "track": "pack",
+      "order": 3,
+      "title": "Telecom and media: subscribers, rights and concentration",
+      "summary": "The deal this pack is for, its evidence, its signature findings, a worked pass from evidence to bridge, and the common pitfalls.",
+      "pack": "TELECOM_MEDIA",
+      "demoPact": "Telecom & Media demo (synthetic)",
+      "minutes": [5, 8],
+      "status": "planned"
+    },
+    {
+      "id": "pack-professional-services",
+      "track": "pack",
+      "order": 4,
+      "title": "Professional services: utilization, realization and coverage",
+      "summary": "The deal this pack is for, its evidence, its signature findings, a worked pass from evidence to bridge, and the common pitfalls.",
+      "pack": "PROFESSIONAL_SERVICES",
+      "demoPact": "Professional services demo (synthetic)",
+      "minutes": [5, 8],
+      "status": "planned"
+    },
+    {
+      "id": "pack-pharma-biotech",
+      "track": "pack",
+      "order": 5,
+      "title": "Pharma and biotech: pipeline, patents and obligations",
+      "summary": "The deal this pack is for, its evidence, its signature findings, a worked pass from evidence to bridge, and the common pitfalls.",
+      "pack": "PHARMA_BIOTECH",
+      "demoPact": "Pharma & Biotech demo (synthetic)",
+      "minutes": [5, 8],
+      "status": "planned"
+    },
+    {
+      "id": "pack-ecommerce-dtc",
+      "track": "pack",
+      "order": 6,
+      "title": "E-commerce and DTC: channels, cohorts and platforms",
+      "summary": "The deal this pack is for, its evidence, its signature findings, a worked pass from evidence to bridge, and the common pitfalls.",
+      "pack": "ECOMMERCE_DTC",
+      "demoPact": "E-commerce demo (synthetic)",
+      "minutes": [5, 8],
+      "status": "planned"
+    },
+    {
+      "id": "pack-multifamily",
+      "track": "pack",
+      "order": 7,
+      "title": "Multifamily: rent roll, rents and the property",
+      "summary": "The deal this pack is for, its evidence, its signature findings, a worked pass from evidence to bridge, and the common pitfalls.",
+      "pack": "MULTIFAMILY",
+      "demoPact": "Multifamily demo (synthetic)",
+      "minutes": [5, 8],
+      "status": "planned"
+    },
+    {
+      "id": "pack-commercial-property",
+      "track": "pack",
+      "order": 8,
+      "title": "Commercial property: leases, recoveries and the cliff",
+      "summary": "The deal this pack is for, its evidence, its signature findings, a worked pass from evidence to bridge, and the common pitfalls.",
+      "pack": "COMMERCIAL_PROPERTY",
+      "demoPact": "Commercial property demo (synthetic)",
+      "minutes": [5, 8],
+      "status": "planned"
+    },
+    {
+      "id": "pack-hotels",
+      "track": "pack",
+      "order": 9,
+      "title": "Hotels: franchise, PIP and performance",
+      "summary": "The deal this pack is for, its evidence, its signature findings, a worked pass from evidence to bridge, and the common pitfalls.",
+      "pack": "HOTELS",
+      "demoPact": "Hotels demo (synthetic)",
+      "minutes": [5, 8],
+      "status": "planned"
+    },
+    {
+      "id": "pack-small-clinics",
+      "track": "pack",
+      "order": 10,
+      "title": "Small clinics: the owner, referrals and premises",
+      "summary": "The deal this pack is for, its evidence, its signature findings, a worked pass from evidence to bridge, and the common pitfalls.",
+      "pack": "SMALL_CLINICS",
+      "demoPact": "Clinics demo (synthetic)",
+      "minutes": [5, 8],
+      "status": "planned"
+    },
+    {
+      "id": "pack-hospitals",
+      "track": "pack",
+      "order": 11,
+      "title": "Hospitals: cost reports, payer contracts and the plant",
+      "summary": "The deal this pack is for, its evidence, its signature findings, a worked pass from evidence to bridge, and the common pitfalls.",
+      "pack": "HOSPITALS",
+      "demoPact": "Hospitals demo (synthetic)",
+      "minutes": [5, 8],
+      "status": "planned"
+    },
+    {
+      "id": "founder-run-your-raise",
+      "track": "founder",
+      "order": 1,
+      "title": "Getting diligenced: run your raise",
+      "summary": "For founders: what an investor will find first, and how to run the raise in Pactlab before they do.",
+      "pack": "VENTURE_RAISE",
+      "demoPact": "Venture raise demo (synthetic)",
+      "minutes": [5, 8],
+      "status": "planned"
+    },
+    {
+      "id": "operator-demo-and-training-upkeep",
+      "track": "operator",
+      "order": 1,
+      "title": "Operator: demo organizations and training upkeep",
+      "summary": "For Pactlab operators only, not the customer series: rebuilding the demo organization, sharing a demo, and re-rendering a training video.",
+      "demoPact": "Software & SaaS demo (synthetic)",
+      "minutes": [3, 5],
+      "status": "planned"
+    }
+  ]
+}

@@ -79,6 +79,13 @@ export const CONTENT_SECURITY_POLICY = [
 ].join('; ');
 
 /**
+ * Training videos (T-090): rendered outside the site build and uploaded by
+ * `scripts/training-publish.sh` into versioned folders here. The publish of the
+ * static export never prunes them.
+ */
+export const TRAINING_MEDIA_PREFIX = 'training/media';
+
+/**
  * pactlab.ai: a private, SSL-only bucket served only through CloudFront
  * (Origin Access Control), HTTPS everywhere, strict security headers, and
  * the static export uploaded with a cache invalidation on every publish.
@@ -155,6 +162,7 @@ export class PactlabSiteStack extends Stack {
     const certificate = certificateArn ? acm.Certificate.fromCertificateArn(this, 'Certificate', certificateArn) : undefined;
     const domainNames = environment ? [environment.domain] : config.domain ? [config.domain.name, `www.${config.domain.name}`] : [];
 
+    const origin = origins.S3BucketOrigin.withOriginAccessControl(this.bucket);
     this.distribution = new cloudfront.Distribution(this, 'Distribution', {
       comment: environment ? `Pactlab ${environment.name} site (${environment.domain})` : 'pactlab.ai marketing site',
       defaultRootObject: 'index.html',
@@ -163,7 +171,7 @@ export class PactlabSiteStack extends Stack {
       minimumProtocolVersion: cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021,
       ...(certificate && domainNames.length > 0 ? { certificate, domainNames } : {}),
       defaultBehavior: {
-        origin: origins.S3BucketOrigin.withOriginAccessControl(this.bucket),
+        origin,
         viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
         cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
         originRequestPolicy: viewerCountry,
@@ -173,6 +181,18 @@ export class PactlabSiteStack extends Stack {
           { function: rewrite, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST },
           { function: country, eventType: cloudfront.FunctionEventType.VIEWER_RESPONSE },
         ],
+      },
+      // Video, captions and posters: files only (no page rewrite or language routing), served with byte
+      // ranges as they are, never recompressed. Their folders are versioned, so they cache for good.
+      additionalBehaviors: {
+        [`${TRAINING_MEDIA_PREFIX}/*`]: {
+          origin,
+          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+          allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD,
+          cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
+          responseHeadersPolicy: headers,
+          compress: false,
+        },
       },
       // Without list permission a missing key returns 403; both show the site's 404 page.
       errorResponses: [403, 404].map((httpStatus) => ({
@@ -189,11 +209,15 @@ export class PactlabSiteStack extends Stack {
       distribution: this.distribution,
       distributionPaths: ['/*'],
       prune: true,
+      // Published training media is not in the export: pruning would delete every video.
+      exclude: [`${TRAINING_MEDIA_PREFIX}/*`],
       memoryLimit: 512,
     });
 
     new CfnOutput(this, 'SiteUrl', { value: `https://${this.distribution.distributionDomainName}` });
     new CfnOutput(this, 'DistributionId', { value: this.distribution.distributionId });
+    // Read by scripts/training-publish.sh.
+    new CfnOutput(this, 'BucketName', { value: this.bucket.bucketName });
     // Read by the deploy's plan: a new certificate means the site must be published again.
     new CfnOutput(this, 'CertificateArn', { value: certificateArn ?? 'none' });
   }

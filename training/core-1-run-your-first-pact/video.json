@@ -1,0 +1,127 @@
+{
+  "id": "core-1-run-your-first-pact",
+  "title": "Run your first pact",
+  "demoPact": "Software & SaaS demo (synthetic)",
+  "chapters": [
+    { "id": "loop", "title": "What a pact is" },
+    { "id": "start", "title": "Start a Pact" },
+    { "id": "evidence", "title": "Connect evidence" },
+    { "id": "findings", "title": "Read findings" },
+    { "id": "bridge", "title": "See the bridge" },
+    { "id": "next", "title": "What's next" }
+  ],
+  "segments": [
+    {
+      "id": "title",
+      "chapter": "loop",
+      "narration": "Run your first pact. In the next few minutes, you'll take one pact through the whole Pactlab loop: start it, connect its evidence, read what diligence found, and see what that does to the price. Everything on screen is a synthetic demo company. No real deal appears anywhere in this series.",
+      "shot": { "kind": "card", "card": { "layout": "title", "eyebrow": "Pactlab Academy · Core 1", "heading": "Run your first pact", "body": "Start a pact, connect evidence, read findings, see the bridge." } }
+    },
+    {
+      "id": "loop",
+      "chapter": "loop",
+      "narration": "A pact is one deal, and Pactlab runs it as a single loop. Evidence comes in from the target's systems and documents. Pactlab normalizes it into records you can trace back to their source. Checks and AI draft findings from that evidence, each with a citation, and a person accepts or rejects every one. Accepted findings feed explicit assumptions. The assumptions feed valuation scenarios, and the scenarios inform the terms you propose.",
+      "shot": { "kind": "card", "card": { "layout": "loop", "eyebrow": "The loop", "heading": "One pact, one loop", "items": ["Source evidence", "Normalized evidence", "Reviewed finding", "Explicit assumption", "Valuation scenario", "Proposed term"] } }
+    },
+    {
+      "id": "rules",
+      "chapter": "loop",
+      "narration": "Two rules hold the whole way through. The calculations are deterministic code, never model prose, so the same inputs always give the same price. And the AI only drafts. A named person on your team makes every decision.",
+      "shot": { "kind": "card", "card": { "layout": "statement", "eyebrow": "Two rules", "heading": "AI rigor. Human judgment.", "body": "Deterministic calculations. A named person decides." } }
+    },
+    {
+      "id": "wizard-pact",
+      "chapter": "start",
+      "narration": "Start from My deals, with Start a Pact. The wizard has five steps. First, say who you are in this deal. Here, we are buying. Then give the pact a working name your team will recognize. Most teams use a code name, like Project Harbor.",
+      "shot": {
+        "kind": "screen",
+        "path": "/pacts/new",
+        "actions": [{ "check": { "label": "We are buying" } }, { "fill": { "label": "Pact name", "value": "Project Harbor" } }],
+        "callouts": [{ "target": { "label": "Pact name" } }]
+      }
+    },
+    {
+      "id": "wizard-parties",
+      "chapter": "start",
+      "narration": "Next come the two sides. The buying entity is usually your organization, or a fund or portfolio company it manages. The selling entity is the target, and its type matters. The kind of company decides which sources Pactlab switches on, and so what evidence it will ask you to collect.",
+      "shot": {
+        "kind": "screen",
+        "path": "/pacts/new",
+        "actions": [{ "check": { "label": "We are buying" } }, { "fill": { "label": "Pact name", "value": "Project Harbor" } }, { "click": { "role": "button", "name": "Next" } }],
+        "callouts": [{ "target": { "label": "Legal or trading name" } }]
+      }
+    },
+    {
+      "id": "wizard-steps",
+      "chapter": "start",
+      "narration": "Then the asking price, if the seller has named one: enterprise or equity value, and where it came from. Every scenario is tested against it, and each revision is kept. If there's no price yet, you add it later from the Valuation tab. The last step reviews everything. The deal type is fixed once the pact starts, so check it there. We'll stop short of starting one: the demo pact we open next was started exactly this way.",
+      "shot": { "kind": "card", "card": { "layout": "steps", "eyebrow": "Start a Pact", "heading": "Five steps", "items": ["Name the Pact", "Buying entity", "Selling entity", "Asking price", "Review and start"] } }
+    },
+    {
+      "id": "sources",
+      "chapter": "evidence",
+      "narration": "Here's the Software and SaaS demo pact. Its Sources tab lists the sources this deal needs, and the evidence each connected one produced. Each source connects through its API, or by uploading an export. This demo's code repository and Jira site are synthetic, and they're marked as fixture data, so you always know what you're looking at.",
+      "shot": { "kind": "screen", "path": "/deals/{pact}/sources", "pact": "Software & SaaS demo (synthetic)", "focus": { "text": "Connected sources" }, "callouts": [{ "target": { "text": "Connected sources" } }] }
+    },
+    {
+      "id": "industry-data",
+      "chapter": "evidence",
+      "narration": "Industry data holds the extracts this pack reads, as CSV or Excel files on the Pactlab standard template. Imports are deterministic. A person confirms a file's layout, and from then on, code reads every value. People appear only as aggregates or pseudonymous references.",
+      "shot": { "kind": "screen", "path": "/deals/{pact}/sources", "pact": "Software & SaaS demo (synthetic)", "focus": { "text": "Industry data" }, "callouts": [{ "target": { "text": "Industry data" } }] }
+    },
+    {
+      "id": "evidence-records",
+      "chapter": "evidence",
+      "narration": "Whatever a source produces lands on the Evidence tab as normalized records, in one shape, whichever system they came from. Filter them by type, or by whether a record is shared with the target or kept buyer only. Open any record to see its lineage: the path from the source system to this item of evidence.",
+      "shot": { "kind": "screen", "path": "/deals/{pact}/evidence", "pact": "Software & SaaS demo (synthetic)", "callouts": [{ "target": { "role": "group", "name": "Filter evidence" } }] }
+    },
+    {
+      "id": "register",
+      "chapter": "findings",
+      "narration": "The Findings tab is the register. Drafts come from deterministic checks, scanners and AI, and they stay drafts until a reviewer accepts or rejects them. In this demo, several findings are accepted, one is back with the analyst for more support, and one was rejected.",
+      "shot": { "kind": "screen", "path": "/deals/{pact}/findings", "pact": "Software & SaaS demo (synthetic)", "callouts": [{ "target": { "role": "heading", "name": "Findings" } }] }
+    },
+    {
+      "id": "directions",
+      "chapter": "findings",
+      "narration": "Before a finding is accepted, it gets a direction. A drag reprices the deal or hardens its terms, and it must be priced before anyone can accept it. Neutral moves no value, and it needs a reason, because neutral is a decision, not missing data. A cushion confirms the thesis. It's value confirmed, not price paid. A cushion never raises the price.",
+      "shot": { "kind": "card", "card": { "layout": "steps", "eyebrow": "Every finding has a direction", "heading": "Drag, neutral or cushion", "items": ["Drag: reprices the deal or hardens terms. Priced before it is accepted.", "Neutral: moves no value. Needs a reason.", "Cushion: confirms the thesis. Never raises the price."] } }
+    },
+    {
+      "id": "citations",
+      "chapter": "findings",
+      "narration": "Every finding cites the evidence behind it. When the industry checks run, a finding they can't cite exactly is never drafted at all, and AI output without a resolvable citation can't become an accepted finding. So when a reviewer accepts a drag, the evidence for it is one click away.",
+      "shot": { "kind": "screen", "path": "/deals/{pact}/findings", "pact": "Software & SaaS demo (synthetic)", "callouts": [{ "target": { "role": "button", "name": "Run Software & SaaS checks" } }] }
+    },
+    {
+      "id": "sextant",
+      "chapter": "bridge",
+      "narration": "Now the price. Scenarios and bridge is Sextant, the valuation workspace, and its rule is simple: engines compute, people decide. The demo has three scenarios, Downside, Base and Upside, each run on versioned assumptions, and each tested against the seller's asking price.",
+      "shot": { "kind": "screen", "path": "/deals/{pact}/valuation", "pact": "Software & SaaS demo (synthetic)", "callouts": [{ "target": { "text": "Asking vs Sextant" } }] }
+    },
+    {
+      "id": "accepted-risks",
+      "chapter": "bridge",
+      "narration": "Asking versus Sextant shows the value before risks, and after accepted risks. Only accepted findings adjust the price. A priced drag either comes off the price, or is held back from cash at close, with the price itself unchanged. A rejected finding moves nothing.",
+      "shot": { "kind": "screen", "path": "/deals/{pact}/valuation", "pact": "Software & SaaS demo (synthetic)", "focus": { "text": "After accepted risks" }, "callouts": [{ "target": { "text": "After accepted risks" } }] }
+    },
+    {
+      "id": "price-bridge",
+      "chapter": "bridge",
+      "narration": "The purchase-price bridge walks from enterprise value to the equity purchase price and cash at close. Cash adds, and debt and debt-like items reduce. Each of those lines quotes the document it comes from, here a synthetic balance sheet, because each one moves the equity price dollar for dollar. An amount typed in with no document behind it is marked as having no evidence.",
+      "shot": { "kind": "screen", "path": "/deals/{pact}/valuation", "pact": "Software & SaaS demo (synthetic)", "focus": { "text": "Purchase-price bridge" }, "callouts": [{ "target": { "text": "Purchase-price bridge" } }] }
+    },
+    {
+      "id": "approval",
+      "chapter": "bridge",
+      "narration": "When a scenario is ready, you submit it for approval. It's frozen the moment it's submitted, and a deal lead or reviewer other than you must approve it. Nobody signs off their own numbers.",
+      "shot": { "kind": "screen", "path": "/deals/{pact}/valuation", "pact": "Software & SaaS demo (synthetic)", "focus": { "text": "Purchase-price bridge" }, "callouts": [{ "target": { "role": "button", "name": "Submit for approval" } }] }
+    },
+    {
+      "id": "recap",
+      "chapter": "next",
+      "narration": "That's the loop in one pass. A pact started. Evidence connected, and traced to its source. Findings reviewed by a person, and the accepted ones carried, with their citations, all the way to the price. Next in the series: evidence and connectors, what each source brings in, and what normalized evidence really means.",
+      "shot": { "kind": "card", "card": { "layout": "end", "eyebrow": "Next in Pactlab Academy", "heading": "Evidence and connectors", "body": "Core 2: what each source brings in, and what normalized evidence means." } }
+    }
+  ]
+}

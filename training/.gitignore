@@ -1,0 +1,5 @@
+# Rendered videos live on the site (scripts/training-publish.sh), recorded in series.json by size and sha256.
+*/build/video.mp4
+*/build/work/
+# Voice auditions are for choosing the series voice once; the choice is committed in style/voice.json.
+style/auditions/
