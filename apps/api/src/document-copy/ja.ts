@@ -241,6 +241,10 @@ export const JA_DOCUMENTS = {
       empty: '案件はまだありません。',
     },
   },
+  sellerOfRecord: {
+    trust: (trust, trustee) => `${trust}（受託者 ${trustee}）`,
+    trusteeSigns: (person, trust) => `${person}（${trust}の受託者として）`,
+  },
   termSheet: {
     title: 'タームシート',
     documentTitle: (pact, version) => `${pact} - 合意条件 v${version}`,
