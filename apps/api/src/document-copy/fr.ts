@@ -241,6 +241,10 @@ export const FR_DOCUMENTS = {
       empty: 'Aucun pacte pour l’instant.',
     },
   },
+  sellerOfRecord: {
+    trust: (trust, trustee) => `${trust}, représenté par ${trustee} en qualité de trustee`,
+    trusteeSigns: (person, trust) => `${person}, en qualité de trustee de ${trust}`,
+  },
   termSheet: {
     title: 'Term sheet',
     documentTitle: (pact, version) => `${pact} - conditions convenues v${version}`,

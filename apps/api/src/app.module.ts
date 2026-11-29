@@ -79,6 +79,7 @@ import { HttpsWebFetcher, type WebFetcher } from './common/safe-fetch';
 import { IcModule } from './ic/ic.module';
 import { ConfirmationModule } from './confirmation/confirmation.module';
 import { SellerModule } from './seller/seller.module';
+import { StructuringModule } from './structuring/structuring.module';
 import { BillingModule } from './billing/billing.module';
 import { ResellersModule } from './resellers/resellers.module';
 import { PactPricingModule } from './pact-pricing/pact-pricing.module';
@@ -413,6 +414,8 @@ export class AppModule {
         ConfirmationModule.register({ documents: documentsModule, qoe: qoeModule, store: deps.documents?.objectStore ?? new UnavailableObjectStore() }),
         // Seller success (T-196): the seller's price guidance, justification pack and sell-fast posture.
         SellerModule.register({ valuation: valuationModule, store: deps.documents?.objectStore ?? new UnavailableObjectStore() }),
+        // Seller pre-sale structuring readiness (T-122): the seller's party only; its evidence is stored apart from the document library.
+        StructuringModule.register({ objectStore: deps.documents?.objectStore ?? new UnavailableObjectStore(), scanner: deps.documents?.malwareScanner ?? new UnavailableMalwareScanner() }),
         BrandModule.register({ store: deps.documents?.objectStore ?? new UnavailableObjectStore(), fetcher: deps.webFetcher ?? new HttpsWebFetcher() }),
         FeatureCardsModule,
         SupportChatModule.register({

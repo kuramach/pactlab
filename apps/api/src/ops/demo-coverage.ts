@@ -50,6 +50,7 @@ export const DEMO_SECTION_COVERAGE: Readonly<Record<string, SectionProbe>> = {
   '/financing': { table: 'financing_plans' },
   '/confirmation': { table: 'confirmation_runs' },
   '/seller': { table: 'seller_guidance_runs' },
+  '/structuring': { exempt: 'Pre-sale structuring (T-122) is the seller’s own, started by the seller: the demo pacts show it open, with the window and the tracks to start, so a visitor works the checklist themselves.' },
   '/closing': { table: 'closing_items' },
   '/post-close': { table: 'post_close_items' },
 };

@@ -43,6 +43,10 @@ interface CloseView {
   financing: { headline: string; escrow: string | null; contingency: { amount: string; currency: string; dueOn: string | null; met: boolean } | null } | null;
   missing: string[];
   closed: { at: string; buyer: string; seller: string } | null;
+  /** Who signs and is paid as the seller (T-122): a trust and its trustee, once a transfer completed. */
+  sellerOfRecord: { name: string; trusteeName: string } | null;
+  /** The seller's own closing items (T-122), present only for the seller's party. */
+  sellerOnly?: { noteRepayment: { principal: string | null; currency: string | null; repaid: { on: string; amount: string; currency: string; reference: string } | null } };
 }
 
 const inputClass = 'w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring';
@@ -184,6 +188,7 @@ function Checklist({ dealId, view, t }: { dealId: string; view: CloseView; t: I1
               <span className="font-semibold">{item.title}</span>
               {item.kind === 'FUNDS' && item.amount && item.currency ? <span>{formatMoney({ amount: item.amount, currency: item.currency })}</span> : null}
             </div>
+            {item.kind === 'FUNDS' && view.sellerOfRecord ? <span className="text-xs text-muted-foreground">{t.fill(t.m.structuring.closing.payee, { trust: view.sellerOfRecord.name })}</span> : null}
             {item.paid ? (
               <span className="text-xs text-muted-foreground">
                 {t.fill(c.checklist.paid, { date: item.paid.on, reference: item.paid.reference, name: item.paid.by })}
@@ -301,7 +306,8 @@ export default async function ClosingPage({ params, searchParams }: { params: Pr
           <CardTitle>{c.signatories.title}</CardTitle>
           <CardDescription>{c.signatories.description}</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-col gap-3">
+          {view.sellerOfRecord ? <p className="text-sm">{t.fill(t.m.structuring.closing.sellerOfRecord, { trust: view.sellerOfRecord.name, trustee: view.sellerOfRecord.trusteeName })}</p> : null}
           <Signatories dealId={dealId} view={view} t={t} />
         </CardContent>
       </Card>
@@ -323,6 +329,29 @@ export default async function ClosingPage({ params, searchParams }: { params: Pr
           <SigningPanel dealId={dealId} subject="TERMS" />
         </CardContent>
       </Card>
+      {view.sellerOnly ? (
+        // The seller's own closing items (T-122): only the seller's party gets them; separate from the price and terms.
+        <Card>
+          <CardHeader>
+            <CardTitle>{t.m.structuring.closing.ownTitle}</CardTitle>
+            <CardDescription>{t.m.structuring.closing.ownDescription}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-1 text-sm">
+            <p role="note" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 font-medium text-amber-950">
+              {t.m.structuring.notice}
+            </p>
+            <p className="font-semibold">{t.m.structuring.closing.noteRepayment}</p>
+            {view.sellerOnly.noteRepayment.principal && view.sellerOnly.noteRepayment.currency ? (
+              <p className="text-muted-foreground">{t.fill(t.m.structuring.closing.principal, { amount: t.money({ amount: view.sellerOnly.noteRepayment.principal, currency: view.sellerOnly.noteRepayment.currency }) })}</p>
+            ) : null}
+            <p>
+              {view.sellerOnly.noteRepayment.repaid
+                ? t.fill(t.m.structuring.closing.repaid, { amount: t.money({ amount: view.sellerOnly.noteRepayment.repaid.amount, currency: view.sellerOnly.noteRepayment.repaid.currency }), on: view.sellerOnly.noteRepayment.repaid.on, reference: view.sellerOnly.noteRepayment.repaid.reference })
+                : t.m.structuring.closing.notRepaid}
+            </p>
+          </CardContent>
+        </Card>
+      ) : null}
       {view.financing ? (
         // Buyer financing (T-117): the contingency and the earnest money, ahead of the funds transfer.
         <Card>

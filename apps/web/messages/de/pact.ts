@@ -59,6 +59,7 @@ export const pact: Localized<typeof source> = {
       '/financing': 'Finanzierung',
       '/confirmation': 'Bestätigung',
       '/seller': 'Verkäufer',
+      '/structuring': 'Strukturierung',
       '/closing': 'Closing',
       '/post-close': 'Nach dem Closing',
     },

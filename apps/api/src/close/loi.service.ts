@@ -14,6 +14,7 @@ import { pactDocumentCopy } from '../document-copy/catalogs';
 import { documentBrand } from '../brand/document-brand';
 import { loiPdf } from './loi-pdf';
 import { SIGN_ANCHORS } from './term-sheet';
+import { sellerOfRecord, sellerSignatoryLine } from '../structuring/seller-of-record';
 
 type Side = 'BUYER' | 'SELLER';
 const canRead = (role: DealRole) => permissionsForDealRole(role).has('DEAL_READ');
@@ -59,17 +60,19 @@ export class LoiService {
   }
 
   private async inputs(tx: TransactionClient, dealId: string, batchId: string, fields: LoiFields) {
-    const [deal, parties, batch] = await Promise.all([
+    const [deal, parties, batch, record] = await Promise.all([
       tx.deal.findUnique({ where: { id: dealId }, select: { name: true } }),
       // bounded: one pact's own records of this kind (tens: a checklist, versions, entries, its sources)
       tx.dealParty.findMany({ where: { dealId }, select: { role: true, name: true } }),
       tx.termProposalBatch.findFirst({ where: { id: batchId, dealId }, include: { terms: { orderBy: { ordinal: 'asc' } } } }),
+      sellerOfRecord(tx, dealId),
     ]);
     if (!batch?.agreedAt) throw new UnprocessableEntityException({ code: 'TERMS_NOT_AGREED' });
     return {
       dealName: deal?.name ?? 'the pact',
       buyerName: parties.find((party) => party.role === 'BUYER')?.name ?? 'The buyer',
       sellerName: parties.find((party) => party.role === 'SELLER')?.name ?? 'The seller',
+      sellerOfRecord: record,
       termsVersion: batch.version,
       agreedAt: batch.agreedAt.toISOString(),
       // Verbatim from the agreed version: the stored decimal, its currency and the seller's note.
@@ -181,13 +184,15 @@ export class LoiService {
       if (row.status !== 'DRAFT') throw new UnprocessableEntityException({ code: 'LOI_SENT' });
       const fields = loiFieldsSchema.parse(row.fields);
       // Frozen as sent: the snapshot keeps the letter's language, so a later change never translates a sent or signed letter.
-      const content = loiContent(await this.inputs(tx, dealId, row.batchId, fields), await this.copy(tx, dealId));
+      const copy = await this.copy(tx, dealId);
+      const input = await this.inputs(tx, dealId, row.batchId, fields);
+      const content = loiContent(input, copy);
       const [buyer, seller] = [await this.close.signatory(tx, dealId, 'BUYER'), await this.close.signatory(tx, dealId, 'SELLER')];
       if (content.unfilled.length > 0 || !buyer || !seller) throw new UnprocessableEntityException({ code: 'LOI_INCOMPLETE' });
       // bounded: the ids just above (one page, or the few people and records it names)
       const people = new Map((await tx.user.findMany({ where: { id: { in: [buyer.userId, seller.userId] } }, select: { id: true, displayName: true, email: true } })).map((user) => [user.id, user]));
       const sentAt = new Date();
-      const pdf = await loiPdf(content, { version: row.version, issuedAt: sentAt.toISOString(), signatories: { buyer: people.get(buyer.userId)?.displayName ?? 'Buyer signatory', seller: people.get(seller.userId)?.displayName ?? 'Seller signatory' }, brand });
+      const pdf = await loiPdf(content, { version: row.version, issuedAt: sentAt.toISOString(), signatories: { buyer: people.get(buyer.userId)?.displayName ?? 'Buyer signatory', seller: sellerSignatoryLine(people.get(seller.userId)?.displayName ?? 'Seller signatory', input.sellerOfRecord ?? null, copy) }, brand });
       const objectKey = `${tenant.organizationId}/${dealId}/loi/${row.id}.pdf`;
       await this.documents.put(objectKey, pdf.bytes, { contentType: 'application/pdf', sha256: pdf.sha256 } as never);
       if (method === 'ESIGN') {

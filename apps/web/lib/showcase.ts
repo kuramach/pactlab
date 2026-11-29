@@ -189,6 +189,11 @@ export const SHOWCASE: Readonly<Record<string, ShowcaseEntry>> = {
     why: 'On a sale the seller runs: where to ask, the defensible top and the floor, each likely buyer objection with the seller’s answer, a justification pack cited line by line, and, to sell fast, the price moves that buy speed. Bidders never see any of it.',
     lookFor: ['Every figure marked evidence (with its source) or claim', 'The moves under sell fast and what each buys', 'A pack line that lost its citation when edited, shown as a claim'],
   },
+  '/structuring': {
+    title: 'Structure early, on the record',
+    why: 'For the seller only: the checklists their CPA and estate attorney run before a sale, with the timing window, documents and advisor confirmations kept as pact records. Pactlab gives no tax or legal advice; the buyer never sees it.',
+    lookFor: ['The window turning at risk once a letter of intent is issued', 'Each step with its documents and who confirmed it', 'The trust named as seller of record once the transfer completes'],
+  },
   '/loi': {
     title: 'Intent agreed, exclusivity secured',
     why: 'A letter of intent written from the agreed terms: the economics as non-binding intent, exclusivity and confidentiality binding, signed by both sides.',
