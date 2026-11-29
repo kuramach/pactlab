@@ -1,6 +1,6 @@
 /**
  * The site's languages (T-171, ADR 0057). English is the source and stays
- * unprefixed (it serves the US, the UK and India); German, French and
+ * unprefixed (it serves the US, the UK, Canada, Australia and India); German, French and
  * Japanese live under /de, /fr and /ja. Plain data and pure functions only:
  * the edge function's configuration (`app/locales.json`) is built from this
  * file, so the site and the CloudFront Function cannot disagree.
@@ -45,9 +45,10 @@ export const PUBLISHED_LOCALES: readonly Locale[] = LOCALES.filter(isPublishedLo
 /**
  * Country detection (Kumar, 2026-11-26): ISO 3166-1 alpha-2 from the
  * CloudFront-Viewer-Country header. Every other country, the US, the UK and
- * India included, gets English.
+ * India included, gets English. Canada and Australia are named (T-194) as first-class markets:
+ * English either way, so the entry is recognition, not a redirect.
  */
-export const COUNTRY_LOCALE: Readonly<Record<string, TranslatedLocale>> = { DE: 'de', AT: 'de', CH: 'de', FR: 'fr', BE: 'fr', JP: 'ja' };
+export const COUNTRY_LOCALE: Readonly<Record<string, Locale>> = { DE: 'de', AT: 'de', CH: 'de', FR: 'fr', BE: 'fr', JP: 'ja', CA: 'en', AU: 'en' };
 
 /** Set by the switcher only. Once present it always wins over country detection. */
 export const LOCALE_COOKIE = 'pactlab_locale';

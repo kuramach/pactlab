@@ -24,6 +24,8 @@ describe('ISO 4217 minor units', () => {
       ['EUR', 2],
       ['JPY', 0],
       ['INR', 2],
+      ['AUD', 2],
+      ['CAD', 2],
     ]);
     expect(currencyMinorUnits('KWD')).toBe(3);
     expect(currencyMinorUnits('jpy')).toBe(0);
@@ -42,12 +44,14 @@ describe('ISO 4217 minor units', () => {
 describe('formatMoney: launch currencies in launch locales', () => {
   const amount = '1234567.5';
   const cases: Record<(typeof LAUNCH_LOCALES)[number], Record<(typeof LAUNCH_CURRENCIES)[number], string>> = {
-    'en-US': { USD: 'USD 1,234,567.5', GBP: 'GBP 1,234,567.5', EUR: 'EUR 1,234,567.5', JPY: 'JPY 1,234,568', INR: 'INR 1,234,567.5' },
-    'en-GB': { USD: 'USD 1,234,567.5', GBP: 'GBP 1,234,567.5', EUR: 'EUR 1,234,567.5', JPY: 'JPY 1,234,568', INR: 'INR 1,234,567.5' },
-    'de-DE': { USD: '1.234.567,5 USD', GBP: '1.234.567,5 GBP', EUR: '1.234.567,5 EUR', JPY: '1.234.568 JPY', INR: '1.234.567,5 INR' },
-    'fr-FR': { USD: `1${NNBSP}234${NNBSP}567,5 USD`, GBP: `1${NNBSP}234${NNBSP}567,5 GBP`, EUR: `1${NNBSP}234${NNBSP}567,5 EUR`, JPY: `1${NNBSP}234${NNBSP}568 JPY`, INR: `1${NNBSP}234${NNBSP}567,5 INR` },
-    'ja-JP': { USD: 'USD 1,234,567.5', GBP: 'GBP 1,234,567.5', EUR: 'EUR 1,234,567.5', JPY: 'JPY 1,234,568', INR: 'INR 1,234,567.5' },
-    'en-IN': { USD: 'USD 12,34,567.5', GBP: 'GBP 12,34,567.5', EUR: 'EUR 12,34,567.5', JPY: 'JPY 12,34,568', INR: 'INR 12,34,567.5' },
+    'en-US': { USD: 'USD 1,234,567.5', GBP: 'GBP 1,234,567.5', EUR: 'EUR 1,234,567.5', JPY: 'JPY 1,234,568', INR: 'INR 1,234,567.5', AUD: 'AUD 1,234,567.5', CAD: 'CAD 1,234,567.5' },
+    'en-GB': { USD: 'USD 1,234,567.5', GBP: 'GBP 1,234,567.5', EUR: 'EUR 1,234,567.5', JPY: 'JPY 1,234,568', INR: 'INR 1,234,567.5', AUD: 'AUD 1,234,567.5', CAD: 'CAD 1,234,567.5' },
+    'de-DE': { USD: '1.234.567,5 USD', GBP: '1.234.567,5 GBP', EUR: '1.234.567,5 EUR', JPY: '1.234.568 JPY', INR: '1.234.567,5 INR', AUD: '1.234.567,5 AUD', CAD: '1.234.567,5 CAD' },
+    'fr-FR': { USD: `1${NNBSP}234${NNBSP}567,5 USD`, GBP: `1${NNBSP}234${NNBSP}567,5 GBP`, EUR: `1${NNBSP}234${NNBSP}567,5 EUR`, JPY: `1${NNBSP}234${NNBSP}568 JPY`, INR: `1${NNBSP}234${NNBSP}567,5 INR`, AUD: `1${NNBSP}234${NNBSP}567,5 AUD`, CAD: `1${NNBSP}234${NNBSP}567,5 CAD` },
+    'ja-JP': { USD: 'USD 1,234,567.5', GBP: 'GBP 1,234,567.5', EUR: 'EUR 1,234,567.5', JPY: 'JPY 1,234,568', INR: 'INR 1,234,567.5', AUD: 'AUD 1,234,567.5', CAD: 'CAD 1,234,567.5' },
+    'en-IN': { USD: 'USD 12,34,567.5', GBP: 'GBP 12,34,567.5', EUR: 'EUR 12,34,567.5', JPY: 'JPY 12,34,568', INR: 'INR 12,34,567.5', AUD: 'AUD 12,34,567.5', CAD: 'CAD 12,34,567.5' },
+    'en-AU': { USD: 'USD 1,234,567.5', GBP: 'GBP 1,234,567.5', EUR: 'EUR 1,234,567.5', JPY: 'JPY 1,234,568', INR: 'INR 1,234,567.5', AUD: 'AUD 1,234,567.5', CAD: 'CAD 1,234,567.5' },
+    'en-CA': { USD: 'USD 1,234,567.5', GBP: 'GBP 1,234,567.5', EUR: 'EUR 1,234,567.5', JPY: 'JPY 1,234,568', INR: 'INR 1,234,567.5', AUD: 'AUD 1,234,567.5', CAD: 'CAD 1,234,567.5' },
   };
   for (const [locale, byCurrency] of Object.entries(cases)) {
     for (const [currency, expected] of Object.entries(byCurrency)) {
@@ -84,6 +88,14 @@ describe('formatMoney: launch currencies in launch locales', () => {
       for (const locale of LAUNCH_LOCALES) {
         expect(formatAmount('1000', currency, { locale })).not.toContain('$');
         expect(formatAmount('1000', currency, { locale, display: 'symbol' })).not.toMatch(/(^|[^A-Z])\$/);
+      }
+    }
+    // Australian and Canadian dollars carry their country in Intl's symbol (A$, CA$, fr-FR's $AU, or the code) everywhere but
+    // at home, where en-AU and en-CA print the local dollar as a plain $.
+    for (const [currency, mark, home] of [['AUD', /A\$|\$AU|AU\$|AUD/, 'en-AU'], ['CAD', /CA\$|\$CA|CAD/, 'en-CA']] as const) {
+      for (const locale of LAUNCH_LOCALES) {
+        expect(formatAmount('1000', currency, { locale })).not.toContain('$');
+        if (locale !== home) expect(formatAmount('1000', currency, { locale, display: 'symbol' })).toMatch(mark);
       }
     }
     expect(formatAmount('1000', 'USD', { display: 'symbol' })).toBe('$1,000');
