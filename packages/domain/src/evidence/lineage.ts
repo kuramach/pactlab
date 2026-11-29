@@ -2,7 +2,6 @@ import {
   describeLocator,
   type ConnectionMode,
   type EvidenceEdgeType,
-  type EvidenceVisibility,
   type StoredEvidenceVisibility,
   type SourceLocator,
   type SyncRunStatus,

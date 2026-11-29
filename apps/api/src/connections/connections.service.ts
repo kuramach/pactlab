@@ -31,6 +31,7 @@ import {
   newId,
   permissionsForDealRole,
   type DealRole,
+  type StoredEvidenceVisibility,
   type TenantContext,
 } from '@pactlab/domain';
 import { DealAccess } from '../deals/deal-access';
@@ -55,7 +56,8 @@ export interface ConnectionView {
   status: string;
   /** Months of history a GitHub or Jira source reads (24 unless chosen), or `ALL`; null for other providers (T-169). */
   lookbackMonths: LookbackMonths | null;
-  evidenceVisibility: 'BUYER_ONLY' | 'SHARED';
+  /** SELLER_RESTRICTED for a verified-source connection (T-200): its records reach the buyer only through disclosure. */
+  evidenceVisibility: StoredEvidenceVisibility;
   createdAt: string;
   updatedAt: string;
   /** Set on a repository of a GitHub account connection (T-056). */

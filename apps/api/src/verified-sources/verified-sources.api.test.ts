@@ -185,12 +185,12 @@ describe('verified source extraction: the ledger (T-200)', { timeout: 240_000 },
     // The buyer sees the source and its provenance, never the rows.
     const listed = (await call('lead', 'GET', deal('/verified-sources'))).body['items'] as Source[];
     expect(listed.map((s) => s.id)).toEqual([sourceId]);
-    const evidence = await db.owner.query(
+    const evidence = await db.owner.query<{ n: number; lo: number; hi: number; cited: boolean; restricted: boolean }>(
       `SELECT count(*)::int AS n, min(trust_level) AS lo, max(trust_level) AS hi, bool_and(provider_pull_id IS NOT NULL) AS cited, bool_and(visibility = 'SELLER_RESTRICTED') AS restricted FROM evidence_items WHERE connection_id = $1`,
       [sourceId],
     );
     expect(evidence.rows[0]).toMatchObject({ lo: 4, hi: 4, cited: true, restricted: true });
-    expect(Number(evidence.rows[0].n)).toBeGreaterThan(1000);
+    expect(Number(evidence.rows[0]?.n)).toBeGreaterThan(1000);
     const browsed = await call('lead', 'GET', deal('/evidence?limit=100'));
     expect(browsed.text).not.toContain('Customer 01 (synthetic)');
   });
@@ -255,7 +255,7 @@ describe('verified source extraction: the ledger (T-200)', { timeout: 240_000 },
     expect(named.stage).toBe('LOI');
     expect(named.customers.every((c) => c.name?.endsWith('(synthetic)'))).toBe(true);
     // Withdraw the release, then release one customer only.
-    const releases = await db.owner.query(
+    const releases = await db.owner.query<{ id: string }>(
       `SELECT id FROM disclosure_releases WHERE deal_id = $1 AND withdraws_id IS NULL`,
       [a.dealId],
     );
@@ -263,7 +263,7 @@ describe('verified source extraction: the ledger (T-200)', { timeout: 240_000 },
       (
         await call('seller', 'POST', deal(`/verified-sources/${sourceId}/releases`), {
           scope: 'WITHDRAW',
-          withdraws: releases.rows[0].id,
+          withdraws: releases.rows[0]?.id,
         })
       ).status,
     ).toBe(201);
@@ -278,11 +278,11 @@ describe('verified source extraction: the ledger (T-200)', { timeout: 240_000 },
     ).toBe(201);
     const one = await disclosure('lead');
     expect(one.customers.filter((c) => c.name !== null).map((c) => c.key)).toEqual([first.key]);
-    const audit = await db.owner.query(
+    const audit = await db.owner.query<{ n: number }>(
       `SELECT count(*)::int AS n FROM audit_events WHERE deal_id = $1 AND action = 'disclosure.unmasked_read'`,
       [a.dealId],
     );
-    expect(audit.rows[0].n).toBeGreaterThanOrEqual(2);
+    expect(audit.rows[0]?.n).toBeGreaterThanOrEqual(2);
     expect(
       (await call('other', 'GET', deal(`/verified-sources/${sourceId}/disclosure`))).status,
     ).toBe(404);
@@ -309,14 +309,14 @@ describe('verified source extraction: the ledger (T-200)', { timeout: 240_000 },
     expect(results.find((r) => r.check === 'EDIT_ACTIVITY')?.outcome).toBe('NOT_AVAILABLE');
     const drafted = run.body['drafted'] as number;
     expect(drafted).toBeGreaterThanOrEqual(7);
-    const findings = await db.owner.query(
+    const findings = await db.owner.query<{ title: string; status: string; evidence_item_id: string }>(
       `SELECT f.title, f.status, l.evidence_item_id FROM findings f JOIN finding_evidence_links l ON l.finding_id = f.id WHERE f.deal_id = $1 AND f.fingerprint LIKE 'forensics:%'`,
       [a.dealId],
     );
     expect(findings.rows.length).toBe(drafted);
-    expect(findings.rows.every((row: { status: string }) => row.status === 'DRAFT')).toBe(true);
+    expect(findings.rows.every((row) => row.status === 'DRAFT')).toBe(true);
     // Each draft cites buyer-visible evidence the buyer can open.
-    const cited = await call('lead', 'GET', deal(`/evidence/${findings.rows[0].evidence_item_id}`));
+    const cited = await call('lead', 'GET', deal(`/evidence/${findings.rows[0]?.evidence_item_id}`));
     expect(cited.status, cited.text).toBe(200);
     const again = await call('lead', 'POST', deal(`/verified-sources/${sourceId}/forensics`));
     expect(again.body['drafted']).toBe(0);
