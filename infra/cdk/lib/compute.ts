@@ -453,13 +453,9 @@ export class PactlabCompute extends Construct {
     const desired = (size: TaskSize) => (firstDeploy ? 0 : size.desiredCount);
 
     const cluster = new ecs.Cluster(this, 'Cluster', { vpc, clusterName: `pactlab-${config.name}` });
-    // A setting value older code rejects must not reach services still on that code. During a release with migrations
-    // the deploy first updates the stack with the services on their current image (step 2), then rolls them (step 4).
-    // Code before T-103 accepts only MALWARE_SCANNER=signature, so until the services run the release they keep it
-    // (live, 2026-11-29: the old worker refused `guardduty` and the circuit breaker rolled the deploy back).
-    const servicesLag = !firstDeploy && (['api', 'worker'] as const).some((name) => serviceTag(name) !== props.imageTag);
+    // The scanner setting is the release's for every task. (A one-release bridge kept `signature` for services still
+    // on pre-T-103 code, 2026-11-29; live now runs T-103+ code, which refuses `signature` in production, so it is gone.)
     const releaseScanner = service.malwareScanner;
-    const serviceScanner = servicesLag && releaseScanner === 'guardduty' ? 'signature' : releaseScanner;
     // --- Configuration every server task shares. Credentials arrive as separate secret fields (applyDatabaseUrls).
     const serverEnvironment: Record<string, string> = {
       APP_ENV: APP_ENV[config.name],
@@ -473,7 +469,7 @@ export class PactlabCompute extends Construct {
       DOCUMENT_STORE: 's3',
       DOCUMENT_BUCKET: evidenceBucket.bucketName,
       DOCUMENT_KMS_KEY_ID: dataKey.keyArn,
-      MALWARE_SCANNER: serviceScanner,
+      MALWARE_SCANNER: releaseScanner,
       AI_PROVIDER: service.bedrock.provider ?? 'bedrock',
       ...(service.bedrock.modelOverrides
         ? {
