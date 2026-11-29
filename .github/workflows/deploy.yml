@@ -241,6 +241,12 @@ jobs:
           targets: ${{ steps.need.outputs.targets }}
           push: true
 
+      # A rolled-back attempt keeps the secrets it created (RemovalPolicy.RETAIN), and the next create then fails with
+      # "already exists" (live, 2026-11-29). Clear only those this stack created, no longer manages and nobody filled.
+      - name: 1b. Clear secrets a rolled-back deploy left behind
+        # Until scripts/deploy-access.sh has applied the permission, this only warns and the deploy carries on as before.
+        run: scripts/clear-leftover-secrets.sh "$STACK" "$ENV_NAME" || echo "::warning::Could not clear leftover secrets (deploy access not updated yet?)."
+
       - name: 2. Ship the release to the one-off tasks (services stay on their current image)
         if: steps.plan.outputs.migrations == 'true'
         run: |
