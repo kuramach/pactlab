@@ -10,6 +10,7 @@ import { termSide } from '../pricing/pricing.service';
 import { IC_STATE_LABELS, icStatus } from '../ic/ic-state';
 import { SigningService } from '../signing/signing.service';
 import { loiSatisfied } from './loi-gate';
+import { closingConfirmation } from '../confirmation/confirmation-state';
 import { closingFinancing } from '../financing/financing-state';
 import { PRISMA } from '../tokens';
 import type { ClosingItemBody, DisputeBody, EsignBody, PaidBody, SignatoryBody } from './close.schemas';
@@ -133,6 +134,9 @@ export class CloseService {
       if (termSide(role) === 'BUYER') {
         const ic = await icStatus(tx, tenant.organizationId, dealId);
         if (!ic.satisfied) missing.push(`Investment committee approval (${IC_STATE_LABELS[ic.state]}).`);
+        // The closing checklist (T-197): once the buyer has run the confirmation pass, every material item
+        // closes confirmed or by the buyer's recorded waiver. Buyer-confidential, so never shown to the seller.
+        for (const item of (await closingConfirmation(tx, dealId)).open) missing.push(`Confirm before close, or waive: ${item.title}.`);
       }
       // A letter of intent, when the pact requires one (T-119): two-sided, so both sides see it.
       if (!(await loiSatisfied(tx, dealId))) missing.push('A countersigned letter of intent.');

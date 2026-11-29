@@ -76,6 +76,7 @@ import { EmailEventsModule } from './email-events/email-events.module';
 import type { SnsVerifier } from './email-events/sns';
 import { HttpsWebFetcher, type WebFetcher } from './common/safe-fetch';
 import { IcModule } from './ic/ic.module';
+import { ConfirmationModule } from './confirmation/confirmation.module';
 import { BillingModule } from './billing/billing.module';
 import { ResellersModule } from './resellers/resellers.module';
 import { PactPricingModule } from './pact-pricing/pact-pricing.module';
@@ -404,6 +405,8 @@ export class AppModule {
         SpvModule.register(invitations),
         reportsModule,
         IcModule.register({ reports: reportsModule }),
+        // Buyer protection at close (T-197): the confirmation pass and the closing checklist.
+        ConfirmationModule.register({ documents: documentsModule, qoe: qoeModule, store: deps.documents?.objectStore ?? new UnavailableObjectStore() }),
         BrandModule.register({ store: deps.documents?.objectStore ?? new UnavailableObjectStore(), fetcher: deps.webFetcher ?? new HttpsWebFetcher() }),
         FeatureCardsModule,
         SupportChatModule.register({

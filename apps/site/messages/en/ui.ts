@@ -311,6 +311,20 @@ export const en = {
     received: 'Thank you. We received your application and will write to you with our decision.',
     unavailable: 'Applications open here soon. In the meantime, talk to us.',
   },
+  pricingSso: {
+    title: 'Enterprise SSO add-on',
+    body: 'Priced per organization, not per deal. It is separate from per-pact pricing.',
+    setupPrice: '$2,500',
+    setupLabel: 'one-time setup, per organization',
+    connectionPrice: '$3,600',
+    connectionLabel: 'per year, per identity-provider connection',
+    points: [
+      'A second identity provider at the same firm is a second connection.',
+      'SCIM provisioning is included.',
+      'SSO is always optional: every plan works with passwordless sign-in and MFA. SSO is there for firms whose IT policy requires it.',
+    ],
+    cta: 'Talk to us →',
+  },
 };
 
 export type Messages = typeof en;

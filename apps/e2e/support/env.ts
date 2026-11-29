@@ -70,6 +70,8 @@ export function serverEnv(): Record<string, string> {
     MACRO_FORECAST_SOURCE: 'fixture',
     // Market rents (T-158) come from the fixture provider: blank, so a developer's .env key never reaches RentCast.
     RENTCAST_API_KEY: '',
+    // Every catalog is switched on so the per-language smoke (specs/language.spec.ts) can run; production flips this by config (T-173).
+    APP_OFFERED_LOCALES: 'en,de,fr,ja',
     NEXT_PUBLIC_APP_ENV: 'local',
     NEXT_PUBLIC_API_ORIGIN: API_ORIGIN,
     NEXT_TELEMETRY_DISABLED: '1',

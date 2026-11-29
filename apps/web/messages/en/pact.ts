@@ -56,6 +56,7 @@ export const pact = {
       '/loi': 'Letter of intent',
       '/ic': 'Investment committee',
       '/financing': 'Financing',
+      '/confirmation': 'Confirmation',
       '/closing': 'Closing',
       '/post-close': 'Post-close',
     },

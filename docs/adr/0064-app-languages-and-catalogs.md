@@ -23,7 +23,7 @@ The pact home's own content, the findings register and one finding, the pact hea
 
 ## Consequences
 - **Not done in this slice:** the English catalog covers the pilot surface only; about 4,100 literals in 163 files remain, recorded in the baseline (T-172c). The German e2e journey arrived with T-172b.
-- Adding a language: write `messages/<locale>`, add it to `TRANSLATIONS` and `OFFERED_LOCALES` after its native review (`docs/runbooks/app-translations.md`).
+- Adding a language: write `messages/<locale>`, add it to `TRANSLATIONS` and `APP_OFFERED_LOCALES` (config, T-173) after its native review (`docs/runbooks/app-translations.md`).
 - Changing English copy in the catalog fails the completeness test until every offered translation is updated.
 - **Rollback:** a code revert; the cookie is ignored by earlier releases. No migration.
 

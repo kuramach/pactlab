@@ -27,6 +27,12 @@ export const ic: Localized<typeof source> = {
   },
   utc: '{when} UTC',
   notAvailable: { title: 'Indisponible', description: 'Cette partie du pacte appartient à l’équipe acquéreur.' },
+  closingFlags: {
+    title: { one: 'La liste de closing signale {count} point nommément.', other: 'La liste de closing signale {count} points nommément.' },
+    unconfirmed: 'Non confirmé : {title}. {reason}',
+    waived: 'Renoncé par {name} le {when} : {title}. Motif : {reason}',
+    see: 'Ouvrir la confirmation et la liste de closing',
+  },
   breach: {
     title: { one: '{count} manquement à la politique : ce pacte franchit une ligne rouge fixée par votre organisation.', other: '{count} manquements à la politique : ce pacte franchit des lignes rouges fixées par votre organisation.' },
     see: 'Voir les évaluations et leurs preuves',

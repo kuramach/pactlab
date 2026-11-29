@@ -8,7 +8,7 @@ export const settings: Localized<typeof source> = {
     label: '言語',
     save: '言語を保存',
     saved: '言語を保存しました。',
-    pilot: '現在、日本語はパクトのホームと所見に対応しています。ほかの画面は英語のままです。',
+    pilot: '画面の外で作られるメッセージ(サーバーのエラー、エクスポート、API由来の一部のラベル)は英語のままです。',
     followsYou: '選択はアカウントに保存され、どのデバイスでも同じ言語で表示されます。',
     followOrganization: '組織の既定（{language}）',
     failed: '言語を保存できませんでした。変更はありません。もう一度お試しください。',

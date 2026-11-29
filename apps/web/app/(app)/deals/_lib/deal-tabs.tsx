@@ -104,6 +104,8 @@ export const DEAL_GROUPS: readonly DealGroup[] = [
       { path: '/ic', label: EN_TABS.sections['/ic'] },
       // How the buyer funds the deal, shown to the seller as attested (T-117).
       { path: '/financing', label: EN_TABS.sections['/financing'] },
+      // The buyer confirms every material figure before close, and waives on the record (T-197); never the seller's.
+      { path: '/confirmation', label: EN_TABS.sections['/confirmation'] },
       // Both sides sign the agreed terms and work the checklist here (T-107).
       { path: '/closing', label: EN_TABS.sections['/closing'] },
       { path: '/post-close', label: EN_TABS.sections['/post-close'] },
@@ -132,7 +134,7 @@ const visible = (sections: readonly DealSection[], companyType: CompanyType | nu
 
 /** Four tabs across the deal, and the open tab's sections beneath them; sub-pages keep their section highlighted. */
 /** Sections only the pact's own side ever sees, not even as a tab name (T-118). */
-const OWN_SIDE_ONLY = new Set(['/ic', '/criticals', '/suggestions', '/qoe', '/syndication', '/property', '/catalog', '/energy', '/fintech', '/healthcare', '/clinics', '/pharma', '/ecommerce', '/services', '/telecom', '/spv']);
+const OWN_SIDE_ONLY = new Set(['/ic', '/confirmation', '/criticals', '/suggestions', '/qoe', '/syndication', '/property', '/catalog', '/energy', '/fintech', '/healthcare', '/clinics', '/pharma', '/ecommerce', '/services', '/telecom', '/spv']);
 
 export function DealTabs({
   dealId,

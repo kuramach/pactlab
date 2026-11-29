@@ -6,7 +6,7 @@ export const settings = {
     label: 'Language',
     save: 'Save language',
     saved: 'Language saved.',
-    pilot: 'German covers the pact home and Findings so far; other screens are still in English.',
+    pilot: 'Messages built outside the screens (server errors, exports, some labels from the API) are still in English.',
     followsYou: 'Your choice is kept on your account, so it follows you on every device.',
     followOrganization: 'Your organization’s default ({language})',
     failed: 'The language could not be saved. Nothing was changed; try again.',

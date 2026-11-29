@@ -5,7 +5,7 @@ How the web app's languages are added, reviewed and switched on (T-172, ADR 0064
 ## Where the words are
 - `apps/web/messages/en/*.ts`: the English source. Every user-facing string the app has moved out of its screens.
 - `apps/web/messages/<locale>/*.ts`: a translation of the same shape, typed `Localized<…>`.
-- Offered languages: `OFFERED_LOCALES` in `apps/web/lib/i18n/locales.ts`; the catalog for each in `TRANSLATIONS` (`apps/web/lib/i18n/index.ts`).
+- Offered languages: `APP_OFFERED_LOCALES` (env, comma-separated, default `en,de`), read at request time by `offeredLocales()` in `apps/web/lib/i18n/locales.ts`; the catalog for each in `TRANSLATIONS` (`apps/web/lib/i18n/index.ts`). All of de, fr and ja have complete catalogs, so enabling one is a config flip, not a deploy.
 
 ## Adding or changing copy
 1. Put the words in the English catalog and read them with `const t = await getI18n()` (`t.m…`, `t.fill`, `t.plural`).
@@ -14,14 +14,14 @@ How the web app's languages are added, reviewed and switched on (T-172, ADR 0064
 4. If you moved copy out of a screen, lower the baseline: `UPDATE_LITERALS_BASELINE=1 pnpm --filter @pactlab/web test`.
 
 ## Native review before a language is offered
-The translations are machine-made. Before adding a language to `OFFERED_LOCALES` (or widening what it covers), a native speaker checks, in the PR:
+The translations are machine-made. Before adding a language to `APP_OFFERED_LOCALES`, a native speaker checks, in the PR:
 - [ ] Deal terms match the glossary (`docs/translation-glossary.md`): escrow, indemnity, holdback, bridge, finding, drag, cushion; the glossary's open differences are settled.
 - [ ] Plurals read correctly at 0, 1, 2 and 1,000.
 - [ ] Dates and numbers are in the language's format; amounts keep the pact's currency code.
 - [ ] Long strings fit: the pact home, the findings table and one finding at desktop and mobile widths.
 - [ ] Nothing reads as a promise or legal advice that the English does not make.
 
-German, French and Japanese are machine-made and awaiting this review. The checklist is completed once per language, in the PR that adds it to `OFFERED_LOCALES`. French and Japanese catalogs exist and are tested (`lib/i18n/catalog.test.ts`) but stay out of `OFFERED_LOCALES` until their checklist is done; they cover the same namespaces as German (pact home, findings, settings, profile and chat apps), and the rest of the app's copy arrives with T-172c.
+German, French and Japanese are machine-made and awaiting this review. The checklist is completed once per language, in the PR that turns it on. The catalogs are complete and tested for every language (`lib/i18n/catalog.test.ts`: no missing keys, identical placeholders) but a language stays out of `APP_OFFERED_LOCALES` until its checklist is done. The e2e smoke (`apps/e2e/specs/language.spec.ts`) switches all four on for its own run.
 
 Per-language checklist (copy into the PR):
 - [ ] German: glossary terms, plurals at 0/1/2/1,000, formats, fit, no stronger claim than English.
@@ -60,3 +60,12 @@ Settings → Language. The choice is stored on the person (`users.locale`, throu
 - **A sent or signed document never changes language.** A letter keeps the language it was sent in (its snapshot and stored PDF); a term sheet under e-signature is rendered in the language that reproduces its envelope's digest. Changing the pact's language affects only documents generated afterwards.
 - **Japanese font:** Noto Sans JP, embedded and subset (`apps/api/assets/fonts/noto-sans-jp/README.md`). A "?" in a Japanese document means a character outside the font; in a German or French document, Japanese entries print as "?" because the Latin brand fonts carry no Japanese.
 - **Review:** machine-made, like the app and emails; every translated document says it was translated from English. Native review of the letter of intent's wording matters most: it is a legal template.
+
+## Turning a language on (T-173)
+1. A native speaker completes that language's checklist above, in the PR or issue that records it (the layout sweep below is part of it).
+2. Set `APP_OFFERED_LOCALES` for the web app, e.g. `en,de,fr` (see `.env.example`); English is always offered, unknown tags are ignored. It is read on each request, so a restart of the web service picks it up; no build.
+3. To turn one off, remove it from the list. People who chose it fall back to their organization's default, then English (`resolveLocale` skips a language that is not offered); nothing stored is changed.
+
+## Layout sweep (per language, part of its checklist)
+Open these ten surfaces at 1,280 px and 390 px with the language set, and fix overflow by wording in the catalog or by layout tokens, never by shrinking fonts for one language: pact home, Findings, a finding, Valuation, Sources (import step), Documents, Engineering, Settings, Deals list, Operator console. German: long compounds in table headers and buttons (shorten the wording or allow the header to wrap). Japanese: no clipped phrases, no line breaks inside a term. French: punctuation spacing before `:` and `;` and longer button labels.
+The sweep is done by a person against the running app and recorded in the checklist; the e2e smoke proves only that each language renders the pact home's section tabs.

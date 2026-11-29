@@ -53,6 +53,23 @@ export default async function IcPage({ params, searchParams }: { params: Promise
           </Link>
         </div>
       ) : null}
+      {view.closingFlags.length > 0 ? (
+        <div role="status" className="flex flex-col gap-1 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+          <strong>{t.plural(view.closingFlags.length, c.closingFlags.title)}</strong>
+          <ul className="list-disc pl-5">
+            {view.closingFlags.map((flag, index) => (
+              <li key={`${flag.kind}:${index}`}>
+                {flag.kind === 'WAIVED'
+                  ? t.fill(c.closingFlags.waived, { name: flag.byName ?? '', when: when(flag.at ?? ''), title: flag.title, reason: flag.reason ?? '' })
+                  : t.fill(c.closingFlags.unconfirmed, { title: flag.title, reason: flag.reason ?? '' })}
+              </li>
+            ))}
+          </ul>
+          <Link className="w-fit underline" href={`/deals/${dealId}/confirmation`}>
+            {c.closingFlags.see}
+          </Link>
+        </div>
+      ) : null}
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-start gap-3">
           <Gavel aria-hidden className="mt-0.5 h-5 w-5 text-indigo-ink" />

@@ -1,7 +1,7 @@
 import { CatalogError, localize, placeholders, stringPaths, type Localized } from '@pactlab/ui';
 import { describe, expect, it } from 'vitest';
 import { en, type Messages } from '../../messages/en';
-import { APP_LOCALES, EN, i18nFor, OFFERED_LOCALES, resolveLocale, TRANSLATIONS } from './index';
+import { APP_LOCALES, EN, i18nFor, offeredLocales, resolveLocale, TRANSLATIONS } from './index';
 
 const at = (value: unknown, path: string): unknown =>
   path
@@ -26,7 +26,14 @@ describe('the app catalogs (T-172)', () => {
   });
 
   it('offers a language only when it has a catalog', () => {
-    for (const locale of OFFERED_LOCALES) if (locale !== 'en') expect(TRANSLATIONS[locale], `${locale} is offered without a catalog`).toBeDefined();
+    for (const locale of offeredLocales('en,de,fr,ja')) if (locale !== 'en') expect(TRANSLATIONS[locale], `${locale} is offered without a catalog`).toBeDefined();
+  });
+
+  it('reads the offered languages from config, always with English, ignoring unknown tags (T-173)', () => {
+    expect(offeredLocales(undefined)).toEqual(['en', 'de']);
+    expect(offeredLocales('')).toEqual(['en', 'de']);
+    expect(offeredLocales('fr, ja ,xx')).toEqual(['en', 'fr', 'ja']);
+    expect(offeredLocales('de,fr,ja')).toEqual(['en', 'de', 'fr', 'ja']);
   });
 
   it('keeps ICU-style tokens other than {name} out of every catalog', () => {
@@ -52,7 +59,7 @@ describe('the app catalogs (T-172)', () => {
     expect(resolveLocale({ user: 'de', organization: 'en' })).toBe('de');
     expect(resolveLocale({ user: undefined, organization: 'de' })).toBe('de');
     expect(resolveLocale({ user: 'xx', organization: undefined })).toBe('en');
-    expect(resolveLocale({ user: 'ja', organization: 'de' })).toBe(OFFERED_LOCALES.includes('ja') ? 'ja' : 'de');
+    expect(resolveLocale({ user: 'ja', organization: 'de' })).toBe(offeredLocales().includes('ja') ? 'ja' : 'de');
     expect(resolveLocale({})).toBe('en');
   });
 

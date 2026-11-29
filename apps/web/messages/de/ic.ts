@@ -27,6 +27,12 @@ export const ic: Localized<typeof source> = {
   },
   utc: '{when} UTC',
   notAvailable: { title: 'Nicht verfügbar', description: 'Dieser Teil des Pacts gehört dem Käuferteam.' },
+  closingFlags: {
+    title: { one: 'Die Closing-Checkliste weist {count} Punkt namentlich aus.', other: 'Die Closing-Checkliste weist {count} Punkte namentlich aus.' },
+    unconfirmed: 'Unbestätigt: {title}. {reason}',
+    waived: 'Verzichtet von {name} am {when}: {title}. Begründung: {reason}',
+    see: 'Bestätigung und Closing-Checkliste öffnen',
+  },
   breach: {
     title: { one: '{count} Richtlinienverstoß: Dieser Pact verfehlt eine rote Linie Ihrer Organisation.', other: '{count} Richtlinienverstöße: Dieser Pact verfehlt rote Linien Ihrer Organisation.' },
     see: 'Bewertungen und ihre Nachweise ansehen',

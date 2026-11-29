@@ -306,4 +306,18 @@ export const ui: Catalog['ui'] = {
     received: 'Merci. Nous avons reçu votre candidature et vous écrirons avec notre décision.',
     unavailable: 'Les candidatures ouvrent bientôt ici. En attendant, contactez-nous.',
   },
+  pricingSso: {
+    title: 'Option SSO entreprise',
+    body: 'Tarifée par organisation, et non par transaction. Elle est distincte de la tarification par pact.',
+    setupPrice: '2 500 $',
+    setupLabel: 'mise en place unique, par organisation',
+    connectionPrice: '3 600 $',
+    connectionLabel: 'par an, par connexion à un fournisseur d’identité',
+    points: [
+      'Un second fournisseur d’identité au sein du même cabinet compte comme une seconde connexion.',
+      'Le provisionnement SCIM est inclus.',
+      'Le SSO reste toujours facultatif : chaque formule fonctionne avec la connexion sans mot de passe et l’authentification multifacteur. Le SSO s’adresse aux cabinets dont la politique informatique l’exige.',
+    ],
+    cta: 'Nous contacter →',
+  },
 };
