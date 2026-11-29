@@ -3,10 +3,13 @@ import { ENERGY_ITEM_KINDS, ENERGY_ITEM_REGISTRY, type EnergyItemKind, formatAmo
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import type { I18n } from '../../../../../lib/i18n';
+import { getI18n } from '../../../../../lib/i18n/server';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../../../_components/pager';
 import { formatRatio } from '../../../metrics/_lib/format';
 import { apiGet } from '../../_lib/api';
 import { OutcomeBanner } from '../../_lib/outcome';
+import { Slots } from '../../_lib/slots';
 import { ApiState } from '../../_lib/states';
 import { addItem, decideItem, readDocument, runChecks } from './actions';
 
@@ -58,25 +61,13 @@ interface Item {
   citation: Source & { valid: boolean };
 }
 
-const OUTCOMES: Record<string, string> = {
-  'ok-confirmed': 'Confirmed. Confirmed entries join the reserves, decline and liability models and the energy checks.',
-  'ok-rejected': 'Rejected. It no longer counts anywhere.',
-  'ok-added': 'Recorded and confirmed, with its citation.',
-  figure: 'The figure must be written in the quoted text. Check it against the quote.',
-  citation: 'That quote is not on the cited page. Copy it exactly from the document.',
-  page: 'That document page is not available. Check the document and page number.',
-  'not-citable': 'That document cannot be cited for the register (people or restricted data).',
-  'not-for-ai': 'That document is kept away from AI. Enter its entries by hand below.',
-  detail: 'Give the reserve category (PDP, PDNP, PUD) or the obligation (remediation, ccr, reclamation, aro) the entry needs; a decline has none.',
-  value: 'Give the figure the document states (a decline is at most 100%).',
-  'ai-unavailable': 'AI is not available right now, so nothing was read and nothing was lost. Try again later, or enter the entries by hand below.',
-};
-const outcomeMessage = (outcome: string | undefined): Record<string, string> => {
+const outcomeMessage = (outcome: string | undefined, t: I18n): Record<string, string> => {
+  const c = t.m.energy;
   const read = outcome?.match(/^ok-read-(\d+)-(\d+)$/);
-  if (read) return { [read[0]]: `Read. ${read[1]} new entr${read[1] === '1' ? 'y' : 'ies'} to confirm${read[2] !== '0' ? `; ${read[2]} dropped because the figure or quote was not on the page` : ''}.` };
+  if (read) return { [read[0]]: t.plural(Number(read[1]), c.readDone, { dropped: read[2] !== '0' ? t.fill(c.dropped, { count: read[2] ?? '0' }) : '' }) };
   const checks = outcome?.match(/^ok-checks-(\d+)$/);
-  if (checks) return { [checks[0]]: `Checks ran. ${checks[1]} new draft${checks[1] === '1' ? '' : 's'} on Findings. A person decides each one.` };
-  return OUTCOMES;
+  if (checks) return { [checks[0]]: t.plural(Number(checks[1]), c.checksRan) };
+  return c.outcomes;
 };
 const grouped = (value: string) => {
   const negative = value.startsWith('-');
@@ -85,8 +76,6 @@ const grouped = (value: string) => {
 };
 const percent = (fraction: string | null) => formatRatio(fraction);
 const inputClass = 'rounded-md border border-border bg-background px-2 py-1 text-sm';
-const HOLD_SOURCES = { CHOSEN: 'the hold you chose', STATED: 'the hold a document states', DEFAULT: 'the pack’s default hold' } as const;
-const STATUS = { UNBOOKED: 'Not booked', SHORTFALL: 'Booked short', COVERED: 'Covered' } as const;
 
 /**
  * Energy generation & rights (T-142): the plant and interest register, production and the decline
@@ -95,6 +84,8 @@ const STATUS = { UNBOOKED: 'Not booked', SHORTFALL: 'Booked short', COVERED: 'Co
  * from reports and cited document sentences. Diligence support only; the buyer's own side.
  */
 export default async function EnergyPage({ params, searchParams }: { params: Promise<{ dealId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const t = await getI18n();
+  const c = t.m.energy;
   const { dealId } = await params;
   const search = await searchParams;
   const outcome = typeof search['outcome'] === 'string' ? search['outcome'] : undefined;
@@ -116,68 +107,72 @@ export default async function EnergyPage({ params, searchParams }: { params: Pro
   const proposed = proposedResult.kind === 'ok' ? proposedResult.data.items : [];
   const cite = (source: Source) => (
     <Link key={`${source.documentId}:${source.pageNumber}:${source.quote}`} className="underline" href={`/deals/${dealId}/documents?documentId=${source.documentId}&page=${source.pageNumber}`}>
-      {source.documentName ?? 'Document'} p.{source.pageNumber}
+      {source.documentName ?? c.document} {t.fill(c.page, { page: source.pageNumber })}
     </Link>
   );
   const itemSource = (item: Item) => (
     <span className="text-muted-foreground">
-      {cite(item.citation)}: “{item.citation.quote}” {item.citation.valid ? null : <Badge variant="danger">quote no longer on the page</Badge>}
+      {cite(item.citation)}: “{item.citation.quote}” {item.citation.valid ? null : <Badge variant="danger">{c.quoteGone}</Badge>}
     </span>
   );
   const reading = (item: Item) => {
     const definition = ENERGY_ITEM_REGISTRY[item.kind];
-    const value = definition.value === 'PERCENT' ? `${item.value}%` : definition.value === 'VOLUME' ? `${grouped(item.value)} MBOE` : money(item.value);
+    const value = definition.value === 'PERCENT' ? t.fill(c.units.percent, { value: item.value }) : definition.value === 'VOLUME' ? t.fill(c.units.mboe, { value: grouped(item.value) }) : money(item.value);
     return [item.asset, item.detail, value].filter(Boolean).join(' · ');
   };
 
   return (
     <div className="flex max-w-7xl flex-col gap-6">
-      <OutcomeBanner outcome={outcome} messages={outcomeMessage(outcome)} />
+      <OutcomeBanner outcome={outcome} messages={outcomeMessage(outcome, t)} />
       <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm">
-        <strong>Diligence support.</strong> {view.guardrail} {view.noInventedFigures} Only you and your team see this page; the seller never does.
+        <strong>{c.guardrailLead}</strong> {view.guardrail} {view.noInventedFigures} {c.visibility}
       </p>
 
-      <Section title="Plants and production">
+      <Section title={c.production.title}>
         {view.production.analysisDate === null ? (
-          <p className="text-muted-foreground">No production history yet. Import the plant and interest registers, lease schedule, production history and liability schedule on Sources (Industry data).</p>
+          <p className="text-muted-foreground">{c.production.none}</p>
         ) : (
           <>
             <dl className="grid gap-3 sm:grid-cols-4">
-              <Figure label="Net capacity" value={`${grouped(view.production.capacityMw)} MW`} />
-              <Figure label={`Plant revenue (to ${view.production.analysisDate})`} value={money(view.production.plantTrailingRevenue)} />
-              <Figure label="Contract coverage" value={percent(view.production.contractedShare)} />
-              <Figure label="Interest production, trailing" value={`${grouped(view.production.interestTrailingBoe)} BOE`} />
-              <Figure label="Prior year" value={`${grouped(view.production.interestPriorBoe)} BOE`} />
-              <Figure label="Annual decline (actual)" value={percent(view.production.interestDecline)} />
-              <Figure label="Interest revenue, gross (8/8ths)" value={money(view.production.interestTrailingRevenue)} />
-              <Figure label="Capacity for $/kW (kW)" value={grouped(view.production.capacityKw)} />
+              <Figure label={c.production.netCapacity} value={t.fill(c.units.mw, { value: grouped(view.production.capacityMw) })} />
+              <Figure label={t.fill(c.production.plantRevenue, { date: view.production.analysisDate })} value={money(view.production.plantTrailingRevenue)} />
+              <Figure label={c.production.coverage} value={percent(view.production.contractedShare)} />
+              <Figure label={c.production.interestProduction} value={t.fill(c.units.boe, { value: grouped(view.production.interestTrailingBoe) })} />
+              <Figure label={c.production.priorYear} value={t.fill(c.units.boe, { value: grouped(view.production.interestPriorBoe) })} />
+              <Figure label={c.production.decline} value={percent(view.production.interestDecline)} />
+              <Figure label={c.production.interestRevenue} value={money(view.production.interestTrailingRevenue)} />
+              <Figure label={c.production.capacityKw} value={grouped(view.production.capacityKw)} />
             </dl>
             {view.ppa.length ? (
               <p>
-                <Badge variant="danger">PPA cliff</Badge>{' '}
-                {view.ppa.map((cliff) => `${cliff.name}: the PPA${cliff.counterparty ? ` with ${cliff.counterparty}` : ''} ends ${cliff.expiresOn}, inside the hold; ${percent(cliff.contractedShare)} of its revenue (${money(cliff.contractedRevenue)}) turns merchant`).join('; ')}.
+                <Badge variant="danger">{c.production.ppaCliff}</Badge>{' '}
+                {t.fill(c.production.ppaLine, {
+                  cliffs: view.ppa
+                    .map((cliff) => t.fill(c.production.ppaCliffItem, { name: cliff.name, counterparty: cliff.counterparty ? t.fill(c.production.ppaWith, { counterparty: cliff.counterparty }) : '', date: cliff.expiresOn, share: percent(cliff.contractedShare), revenue: money(cliff.contractedRevenue) }))
+                    .join('; '),
+                })}
               </p>
             ) : (
-              <p className="text-muted-foreground">No PPA ends inside the {view.leases.holdYears}-year hold.</p>
+              <p className="text-muted-foreground">{t.fill(c.production.ppaNone, { years: view.leases.holdYears })}</p>
             )}
-            <Conventions items={view.production.conventions} />
+            <Conventions label={c.conventions} items={view.production.conventions} />
           </>
         )}
       </Section>
 
-      <Section title="Reserves (third-party report)">
+      <Section title={c.reserves.title}>
         {!view.reserves.reportOnFile ? (
           <p>
-            <Badge variant="danger">No reserve report</Badge> No third-party reserve report is in the evidence. Pactlab never estimates reserves: ask the seller for the engineering report.
+            <Badge variant="danger">{c.reserves.noReport}</Badge> {c.reserves.noReportBody}
           </p>
         ) : null}
         <table className="w-full text-left">
-          <caption className="sr-only">Reserves by category as the report states them</caption>
+          <caption className="sr-only">{c.reserves.caption}</caption>
           <thead>
             <tr className="text-xs text-muted-foreground">
-              <th scope="col">Category</th>
-              <th scope="col" className="text-right">Net reserves</th>
-              <th scope="col" className="text-right">Discounted value</th>
+              <th scope="col">{c.reserves.category}</th>
+              <th scope="col" className="text-right">{c.reserves.net}</th>
+              <th scope="col" className="text-right">{c.reserves.discounted}</th>
             </tr>
           </thead>
           <tbody>
@@ -186,44 +181,50 @@ export default async function EnergyPage({ params, searchParams }: { params: Pro
                 <td>
                   {category.category} <span className="text-xs text-muted-foreground">{category.label}</span>
                 </td>
-                <td className="text-right" data-numeric>{category.volume === null ? 'not confirmed' : `${grouped(category.volume)} MBOE`}</td>
-                <td className="text-right" data-numeric>{category.value === null ? 'not confirmed' : money(category.value)}</td>
+                <td className="text-right" data-numeric>{category.volume === null ? c.reserves.notConfirmed : t.fill(c.units.mboe, { value: grouped(category.volume) })}</td>
+                <td className="text-right" data-numeric>{category.value === null ? c.reserves.notConfirmed : money(category.value)}</td>
               </tr>
             ))}
           </tbody>
         </table>
         <p>
-          {view.reserves.mismatch ? <Badge variant="danger">Decline mismatch</Badge> : <Badge variant="reviewed">Within {view.reserves.thresholdPoints} points</Badge>} Actual decline {percent(view.reserves.actualDecline)} against the{' '}
-          {view.reserves.assumedDecline ? `${view.reserves.assumedDecline.percent}%` : 'unstated'} the report assumes
-          {view.reserves.assumedDecline?.source ? <> ({cite(view.reserves.assumedDecline.source)})</> : null}.
+          <Slots
+            text={c.reserves.decline}
+            slots={{
+              badge: view.reserves.mismatch ? <Badge variant="danger">{c.reserves.mismatch}</Badge> : <Badge variant="reviewed">{t.fill(c.reserves.within, { points: view.reserves.thresholdPoints })}</Badge>,
+              actual: percent(view.reserves.actualDecline),
+              assumed: view.reserves.assumedDecline ? t.fill(c.units.percent, { value: view.reserves.assumedDecline.percent }) : c.reserves.unstated,
+              source: view.reserves.assumedDecline?.source ? <> ({cite(view.reserves.assumedDecline.source)})</> : '',
+            }}
+          />
         </p>
       </Section>
 
-      <Section title="Liabilities: evidence against the seller’s schedule">
-        {view.liabilities.lines.length === 0 ? <p className="text-muted-foreground">No liability estimate in the reports or confirmed entries yet.</p> : null}
+      <Section title={c.liabilities.title}>
+        {view.liabilities.lines.length === 0 ? <p className="text-muted-foreground">{c.liabilities.none}</p> : null}
         {view.liabilities.lines.length ? (
           <table className="w-full text-left">
-            <caption className="sr-only">Obligations: the evidence estimate against the booked figure</caption>
+            <caption className="sr-only">{c.liabilities.caption}</caption>
             <thead>
               <tr className="text-xs text-muted-foreground">
-                <th scope="col">Obligation</th>
-                <th scope="col" className="text-right">Evidence estimate</th>
-                <th scope="col" className="text-right">Booked</th>
-                <th scope="col" className="text-right">Gap</th>
-                <th scope="col">Status</th>
-                <th scope="col">Source</th>
+                <th scope="col">{c.liabilities.obligation}</th>
+                <th scope="col" className="text-right">{c.liabilities.estimate}</th>
+                <th scope="col" className="text-right">{c.liabilities.booked}</th>
+                <th scope="col" className="text-right">{c.liabilities.gap}</th>
+                <th scope="col">{c.liabilities.status}</th>
+                <th scope="col">{c.liabilities.source}</th>
               </tr>
             </thead>
             <tbody>
               {view.liabilities.lines.map((line) => (
                 <tr key={`${line.kind}:${line.assetId ?? ''}`} className="border-t border-border align-top">
                   <td>
-                    {line.label} <span className="text-xs text-muted-foreground">{line.assetName ?? 'portfolio'}</span>
+                    {line.label} <span className="text-xs text-muted-foreground">{line.assetName ?? c.liabilities.portfolio}</span>
                   </td>
                   <td className="text-right" data-numeric>{money(line.estimate)}</td>
                   <td className="text-right" data-numeric>{money(line.booked)}</td>
                   <td className="text-right" data-numeric>{money(line.gap)}</td>
-                  <td>{line.status === 'COVERED' ? STATUS.COVERED : <Badge variant="danger">{STATUS[line.status]}</Badge>}</td>
+                  <td>{line.status === 'COVERED' ? c.liabilities.statuses.COVERED : <Badge variant="danger">{c.liabilities.statuses[line.status]}</Badge>}</td>
                   <td className="flex flex-wrap gap-2 text-xs">{line.sources.map(cite)}</td>
                 </tr>
               ))}
@@ -231,37 +232,45 @@ export default async function EnergyPage({ params, searchParams }: { params: Pro
           </table>
         ) : null}
         <p className="text-muted-foreground">
-          Booked on the schedule: {money(view.liabilities.bookedTotal)} across {view.register.scheduleLines} lines; {view.liabilities.bookedOnly.length} of them have no estimate in the evidence. The ARO is flagged short beyond a {percent(view.liabilities.aroMargin)} margin.
+          {t.fill(c.liabilities.summary, { booked: money(view.liabilities.bookedTotal), lines: view.register.scheduleLines, unestimated: view.liabilities.bookedOnly.length, margin: percent(view.liabilities.aroMargin) })}
         </p>
-        <Conventions items={view.liabilities.conventions} />
+        <Conventions label={c.conventions} items={view.liabilities.conventions} />
       </Section>
 
-      <Section title="Leases and decimals">
+      <Section title={c.leases.title}>
         <form className="flex flex-wrap items-end gap-2" action={base}>
           <label className="flex flex-col gap-1 text-xs font-medium">
-            Hold period (years)
+            {c.leases.hold}
             <input name="hold" defaultValue={hold || String(view.leases.holdYears)} inputMode="numeric" className={`${inputClass} w-24`} />
           </label>
           <Button type="submit" size="sm" variant="outline">
-            Recompute
+            {c.leases.recompute}
           </Button>
-          <span className="text-xs text-muted-foreground">Now using {HOLD_SOURCES[view.leases.holdSource]} of {view.leases.holdYears} years, to {view.leases.holdEnds ?? '—'}.</span>
+          <span className="text-xs text-muted-foreground">{t.fill(c.leases.using, { source: c.leases.holdSources[view.leases.holdSource], years: view.leases.holdYears, end: view.leases.holdEnds ?? '—' })}</span>
         </form>
         <p>
-          {view.leases.material ? <Badge variant="danger">Material</Badge> : <Badge variant="reviewed">Below {percent(view.leases.threshold)}</Badge>} <strong>{percent(view.leases.share)}</strong> of the net acres ({grouped(view.leases.exposedAcres)} of {grouped(view.leases.totalAcres)}) are not held by production and expire inside the hold
-          {view.leases.exposed.length ? `: ${view.leases.exposed.map((lease) => `${lease.leaseId} (${grouped(lease.netAcres)} acres, ${lease.expiresOn})`).join('; ')}` : ''}.
-          {view.leases.lapsed.length ? ` Already past the primary term: ${view.leases.lapsed.join(', ')}.` : ''}
+          <Slots
+            text={c.leases.exposure}
+            slots={{
+              badge: view.leases.material ? <Badge variant="danger">{c.leases.material}</Badge> : <Badge variant="reviewed">{t.fill(c.leases.below, { threshold: percent(view.leases.threshold) })}</Badge>,
+              share: <strong>{percent(view.leases.share)}</strong>,
+              exposed: grouped(view.leases.exposedAcres),
+              total: grouped(view.leases.totalAcres),
+              list: view.leases.exposed.length ? t.fill(c.leases.exposedList, { list: view.leases.exposed.map((lease) => t.fill(c.leases.exposedItem, { leaseId: lease.leaseId, acres: grouped(lease.netAcres), date: lease.expiresOn })).join('; ') }) : '',
+              lapsed: view.leases.lapsed.length ? t.fill(c.leases.lapsed, { list: view.leases.lapsed.join(', ') }) : '',
+            }}
+          />
         </p>
         {view.decimals.errors.length ? (
           <table className="w-full text-left">
-            <caption className="text-left text-xs font-bold uppercase tracking-wide text-muted-foreground">Division-order decimals off the lease chain ({view.decimals.errors.length} of {view.decimals.checked})</caption>
+            <caption className="text-left text-xs font-bold uppercase tracking-wide text-muted-foreground">{t.fill(c.leases.decimalsCaption, { errors: view.decimals.errors.length, checked: view.decimals.checked })}</caption>
             <thead>
               <tr className="text-xs text-muted-foreground">
-                <th scope="col">Interest</th>
-                <th scope="col" className="text-right">Division order</th>
-                <th scope="col" className="text-right">Lease chain</th>
-                <th scope="col">Direction</th>
-                <th scope="col" className="text-right">A year</th>
+                <th scope="col">{c.leases.interest}</th>
+                <th scope="col" className="text-right">{c.leases.divisionOrder}</th>
+                <th scope="col" className="text-right">{c.leases.leaseChain}</th>
+                <th scope="col">{c.leases.direction}</th>
+                <th scope="col" className="text-right">{c.leases.aYear}</th>
               </tr>
             </thead>
             <tbody>
@@ -273,7 +282,7 @@ export default async function EnergyPage({ params, searchParams }: { params: Pro
                   <td className="text-right" data-numeric>{check.stated}</td>
                   <td className="text-right" data-numeric>{check.computed}</td>
                   <td>
-                    <Badge variant={check.direction === 'OVERPAID' ? 'danger' : 'draft'}>{check.direction === 'OVERPAID' ? 'Overpaid' : 'Underpaid'}</Badge>
+                    <Badge variant={check.direction === 'OVERPAID' ? 'danger' : 'draft'}>{check.direction === 'OVERPAID' ? c.leases.overpaid : c.leases.underpaid}</Badge>
                   </td>
                   <td className="text-right" data-numeric>{money(check.yearly)}</td>
                 </tr>
@@ -281,26 +290,26 @@ export default async function EnergyPage({ params, searchParams }: { params: Pro
             </tbody>
           </table>
         ) : (
-          <p className="text-muted-foreground">All {view.decimals.checked} division-order decimals agree with the lease chain.</p>
+          <p className="text-muted-foreground">{t.fill(c.leases.allAgree, { checked: view.decimals.checked })}</p>
         )}
-        <Conventions items={[...view.leases.conventions, ...view.decimals.conventions]} />
+        <Conventions label={c.conventions} items={[...view.leases.conventions, ...view.decimals.conventions]} />
       </Section>
 
-      <Section title={`Asset and interest register (${view.register.plants} plants, ${view.register.interests} interests, ${view.register.leases} leases)`}>
+      <Section title={t.fill(c.register.title, { plants: view.register.plants, interests: view.register.interests, leases: view.register.leases })}>
         {assets.kind !== 'ok' ? (
           <ApiState result={assets} />
         ) : assets.data.items.length === 0 ? (
-          <p className="text-muted-foreground">No assets yet. Import the plant and interest registers on Sources (Industry data).</p>
+          <p className="text-muted-foreground">{c.register.none}</p>
         ) : (
           <>
             <table className="w-full text-left">
-              <caption className="sr-only">Plants and interests</caption>
+              <caption className="sr-only">{c.register.caption}</caption>
               <thead>
                 <tr className="text-xs text-muted-foreground">
-                  <th scope="col">Asset</th>
-                  <th scope="col">Detail</th>
-                  <th scope="col" className="text-right">Trailing revenue</th>
-                  <th scope="col">Checks</th>
+                  <th scope="col">{c.register.asset}</th>
+                  <th scope="col">{c.register.detail}</th>
+                  <th scope="col" className="text-right">{c.register.revenue}</th>
+                  <th scope="col">{c.register.checks}</th>
                 </tr>
               </thead>
               <tbody>
@@ -311,37 +320,43 @@ export default async function EnergyPage({ params, searchParams }: { params: Pro
                     </td>
                     <td>
                       {asset.plant
-                        ? `${asset.plant.fuel}, ${asset.plant.capacityMw} MW, since ${asset.plant.commissionedYear ?? '—'}; capacity factor ${percent(asset.plant.computedCapacityFactor ?? asset.plant.reportedCapacityFactor)}${asset.plant.ppaExpiresOn ? `; PPA to ${asset.plant.ppaExpiresOn}` : '; merchant'}`
+                        ? t.fill(c.register.plant, {
+                            fuel: asset.plant.fuel,
+                            capacity: asset.plant.capacityMw,
+                            year: asset.plant.commissionedYear ?? '—',
+                            factor: percent(asset.plant.computedCapacityFactor ?? asset.plant.reportedCapacityFactor),
+                            ppa: asset.plant.ppaExpiresOn ? t.fill(c.register.plantPpa, { date: asset.plant.ppaExpiresOn }) : c.register.merchant,
+                          })
                         : asset.interest
-                          ? `${asset.interest.type} ${asset.interest.share} on ${asset.interest.leaseId}; ${grouped(asset.interest.trailingBoe)} BOE, decline ${percent(asset.interest.decline)}`
+                          ? t.fill(c.register.interest, { type: asset.interest.type, share: asset.interest.share, leaseId: asset.interest.leaseId, boe: grouped(asset.interest.trailingBoe), decline: percent(asset.interest.decline) })
                           : null}
                     </td>
                     <td className="text-right" data-numeric>{money(asset.trailingRevenue)}</td>
                     <td>
-                      {asset.interest?.decimalOff ? <Badge variant="danger">decimal {asset.interest.divisionOrderNri} vs {asset.interest.recomputedNri}</Badge> : null}{' '}
-                      {asset.interest && asset.interest.heldByProduction === false ? <Badge variant="draft">not held by production{asset.interest.leaseExpiresOn ? `, to ${asset.interest.leaseExpiresOn}` : ''}</Badge> : null}
+                      {asset.interest?.decimalOff ? <Badge variant="danger">{t.fill(c.register.decimalOff, { stated: asset.interest.divisionOrderNri ?? '', recomputed: asset.interest.recomputedNri ?? '' })}</Badge> : null}{' '}
+                      {asset.interest && asset.interest.heldByProduction === false ? <Badge variant="draft">{t.fill(c.register.notHeld, { until: asset.interest.leaseExpiresOn ? t.fill(c.register.notHeldUntil, { date: asset.interest.leaseExpiresOn }) : '' })}</Badge> : null}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <Pager label="Asset pages" base={base} links={pagerLinks({ ...assets.data, itemCount: assets.data.items.length }, assetsAt, keepParams(search), 'assets')} />
+            <Pager label={c.register.pages} base={base} links={pagerLinks({ ...assets.data, itemCount: assets.data.items.length }, assetsAt, keepParams(search), 'assets')} />
           </>
         )}
       </Section>
 
-      <Section title="Read the reports">
-        <p className="text-muted-foreground">AI reads a third-party reserve report, an environmental report or a permit and proposes the reserves, the decline it assumes and the liability estimates it states, each with its exact quote. Nothing counts until you confirm it.</p>
-        {view.documents.length === 0 ? <p className="text-muted-foreground">No documents yet. Upload the reports on Documents.</p> : null}
+      <Section title={c.read.title}>
+        <p className="text-muted-foreground">{c.read.body}</p>
+        {view.documents.length === 0 ? <p className="text-muted-foreground">{c.read.none}</p> : null}
         <ul className="flex flex-col gap-2">
           {view.documents.map((document) => (
             <li key={document.id} className="flex flex-wrap items-center gap-2">
               <span className="min-w-64">{document.fileName}</span>
-              {document.energy ? <Badge variant="reviewed">energy document</Badge> : null}
+              {document.energy ? <Badge variant="reviewed">{c.read.energyDocument}</Badge> : null}
               {view.canEdit ? (
                 <form action={readDocument.bind(null, dealId, document.id)}>
                   <Button type="submit" size="sm" variant="outline">
-                    Read with AI
+                    {c.read.button}
                   </Button>
                 </form>
               ) : null}
@@ -350,25 +365,25 @@ export default async function EnergyPage({ params, searchParams }: { params: Pro
         </ul>
       </Section>
 
-      <Section title={`To confirm (${view.register.proposedEntries})`}>
-        {proposed.length === 0 ? <p className="text-muted-foreground">Nothing waiting.</p> : null}
+      <Section title={t.fill(c.toConfirm.title, { count: view.register.proposedEntries })}>
+        {proposed.length === 0 ? <p className="text-muted-foreground">{c.toConfirm.none}</p> : null}
         {proposed.map((item) => (
           <div key={item.id} className="flex flex-col gap-1 border-t border-border pt-2">
             <div>
-              <Badge variant="draft">AI proposed</Badge> <strong>{item.kindLabel}</strong> — {reading(item)}
+              <Badge variant="draft">{c.toConfirm.aiProposed}</Badge> <strong>{item.kindLabel}</strong> — {reading(item)}
             </div>
             {itemSource(item)}
             {view.canEdit ? (
               <form action={decideItem.bind(null, dealId, item.id)} className="flex flex-wrap items-center gap-2">
-                <input name="asset" defaultValue={item.asset ?? ''} aria-label="Asset" placeholder="Asset (optional)" className={`${inputClass} w-48`} />
-                {ENERGY_ITEM_REGISTRY[item.kind].detail ? <input name="detail" defaultValue={item.detail ?? ''} aria-label={ENERGY_ITEM_REGISTRY[item.kind].detail?.label ?? 'Detail'} className={`${inputClass} w-32`} /> : null}
-                <input name="value" defaultValue={item.value} aria-label="Figure" className={`${inputClass} w-32`} />
-                <input name="note" placeholder="Note (optional)" aria-label="Note" className={`${inputClass} w-56`} />
+                <input name="asset" defaultValue={item.asset ?? ''} aria-label={c.toConfirm.asset} placeholder={c.toConfirm.assetPlaceholder} className={`${inputClass} w-48`} />
+                {ENERGY_ITEM_REGISTRY[item.kind].detail ? <input name="detail" defaultValue={item.detail ?? ''} aria-label={ENERGY_ITEM_REGISTRY[item.kind].detail?.label ?? c.toConfirm.detail} className={`${inputClass} w-32`} /> : null}
+                <input name="value" defaultValue={item.value} aria-label={c.toConfirm.figure} className={`${inputClass} w-32`} />
+                <input name="note" placeholder={c.toConfirm.notePlaceholder} aria-label={c.toConfirm.note} className={`${inputClass} w-56`} />
                 <Button type="submit" size="sm" name="decision" value="CONFIRM">
-                  Confirm
+                  {c.toConfirm.confirm}
                 </Button>
                 <Button type="submit" size="sm" variant="outline" name="decision" value="REJECT">
-                  Reject
+                  {c.toConfirm.reject}
                 </Button>
               </form>
             ) : null}
@@ -376,51 +391,51 @@ export default async function EnergyPage({ params, searchParams }: { params: Pro
         ))}
       </Section>
 
-      <Section title={`Entries from reports (${view.register.confirmedEntries} confirmed, ${view.register.corroboratedEntries} restating a report sentence)`}>
+      <Section title={t.fill(c.entries.title, { confirmed: view.register.confirmedEntries, corroborated: view.register.corroboratedEntries })}>
         {entries.kind !== 'ok' ? (
           <ApiState result={entries} />
         ) : entries.data.items.length === 0 ? (
-          <p className="text-muted-foreground">None yet. Read a report above, or enter an entry by hand below.</p>
+          <p className="text-muted-foreground">{c.entries.none}</p>
         ) : (
           <>
             {entries.data.items.map((item) => (
               <div key={item.id} className="flex flex-col gap-1 border-t border-border pt-2">
                 <div>
-                  <Badge variant={item.status === 'CONFIRMED' ? 'reviewed' : item.status === 'REJECTED' ? 'danger' : 'draft'}>{item.status === 'CONFIRMED' ? 'Confirmed' : item.status === 'REJECTED' ? 'Rejected' : 'To confirm'}</Badge> <strong>{item.kindLabel}</strong> — {reading(item)}{' '}
-                  <span className="text-xs text-muted-foreground">({item.origin === 'AI' ? 'read by AI' : 'entered by a person'})</span>
+                  <Badge variant={item.status === 'CONFIRMED' ? 'reviewed' : item.status === 'REJECTED' ? 'danger' : 'draft'}>{c.entries.statuses[item.status]}</Badge> <strong>{item.kindLabel}</strong> — {reading(item)}{' '}
+                  <span className="text-xs text-muted-foreground">({c.entries.origins[item.origin]})</span>
                 </div>
                 {itemSource(item)}
               </div>
             ))}
-            <Pager label="Entry pages" base={base} links={pagerLinks({ ...entries.data, itemCount: entries.data.items.length }, entriesAt, keepParams(search), 'entries')} />
+            <Pager label={c.entries.pages} base={base} links={pagerLinks({ ...entries.data, itemCount: entries.data.items.length }, entriesAt, keepParams(search), 'entries')} />
           </>
         )}
         {view.canEdit ? (
           <details>
-            <summary className="cursor-pointer font-medium">Enter an entry by hand</summary>
+            <summary className="cursor-pointer font-medium">{c.entries.byHand}</summary>
             <form action={addItem.bind(null, dealId)} className="mt-2 grid gap-2 sm:grid-cols-4">
-              <select name="kind" aria-label="Kind" className={inputClass}>
+              <select name="kind" aria-label={c.entries.kind} className={inputClass}>
                 {ENERGY_ITEM_KINDS.map((kind) => (
                   <option key={kind} value={kind}>
                     {ENERGY_ITEM_REGISTRY[kind].label}
                   </option>
                 ))}
               </select>
-              <select name="documentId" aria-label="Document" className={inputClass}>
+              <select name="documentId" aria-label={c.entries.document} className={inputClass}>
                 {view.documents.map((document) => (
                   <option key={document.id} value={document.id}>
                     {document.fileName}
                   </option>
                 ))}
               </select>
-              <input name="pageNumber" placeholder="Page" aria-label="Page" inputMode="numeric" className={inputClass} />
-              <input name="asset" placeholder="Asset as the document names it (optional)" aria-label="Asset" className={inputClass} />
-              <input name="detail" placeholder="PDP, PDNP, PUD, or remediation, ccr, reclamation, aro" aria-label="Detail" className={inputClass} />
-              <input name="value" placeholder="Figure as written (12, 1240, 42000000)" aria-label="Figure" className={inputClass} />
-              <textarea name="quote" placeholder="The exact quote from the page" aria-label="Quote" className={`${inputClass} sm:col-span-4`} rows={2} />
+              <input name="pageNumber" placeholder={c.entries.pageLabel} aria-label={c.entries.pageLabel} inputMode="numeric" className={inputClass} />
+              <input name="asset" placeholder={c.entries.assetPlaceholder} aria-label={c.toConfirm.asset} className={inputClass} />
+              <input name="detail" placeholder={c.entries.detailPlaceholder} aria-label={c.toConfirm.detail} className={inputClass} />
+              <input name="value" placeholder={c.entries.figurePlaceholder} aria-label={c.toConfirm.figure} className={inputClass} />
+              <textarea name="quote" placeholder={c.entries.quotePlaceholder} aria-label={c.entries.quote} className={`${inputClass} sm:col-span-4`} rows={2} />
               <div>
                 <Button type="submit" size="sm">
-                  Record with citation
+                  {c.entries.record}
                 </Button>
               </div>
             </form>
@@ -429,10 +444,10 @@ export default async function EnergyPage({ params, searchParams }: { params: Pro
       </Section>
 
       {view.canEdit ? (
-        <Section title="Energy checks">
-          <p className="text-muted-foreground">Runs the pack&apos;s rules over the registers, production, the liability schedule, the confirmed entries and the documents: unbooked environmental liabilities, the ARO, decline, lease expiry, decimals, PPA cliffs, title, compliance capex and a missing reserve report. Drafts go to Findings; running again adds nothing already drafted.</p>
+        <Section title={c.checks.title}>
+          <p className="text-muted-foreground">{c.checks.body}</p>
           <form action={runChecks.bind(null, dealId)}>
-            <Button type="submit">Run energy checks</Button>
+            <Button type="submit">{c.checks.run}</Button>
           </form>
         </Section>
       ) : null}
@@ -462,10 +477,10 @@ function Figure({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Conventions({ items }: { items: readonly string[] }) {
+function Conventions({ items, label }: { items: readonly string[]; label: string }) {
   return (
     <details className="text-xs text-muted-foreground">
-      <summary className="cursor-pointer">How this is computed</summary>
+      <summary className="cursor-pointer">{label}</summary>
       <ul className="mt-1 list-disc pl-5">
         {items.map((item) => (
           <li key={item}>{item}</li>

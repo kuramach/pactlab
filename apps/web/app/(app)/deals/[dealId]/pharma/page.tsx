@@ -1,8 +1,11 @@
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, type SectionAccent } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import type { I18n } from '../../../../../lib/i18n';
+import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet } from '../../_lib/api';
 import { OutcomeBanner } from '../../_lib/outcome';
+import { Slots } from '../../_lib/slots';
 import { ApiState } from '../../_lib/states';
 import { percentOf } from '../fintech/format';
 import { runChecks } from './actions';
@@ -62,15 +65,10 @@ interface PharmaView {
   trend: { years: { year: string; revenue: string; revenueGrowth: string | null; grossMargin: string | null; operatingMargin: string | null; ratios: { key: string; label: string; amount: string; ratio: string | null }[] }[]; partialYears: string[] };
 }
 
-const STATUS = {
-  VERIFIED: <Badge variant="evidence">Verified</Badge>,
-  CONTRADICTED: <Badge variant="danger">Contradicted</Badge>,
-  UNVERIFIED: <Badge variant="draft">Not verified</Badge>,
-} as const satisfies Record<ClaimStatus, ReactNode>;
-const CLIFF = { IN_HOLD: 'Inside the hold', AFTER_HOLD: 'After the hold', BEFORE_CLOSING: 'Before closing', NO_DATE: 'No date' } as const;
-const outcomeMessage = (outcome: string | undefined): Record<string, string> => {
+const STATUS_BADGE = { VERIFIED: 'evidence', CONTRADICTED: 'danger', UNVERIFIED: 'draft' } as const satisfies Record<ClaimStatus, 'evidence' | 'danger' | 'draft'>;
+const outcomeMessage = (outcome: string | undefined, t: I18n): Record<string, string> => {
   const checks = outcome?.match(/^ok-checks-(\d+)$/);
-  return checks ? { [checks[0]]: `Checks ran. ${checks[1]} new draft${checks[1] === '1' ? '' : 's'} on Findings. A person decides each one.` } : {};
+  return checks ? { [checks[0]]: t.plural(Number(checks[1]), t.m.pharma.checksRan) } : {};
 };
 
 /**
@@ -81,6 +79,8 @@ const outcomeMessage = (outcome: string | undefined): Record<string, string> => 
  * Read-only; the checks run into Findings. Documents, dates and consistency, never scientific judgment.
  */
 export default async function PharmaPage({ params, searchParams }: { params: Promise<{ dealId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const t = await getI18n();
+  const c = t.m.pharma;
   const { dealId } = await params;
   const search = await searchParams;
   const outcome = typeof search['outcome'] === 'string' ? search['outcome'] : undefined;
@@ -91,30 +91,30 @@ export default async function PharmaPage({ params, searchParams }: { params: Pro
   const cite = (source: Source | null) =>
     source ? (
       <Link className="underline" href={`/deals/${dealId}/documents?documentId=${source.documentId}&page=${source.pageNumber}`}>
-        {source.documentName ?? 'Document'} p.{source.pageNumber}
+        {source.documentName ?? c.document} {t.fill(c.page, { page: source.pageNumber })}
       </Link>
     ) : null;
   const { claims, patents, obligations, dependence, burn, trend } = view;
 
   return (
     <div className="flex max-w-7xl flex-col gap-6">
-      <OutcomeBanner outcome={outcome} messages={outcomeMessage(outcome)} />
+      <OutcomeBanner outcome={outcome} messages={outcomeMessage(outcome, t)} />
       <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm">
-        <strong>Diligence support.</strong> {view.guardrail} {view.noInventedFigures} Only you and your team see this page; the seller never does.
+        <strong>{c.guardrailLead}</strong> {view.guardrail} {view.noInventedFigures} {c.visibility}
       </p>
 
-      <Section title="Pipeline claims" accent="indigo">
+      <Section title={c.claims.title} accent="indigo">
         {claims.programmes === 0 ? (
-          <p className="text-muted-foreground">No pipeline schedule yet. Import the pipeline and the trial-registry records on Sources (Industry data), and upload the regulatory correspondence.</p>
+          <p className="text-muted-foreground">{c.claims.none}</p>
         ) : (
           <>
             <table className="w-full text-left">
-              <caption className="sr-only">Each programme&apos;s claims from the pipeline schedule against the registry records and correspondence</caption>
+              <caption className="sr-only">{c.claims.caption}</caption>
               <thead>
                 <tr className="text-xs text-muted-foreground">
-                  <th scope="col">Claim</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">What the evidence says</th>
+                  <th scope="col">{c.claims.claim}</th>
+                  <th scope="col">{c.claims.status}</th>
+                  <th scope="col">{c.claims.evidence}</th>
                 </tr>
               </thead>
               <tbody>
@@ -125,12 +125,14 @@ export default async function PharmaPage({ params, searchParams }: { params: Pro
                       <br />
                       {claim.statement}
                     </td>
-                    <td>{STATUS[claim.status]}</td>
+                    <td>
+                      <Badge variant={STATUS_BADGE[claim.status]}>{c.statuses[claim.status]}</Badge>
+                    </td>
                     <td>
                       {claim.rationale}
                       {claim.sources.filter((source): source is Source => source !== null).map((source) => (
                         <span key={`${source.documentId}:${source.pageNumber}:${source.quote}`} className="block text-xs">
-                          “{source.quote}” {cite(source)}
+                          <Slots text={c.quoted} slots={{ quote: source.quote, source: cite(source) }} />
                         </span>
                       ))}
                     </td>
@@ -139,38 +141,42 @@ export default async function PharmaPage({ params, searchParams }: { params: Pro
               </tbody>
             </table>
             <p className="text-xs text-muted-foreground">
-              {claims.programmes} programme{claims.programmes === 1 ? '' : 's'} on the schedule, {claims.registeredTrials} registry record{claims.registeredTrials === 1 ? '' : 's'} supplied
-              {claims.registeredTrials === 0 ? ' — import the trial-registry records to check the phases' : ''}. Pactlab checks what is filed, never what a trial will show. Each claim is also in the claims register.
+              {t.fill(c.claims.footer, { programmes: t.plural(claims.programmes, c.claims.programmes), records: t.plural(claims.registeredTrials, c.claims.records), hint: claims.registeredTrials === 0 ? c.claims.importHint : '' })}
             </p>
           </>
         )}
       </Section>
 
-      <Section title="Patent estate" accent="plum">
+      <Section title={c.patents.title} accent="plum">
         {patents.count === 0 ? (
-          <p className="text-muted-foreground">No patent schedule yet. Import it on Sources (Industry data); a patent record that states an expiry governs the schedule&apos;s date.</p>
+          <p className="text-muted-foreground">{c.patents.none}</p>
         ) : (
           <>
             <p>
               {patents.hold ? (
-                <>
-                  Hold: {patents.hold.years} years from {patents.hold.from} to {patents.hold.to}
-                  {patents.hold.basis === 'EXPECTED_CLOSING' ? <> — from the expected closing ({cite(patents.hold.closingSource)})</> : ' — no document states a closing date, so from the end of the latest billed month'}
-                  {patents.hold.yearsStated ? ', the hold the documents state.' : `, the default when no document states a hold.`}
-                </>
+                <Slots
+                  text={c.patents.hold}
+                  slots={{
+                    years: String(patents.hold.years),
+                    from: patents.hold.from,
+                    to: patents.hold.to,
+                    basis: patents.hold.basis === 'EXPECTED_CLOSING' ? <Slots text={c.patents.fromClosing} slots={{ source: cite(patents.hold.closingSource) }} /> : c.patents.fromBilling,
+                    stated: patents.hold.yearsStated ? c.patents.statedYes : c.patents.statedNo,
+                  }}
+                />
               ) : (
-                'No closing date and no billing yet, so the hold is not measured.'
+                c.patents.noHold
               )}
             </p>
             <table className="w-full text-left">
-              <caption className="sr-only">Each product&apos;s first patent cliff against the hold</caption>
+              <caption className="sr-only">{c.patents.caption}</caption>
               <thead>
                 <tr className="text-xs text-muted-foreground">
-                  <th scope="col">Product</th>
-                  <th scope="col">Protection first ends</th>
-                  <th scope="col" className="text-right">Months after closing</th>
-                  <th scope="col" className="text-right">Billed revenue, trailing year</th>
-                  <th scope="col">Against the hold</th>
+                  <th scope="col">{c.patents.product}</th>
+                  <th scope="col">{c.patents.firstEnds}</th>
+                  <th scope="col" className="text-right">{c.patents.monthsAfter}</th>
+                  <th scope="col" className="text-right">{c.patents.revenue}</th>
+                  <th scope="col">{c.patents.againstHold}</th>
                 </tr>
               </thead>
               <tbody>
@@ -178,11 +184,11 @@ export default async function PharmaPage({ params, searchParams }: { params: Pro
                   <tr key={cliff.product} className="border-t border-border">
                     <td>{cliff.product}</td>
                     <td>
-                      {cliff.cliff ?? '—'} {cliff.jurisdiction ? `(${cliff.jurisdiction}, ${cliff.coreBasis ? 'composition of matter' : 'latest listed'})` : ''}
+                      {cliff.cliff ?? '—'} {cliff.jurisdiction ? t.fill(c.patents.cliffWhere, { jurisdiction: cliff.jurisdiction, basis: cliff.coreBasis ? c.patents.coreBasis : c.patents.latestListed }) : ''}
                     </td>
                     <td className="text-right" data-numeric>{cliff.monthsAfterClosing ?? '—'}</td>
                     <td className="text-right" data-numeric>{cliff.revenue ? money(cliff.revenue.annual, cliff.revenue.currency) : '—'}</td>
-                    <td>{cliff.state === 'IN_HOLD' ? <Badge variant="danger">{CLIFF[cliff.state]}</Badge> : CLIFF[cliff.state]}</td>
+                    <td>{cliff.state === 'IN_HOLD' ? <Badge variant="danger">{c.patents.states[cliff.state]}</Badge> : c.patents.states[cliff.state]}</td>
                   </tr>
                 ))}
               </tbody>
@@ -190,50 +196,71 @@ export default async function PharmaPage({ params, searchParams }: { params: Pro
             <ul className="flex flex-col gap-1 text-xs">
               {patents.estate.map((entry) => (
                 <li key={`${entry.family}:${entry.jurisdiction}`}>
-                  {entry.family} {entry.jurisdiction} — {entry.product}, {entry.type}: expires {entry.expiry ?? 'not stated'}
-                  {entry.basis === 'DOCUMENT' ? (
-                    <>
-                      {' '}
-                      (patent record{entry.scheduleExpiry && entry.scheduleExpiry !== entry.expiry ? `; the schedule says ${entry.scheduleExpiry}` : ''}) {cite(entry.source)}
-                    </>
-                  ) : (
-                    ' (schedule; no patent record states it)'
-                  )}
+                  <Slots
+                    text={c.patents.estate}
+                    slots={{
+                      family: entry.family,
+                      jurisdiction: entry.jurisdiction,
+                      product: entry.product,
+                      type: entry.type,
+                      expiry: entry.expiry ?? c.patents.notStated,
+                      basis:
+                        entry.basis === 'DOCUMENT' ? (
+                          <Slots
+                            text={c.patents.patentRecord}
+                            slots={{ differs: entry.scheduleExpiry && entry.scheduleExpiry !== entry.expiry ? t.fill(c.patents.scheduleSays, { date: entry.scheduleExpiry }) : '', source: cite(entry.source) }}
+                          />
+                        ) : (
+                          c.patents.scheduleOnly
+                        ),
+                    }}
+                  />
                 </li>
               ))}
             </ul>
-            <p className="text-xs text-muted-foreground">A cliff inside the hold is drafted on Findings and priced on the product&apos;s billed revenue: low one year of it, high a year for each year of the hold left. The reviewer sets the erosion.</p>
+            <p className="text-xs text-muted-foreground">{c.patents.note}</p>
           </>
         )}
       </Section>
 
-      <Section title="Licence obligations" accent="bronze">
+      <Section title={c.obligations.title} accent="bronze">
         {obligations.count === 0 ? (
-          <p className="text-muted-foreground">No agreement in the documents states a milestone, royalty or licence fee the company must pay. Upload the licence and collaboration agreements.</p>
+          <p className="text-muted-foreground">{c.obligations.none}</p>
         ) : (
           <>
-            {!obligations.modelImported ? <p className="text-muted-foreground">The seller&apos;s obligations model is not imported, so the agreements cannot be checked against it. Import it on Sources (Industry data).</p> : null}
+            {!obligations.modelImported ? <p className="text-muted-foreground">{c.obligations.noModel}</p> : null}
             <table className="w-full text-left">
-              <caption className="sr-only">Each payment an agreement states, against the seller&apos;s model</caption>
+              <caption className="sr-only">{c.obligations.caption}</caption>
               <thead>
                 <tr className="text-xs text-muted-foreground">
-                  <th scope="col">Obligation, as the agreement states it</th>
-                  <th scope="col">Seller&apos;s model</th>
+                  <th scope="col">{c.obligations.stated}</th>
+                  <th scope="col">{c.obligations.model}</th>
                 </tr>
               </thead>
               <tbody>
                 {obligations.checks.map((check) => (
                   <tr key={`${check.kind}:${check.payee}:${check.trigger ?? ''}:${check.amount ?? check.rate ?? ''}`} className="border-t border-border align-top">
                     <td>
-                      <strong>{obligations.kinds[check.kind]}</strong> to {check.payee}:{' '}
-                      {check.kind === 'royalty' ? `${percentOf(check.rate, 2)} of ${check.trigger ?? 'net sales'}` : `${money(check.amount, check.currency)}${check.trigger ? ` on ${check.trigger}` : ' a year'}`}
-                      {check.expected ? <span className="block text-xs">The pipeline expects {check.expected.programme}&apos;s {check.expected.milestone} in {check.expected.expected}.</span> : null}
-                      {check.source ? <span className="block text-xs">“{check.source.quote}” {cite(check.source)}</span> : null}
+                      <Slots
+                        text={c.obligations.line}
+                        slots={{
+                          kind: <strong>{c.obligations.kinds[check.kind]}</strong>,
+                          payee: check.payee,
+                          what:
+                            check.kind === 'royalty'
+                              ? t.fill(c.obligations.royalty, { rate: percentOf(check.rate, 2), trigger: check.trigger ?? c.obligations.netSales })
+                              : t.fill(c.obligations.fixed, { amount: money(check.amount, check.currency), when: check.trigger ? t.fill(c.obligations.on, { trigger: check.trigger }) : c.obligations.aYear }),
+                        }}
+                      />
+                      {check.expected ? <span className="block text-xs">{t.fill(c.obligations.expects, { programme: check.expected.programme, milestone: check.expected.milestone, expected: check.expected.expected })}</span> : null}
+                      {check.source ? <span className="block text-xs">
+                          <Slots text={c.quoted} slots={{ quote: check.source.quote, source: cite(check.source) }} />
+                        </span> : null}
                     </td>
                     <td>
-                      {check.state === null ? '—' : check.state === 'IN_MODEL' ? <Badge variant="evidence">{obligations.states.IN_MODEL}</Badge> : <Badge variant="danger">{obligations.states[check.state]}</Badge>}
+                      {check.state === null ? '—' : check.state === 'IN_MODEL' ? <Badge variant="evidence">{c.obligations.states.IN_MODEL}</Badge> : <Badge variant="danger">{c.obligations.states[check.state]}</Badge>}
                       {check.model ? <span className="block text-xs">{check.model.obligationId}: {check.kind === 'royalty' ? percentOf(check.model.rate, 2) : money(check.model.amount)}</span> : null}
-                      {check.gap ? <span className="block text-xs">{money(check.gap, check.currency)} less than the agreement</span> : null}
+                      {check.gap ? <span className="block text-xs">{t.fill(c.obligations.gap, { amount: money(check.gap, check.currency) })}</span> : null}
                     </td>
                   </tr>
                 ))}
@@ -241,77 +268,100 @@ export default async function PharmaPage({ params, searchParams }: { params: Pro
             </table>
             {obligations.unmatched.length > 0 ? (
               <p className="text-xs text-muted-foreground">
-                In the model but stated by no agreement in the documents: {obligations.unmatched.map((row) => `${row.obligationId} (${row.counterparty}, ${row.kind})`).join('; ')}. Ask for the agreement behind each.
+                {t.fill(c.obligations.unmatched, { list: obligations.unmatched.map((row) => t.fill(c.obligations.unmatchedItem, { id: row.obligationId, counterparty: row.counterparty, kind: row.kind })).join('; ') })}
               </p>
             ) : null}
           </>
         )}
       </Section>
 
-      <Section title="Dependence" accent="teal">
+      <Section title={c.dependence.title} accent="teal">
         {dependence.manufacturing.length === 0 ? (
-          <p className="text-muted-foreground">No document says a product is made by a single manufacturer or supplier.</p>
+          <p className="text-muted-foreground">{c.dependence.noManufacturing}</p>
         ) : (
           <ul className="flex flex-col gap-1">
             {dependence.manufacturing.map((entry) => (
               <li key={entry.product}>
-                {entry.singleSource ? <Badge variant="danger">Single source</Badge> : <Badge variant="evidence">Second source described</Badge>} <strong>{entry.product}</strong>: “{entry.sole?.quote}” {cite(entry.sole)}
-                {entry.secondSource ? <> — “{entry.secondSource.source?.quote}” {cite(entry.secondSource.source)}</> : null}
+                {entry.singleSource ? <Badge variant="danger">{c.dependence.singleSource}</Badge> : <Badge variant="evidence">{c.dependence.secondSource}</Badge>} <strong>{entry.product}</strong>: <Slots text={c.quoted} slots={{ quote: entry.sole?.quote ?? '', source: cite(entry.sole) }} />
+                {entry.secondSource ? (
+                  <>
+                    {' '}
+                    — <Slots text={c.quoted} slots={{ quote: entry.secondSource.source?.quote ?? '', source: cite(entry.secondSource.source) }} />
+                  </>
+                ) : null}
               </li>
             ))}
           </ul>
         )}
         {dependence.scientists === 0 ? (
-          <p className="text-muted-foreground">No R&D roster yet. Import it on Sources (Industry data), by pseudonymous reference only.</p>
+          <p className="text-muted-foreground">{c.dependence.noRoster}</p>
         ) : dependence.concentrated.length === 0 ? (
-          <p>No scientist leads {percentOf(dependence.scientistThreshold, 0)} or more of the programmes or is named on that share of the patent families.</p>
+          <p>{t.fill(c.dependence.noneConcentrated, { threshold: percentOf(dependence.scientistThreshold, 0) })}</p>
         ) : (
           <ul className="flex flex-col gap-1">
             {dependence.concentrated.map((entry) => (
               <li key={entry.scientistRef}>
-                <strong>{entry.scientistRef}</strong> ({entry.function}) leads {entry.programmesLed} programme{entry.programmesLed === '1' ? '' : 's'} ({percentOf(entry.programmeShare, 0)}) and is an inventor on {entry.patentFamilies} famil{entry.patentFamilies === '1' ? 'y' : 'ies'} ({percentOf(entry.familyShare, 0)}).{' '}
+                <Slots
+                  text={c.dependence.concentrated}
+                  slots={{
+                    scientist: <strong>{entry.scientistRef}</strong>,
+                    function: entry.function,
+                    programmes: t.plural(Number(entry.programmesLed), c.dependence.programmes),
+                    programmeShare: percentOf(entry.programmeShare, 0),
+                    families: t.plural(Number(entry.patentFamilies), c.dependence.families),
+                    familyShare: percentOf(entry.familyShare, 0),
+                  }}
+                />{' '}
                 {entry.retention ? (
                   <>
-                    <Badge variant="evidence">Retention on file</Badge> “{entry.retention.quote}” {cite(entry.retention)}
+                    <Badge variant="evidence">{c.dependence.retention}</Badge> <Slots text={c.quoted} slots={{ quote: entry.retention.quote, source: cite(entry.retention) }} />
                   </>
                 ) : (
-                  <Badge variant="danger">No retention on file</Badge>
+                  <Badge variant="danger">{c.dependence.noRetention}</Badge>
                 )}
               </li>
             ))}
           </ul>
         )}
-        <p className="text-xs text-muted-foreground">Scientists appear only by pseudonymous reference, from the roster&apos;s counts; a retention risk, never a ranking. HR documents are never read.</p>
+        <p className="text-xs text-muted-foreground">{c.dependence.note}</p>
       </Section>
 
-      <Section title="R&D burn against the timeline" accent="moss">
+      <Section title={c.burn.title} accent="moss">
         {burn.years.length === 0 ? (
-          <p className="text-muted-foreground">No P&L by year yet. Import the profit and loss on Sources (Industry data); every imported year is read, a withdrawn import none.</p>
+          <p className="text-muted-foreground">{c.burn.none}</p>
         ) : (
           <>
             <dl className="grid gap-3 sm:grid-cols-3">
               {burn.years.map((year) => (
-                <Figure key={year.year} label={`R&D ${year.year}${year.files[0] ? ` (${year.files.map((file) => file.fileName).join(', ')})` : ''}`} value={money(year.amount)} />
+                <Figure key={year.year} label={t.fill(c.burn.label, { year: year.year, files: year.files[0] ? t.fill(c.burn.files, { names: year.files.map((file) => file.fileName).join(', ') }) : '' })} value={money(year.amount)} />
               ))}
             </dl>
             <p>
-              {burn.flat === null ? 'One year of R&D: no trend yet.' : burn.flat ? <><Badge variant="draft">Flat</Badge> Every year within {percentOf(burn.flatTolerance, 0)} of the first ({percentOf(burn.change, 1)} first to last).</> : `R&D moved ${percentOf(burn.change, 1)} from first year to last.`}
+              {burn.flat === null ? (
+                c.burn.oneYear
+              ) : burn.flat ? (
+                <Slots text={c.burn.flat} slots={{ badge: <Badge variant="draft">{c.burn.flatBadge}</Badge>, tolerance: percentOf(burn.flatTolerance, 0), change: percentOf(burn.change, 1) }} />
+              ) : (
+                t.fill(c.burn.moved, { change: percentOf(burn.change, 1) })
+              )}
             </p>
             {burn.accelerations.length > 0 ? (
               <ul className="flex flex-col gap-1">
                 {burn.accelerations.map((entry) => (
                   <li key={`${entry.from}:${entry.to}:${entry.source?.quote ?? ''}`}>
-                    Brought forward from {entry.from} to {entry.to}: “{entry.source?.quote}” {cite(entry.source)}
+                    <Slots text={c.burn.broughtForward} slots={{ from: entry.from, to: entry.to, quoted: <Slots text={c.quoted} slots={{ quote: entry.source?.quote ?? '', source: cite(entry.source) }} /> }} />
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-muted-foreground">No document says the development timeline was brought forward.</p>
+              <p className="text-muted-foreground">{c.burn.noAcceleration}</p>
             )}
             {trend.years.length > 0 ? (
               <p className="text-xs text-muted-foreground">
-                {trend.years.map((year) => `${year.year}: revenue ${money(year.revenue)}${year.revenueGrowth ? ` (${percentOf(year.revenueGrowth, 1)})` : ''}, gross margin ${percentOf(year.grossMargin, 1)}`).join('; ')}.
-                {trend.partialYears.length ? ` Left out because not every month is imported: ${trend.partialYears.join(', ')}.` : ''}
+                {t.fill(c.burn.trend, {
+                  years: trend.years.map((year) => t.fill(c.burn.trendYear, { year: year.year, revenue: money(year.revenue), growth: year.revenueGrowth ? t.fill(c.burn.trendGrowth, { growth: percentOf(year.revenueGrowth, 1) }) : '', margin: percentOf(year.grossMargin, 1) })).join('; '),
+                  partial: trend.partialYears.length ? t.fill(c.burn.partial, { years: trend.partialYears.join(', ') }) : '',
+                })}
               </p>
             ) : null}
           </>
@@ -319,12 +369,12 @@ export default async function PharmaPage({ params, searchParams }: { params: Pro
       </Section>
 
       {view.canRunChecks ? (
-        <Section title="Pharma checks" accent="slate">
+        <Section title={c.checks.title} accent="slate">
           <p className="text-muted-foreground">
-            Runs the pack&apos;s rules over the imports, the P&L and documents: pipeline claims, patent cliffs against the hold, obligations against the agreements, dependence, R&D against the timeline, and the multi-year trend. Drafts go to Findings; running again adds nothing already drafted.
+            {c.checks.body}
           </p>
           <form action={runChecks.bind(null, dealId)}>
-            <Button type="submit">Run pharma checks</Button>
+            <Button type="submit">{c.checks.run}</Button>
           </form>
         </Section>
       ) : null}
