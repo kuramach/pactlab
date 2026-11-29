@@ -6,10 +6,32 @@
 export type BillingProviderName = 'STRIPE' | 'FIXTURE';
 export type MirroredStatus = 'ACTIVE' | 'PAST_DUE' | 'CANCELED';
 
+/** One item on an itemized Checkout (T-177c): a decimal amount in the major unit of the checkout's currency. */
+export interface CheckoutLine {
+  readonly name: string;
+  readonly description: string | null;
+  readonly amount: string;
+}
+
+/**
+ * A charge itemized line by line instead of a stored Stripe price (T-177c): a pact quote's fixed fee and
+ * variable bands, in the quote's currency, with the single applied discount as one coupon.
+ */
+export interface ItemizedCheckout {
+  readonly currency: string;
+  readonly lines: readonly CheckoutLine[];
+  readonly discount: { readonly name: string; readonly amount: string } | null;
+}
+
 export interface CheckoutRequest {
   readonly organizationId: string;
   readonly planKey: string;
-  readonly priceId: string;
+  /** A stored Stripe price; null when the charge is itemized. */
+  readonly priceId: string | null;
+  /** Itemized lines (`price_data`), used in place of `priceId`. */
+  readonly itemized?: ItemizedCheckout | null;
+  /** Extra session metadata (string values only, as Stripe stores them). */
+  readonly metadata?: Readonly<Record<string, string>>;
   readonly mode: 'payment' | 'subscription';
   /** The organization's Stripe customer, once it has one; otherwise Checkout creates it. */
   readonly customerId: string | null;
@@ -57,7 +79,7 @@ export interface SubscriptionSnapshot {
 
 /** A verified Stripe event, reduced to what Pactlab records. */
 export type BillingEvent =
-  | { readonly id: string; readonly type: 'checkout.completed'; readonly mode: 'payment' | 'subscription'; readonly paid: boolean; readonly organizationId: string | null; readonly planKey: string | null; readonly customerId: string | null; readonly subscriptionId: string | null; readonly collected?: CollectedMoney | null }
+  | { readonly id: string; readonly type: 'checkout.completed'; readonly mode: 'payment' | 'subscription'; readonly paid: boolean; readonly organizationId: string | null; readonly planKey: string | null; readonly customerId: string | null; readonly subscriptionId: string | null; readonly collected?: CollectedMoney | null; readonly quoteId?: string | null; readonly dealId?: string | null }
   | { readonly id: string; readonly type: 'invoice.paid' | 'invoice.failed'; readonly customerId: string | null; readonly subscriptionId: string | null; readonly collected?: CollectedMoney | null }
   /** A charge refunded, in whole or part; `refunded` is the charge's cumulative refunded amount, `fullyRefunded` whether that is all of it. */
   | { readonly id: string; readonly type: 'charge.refunded'; readonly customerId: string | null; readonly paymentIntentId: string | null; readonly refunded: string; readonly currency: string; readonly fullyRefunded: boolean; readonly at: Date }

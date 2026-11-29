@@ -1,4 +1,4 @@
-import { ForbiddenException, Inject, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, NotFoundException, Optional, UnprocessableEntityException } from '@nestjs/common';
 import type {
   CreatePriceBookDraft,
   CreatePricingPromo,
@@ -29,8 +29,11 @@ import {
   type PriceBook,
   type TenantContext,
 } from '@pactlab/domain';
+import { BillingService } from '../billing/billing.service';
 import { keyedHash } from '../email-login/client-address';
+import { ResellersService } from '../resellers/resellers.service';
 import { bookChanges } from './book-changes';
+import { itemizedCheckout } from './quote-checkout';
 import { PRISMA } from '../tokens';
 
 export const PACT_PRICING = Symbol('PACT_PRICING');
@@ -148,7 +151,13 @@ export class PactPricingService {
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(PACT_PRICING) private readonly deps: PactPricingDependencies,
+    @Inject(BillingService) private readonly billing: BillingService,
+    @Optional() @Inject(ResellersService) private readonly resellers?: ResellersService,
   ) {}
+
+  private static admin(tenant: TenantContext): void {
+    if (tenant.organizationRole !== 'ORG_OWNER' && tenant.organizationRole !== 'ORG_ADMIN') throw new ForbiddenException();
+  }
 
   // --- Organizations ----------------------------------------------------------------------------
 
@@ -163,7 +172,7 @@ export class PactPricingService {
 
   /** Quote a pact off the live book and store it; owners and admins only (Kumar, decision 5). */
   async quote(tenant: TenantContext, request: PactQuoteCreate, ip: string): Promise<StoredPactQuoteView> {
-    if (tenant.organizationRole !== 'ORG_OWNER' && tenant.organizationRole !== 'ORG_ADMIN') throw new ForbiddenException();
+    PactPricingService.admin(tenant);
     // The pact's book is selected by its market; its currency follows the book (T-195).
     const market = marketOf(request);
     const live = await priceBooks.live(this.prisma, market);
@@ -180,10 +189,14 @@ export class PactPricingService {
       promoId = checked.promo.id;
     }
 
+    // A partner code tags the customer to its reseller (T-093); a tagged customer in its first year gets
+    // the partner discount, which competes with the promo: the engine applies the single better one.
+    if (request.partnerCode) await this.resellers?.attribute(tenant.organizationId, request.partnerCode, tenant.userId);
+    const resellerPercent = (await this.resellers?.checkoutDiscount(tenant.organizationId))?.percent ?? null;
+
     const book = engineBook(live);
     const quote = quotePact(book, { enterpriseValue: pilot ? null : request.enterpriseValue, pilot });
-    // Reseller codes are T-093's: the code is kept as typed, with no discount until then.
-    const price = priceCheckout(quote, { promo, resellerPercent: null }, book.rounding);
+    const price = priceCheckout(quote, { promo, resellerPercent }, book.rounding);
     const id = await mapped(() =>
       pactQuotes.record(this.prisma, tenant.organizationId, tenant.userId, {
         versionId: live.id,
@@ -195,7 +208,7 @@ export class PactPricingService {
         promoId,
         promoRefusal: price.promo?.refusal ?? null,
         partnerCode: request.partnerCode,
-        resellerPercent: null,
+        resellerPercent,
         subtotal: quote.total,
         total: price.total,
         applied: price.applied,
@@ -213,6 +226,21 @@ export class PactPricingService {
     const stored = await pactQuotes.get(this.prisma, tenant.organizationId, id);
     if (!stored) throw new NotFoundException();
     return quoteView(stored);
+  }
+
+  /**
+   * Stripe Checkout for a stored quote (T-177c): its own lines as `price_data` items in its currency, the
+   * applied discount as one coupon. The quote names the pact it buys, so the promo it carries is counted
+   * (under its caps) against that pact when Stripe's verified payment arrives, never at a browser redirect.
+   */
+  async checkout(tenant: TenantContext, id: string, email: string | null): Promise<{ url: string }> {
+    PactPricingService.admin(tenant);
+    const stored = await pactQuotes.get(this.prisma, tenant.organizationId, id);
+    if (!stored) throw new NotFoundException();
+    if (stored.status === 'EXPIRED') throw new UnprocessableEntityException({ code: 'QUOTE_EXPIRED', detail: 'This quote has expired. Quote again.' });
+    if (stored.status !== 'OPEN') throw new UnprocessableEntityException({ code: 'QUOTE_NOT_OPEN', detail: 'This quote has already been used.' });
+    if (!stored.dealId) throw new UnprocessableEntityException({ code: 'QUOTE_NEEDS_PACT', detail: 'Quote for the pact you are buying (dealId), then check out.' });
+    return this.billing.checkoutQuote(tenant, { quoteId: stored.id, dealId: stored.dealId, itemized: itemizedCheckout(stored), total: stored.total }, email);
   }
 
   // --- Operators: books ------------------------------------------------------------------------
