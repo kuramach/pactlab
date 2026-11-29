@@ -38,6 +38,7 @@ export const profile: Localized<typeof source> = {
     LINE_LOGIN_FAILED: 'Die LINE-Anmeldung wurde nicht abgeschlossen. Versuchen Sie es mit „LINE verbinden“ erneut.',
     LINK_EXPIRED: 'Diese LINE-Anmeldung ist abgelaufen oder wurde schon verwendet. Versuchen Sie es mit „LINE verbinden“ erneut.',
     LINE_ALLOWANCE_REACHED: 'Pactlab hat alle LINE-Nachrichten dieses Monats versendet. Hinweise erreichen Sie weiter per E-Mail; LINE geht nächsten Monat weiter.',
+    RATE_LIMITED: 'Sie haben in der letzten Stunde 3 Testnachrichten gesendet. Versuchen Sie es später erneut.',
   },
   name: { title: 'Name', description: 'Wie Sie bei Prüfungen, Freigaben und im Prüfprotokoll erscheinen.' },
   email: {

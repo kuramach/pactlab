@@ -41,6 +41,7 @@ export const profile = {
     LINE_LOGIN_FAILED: 'LINE Login did not finish. Try Connect LINE again.',
     LINK_EXPIRED: 'That LINE sign-in has expired or was already used. Try Connect LINE again.',
     LINE_ALLOWANCE_REACHED: 'Pactlab has sent all its LINE messages for this month. Alerts still reach you by email; LINE resumes next month.',
+    RATE_LIMITED: 'You have sent 3 test messages in the last hour. Try again later.',
   },
   name: { title: 'Name', description: 'How you appear on reviews, approvals and the audit log.' },
   email: {

@@ -38,6 +38,7 @@ export const profile: Localized<typeof source> = {
     LINE_LOGIN_FAILED: 'La connexion LINE n’a pas abouti. Réessayez avec « Connecter LINE ».',
     LINK_EXPIRED: 'Cette connexion LINE a expiré ou a déjà servi. Réessayez avec « Connecter LINE ».',
     LINE_ALLOWANCE_REACHED: 'Pactlab a envoyé tous ses messages LINE ce mois-ci. Les alertes vous parviennent toujours par e-mail ; LINE reprend le mois prochain.',
+    RATE_LIMITED: 'Vous avez envoyé 3 messages de test au cours de la dernière heure. Réessayez plus tard.',
   },
   name: { title: 'Nom', description: 'Comment vous apparaissez dans les relectures, les approbations et le journal d’audit.' },
   email: {
