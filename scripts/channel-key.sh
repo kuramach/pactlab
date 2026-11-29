@@ -71,10 +71,16 @@ echo "Saved ${SECRET}."
 # Telegram: the bot's public name and description, and its webhook (the Telegram Bot API; values never echoed).
 if [ "$NAME" = telegram ] && [ "$MODE" != off ]; then
   TOKEN=$(aws secretsmanager get-secret-value --secret-id "$SECRET" --query SecretString --output text | node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(0)).token)')
-  api() { curl -s -o /dev/null -w '%{http_code}' "https://api.telegram.org/bot${TOKEN}/$1" "${@:2}"; }
+  # Telegram's own answer, not just a status code: a refused call says why (2026-11-28, a webhook silently never set).
+  api() { curl -s "https://api.telegram.org/bot${TOKEN}/$1" "${@:2}" | node -e 'const r=JSON.parse(require("fs").readFileSync(0));process.stdout.write(r.ok?"ok":"FAILED: "+(r.description||"no reason given"))'; }
   echo "Naming the bot: $(api setMyName -d name=Pactlab) / $(api setMyShortDescription --data-urlencode 'short_description=Test the pact before you sign it.') / $(api setMyDescription --data-urlencode 'description=Test the pact before you sign it. Pactlab tells you here when a pact needs you, with no deal details.')"
-  echo "Webhook https://${HOST}/v1/webhooks/telegram: $(api setWebhook -H 'content-type: application/json' -d "{\"url\":\"https://${HOST}/v1/webhooks/telegram\",\"secret_token\":\"${WEBHOOK}\",\"allowed_updates\":[\"message\",\"my_chat_member\"]}")"
-  echo "(200 means done.) Set the bot's profile photo in BotFather: /setuserpic, then apps/api/assets/brand/pactlab-icon.png."
+  BODY=$(WEBHOOK="$WEBHOOK" HOST="$HOST" node -e 'process.stdout.write(JSON.stringify({url:`https://${process.env.HOST}/v1/webhooks/telegram`,secret_token:process.env.WEBHOOK,allowed_updates:["message","my_chat_member"]}))')
+  RESULT=$(printf '%s' "$BODY" | api setWebhook -H 'content-type: application/json' --data-binary @-)
+  echo "Webhook https://${HOST}/v1/webhooks/telegram: ${RESULT}"
+  SET=$(curl -s "https://api.telegram.org/bot${TOKEN}/getWebhookInfo" | node -e 'process.stdout.write((JSON.parse(require("fs").readFileSync(0)).result||{}).url||"")')
+  [ "$SET" = "https://${HOST}/v1/webhooks/telegram" ] || { echo "The webhook is NOT set (Telegram says: ${SET:-none}). Nothing will reach Pactlab; run this again, or see docs/runbooks/contact-channels.md." >&2; }
+  echo "Set the bot's profile photo in BotFather: /setuserpic, then apps/api/assets/brand/pactlab-icon.png (send it as a photo, not a file)."
+  unset BODY RESULT SET
   unset TOKEN WEBHOOK
 fi
 
