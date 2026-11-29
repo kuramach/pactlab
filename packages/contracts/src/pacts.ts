@@ -1,4 +1,4 @@
-import { COMPANY_TYPES, CONNECT_METHODS, OWNERSHIPS, PARTY_ROLES, SOURCE_KINDS } from '@pactlab/domain';
+import { COMPANY_TYPES, CONNECT_METHODS, modulesOffered, OWNERSHIPS, PACK_MODULE_IDS, PARTY_ROLES, SOURCE_KINDS } from '@pactlab/domain';
 import { z } from 'zod';
 import { isoCurrencySchema } from './common';
 import { transactionTypeSchema } from './deals';
@@ -98,12 +98,16 @@ export const startPactSchema = z
     linkedSale: z.strictObject({ organizationId: z.uuid(), dealId: z.uuid() }).nullable().default(null),
     /** The buyer's deal-making style (T-105; mirrors `BUYER_PERSONAS` in `@pactlab/calculations`); null follows the organization default. Buyer-led pacts only. */
     persona: z.enum(['QUALITY_COMPOUNDER', 'VALUE_INVESTOR', 'GRAVE_DANCER']).nullable().default(null),
+    /** Optional pack modules (T-199): the AI-platform module on a pharma and biotech pact. Only the seller's pack's. */
+    packModules: z.array(z.enum(PACK_MODULE_IDS)).max(PACK_MODULE_IDS.length).default([]),
   })
   .superRefine((pact, ctx) => {
     if (pact.initiatedBy === 'BUYER' && !pact.buyer) ctx.addIssue({ code: 'custom', path: ['buyer'], message: 'Say who is buying' });
     if (!pact.seller.companyType) {
       ctx.addIssue({ code: 'custom', path: ['seller', 'companyType'], message: 'Say what kind of company the seller is' });
     }
+    const offered = modulesOffered(pact.seller.companyType).map((module) => module.id);
+    for (const id of pact.packModules) if (!offered.includes(id)) ctx.addIssue({ code: 'custom', path: ['packModules'], message: `${id} does not apply to this kind of company` });
   });
 export type StartPactCommand = z.infer<typeof startPactSchema>;
 
@@ -166,9 +170,18 @@ export const sourcePlanItemSchema = z.object({
   status: z.enum(['NOT_CONNECTED', 'CONNECTED']),
 });
 
+/** The pact's pack modules (T-199): set at creation or here, by the deal lead; audited. */
+export const packModulesSchema = z.strictObject({ modules: z.array(z.enum(PACK_MODULE_IDS)).max(PACK_MODULE_IDS.length) });
+export type PackModulesCommand = z.infer<typeof packModulesSchema>;
+
+export const packModuleViewSchema = z.object({ id: z.enum(PACK_MODULE_IDS), label: z.string(), description: z.string(), on: z.boolean() });
+export type PackModuleView = z.infer<typeof packModuleViewSchema>;
+
 export const sourcePlanResponseSchema = z.object({
   /** Null when the deal predates Pacts and nobody has described the seller. */
   companyType: z.enum(COMPANY_TYPES).nullable(),
+  /** The modules the seller's pack offers, and which are on (T-199); empty where none applies. */
+  modules: z.array(packModuleViewSchema).optional(),
   packAvailable: z.boolean(),
   note: z.string().nullable(),
   sources: z.array(sourcePlanItemSchema),

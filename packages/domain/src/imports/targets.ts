@@ -35,6 +35,8 @@ export const IMPORT_TARGETS = [
   'PHARMA_TRIAL_REGISTRY',
   'PHARMA_OBLIGATIONS',
   'PHARMA_RD_ROSTER',
+  'PHARMA_DATASET_REGISTER',
+  'PHARMA_MODEL_REGISTER',
   'ECOMMERCE_COHORTS',
   'ECOMMERCE_AD_SPEND',
   'ECOMMERCE_CHANNEL_ORDERS',
@@ -114,6 +116,11 @@ export interface TargetDefinition {
    * per account in the mapping; subtotal lines are checked against the lines, never imported.
    */
   readonly lineItems?: boolean;
+  /**
+   * A register of metadata only (T-199): the file names datasets and models, never their contents. A file that
+   * carries sequences, structures or compounds is refused before anything reads it (`dataContentProblems`).
+   */
+  readonly metadataOnly?: boolean;
 }
 
 /**
@@ -750,6 +757,8 @@ export const PHARMA_PIPELINE: TargetDefinition = {
     { name: 'phase', label: 'Phase', kind: 'text', required: true, hint: 'e.g. Phase 3.' },
     { name: 'next_milestone', label: 'Next milestone', kind: 'text', required: true, hint: 'e.g. Top-line data.' },
     { name: 'expected', label: 'Expected', kind: 'text', required: true, hint: 'When, e.g. 2027-Q2.' },
+    // T-199, the AI-platform module: optional, so every existing pipeline file imports as it is.
+    { name: 'discovered_by', label: 'Discovered by (model)', kind: 'text', required: false, hint: 'For a programme the company credits to its AI platform, the model register\'s id or name, e.g. M-01.' },
   ],
 };
 
@@ -822,6 +831,73 @@ export const PHARMA_RD_ROSTER: TargetDefinition = {
     { name: 'function', label: 'Function', kind: 'text', required: true, hint: 'e.g. Discovery chemistry; never a title held by one person.' },
     { name: 'programmes_led', label: 'Programmes led', kind: 'decimal', required: true, hint: 'Pipeline programmes the scientist leads (a count).' },
     { name: 'patent_families', label: 'Patent families as inventor', kind: 'decimal', required: true, hint: 'Patent families naming the scientist as an inventor (a count).' },
+  ],
+};
+
+/**
+ * Pharma and biotech, AI-platform module (T-199): the register of the datasets the platform is built on —
+ * what each is, where it came from, who owns it, the licence it is held under and whether that licence allows
+ * commercial use, and for human-subject data the consent basis. Metadata only: Pactlab never receives, stores,
+ * prompts or embeds the data itself (no sequences, structures, compounds or records).
+ */
+export const PHARMA_DATASET_REGISTER: TargetDefinition = {
+  target: 'PHARMA_DATASET_REGISTER',
+  label: 'Dataset register',
+  fileName: 'dataset-register.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'pharma.dataset',
+  recordIdField: 'dataset_id',
+  metadataOnly: true,
+  observedAtFields: [],
+  fields: [
+    { name: 'dataset_id', label: 'Dataset id', kind: 'text', required: true, hint: 'The register\'s own reference, e.g. DS-01. The model register links to it.' },
+    { name: 'name', label: 'Dataset name', kind: 'text', required: true, hint: 'What the dataset is called.' },
+    { name: 'kind', label: 'Kind', kind: 'code', required: true, hint: 'protein_structures, assay_results, compound_library, omics, clinical_rwd (clinical or real-world) or other.' },
+    { name: 'source', label: 'Source', kind: 'code', required: false, hint: 'in_house, public, vendor (licensed from a vendor) or partner (from a partner). Empty means no source is recorded.' },
+    { name: 'owner', label: 'Owner', kind: 'text', required: false, hint: 'The organization that owns the dataset — never a person.' },
+    { name: 'licence', label: 'Licence and terms', kind: 'text', required: false, hint: 'The licence or agreement it is held under, e.g. CC-BY-NC-4.0 or the partner agreement\'s name.' },
+    { name: 'commercial_use', label: 'Commercial use allowed', kind: 'code', required: false, hint: 'yes, no or unclear.' },
+    { name: 'human_subjects', label: 'Human-subject data', kind: 'code', required: false, hint: 'yes or no.' },
+    { name: 'consent_basis', label: 'Consent basis', kind: 'text', required: false, hint: 'For human-subject data, the consent or legal basis it was collected under, e.g. broad research consent (IRB ref).' },
+    { name: 'version', label: 'Version', kind: 'text', required: false, hint: 'The version or release used.' },
+    { name: 'size', label: 'Size', kind: 'text', required: false, hint: 'e.g. 1.2 TB or 480,000 records.' },
+    { name: 'storage', label: 'Where it is stored', kind: 'text', required: false, hint: 'e.g. the company\'s cloud bucket or the partner\'s environment. A location, never the data.' },
+  ],
+};
+
+/**
+ * Pharma and biotech, AI-platform module (T-199): the register of the platform's models — what each is for,
+ * the datasets it was trained on (by the dataset register's id or name), whether its weights are the
+ * company's or a third party's and under what licence (with where that licence was read), the validation
+ * claim and the lab evidence behind it. The people who build it appear only as pseudonymous references.
+ */
+export const PHARMA_MODEL_REGISTER: TargetDefinition = {
+  target: 'PHARMA_MODEL_REGISTER',
+  label: 'Model register',
+  fileName: 'model-register.csv',
+  people: 'PSEUDONYMOUS',
+  refusesPeopleColumns: true,
+  evidenceType: 'pharma.model',
+  recordIdField: 'model_id',
+  metadataOnly: true,
+  observedAtFields: [],
+  fields: [
+    { name: 'model_id', label: 'Model id', kind: 'text', required: true, hint: 'The register\'s own reference, e.g. M-01.' },
+    { name: 'name', label: 'Model name', kind: 'text', required: true, hint: 'What the model is called.' },
+    { name: 'purpose', label: 'Purpose', kind: 'text', required: true, hint: 'e.g. target identification, structure prediction, generative design, ADMET.' },
+    { name: 'commercial', label: 'Used commercially', kind: 'code', required: false, hint: 'yes when the model feeds programmes, partnerships or products; no for research only.' },
+    { name: 'training_datasets', label: 'Training datasets', kind: 'text', required: false, hint: 'The dataset register\'s ids or names, separated by semicolons, e.g. DS-01; DS-03.' },
+    { name: 'weights', label: 'Weights', kind: 'code', required: false, hint: 'in_house or third_party.' },
+    { name: 'weights_licence', label: 'Weights licence', kind: 'text', required: false, hint: 'For third-party weights or a third-party model, the licence as its official source states it, e.g. Apache-2.0 or CC-BY-NC-4.0.' },
+    { name: 'licence_source', label: 'Licence source', kind: 'text', required: false, hint: 'Where that licence was read: the official licence file or terms page (a link or document reference). Never inferred from the model\'s name.' },
+    { name: 'owner', label: 'Owner', kind: 'text', required: false, hint: 'The organization that owns or supplies the model — never a person.' },
+    { name: 'lead_ref', label: 'Lead engineer reference', kind: 'text', required: false, hint: 'A pseudonymous reference such as ML-01 — never a name.' },
+    { name: 'claim', label: 'Validation claim', kind: 'text', required: false, hint: 'The claim made for the model, e.g. a 30% hit rate in silico, or AI-discovered PX-510.' },
+    { name: 'claimed_hit_rate', label: 'Claimed hit rate', kind: 'decimal', required: false, hint: 'The claimed hit rate as a fraction, e.g. 0.30.' },
+    { name: 'lab_tested', label: 'Compounds or designs lab-tested', kind: 'decimal', required: false, hint: 'How many of the model\'s outputs were tested in the lab (a count).' },
+    { name: 'lab_confirmed', label: 'Lab-confirmed hits', kind: 'decimal', required: false, hint: 'How many of those the lab confirmed (a count).' },
+    { name: 'lab_evidence', label: 'Lab evidence', kind: 'text', required: false, hint: 'The assay or experiment ids behind the lab results, separated by semicolons.' },
   ],
 };
 
@@ -1695,6 +1771,8 @@ export const IMPORT_TARGET_DEFINITIONS: Readonly<Record<ImportTarget, TargetDefi
   PHARMA_TRIAL_REGISTRY,
   PHARMA_OBLIGATIONS,
   PHARMA_RD_ROSTER,
+  PHARMA_DATASET_REGISTER,
+  PHARMA_MODEL_REGISTER,
   ECOMMERCE_COHORTS,
   ECOMMERCE_AD_SPEND,
   ECOMMERCE_CHANNEL_ORDERS,
@@ -1758,6 +1836,36 @@ export function peopleColumnProblems(definition: TargetDefinition, header: reado
       return PEOPLE_COLUMN_WORDS.some((word) => name === word || name.startsWith(`${word}_`) || name.endsWith(`_${word}`));
     })
     .map((column) => `Column "${column}" looks like named, contact, identity, health or pay data. Remove it: this extract accepts ${definition.people === 'NONE' ? 'no people data' : definition.people === 'AGGREGATE' ? 'aggregates only' : 'pseudonymous references only'}.`);
+}
+
+/** Header words that mark a dataset's contents rather than its description: sequences, structures, compounds, genomes. */
+const DATA_CONTENT_WORDS = ['sequence', 'sequences', 'fasta', 'smiles', 'inchi', 'inchikey', 'mol_block', 'molfile', 'sdf', 'pdb', 'mmcif', 'cif', 'coordinates', 'atoms', 'residues', 'genotype', 'genotypes', 'variant_calls', 'reads', 'structure_file', 'compound_structure'] as const;
+/** A protein or nucleic-acid sequence written out, or a SMILES string: never a dataset's name, licence or id. */
+const PROTEIN = /^[ACDEFGHIKLMNPQRSTVWY]{25,}$/;
+const NUCLEOTIDE = /^[ACGTUNacgtun]{25,}$/;
+const SMILES = /^(?=[^\s]*[=#()[\]])(?=[^\s]*(?:[BCNOPSFI]|Cl|Br|c1|n1|o1))[A-Za-z0-9@+\-[\]()=#$/\\%.]{12,}$/;
+
+/**
+ * Why a metadata-only register file is refused (T-199, rule 5): a column named for a dataset's contents, or a
+ * cell holding a sequence or a SMILES string. Problems name the row and column, never the value, so nothing of the
+ * data reaches a log, a model or the database. Empty for every other target.
+ */
+export function dataContentProblems(definition: TargetDefinition, header: readonly string[], rows: readonly (readonly string[])[]): string[] {
+  if (!definition.metadataOnly) return [];
+  const columns = header
+    .filter((column) => {
+      const name = normalizeHeader(column);
+      return DATA_CONTENT_WORDS.some((word) => name === word || name.startsWith(`${word}_`) || name.endsWith(`_${word}`));
+    })
+    .map((column) => `Column "${column}" looks like the data itself (a sequence, structure or compound). Remove it: this register holds metadata only.`);
+  const cells: string[] = [];
+  rows.forEach((row, index) => {
+    row.forEach((value, column) => {
+      const cell = value.trim();
+      if (cells.length < 5 && (PROTEIN.test(cell) || NUCLEOTIDE.test(cell) || SMILES.test(cell))) cells.push(`Row ${index + 2}, column "${header[column] ?? column + 1}" holds what looks like a sequence or a compound. Remove it: this register holds metadata only.`);
+    });
+  });
+  return [...columns, ...cells];
 }
 
 /** A target's Pactlab standard template: its field names as a CSV header. */

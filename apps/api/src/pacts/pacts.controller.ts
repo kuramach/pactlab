@@ -1,7 +1,8 @@
-import { Body, Controller, Get, HttpCode, Inject, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Inject, Param, Patch, Post, Put } from '@nestjs/common';
 import {
   askingPriceInputSchema,
   dealParamsSchema,
+  packModulesSchema,
   partyParamsSchema,
   startPactSchema,
   updatePartySchema,
@@ -9,6 +10,8 @@ import {
   type AskingPriceView,
   type DealPartiesResponse,
   type DealSummary,
+  type PackModulesCommand,
+  type PackModuleView,
   type SourcePlanResponse,
   type StartPactCommand,
   type UpdatePartyCommand,
@@ -70,6 +73,17 @@ export class PactsController {
     @Body(new ZodValidationPipe(updatePartySchema)) body: UpdatePartyCommand,
   ): Promise<DealPartiesResponse> {
     return this.pacts.updateParty(tenant, params.dealId, params.role, body, requestId);
+  }
+
+  /** The pact's pack modules (T-199): the deal lead switches the AI-platform module on or off; audited. */
+  @Put('deals/:dealId/pack-modules')
+  async setPackModules(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(dealParamsSchema)) params: { dealId: string },
+    @Body(new ZodValidationPipe(packModulesSchema)) body: PackModulesCommand,
+  ): Promise<{ modules: PackModuleView[] }> {
+    return this.pacts.setPackModules(tenant, params.dealId, body.modules, requestId);
   }
 
   @Get('deals/:dealId/source-plan')

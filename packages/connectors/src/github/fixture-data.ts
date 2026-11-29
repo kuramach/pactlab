@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { CommitMetadata, ContributorIdentity } from '@pactlab/domain';
 import { KAFKA_SNAPSHOT_REPOSITORY, hasKafkaSnapshot, kafkaSnapshot } from '../kafka-snapshot';
+import { HELIXA_REPOSITORY, helixaRepository } from './helixa-fixture';
 import { SCALECO_REPOSITORY, scalecoRepository } from './scale-fixture';
 import type { CheckSummary, PullRequestMetadata, ReviewSummary } from './types';
 
@@ -281,6 +282,10 @@ const fixtures: Record<string, GitHubFixtureRepository> = {
   // 3,000 engineers (T-055), generated the first time it is read.
   get [SCALECO_REPOSITORY]() {
     return scalecoRepository();
+  },
+  // The AI-first biotech demo (T-199): recorded once by the demo-data generator; metadata only.
+  get [HELIXA_REPOSITORY]() {
+    return helixaRepository();
   },
 };
 

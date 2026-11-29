@@ -10,6 +10,8 @@ export interface SectionContext {
   /** The seller's company type; null for pacts started before it was recorded (everything shows). */
   readonly companyType: CompanyType | null;
   readonly initiatedBy: 'BUYER' | 'SELLER';
+  /** Pack modules the pact has switched on (T-199); absent reads as none. */
+  readonly packModules?: readonly string[];
 }
 
 const everywhere = () => true;
@@ -22,7 +24,7 @@ const everywhere = () => true;
 const notRaise = (context: SectionContext) => context.companyType !== 'VENTURE_RAISE' && context.companyType !== 'STARTUP_SPV';
 const buyerLedAcquisition = (context: SectionContext) => context.initiatedBy === 'BUYER' && notRaise(context);
 const usesSource = (kinds: readonly string[]) => (context: SectionContext) =>
-  context.companyType === null || sourcesFor(context.companyType).sources.some((source) => kinds.includes(source.kind));
+  context.companyType === null || sourcesFor(context.companyType, context.packModules).sources.some((source) => kinds.includes(source.kind));
 
 export const DEAL_SECTION_RULES: Readonly<Record<string, (context: SectionContext) => boolean>> = {
   '': everywhere,
@@ -39,7 +41,7 @@ export const DEAL_SECTION_RULES: Readonly<Record<string, (context: SectionContex
   '/finances': everywhere,
   // Quality of earnings (T-135): the pact's own-side analysis of an acquisition's earnings and working capital.
   '/qoe': notRaise,
-  // Code and delivery analysis: only packs that collect code or delivery data.
+  // Code and delivery analysis: only packs that collect code or delivery data, or a pact whose module adds them (T-199).
   '/engineering': usesSource(['CODE', 'DELIVERY']),
   '/regulatory': everywhere,
   '/claims': everywhere,

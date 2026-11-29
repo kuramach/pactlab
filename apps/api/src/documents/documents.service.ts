@@ -55,7 +55,7 @@ import {
   isIntakeCategory,
   missingRequest,
   newId,
-  packFor,
+  packWithModules,
   permissionsForDealRole,
   tenantObjectKey,
   type CompanyType,
@@ -825,10 +825,11 @@ export class DocumentsService {
   }
 
   private async packOf(tenant: TenantContext, dealId: string): Promise<PackDefinition> {
-    const seller = await withTenant(this.prisma, tenant, (tx) =>
-      tx.dealParty.findFirst({ where: { dealId, role: 'SELLER' }, select: { companyType: true } }),
+    const [seller, deal] = await withTenant(this.prisma, tenant, (tx) =>
+      Promise.all([tx.dealParty.findFirst({ where: { dealId, role: 'SELLER' }, select: { companyType: true } }), tx.deal.findFirst({ where: { id: dealId }, select: { packModules: true } })]),
     );
-    return packFor((seller?.companyType ?? null) as CompanyType | null);
+    // The modules the pact switched on add their imports and document categories (T-199).
+    return packWithModules((seller?.companyType ?? null) as CompanyType | null, deal?.packModules ?? []);
   }
 
   private intakeView(document: DocumentRecord) {

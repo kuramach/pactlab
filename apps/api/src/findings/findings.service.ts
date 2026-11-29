@@ -15,6 +15,7 @@ import {
   canDraftFindings,
   canReadFindings,
   canReviewFindings,
+  applyModules,
   createDraft,
   decide,
   editDraft,
@@ -361,8 +362,10 @@ export class FindingsService {
     await this.access.require(tenant, dealId, canDraftFindings, { action: 'finding.pack_rules_run', requestId });
     const { pack, evidence: rows, pages } = await withTenant(this.prisma, tenant, async (tx) => {
       const seller = await tx.dealParty.findFirst({ where: { dealId, role: 'SELLER' }, select: { companyType: true } });
+      const deal = await tx.deal.findFirst({ where: { id: dealId }, select: { packModules: true } });
       const type = seller?.companyType;
-      const pack = this.packs.packs[type && type !== 'OTHER' ? type : 'SOFTWARE_SAAS'];
+      // The pack's rules, then those of the modules the pact switched on (T-199); with none, the pack as it is.
+      const pack = applyModules(this.packs.packs[type && type !== 'OTHER' ? type : 'SOFTWARE_SAAS'], type, deal?.packModules ?? []);
       const types = [...new Set(pack.findingRules.flatMap((id) => findingRule(id, this.packs.rules).evidenceTypes))];
       let found;
       try {

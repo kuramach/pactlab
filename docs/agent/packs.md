@@ -166,3 +166,12 @@ The source plan then adds **Industry data** (`pack_upload` connections) automati
 - **Required inputs:** a common document the child's rules need (a clinic's lease) goes in `requiredInputs`, so the intake checklist asks for it.
 
 - **A fee read against what it is charged on (T-166).** When a vertical's fee is a share of one revenue line (a hotel's brand fees on rooms revenue), read it against that line in its own rule and leave it out of the shared P&L trend's key expenses, so one defect drafts once.
+
+## 10. Optional modules (T-199, ADR 0078)
+
+- **When evidence applies to some of a pack's targets only** (an AI-first biotech's code, datasets and models), add a module to `PACK_MODULES` (`packages/domain/src/packs/modules.ts`) instead of the registry entry: its packs, import targets, rules and the source kinds it adds. Off, the pack is its registry entry, unchanged.
+- **Read the pack through `packWithModules(companyType, deal.packModules)`** (or `applyModules` on a test registry) wherever the pack is read: imports, rule runs, metrics (`PackMetricsInput.packModules`), document categories, `sourcesFor(type, modules)` and `SectionContext.packModules`.
+- **Reuse by reference:** a module that needs code lists the `CODE` / `DELIVERY` sources; it never copies a connector or an analysis. Its rules may read the connector's evidence (`code.contributor_activity`).
+- **Metadata-only registers** set `metadataOnly: true`; `dataContentProblems` refuses data content before any model, store or row sees it.
+- **Demo data for a module** is a variant folder inside the pack's currency folders (`<pack>/<CUR>/<variant>`, `VARIANTS` in `generate.py`), so the pack's own files stay byte for byte as they were.
+

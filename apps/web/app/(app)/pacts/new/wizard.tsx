@@ -4,6 +4,7 @@ import {
   COMPANY_TYPE_LABELS,
   deriveTransactionType,
   isReleasedCompanyType,
+  modulesOffered,
   sourcesFor,
   TRANSACTION_TYPE_EXPLANATIONS,
   type CompanyType,
@@ -270,7 +271,11 @@ function PartyFields({
                       type="radio"
                       name="seller-company-type"
                       checked={selected}
-                      onChange={() => set(key('companyType'), type)}
+                      onChange={() => {
+                        set(key('companyType'), type);
+                        // A module belongs to its pack (T-199): another company type starts without it.
+                        set('packModules', '');
+                      }}
                     />
                     {COMPANY_TYPE_LABELS[type]}
                     {isReleasedCompanyType(type) ? null : <Badge variant="draft">{copy.party.preview}</Badge>}
@@ -286,6 +291,24 @@ function PartyFields({
           </div>
         </fieldset>
       ) : null}
+      {role === 'seller' && modulesOffered(values[key('companyType')] as CompanyType | undefined).length > 0 ? (
+        <fieldset className="flex flex-col gap-2 text-sm">
+          <legend className="mb-1 font-medium">{copy.party.modules}</legend>
+          {/* The AI-platform module on a pharma and biotech pact (T-199): stored on the pact, changeable later on Sources. */}
+          <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-border p-3">
+            <input
+              type="checkbox"
+              className="mt-1 h-4 w-4 accent-navy"
+              checked={(values['packModules'] ?? '').split(',').includes('AI_PLATFORM')}
+              onChange={(event) => set('packModules', event.target.checked ? 'AI_PLATFORM' : '')}
+            />
+            <span className="flex flex-col gap-1">
+              <span className="font-medium">{copy.party.aiPlatform}</span>
+              <span className="text-muted-foreground">{copy.party.aiPlatformDetail}</span>
+            </span>
+          </label>
+        </fieldset>
+      ) : null}
     </div>
   );
 }
@@ -294,7 +317,7 @@ function Review({ values, copy }: { values: Values; copy: WizardCopy }) {
   const buyer = { name: values['buyer.name'] ?? '', ownership: values['buyer.ownership'] === 'PUBLIC' ? 'PUBLIC' : 'PRIVATE' } as const;
   const seller = { name: values['seller.name'] ?? '', ownership: values['seller.ownership'] === 'PUBLIC' ? 'PUBLIC' : 'PRIVATE' } as const;
   const dealType = deriveTransactionType(buyer, seller);
-  const plan = sourcesFor((values['seller.companyType'] ?? 'OTHER') as CompanyType);
+  const plan = sourcesFor((values['seller.companyType'] ?? 'OTHER') as CompanyType, (values['packModules'] ?? '').split(',').filter(Boolean));
   const describe = (party: typeof buyer, prefix: string) => {
     const ticker = values[`${prefix}.ticker`]?.trim().toUpperCase();
     return `${party.name} · ${party.ownership === 'PUBLIC' ? `${copy.review.public}${ticker ? ` (${ticker})` : ''}` : copy.review.private}`;

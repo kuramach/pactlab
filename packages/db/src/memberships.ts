@@ -83,6 +83,8 @@ export interface CreateDealInput {
   linkedDealId?: string | null;
   /** The buyer persona the pact prices under (T-105); null follows the organization default. */
   persona?: string | null;
+  /** Pack modules switched on at creation (T-199), validated against the seller's company type by the caller. */
+  packModules?: string[];
 }
 
 /**
@@ -117,6 +119,7 @@ export async function createDealWithLead(
         baseCurrency: true,
         initiatedBy: true,
         workingLanguage: true,
+        packModules: true,
         liveUntil: true,
         createdAt: true,
       },

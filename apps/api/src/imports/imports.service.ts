@@ -64,9 +64,10 @@ import {
   IMPORT_TARGET_DEFINITIONS,
   mappingProblems,
   newId,
-  packFor,
+  packWithModules,
   regulatoryProfile,
   REGULATORY_TARGETS,
+  dataContentProblems,
   peopleColumnProblems,
   permissionsForDealRole,
   suggestFields,
@@ -321,6 +322,10 @@ export class ImportsService {
       }
     };
     let read = await readAt(input.headerRow ?? 'detect');
+    // A metadata-only register carrying sequences, structures or compounds is refused here (T-199, rule 5): before any
+    // assistant reads it, before the file is stored and before a row is written. The problem names places, never values.
+    const content = dataContentProblems(definition, read.table.header, read.table.rows.map((row) => row.cells));
+    if (content.length > 0) throw new UnprocessableEntityException({ code: 'DATA_CONTENT', problems: content });
     const byName = (table: CsvTable) => suggestMapping(table, templateFor(input.system), definition, read.delimiter).fields as Record<string, FieldSource>;
     const fallback = (note: string) => ({ read, assist: namesOnly(definition, read.headerRow ?? 1, read.table.header, byName(read.table), note), run: null });
     // A standard file needs no assistant: every required field matched its own column.
@@ -422,13 +427,19 @@ export class ImportsService {
   /** The CSV import targets the deal's pack offers (ADR 0010); billing first. */
   async importTargets(tenant: TenantContext, dealId: string, requestId: string): Promise<ImportTargetView[]> {
     await this.access.require(tenant, dealId, canRead, { action: 'source_upload.targets', requestId });
-    const companyType = await withTenant(this.prisma, tenant, (tx) => this.sellerType(tx, dealId));
-    return importableTargets(packFor(companyType)).map((target) => targetView(definitionOf(target)));
+    const pack = await withTenant(this.prisma, tenant, (tx) => this.packOf(tx, dealId));
+    return importableTargets(pack).map((target) => targetView(definitionOf(target)));
   }
 
   private async sellerType(tx: TransactionClient, dealId: string): Promise<CompanyType | null> {
     const seller = await tx.dealParty.findFirst({ where: { dealId, role: 'SELLER' }, select: { companyType: true } });
     return seller?.companyType ?? null;
+  }
+
+  /** The pack the pact reads: its seller's, with the modules it switched on (T-199). */
+  private async packOf(tx: TransactionClient, dealId: string) {
+    const deal = await tx.deal.findFirst({ where: { id: dealId }, select: { packModules: true } });
+    return packWithModules(await this.sellerType(tx, dealId), deal?.packModules ?? []);
   }
 
   async upload(
@@ -502,7 +513,7 @@ export class ImportsService {
     }
     const row = await withTenant(this.prisma, tenant, async (tx) => {
       // A file is imported only as a target the deal's pack offers.
-      if (!importableTargets(packFor(await this.sellerType(tx, dealId))).includes(query.target)) throw new UnprocessableEntityException();
+      if (!importableTargets(await this.packOf(tx, dealId)).includes(query.target)) throw new UnprocessableEntityException();
       const created = await sourceUploads.create(tx, {
         id,
         organizationId: tenant.organizationId,
@@ -698,8 +709,7 @@ export class ImportsService {
         const cell = (value: unknown) => (value === null || value === undefined || value === '' ? null : typeof value === 'object' ? JSON.stringify(value) : String(value));
         sample = { fields, rows: firsts.map((item) => fields.map((field) => cell((item.canonical as Record<string, unknown>)[field.name]))) };
       }
-      const companyType = await this.sellerType(tx, dealId);
-      const calculator = METRIC_CALCULATORS[packFor(companyType).metricCalculator];
+      const calculator = METRIC_CALCULATORS[(await this.packOf(tx, dealId)).metricCalculator];
       const metrics = calculator?.evidenceTypes.includes(definition.evidenceType) ? (calculator.id === SAAS_METRICS_CALCULATOR.id ? 'SUBSCRIPTION' : 'INDUSTRY') : null;
       let pnlMonths: ImportResultsView['pnlMonths'] = null;
       if (definition.lineItems) {

@@ -51,6 +51,12 @@ export const sources: Localized<typeof source> = {
     uploadStatus: { UPLOADED: 'Pas encore importé', IMPORTED: 'Importé', WITHDRAWN: 'Supprimé', PURGED: 'Annulé', REJECTED: 'Rejeté' },
   },
   plan: {
+    modulesTitle: 'Modules',
+    modulesHelp: 'Un module ajoute des sources, des imports et des contrôles à ce pact. Désactivé, le pact lit son pack sectoriel tel quel.',
+    moduleOn: 'Activé',
+    moduleOff: 'Désactivé',
+    switchOn: 'Activer',
+    switchOff: 'Désactiver',
     title: 'Sources à collecter',
     connectedOf: '{connected} sur {total} connectées',
     forType: ' · pour {type}',

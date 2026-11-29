@@ -16,6 +16,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   'seller.ticker': 'A public seller needs its ticker symbol.',
   'seller.website': 'The seller’s website must be a full http(s) address.',
   'seller.companyType': 'Choose what kind of company the seller is.',
+  packModules: 'The AI platform module applies to pharma and biotech pacts only.',
   'askingPrice.amount': 'Enter the asking price as a number, e.g. 25,000,000.',
   'askingPrice.currency': 'Choose the currency of the asking price.',
   'askingPrice.basis': 'Say whether the price is quoted as enterprise value or equity value.',
@@ -55,6 +56,8 @@ export function pactFromForm(form: FormData): PactFormResult {
     askingPrice: asking(form) ?? null,
     // The buyer's style (T-105); a seller-led pact has none.
     persona: form.get('initiatedBy') === 'SELLER' ? null : form.get('persona') || null,
+    // Optional pack modules (T-199): the API keeps only those the seller's pack offers.
+    packModules: String(form.get('packModules') ?? '').split(',').filter(Boolean),
   });
   if (parsed.success) {
     if (form.get('askingPrice.known') !== 'no' && asking(form) === undefined)

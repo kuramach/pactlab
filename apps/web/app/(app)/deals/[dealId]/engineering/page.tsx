@@ -56,7 +56,7 @@ export default async function EngineeringPage({
   const parties = await dealsApi.parties(dealId);
   const companyType = parties.kind === 'ok' ? ((parties.data.items.find((party) => party.role === 'SELLER')?.companyType as CompanyType | null | undefined) ?? null) : null;
   const deal = await dealsApi.get(dealId);
-  if (deal.kind === 'ok' && !sectionApplies('/engineering', { companyType, initiatedBy: deal.data.initiatedBy === 'SELLER' ? 'SELLER' : 'BUYER' })) {
+  if (deal.kind === 'ok' && !sectionApplies('/engineering', { companyType, initiatedBy: deal.data.initiatedBy === 'SELLER' ? 'SELLER' : 'BUYER', packModules: deal.data.packModules ?? [] })) {
     return (
       <EmptyState
         title={t.fill(c.notApplicable.title, { type: companyType ? (COMPANY_TYPE_LABELS[companyType] ?? c.notApplicable.thisType) : c.notApplicable.thisType })}

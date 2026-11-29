@@ -21,8 +21,10 @@ WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 python3 "$ROOT/scripts/demo-data/generate.py" "$OUT" >/dev/null
 
 n=0
-for d in "$OUT"/*/*/; do
-  t="$WORK/$(basename "$(dirname "$d")")-$(basename "$d")"
+# Each <pack>/<CURRENCY>/ folder, and each variant inside one (<pack>/<CURRENCY>/<variant>/, T-199).
+for d in "$OUT"/*/*/ "$OUT"/*/*/*/; do
+  [ -d "$d"documents ] || continue
+  t="$WORK/$(printf '%s' "${d#"$OUT"/}" | tr '/' '-')"
   mkdir -p "$t/documents"
   cp "$d"documents/*.md "$t/documents/"
   # The kit builder also expects a subscriptions file; its billing output is discarded.

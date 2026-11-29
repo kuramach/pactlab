@@ -55,8 +55,15 @@ describe('pactFromForm', () => {
         askingPrice: null,
         linkedSale: null,
         persona: null,
+        packModules: [],
       },
     });
+  });
+
+  it('carries the AI-platform module for a pharma seller, and refuses it for another pack (T-199)', () => {
+    const pharma = { ...VALID, 'seller.companyType': 'PHARMA_BIOTECH', packModules: 'AI_PLATFORM' };
+    expect(pactFromForm(form(pharma))).toMatchObject({ ok: true, command: { packModules: ['AI_PLATFORM'] } });
+    expect(pactFromForm(form({ ...VALID, packModules: 'AI_PLATFORM' }))).toMatchObject({ ok: false, field: 'packModules' });
   });
 
   it('drops a ticker typed for a company later marked private', () => {

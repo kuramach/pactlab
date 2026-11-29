@@ -51,6 +51,12 @@ export const sources: Localized<typeof source> = {
     uploadStatus: { UPLOADED: '未インポート', IMPORTED: 'インポート済み', WITHDRAWN: '削除済み', PURGED: 'キャンセル済み', REJECTED: '拒否' },
   },
   plan: {
+    modulesTitle: 'モジュール',
+    modulesHelp: 'モジュールはこのPactにソース、インポート、チェックを追加します。オフの場合、Pactは業界パックをそのまま読み込みます。',
+    moduleOn: 'オン',
+    moduleOff: 'オフ',
+    switchOn: 'オンにする',
+    switchOff: 'オフにする',
     title: '収集するソース',
     connectedOf: '{total} 件中 {connected} 件を接続済み',
     forType: ' · 対象:{type}',

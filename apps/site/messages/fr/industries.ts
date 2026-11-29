@@ -147,6 +147,7 @@ export const industries: Catalog['industries'] = {
       { title: 'Obligations recalculées', body: 'Jalons, redevances et frais lus dans les accords et recherchés dans le modèle du vendeur.' },
       { title: 'Dépendances', body: 'La fabrication à source unique d’après les contrats d’approvisionnement, et la concentration sur des scientifiques clés d’après l’effectif.' },
       { title: 'Cinq ans d’historique', body: 'Le chiffre d’affaires facturé de chaque produit et la R&D par année, à côté du compte de résultat, avec le nombre d’années sur lequel repose chaque chiffre ; une année manquante est demandée au vendeur.' },
+      { title: 'Le module plateforme d’IA', body: 'Pour une entreprise qui découvre ou conçoit avec l’IA, activé pact par pact : son code par le même connecteur GitHub et les mêmes analyses que pour les logiciels et SaaS, et ses registres de jeux de données et de modèles, vérifiés sur les droits sur les données, la provenance, les licences des modèles, la validation en laboratoire, les ingénieurs clés et le chiffre d’affaires de la plateforme. Métadonnées uniquement : aucun code source, aucune séquence, structure ni molécule n’est conservé.' },
     ],
   },
   'ecommerce-dtc': {

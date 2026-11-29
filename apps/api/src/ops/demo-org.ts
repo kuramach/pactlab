@@ -382,6 +382,7 @@ export async function buildKafkaPact(app: App, owner: OwnerSession, lead: Tenant
       askingPrice: null,
       linkedSale: null,
       persona: 'VALUE_INVESTOR',
+      packModules: [],
     },
     REQUEST_ID,
   );
@@ -421,6 +422,7 @@ export async function buildPact(app: App, owner: OwnerSession, people: People, t
       askingPrice: demoAskingPrice(type),
       linkedSale: null,
       persona: 'VALUE_INVESTOR',
+      packModules: [],
     },
     REQUEST_ID,
   );
@@ -686,6 +688,7 @@ export async function buildTeaser(app: App, people: People): Promise<{ line: str
       askingPrice: null,
       linkedSale: null,
       persona: null,
+      packModules: [],
     },
     REQUEST_ID,
   );

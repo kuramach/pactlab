@@ -47,6 +47,9 @@ export const pactWizard: Localized<typeof source> = {
     preview: 'Vorschau',
     fullPack: 'Volles Paket',
     packPlanned: 'Paket geplant',
+    modules: 'Optionales Modul',
+    aiPlatform: 'KI-Plattform',
+    aiPlatformDetail: 'Das Unternehmen forscht oder entwirft mit KI: auch seinen Code, sein Datensatz- und Modellregister lesen und Datenrechte, Modelllizenzen, Laborvalidierung und Schlüsselingenieure prüfen.',
   },
   asking: {
     known: 'Wir haben einen Angebotspreis',

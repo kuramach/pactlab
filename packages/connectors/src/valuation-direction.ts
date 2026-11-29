@@ -68,6 +68,9 @@ export const PHARMA_REGISTRY_TRIAL_EVIDENCE_TYPE = 'pharma.registry_trial';
 export const PHARMA_PATENT_EVIDENCE_TYPE = 'pharma.patent';
 export const PHARMA_OBLIGATION_EVIDENCE_TYPE = 'pharma.obligation';
 export const PHARMA_SCIENTIST_EVIDENCE_TYPE = 'pharma.scientist';
+/** The pharma pack's AI-platform module (T-199): the dataset and model registers, metadata only. */
+export const PHARMA_DATASET_EVIDENCE_TYPE = 'pharma.dataset';
+export const PHARMA_MODEL_EVIDENCE_TYPE = 'pharma.model';
 /** E-commerce and DTC (T-065, T-164): cohorts, ad spend, orders by channel and platform account, and the stock report. */
 export const ECOMMERCE_COHORT_MONTH_EVIDENCE_TYPE = 'ecommerce.cohort_month';
 export const ECOMMERCE_AD_SPEND_MONTH_EVIDENCE_TYPE = 'ecommerce.ad_spend_month';
@@ -156,6 +159,14 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
     { signal: 'arr-above-reported', findingDomain: 'FINANCIAL', defaultDirection: 1, channel: 'CONFIRMATION' },
     { signal: 'customer-concentration', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'PRICED_TERM' },
     driverTrend('COMMERCIAL'),
+    // T-199: one partner holding most of a pharma platform's collaboration revenue.
+    {
+      signal: 'platform-partner-concentration',
+      findingDomain: 'COMMERCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A partner-renewal sensitivity on the platform line in the scenarios, not a price term.',
+    },
   ],
   [CODE_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE]: [
     {
@@ -165,6 +176,8 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
       channel: 'INFORMATIONAL',
       rationale: 'Profiles inform retention planning; key-person drags come from findings.',
     },
+    // T-199: a pharma AI platform's code in one or two engineers' hands, from the same pseudonymous aggregates.
+    { signal: 'platform-code-concentration', findingDomain: 'KEY_PERSON', defaultDirection: -1, channel: 'PRICED_TERM' },
   ],
   [DELIVERY_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE]: [
     {
@@ -465,6 +478,75 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
     { signal: 'royalty-rate-understated', findingDomain: 'LEGAL', defaultDirection: -1, channel: 'ASSUMPTION' },
   ],
   [PHARMA_SCIENTIST_EVIDENCE_TYPE]: [{ signal: 'key-scientist-concentration', findingDomain: 'PEOPLE', defaultDirection: -1, channel: 'PRICED_TERM' }],
+  // The AI-platform module (T-199, ADR 0078): data rights, provenance, lab validation, third-party model licences and
+  // the people the platform depends on, from the registers, the code activity and the documents. Valued beside the
+  // pipeline DCF, never blended into it.
+  [PHARMA_DATASET_EVIDENCE_TYPE]: [
+    { signal: 'dataset-non-commercial', findingDomain: 'LEGAL', defaultDirection: -1, channel: 'PRICED_TERM' },
+    {
+      signal: 'dataset-rights-unclear',
+      findingDomain: 'LEGAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'Unclear rights are a gap to close with the licence itself, neither priced nor relied on.',
+    },
+    { signal: 'partner-agreement-restricts', findingDomain: 'LEGAL', defaultDirection: -1, channel: 'PRICED_TERM' },
+    {
+      signal: 'human-data-no-consent',
+      findingDomain: 'REGULATORY',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A consent gap is closed by evidence or remediation before closing, not priced.',
+    },
+    {
+      signal: 'dataset-no-provenance',
+      findingDomain: 'LEGAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A provenance gap to close with the seller, neither priced nor relied on.',
+    },
+  ],
+  [PHARMA_MODEL_EVIDENCE_TYPE]: [
+    {
+      signal: 'model-no-provenance',
+      findingDomain: 'LEGAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A provenance gap to close with the seller, neither priced nor relied on.',
+    },
+    {
+      signal: 'ai-claim-unverified',
+      findingDomain: 'OPERATIONAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'An AI claim with no lab evidence is a gap, neither priced nor relied on.',
+    },
+    { signal: 'ai-claim-short', findingDomain: 'OPERATIONAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'model-licence-non-commercial', findingDomain: 'LEGAL', defaultDirection: -1, channel: 'PRICED_TERM' },
+    { signal: 'model-licence-share-alike', findingDomain: 'LEGAL', defaultDirection: -1, channel: 'PRICED_TERM' },
+    {
+      signal: 'model-licence-attribution',
+      findingDomain: 'LEGAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'Attribution is a compliance step for the integration plan, not a price term.',
+    },
+    {
+      signal: 'model-licence-unrecorded',
+      findingDomain: 'LEGAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A licence to read at its official source and record, neither priced nor relied on.',
+    },
+    {
+      signal: 'model-licence-unsourced',
+      findingDomain: 'LEGAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A licence source to record before the licence is relied on, not a price term.',
+    },
+    { signal: 'model-lead-concentration', findingDomain: 'PEOPLE', defaultDirection: -1, channel: 'PRICED_TERM' },
+  ],
   // E-commerce and DTC (T-065, T-164, ADR 0054): unit economics recomputed from the exports on a contribution basis,
   // platform accounts read against who the documents say holds them, stock aged from the stock report. Exports and documents only.
   [ECOMMERCE_COHORT_MONTH_EVIDENCE_TYPE]: [{ signal: 'repeat-decline', findingDomain: 'COMMERCIAL', defaultDirection: -1, channel: 'ASSUMPTION' }],
@@ -547,6 +629,8 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
   [MUSIC_ROYALTY_LINE_EVIDENCE_TYPE]: [driverTrend('FINANCIAL')],
   [ENERGY_PRODUCTION_EVIDENCE_TYPE]: [driverTrend('OPERATIONAL')],
   [DOCUMENT_FINDING_EVIDENCE_TYPE]: [
+    // Compute credits or a committed rate ending inside the hold (T-199): a cost step-up the reviewer prices in the scenarios.
+    { signal: 'compute-ending-in-hold', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
     // A product one manufacturer makes, with no second source described (T-163).
     {
       signal: 'single-source-manufacturing',
@@ -631,6 +715,8 @@ export const ADAPTER_EVIDENCE_TYPES = [
   PHARMA_PATENT_EVIDENCE_TYPE,
   PHARMA_OBLIGATION_EVIDENCE_TYPE,
   PHARMA_SCIENTIST_EVIDENCE_TYPE,
+  PHARMA_DATASET_EVIDENCE_TYPE,
+  PHARMA_MODEL_EVIDENCE_TYPE,
   ECOMMERCE_COHORT_MONTH_EVIDENCE_TYPE,
   ECOMMERCE_AD_SPEND_MONTH_EVIDENCE_TYPE,
   ECOMMERCE_CHANNEL_MONTH_EVIDENCE_TYPE,

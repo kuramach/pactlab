@@ -5,6 +5,7 @@ import type { PackMetric, PackMetricsInput, PackMetricsReport } from '../metrics
 import { trendOf } from '../pnl-trend';
 import { INVOICE_LINE, rowMonth } from '../common';
 import { pharmaHistory } from './rules';
+import { PLATFORM_CODE_ACTIVITY, PLATFORM_DATASET, PLATFORM_MODEL, PLATFORM_DRIVERS, platformMetrics } from './platform';
 import { modelObligations, OBLIGATION, PATENT, PHARMA_KEY_EXPENSES, PHARMA_PIPELINE_VERSION, PROGRAMME, programmes, REGISTRY_TRIAL, registryTrials, SCIENTIST } from './pipeline';
 
 /**
@@ -78,13 +79,22 @@ export function pharmaMetrics(input: PackMetricsInput): PackMetricsReport {
       ...(rd?.ratio && new D(rd.amount).gt(0) ? { value: rd.ratio } : missing('P&L by year', ['FINANCIAL_PNL'])),
     },
   ];
+  // The AI-platform module (T-199), only on a pact that switched it on: its own section, and platform revenue by year.
+  const platform = (input.packModules ?? []).includes('AI_PLATFORM');
+  const spec = pharmaHistory(input.evidence);
   // Five years (T-184b): the P&L (R&D among its key expenses) and each product's billed revenue by year.
-  return { calculator: 'pharma-pipeline', version: PHARMA_PIPELINE_VERSION, currency: input.currency, metrics, history: packHistory(pharmaHistory(input.evidence), input.evidence, input).table };
+  return {
+    calculator: 'pharma-pipeline',
+    version: PHARMA_PIPELINE_VERSION,
+    currency: input.currency,
+    metrics: platform ? [...metrics, ...platformMetrics(input.evidence)] : metrics,
+    history: packHistory(platform ? { ...spec, drivers: [...spec.drivers, ...PLATFORM_DRIVERS] } : spec, input.evidence, input).table,
+  };
 }
 
 export const PHARMA_METRICS_CALCULATOR: MetricCalculator<PackMetricsInput, PackMetricsReport> = {
   id: 'pharma-pipeline',
   version: PHARMA_PIPELINE_VERSION,
-  evidenceTypes: [PROGRAMME, REGISTRY_TRIAL, PATENT, OBLIGATION, SCIENTIST, INVOICE_LINE, 'finance.pnl_line'],
+  evidenceTypes: [PROGRAMME, REGISTRY_TRIAL, PATENT, OBLIGATION, SCIENTIST, INVOICE_LINE, 'finance.pnl_line', PLATFORM_DATASET, PLATFORM_MODEL, PLATFORM_CODE_ACTIVITY],
   compute: pharmaMetrics,
 };
