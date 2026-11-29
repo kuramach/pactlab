@@ -6,6 +6,7 @@ import type {
   DealPartiesResponse,
   DealPartyView,
   DealSummary,
+  PackModuleView,
   SourcePlanResponse,
   StartPactCommand,
   UpdatePartyCommand,
@@ -25,9 +26,13 @@ import {
 } from '@pactlab/db';
 import { BillingService } from '../billing/billing.service';
 import {
+  activeModules,
   CONNECT_METHODS,
   deriveTransactionType,
   isReleasedCompanyType,
+  modulesOffered,
+  type CompanyType,
+  type PackModuleId,
   sourceKindForProvider,
   sourcesFor,
   type PartyRole,
@@ -99,6 +104,8 @@ export class PactsService {
         linkedDealId: command.linkedSale?.dealId ?? null,
         // A seller-led pact has no buyer to price for.
         persona: command.initiatedBy === 'BUYER' ? command.persona : null,
+        // Only the seller's pack's modules (the schema refuses others).
+        packModules: activeModules(command.seller.companyType, command.packModules),
       },
       async (tx, created) => {
         const scope = { organizationId: tenant.organizationId, dealId: created.id };
@@ -131,6 +138,7 @@ export class PactsService {
           enforce: this.billingService.enforced,
         });
         if (!paidBy) throw new UnprocessableEntityException({ code: 'PAYMENT_REQUIRED' });
+        if (created.packModules.length > 0) await this.auditModules(tx, tenant, created.id, requestId);
         await appendAuditEvent(tx, {
           organizationId: tenant.organizationId,
           dealId: created.id,
@@ -145,7 +153,55 @@ export class PactsService {
     );
     // The live period is set as the pact is paid for, after this row was read: a new pact is never read-only.
     const { liveUntil: _before, ...started } = deal;
-    return { ...started, phase: phaseOf(deal.stage), workingLanguage: workingLanguageOf(deal.workingLanguage), readOnly: false, createdAt: deal.createdAt.toISOString() };
+    return {
+      ...started,
+      phase: phaseOf(deal.stage),
+      workingLanguage: workingLanguageOf(deal.workingLanguage),
+      packModules: activeModules(command.seller.companyType, deal.packModules),
+      readOnly: false,
+      createdAt: deal.createdAt.toISOString(),
+    };
+  }
+
+  /**
+   * Switch the pact's pack modules (T-199): only those the seller's pack offers; the deal lead or anyone who may
+   * write the pact; every change audited. Off, the pact reads its pack as it is; evidence already imported for a
+   * module stays where it is and is simply not read.
+   */
+  async setPackModules(tenant: TenantContext, dealId: string, modules: readonly PackModuleId[], requestId: string): Promise<{ modules: PackModuleView[] }> {
+    await this.access.require(tenant, dealId, 'DEAL_WRITE', { action: 'deal.pack_modules_set', requestId });
+    return withTenant(this.prisma, tenant, async (tx) => {
+      const seller = (await dealParties.list(tx, dealId)).find((party) => party.role === 'SELLER');
+      const type = (seller?.companyType ?? null) as CompanyType | null;
+      const offered = modulesOffered(type).map((module) => module.id);
+      const refused = modules.filter((id) => !offered.includes(id));
+      if (refused.length > 0) throw new UnprocessableEntityException({ code: 'MODULE_NOT_OFFERED', modules: refused });
+      const current = (await deals.get(tx, dealId))?.packModules ?? [];
+      const next = activeModules(type, modules);
+      if (current.join(',') !== next.join(',')) {
+        const updated = await deals.update(tx, dealId, { packModules: next });
+        if (!updated) throw new NotFoundException();
+        await this.auditModules(tx, tenant, dealId, requestId);
+      }
+      return { modules: this.moduleViews(type, next) };
+    });
+  }
+
+  private moduleViews(type: CompanyType | null, on: readonly string[]): PackModuleView[] {
+    return modulesOffered(type).map((module) => ({ id: module.id, label: module.label, description: module.description, on: on.includes(module.id) }));
+  }
+
+  private async auditModules(tx: Parameters<typeof appendAuditEvent>[0], tenant: TenantContext, dealId: string, requestId: string) {
+    await appendAuditEvent(tx, {
+      organizationId: tenant.organizationId,
+      dealId,
+      actorUserId: tenant.userId,
+      action: 'deal.pack_modules_set',
+      targetType: 'deal',
+      targetId: dealId,
+      outcome: 'SUCCEEDED',
+      requestId,
+    });
   }
 
   /** The current asking price and its history. Buyer-side analysis only. */
@@ -252,7 +308,8 @@ export class PactsService {
     await this.access.require(tenant, dealId, 'DEAL_READ', { action: 'deal.source_plan.read', requestId });
     return withTenant(this.prisma, tenant, async (tx) => {
       const seller = (await dealParties.list(tx, dealId)).find((party) => party.role === 'SELLER');
-      const plan = sourcesFor(seller?.companyType ?? 'SOFTWARE_SAAS');
+      const stored = (await deals.get(tx, dealId))?.packModules ?? [];
+      const plan = sourcesFor(seller?.companyType ?? 'SOFTWARE_SAAS', stored);
       const rows = await connections.list(tx, dealId);
       const attached: { kind: SourceKind | null; view: SourcePlanResponse['sources'][number]['connections'][number] }[] = [];
       for (const row of rows) {
@@ -274,6 +331,7 @@ export class PactsService {
       }
       return {
         companyType: seller?.companyType ?? null,
+        modules: this.moduleViews((seller?.companyType ?? null) as CompanyType | null, activeModules(seller?.companyType ?? null, stored)),
         packAvailable: plan.packAvailable,
         note: plan.note,
         sources: plan.sources.map((source) => {

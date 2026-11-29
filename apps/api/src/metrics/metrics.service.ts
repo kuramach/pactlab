@@ -32,6 +32,7 @@ import {
   type TransactionClient,
 } from '@pactlab/db';
 import {
+  activeModules,
   isBuyerSideRole,
   packFor,
   permissionsForDealRole,
@@ -156,7 +157,7 @@ export class MetricsService {
   async packMetrics(tenant: TenantContext, dealId: string, requestId: string): Promise<PackMetricsView> {
     await this.access.require(tenant, dealId, canReadMetrics, { action: 'metrics.viewed', requestId });
     return withTenant(this.prisma, tenant, async (tx) => {
-      const deal = await tx.deal.findFirst({ where: { id: dealId }, select: { baseCurrency: true, historyStartYear: true } });
+      const deal = await tx.deal.findFirst({ where: { id: dealId }, select: { baseCurrency: true, historyStartYear: true, packModules: true } });
       if (!deal) throw new NotFoundException();
       const seller = await tx.dealParty.findFirst({ where: { dealId, role: 'SELLER' }, select: { companyType: true } });
       const calculator = METRIC_CALCULATORS[packFor(seller?.companyType ?? null).metricCalculator];
@@ -173,7 +174,7 @@ export class MetricsService {
         throw error;
       }
       await this.audit(tx, tenant, dealId, 'metrics.viewed', 'deal', dealId, requestId);
-      const input: PackMetricsInput = { currency: deal.baseCurrency, evidence, historyStartYear: deal.historyStartYear };
+      const input: PackMetricsInput = { currency: deal.baseCurrency, evidence, historyStartYear: deal.historyStartYear, packModules: activeModules(seller?.companyType ?? null, deal.packModules) };
       const report = saas ? softwareHistoryReport(input, SAAS_METRICS_CALCULATOR) : (calculator as unknown as MetricCalculator<PackMetricsInput, PackMetricsReport>).compute(input);
       return { ...report, historyStart };
     });

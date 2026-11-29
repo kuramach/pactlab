@@ -73,4 +73,6 @@ export interface PackMetricsInput {
   readonly evidence: readonly PackRuleEvidence[];
   /** The pact's history start (T-185): never ask for years before it. */
   readonly historyStartYear?: number | null;
+  /** Pack modules the pact switched on (T-199): a calculator adds a module's section only when it is on. */
+  readonly packModules?: readonly string[];
 }

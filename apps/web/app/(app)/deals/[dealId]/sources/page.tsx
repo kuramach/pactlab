@@ -14,6 +14,7 @@ import { isUuidParam } from '../../_lib/filters';
 import { describeLookback } from '../../_lib/lookback';
 import { LookbackField } from './lookback-field';
 import { setLookback } from './lookback-actions';
+import { setPackModules } from './module-actions';
 import { failureHint, HEALTH_TEXT, PROVIDER_LABELS, sourceHealth } from '../../_lib/sources';
 import { ApiState } from '../../_lib/states';
 import { keepParams, Pager, pagerLinks, readPage } from '../../../../_components/pager';
@@ -35,6 +36,45 @@ const SOURCE_LOOK = {
   DOCUMENTS: { icon: FileText, accent: 'rose' },
   INDUSTRY: { icon: Factory, accent: 'teal' },
 } as const satisfies Record<string, { icon: typeof Receipt; accent: Accent }>;
+
+/**
+ * The pack's optional modules (T-199): each one's words, whether it is on, and the switch. The API decides who may
+ * switch it and audits the change; off, the pact reads its industry pack as it is.
+ */
+function Modules({ plan, dealId, t }: { plan: SourcePlanResponse; dealId: string; t: I18n }) {
+  const c = t.m.sources.plan;
+  const words = t.m.pactWizard.party;
+  const modules = plan.modules ?? [];
+  if (modules.length === 0) return null;
+  const on = modules.filter((module) => module.on).map((module) => module.id);
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{c.modulesTitle}</CardTitle>
+        <CardDescription>{c.modulesHelp}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        {modules.map((module) => (
+          <form key={module.id} action={setPackModules.bind(null, dealId)} className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-border p-3 text-sm">
+            <span className="flex max-w-prose flex-col gap-1">
+              <span className="flex items-center gap-2 font-medium">
+                {module.id === 'AI_PLATFORM' ? words.aiPlatform : module.label}
+                <Badge variant={module.on ? 'calculation' : 'neutral'}>{module.on ? c.moduleOn : c.moduleOff}</Badge>
+              </span>
+              <span className="text-muted-foreground">{module.id === 'AI_PLATFORM' ? words.aiPlatformDetail : module.description}</span>
+            </span>
+            {(module.on ? on.filter((id) => id !== module.id) : [...on, module.id]).map((id) => (
+              <input key={id} type="hidden" name="module" value={id} />
+            ))}
+            <Button type="submit" variant={module.on ? 'outline' : 'default'} size="sm">
+              {module.on ? c.switchOff : c.switchOn}
+            </Button>
+          </form>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
 
 /** The checklist of sources this deal's seller type calls for, each with API and upload options. */
 function SourcePlan({ plan, dealId, t }: { plan: SourcePlanResponse; dealId: string; t: I18n }) {
@@ -238,6 +278,7 @@ export default async function DealSourcesPage({
       ) : null}
 
       {plan.kind === 'ok' ? <SourcePlan plan={plan.data} dealId={dealId} t={t} /> : null}
+      {plan.kind === 'ok' ? <Modules plan={plan.data} dealId={dealId} t={t} /> : null}
 
       {packTargets.length > 0 ? (
         <Card id="industry-data">

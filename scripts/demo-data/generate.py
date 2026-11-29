@@ -6,7 +6,7 @@ Usage: python3 scripts/demo-data/generate.py <out_dir>   (or scripts/demo-data/b
 Writes per dataset: README.md, invoice-lines.csv, <extract>.csv,
 vdr-index.csv, bidders.csv (the seller-side test), documents/*.md (PDFs are built afterwards by kit:build).
 """
-import csv, io, os, random, sys
+import csv, hashlib, io, json, os, random, sys
 from decimal import Decimal, ROUND_HALF_UP
 
 OUT = sys.argv[1]
@@ -93,6 +93,12 @@ class Dataset:
         self.pnl_step = []
         self.ask = None
         self.ask_note = None
+        # A variant of the pack's demo in a subfolder of each currency (T-199: pharma-biotech/<CUR>/ai-platform).
+        self.subdir = ''
+        self.extra_imports = {}    # file stem -> target label, after the pack's own (a module's imports)
+        self.start_extra = []      # lines under the Selling entity step (a module's switch)
+        self.code_step = []        # the code connection step, when a variant reads code
+        self.extra_files = []      # (file, what it is, upload it?) rows for the file table
 
     def amt(self, usd):
         return q(D(usd) * self.c['scale'])
@@ -160,7 +166,7 @@ class Dataset:
         ]
 
     def write(self):
-        d = os.path.join(OUT, self.pack, self.cur)
+        d = os.path.join(OUT, self.pack, self.cur, self.subdir)
         os.makedirs(os.path.join(d, 'documents'), exist_ok=True)
         cols = ['line_id', 'invoice_id', 'customer_id', 'customer_name', 'subscription_id', 'price_id', 'currency', 'amount', 'interval',
                 'interval_count', 'period_start', 'period_end', 'invoice_status', 'created']
@@ -284,7 +290,7 @@ class Dataset:
 
     def readme(self):
         """A click-by-click guide: every label below is exactly what Pactlab shows on screen."""
-        c, imports = self.cur, PACK_IMPORTS.get(self.pack, {})
+        c, imports = self.cur, {**PACK_IMPORTS.get(self.pack, {}), **self.extra_imports}
         label = COMPANY_TYPE_LABELS[self.pack]
         pdfs = [(name, desc, dc) for name, (_, desc, dc) in self.docs.items()]
         venture = self.pack == 'venture-raise'
@@ -312,7 +318,8 @@ class Dataset:
         out += ['1. Click **Start a Pact** (top right).',
                 f'2. **Name the Pact** — Pact name: `Project {self.brand.split()[0]}` · Base currency: **{c}** → **Next**.',
                 f'3. **Buying entity** — Legal or trading name: `{self.buyer}` · **Private** → **Next**.',
-                f'4. **Selling entity** — Legal or trading name: `{self.seller_name}` · **Private** · What kind of company is it?: **{label}** → **Next**.']
+                f'4. **Selling entity** — Legal or trading name: `{self.seller_name}` · **Private** · What kind of company is it?: **{label}**' + (' →' if self.start_extra else ' → **Next**.')]
+        out += self.start_extra
         if venture:
             out.append('5. **Asking price** — choose **Not known yet** (a raise has no asking price; you set your round on the **Raise** tab after the uploads) → **Next**.')
         else:
@@ -377,6 +384,9 @@ class Dataset:
                     '**You should see** on **Engineering**: the Brightwave team (six engineers and a product manager who files work but never commits), `billing/` maintained by one person, one engineer marked departed, and delivery slipping in the last two sprints. On **Findings**, two engineering drafts:', '',
                     '- **Single-contributor concentration in billing/** — one engineer wrote every billing change.',
                     '- **Commits attributed to unmatched or departed identities** — commits still arrive under an engineer who left in May.', '']
+        if self.code_step:
+            heading('Connect the code (Engineering)')
+            out += self.code_step
         if self.syndication_step:
             heading('Read the offering (Syndication tab)')
             out += self.syndication_step
@@ -419,6 +429,7 @@ class Dataset:
                 out.append(f'| `{name}.csv` | {desc} ({len(rows)} rows) | **No** — it is already inside `documents/99-data-room-extracts.pdf`, which you upload |')
         for name, desc, _ in pdfs:
             out.append(f'| `documents/{name}.pdf` | {desc} | **Yes** — documents step |')
+        out += [f'| `{name}` | {what} | {upload} |' for name, what, upload in self.extra_files]
         out += ['| `bidders.csv` | The three bidding firms for Part B: who to invite, what each asks and offers | **No** — read it while you follow Part B |',
                 '| `documents/*.md` | The text each PDF is built from | **No** — never |',
                 '| `vdr-index.csv` | Index of every file, as a data room would list it | **No** — reference only |']
@@ -1520,6 +1531,118 @@ No second source for Product A has been qualified.
     ds.notes = ds.notes + ['`invoice-lines.csv` runs January 2021 to September 2026, so each of FY2021–FY2025 is a complete year (five years of history, read side by side on **Finances**); the P&L\'s revenue lines tie to it year by year.',
                            'The P&L (`pnl.csv`) imports through Sources like any extract; the multi-year checks read every year it holds. A single year still imports: the trend then reports that year alone.',
                            'Pactlab checks documents, dates and consistency only: it never opines on efficacy, approvability or trial design.']
+
+# T-199: the AI-first biotech variant of the pharma demo (pharma-biotech/<CUR>/ai-platform), with the AI-platform
+# module on. Its synthetic repository is recorded once, here, as commit metadata only (pseudonymous authors, paths,
+# counts; never a line of source): packages/connectors/src/github/helixa-fixture.ts serves the same commits to the
+# GitHub fixture adapter, and apps/api/src/packs/pharma-platform.acceptance.api.test.ts checks the two agree.
+HELIXA_REPOSITORY = 'helixa/discovery-platform'
+HELIXA_MONTHS = [f'{y}-{m:02d}' for y in (2025, 2026) for m in range(1, 13)][:21]   # 2025-01 .. 2026-09
+# (author, top-level area, commits): ml-eng-01 alone maintains models/ and writes most of the code (planted (3)).
+HELIXA_PLAN = [('ml-eng-01', 'models', 126), ('ml-eng-01', 'pipelines', 42), ('ml-eng-02', 'pipelines', 21), ('ml-eng-02', 'data', 11),
+               ('ml-eng-02', 'infra', 4), ('sw-eng-01', 'api', 16), ('sw-eng-01', 'web', 8), ('sw-eng-02', 'web', 16), ('sw-eng-02', 'api', 8),
+               ('sw-eng-03', 'infra', 12), ('sw-eng-03', 'data', 11)]
+
+def helixa_snapshot():
+    authors = sorted({a for a, _, _ in HELIXA_PLAN})
+    commits = []
+    for author, area, count in HELIXA_PLAN:
+        for i in range(count):
+            month = HELIXA_MONTHS[(i * len(HELIXA_MONTHS)) // count]
+            day = 1 + ((i * 7 + authors.index(author) * 3) % 27)
+            at = f'{month}-{day:02d}T10:00:00.000Z'
+            commits.append({'sha': hashlib.sha1(f'{HELIXA_REPOSITORY}:{author}:{area}:{i}'.encode()).hexdigest(), 'authorIdentity': author, 'authorName': None,
+                            'authoredAt': at, 'committedAt': at, 'additions': 10 + (i * 7) % 40, 'deletions': (i * 3) % 15,
+                            'paths': [f'{area}/module_{i % 4}.py'], 'message': f'Update {area} (synthetic)'})
+    commits.sort(key=lambda c: c['sha'])
+    commits.sort(key=lambda c: c['authoredAt'], reverse=True)
+    return {'repository': HELIXA_REPOSITORY, 'defaultBranch': 'main', 'recordedAt': '2026-09-30T00:00:00.000Z',
+            'note': 'Synthetic commit metadata only: pseudonymous authors, paths and counts. No source code, sequences, structures or compounds.',
+            'commits': commits, 'identityMap': [{'identity': a, 'status': 'CURRENT', 'departedOn': None} for a in authors]}
+
+def pharma_ai(ds):
+    pharma(ds)
+    c = ds.cur
+    ds.subdir = 'ai-platform'
+    ds.summary = (f'{ds.company} is an AI-first biotech: a discovery platform (code, datasets and models) behind two development programmes, '
+                  'with royalties and supply revenue on two marketed products and two platform partnerships. The AI-platform variant of the pharma demo.')
+    # Platform partnerships (five years, T-184 pattern): a monthly collaboration fee from each partner, and the milestones they paid.
+    prng = random.Random(f'pharma-platform:{c}')
+    for i, (partner, base) in enumerate([('Orrin Biopharma', 60000), ('Veldt Therapeutics', 50000)]):
+        ds.customer(f'{ds.prefix}-plt-{i + 1:03d}', f'{partner} — platform collaboration (synthetic)',
+                    {mo: q(ds.amt(base) * (D(1) + D(prng.randint(-20, 20)) / 1000)) for mo in HIST_MONTHS + MONTHS})
+    milestones = {'2023-06': ('Orrin Biopharma', 1500000), '2024-09': ('Veldt Therapeutics', 1000000), '2025-03': ('Orrin Biopharma', 2000000)}
+    for k, (mo, (partner, amount)) in enumerate(milestones.items()):
+        ds.customer(f'{ds.prefix}-plm-{k + 1:03d}', f'{partner} — platform milestone (synthetic)', {mo: ds.amt(amount)})
+    # The ML lead sits on the R&D roster too, so the key-people check joins the key-scientist rule's roster.
+    ds.extracts['rd-roster'][1].append(['ML-01', 'Machine learning', '0', '0'])
+    company = ds.company
+    ds.ext('dataset-register', ['dataset_id', 'name', 'kind', 'source', 'owner', 'licence', 'commercial_use', 'human_subjects', 'consent_basis', 'version', 'size', 'storage'], [
+        ['DS-01', 'Helixa kinase assay results', 'assay_results', 'in_house', company, 'Proprietary (company-owned)', 'yes', 'no', '', 'v7', '480,000 records', 'Company cloud bucket (EU region)'],
+        ['DS-02', 'Public protein structures extract', 'protein_structures', 'public', 'Public structure archive (synthetic)', 'CC0-1.0', 'yes', 'no', '', '2026-06', '1.2 TB', 'Company cloud bucket (EU region)'],
+        ['DS-03', 'StructuraBase conformer library', 'compound_library', 'vendor', 'Structura Data Ltd (synthetic)', 'CC-BY-NC-4.0', 'no', 'no', '', '3.1', '9,000,000 conformers', 'Company cloud bucket (EU region)'],
+        ['DS-04', 'Orrin screening data', 'assay_results', 'partner', 'Orrin Biopharma (synthetic)', 'Orrin platform collaboration agreement', 'yes', 'no', '', '2025-11', '120,000 records', 'Partner environment'],
+        ['DS-05', 'Tumour omics cohort', 'omics', 'partner', 'Northfield University Hospital (synthetic)', 'Data sharing agreement DSA-2023-04', 'yes', 'yes', 'Broad research consent, ethics approval ETH-2023-117 (synthetic)', '2', '2,400 samples', 'Partner trusted research environment'],
+    ], 'Dataset register: what each dataset is, its source, owner, licence and consent basis (metadata only)')
+    ds.ext('model-register', ['model_id', 'name', 'purpose', 'commercial', 'training_datasets', 'weights', 'weights_licence', 'licence_source', 'owner', 'lead_ref',
+                              'claim', 'claimed_hit_rate', 'lab_tested', 'lab_confirmed', 'lab_evidence'], [
+        ['M-01', 'HelixGen', 'generative design', 'yes', 'DS-01; DS-03', 'in_house', '', '', company, 'ML-01', 'A 32% hit rate on novel kinase binders', '0.32', '50', '4', 'ASSAY-2025-031; ASSAY-2025-044'],
+        ['M-02', 'HelixFold-tuned', 'structure prediction', 'yes', 'DS-02; DS-04', 'third_party', 'Apache-2.0', 'LICENSE file in the vendor model release v2.1 (synthetic)', 'Foldwise Consortium (synthetic)', 'ML-01', '', '', '', '', ''],
+        ['M-03', 'ADMET-Screen', 'ADMET', 'yes', 'DS-01; DS-05', 'in_house', '', '', company, 'ML-02', 'A 20% hit rate on hepatotoxicity flags', '0.20', '40', '9', 'ASSAY-2026-007'],
+        ['M-04', 'TargetRank', 'target identification', 'no', 'DS-05', 'in_house', '', '', company, 'ML-01', '', '', '', '', ''],
+    ], 'Model register: purpose, training datasets, weights and licence, the validation claim and the lab evidence')
+    ds.extra_imports = {'dataset-register': 'Dataset register', 'model-register': 'Model register'}
+    ds.doc('08-platform-overview', f"""
+{company} — discovery platform overview (synthetic demo data).
+
+HelixGen, our generative design model, achieves a 32% hit rate on novel kinase binders.
+The platform is built on our own assay data and licensed compound libraries.
+""", 'Platform overview: the hit-rate claim for HelixGen')
+    ds.doc('09-data-licence-structura', f"""
+Data licence between Structura Data Ltd (synthetic) and {company} for the StructuraBase conformer library.
+
+The licence is granted under CC-BY-NC-4.0 for non-commercial research.
+""", 'Licence for the StructuraBase conformer library (DS-03)')
+    ds.doc('10-orrin-collaboration-agreement', f"""
+Platform collaboration agreement between Orrin Biopharma (synthetic) and {company}.
+
+Orrin grants {company} a non-exclusive, worldwide licence to use the Orrin screening data to train and commercialise {company}'s models.
+Collaboration fees are invoiced monthly; milestones are set out in Schedule 2.
+""", 'Orrin platform collaboration: data grant, fees and milestones')
+    ds.doc('11-cloud-compute-agreement', f"""
+Cloud compute agreement between {company} and Stratus Cloud (synthetic).
+
+The committed compute discount runs until 31 December 2032.
+""", 'Cloud compute commitment and its term')
+    # The repository, recorded once as metadata (above), and connected through the synthetic code connection.
+    snap = helixa_snapshot()
+    d = os.path.join(OUT, ds.pack, ds.cur, ds.subdir)
+    os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, 'repository-snapshot.json'), 'w').write(json.dumps(snap, indent=1) + '\n')
+    top = max((sum(n for a, _, n in HELIXA_PLAN if a == who), who) for who in {a for a, _, _ in HELIXA_PLAN})
+    total = sum(n for _, _, n in HELIXA_PLAN)
+    ds.start_extra = ['   Under the company type, tick **AI platform** (the company discovers or designs with AI) → **Next**.']
+    ds.code_step = ['Code comes through the GitHub connector, never as files. Local and dev Pactlab include the synthetic repository recorded in `repository-snapshot.json` (commit metadata only):', '',
+                    '1. Open the **Sources** tab → **Connect synthetic code and Jira data**.',
+                    f'2. Repository: **{HELIXA_REPOSITORY}** · Jira site: leave empty → **Connect and sync**.',
+                    '3. Pactlab opens **Engineering** when the sync finishes (a few seconds).', '',
+                    f'**You should see** on **Engineering**: five engineers, `models/` maintained by one person, and that person behind {pct(D(top[0]) / D(total))} of the {total} commits. On **Findings**, one engineering draft from the same analysis Software & SaaS runs:', '',
+                    '- **Single-contributor concentration in models/** — one engineer wrote every change to the models.', '']
+    ds.extra_files = [('repository-snapshot.json', f'The synthetic repository {HELIXA_REPOSITORY}: {total} commits as metadata (pseudonymous authors, paths, counts; no source)', '**No** — connect it on Sources (code step)')]
+    # The pharma findings, with the partner share recomputed now the platform lines are billed too, then the platform's.
+    _, share = ds.share_top()
+    ds.findings = [(t, f'Aldermoor Therapeutics accounts for both of the two largest revenue lines; the royalty line alone is {pct(share)} of September 2026 revenue.') if t == 'Partner concentration' else (t, w) for t, w in ds.findings]
+    lab = D(4) / D(50)
+    ds.findings += [
+        ('Non-commercial dataset feeds a commercial model: DS-03', '`dataset-register.csv` — the StructuraBase conformer library is held under CC-BY-NC-4.0 (commercial use: no), and `model-register.csv` lists it in the training data of HelixGen (M-01), used commercially.'),
+        ('Lab results fall short of the AI claim: M-01', f'`model-register.csv` claims a 32% hit rate for HelixGen (also in `documents/08-platform-overview.pdf`); the lab confirmed 4 of 50 tested ({pct(lab)}, ASSAY-2025-031 and ASSAY-2025-044).'),
+        ('Platform code concentrated in one or two engineers', f'one pseudonymous contributor wrote {pct(D(top[0]) / D(total))} of the {total} commits in {HELIXA_REPOSITORY} (needs the code step).'),
+        ('Platform models depend on one ML lead: ML-01', '`model-register.csv` — ML-01 leads 3 of the 4 models, and `rd-roster.csv` lists ML-01 too; no retention agreement is on file.'),
+    ]
+    ds.notes = ds.notes + ['The AI-platform module is off on every pharma pact unless ticked: off, this folder reads exactly as the pharma demo does; on, it adds the dataset and model registers, the code sources and the platform checks.',
+                           '`pnl.csv` is the product business\'s P&L. The platform\'s partnership revenue (collaboration fees and milestones) is billed in `invoice-lines.csv` and read on its own line on **Finances**, beside the pipeline and never blended into it.',
+                           'The registers are metadata only: Pactlab never receives, stores, prompts or embeds the datasets, sequences, structures or compounds themselves.',
+                           'Clear on purpose: DS-05 is human-subject data with a recorded consent basis; HelixFold-tuned\'s third-party weights are Apache-2.0, read at the release\'s licence file; ADMET-Screen\'s lab results support its claim; the compute discount runs past the hold; neither platform partner holds most of the collaboration revenue.']
 
 def ecommerce(ds):
     ds.kind, ds.kind_label = 'channel_payout', 'sales-channel payout'
@@ -3514,6 +3637,8 @@ PACKS = [
     ('startup-spv', 'Halyard Syndicate', spv),
 ]
 
+VARIANTS = [('pharma-biotech', 'Helixa Biosciences', pharma_ai)]
+
 if __name__ == '__main__':
     built = []
     for slug, brand, fn in PACKS:
@@ -3522,4 +3647,11 @@ if __name__ == '__main__':
             fn(ds)
             ds.write()
             built.append((slug, cur, ds.company, ds.line_count, len(ds.findings)))
+    # Variants in a subfolder of a pack's currency folders (T-199).
+    for slug, brand, fn in VARIANTS:
+        for cur in CUR:
+            ds = Dataset(slug, cur, brand, 'x')
+            fn(ds)
+            ds.write()
+            built.append((f'{slug}/{ds.subdir}', cur, ds.company, ds.line_count, len(ds.findings)))
     for b in built: print(*b, sep='\t')

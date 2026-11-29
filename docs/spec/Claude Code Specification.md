@@ -1487,6 +1487,11 @@ Five further packs in two clusters. Hotels, multifamily and commercial property 
 - **Guardrail:** documents, dates and consistency only; never efficacy, approvability or trial design.
 - **Fixtures and acceptance:** `pactlab-demo-data/pharma-biotech/{USD,EUR,GBP}` — planted (a) the lead asset claimed Phase 2 against a Phase 1 registry record, (b) the key patent expiring 18 months after close, (c) a milestone due at the next phase start missing from the seller's model, (d) R&D flat across FY2023–FY2025 while the timeline claims acceleration surface as cited drafts once (`apps/api/src/packs/pharma.acceptance.api.test.ts`).
 
+
+**5c. Pharma / biotech — the AI-platform module amendment (T-199, ADR 0078, 2026-11-29)**
+
+An optional module, switched on per pact (`deals.pack_modules`, audited): an AI-first biotech's code (the Software & SaaS code sources and analyses, by reference; Rule 5 holds), a dataset register and a model register (metadata only; files carrying sequences, structures or compounds are refused), and deterministic checks for data rights, provenance, lab validation, third-party model licences, the ML engineers the code and models depend on, compute ending inside the hold and platform partner concentration. The pharma calculator gains a platform section; platform revenue sits beside the pipeline DCF, never blended. Off, a pharma pact is unchanged. Demo: `pharma-biotech/<CUR>/ai-platform` (Helixa Biosciences) with three planted defects.
+
 **6. E-commerce / DTC**
 
 - Aggregator and roll-up deals for consumer brands; smaller average deal sizes.

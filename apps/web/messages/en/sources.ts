@@ -48,6 +48,12 @@ export const sources = {
     uploadStatus: { UPLOADED: 'Not imported yet', IMPORTED: 'Imported', WITHDRAWN: 'Deleted', PURGED: 'Cancelled', REJECTED: 'Rejected' },
   },
   plan: {
+    modulesTitle: 'Modules',
+    modulesHelp: 'A module adds sources, imports and checks to this pact. Off, the pact reads its industry pack as it is.',
+    moduleOn: 'On',
+    moduleOff: 'Off',
+    switchOn: 'Switch on',
+    switchOff: 'Switch off',
     title: 'Sources to collect',
     connectedOf: '{connected} of {total} connected',
     forType: ' · for {type}',

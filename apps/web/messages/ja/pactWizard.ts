@@ -47,6 +47,9 @@ export const pactWizard: Localized<typeof source> = {
     preview: 'プレビュー',
     fullPack: 'フルパック',
     packPlanned: 'パック予定',
+    modules: 'オプションのモジュール',
+    aiPlatform: 'AIプラットフォーム',
+    aiPlatformDetail: 'AIで創薬・設計を行う企業：コード、データセット台帳とモデル台帳も読み込み、データの権利、モデルのライセンス、ラボでの検証、主要エンジニアを確認します。',
   },
   asking: {
     known: '希望価格があります',

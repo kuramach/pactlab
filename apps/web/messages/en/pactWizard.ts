@@ -44,6 +44,9 @@ export const pactWizard = {
     preview: 'Preview',
     fullPack: 'Full pack',
     packPlanned: 'Pack planned',
+    modules: 'Optional module',
+    aiPlatform: 'AI platform',
+    aiPlatformDetail: 'The company discovers or designs with AI: also read its code, its dataset and model registers, and check data rights, model licences, lab validation and key engineers.',
   },
   asking: {
     known: 'We have an asking price',

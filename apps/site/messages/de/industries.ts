@@ -147,6 +147,7 @@ export const industries: Catalog['industries'] = {
       { title: 'Verpflichtungen neu berechnet', body: 'Meilensteine, Lizenzgebühren und Entgelte aus den Verträgen gelesen und im Modell des Verkäufers gesucht.' },
       { title: 'Abhängigkeiten', body: 'Fertigung aus einer einzigen Quelle aus den Lieferverträgen und Konzentration auf Schlüsselwissenschaftler aus der Personalliste.' },
       { title: 'Fünf Jahre Historie', body: 'Der abgerechnete Umsatz jedes Produkts und die F&E-Ausgaben je Jahr neben der GuV, jeweils mit der Zahl der Jahre, auf denen eine Zahl beruht; ein fehlendes Jahr wird beim Verkäufer angefragt.' },
+      { title: 'Das KI-Plattform-Modul', body: 'Für ein Unternehmen, das mit KI forscht oder entwirft, je Pact einschaltbar: sein Code über denselben GitHub-Konnektor und dieselben Analysen wie bei Software & SaaS sowie sein Datensatz- und Modellregister, geprüft auf Datenrechte, Herkunft, Modelllizenzen, Laborvalidierung, Schlüsselingenieure und Plattformumsatz. Nur Metadaten: kein Quellcode, keine Sequenzen, Strukturen oder Verbindungen werden gespeichert.' },
     ],
   },
   'ecommerce-dtc': {

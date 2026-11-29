@@ -1,3 +1,4 @@
+import { moduleSources } from '../packs/modules';
 import { PACKS } from '../packs/registry';
 import { COMPANY_TYPE_LABELS, type CompanyType } from './types';
 
@@ -129,10 +130,15 @@ const SOURCES_BY_TYPE: Readonly<Record<CompanyType, readonly SourceKind[]>> = {
 const hasIndustryExtracts = (companyType: CompanyType) =>
   companyType !== 'OTHER' && PACKS[companyType].importTargets.some((target) => target !== 'BILLING_INVOICE_LINE');
 
-/** Which sources to switch on for a seller of this type. Pure data; never branches on mode. */
-export function sourcesFor(companyType: CompanyType): SourcePlan {
+/**
+ * Which sources to switch on for a seller of this type, and for the pack modules the pact has on (T-199: the
+ * AI-platform module adds code and delivery, the Software & SaaS sources as they are). Pure data; never
+ * branches on mode.
+ */
+export function sourcesFor(companyType: CompanyType, packModules: readonly string[] = []): SourcePlan {
   const packAvailable = companyType !== 'OTHER' && PACKS[companyType].built;
   const label = COMPANY_TYPE_LABELS[companyType];
+  const added: readonly SourceKind[] = moduleSources(companyType, packModules);
   return {
     companyType,
     packAvailable,
@@ -142,7 +148,9 @@ export function sourcesFor(companyType: CompanyType): SourcePlan {
         ? 'No industry pack applies. Billing and documents are read as they are.'
         : `The ${label} industry pack is planned. Until it ships, these core sources are read as they are, without sector-specific checks.`,
     // A built pack that imports sector extracts adds them as their own source to collect.
-    sources: [...SOURCES_BY_TYPE[companyType], ...(packAvailable && hasIndustryExtracts(companyType) ? (['INDUSTRY'] as const) : [])].map((kind) => DEFINITIONS[kind]),
+    sources: SOURCE_KINDS.filter((kind) =>
+      kind === 'INDUSTRY' ? packAvailable && hasIndustryExtracts(companyType) : SOURCES_BY_TYPE[companyType].includes(kind) || added.includes(kind),
+    ).map((kind) => DEFINITIONS[kind]),
   };
 }
 

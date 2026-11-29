@@ -126,6 +126,7 @@ export async function startLinkedPact(dealId: string): Promise<void> {
     linkedSale: { organizationId: pact.organizationId, dealId: pact.dealId },
     // The winner's organization default prices it (T-105).
     persona: null,
+    packModules: [],
   };
   const started = await dealsApi.startPact(command);
   if (started.kind === 'conflict') redirect('/deals?outcome=already-linked');

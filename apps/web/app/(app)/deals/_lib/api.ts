@@ -49,6 +49,8 @@ export interface DealListItem {
   /** When the live period ends, and whether it has: then the pact is read-only (T-087b). */
   liveUntil?: DealSummary['liveUntil'];
   readOnly?: DealSummary['readOnly'];
+  /** Pack modules the pact switched on (T-199). */
+  packModules?: DealSummary['packModules'];
 }
 
 export interface EvidencePage {

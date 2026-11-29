@@ -47,6 +47,9 @@ export const pactWizard: Localized<typeof source> = {
     preview: 'Aperçu',
     fullPack: 'Pack complet',
     packPlanned: 'Pack prévu',
+    modules: 'Module facultatif',
+    aiPlatform: 'Plateforme d’IA',
+    aiPlatformDetail: 'L’entreprise découvre ou conçoit avec l’IA : lire aussi son code, ses registres de jeux de données et de modèles, et vérifier les droits sur les données, les licences des modèles, la validation en laboratoire et les ingénieurs clés.',
   },
   asking: {
     known: 'Nous avons un prix demandé',

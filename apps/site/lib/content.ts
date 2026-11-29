@@ -605,6 +605,7 @@ export const INDUSTRIES: readonly Industry[] = [
       { icon: 'Calculator', title: 'Obligations recomputed', body: 'Milestones, royalties and fees read from the agreements and looked for in the seller’s model.' },
       { icon: 'Link2', title: 'Dependence', body: 'Single-source manufacturing from the supply agreements, and key-scientist concentration from the roster.' },
       { icon: 'TrendingUp', title: 'Five years of history', body: 'Each product’s billed revenue and R&D by year, beside the P&L, with how many years each figure rests on; a missing year is asked of the seller.' },
+      { icon: 'Database', title: 'The AI-platform module', body: 'For a company that discovers or designs with AI, switched on per pact: its code through the same GitHub connector and analyses as Software & SaaS, and its dataset and model registers, checked for data rights, provenance, model licences, lab validation, key engineers and platform revenue. Metadata only: no source code, sequences, structures or compounds are kept.' },
     ],
   },
   {

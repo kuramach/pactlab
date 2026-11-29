@@ -133,8 +133,8 @@ export function dealGroup(section: string): DealGroup {
 }
 
 /** Only the sections this pact needs (batch 2): the rule table in @pactlab/domain decides. */
-const visible = (sections: readonly DealSection[], companyType: CompanyType | null, sellerLed = false) =>
-  sections.filter((section) => sectionApplies(section.path, { companyType, initiatedBy: sellerLed ? 'SELLER' : 'BUYER' }));
+const visible = (sections: readonly DealSection[], companyType: CompanyType | null, sellerLed = false, packModules: readonly string[] = []) =>
+  sections.filter((section) => sectionApplies(section.path, { companyType, initiatedBy: sellerLed ? 'SELLER' : 'BUYER', packModules }));
 
 /** Four tabs across the deal, and the open tab's sections beneath them; sub-pages keep their section highlighted. */
 /** Sections only the pact's own side ever sees, not even as a tab name (T-118). */
@@ -145,6 +145,7 @@ const OWN_SIDE_ONLY = new Set(['/ic', '/confirmation', '/seller', '/criticals', 
 export function DealTabs({
   dealId,
   companyType = null,
+  packModules = [],
   sellerLed = false,
   counterparty = false,
   pendingSuggestions = null,
@@ -152,6 +153,8 @@ export function DealTabs({
 }: {
   dealId: string;
   companyType?: CompanyType | null;
+  /** Pack modules the pact switched on (T-199): the AI-platform module adds Engineering to a pharma pact. */
+  packModules?: readonly string[];
   sellerLed?: boolean;
   counterparty?: boolean;
   /** Suggestions waiting; null hides the section (no app can connect, or not the caller's to decide). */
@@ -161,7 +164,7 @@ export function DealTabs({
   const label = (section: DealSection) => words.sections[section.path as keyof DealTabWords['sections']] ?? section.label;
   const active = dealSection(dealId, usePathname());
   const group = dealGroup(active);
-  const sections = visible(group.sections, companyType, sellerLed)
+  const sections = visible(group.sections, companyType, sellerLed, packModules)
     .filter((section) => !counterparty || !OWN_SIDE_ONLY.has(section.path))
     .filter((section) => !SELLER_PARTY_ONLY.has(section.path) || (sellerLed ? !counterparty : counterparty))
     .filter((section) => section.path !== '/suggestions' || pendingSuggestions !== null || active === '/suggestions')
@@ -171,7 +174,7 @@ export function DealTabs({
       <TabNav
         label={words.label}
         items={DEAL_GROUPS.map((entry) => ({
-          href: `/deals/${dealId}${visible(entry.sections, companyType, sellerLed)[0]?.path ?? ''}`,
+          href: `/deals/${dealId}${visible(entry.sections, companyType, sellerLed, packModules)[0]?.path ?? ''}`,
           label: words.groups[entry.key],
           active: entry.key === group.key,
         }))}

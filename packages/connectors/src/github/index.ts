@@ -14,6 +14,7 @@ export * from './live.adapter';
 export * from './messages';
 export * from './types';
 export { GITHUB_FIXTURES } from './fixture-data';
+export { HELIXA_REPOSITORY, helixaRepository } from './helixa-fixture';
 
 /** The only place that looks at mode; callers see the normalized adapter. */
 export function createGitHubAdapter(

@@ -15,6 +15,8 @@ export interface DealRecord {
   initiatedBy: string;
   /** T-174b: the pact's working language (`en | de | fr | ja`); null follows the organization. */
   workingLanguage: string | null;
+  /** T-199: pack modules the pact switched on (e.g. `AI_PLATFORM`); empty leaves the pack as it is. */
+  packModules: string[];
   /** When the pact's live period ends (T-087); null for a pact without one. Past it, the pact is read-only (T-087b). */
   liveUntil: Date | null;
   createdAt: Date;
@@ -31,6 +33,7 @@ const dealSelect = {
   status: true,
   baseCurrency: true,
   workingLanguage: true,
+  packModules: true,
   liveUntil: true,
   createdAt: true,
 } as const;
@@ -88,7 +91,7 @@ export const deals = {
   async update(
     tx: TransactionClient,
     dealId: string,
-    input: Partial<Pick<DealRecord, 'name' | 'targetName' | 'stage' | 'status' | 'workingLanguage'>>,
+    input: Partial<Pick<DealRecord, 'name' | 'targetName' | 'stage' | 'status' | 'workingLanguage' | 'packModules'>>,
   ): Promise<DealRecord | null> {
     const updated = await tx.deal.updateMany({ where: { id: dealId }, data: input });
     return updated.count === 0 ? null : deals.get(tx, dealId);

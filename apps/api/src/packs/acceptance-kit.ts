@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { addSyntheticDealMember, createSyntheticTenant, startTestDatabase, type SyntheticTenant, type TestDatabase } from '@pactlab/db/testing';
-import { IMPORT_TARGET_DEFINITIONS, newId, PACK_IDS, PACKS, type PackId } from '@pactlab/domain';
+import { IMPORT_TARGET_DEFINITIONS, newId, PACK_IDS, PACKS, packWithModules, type PackId, type PackModuleId } from '@pactlab/domain';
 import type { ClaudeGateway } from '@pactlab/ai';
 import type { MarketRentProvider, PropertyPhotoProvider, PropertyRecordProvider } from '@pactlab/connectors';
 import { createLogger } from '@pactlab/observability';
@@ -70,13 +70,14 @@ export function pdfOf(markdown: string): Buffer {
   return Buffer.from(syntheticPdf(markdown.split(/^---page---$/m).map((page) => wrap(page.trim()))));
 }
 
-export async function startAcceptanceDeal(packId: PackId, currency: string, options: { dataClasses?: Record<string, string>; gateway?: ClaudeGateway; marketRents?: MarketRentProvider | null; propertyRecords?: PropertyRecordProvider | null; propertyPhotos?: PropertyPhotoProvider | null; initiatedBy?: 'SELLER' } = {}): Promise<AcceptanceDeal> {
+export async function startAcceptanceDeal(packId: PackId, currency: string, options: { dataClasses?: Record<string, string>; gateway?: ClaudeGateway; marketRents?: MarketRentProvider | null; propertyRecords?: PropertyRecordProvider | null; propertyPhotos?: PropertyPhotoProvider | null; initiatedBy?: 'SELLER'; variant?: string; packModules?: PackModuleId[] } = {}): Promise<AcceptanceDeal> {
   const repo = resolve(import.meta.dirname, '../../../..');
   const out = mkdtempSync(join(tmpdir(), `pactlab-${packId.toLowerCase()}-`));
   const run = spawnSync('python3', [join(repo, 'scripts/demo-data/generate.py'), out], { encoding: 'utf8' });
   if (run.status !== 0) throw new Error(`generate.py failed: ${run.stderr}`);
   const pack = PACKS[packId];
-  const folder = join(out, pack.slug, currency);
+  // A variant of the pack's demo lives in a subfolder of each currency (T-199: pharma-biotech/<CUR>/ai-platform).
+  const folder = join(out, pack.slug, currency, options.variant ?? '');
   const storeDir = mkdtempSync(join(tmpdir(), 'pactlab-acceptance-uploads-'));
 
   const db: TestDatabase = await startTestDatabase();
@@ -115,6 +116,7 @@ export async function startAcceptanceDeal(packId: PackId, currency: string, opti
     // A seller-led sale (T-196): the seller holds the pact and names no buyer.
     ...(options.initiatedBy === 'SELLER' ? { initiatedBy: 'SELLER', buyer: null } : { buyer: { name: 'Alpha Capital', ownership: 'PRIVATE' } }),
     seller: { name: `${pack.label} target (synthetic)`, ownership: 'PRIVATE', companyType: packId },
+    ...(options.packModules ? { packModules: options.packModules } : {}),
   });
   expect(pact.status, JSON.stringify(pact.body)).toBe(201);
   const dealId = pact.body['id'] as string;
@@ -137,7 +139,7 @@ export async function startAcceptanceDeal(packId: PackId, currency: string, opti
     expect(imported.status, `${file}: ${JSON.stringify(imported.body)}`).toBe(200);
     expect(imported.body['syncRun'], file).toMatchObject({ status: 'SUCCEEDED', issuesCount: 0 });
   };
-  for (const target of pack.importTargets) await importCsv(IMPORT_TARGET_DEFINITIONS[target].fileName, target);
+  for (const target of packWithModules(packId, options.packModules ?? []).importTargets) await importCsv(IMPORT_TARGET_DEFINITIONS[target].fileName, target);
   const documents: Record<string, string> = {};
   for (const file of readdirSync(join(folder, 'documents')).filter((name) => name.endsWith('.md'))) {
     const uploaded = await call('POST', `/v1/deals/${dealId}/documents`, 'lead', {

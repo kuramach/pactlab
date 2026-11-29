@@ -51,6 +51,12 @@ export const sources: Localized<typeof source> = {
     uploadStatus: { UPLOADED: 'Noch nicht importiert', IMPORTED: 'Importiert', WITHDRAWN: 'Gelöscht', PURGED: 'Abgebrochen', REJECTED: 'Abgelehnt' },
   },
   plan: {
+    modulesTitle: 'Module',
+    modulesHelp: 'Ein Modul fügt diesem Pact Quellen, Importe und Prüfungen hinzu. Aus liest der Pact sein Branchenpaket unverändert.',
+    moduleOn: 'An',
+    moduleOff: 'Aus',
+    switchOn: 'Einschalten',
+    switchOff: 'Ausschalten',
     title: 'Zu sammelnde Quellen',
     connectedOf: '{connected} von {total} verbunden',
     forType: ' · für {type}',

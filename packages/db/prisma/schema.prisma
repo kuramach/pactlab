@@ -157,6 +157,8 @@ enum ImportTarget {
   PHARMA_TRIAL_REGISTRY
   PHARMA_OBLIGATIONS
   PHARMA_RD_ROSTER
+  PHARMA_DATASET_REGISTER
+  PHARMA_MODEL_REGISTER
   ECOMMERCE_COHORTS
   ECOMMERCE_AD_SPEND
   ECOMMERCE_CHANNEL_ORDERS
@@ -653,6 +655,8 @@ model Deal {
   historyStartYear     Int?            @map("history_start_year")
   /// T-174b: the language the pact's emails and documents are written in when the reader chose none; null follows the organization.
   workingLanguage      String?         @map("working_language")
+  /// T-199: optional pack modules switched on for this pact (`AI_PLATFORM` on a pharma pact); empty leaves the pack as it is. Audited.
+  packModules          String[]        @default([]) @map("pack_modules")
   /// Set when the deal lead deletes the deal (status DELETED); one-way.
   deletedAt            DateTime?       @map("deleted_at") @db.Timestamptz(3)
   deletedBy            String?         @map("deleted_by") @db.Uuid
