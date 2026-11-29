@@ -114,7 +114,7 @@ SSO is priced **per org, never per pact**. The cost drivers are per-connection a
 
 ## Local market price books (researched, approved 2026-11-28)
 
-Kumar approved these books on 2026-11-28. Method: each book is priced against the local alternative — what a financial due diligence / QoE engagement costs in that market — keeping Pactlab's positioning (a total at or below the cost of the diligence workstream alone) rather than holding USD revenue constant. FX snapshot 28 Nov 2026: £1 = $1.310 · €1 = $1.094 · $1 = ¥159.5 · $1 = ₹93.0 · $1 = C$1.425 · A$1 = $0.665. Books are keyed by **market**, not currency alone: Germany and France share the euro and have different books, because French FDD fees run structurally 20–30% below German ones. Execution is T-195.
+Kumar approved these books on 2026-11-28. Method: each book is priced against the local alternative — what a financial due diligence / QoE engagement costs in that market — keeping Pactlab's positioning (a total at or below the cost of the diligence workstream alone) rather than holding USD revenue constant. FX snapshot 28 Nov 2026: £1 = $1.310 · €1 = $1.094 · $1 = ¥159.5 · $1 = ₹93.0 · $1 = C$1.425 · A$1 = $0.665. Books are keyed by **market**, not currency alone: Germany and France share the euro and have different books, because French FDD fees run structurally 20–30% below German ones. Executed in T-195: each is version 1 of its market's live book.
 
 | Market | Local diligence anchor | Fixed fee | Variable cap | Pilot | Total on a $100M-equivalent deal |
 |---|---|---|---|---|---|
@@ -134,6 +134,8 @@ Kumar approved these books on 2026-11-28. Method: each book is priced against th
 - **India:** first ₹200 crore / ₹200–800 crore / above ₹800 crore — rebuilt in crore because the Indian mid-market lives at ₹50–500 crore and USD thresholds misfire. Worked: ₹100-crore deal → ₹7,00,000 (~$7,500); the $100M-equivalent (₹930 crore) hits the cap → ₹22,00,000. A straight conversion (₹4.65 lakh fixed; ₹30.2 lakh on a $100M deal) was rejected: it prices at 2–6× a quality boutique's entire FDD fee.
 - **Canada:** first C$35M / C$35–140M / above C$140M. Worked: C$15M deal → C$15,000.
 - **Australia:** first A$40M / A$40–150M / above A$150M. Worked: A$15M deal → A$15,000.
+
+**Exact quotes (T-195):** the table's $100M-equivalent totals for the UK, Germany, France and Australia are the books' quotes rounded to the nearest hundred. At the console's $100M-equivalent sizes (£76.3M, €91.4M, A$150.4M) the books quote exactly £25,260, €30,280 (Germany), €29,280 (France) and A$49,540; Japan (¥4,745,000), India (₹22,00,000) and Canada (C$46,250) are exact as printed. Every small-deal total is exact.
 
 **Notes:** five of the seven markets sit at or near the converted USD book once rounded — their local alternatives cost about what the US one does. France (a lower EUR book) and India (a rebuilt book) are the two genuine localizations. Evidence: published fee guides/provider lists for the UK, Germany, France, Australia and India; boutique list prices for Canada (no published fee survey exists); Japanese-language fee guides for Japan. The yen and rupee are both historically weak at the snapshot — revisit the JPY and INR books if either strengthens materially.
 

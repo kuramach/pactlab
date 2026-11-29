@@ -1,0 +1,415 @@
+{
+  "version": 1,
+  "title": "Pactlab reseller certification",
+  "administration": {
+    "draw": 25,
+    "passPercent": 80,
+    "timeLimitMinutes": 30,
+    "cooldownHours": 24,
+    "strata": [
+      {
+        "section": "B",
+        "min": 5
+      },
+      {
+        "section": "D",
+        "min": 5
+      }
+    ],
+    "remainder": [
+      "A",
+      "C"
+    ]
+  },
+  "sections": [
+    {
+      "id": "A",
+      "title": "Product basics",
+      "module": 1
+    },
+    {
+      "id": "B",
+      "title": "Pricing",
+      "module": 2
+    },
+    {
+      "id": "C",
+      "title": "Referrals and commissions",
+      "module": 3
+    },
+    {
+      "id": "D",
+      "title": "Rules of the road",
+      "module": 4
+    }
+  ],
+  "questions": [
+    {
+      "id": "A1",
+      "section": "A",
+      "prompt": "What is Pactlab?",
+      "options": [
+        "A virtual data room",
+        "A deal platform for PE and corporate development covering diligence, valuation, terms and closing",
+        "A valuation opinion service",
+        "A broker network"
+      ],
+      "answer": 1,
+      "rationale": "Module 1. Pactlab manages and executes acquisitions end to end."
+    },
+    {
+      "id": "A2",
+      "section": "A",
+      "prompt": "Pactlab's tagline is:",
+      "options": [
+        "Deals, done faster",
+        "AI rigor. Human judgment.",
+        "Diligence on autopilot",
+        "The data room, reinvented"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "A3",
+      "section": "A",
+      "prompt": "What is a \"pack\" in Pactlab?",
+      "options": [
+        "A bundle of reseller marketing assets",
+        "An industry-specific diligence configuration — metrics, expected documents and typical defects for a company type",
+        "A discount bundle for multiple deals",
+        "A data-room export format"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "A4",
+      "section": "A",
+      "prompt": "Who is Pactlab's buyer?",
+      "options": [
+        "Sellers preparing to exit",
+        "PE firms and corporate acquirers running acquisitions",
+        "Brokers listing businesses",
+        "Anyone who wants a valuation opinion"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "A5",
+      "section": "A",
+      "prompt": "In Pactlab's flow, findings connect to:",
+      "options": [
+        "Marketing reports",
+        "Valuation, and from valuation to proposed deal terms",
+        "The reseller dashboard",
+        "Public benchmarks only"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "A6",
+      "section": "A",
+      "prompt": "A prospect is acquiring a dental-clinic chain. Your first qualifying question is:",
+      "options": [
+        "Their budget ceiling",
+        "What kind of company they're acquiring — and whether a pack covers it",
+        "Their preferred payment method",
+        "How many resellers they've spoken to"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "B1",
+      "section": "B",
+      "prompt": "A deal with an enterprise value of $10M prices at:",
+      "options": [
+        "$5,000",
+        "$7,500",
+        "$10,000",
+        "$15,000"
+      ],
+      "answer": 2,
+      "rationale": "$5,000 + 5 bps × $10M ($5,000)."
+    },
+    {
+      "id": "B2",
+      "section": "B",
+      "prompt": "A deal with an enterprise value of $30M prices at:",
+      "options": [
+        "$17,500",
+        "$18,500",
+        "$20,000",
+        "$32,500"
+      ],
+      "answer": 1,
+      "rationale": "$5,000 + $12,500 (5 bps on $25M) + $1,000 (2 bps on $5M)."
+    },
+    {
+      "id": "B3",
+      "section": "B",
+      "prompt": "A deal with an enterprise value of $100M prices at:",
+      "options": [
+        "$27,500",
+        "$30,000",
+        "$32,500",
+        "$55,000"
+      ],
+      "answer": 2,
+      "rationale": "$5,000 + $12,500 + $15,000 (2 bps on $75M)."
+    },
+    {
+      "id": "B4",
+      "section": "B",
+      "prompt": "A deal with an enterprise value of $500M prices at:",
+      "options": [
+        "$72,500",
+        "$55,000",
+        "$50,000",
+        "$105,000"
+      ],
+      "answer": 1,
+      "rationale": "variable would be $67,500 but is capped at $50,000; total $55,000."
+    },
+    {
+      "id": "B5",
+      "section": "B",
+      "prompt": "A pilot deal prices at:",
+      "options": [
+        "$5,000 fixed + variable",
+        "$5,000 flat, no variable",
+        "$2,500 flat",
+        "Free"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "B6",
+      "section": "B",
+      "prompt": "A client asks whether the variable is charged on the final closing price if the deal value changes after purchase. The correct answer:",
+      "options": [
+        "Yes, there's a true-up at closing",
+        "The price is based on the deal value declared at purchase; there is no post-hoc true-up",
+        "Only if the value goes up",
+        "Only if the value goes down"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "B7",
+      "section": "B",
+      "prompt": "At checkout, a promo code and a partner code are:",
+      "options": [
+        "The same thing",
+        "Mutually exclusive — only one can be used",
+        "Distinct: promo changes the price; the partner code records attribution; both can be used and are itemized separately",
+        "Entered by Pactlab staff only"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "C1",
+      "section": "C",
+      "prompt": "Attribution in the reseller program is:",
+      "options": [
+        "Last-touch wins",
+        "Split between all resellers who touched the client",
+        "First-tag-wins",
+        "Decided case by case by Pactlab"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "C2",
+      "section": "C",
+      "prompt": "A client collected payment of $20,000 in year one came through you. Your commission is:",
+      "options": [
+        "$1,000",
+        "$2,000",
+        "$3,000",
+        "$4,000"
+      ],
+      "answer": 2,
+      "rationale": "15% of collected revenue in year one."
+    },
+    {
+      "id": "C3",
+      "section": "C",
+      "prompt": "Commission accrues:",
+      "options": [
+        "When a quote is issued",
+        "When an invoice is sent",
+        "When payment is collected, on the amount collected after discounts",
+        "At contract signature"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "C4",
+      "section": "C",
+      "prompt": "A client's payment is refunded 20 days after it was collected. Your commission on it:",
+      "options": [
+        "Is kept in full",
+        "Is clawed back",
+        "Is halved",
+        "Converts to credit"
+      ],
+      "answer": 1,
+      "rationale": "the clawback window is 30 days."
+    },
+    {
+      "id": "C5",
+      "section": "C",
+      "prompt": "The same refund happens 45 days after collection. Your commission:",
+      "options": [
+        "Is clawed back",
+        "Is yours to keep",
+        "Is held for a year",
+        "Is donated to the client's next deal"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "C6",
+      "section": "C",
+      "prompt": "The commission schedule across years is:",
+      "options": [
+        "10% / 10% / 10%",
+        "15% / 10% / 5%",
+        "20% / 15% / 10%",
+        "5% / 10% / 15%"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "C7",
+      "section": "C",
+      "prompt": "A client who comes through a reseller receives in year one:",
+      "options": [
+        "5% off",
+        "15% off",
+        "10% off",
+        "A free pilot"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "C8",
+      "section": "C",
+      "prompt": "Payouts are made through:",
+      "options": [
+        "Wire transfer on request",
+        "Stripe Connect",
+        "Monthly cheque",
+        "Credit against future deals"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "C9",
+      "section": "C",
+      "prompt": "A client asks what commission you earn. You:",
+      "options": [
+        "Tell them — transparency builds trust",
+        "Quote a lower figure",
+        "Decline politely — commission terms are private and never quoted to clients",
+        "Refer them to the public pricing page, which lists commissions"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "D1",
+      "section": "D",
+      "prompt": "A client offers to email you their target's financial statements \"so you can take a look.\" You:",
+      "options": [
+        "Accept — it helps you sell",
+        "Accept but don't open them",
+        "Decline, direct them to upload the documents into their pact in Pactlab, and notify Pactlab",
+        "Ask them to send a summary instead"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "D2",
+      "section": "D",
+      "prompt": "Which of these may a reseller receive?",
+      "options": [
+        "A client's findings report",
+        "Data-room access for a live deal",
+        "Neither — resellers never receive diligence content",
+        "Findings, if the client consents in writing"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "D3",
+      "section": "D",
+      "prompt": "A prospect asks: \"How many deals ran through Pactlab last quarter?\" It's not in your kit. You:",
+      "options": [
+        "Give a plausible estimate",
+        "Say you don't state figures outside the provided materials and offer to confirm with Pactlab",
+        "Quote an industry average as if it were Pactlab's",
+        "Change the subject"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "D4",
+      "section": "D",
+      "prompt": "A prospect asks whether a feature they've seen requested will ship next month. You:",
+      "options": [
+        "Confirm — it builds momentum",
+        "Give a likely date with a caveat",
+        "Never promise features or dates; offer to register their interest with Pactlab",
+        "Say yes if you believe it's planned"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "D5",
+      "section": "D",
+      "prompt": "You discover a prospect is already attributed to another reseller. You:",
+      "options": [
+        "Pitch anyway — may the best reseller win",
+        "Offer the client a better story about yourself",
+        "Stop, and notify Pactlab — first-tag-wins means no poaching",
+        "Ask the client to switch their tag"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "D6",
+      "section": "D",
+      "prompt": "A client asks you to interpret a finding and advise whether they should cut their offer price. You:",
+      "options": [
+        "Advise — you know the product",
+        "Decline: resellers make introductions and help clients get started; deal judgment is the client's team and the product",
+        "Give a range but no number",
+        "Ask another reseller"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "D7",
+      "section": "D",
+      "prompt": "Pactlab changes its pricing materially. As a certified reseller you:",
+      "options": [
+        "Keep selling under your existing certificate indefinitely",
+        "Must re-certify on the new version before representing Pactlab again",
+        "Are grandfathered for a year",
+        "Decide yourself whether the change affects you"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "D8",
+      "section": "D",
+      "prompt": "Your referral link activates:",
+      "options": [
+        "When you sign the reseller agreement",
+        "When your Stripe Connect setup completes",
+        "Only when you pass the certification exam",
+        "When your first client registers"
+      ],
+      "answer": 2
+    }
+  ]
+}

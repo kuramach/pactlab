@@ -77,10 +77,13 @@ import type { SnsVerifier } from './email-events/sns';
 import { HttpsWebFetcher, type WebFetcher } from './common/safe-fetch';
 import { IcModule } from './ic/ic.module';
 import { ConfirmationModule } from './confirmation/confirmation.module';
+import { SellerModule } from './seller/seller.module';
+import { StructuringModule } from './structuring/structuring.module';
 import { BillingModule } from './billing/billing.module';
 import { ResellersModule } from './resellers/resellers.module';
 import { PactPricingModule } from './pact-pricing/pact-pricing.module';
 import { FixtureBillingProvider, FixturePayoutProvider, type BillingProvider, type PayoutProvider, type LineChannel, type SlackApp, type TeamsBot, type TelegramBot, type WebPushSender, type WhatsAppSender } from '@pactlab/connectors';
+import type { ExamBank } from '@pactlab/domain';
 import { McpModule } from './mcp/mcp.module';
 import type { CostSource } from './admin/cost/cost-explorer';
 import type { EnvironmentPowerSource } from './admin/cost/environment-power';
@@ -159,7 +162,7 @@ export interface AppDependencies {
    */
   billing?: { provider?: BillingProvider; enforce?: boolean; automaticTax?: boolean };
   /** The reseller program (T-093): Stripe Connect behind its seam (the fixture until approved), and a test clock. */
-  resellers?: { payouts?: PayoutProvider; clock?: () => Date };
+  resellers?: { payouts?: PayoutProvider; clock?: () => Date; examBanks?: ReadonlyMap<number, ExamBank> };
   /**
    * Self-serve sign-up (needs `emailLogin` for the hash secret and sender).
    * Defaults: approval required, no operator email.
@@ -311,6 +314,7 @@ export class AppModule {
           appOrigin: webOrigin,
           hashSecret: deps.emailLogin?.tokenSecret ?? randomBytes(32).toString('hex'),
           ...(deps.resellers?.clock ? { clock: deps.resellers.clock } : {}),
+          ...(deps.resellers?.examBanks ? { examBanks: deps.resellers.examBanks } : {}),
         }),
         billingModule,
         pactPricingModule,
@@ -407,6 +411,10 @@ export class AppModule {
         IcModule.register({ reports: reportsModule }),
         // Buyer protection at close (T-197): the confirmation pass and the closing checklist.
         ConfirmationModule.register({ documents: documentsModule, qoe: qoeModule, store: deps.documents?.objectStore ?? new UnavailableObjectStore() }),
+        // Seller success (T-196): the seller's price guidance, justification pack and sell-fast posture.
+        SellerModule.register({ valuation: valuationModule, store: deps.documents?.objectStore ?? new UnavailableObjectStore() }),
+        // Seller pre-sale structuring readiness (T-122): the seller's party only; its evidence is stored apart from the document library.
+        StructuringModule.register({ objectStore: deps.documents?.objectStore ?? new UnavailableObjectStore(), scanner: deps.documents?.malwareScanner ?? new UnavailableMalwareScanner() }),
         BrandModule.register({ store: deps.documents?.objectStore ?? new UnavailableObjectStore(), fetcher: deps.webFetcher ?? new HttpsWebFetcher() }),
         FeatureCardsModule,
         SupportChatModule.register({

@@ -5,6 +5,7 @@ import { apiGet } from '../(app)/deals/_lib/api';
 import { ApiState } from '../(app)/deals/_lib/states';
 import { keepParams, Pager, pageApiQuery, pagerLinks, readPage } from '../_components/pager';
 import { decideApplication, decideRegistration, reassignCustomer, setStanding } from './reseller-actions';
+import { ResellerCertification } from './reseller-certification';
 import { resellerCopy as copy } from './reseller-copy';
 
 type Search = Record<string, string | string[] | undefined>;
@@ -13,7 +14,7 @@ interface ResellerRow { id: string; name: string; code: string; codeStatus: stri
 interface RegistrationRow { id: string; resellerName: string; prospectName: string; prospectDomain: string; createdAt: string }
 interface FlagRow { id: string; resellerName: string | null; flag: string; target: string; at: string }
 
-/** The reseller program in the operator console (T-093 Part 5): applications by market, resellers, registrations, flags. */
+/** The reseller program in the operator console (T-093 Part 5): applications by market, resellers, certification (T-191), registrations, flags. */
 export async function Resellers({ search }: { search: Search }) {
   const status = typeof search['status'] === 'string' ? search['status'] : 'SUBMITTED';
   const country = typeof search['country'] === 'string' ? search['country'] : '';
@@ -110,6 +111,8 @@ export async function Resellers({ search }: { search: Search }) {
           </CardContent>
         </Card>
       ) : null}
+
+      <ResellerCertification search={search} />
 
       {registrations.kind === 'ok' ? (
         <Card>

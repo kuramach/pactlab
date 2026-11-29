@@ -70,7 +70,7 @@ export interface TagContextRow {
   customerCreatedAt: Date;
   ownerUserIds: string[];
   ownerDomains: string[];
-  registrations: { id: string; resellerId: string; status: 'APPROVED'; prospectDomain: string; approvedAt: string | null; expiresAt: string | null }[];
+  registrations: { id: string; resellerId: string; status: 'APPROVED'; prospectDomain: string; approvedAt: string | null; expiresAt: string | null; active?: boolean }[];
   principals: { resellerId: string; userIds: string[]; organizationIds: string[] }[];
 }
 

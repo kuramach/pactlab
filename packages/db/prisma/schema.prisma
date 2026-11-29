@@ -3265,9 +3265,11 @@ model PromoAttempt {
   @@map("promo_attempts")
 }
 
-/// A per-deal price book version for one market (T-177a, ADR 0061): frozen at publish. Reached only through pactlab_billing functions.
+/// A per-deal price book version for one market (T-177a, ADR 0061; keyed by market, T-195): frozen at publish. Reached only through pactlab_billing functions.
 model PriceBookVersion {
   id               String    @id @default(uuid(7)) @db.Uuid
+  /// ISO 3166-1 alpha-2: Germany and France share the euro and hold different books.
+  market           String    @db.Char(2)
   currency         String    @db.Char(3)
   version          Int
   status           String    @default("DRAFT")
@@ -3280,6 +3282,8 @@ model PriceBookVersion {
   baseAiBudget     Decimal   @map("base_ai_budget") @db.Decimal(21, 6)
   basedOnVersionId String?   @map("based_on_version_id") @db.Uuid
   suggestedFrom    Json?     @map("suggested_from")
+  /// A version a migration wrote from approved research, not an operator: {kind, approvedOn, source}.
+  seededFrom       Json?     @map("seeded_from")
   createdBy        String?   @map("created_by") @db.Uuid
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   publishedBy      String?   @map("published_by") @db.Uuid
@@ -3291,7 +3295,7 @@ model PriceBookVersion {
   bands   PriceBookBand[]
   quotes  PactQuote[]
 
-  @@unique([currency, version], map: "price_book_versions_currency_version_key")
+  @@unique([market, version], map: "price_book_versions_market_version_key")
   @@index([createdAt(sort: Desc), id(sort: Desc)], map: "price_book_versions_history_idx")
   @@map("price_book_versions")
 }
@@ -4604,6 +4608,62 @@ model FeatureRequestSupporter {
   @@map("feature_request_supporters")
 }
 
+// T-191: reseller certification (ADR 0073). Reached only through app_reseller_* functions (pactlab_billing).
+model ResellerExamVersion {
+  version     Int                   @id
+  bankSha256  String                @map("bank_sha256") @db.Char(64)
+  publishedAt DateTime              @default(now()) @map("published_at") @db.Timestamptz(3)
+  publishedBy String?               @map("published_by") @db.Uuid
+  attempts    ResellerExamAttempt[]
+
+  @@map("reseller_exam_versions")
+}
+
+model ResellerTrainingVideo {
+  module    Int      @id
+  provider  String
+  embedId   String   @map("embed_id")
+  updatedBy String?  @map("updated_by") @db.Uuid
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  @@map("reseller_training_videos")
+}
+
+model ResellerModuleProgress {
+  resellerId String   @map("reseller_id") @db.Uuid
+  module     Int
+  via        String
+  watchedBy  String   @map("watched_by") @db.Uuid
+  watchedAt  DateTime @map("watched_at") @db.Timestamptz(3)
+  reseller   Reseller @relation(fields: [resellerId], references: [id], map: "reseller_module_progress_reseller_fkey")
+
+  @@id([resellerId, module])
+  @@map("reseller_module_progress")
+}
+
+model ResellerExamAttempt {
+  id          String              @id @db.Uuid
+  resellerId  String              @map("reseller_id") @db.Uuid
+  examVersion Int                 @map("exam_version")
+  startedBy   String              @map("started_by") @db.Uuid
+  startedAt   DateTime            @map("started_at") @db.Timestamptz(3)
+  deadlineAt  DateTime            @map("deadline_at") @db.Timestamptz(3)
+  draw        Json
+  status      String              @default("OPEN")
+  answers     Json?
+  score       Int?
+  total       Int?
+  passMark    Int?                @map("pass_mark")
+  restudy     Json?
+  finishedBy  String?             @map("finished_by") @db.Uuid
+  finishedAt  DateTime?           @map("finished_at") @db.Timestamptz(3)
+  reseller    Reseller            @relation(fields: [resellerId], references: [id], map: "reseller_exam_attempts_reseller_fkey")
+  version     ResellerExamVersion @relation(fields: [examVersion], references: [version], map: "reseller_exam_attempts_version_fkey")
+
+  @@index([resellerId, startedAt, id], map: "reseller_exam_attempts_reseller_idx")
+  @@map("reseller_exam_attempts")
+}
+
 // T-093: the reseller program (ADR 0071). Reached only through app_reseller_* functions (pactlab_billing).
 model ResellerProgramTerms {
   version               Int                           @id
@@ -4649,32 +4709,42 @@ model ResellerApplication {
 }
 
 model Reseller {
-  id                String                        @id @db.Uuid
-  applicationId     String                        @unique(map: "resellers_application_key") @map("application_id") @db.Uuid
-  name              String
-  code              String                        @unique
-  codeStatus        String                        @default("ACTIVE") @map("code_status")
-  tier              String                        @default("STANDARD")
-  equityGrant       Json?                         @map("equity_grant")
-  standing          String                        @default("ACTIVE")
-  standingChangedAt DateTime?                     @map("standing_changed_at") @db.Timestamptz(3)
-  termsVersion      Int                           @map("terms_version")
-  country           String                        @db.Char(2)
-  language          String
-  payoutCurrency    String                        @map("payout_currency") @db.Char(3)
-  accessTokenHash   String?                       @unique(map: "resellers_access_token_key") @map("access_token_hash") @db.Char(64)
-  accessExpiresAt   DateTime?                     @map("access_expires_at") @db.Timestamptz(3)
-  connectAccountId  String?                       @map("connect_account_id")
-  connectReady      Boolean                       @default(false) @map("connect_ready")
-  createdAt         DateTime                      @default(now()) @map("created_at") @db.Timestamptz(3)
-  acceptances       ResellerAgreementAcceptance[]
-  attributions      ResellerAttribution[]
-  registrations     ResellerDealRegistration[]
-  ledger            ResellerLedgerEntry[]
-  members           ResellerMember[]
-  payouts           ResellerPayout[]
-  application       ResellerApplication           @relation(fields: [applicationId], references: [id], map: "resellers_application_fkey")
-  terms             ResellerProgramTerms          @relation(fields: [termsVersion], references: [version], map: "resellers_terms_fkey")
+  id                         String                        @id @db.Uuid
+  applicationId              String                        @unique(map: "resellers_application_key") @map("application_id") @db.Uuid
+  name                       String
+  code                       String                        @unique
+  codeStatus                 String                        @default("ACTIVE") @map("code_status")
+  tier                       String                        @default("STANDARD")
+  equityGrant                Json?                         @map("equity_grant")
+  standing                   String                        @default("ACTIVE")
+  standingChangedAt          DateTime?                     @map("standing_changed_at") @db.Timestamptz(3)
+  termsVersion               Int                           @map("terms_version")
+  country                    String                        @db.Char(2)
+  language                   String
+  payoutCurrency             String                        @map("payout_currency") @db.Char(3)
+  accessTokenHash            String?                       @unique(map: "resellers_access_token_key") @map("access_token_hash") @db.Char(64)
+  accessExpiresAt            DateTime?                     @map("access_expires_at") @db.Timestamptz(3)
+  connectAccountId           String?                       @map("connect_account_id")
+  connectReady               Boolean                       @default(false) @map("connect_ready")
+  createdAt                  DateTime                      @default(now()) @map("created_at") @db.Timestamptz(3)
+  // T-191: certification (ADR 0073). Only CERTIFIED attributes new customers.
+  certificationState         String                        @default("IN_TRAINING") @map("certification_state")
+  certifiedExamVersion       Int?                          @map("certified_exam_version")
+  certifiedAt                DateTime?                     @map("certified_at") @db.Timestamptz(3)
+  certifiedAttemptId         String?                       @map("certified_attempt_id") @db.Uuid
+  certificationExemptVersion Int?                          @map("certification_exempt_version")
+  certificationNote          String?                       @map("certification_note")
+  certificationChangedAt     DateTime?                     @map("certification_changed_at") @db.Timestamptz(3)
+  examAttempts               ResellerExamAttempt[]
+  moduleProgress             ResellerModuleProgress[]
+  acceptances                ResellerAgreementAcceptance[]
+  attributions               ResellerAttribution[]
+  registrations              ResellerDealRegistration[]
+  ledger                     ResellerLedgerEntry[]
+  members                    ResellerMember[]
+  payouts                    ResellerPayout[]
+  application                ResellerApplication           @relation(fields: [applicationId], references: [id], map: "resellers_application_fkey")
+  terms                      ResellerProgramTerms          @relation(fields: [termsVersion], references: [version], map: "resellers_terms_fkey")
 
   @@map("resellers")
 }
@@ -4857,4 +4927,187 @@ model ClosingWaiver {
 
   @@index([organizationId, dealId, itemKey, createdAt], map: "closing_waivers_deal_idx")
   @@map("closing_waivers")
+}
+
+/// T-196 (ADR 0073): one explicit run of the seller's price guidance, stamped with the valuation runs it
+/// derives from; refreshed only when the seller re-runs it. Append-only; seller-confidential (RLS).
+model SellerGuidanceRun {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  engineVersion  String   @map("engine_version")
+  /// READY | NO_VALUATION_RUN | NO_RUN_IN_CURRENCY
+  outcome        String
+  derivedFrom    Json     @map("derived_from")
+  guidance       Json?
+  runBy          String   @map("run_by") @db.Uuid
+  runAt          DateTime @default(now()) @map("run_at") @db.Timestamptz(3)
+
+  @@unique([organizationId, dealId, id], map: "seller_guidance_runs_org_deal_id_key")
+  @@index([organizationId, dealId, runAt], map: "seller_guidance_runs_deal_idx")
+  @@map("seller_guidance_runs")
+}
+
+/// T-196: the seller's posture on a pact (maximize price, balanced, sell fast). Append-only; the latest counts.
+model SellerPosture {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  posture        String
+  setBy          String   @map("set_by") @db.Uuid
+  setAt          DateTime @default(now()) @map("set_at") @db.Timestamptz(3)
+
+  @@index([organizationId, dealId, setAt], map: "seller_postures_deal_idx")
+  @@map("seller_postures")
+}
+
+/// T-196: the seller-facing position, versioned: the terms put forward, stamped with the posture and move.
+model SellerPosition {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  version        Int
+  posture        String
+  moveKey        String   @map("move_key")
+  guidanceRunId  String   @map("guidance_run_id") @db.Uuid
+  terms          Json
+  bridge         Json
+  createdBy      String   @map("created_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([organizationId, dealId, version], map: "seller_positions_version_key")
+  @@map("seller_positions")
+}
+
+/// T-196: the justification pack, versioned; every line cited to its source or labelled a claim.
+model SellerPackDraft {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  version        Int
+  guidanceRunId  String   @map("guidance_run_id") @db.Uuid
+  items          Json
+  createdBy      String   @map("created_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([organizationId, dealId, version], map: "seller_pack_drafts_version_key")
+  @@map("seller_pack_drafts")
+}
+
+/// T-122: a structuring strategy track the seller picked for a pact. Seller-private; one row per track.
+model StructuringTrack {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  track          String
+  openedBy       String   @map("opened_by") @db.Uuid
+  openedAt       DateTime @default(now()) @map("opened_at") @db.Timestamptz(3)
+
+  @@unique([organizationId, dealId, track], map: "structuring_tracks_deal_track_key")
+  @@map("structuring_tracks")
+}
+
+/// T-122: the seller's CPA or estate attorney, seated to confirm structuring steps. Ended, never deleted.
+model StructuringAdvisor {
+  id             String    @id @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  dealId         String    @map("deal_id") @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  /// CPA | ESTATE_ATTORNEY
+  capacity       String
+  designatedBy   String    @map("designated_by") @db.Uuid
+  designatedAt   DateTime  @default(now()) @map("designated_at") @db.Timestamptz(3)
+  endedAt        DateTime? @map("ended_at") @db.Timestamptz(3)
+  endedBy        String?   @map("ended_by") @db.Uuid
+
+  @@index([organizationId, dealId], map: "structuring_advisors_deal_idx")
+  @@map("structuring_advisors")
+}
+
+/// T-122: evidence held on a structuring step, stored apart from the pact's document library. Seller-private.
+model StructuringDocument {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  track          String
+  step           String
+  fileName       String   @map("file_name")
+  contentType    String   @map("content_type")
+  byteSize       Int      @map("byte_size")
+  sha256         String   @db.Char(64)
+  objectKey      String   @map("object_key")
+  uploadedBy     String   @map("uploaded_by") @db.Uuid
+  uploadedAt     DateTime @default(now()) @map("uploaded_at") @db.Timestamptz(3)
+
+  @@unique([organizationId, dealId, id], map: "structuring_documents_org_deal_id_key")
+  @@index([organizationId, dealId, track, step], map: "structuring_documents_step_idx")
+  @@map("structuring_documents")
+}
+
+/// T-122: a step record (done, reopened, an advisor's confirmation, a note, a payment). Append-only.
+model StructuringEntry {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  track          String
+  step           String
+  kind           String
+  capacity       String
+  note           String   @default("")
+  details        Json?
+  documentId     String?  @map("document_id") @db.Uuid
+  recordedBy     String   @map("recorded_by") @db.Uuid
+  recordedAt     DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
+
+  @@index([organizationId, dealId, track, step, recordedAt], map: "structuring_entries_step_idx")
+  @@map("structuring_entries")
+}
+
+/// T-122: the CPA's modelled tax-burn reserve, recorded as given (the platform computes nothing). Append-only.
+model StructuringBurnReserve {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  amount         Decimal  @db.Decimal(20, 2)
+  currency       String   @db.Char(3)
+  note           String   @default("")
+  capacity       String
+  recordedBy     String   @map("recorded_by") @db.Uuid
+  recordedAt     DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
+
+  @@index([organizationId, dealId, recordedAt], map: "structuring_burn_reserves_deal_idx")
+  @@map("structuring_burn_reserves")
+}
+
+/// T-122: the seller-private structuring trail (kept out of the organization's audit_events, which the buyer's owners read).
+model StructuringEvent {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  action         String
+  targetType     String   @map("target_type")
+  targetId       String?  @map("target_id") @db.Uuid
+  details        Json?
+  actorUserId    String   @map("actor_user_id") @db.Uuid
+  requestId      String   @map("request_id")
+  occurredAt     DateTime @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  @@index([organizationId, dealId, occurredAt], map: "structuring_events_deal_idx")
+  @@map("structuring_events")
+}
+
+/// T-122: the pact's seller of record, shared with both sides (a trust and its trustee, or back to the original seller). Append-only.
+model PactSellerOfRecord {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  /// TRUST | ORIGINAL
+  kind           String
+  name           String
+  trusteeName    String   @map("trustee_name")
+  recordedBy     String   @map("recorded_by") @db.Uuid
+  recordedAt     DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
+
+  @@index([organizationId, dealId, recordedAt], map: "pact_sellers_of_record_deal_idx")
+  @@map("pact_sellers_of_record")
 }

@@ -47,7 +47,7 @@ export interface AcceptanceDeal {
    * bidder tests, an organization member holding only that deal role: RLS for real guests is proven in
    * packages/db (spv.test.ts); here the API's role checks and the data layer's wall are what is tested.
    */
-  addPerson(name: string, role: 'INVESTOR' | 'VIEWER', options?: { investorId?: string }): Promise<string>;
+  addPerson(name: string, role: 'INVESTOR' | 'VIEWER' | 'BIDDER', options?: { investorId?: string; bidId?: string }): Promise<string>;
   /** The schema owner's query, for assertions that must read past RLS. */
   ownerQuery(sql: string, params?: unknown[]): Promise<{ rows: Record<string, unknown>[] }>;
   close(): Promise<void>;
@@ -70,7 +70,7 @@ export function pdfOf(markdown: string): Buffer {
   return Buffer.from(syntheticPdf(markdown.split(/^---page---$/m).map((page) => wrap(page.trim()))));
 }
 
-export async function startAcceptanceDeal(packId: PackId, currency: string, options: { dataClasses?: Record<string, string>; gateway?: ClaudeGateway; marketRents?: MarketRentProvider | null; propertyRecords?: PropertyRecordProvider | null; propertyPhotos?: PropertyPhotoProvider | null } = {}): Promise<AcceptanceDeal> {
+export async function startAcceptanceDeal(packId: PackId, currency: string, options: { dataClasses?: Record<string, string>; gateway?: ClaudeGateway; marketRents?: MarketRentProvider | null; propertyRecords?: PropertyRecordProvider | null; propertyPhotos?: PropertyPhotoProvider | null; initiatedBy?: 'SELLER' } = {}): Promise<AcceptanceDeal> {
   const repo = resolve(import.meta.dirname, '../../../..');
   const out = mkdtempSync(join(tmpdir(), `pactlab-${packId.toLowerCase()}-`));
   const run = spawnSync('python3', [join(repo, 'scripts/demo-data/generate.py'), out], { encoding: 'utf8' });
@@ -112,7 +112,8 @@ export async function startAcceptanceDeal(packId: PackId, currency: string, opti
   const pact = await call('POST', '/v1/pacts', 'lead', {
     name: `Project ${pack.label}`,
     baseCurrency: currency,
-    buyer: { name: 'Alpha Capital', ownership: 'PRIVATE' },
+    // A seller-led sale (T-196): the seller holds the pact and names no buyer.
+    ...(options.initiatedBy === 'SELLER' ? { initiatedBy: 'SELLER', buyer: null } : { buyer: { name: 'Alpha Capital', ownership: 'PRIVATE' } }),
     seller: { name: `${pack.label} target (synthetic)`, ownership: 'PRIVATE', companyType: packId },
   });
   expect(pact.status, JSON.stringify(pact.body)).toBe(201);
@@ -154,7 +155,7 @@ export async function startAcceptanceDeal(packId: PackId, currency: string, opti
     const subject = `auth0|${name}-${userId.slice(-6)}`;
     await db.owner.query(`INSERT INTO users (id, auth0_subject, display_name, email) VALUES ($1, $2, $3, $4)`, [userId, subject, `${name} (synthetic)`, `${name}@example.test`]);
     await db.owner.query(`INSERT INTO organization_memberships (id, organization_id, user_id, role) VALUES ($1, $2, $3, 'MEMBER')`, [newId(), a.organizationId, userId]);
-    await db.owner.query(`INSERT INTO deal_memberships (id, organization_id, deal_id, user_id, role, investor_id) VALUES ($1, $2, $3, $4, $5, $6)`, [newId(), a.organizationId, dealId, userId, role, extra.investorId ?? null]);
+    await db.owner.query(`INSERT INTO deal_memberships (id, organization_id, deal_id, user_id, role, investor_id, bid_id) VALUES ($1, $2, $3, $4, $5, $6, $7)`, [newId(), a.organizationId, dealId, userId, role, extra.investorId ?? null, extra.bidId ?? null]);
     tokens[name] = await token(subject, a.auth0OrganizationId);
     return userId;
   };

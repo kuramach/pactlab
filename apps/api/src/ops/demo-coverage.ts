@@ -49,6 +49,8 @@ export const DEMO_SECTION_COVERAGE: Readonly<Record<string, SectionProbe>> = {
   '/ic': { table: 'ic_submissions' },
   '/financing': { table: 'financing_plans' },
   '/confirmation': { table: 'confirmation_runs' },
+  '/seller': { table: 'seller_guidance_runs' },
+  '/structuring': { exempt: 'Pre-sale structuring (T-122) is the seller’s own, started by the seller: the demo pacts show it open, with the window and the tracks to start, so a visitor works the checklist themselves.' },
   '/closing': { table: 'closing_items' },
   '/post-close': { table: 'post_close_items' },
 };
@@ -58,17 +60,12 @@ export const DEMO_SECTION_COVERAGE: Readonly<Record<string, SectionProbe>> = {
  * hidden by `DEAL_SECTION_RULES` instead; these are tabs that can fill up later, just not in the demo), keyed `<section>@<TYPE>/<BUYER|SELLER>`,
  * each with its reason. Kept short and reviewed: an entry here is a tab a prospect will see empty.
  */
-const TEASER = 'The seller-led demo shows the sale process (public page, bidders, offers, their financing); diligence content lives on the buyer-led demo pacts.';
+const TEASER = 'The seller-led demo shows the sale process (public page, bidders, offers, their financing) and the seller’s own layer (its data, findings, valuation and the Seller tab, T-196); screening, claims, balance-sheet lines and the buyer’s diligence live on the buyer-led demo pacts.';
 export const DEMO_COVERAGE_EXCEPTIONS: Readonly<Record<string, string>> = {
   '/screening@MULTIFAMILY/SELLER': TEASER,
-  '/documents@MULTIFAMILY/SELLER': TEASER,
-  '/findings@MULTIFAMILY/SELLER': TEASER,
-  '/sources@MULTIFAMILY/SELLER': TEASER,
-  '/evidence@MULTIFAMILY/SELLER': TEASER,
   '/finances@MULTIFAMILY/SELLER': TEASER,
   '/regulatory@MULTIFAMILY/SELLER': TEASER,
   '/claims@MULTIFAMILY/SELLER': TEASER,
-  '/valuation@MULTIFAMILY/SELLER': TEASER,
   '/post-close@MULTIFAMILY/SELLER': TEASER,
 };
 

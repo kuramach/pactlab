@@ -241,6 +241,10 @@ export const DE_DOCUMENTS = {
       empty: 'Noch keine Pacts.',
     },
   },
+  sellerOfRecord: {
+    trust: (trust, trustee) => `${trust}, vertreten durch ${trustee} als Treuhänder`,
+    trusteeSigns: (person, trust) => `${person}, als Treuhänder von ${trust}`,
+  },
   termSheet: {
     title: 'Term Sheet',
     documentTitle: (pact, version) => `${pact} - vereinbarte Bedingungen v${version}`,

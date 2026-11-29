@@ -2195,3 +2195,24 @@ For the buyer: no surprises after the purchase. Before closing, every material f
 - **Findings:** an inconsistency or failed footing links to the finding that already carries it, or is drafted through `VALUATION_DIRECTION_MAP` (`confirmation.figure`, −1 assumption drags a person prices).
 - **The closing checklist:** an item per material figure, per required pack input and per agreed term that rests on figures or a finding, plus the joint closing conditions both sides work on Closing. An item completes only by a passed confirmation or the deal lead's waiver (who, when, a required reason). Once a run exists, the buyer's close waits on every open item; the investment committee sees unconfirmed items and every waiver by name.
 - **Buyer-confidential.** The seller sees only joint closing items, on Closing.
+
+## 34. Seller success: price guidance, the justification pack and the sell-fast posture (T-196, ADR 0073)
+
+For the seller: advice in the seller's own interest, in a layer the buyer side never sees.
+
+- **Where it lives:** the own side of a seller-led pact (the seller holds it; bidders are the buyer side). Seller-confidential under RLS (`app_is_seller_side`).
+- **Price guidance**, run explicitly and stamped with the valuation runs it derives from: the defensible top (the highest equity value before pushback), the floor (the lowest price after the seller's accepted findings), the midpoint, and each likely buyer pushback point (the seller's own −1 findings) with the seller's answer: evidence on file, the bounded price, or a named gap. Every figure traces to evidence (an imported figure, a page, a file's rows) or is labelled a claim; rates and multiples are claims.
+- **The posture:** maximize price (ask the top), balanced (the midpoint) or sell fast. Under sell fast, explicit price moves, each stating its concession and what it buys (a wider buyer pool, a short exclusivity, cleaner terms). The chosen move becomes the seller-facing position's proposed terms, its price through the valuation bridge, stamped with the posture.
+- **The justification pack:** the value story drafted from the guidance, every line cited to its source document and page or rows, or labelled a claim in the pack itself; the seller edits it, and a citation survives an edit only while the line still states what it cites. Exported as a PDF; it never reveals the posture or a move.
+
+
+## 35. Seller pre-sale structuring readiness (T-122, ADR 0075)
+
+For the seller: the structures their advisors run before a sale (an intentionally defective grantor trust above all) surfaced early, worked as a checklist and held as pact records. Pactlab gives no tax or legal advice: it recommends no strategy, computes no tax figure, drafts no document and states no structure is valid. "Pactlab does not provide tax or legal advice. Structuring decisions belong to the seller's CPA and estate attorney." stands on every structuring surface.
+
+- **Where it lives:** the seller's party (the contributors on a buyer-led pact; the own side on a seller-led one), from pact creation. Seller-private under RLS (`app_is_seller_party`); the buyer side is answered 404 and never sees the tab, the tracks, the attestations or the burn record.
+- **The window**, from the pact's timeline: OPEN before any letter of intent, AT RISK once one is issued, CLOSED at a binding agreement; each change logged. A planning prompt, never a deadline or safe harbour. Lead times are shown as practitioner rules of thumb; the only settled statement is that a transfer must precede a binding agreement to work as intended.
+- **Tracks:** the IDGT pre-sale sale (trust drafted, EIN and accounts, seed gift and Form 709, qualified appraisal, sale-to-trust note with its rate and AFR recorded as given, entity consents incl. QSST/ESBT readiness, transfer completed, note payments, note repaid at close), and lighter checklists for a charitable remainder trust, a §453 installment sale, a §1202 QSBS eligibility check and a state-tax trust. Steps hold PDF evidence stored apart from the document library; pre-LOI steps done after a letter are flagged.
+- **Advisor seats:** the seller seats a CPA and an estate attorney from their own side; only the step's seat confirms it, as a timestamped record.
+- **Seller of record:** completing the transfer makes the trust, by its trustee, the seller of record (shared with both sides, which signing and payment need): new letters of intent, the term sheet and the closing records name it, and the seller's signatory signs as trustee. The trust's note repaid from proceeds is the seller's own closing item, distinct from the price and terms. The CPA's tax-burn reserve is recorded only.
+- **Never price:** structuring never enters the valuation bridge, findings or terms.

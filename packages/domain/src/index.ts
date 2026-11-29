@@ -38,3 +38,5 @@ export * from './contacts';
 export * from './feature-requests';
 export * from './reseller';
 export * from './confirmation';
+export * from './seller';
+export * from './structuring';

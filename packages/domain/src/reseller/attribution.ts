@@ -27,6 +27,8 @@ export interface DealRegistration {
   readonly prospectDomain: string;
   readonly approvedAt: Date | null;
   readonly expiresAt: Date | null;
+  /** False while the registering reseller cannot attribute new customers (not certified, T-191). */
+  readonly active?: boolean;
 }
 
 export interface SigningCustomer {
@@ -94,6 +96,8 @@ export function decideAttribution(input: {
   }
   const registration = liveRegistration(input.registrations, customer);
   if (registration) {
+    // A paused reseller's registration still holds its prospect: nobody else's code takes them, nothing tags.
+    if (registration.active === false) return { outcome: 'NONE', flag: code && code.resellerId !== registration.resellerId ? 'REGISTERED_ELSEWHERE' : null };
     if (isSelfDealing(customer, input.principals(registration.resellerId))) return { outcome: 'SELF_DEALING', resellerId: registration.resellerId, flag: 'SELF_DEALING' };
     const flag: AttributionFlag | null = code && code.resellerId !== registration.resellerId ? 'REGISTERED_ELSEWHERE' : null;
     return { outcome: 'TAGGED', resellerId: registration.resellerId, source: 'DEAL_REGISTRATION', registrationId: registration.id, flag };

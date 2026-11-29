@@ -1,4 +1,4 @@
-import type { Page, ResellerCustomerView, ResellerLedgerLineView, ResellerPayoutView, ResellerPortalView } from '@pactlab/contracts';
+import type { CertificationView, Page, ResellerCustomerView, ResellerLedgerLineView, ResellerPayoutView, ResellerPortalView } from '@pactlab/contracts';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, PageHeader } from '@pactlab/ui';
 import { getI18n } from '../../../lib/i18n/server';
 import { keepParams, Pager, pageApiQuery, pagerLinks, readPage } from '../../_components/pager';
@@ -7,6 +7,7 @@ import { apiGet } from '../deals/_lib/api';
 import { OutcomeBanner } from '../deals/_lib/outcome';
 import { ApiState } from '../deals/_lib/states';
 import { acceptAgreement, connectPayouts, refreshConnect, registerProspect, transfer } from './actions';
+import { CertificationCard } from './certification-card';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,7 +53,9 @@ export default async function ResellerPortal({ searchParams }: { searchParams: P
   if (portal.kind !== 'ok') return <div className="flex max-w-4xl flex-col gap-4">{header}<ApiState result={portal} t={t} /></div>;
   const me = portal.data;
   const position = readPage(search);
-  const [agreement, customers, statement, payouts, registrations] = await Promise.all([
+  const [certification, kit, agreement, customers, statement, payouts, registrations] = await Promise.all([
+    apiGet<CertificationView>('/v1/reseller/certification'),
+    apiGet<{ unlocked: boolean; assets: ('pactlab-logo.png' | 'pactlab-icon.png')[] }>('/v1/reseller/certification/kit'),
     apiGet<Agreement>('/v1/reseller/agreement'),
     apiGet<Page<ResellerCustomerView>>(`/v1/reseller/customers?${pageApiQuery(position)}`),
     apiGet<Statement>('/v1/reseller/statement'),
@@ -64,15 +67,33 @@ export default async function ResellerPortal({ searchParams }: { searchParams: P
   return (
     <div className="flex max-w-5xl flex-col gap-4">
       {header}
-      <OutcomeBanner outcome={outcome === 'ok' ? 'ok-done' : outcome} messages={{ 'ok-done': words.done, AGREEMENT_NOT_ACCEPTED: words.agreement.required, ...words.payouts.refused }} t={t} />
+      <OutcomeBanner
+        outcome={outcome === 'ok' ? 'ok-done' : outcome === 'passed' ? 'ok-passed' : outcome === 'failed' || outcome === 'expired' ? `exam-${outcome}` : outcome}
+        messages={{ 'ok-done': words.done, 'ok-passed': words.certification.outcomes.passed, 'exam-failed': words.certification.outcomes.failed, 'exam-expired': words.certification.outcomes.expired, AGREEMENT_NOT_ACCEPTED: words.agreement.required, ...words.payouts.refused, ...words.certification.outcomes }}
+        t={t}
+      />
       {me.reseller.strategic ? <Badge variant="reviewed">{words.strategic}</Badge> : null}
+
+      {certification.kind === 'ok' ? <CertificationCard view={certification.data} t={t} /> : <ApiState result={certification} t={t} />}
 
       <Card>
         <CardHeader><CardTitle>{words.code.title}</CardTitle></CardHeader>
         <CardContent className="flex flex-col gap-3 text-sm">
           {me.reseller.codeStatus === 'REVOKED' ? <p>{words.code.revoked}</p> : null}
+          {me.reseller.codeStatus !== 'REVOKED' && !me.certification.commerceActive ? <p role="status">{words.code.inactive}</p> : null}
           <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{words.code.code}</span><code className="font-mono">{me.reseller.code}</code><CopyButton text={me.reseller.code} label={words.code.copy} /></div>
           <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{words.code.link}</span><code className="break-all font-mono">{me.reseller.referralLink}</code><CopyButton text={me.reseller.referralLink} label={words.code.copy} /></div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle>{words.kit.title}</CardTitle></CardHeader>
+        <CardContent className="flex flex-col gap-2 text-sm">
+          {kit.kind === 'ok' && kit.data.unlocked ? (
+            <ul className="flex flex-col gap-1">
+              {kit.data.assets.map((asset) => <li key={asset}><a href={`/reseller/kit/${asset}`} className="underline">{words.kit.assets[asset === 'pactlab-logo.png' ? 'logo' : 'icon']}</a></li>)}
+            </ul>
+          ) : <p>{words.kit.locked}</p>}
         </CardContent>
       </Card>
 

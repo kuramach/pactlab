@@ -19,6 +19,8 @@ export interface TermSheetInput {
   readonly agreedAt: string;
   readonly terms: readonly { readonly lever: string; readonly amount: string; readonly currency: string; readonly note: string; readonly dueOn?: string | null }[];
   readonly signatories: { readonly buyer: string; readonly seller: string };
+  /** A trust holding the seller's interest (T-122): named as the seller, its trustee signing for it. Absent, the sheet is as before, byte for byte. */
+  readonly sellerOfRecord?: { readonly name: string; readonly trusteeName: string } | null;
 }
 
 /** At the currency's minor unit (JPY whole yen), through the shared formatter (T-170), in the sheet's locale. */
@@ -68,7 +70,8 @@ export async function termSheetPdf(input: TermSheetInput, copy: DocumentCopy = E
   write(t.title, bold, 22);
   write(input.dealName, bold, 14);
   write(t.buyer(input.buyerName), regular, 11);
-  write(t.seller(input.sellerName), regular, 11);
+  const record = input.sellerOfRecord ?? null;
+  write(t.seller(record ? copy.sellerOfRecord.trust(record.name, record.trusteeName) : input.sellerName), regular, 11);
   write(t.agreed(input.version, copy.date(input.agreedAt)), regular, 11);
   if (copy.translatedFrom) write(copy.translatedFrom, regular, 8);
   y -= 10;
@@ -82,7 +85,7 @@ export async function termSheetPdf(input: TermSheetInput, copy: DocumentCopy = E
   y -= 24;
   for (const [label, anchor] of [
     [t.forBuyer(input.signatories.buyer), SIGN_ANCHORS.BUYER],
-    [t.forSeller(input.signatories.seller), SIGN_ANCHORS.SELLER],
+    [t.forSeller(record ? copy.sellerOfRecord.trusteeSigns(input.signatories.seller, record.name) : input.signatories.seller), SIGN_ANCHORS.SELLER],
   ] as const) {
     write(label, bold, 11);
     // The anchor is printed in white where the signature goes, for the e-signature provider to find.

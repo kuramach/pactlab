@@ -39,6 +39,8 @@ export interface LoiInput {
   readonly dealName: string;
   readonly buyerName: string;
   readonly sellerName: string;
+  /** A trust holding the seller's interest (T-122): the letter names it, by its trustee, as the seller. */
+  readonly sellerOfRecord?: { readonly name: string; readonly trusteeName: string } | null;
   readonly termsVersion: number;
   readonly agreedAt: string;
   readonly terms: readonly { readonly lever: string; readonly amount: string; readonly currency: string; readonly note: string; readonly dueOn?: string | null }[];
@@ -81,7 +83,7 @@ export function loiContent(input: LoiInput, copy: DocumentCopy = EN_DOCUMENTS): 
   return {
     language: copy.language,
     title: l.title,
-    parties: l.parties(input.buyerName, input.sellerName, input.dealName),
+    parties: l.parties(input.buyerName, input.sellerOfRecord ? copy.sellerOfRecord.trust(input.sellerOfRecord.name, input.sellerOfRecord.trusteeName) : input.sellerName, input.dealName),
     nonBinding: [
       {
         heading: l.price,

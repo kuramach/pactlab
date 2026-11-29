@@ -94,6 +94,8 @@ export const DEAL_GROUPS: readonly DealGroup[] = [
       { path: '/terms', label: EN_TABS.sections['/terms'] },
       // The letter of intent from the agreed terms (T-119).
       { path: '/loi', label: EN_TABS.sections['/loi'] },
+      // The seller's own price guidance, posture and justification pack (T-196); never the bidders'.
+      { path: '/seller', label: EN_TABS.sections['/seller'] },
     ],
   },
   {
@@ -106,6 +108,8 @@ export const DEAL_GROUPS: readonly DealGroup[] = [
       { path: '/financing', label: EN_TABS.sections['/financing'] },
       // The buyer confirms every material figure before close, and waives on the record (T-197); never the seller's.
       { path: '/confirmation', label: EN_TABS.sections['/confirmation'] },
+      // The seller's own pre-sale structuring checklist (T-122); never the buyer side's, not even as a tab name.
+      { path: '/structuring', label: EN_TABS.sections['/structuring'] },
       // Both sides sign the agreed terms and work the checklist here (T-107).
       { path: '/closing', label: EN_TABS.sections['/closing'] },
       { path: '/post-close', label: EN_TABS.sections['/post-close'] },
@@ -134,7 +138,9 @@ const visible = (sections: readonly DealSection[], companyType: CompanyType | nu
 
 /** Four tabs across the deal, and the open tab's sections beneath them; sub-pages keep their section highlighted. */
 /** Sections only the pact's own side ever sees, not even as a tab name (T-118). */
-const OWN_SIDE_ONLY = new Set(['/ic', '/confirmation', '/criticals', '/suggestions', '/qoe', '/syndication', '/property', '/catalog', '/energy', '/fintech', '/healthcare', '/clinics', '/pharma', '/ecommerce', '/services', '/telecom', '/spv']);
+/** Sections only the seller's party sees (T-122): a buyer-led pact's contributors, or a seller-led pact's own side. */
+const SELLER_PARTY_ONLY = new Set(['/structuring']);
+const OWN_SIDE_ONLY = new Set(['/ic', '/confirmation', '/seller', '/criticals', '/suggestions', '/qoe', '/syndication', '/property', '/catalog', '/energy', '/fintech', '/healthcare', '/clinics', '/pharma', '/ecommerce', '/services', '/telecom', '/spv']);
 
 export function DealTabs({
   dealId,
@@ -157,6 +163,7 @@ export function DealTabs({
   const group = dealGroup(active);
   const sections = visible(group.sections, companyType, sellerLed)
     .filter((section) => !counterparty || !OWN_SIDE_ONLY.has(section.path))
+    .filter((section) => !SELLER_PARTY_ONLY.has(section.path) || (sellerLed ? !counterparty : counterparty))
     .filter((section) => section.path !== '/suggestions' || pendingSuggestions !== null || active === '/suggestions')
     .map((section) => ({ ...section, label: section.path === '/suggestions' && pendingSuggestions ? words.suggestionsCount.replace('{count}', String(pendingSuggestions)) : label(section) }));
   return (

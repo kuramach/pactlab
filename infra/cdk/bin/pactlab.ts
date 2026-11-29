@@ -5,6 +5,7 @@ import { ENVIRONMENT_NAMES, ENVIRONMENTS, POWER_SHAPES, type EnvironmentName, ty
 import { siteConfig } from '../config/site';
 import { PactlabCostReadStack } from '../lib/cost-read-stack';
 import { PactlabDeployAccessStack, PactlabEnvironmentDeployAccessStack } from '../lib/deploy-access-stack';
+import { PactlabHomeAccessStack } from '../lib/home-access-stack';
 import { PactlabRegistryStack } from '../lib/compute';
 import { PactlabNonliveBaseStack } from '../lib/nonlive-base-stack';
 import { PactlabPlatformStack } from '../lib/platform-stack';
@@ -129,6 +130,19 @@ new PactlabDeployAccessStack(app, 'PactlabDeployAccess', { config: siteConfig, .
 // a plain synth (CI) does not depend on building the site.
 if (existsSync(siteContent)) {
   new PactlabSiteStack(app, 'PactlabSite', { config: siteConfig, contentDir: siteContent, ...siteEnv });
+}
+
+// The home box's thin AWS layer (T-190): Bedrock, SES and S3 for the home dev, qa and stage, in the stage account
+// only (`-c pactlab:home:account=<stage account id>`). Never live's account.
+const homeAccount = app.node.tryGetContext('pactlab:home:account') as string | undefined;
+if (homeAccount) {
+  const liveAccountId = app.node.tryGetContext('pactlab:prod:account') as string | undefined;
+  if (homeAccount === liveAccountId) throw new Error('The home access stack is never deployed to the live account');
+  assertTargetAccount('home-access', homeAccount, process.env['CDK_DEFAULT_ACCOUNT']);
+  new PactlabHomeAccessStack(app, 'PactlabHomeAccess', {
+    emailIdentityDomain: ENVIRONMENTS.stage.service?.email.identityDomain ?? 'pactlab.ai',
+    env: { account: homeAccount, region: ENVIRONMENTS.stage.region },
+  });
 }
 
 app.synth();
