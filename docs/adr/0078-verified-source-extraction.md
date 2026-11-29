@@ -1,6 +1,6 @@
 # ADR 0078: Verified source extraction: seller consent in Rinse, server-to-server pulls, a trust ladder, forensics and staged disclosure (T-200)
 
-**Status:** proposed (2026-11-29), for Kumar's approval. Nothing here is built. Plan first, as CLAUDE.md asks for schema, auth and infrastructure changes. Kumar directed the design on 2026-11-29 ("Build as you described.") and the decisions at the end need his answers before slice 1 starts.
+**Status:** accepted (2026-11-29). Kumar: *"T-200 approved"* and *"Approve all"*: every decision below as proposed. The bank feed (decision 7) still needs his cost approval recorded in the task file before it is enabled. Plan first, as CLAUDE.md asks for schema, auth and infrastructure changes. Kumar directed the design on 2026-11-29 ("Build as you described.") and the decisions at the end need his answers before slice 1 starts.
 
 ## Context
 - Today, evidence reaches a pact as a file: typed by hand, uploaded as an export, or rinsed and fingerprinted by Rinse (ADR 0058). Each of these passes through the seller's machine, so a seller who wants to can edit the numbers before they arrive. A buyer can't tell a real ledger from a well-made fake.
@@ -198,7 +198,7 @@ Each slice is its own PR, green before the next.
 - People data as aggregates; account numbers never stored in full.
 - Tenant isolation by RLS with allow and deny tests at every stage.
 
-## Decisions for Kumar
+## Decisions for Kumar (all accepted as proposed, 2026-11-29)
 1. **Trust ladder:** levels as in §1, a figure takes its weakest source, competing sources prefer the highest; level 5 derived, never stored (proposed).
 2. **QBO fields not yet verified** (company creation date, legal name, tax id, read-only scope, audit log): verify in a browser as slice 1's first step, and promise the cooked-books "created recently" finding only once the field is confirmed (proposed). Or have Kumar paste the relevant Intuit pages now.
 3. **Raw provider responses:** retain them encrypted for re-hashing and re-running forensics, never shown or sent to a model (proposed); or keep only the hash and normalized records.
