@@ -1,0 +1,32 @@
+/** The app's frame beyond the menus (T-172d): the version footer, the error page and the bug reporter. */
+export const appShell = {
+  version: 'Version',
+  product: 'Pactlab',
+  error: {
+    title: 'Something went wrong.',
+    logged: 'We’ve logged it automatically',
+    reference: 'reference',
+    keepWorking: '. You can keep working, or try again.',
+    tryAgain: 'Try again',
+    tellUs: 'Tell us what you were doing',
+  },
+  bugReporter: {
+    button: 'Report a bug',
+    buttonLogged: 'Report a bug (an error was just logged)',
+    buttonLoggedHint: 'An error was logged automatically. Click to add details.',
+    sent: 'Thanks — report {reference} sent',
+    follow: 'You can follow its status under Settings → My bug reports.',
+    close: 'Close',
+    titleError: 'Something went wrong — tell us more',
+    fields: { title: 'Title', whatHappened: 'What happened', expected: 'What you expected', severity: 'Severity' },
+    severity: { LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High', BLOCKER: 'Blocker — I can’t continue' },
+    attach: 'Attach this screenshot of the page',
+    screenshotAlt: 'Screenshot of the page that will be attached',
+    screenshotNote: 'Only this app’s page, with password fields and private values left out.',
+    noScreenshot: 'No screenshot could be taken of this page; the report will still include where you were.',
+    attached: 'Attached automatically: the page you are on, browser, app version and time. Never passwords or tokens.',
+    sending: 'Sending…',
+    send: 'Send report',
+    cancel: 'Cancel',
+  },
+};

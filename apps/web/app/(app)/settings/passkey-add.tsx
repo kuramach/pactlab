@@ -5,6 +5,7 @@ import { browserSupportsWebAuthn, startRegistration, type PublicKeyCredentialCre
 import { Fingerprint } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import type { Messages } from '../../../lib/i18n';
 import { passkeyRegistrationOptions, savePasskey } from './passkey-actions';
 
 /** A starting name for the passkey from the device in hand; the user can change it. */
@@ -18,22 +19,18 @@ function deviceName(): string {
   return 'Passkey';
 }
 
-const MESSAGES = {
-  reauth: 'For your security, a passkey can be added only within 15 minutes of signing in with an email code. Sign out, sign in again, then add it.',
-  failed: 'The passkey wasn’t added. Try again; if your device asked nothing, it may not support passkeys.',
-  cancelled: 'Cancelled. Nothing was added.',
-} as const;
+export type PasskeyAddCopy = Messages['appSettings']['passkeys']['add'];
 
 /**
  * Add a passkey (T-108): the device asks for Face ID, Touch ID, Windows Hello or its PIN,
  * or the browser offers a QR code to use a phone. Hidden where passkeys aren't supported.
  */
-export function PasskeyAdd({ compact = false }: { compact?: boolean }) {
+export function PasskeyAdd({ compact = false, copy }: { compact?: boolean; copy: PasskeyAddCopy }) {
   const router = useRouter();
   const [supported, setSupported] = useState(false);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<keyof typeof MESSAGES | null>(null);
+  const [message, setMessage] = useState<'reauth' | 'failed' | 'cancelled' | null>(null);
 
   useEffect(() => {
     if (!browserSupportsWebAuthn()) return;
@@ -67,23 +64,23 @@ export function PasskeyAdd({ compact = false }: { compact?: boolean }) {
     router.refresh();
   }
 
-  if (!supported) return compact ? null : <p className="text-sm text-muted-foreground">This browser doesn’t support passkeys.</p>;
+  if (!supported) return compact ? null : <p className="text-sm text-muted-foreground">{copy.unsupported}</p>;
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-end gap-2">
         {compact ? null : (
           <label className="flex flex-col gap-1 text-sm font-medium">
-            Name
+            {copy.name}
             <input value={name} onChange={(event) => setName(event.target.value)} maxLength={60} className="w-56 rounded-md border border-border bg-background px-3 py-2 text-sm" />
           </label>
         )}
         <Button type="button" size="sm" disabled={busy} onClick={() => void add()}>
-          <Fingerprint className="h-4 w-4" aria-hidden /> {busy ? 'Waiting for your device…' : 'Add a passkey'}
+          <Fingerprint className="h-4 w-4" aria-hidden /> {busy ? copy.waiting : copy.add}
         </Button>
       </div>
       {message ? (
         <p role="alert" className="text-sm text-muted-foreground">
-          {MESSAGES[message]}
+          {copy[message]}
         </p>
       ) : null}
     </div>

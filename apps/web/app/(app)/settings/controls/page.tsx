@@ -1,5 +1,6 @@
 import { PageHeader, Badge, Card, CardContent, CardHeader, CardTitle, EmptyState } from '@pactlab/ui';
 import { getSessionPermissions } from '../../../../lib/session';
+import { getI18n } from '../../../../lib/i18n/server';
 import { controlsByArea, openGaps, statusLabel, statusVariant } from '../_lib/controls';
 
 /**
@@ -9,11 +10,12 @@ import { controlsByArea, openGaps, statusLabel, statusVariant } from '../_lib/co
  */
 export default async function SettingsPage() {
   const permissions = await getSessionPermissions();
+  const c = (await getI18n()).m.appSettings.controls;
   if (!permissions.has('ORG_ADMIN')) {
     return (
       <EmptyState
-        title="Organization administrators only"
-        description="Sign in as an organization administrator to review pilot controls."
+        title={c.adminsOnly}
+        description={c.adminsOnlyDescription}
       />
     );
   }
@@ -22,15 +24,15 @@ export default async function SettingsPage() {
   return (
     <div className="flex max-w-5xl flex-col gap-6">
       <PageHeader
-        breadcrumbs={[{ href: '/', label: 'Home' }, { href: '/settings', label: 'Settings' }, { label: 'Pilot controls' }]}
-        title="Pilot controls"
-        description="Controls, audit export and rollback paths for a limited design-partner pilot. Status is in place only when enforced by tested code or infrastructure."
+        breadcrumbs={[{ href: '/', label: c.home }, { href: '/settings', label: c.settings }, { label: c.title }]}
+        title={c.title}
+        description={c.description}
       />
 
       {gaps.length > 0 ? (
         <Card section="controls-gaps">
           <CardHeader>
-            <CardTitle>Open gaps</CardTitle>
+            <CardTitle>{c.openGaps}</CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="list-disc pl-5 text-sm text-red-800">

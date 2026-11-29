@@ -6,7 +6,7 @@ import { keepParams, Pager, pagerLinks, pageApiQuery, readPage } from '../../_co
 import { apiGet } from '../deals/_lib/api';
 import { ApiState } from '../deals/_lib/states';
 import { markAllNotificationsRead, markNotificationRead, openNotification } from './actions';
-import { formatDateTime } from '@pactlab/domain';
+import { getI18n } from '../../../lib/i18n/server';
 
 // Per-user data: never prerender.
 export const dynamic = 'force-dynamic';
@@ -22,21 +22,16 @@ interface NotificationItem {
   emailStatus: string;
 }
 
-/** What happened to the email for an item, in plain words; nothing while it is still on its way. */
-const EMAIL_NOTES: Record<string, string> = {
-  SENT: 'Emailed',
-  SUPPRESSED: 'Not emailed: your address bounced or reported spam; ask your administrator',
-  FAILED: 'The email could not be delivered',
-  NO_ADDRESS: 'Not emailed: no email address on your sign-in',
-};
-const when = (iso: string) => formatDateTime(iso, { locale: 'en-GB' }) + ' UTC';
-
 /**
  * The inbox behind the bell (T-145): what changed on your pacts, newest first. Each item opens the
  * exact place in the pact; only what you may already see there is listed.
  */
 export default async function NotificationsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
+  const t = await getI18n();
+  const c = t.m.notificationsInbox;
+  const when = (iso: string) => `${t.dateTime(iso)} UTC`;
+  const emailNotes = c.emailNotes as Record<string, string>;
   const unreadOnly = params['unread'] === 'true';
   const position = readPage(params);
   const query = new URLSearchParams(pageApiQuery(position));
@@ -46,66 +41,66 @@ export default async function NotificationsPage({ searchParams }: { searchParams
     <div className="flex flex-col gap-6">
       <PageHeader
         tone="navy"
-        breadcrumbs={[{ href: '/', label: 'Home' }, { label: 'Notifications' }]}
-        title="Notifications"
-        description="What changed on your pacts. Act-now items are emailed at once; the rest go in your digest. Choose how in Settings → Notifications."
+        breadcrumbs={[{ href: '/', label: c.home }, { label: c.title }]}
+        title={c.title}
+        description={c.description}
         actions={
           <form action={markAllNotificationsRead}>
             <Button type="submit" variant="outline" size="sm">
-              Mark all read
+              {c.markAllRead}
             </Button>
           </form>
         }
       />
-      <nav aria-label="Show" className="flex gap-4 text-sm">
+      <nav aria-label={c.show} className="flex gap-4 text-sm">
         <Link href="/notifications" aria-current={unreadOnly ? undefined : 'page'} className={unreadOnly ? 'hover:underline' : 'font-semibold'}>
-          All
+          {c.all}
         </Link>
         <Link href="/notifications?unread=true" aria-current={unreadOnly ? 'page' : undefined} className={unreadOnly ? 'font-semibold' : 'hover:underline'}>
-          Unread
+          {c.unread}
         </Link>
         <Link href="/settings/notifications" className="ml-auto text-indigo-ink hover:underline">
-          Notification settings
+          {c.settings}
         </Link>
       </nav>
       {result.kind !== 'ok' ? (
         <ApiState result={result} />
       ) : result.data.items.length === 0 ? (
-        <EmptyState icon={<Bell aria-hidden className="h-6 w-6" />} title={unreadOnly ? 'Nothing unread' : 'Nothing yet'} description="When something changes on one of your pacts, it appears here." />
+        <EmptyState icon={<Bell aria-hidden className="h-6 w-6" />} title={unreadOnly ? c.nothingUnread : c.nothingYet} description={c.emptyDescription} />
       ) : (
         <Card className="overflow-hidden">
-          <ul className="divide-y divide-border" aria-label="Notifications">
+          <ul className="divide-y divide-border" aria-label={c.title}>
             {result.data.items.map((item) => (
               <li key={item.id} className={`flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm ${item.readAt ? '' : 'bg-muted/40'}`}>
                 <div className="flex flex-col gap-1">
                   <span className="flex flex-wrap items-center gap-2">
-                    {item.readAt ? null : <span className="sr-only">Unread:</span>}
+                    {item.readAt ? null : <span className="sr-only">{c.unreadPrefix}</span>}
                     <span className={item.readAt ? '' : 'font-semibold'}>{item.title}</span>
-                    {item.urgency === 'ACT_NOW' ? <Badge>Act now</Badge> : null}
+                    {item.urgency === 'ACT_NOW' ? <Badge>{c.actNow}</Badge> : null}
                   </span>
                   <span className="text-xs text-muted-foreground">
                     {item.dealName} · {when(item.createdAt)}
-                    {EMAIL_NOTES[item.emailStatus] ? ` · ${EMAIL_NOTES[item.emailStatus]}` : ''}
+                    {emailNotes[item.emailStatus] ? ` · ${emailNotes[item.emailStatus]}` : ''}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   {item.readAt ? null : (
                     <form action={markNotificationRead.bind(null, item.id)}>
-                      <Button type="submit" variant="ghost" size="sm" aria-label={`Mark “${item.title}” on ${item.dealName} read`}>
-                        Mark read
+                      <Button type="submit" variant="ghost" size="sm" aria-label={t.fill(c.markReadLabel, { title: item.title, pact: item.dealName })}>
+                        {c.markRead}
                       </Button>
                     </form>
                   )}
                   <form action={openNotification.bind(null, item.id, item.link)}>
-                    <Button type="submit" size="sm" aria-label={`Open “${item.title}” on ${item.dealName}`}>
-                      Open
+                    <Button type="submit" size="sm" aria-label={t.fill(c.openLabel, { title: item.title, pact: item.dealName })}>
+                      {c.open}
                     </Button>
                   </form>
                 </div>
               </li>
             ))}
           </ul>
-          <Pager label="Notification pages" base="/notifications" links={pagerLinks({ ...result.data, itemCount: result.data.items.length }, position, keepParams(params))} />
+          <Pager label={c.pages} base="/notifications" links={pagerLinks({ ...result.data, itemCount: result.data.items.length }, position, keepParams(params))} />
         </Card>
       )}
     </div>

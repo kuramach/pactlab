@@ -1,11 +1,13 @@
+import { getI18n } from '../../../lib/i18n/server';
 import { Pending } from '../../_components/pending';
 
 /** While the website is being read (T-123): the shared wait state, with the brand's own words. */
-export function BrandFetchWait() {
+export async function BrandFetchWait() {
+  const c = (await getI18n()).m.appSettings.brand;
   return (
     <Pending
-      label="Reading your website… the suggestions appear here in a few seconds."
-      slow="This is taking longer than usual. The website may be slow or may block automated visits. Try “Fetch again” in a minute, or upload your logo and pick your colors below."
+      label={c.reading}
+      slow={c.readingSlow}
     />
   );
 }

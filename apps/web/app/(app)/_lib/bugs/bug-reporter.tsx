@@ -3,11 +3,13 @@
 import { Button } from '@pactlab/ui';
 import { Bug } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import type { Messages } from '../../../../lib/i18n';
 import { fileBugReport } from './actions';
 import { captureAppView, pageContext } from './capture';
 
 type Screenshot = { contentType: 'image/jpeg'; data: string } | null;
 type ErrorDetail = { name: string; message: string; stack?: string };
+export type BugReporterCopy = Messages['appShell']['bugReporter'];
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'BLOCKER';
 
 const inputClass = 'w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring';
@@ -31,7 +33,7 @@ export const OPEN_BUG_REPORT_EVENT = 'pactlab:report-bug';
  * the dialog opens only when the person clicks (Kumar, 2026-11-25: "should only open on a click"), with that error
  * attached.
  */
-export function BugReporter({ appVersion, environment }: { appVersion: string; environment: string }) {
+export function BugReporter({ appVersion, environment, copy }: { appVersion: string; environment: string; copy: BugReporterCopy }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [screenshot, setScreenshot] = useState<Screenshot>(null);
   const [capturing, setCapturing] = useState(false);
@@ -105,8 +107,8 @@ export function BugReporter({ appVersion, environment }: { appVersion: string; e
     <div data-bug-report-ui>
       <button
         type="button"
-        aria-label={logged ? 'Report a bug (an error was just logged)' : 'Report a bug'}
-        title={logged ? 'An error was logged automatically. Click to add details.' : 'Report a bug'}
+        aria-label={logged ? copy.buttonLogged : copy.button}
+        title={logged ? copy.buttonLoggedHint : copy.button}
         disabled={capturing}
         onClick={() => {
           const detail = logged;
@@ -121,55 +123,55 @@ export function BugReporter({ appVersion, environment }: { appVersion: string; e
       <dialog ref={dialog} aria-labelledby="bug-report-title" className="w-full max-w-lg rounded-2xl border border-border bg-card p-0 text-sm shadow-2xl backdrop:bg-navy/40">
         {sent ? (
           <div className="flex flex-col gap-3 p-5">
-            <h2 id="bug-report-title" className="text-base font-semibold">Thanks — report {sent} sent</h2>
-            <p className="text-muted-foreground">You can follow its status under Settings → My bug reports.</p>
+            <h2 id="bug-report-title" className="text-base font-semibold">{copy.sent.replace('{reference}', sent)}</h2>
+            <p className="text-muted-foreground">{copy.follow}</p>
             <Button variant="outline" size="sm" className="self-start" type="button" onClick={() => dialog.current?.close()}>
-              Close
+              {copy.close}
             </Button>
           </div>
         ) : (
           <form action={submit} className="flex flex-col gap-3 p-5">
-            <h2 id="bug-report-title" className="text-base font-semibold">{error ? 'Something went wrong — tell us more' : 'Report a bug'}</h2>
+            <h2 id="bug-report-title" className="text-base font-semibold">{error ? copy.titleError : copy.button}</h2>
             {message ? <p role="alert" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2">{message}</p> : null}
             <label className="flex flex-col gap-1 font-medium">
-              Title
+              {copy.fields.title}
               <input name="title" required minLength={3} maxLength={200} defaultValue={error ? `Error: ${error.message.slice(0, 120)}` : ''} className={inputClass} />
             </label>
             <label className="flex flex-col gap-1 font-medium">
-              What happened
+              {copy.fields.whatHappened}
               <textarea name="whatHappened" rows={3} maxLength={5000} className={inputClass} />
             </label>
             <label className="flex flex-col gap-1 font-medium">
-              What you expected
+              {copy.fields.expected}
               <textarea name="expected" rows={2} maxLength={5000} className={inputClass} />
             </label>
             <label className="flex flex-col gap-1 font-medium">
-              Severity
+              {copy.fields.severity}
               <select name="severity" defaultValue={error ? 'MEDIUM' : 'LOW'} className={inputClass}>
-                <option value="LOW">Low</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="HIGH">High</option>
-                <option value="BLOCKER">Blocker — I can’t continue</option>
+                <option value="LOW">{copy.severity.LOW}</option>
+                <option value="MEDIUM">{copy.severity.MEDIUM}</option>
+                <option value="HIGH">{copy.severity.HIGH}</option>
+                <option value="BLOCKER">{copy.severity.BLOCKER}</option>
               </select>
             </label>
             {screenshot ? (
               <div className="flex flex-col gap-2">
                 <label className="flex items-center gap-2">
-                  <input type="checkbox" name="includeScreenshot" defaultChecked /> Attach this screenshot of the page
+                  <input type="checkbox" name="includeScreenshot" defaultChecked /> {copy.attach}
                 </label>
-                <img src={`data:${screenshot.contentType};base64,${screenshot.data}`} alt="Screenshot of the page that will be attached" className="max-h-40 rounded border border-border object-contain object-top" />
-                <span className="text-xs text-muted-foreground">Only this app’s page, with password fields and private values left out.</span>
+                <img src={`data:${screenshot.contentType};base64,${screenshot.data}`} alt={copy.screenshotAlt} className="max-h-40 rounded border border-border object-contain object-top" />
+                <span className="text-xs text-muted-foreground">{copy.screenshotNote}</span>
               </div>
             ) : (
-              <p className="text-xs text-muted-foreground">No screenshot could be taken of this page; the report will still include where you were.</p>
+              <p className="text-xs text-muted-foreground">{copy.noScreenshot}</p>
             )}
-            <p className="text-xs text-muted-foreground">Attached automatically: the page you are on, browser, app version and time. Never passwords or tokens.</p>
+            <p className="text-xs text-muted-foreground">{copy.attached}</p>
             <div className="flex gap-2">
               <Button size="sm" type="submit" disabled={pending}>
-                {pending ? 'Sending…' : 'Send report'}
+                {pending ? copy.sending : copy.send}
               </Button>
               <Button variant="outline" size="sm" type="button" onClick={() => dialog.current?.close()}>
-                Cancel
+                {copy.cancel}
               </Button>
             </div>
           </form>

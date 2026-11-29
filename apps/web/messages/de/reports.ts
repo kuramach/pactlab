@@ -1,0 +1,41 @@
+import type { Localized } from '@pactlab/ui';
+import type { reports as source } from '../en/reports';
+
+/** Berichte (T-172d): maschinell übersetzt, wartet auf muttersprachliche Prüfung. */
+export const reports: Localized<typeof source> = {
+  title: 'Berichte',
+  description: 'Wo jeder Pact steht oder die vollständige Akte eines Pacts, als PDF zum Weiterleiten. Jeder Bericht ist eine datierte Version; frühere Versionen ändern sich nie.',
+  outcomes: {
+    'ok-generating': 'Ihr Bericht wird erstellt. Er erscheint unten in wenigen Sekunden als Bereit.',
+    failed: 'Der Bericht konnte nicht gestartet werden, und es wurde nichts geändert. Bitte versuchen Sie es gleich erneut.',
+    'pick-pact': 'Wählen Sie einen Pact für den ausführlichen Bericht.',
+  },
+  generating: 'Ihr Bericht wird erstellt … er erscheint unten in wenigen Sekunden als Bereit.',
+  generatingSlow: 'Dieser Bericht dauert länger als üblich. Er läuft im Hintergrund weiter: Kommen Sie in einigen Minuten wieder oder erstellen Sie ihn erneut, wenn er als Fehlgeschlagen erscheint.',
+  failed: 'Ihr letzter Bericht konnte nicht erstellt werden. Sonst hat sich nichts geändert. Erstellen Sie ihn unten erneut; schlägt es wieder fehl, nutzen Sie „Fehler melden“, damit wir es uns ansehen.',
+  executive: 'Management-Bericht',
+  executiveDescription: 'Alle Ihre Pacts auf einer Seite: Phase, Angebots- und bewerteter Wert, offene Risiken und was als Nächstes von Ihnen gebraucht wird, mit den Summen, die sich ergeben.',
+  generateExecutive: 'Management-Bericht erstellen',
+  pact: 'Pact-Bericht',
+  pactDescription: 'Die vollständige Akte eines Pacts: Nachweise, Befunde, Angaben, Bewertung, Bedingungen und Zeit nach dem Closing — genau das, was Ihre Seite sehen kann.',
+  find: 'Einen Pact suchen',
+  findPlaceholder: 'Name oder Ziel',
+  search: 'Suchen',
+  matching: '{total} Treffer',
+  showingNewest: 'Die neuesten {shown} von {total}',
+  pactLabel: 'Pact',
+  choose: 'Pact wählen',
+  generatePact: 'Pact-Bericht erstellen',
+  history: 'Verlauf',
+  historyDescription: 'Jede Version, neueste zuerst, mit dem Stand ihrer Daten.',
+  emptyTitle: 'Noch keine Berichte',
+  emptyDescription: 'Erstellen Sie oben einen Management-Bericht oder einen Pact-Bericht.',
+  historyLabel: 'Berichtsverlauf',
+  columns: { report: 'Bericht', version: 'Version', dataAsOf: 'Daten vom', generatedBy: 'Erstellt von', status: 'Status' },
+  pactReportOf: 'Pact-Bericht: {name}',
+  aPact: 'ein Pact',
+  status: { GENERATING: 'Wird erstellt', READY: 'Bereit', FAILED: 'Fehlgeschlagen', PURGED: 'Mit dem Pact entfernt' },
+  download: '{report} v{version} herunterladen',
+  tryAgain: 'Erneut versuchen',
+  pages: 'Seiten der Berichte',
+};

@@ -1,5 +1,6 @@
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
 import { apiGet } from '../deals/_lib/api';
+import { getI18n } from '../../../lib/i18n/server';
 import { connectDocumentSource, disconnectDocumentSource } from './document-sources-actions';
 
 interface DocumentConnection {
@@ -9,13 +10,13 @@ interface DocumentConnection {
   connected: { accountName: string; connectedAt: string } | null;
 }
 
-const OUTCOMES: Record<string, string> = {
-  'document-source-connected': 'Connected. Pacts can now add folders from it, and Pactlab keeps itself signed in.',
-  'document-source-disconnected': 'Disconnected. Its folders stop reading until you connect again.',
-  'document-source-cancelled': 'Sign-in cancelled; nothing changed.',
-  'document-source-failed': 'The sign-in did not complete. Try again; if it keeps failing, the provider refused the request.',
-  'document-source-unavailable': 'That provider is not set up on this Pactlab yet.',
-};
+const OUTCOME_KEYS = {
+  'document-source-connected': 'connected',
+  'document-source-disconnected': 'disconnected',
+  'document-source-cancelled': 'cancelled',
+  'document-source-failed': 'failed',
+  'document-source-unavailable': 'unavailable',
+} as const;
 
 /**
  * Settings → Document sources (T-147): the organization signs in to Google Drive or OneDrive / SharePoint
@@ -27,44 +28,45 @@ export async function DocumentSourcesCard({ outcome }: { outcome?: string | unde
   const items = result.data.items.filter((item) => item.available);
   if (items.length === 0) return null;
   const { canEdit } = result.data;
+  const t = await getI18n();
+  const c = t.m.appSettings.documentSources;
+  const outcomeKey = outcome ? (OUTCOME_KEYS as Record<string, keyof typeof c.outcomes>)[outcome] : undefined;
   return (
     <Card id="document-sources" section="document-sources">
       <CardHeader>
-        <CardTitle>Document sources</CardTitle>
-        <CardDescription>
-          Sign in once with your organization’s OneDrive and the deal team can add its folders to any pact. Pactlab only reads your files and never changes anything.
-        </CardDescription>
+        <CardTitle>{c.title}</CardTitle>
+        <CardDescription>{c.description}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
-        {outcome && OUTCOMES[outcome] ? (
+        {outcomeKey ? (
           <p role="status" className="rounded-md border border-border bg-muted px-3 py-2">
-            {OUTCOMES[outcome]}
+            {c.outcomes[outcomeKey]}
           </p>
         ) : null}
-        <p className="text-muted-foreground">Google Drive is connected on each pact instead: everyone picks their own files on the pact’s Documents page.</p>
-        <ul className="divide-y divide-border rounded-lg border border-border" aria-label="Document sources">
+        <p className="text-muted-foreground">{c.googleDrive}</p>
+        <ul className="divide-y divide-border rounded-lg border border-border" aria-label={c.title}>
           {items.map((item) => (
             <li key={item.provider} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2">
               <span className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{item.label}</span>
                 {item.connected ? (
                   <>
-                    <Badge variant="reviewed">Connected · {item.connected.accountName}</Badge>
-                    <span className="text-muted-foreground">since {item.connected.connectedAt.slice(0, 10)}</span>
+                    <Badge variant="reviewed">{t.fill(c.connectedAccount, { account: item.connected.accountName })}</Badge>
+                    <span className="text-muted-foreground">{t.fill(c.since, { date: item.connected.connectedAt.slice(0, 10) })}</span>
                   </>
                 ) : (
-                  <span className="text-muted-foreground">Not connected</span>
+                  <span className="text-muted-foreground">{c.notConnected}</span>
                 )}
               </span>
               {canEdit ? (
                 <form action={item.connected ? disconnectDocumentSource : connectDocumentSource}>
                   <input type="hidden" name="provider" value={item.provider} />
                   <Button type="submit" size="sm" variant={item.connected ? 'outline' : 'default'}>
-                    {item.connected ? 'Disconnect' : `Connect ${item.label}`}
+                    {item.connected ? c.disconnect : t.fill(c.connect, { provider: item.label })}
                   </Button>
                 </form>
               ) : item.connected ? null : (
-                <span className="text-muted-foreground">An organization owner or administrator connects it.</span>
+                <span className="text-muted-foreground">{c.adminConnects}</span>
               )}
             </li>
           ))}

@@ -3,10 +3,17 @@ import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } fro
 import { Fingerprint } from 'lucide-react';
 import { passkeyOfferPending } from '../../../lib/native-session';
 import { apiGet } from '../deals/_lib/api';
+import { getI18n } from '../../../lib/i18n/server';
 import { dismissPasskeyOffer, removePasskey } from './passkey-actions';
 import { PasskeyAdd } from './passkey-add';
 
-const WHERE: Record<string, string> = { internal: 'this device', hybrid: 'a phone', usb: 'a security key', nfc: 'a security key', ble: 'a security key' };
+const WHERE: Record<string, 'device' | 'phone' | 'key'> = {
+  internal: 'device',
+  hybrid: 'phone',
+  usb: 'key',
+  nfc: 'key',
+  ble: 'key',
+};
 const day = (iso: string) => iso.slice(0, 10);
 
 /** Settings → Sign-in (T-108): the person's passkeys, for email-code organizations. */
@@ -14,46 +21,62 @@ export async function PasskeysCard() {
   const result = await apiGet<PasskeysView>('/v1/me/passkeys');
   if (result.kind !== 'ok') return null;
   const { passkeys, canAdd } = result.data;
+  const t = await getI18n();
+  const c = t.m.appSettings.passkeys;
   return (
     <Card id="sign-in" section="sign-in">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Fingerprint className="h-4 w-4" aria-hidden /> Sign-in
+          <Fingerprint className="h-4 w-4" aria-hidden /> {c.title}
         </CardTitle>
-        <CardDescription>
-          Sign in with a passkey instead of an emailed code: Face ID, Touch ID, Windows Hello, or your phone. Your fingerprint or face never leaves your device; Pactlab
-          keeps only a public key. The email code always works too.
-        </CardDescription>
+        <CardDescription>{c.description}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {passkeys.length > 0 ? (
-          <ul className="divide-y divide-border rounded-lg border border-border" aria-label="Your passkeys">
-            {passkeys.map((key) => (
-              <li key={key.id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2 text-sm">
-                <span className="flex flex-col">
-                  <span className="font-medium">{key.name}</span>
-                  <span className="text-xs text-muted-foreground">
-                    Added {day(key.createdAt)}
-                    {key.transports[0] && WHERE[key.transports[0]] ? ` on ${WHERE[key.transports[0]]}` : ''} · {key.lastUsedAt ? `last used ${day(key.lastUsedAt)}` : 'not used yet'}
+          <ul
+            className="divide-y divide-border rounded-lg border border-border"
+            aria-label={c.listLabel}
+          >
+            {passkeys.map((key) => {
+              const where = key.transports[0] ? WHERE[key.transports[0]] : undefined;
+              return (
+                <li
+                  key={key.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-3 py-2 text-sm"
+                >
+                  <span className="flex flex-col">
+                    <span className="font-medium">{key.name}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {t.fill(c.added, { date: day(key.createdAt) })}
+                      {where ? ` ${c.where[where]}` : ''} ·{' '}
+                      {key.lastUsedAt
+                        ? t.fill(c.lastUsed, { date: day(key.lastUsedAt) })
+                        : c.notUsed}
+                    </span>
                   </span>
-                </span>
-                <form action={removePasskey.bind(null, key.id)}>
-                  <Button type="submit" size="sm" variant="ghost" aria-label={`Remove ${key.name}`}>
-                    Remove
-                  </Button>
-                </form>
-              </li>
-            ))}
+                  <form action={removePasskey.bind(null, key.id)}>
+                    <Button
+                      type="submit"
+                      size="sm"
+                      variant="ghost"
+                      aria-label={t.fill(c.removeLabel, { name: key.name })}
+                    >
+                      {c.remove}
+                    </Button>
+                  </form>
+                </li>
+              );
+            })}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">No passkeys yet.</p>
+          <p className="text-sm text-muted-foreground">{c.none}</p>
         )}
         {canAdd ? (
-          <PasskeyAdd />
+          <PasskeyAdd copy={c.add} />
         ) : passkeys.length >= 10 ? (
-          <p className="text-sm text-muted-foreground">You have the most passkeys allowed (10). Remove one to add another.</p>
+          <p className="text-sm text-muted-foreground">{c.max}</p>
         ) : (
-          <p className="text-sm text-muted-foreground">To add a passkey, sign in with an email code; you then have 15 minutes to add one.</p>
+          <p className="text-sm text-muted-foreground">{c.needEmail}</p>
         )}
       </CardContent>
     </Card>
@@ -68,16 +91,20 @@ export async function PasskeyOffer() {
   if (!(await passkeyOfferPending())) return null;
   const result = await apiGet<PasskeysView>('/v1/me/passkeys');
   if (result.kind !== 'ok' || !result.data.offer || !result.data.canAdd) return null;
+  const c = (await getI18n()).m.appSettings.passkeys;
   return (
-    <aside aria-label="Add a passkey" className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-indigo/30 bg-indigo/5 px-4 py-3 text-sm">
+    <aside
+      aria-label={c.add.add}
+      className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-indigo/30 bg-indigo/5 px-4 py-3 text-sm"
+    >
       <Fingerprint className="h-5 w-5 text-indigo-ink" aria-hidden />
       <span className="mr-auto">
-        <span className="font-semibold">Sign in faster next time.</span> Add a passkey and use Face ID, Touch ID or your phone instead of an emailed code.
+        <span className="font-semibold">{c.offerTitle}</span> {c.offerBody}
       </span>
-      <PasskeyAdd compact />
+      <PasskeyAdd compact copy={c.add} />
       <form action={dismissPasskeyOffer}>
         <Button type="submit" size="sm" variant="ghost">
-          Not now
+          {c.notNow}
         </Button>
       </form>
     </aside>

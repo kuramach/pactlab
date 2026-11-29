@@ -20,6 +20,7 @@ import { FeatureCardTrayMount } from './_lib/feature-cards/tray';
 import { DemoBlockedNotice } from './_lib/demo-blocked';
 import { PasskeyOffer } from './settings/passkeys-card';
 import { EmailBanner } from './_lib/email-banner';
+import { AppErrorCopyProvider } from './_lib/error-copy';
 
 /** The active organization's brand kit (T-123); null for a guest, signed out, or on Pactlab's kit. */
 const activeBrand = cache(async () => {
@@ -78,15 +79,17 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           <EmailBanner />
         </Suspense>
       ) : null}
-      <div data-app-root>{children}</div>
+      <div data-app-root>
+        <AppErrorCopyProvider copy={t.m.appShell.error}>{children}</AppErrorCopyProvider>
+      </div>
       {/* Which release this is, on every page (T-100). */}
-      <footer className="mt-12 pb-2 text-xs text-muted-foreground" aria-label="Version">
-        Pactlab {version}
+      <footer className="mt-12 pb-2 text-xs text-muted-foreground" aria-label={t.m.appShell.version}>
+        {t.m.appShell.product} {version}
       </footer>
       <FeatureCardTrayMount cards={featureCards?.tray ?? null} copy={t.m.notices.featureCards} />
       {/* Product help (T-175): how Pactlab works, from its guides; signed in only, never pact data. */}
       {session.kind === 'signed-in' ? <HelpChatLauncher /> : null}
-      <BugReporter appVersion={version} environment={env.NEXT_PUBLIC_APP_ENV} />
+      <BugReporter appVersion={version} environment={env.NEXT_PUBLIC_APP_ENV} copy={t.m.appShell.bugReporter} />
     </AppShell>
   );
 }

@@ -2,6 +2,7 @@
 
 import { Button } from '@pactlab/ui';
 import { useEffect, useState } from 'react';
+import { useAppErrorCopy } from './_lib/error-copy';
 import { fileBugReport } from './_lib/bugs/actions';
 import { OPEN_BUG_REPORT_EVENT } from './_lib/bugs/bug-reporter';
 import { pageContext } from './_lib/bugs/capture';
@@ -11,6 +12,7 @@ import { pageContext } from './_lib/bugs/capture';
  * the person sees a plain message with the reference — never a stack trace.
  */
 export default function AppError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const copy = useAppErrorCopy();
   const [reference, setReference] = useState<string | null>(null);
   useEffect(() => {
     void fileBugReport({
@@ -23,19 +25,19 @@ export default function AppError({ error, reset }: { error: Error & { digest?: s
   }, [error]);
   return (
     <div role="alert" className="flex max-w-xl flex-col gap-3 rounded-2xl border border-border p-6">
-      <h2 className="text-lg font-semibold">Something went wrong.</h2>
+      <h2 className="text-lg font-semibold">{copy.title}</h2>
       <p className="text-sm text-muted-foreground">
-        We&apos;ve logged it automatically{reference ? <> — reference <strong>{reference}</strong></> : null}. You can keep working, or try again.
+        {copy.logged}{reference ? <> — {copy.reference} <strong>{reference}</strong></> : null}{copy.keepWorking}
       </p>
       <div className="flex gap-2">
         <Button size="sm" type="button" onClick={reset}>
-          Try again
+          {copy.tryAgain}
         </Button>
         <Button variant="outline" size="sm"
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent(OPEN_BUG_REPORT_EVENT, { detail: { name: error.name, message: error.message } }))}
         >
-          Tell us what you were doing
+          {copy.tellUs}
         </Button>
       </div>
     </div>
