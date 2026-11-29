@@ -57,3 +57,10 @@ some cannot install third-party apps.
   `PUBLIC`, credential reference `secretref:pactlab/anonymous`), at GitHub's
   anonymous rate limit. A private repository fails validation clearly.
 - Redirects are never followed.
+
+## Addendum — many repositories per deal (T-056, 2026-11-29)
+
+One GitHub connection may now cover a seller's whole account: the App
+installation's selection, or repositories listed with a token or as public.
+Each repository is a child connection with its own sync runs; the
+per-repository token rules above are unchanged. See ADR 0076.

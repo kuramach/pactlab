@@ -212,7 +212,33 @@ export interface DealSource {
     completedAt: string | null;
   } | null;
   evidenceCount: number;
+  /** A GitHub account over many repositories (T-056): its repositories by state; null otherwise. */
+  repositorySummary?: Record<RepositoryState, number> | null;
 }
+
+/** A repository of a GitHub account connection (T-056), with its latest sync. */
+export const REPOSITORY_STATES = ['SYNCED', 'ISSUES', 'FAILED', 'RATE_LIMITED', 'RUNNING', 'NEVER', 'REMOVED'] as const;
+export type RepositoryState = (typeof REPOSITORY_STATES)[number];
+export interface RepositoryEntryView {
+  connectionId: string;
+  repository: string;
+  state: RepositoryState;
+  lastRun: { id: string; status: string; recordsSeen: number; issuesCount: number; errorClass: string | null; completedAt: string | null } | null;
+  issues: { code: string; detail: string }[];
+}
+export interface RepositorySetView {
+  connectionId: string;
+  owner: string;
+  displayName: string;
+  mode: 'FIXTURE' | 'LIVE';
+  method: 'APP' | 'TOKEN' | 'PUBLIC' | 'FIXTURE';
+  summary: Record<RepositoryState, number>;
+  repositories: Page<RepositoryEntryView>;
+}
+export type ConnectGitHubAccountBody =
+  | { method: 'APP'; owner: string }
+  | { method: 'PUBLIC'; owner: string; repositories: string[] }
+  | { method: 'TOKEN'; owner: string; repositories: string[]; token: string };
 
 export interface ValidationView {
   ok: boolean;
@@ -246,6 +272,19 @@ export const dealsApi = {
       `/v1/deals/${encodeURIComponent(dealId)}/connections/github`,
       body,
     ),
+  /** A GitHub account over many repositories (T-056). */
+  connectGitHubAccount: (dealId: string, body: ConnectGitHubAccountBody) =>
+    apiPost<{ connectionId: string }>(`/v1/deals/${encodeURIComponent(dealId)}/connections/github-account`, body),
+  connectFixtureAccount: (dealId: string, owner: string) =>
+    apiPost<{ connectionId: string }>(`/v1/deals/${encodeURIComponent(dealId)}/connections`, { provider: 'github_org', displayName: `${owner} (synthetic)`, mode: 'FIXTURE', config: { owner } }),
+  repositorySet: (dealId: string, connectionId: string, query: { cursor?: string | undefined; state?: RepositoryState | undefined }) =>
+    apiGet<RepositorySetView>(
+      `/v1/deals/${encodeURIComponent(dealId)}/connections/${encodeURIComponent(connectionId)}/repositories?${new URLSearchParams(Object.entries(query).flatMap(([key, value]) => (value ? [[key, value]] : [])))}`,
+    ),
+  refreshRepositories: (dealId: string, connectionId: string) =>
+    apiPost<{ added: string[]; removed: string[]; restored: string[]; truncated: boolean }>(`/v1/deals/${encodeURIComponent(dealId)}/connections/${encodeURIComponent(connectionId)}/repositories/refresh`, {}),
+  syncRepositories: (dealId: string, connectionId: string, scope: 'ALL' | 'UNFINISHED', idempotencyKey: string) =>
+    apiPost<{ requested: number; replayed: number }>(`/v1/deals/${encodeURIComponent(dealId)}/connections/${encodeURIComponent(connectionId)}/repository-syncs`, { scope }, { 'idempotency-key': idempotencyKey }),
   requestSync: (dealId: string, connectionId: string, idempotencyKey: string) =>
     apiPost<{ id: string; status: string; recordsCreated: number; errorClass: string | null }>(
       `/v1/deals/${encodeURIComponent(dealId)}/sync-runs`,

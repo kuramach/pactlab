@@ -870,15 +870,20 @@ model Connection {
   createdBy          String             @map("created_by") @db.Uuid
   createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  /// A repository of a GitHub account connection (T-056): the account connection it belongs to.
+  parentConnectionId String?            @map("parent_connection_id") @db.Uuid
 
   organization  Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   deal          Deal           @relation(fields: [organizationId, dealId], references: [organizationId, id], onDelete: Restrict)
+  parent        Connection?    @relation("ConnectionRepositories", fields: [organizationId, dealId, parentConnectionId], references: [organizationId, dealId, id], onDelete: Restrict)
+  repositories  Connection[]   @relation("ConnectionRepositories")
   syncRuns      SyncRun[]
   evidenceItems EvidenceItem[]
   sourceUploads SourceUpload[]
 
   @@unique([organizationId, dealId, id])
   @@index([organizationId, dealId, createdAt])
+  @@index([organizationId, dealId, parentConnectionId])
   @@map("connections")
 }
 
@@ -898,6 +903,8 @@ model SyncRun {
   recordsUnchanged Int           @default(0) @map("records_unchanged")
   issuesCount      Int           @default(0) @map("issues_count")
   errorClass       String?       @map("error_class")
+  /// Source issues the run reported (T-056): code and detail, bounded; never provider payloads.
+  issues           Json?
   requestedBy      String        @map("requested_by") @db.Uuid
   correlationId    String        @map("correlation_id")
   createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)

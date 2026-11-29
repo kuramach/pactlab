@@ -17,6 +17,7 @@ export const engineering: Localized<typeof source> = {
   title: 'エンジニアリング',
   description: 'チームがどのように開発・提供しているか、そして事業が誰に依存しているかを、リポジトリとJiraの直近12か月の活動から示します。数値は活動を表すもので、成果の評価ではありません。',
   incomplete: 'これらの数値は不完全な可能性があります。',
+  repositoryFilter: { label: 'リポジトリ', all: 'すべてのリポジトリ', apply: '表示' },
   empty: {
     title: 'コードや開発の提供に関するデータはまだありません',
     description: 'ソースタブでリポジトリとJiraを接続し(ローカルでは合成テストデータを利用できます)、同期してください。',

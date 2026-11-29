@@ -1,6 +1,6 @@
 import { jobEnvelopeSchema, NOOP_JOB_TYPE, type JobEnvelope } from '@pactlab/contracts';
 import type { SigningProvider, SigningProviderName } from '@pactlab/connectors';
-import { jobRuns, resolveJobContext, withTenant, type PrismaClient, type TenantObjectStore } from '@pactlab/db';
+import { jobRuns, resolveJobContext, withTenant, type PrismaClient, type RepositorySyncDependencies, type TenantObjectStore } from '@pactlab/db';
 
 export interface JobDependencies {
   prisma: PrismaClient;
@@ -8,6 +8,10 @@ export interface JobDependencies {
   objectStore?: TenantObjectStore;
   /** The adapters the signing sweep polls through (T-144), by the provider an envelope was sent with. */
   signingProviders?: Partial<Record<SigningProviderName, SigningProvider>>;
+  /** GitHub access for repository syncs (T-056): Pactlab's App, the secret store and the HTTP client. */
+  github?: RepositorySyncDependencies;
+  /** Put a job back on the queue to run after `delayMs` (a rate limit's wait), under a new idempotency key. */
+  defer?: (envelope: JobEnvelope, delayMs: number) => Promise<void>;
 }
 
 export interface JobOutcome {

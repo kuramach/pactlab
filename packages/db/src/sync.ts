@@ -143,6 +143,23 @@ export interface SyncRunOptions {
   onProgress?: (written: number, total: number) => Promise<void>;
   /** Transaction timeout for the write phase (Prisma's default is 5 s). */
   timeoutMs?: number;
+  /**
+   * Tell the person who started it when the run finishes (default). A
+   * repository of a large account syncs as one run each (T-056): its
+   * successes are shown on Sources instead of hundreds of notifications;
+   * failures are always told.
+   */
+  notifySuccess?: boolean;
+}
+
+/** Source issues kept on a run (T-056); the count is always complete. */
+export const MAX_STORED_ISSUES = 25;
+
+/** The class of a failure, with a provider adapter's code when it has one (`GitHubAdapterError:RATE_LIMITED`). */
+export function errorClassOf(error: unknown): string {
+  if (!(error instanceof Error)) return 'Unknown';
+  const code = (error as { code?: unknown }).code;
+  return typeof code === 'string' && /^[A-Z][A-Z_]{1,39}$/.test(code) ? `${error.name}:${code}` : error.name;
 }
 
 export const PROGRESS_EVERY = 1_000;
@@ -234,6 +251,7 @@ export async function executeSyncRun(
         where: { id: run.id },
         data: {
           ...counts,
+          issues: pull.issues.slice(0, MAX_STORED_ISSUES).map((issue) => ({ code: issue.code, dataset: issue.dataset, row: issue.row, detail: issue.detail.slice(0, 300) })),
           status: 'SUCCEEDED',
           connectorVersion: source.version,
           completedAt: new Date(),
@@ -249,7 +267,9 @@ export async function executeSyncRun(
         outcome: 'SUCCEEDED',
         requestId: run.correlationId,
         // T-145: the person who started the sync hears it finished, in their digest.
-        notify: { type: 'SYNC_FINISHED', dedupeKey: `sync:${run.id}:finished`, visibility: 'SHARED', audience: 'USERS', users: [job.requestedBy], includeActor: true },
+        ...(options.notifySuccess === false
+          ? {}
+          : { notify: { type: 'SYNC_FINISHED', dedupeKey: `sync:${run.id}:finished`, visibility: 'SHARED', audience: 'USERS', users: [job.requestedBy], includeActor: true } as const }),
       });
       await enqueueOutboxEvent(tx, {
         organizationId: run.organizationId,
@@ -268,7 +288,7 @@ export async function executeSyncRun(
         where: { id: run.id, status: { not: 'SUCCEEDED' } },
         data: {
           status: 'FAILED',
-          errorClass: error instanceof Error ? error.name : 'Unknown',
+          errorClass: errorClassOf(error),
           completedAt: new Date(),
         },
       });

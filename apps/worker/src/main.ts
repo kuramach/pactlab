@@ -3,7 +3,8 @@ import { BoldSignSigningProvider, type SigningProvider, type SigningProviderName
 import { S3Client } from '@aws-sdk/client-s3';
 import { assertRuntimeRoleIsolation, createPrismaClient, FileSystemObjectStore, S3ObjectStore } from '@pactlab/db';
 import { createLogger } from '@pactlab/observability';
-import { createQueue, createWorker, scheduleSigningPollSweep, DEAD_LETTER_QUEUE, redisConnection } from './queue';
+import { githubSyncDependencies } from './github';
+import { createQueue, createWorker, deferrer, scheduleSigningPollSweep, DEAD_LETTER_QUEUE, redisConnection } from './queue';
 
 applyDatabaseUrls();
 const config = loadConfig(workerEnvSchema);
@@ -24,7 +25,9 @@ const objectStore =
 const signingProviders: Partial<Record<SigningProviderName, SigningProvider>> = config.BOLDSIGN_API_KEY ? { BOLDSIGN: new BoldSignSigningProvider({ apiKey: config.BOLDSIGN_API_KEY, baseUrl: config.BOLDSIGN_API_BASE_URL }) } : {};
 const queue = createQueue(connection);
 await scheduleSigningPollSweep(queue);
-const worker = createWorker(connection, { prisma, signingProviders, ...(objectStore ? { objectStore } : {}) }, { concurrency: config.WORKER_CONCURRENCY, deadLetter });
+// Repository syncs (T-056) run WORKER_CONCURRENCY at a time, the bound on parallel GitHub reads.
+const github = githubSyncDependencies(process.env);
+const worker = createWorker(connection, { prisma, signingProviders, github, defer: deferrer(queue), ...(objectStore ? { objectStore } : {}) }, { concurrency: config.WORKER_CONCURRENCY, deadLetter });
 
 worker.on('completed', (job) => logger.info({ jobId: job.id, type: job.name }, 'job completed'));
 worker.on('failed', (job, error) => logger.warn({ jobId: job?.id, type: job?.name, errorName: error.name }, 'job failed'));

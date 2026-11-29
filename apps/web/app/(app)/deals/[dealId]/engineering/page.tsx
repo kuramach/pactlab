@@ -18,6 +18,7 @@ import {
   median,
   parsePeopleFilters,
   parsePeopleView,
+  overviewApiQuery,
   peopleApiQuery,
   peopleMapPoints,
   activityHref,
@@ -69,7 +70,7 @@ export default async function EngineeringPage({
   const filters = parsePeopleFilters(query);
   const filtering = filters.q !== '' || filters.tag !== null || filters.area !== null || filters.keep || filters.page > 1;
   const [result, people] = await Promise.all([
-    apiGet<EngineeringView>(`/v1/deals/${dealId}/engineering`),
+    apiGet<EngineeringView>(`/v1/deals/${dealId}/engineering${overviewApiQuery(filters)}`),
     apiGet<PeoplePage>(`/v1/deals/${dealId}/engineering/people?${peopleApiQuery(filters)}`),
   ]);
   if (result.kind !== 'ok') return <ApiState result={result} />;
@@ -87,6 +88,24 @@ export default async function EngineeringPage({
         </p>
       </div>
       <OutcomeBanner outcome={typeof outcome === 'string' ? outcome : undefined} messages={c.outcomes} />
+      {(view.repositories ?? []).length > 1 || view.repository ? (
+        <form method="get" action={`/deals/${dealId}/engineering`} className="flex flex-wrap items-end gap-2 text-sm">
+          <label className="flex flex-col gap-1 font-medium">
+            {c.repositoryFilter.label}
+            <select name="repository" defaultValue={view.repository ?? ''} className="rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+              <option value="">{c.repositoryFilter.all}</option>
+              {(view.repositories ?? []).map((repository) => (
+                <option key={repository} value={repository}>
+                  {repository}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button type="submit" variant="outline">
+            {c.repositoryFilter.apply}
+          </Button>
+        </form>
+      ) : null}
       {hasData && !view.completeness.complete ? (
         <div role="note" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
           <span className="font-bold">{c.incomplete}</span>
@@ -301,6 +320,7 @@ export default async function EngineeringPage({
                     <summary className="cursor-pointer select-none px-4 py-3 text-sm font-bold">{c.people.details}</summary>
                     <div className="flex flex-col gap-3 px-4 pb-4">
                       <form method="get" action={`/deals/${dealId}/engineering#details`} className="flex flex-wrap items-end gap-2 text-sm">
+                        {filters.repository ? <input type="hidden" name="repository" value={filters.repository} /> : null}
                         <input name="q" defaultValue={filters.q} placeholder={view.people.enabled ? c.people.searchNamed : c.people.searchPseudonym} aria-label={c.people.searchAria} className={`${inputClass} max-w-xs`} />
                         <select name="tag" defaultValue={filters.tag ?? ''} aria-label={c.people.tagAria} className={`${inputClass} w-auto`}>
                           <option value="">{c.people.everyTag}</option>

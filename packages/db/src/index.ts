@@ -21,6 +21,7 @@ export * from './people';
 export * from './repositories';
 export * from './signup';
 export * from './sync';
+export * from './repository-sets';
 export * from './tenant';
 export * from './uploads';
 export * from './object-store';

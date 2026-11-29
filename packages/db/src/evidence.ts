@@ -23,6 +23,8 @@ export interface ConnectionRecord {
   createdBy: string;
   createdAt: Date;
   updatedAt: Date;
+  /** Set on a repository of a GitHub account connection (T-056). */
+  parentConnectionId: string | null;
 }
 
 export const connections = {

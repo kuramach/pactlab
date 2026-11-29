@@ -8,6 +8,7 @@ import {
 } from '../contract';
 import type { LookbackMonths } from '../lookback';
 import { GITHUB_FIXTURES, type GitHubFixtureRepository } from './fixture-data';
+import { organizationFixtureRepository } from './fixture-organizations';
 import {
   GITHUB_CORE_PERMISSIONS,
   GITHUB_PROVIDER,
@@ -40,7 +41,7 @@ export class GitHubFixtureAdapter implements GitHubAdapter {
   private fixture(): GitHubFixtureRepository | undefined {
     return Object.hasOwn(GITHUB_FIXTURES, this.config.repository)
       ? GITHUB_FIXTURES[this.config.repository]
-      : undefined;
+      : organizationFixtureRepository(this.config.repository);
   }
 
   private readable(permissions: readonly string[] = GITHUB_CORE_PERMISSIONS): GitHubFixtureRepository {

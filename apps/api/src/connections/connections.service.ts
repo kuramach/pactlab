@@ -7,13 +7,15 @@ import {
   ServiceUnavailableException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { ANONYMOUS_CREDENTIAL_REF, DEFAULT_LOOKBACK_MONTHS, type LookbackMonths, GITHUB_APP_CREDENTIAL_REF, GITHUB_MCP_FIXTURE_REPOSITORIES, jiraSiteProblem, MCP_EVIDENCE_PROFILES, mcpServerFor, type ValidationResult } from '@pactlab/connectors';
+import { ANONYMOUS_CREDENTIAL_REF, DEFAULT_LOOKBACK_MONTHS, GITHUB_FIXTURE_ORGANIZATIONS, GITHUB_ORG_PROVIDER, type LookbackMonths, GITHUB_APP_CREDENTIAL_REF, GITHUB_MCP_FIXTURE_REPOSITORIES, jiraSiteProblem, MCP_EVIDENCE_PROFILES, mcpServerFor, type ValidationResult } from '@pactlab/connectors';
 import {
   appendAuditEvent,
   connections,
   executeSyncRun,
   recordCodeSignalFindings,
   IdempotencyConflictError,
+  repositorySets,
+  type RepositoryState,
   syncRuns,
   withTenant,
   type ConnectionRecord,
@@ -56,6 +58,8 @@ export interface ConnectionView {
   evidenceVisibility: 'BUYER_ONLY' | 'SHARED';
   createdAt: string;
   updatedAt: string;
+  /** Set on a repository of a GitHub account connection (T-056). */
+  parentConnectionId: string | null;
 }
 
 /** A connection with what it last produced, for the deal's Sources view. */
@@ -70,8 +74,10 @@ export interface ConnectionSummaryView extends ConnectionView {
     errorClass: string | null;
     completedAt: string | null;
   } | null;
-  /** Evidence items from this connection visible to the caller (RLS). */
+  /** Evidence items from this connection visible to the caller (RLS); for a GitHub account, from all its repositories. */
   evidenceCount: number;
+  /** A GitHub account connection (T-056): its repositories by state. Null for every other connection. */
+  repositorySummary: Record<RepositoryState, number> | null;
 }
 
 export interface SyncRunView {
@@ -90,7 +96,7 @@ export interface SyncRunView {
   completedAt: string | null;
 }
 
-const ENGINEERING_PROVIDERS = ['github', 'jira'];
+const ENGINEERING_PROVIDERS = ['github', 'github_org', 'jira'];
 
 function lookbackOfRow(row: ConnectionRecord): LookbackMonths | null {
   if (!ENGINEERING_PROVIDERS.includes(row.provider)) return null;
@@ -112,6 +118,7 @@ function toConnectionView(row: ConnectionRecord): ConnectionView {
     evidenceVisibility: row.evidenceVisibility,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
+    parentConnectionId: row.parentConnectionId,
   };
 }
 
@@ -199,15 +206,19 @@ export class ConnectionsService {
       requestId,
     });
     return withTenant(this.prisma, tenant, async (tx) => {
-      const rows = await connections.list(tx, dealId);
+      // A GitHub account's repositories are listed on its own page (T-056), never one by one here.
+      const rows = (await connections.list(tx, dealId)).filter((row) => row.parentConnectionId === null);
       // Sequential: one transaction, one connection.
       const views: ConnectionSummaryView[] = [];
       for (const row of rows) {
-        const run = await tx.syncRun.findFirst({
-          where: { dealId, connectionId: row.id },
-          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        });
-        const evidenceCount = await tx.evidenceItem.count({ where: { dealId, connectionId: row.id, ...ACTIVE_EVIDENCE } });
+        const account = row.provider === GITHUB_ORG_PROVIDER;
+        const run = account
+          ? null
+          : await tx.syncRun.findFirst({
+              where: { dealId, connectionId: row.id },
+              orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+            });
+        const evidenceCount = await tx.evidenceItem.count({ where: { dealId, ...(account ? { connection: { parentConnectionId: row.id } } : { connectionId: row.id }), ...ACTIVE_EVIDENCE } });
         views.push({
           ...toConnectionView(row),
           lastSyncRun: run
@@ -223,6 +234,7 @@ export class ConnectionsService {
               }
             : null,
           evidenceCount,
+          repositorySummary: account ? await repositorySets.summary(tx, dealId, row.id) : null,
         });
       }
       return views;
@@ -271,13 +283,16 @@ export class ConnectionsService {
   syntheticSources(): {
     allowed: boolean;
     repositories: string[];
+    /** Synthetic GitHub accounts with many repositories (T-056). */
+    organizations: { owner: string; repositories: number }[];
     jiraSites: { site: string; projectKeys: string[] }[];
     mcpServers: { server: string; repositories: string[] }[];
   } {
-    if (!this.providers.allowFixtureConnections) return { allowed: false, repositories: [], jiraSites: [], mcpServers: [] };
+    if (!this.providers.allowFixtureConnections) return { allowed: false, repositories: [], organizations: [], jiraSites: [], mcpServers: [] };
     return {
       allowed: true,
       repositories: Object.keys(GITHUB_FIXTURES).sort(),
+      organizations: Object.entries(GITHUB_FIXTURE_ORGANIZATIONS).map(([owner, org]) => ({ owner, repositories: org.repositories.length })),
       jiraSites: Object.values(JIRA_FIXTURES).map((site) => ({ site: site.site, projectKeys: [...site.readableProjects] })),
       mcpServers: [{ server: 'github', repositories: [...GITHUB_MCP_FIXTURE_REPOSITORIES] }],
     };
@@ -534,6 +549,10 @@ export class ConnectionsService {
     const row = await withTenant(this.prisma, tenant, async (tx) => {
       const updated = await tx.connection.update({ where: { id: connectionId }, data: { config } });
       await this.audit(tx, tenant, dealId, 'connection.lookback_changed', connectionId, requestId);
+      // A GitHub account's repositories read the account's window (T-056).
+      if (existing.provider === GITHUB_ORG_PROVIDER)
+        for (const member of await repositorySets.members(tx, dealId, connectionId))
+          await tx.connection.update({ where: { id: member.id }, data: { config: { ...((member.config as Record<string, unknown> | null) ?? {}), lookbackMonths: command.lookbackMonths } } });
       return updated;
     });
     return toConnectionView(row);

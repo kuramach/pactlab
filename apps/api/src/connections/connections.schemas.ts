@@ -1,6 +1,8 @@
 import { CONNECTION_MODES } from '@pactlab/domain';
 import { z } from 'zod';
-import { githubConnectionConfigSchema, jiraConnectionConfigSchema, lookbackMonthsSchema, mcpConnectionConfigSchema } from '@pactlab/connectors';
+import { githubConnectionConfigSchema, githubOrganizationConfigSchema, githubOwnerSchema, jiraConnectionConfigSchema, lookbackMonthsSchema, MAX_LISTED_REPOSITORIES, mcpConnectionConfigSchema } from '@pactlab/connectors';
+import { pageQuerySchema } from '@pactlab/contracts';
+import { REPOSITORY_STATES } from '@pactlab/db';
 import type { SUPPORTED_PROVIDERS } from './adapter-registry';
 
 /** Every supported provider has a create schema below. */
@@ -25,6 +27,8 @@ export const createConnectionSchema = z.discriminatedUnion('provider', [
     config: z.strictObject({ datasets: z.array(z.string().max(200)).min(1).max(20) }),
   }),
   z.strictObject({ provider: z.literal('github'), ...common, config: githubConnectionConfigSchema }),
+  /** A GitHub account over many repositories (T-056); its repositories become child connections. */
+  z.strictObject({ provider: z.literal('github_org'), ...common, config: githubOrganizationConfigSchema }),
   z.strictObject({ provider: z.literal('jira'), ...common, config: jiraConnectionConfigSchema }),
   z.strictObject({ provider: z.literal('mcp'), ...common, config: mcpConnectionConfigSchema }),
 ]);
@@ -99,3 +103,29 @@ export const connectMcpSchema = z.discriminatedUnion('method', [
   z.strictObject({ method: z.literal('TOKEN'), ...mcpTarget, token: z.string().trim().regex(/^\S{8,500}$/, 'An access token for the MCP server') }),
 ]);
 export type ConnectMcpCommand = z.infer<typeof connectMcpSchema>;
+
+/**
+ * Connect a GitHub account over many repositories (T-056, ADR 0076): with
+ * Pactlab's App, the repositories the seller selected on the installation;
+ * with a seller's fine-grained token or as public, the repositories listed.
+ */
+const repositoryList = z.array(githubConnectionConfigSchema.shape.repository).min(1).max(MAX_LISTED_REPOSITORIES);
+export const connectGitHubAccountSchema = z.discriminatedUnion('method', [
+  z.strictObject({ method: z.literal('APP'), owner: githubOwnerSchema, lookbackMonths: lookbackMonthsSchema.optional() }),
+  z.strictObject({ method: z.literal('PUBLIC'), owner: githubOwnerSchema, repositories: repositoryList, lookbackMonths: lookbackMonthsSchema.optional() }),
+  z.strictObject({
+    method: z.literal('TOKEN'),
+    owner: githubOwnerSchema,
+    repositories: repositoryList,
+    lookbackMonths: lookbackMonthsSchema.optional(),
+    token: z.string().trim().regex(/^[A-Za-z0-9_]{20,255}$/, 'A GitHub token'),
+  }),
+]);
+export type ConnectGitHubAccountCommand = z.infer<typeof connectGitHubAccountSchema>;
+
+/** A page of an account connection's repositories, optionally one state only. */
+export const repositoryListQuerySchema = pageQuerySchema.extend({ state: z.enum(REPOSITORY_STATES).optional() }).strict();
+export type RepositoryListQuery = z.infer<typeof repositoryListQuerySchema>;
+
+/** Sync every repository, or only those whose latest run failed, was rate limited or never ran (a resume). */
+export const repositorySyncSchema = z.strictObject({ scope: z.enum(['ALL', 'UNFINISHED']).default('ALL') });
