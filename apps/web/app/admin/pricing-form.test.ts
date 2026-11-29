@@ -29,10 +29,11 @@ const usd = {
 
 describe('draftFromForm', () => {
   it('reads the book as decimal strings, with the last band open-ended and blank rows left out', () => {
-    const result = draftFromForm(form(usd), 'USD');
+    const result = draftFromForm(form(usd), 'US');
     expect(result).toEqual({
       ok: true,
       book: {
+        market: 'US',
         currency: 'USD',
         fixedFee: '6000',
         baseIncludes: { documents: 500, aiBudget: '50' },
@@ -48,9 +49,11 @@ describe('draftFromForm', () => {
   });
 
   it('names the first field the domain refuses', () => {
-    expect(draftFromForm(form({ ...usd, 'band-1-upTo': '1000' }), 'USD')).toEqual({ ok: false, field: 'bands.1.upTo' });
-    expect(draftFromForm(form({ ...usd, fixedFee: '5000.5.5' }), 'USD')).toEqual({ ok: false, field: 'fixedFee' });
-    expect(draftFromForm(form({ ...usd, 'band-0-bps': '', 'band-1-bps': '' }), 'USD')).toEqual({ ok: false, field: 'bands' });
+    expect(draftFromForm(form({ ...usd, 'band-1-upTo': '1000' }), 'US')).toEqual({ ok: false, field: 'bands.1.upTo' });
+    expect(draftFromForm(form({ ...usd, fixedFee: '5000.5.5' }), 'US')).toEqual({ ok: false, field: 'fixedFee' });
+    expect(draftFromForm(form({ ...usd, 'band-0-bps': '', 'band-1-bps': '' }), 'US')).toEqual({ ok: false, field: 'bands' });
+    // France's book is in euros: the market names its currency.
+    expect(draftFromForm(form(usd), 'FR')).toMatchObject({ ok: true, book: { market: 'FR', currency: 'EUR' } });
   });
 });
 

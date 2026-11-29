@@ -1,6 +1,7 @@
 'use server';
 
-import { createPricingPromoSchema, PRICING_MARKETS, updatePricingPromoSchema } from '@pactlab/contracts';
+import { createPricingPromoSchema, updatePricingPromoSchema } from '@pactlab/contracts';
+import { isPricingMarket } from '@pactlab/domain';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
@@ -9,7 +10,7 @@ import { draftFromForm, effectiveFromInput } from './pricing-form';
 
 /** Console → Pricing (T-177b). The API checks the operator again on every call, and audits every write. */
 const uuid = z.uuid();
-const isMarket = (market: string) => (PRICING_MARKETS as readonly string[]).includes(market);
+const isMarket = isPricingMarket;
 
 const back = (view: 'books' | 'promos', outcome: string, extra: Record<string, string> = {}): never => {
   const query = new URLSearchParams({ tab: 'pricing', view, ...extra, outcome });
@@ -21,19 +22,19 @@ const outcomeOf = (result: SendResult<unknown>) => (result.kind === 'invalid' &&
 
 /** A draft that starts as a copy of a version of the same market. */
 export async function startDraft(market: string, fromVersionId: string): Promise<void> {
-  if (!isMarket(market) || !uuid.safeParse(fromVersionId).success) return toBooks('USD', 'invalid');
+  if (!isMarket(market) || !uuid.safeParse(fromVersionId).success) return toBooks('US', 'invalid');
   const result = await apiPost('/v1/admin/pricing/books/drafts', { fromVersionId });
   revalidatePath('/admin');
   toBooks(market, result.kind === 'ok' ? 'ok-pricing-drafted' : outcomeOf(result));
 }
 
-/** A first draft for a market with no book: another market's version converted at a stated rate, rounded in this currency. */
+/** A first draft for a market with no book: another market's version converted at a stated rate, rounded in this market's currency. */
 export async function suggestDraft(market: string, formData: FormData): Promise<void> {
   const fromVersionId = String(formData.get('fromVersionId') ?? '');
-  if (!isMarket(market) || !uuid.safeParse(fromVersionId).success) return toBooks(isMarket(market) ? market : 'USD', 'invalid');
+  if (!isMarket(market) || !uuid.safeParse(fromVersionId).success) return toBooks(isMarket(market) ? market : 'US', 'invalid');
   const suggest = {
     fromVersionId,
-    currency: market,
+    market,
     rate: String(formData.get('rate') ?? '').trim(),
     rateDate: String(formData.get('rateDate') ?? '').trim(),
     rounding: String(formData.get('rounding') ?? '').trim(),
@@ -45,7 +46,7 @@ export async function suggestDraft(market: string, formData: FormData): Promise<
 
 /** Save the draft; "Save and preview" then shows the sample sizes against the draft and the live version. */
 export async function saveDraft(market: string, draftId: string, formData: FormData): Promise<void> {
-  if (!isMarket(market) || !uuid.safeParse(draftId).success) return toBooks('USD', 'invalid');
+  if (!isMarket(market) || !uuid.safeParse(draftId).success) return toBooks('US', 'invalid');
   const preview = formData.get('intent') === 'preview';
   const read = draftFromForm(formData, market);
   if (!read.ok) return toBooks(market, 'pricing-check', { field: read.field });
@@ -56,7 +57,7 @@ export async function saveDraft(market: string, draftId: string, formData: FormD
 }
 
 export async function discardDraft(market: string, draftId: string): Promise<void> {
-  if (!isMarket(market) || !uuid.safeParse(draftId).success) return toBooks('USD', 'invalid');
+  if (!isMarket(market) || !uuid.safeParse(draftId).success) return toBooks('US', 'invalid');
   const result = await apiSend('DELETE', `/v1/admin/pricing/books/drafts/${draftId}`, {});
   revalidatePath('/admin');
   toBooks(market, result.kind === 'ok' ? 'ok-pricing-discarded' : outcomeOf(result));
@@ -64,7 +65,7 @@ export async function discardDraft(market: string, draftId: string): Promise<voi
 
 /** Publish: the version is frozen and prices fresh quotes from its effective time; a quote already made keeps its price. */
 export async function publishDraft(market: string, draftId: string, formData: FormData): Promise<void> {
-  if (!isMarket(market) || !uuid.safeParse(draftId).success) return toBooks('USD', 'invalid');
+  if (!isMarket(market) || !uuid.safeParse(draftId).success) return toBooks('US', 'invalid');
   const effective = effectiveFromInput(String(formData.get('effectiveFrom') ?? ''));
   if (!effective.ok) return toBooks(market, 'pricing-check', { field: 'effectiveFrom' });
   const result = await apiPost(`/v1/admin/pricing/books/drafts/${draftId}/publish`, { effectiveFrom: effective.at });

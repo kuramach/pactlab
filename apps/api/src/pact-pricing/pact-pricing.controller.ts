@@ -23,7 +23,8 @@ import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { rateLimitAddress } from '../email-login/client-address';
 import { PactPricingService } from './pact-pricing.service';
 
-const currencyParams = z.strictObject({ currency: z.string().regex(/^[A-Z]{3}$/) });
+/** A market (two letters, T-195), or a currency that names one market (three). */
+const marketParams = z.strictObject({ market: z.string().regex(/^[A-Z]{2,3}$/) });
 const idParams = z.strictObject({ id: z.uuid() });
 
 /** Pact pricing for organizations (T-177a): the live book per market, and stored quotes. */
@@ -31,9 +32,9 @@ const idParams = z.strictObject({ id: z.uuid() });
 export class PactPricingController {
   constructor(@Inject(PactPricingService) private readonly service: PactPricingService) {}
 
-  @Get('books/:currency')
-  liveBook(@Param(new ZodValidationPipe(currencyParams)) params: { currency: string }) {
-    return this.service.liveBook(params.currency);
+  @Get('books/:market')
+  liveBook(@Param(new ZodValidationPipe(marketParams)) params: { market: string }) {
+    return this.service.liveBook(params.market);
   }
 
   @NoDemo()
@@ -56,7 +57,7 @@ export class PactPricingAdminController {
 
   @Get('books')
   books(@Tenant() tenant: TenantContext, @Query(new ZodValidationPipe(priceBooksQuerySchema)) query: z.infer<typeof priceBooksQuerySchema>) {
-    return this.service.books(tenant, query.currency ?? null, query);
+    return this.service.books(tenant, query.market ?? query.currency ?? null, query);
   }
 
   @NoDemo()

@@ -1,5 +1,5 @@
-import { PRICING_MARKETS, previewSampleSizes, type Page, type PriceBookHistoryView, type PriceBookPreviewView, type PriceBookVersionView, type PricingPromoView } from '@pactlab/contracts';
-import type { PactQuote } from '@pactlab/domain';
+import { PRICING_CURRENCIES, previewSampleSizes, type Page, type PriceBookHistoryView, type PriceBookPreviewView, type PriceBookVersionView, type PricingPromoView } from '@pactlab/contracts';
+import { isPricingMarket, marketCurrency, PRICING_MARKETS, type PactQuote, type PricingMarket } from '@pactlab/domain';
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
 import Link from 'next/link';
 import { apiGet, apiPost } from '../(app)/deals/_lib/api';
@@ -10,7 +10,7 @@ import { createPricingPromo, discardDraft, publishDraft, saveDraft, setPricingPr
 import { fieldLabel, MAX_BANDS } from './pricing-form';
 
 type Search = Record<string, string | string[] | undefined>;
-type Market = (typeof PRICING_MARKETS)[number];
+type Market = PricingMarket;
 const field = 'rounded-md border border-border bg-background px-2 py-1.5 text-sm';
 const cell = 'px-3 py-2 align-top';
 const chip = (current: boolean) => `rounded-md border px-3 py-1 text-sm ${current ? 'border-indigo-ink bg-muted font-semibold' : 'border-border text-muted-foreground'}`;
@@ -21,6 +21,8 @@ function formats(t: I18n) {
   return {
     words,
     money: (amount: string | null, currency: string) => (amount === null ? words.noLimit : t.money({ amount, currency })),
+    /** A market by name ("Germany"); its currency is shown beside it where amounts are typed. */
+    market: (code: string) => (isPricingMarket(code) ? words.marketNames[code] : code),
     when: (at: string | null) => (at ? t.fill(words.at, { time: t.dateTime(at) }) : '—'),
   };
 }
@@ -31,7 +33,7 @@ export async function Pricing({ search, t }: { search: Search; t: I18n }) {
   const f = formats(t);
   const view = search['view'] === 'promos' ? 'promos' : 'books';
   const marketParam = typeof search['market'] === 'string' ? search['market'] : '';
-  const market: Market = (PRICING_MARKETS as readonly string[]).includes(marketParam) ? (marketParam as Market) : 'USD';
+  const market: Market = isPricingMarket(marketParam) ? marketParam : 'US';
   return (
     <div className="flex flex-col gap-4">
       <nav aria-label={f.words.sections} className="flex flex-wrap gap-2">
@@ -51,15 +53,16 @@ export async function Pricing({ search, t }: { search: Search; t: I18n }) {
 
 async function liveBooks(): Promise<Map<string, PriceBookVersionView>> {
   const results = await Promise.all(PRICING_MARKETS.map((market) => apiGet<PriceBookVersionView>(`/v1/pricing/books/${market}`)));
-  return new Map(results.flatMap((result) => (result.kind === 'ok' ? [[result.data.currency, result.data] as const] : [])));
+  return new Map(results.flatMap((result) => (result.kind === 'ok' ? [[result.data.market, result.data] as const] : [])));
 }
 
 async function PriceBooks({ market, preview, search, t, f }: { market: Market; preview: boolean; search: Search; t: I18n; f: Formats }) {
   const words = f.words;
+  const name = f.market(market);
   const [lives, latest, history] = await Promise.all([
     liveBooks(),
-    apiGet<Page<PriceBookHistoryView>>(`/v1/admin/pricing/books?currency=${market}&limit=1`),
-    apiGet<Page<PriceBookHistoryView>>(`/v1/admin/pricing/books?${[`currency=${market}`, pageApiQuery(readPage(search))].filter(Boolean).join('&')}`),
+    apiGet<Page<PriceBookHistoryView>>(`/v1/admin/pricing/books?market=${market}&limit=1`),
+    apiGet<Page<PriceBookHistoryView>>(`/v1/admin/pricing/books?${[`market=${market}`, pageApiQuery(readPage(search))].filter(Boolean).join('&')}`),
   ]);
   if (latest.kind !== 'ok') return <ApiState result={latest} t={t} />;
   if (history.kind !== 'ok') return <ApiState result={history} t={t} />;
@@ -67,7 +70,7 @@ async function PriceBooks({ market, preview, search, t, f }: { market: Market; p
   // Versions count up, so an open draft (at most one per market) is always the newest.
   const newest = latest.data.items[0] ?? null;
   const draft = newest?.status === 'DRAFT' ? newest : null;
-  const sizes = previewSampleSizes(market);
+  const sizes = previewSampleSizes(marketCurrency(market));
   const previewed = draft && preview ? await apiPost<PriceBookPreviewView>(`/v1/admin/pricing/books/drafts/${draft.id}/preview`, { enterpriseValues: sizes.map((size) => size.amount) }) : null;
 
   return (
@@ -77,7 +80,7 @@ async function PriceBooks({ market, preview, search, t, f }: { market: Market; p
           const book = lives.get(code);
           return (
             <Link key={code} href={`/admin?tab=pricing&market=${code}`} aria-current={code === market ? 'page' : undefined} className={chip(code === market)}>
-              {code} <span className="text-xs text-muted-foreground">{book ? t.fill(words.version, { version: book.version }) : words.noBook}</span>
+              {f.market(code)} <span className="text-xs text-muted-foreground">{t.fill(words.chipDetail, { currency: marketCurrency(code), state: book ? t.fill(words.version, { version: book.version }) : words.noBook })}</span>
             </Link>
           );
         })}
@@ -85,17 +88,17 @@ async function PriceBooks({ market, preview, search, t, f }: { market: Market; p
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{live ? t.fill(words.live.title, { market, version: live.version }) : t.fill(words.live.none, { market })}</CardTitle>
-          <CardDescription>{live ? t.fill(words.live.since, { market, time: f.when(live.effectiveFrom) }) : t.fill(words.live.refused, { market })}</CardDescription>
+          <CardTitle className="text-base">{live ? t.fill(words.live.title, { market: name, version: live.version }) : t.fill(words.live.none, { market: name })}</CardTitle>
+          <CardDescription>{live ? t.fill(words.live.since, { market: name, time: f.when(live.effectiveFrom) }) : t.fill(words.live.refused, { market: name })}</CardDescription>
         </CardHeader>
         {live ? (
           <CardContent>
-            <BookFigures book={live} label={t.fill(words.live.label, { market })} t={t} f={f} />
+            <BookFigures book={live} label={t.fill(words.live.label, { market: name })} t={t} f={f} />
           </CardContent>
         ) : null}
       </Card>
 
-      {draft ? <DraftEditor market={market} draft={draft} t={t} /> : <StartDraft market={market} live={live} newest={newest} lives={lives} t={t} />}
+      {draft ? <DraftEditor market={market} draft={draft} t={t} f={f} /> : <StartDraft market={market} live={live} newest={newest} lives={lives} t={t} f={f} />}
 
       {previewed ? (
         previewed.kind === 'ok' ? (
@@ -109,11 +112,11 @@ async function PriceBooks({ market, preview, search, t, f }: { market: Market; p
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t.fill(words.history.title, { market })}</CardTitle>
+          <CardTitle className="text-base">{t.fill(words.history.title, { market: name })}</CardTitle>
           <CardDescription>{words.history.description}</CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto p-0">
-          <table className="w-full text-left text-sm" aria-label={t.fill(words.history.table, { market })}>
+          <table className="w-full text-left text-sm" aria-label={t.fill(words.history.table, { market: name })}>
             <thead className="text-xs uppercase text-muted-foreground">
               <tr>
                 <th className="px-3 py-2">{words.history.version}</th>
@@ -127,7 +130,7 @@ async function PriceBooks({ market, preview, search, t, f }: { market: Market; p
               {history.data.items.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-3 py-4 text-muted-foreground">
-                    {t.fill(words.history.none, { market })}
+                    {t.fill(words.history.none, { market: name })}
                   </td>
                 </tr>
               ) : null}
@@ -138,13 +141,13 @@ async function PriceBooks({ market, preview, search, t, f }: { market: Market; p
                   </td>
                   <td className={`${cell} text-xs`}>{f.when(version.effectiveFrom)}</td>
                   <td className={`${cell} text-xs`}>
-                    {version.createdByName ?? words.anOperator}
+                    {version.seededFrom ? t.fill(words.history.seededBy, { date: version.seededFrom.approvedOn }) : (version.createdByName ?? words.anOperator)}
                     <span className="block text-muted-foreground">{f.when(version.createdAt)}</span>
                   </td>
                   <td className={`${cell} text-xs`}>
                     {version.publishedAt ? (
                       <>
-                        {version.publishedByName ?? words.anOperator}
+                        {version.seededFrom ? t.fill(words.history.seededBy, { date: version.seededFrom.approvedOn }) : (version.publishedByName ?? words.anOperator)}
                         <span className="block text-muted-foreground">{f.when(version.publishedAt)}</span>
                       </>
                     ) : (
@@ -158,7 +161,7 @@ async function PriceBooks({ market, preview, search, t, f }: { market: Market; p
               ))}
             </tbody>
           </table>
-          <Pager label={t.fill(words.history.pages, { market })} base="/admin" links={pagerLinks({ ...history.data, itemCount: history.data.items.length }, readPage(search), keepParams(search), '', t)} t={t} />
+          <Pager label={t.fill(words.history.pages, { market: name })} base="/admin" links={pagerLinks({ ...history.data, itemCount: history.data.items.length }, readPage(search), keepParams(search), '', t)} t={t} />
         </CardContent>
       </Card>
     </>
@@ -178,9 +181,10 @@ const AMOUNT_FIELD = /(Fee|Cap|Flat|aiBudget|upTo)$/;
 
 function Changes({ version, t, f }: { version: PriceBookHistoryView; t: I18n; f: Formats }) {
   const words = f.words.history;
+  if (version.seededFrom) return <span>{t.fill(words.seeded, { date: version.seededFrom.approvedOn, source: version.seededFrom.source })}</span>;
   if (version.suggestedFrom) {
     const from = version.suggestedFrom;
-    return <span>{t.fill(version.changes.length ? words.suggested : words.suggestedUnchanged, { currency: from.currency, version: from.version, rate: from.rate, date: from.rateDate })}</span>;
+    return <span>{t.fill(version.changes.length ? words.suggested : words.suggestedUnchanged, { currency: from.market ? f.market(from.market) : from.currency, version: from.version, rate: from.rate, date: from.rateDate })}</span>;
   }
   if (version.basedOnVersion === null) return <span>{words.first}</span>;
   if (version.changes.length === 0) return <span>{t.fill(words.unchanged, { version: version.basedOnVersion })}</span>;
@@ -270,15 +274,17 @@ function BookFigures({ book, label, t, f }: { book: Pick<PriceBookVersionView, '
   );
 }
 
-function StartDraft({ market, live, newest, lives, t }: { market: Market; live: PriceBookVersionView | null; newest: PriceBookHistoryView | null; lives: Map<string, PriceBookVersionView>; t: I18n }) {
+function StartDraft({ market, live, newest, lives, t, f }: { market: Market; live: PriceBookVersionView | null; newest: PriceBookHistoryView | null; lives: Map<string, PriceBookVersionView>; t: I18n; f: Formats }) {
   const words = t.m.consolePricing.start;
+  const name = f.market(market);
+  const currency = marketCurrency(market);
   // Edit from the live version; with none live yet (only a scheduled one), from the newest version.
   const source = live ?? newest;
-  const others = [...lives.values()].filter((book) => book.currency !== market);
+  const others = [...lives.values()].filter((book) => book.market !== market);
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{t.fill(words.title, { market })}</CardTitle>
+        <CardTitle className="text-base">{t.fill(words.title, { market: name })}</CardTitle>
         <CardDescription>{words.description}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
@@ -288,19 +294,19 @@ function StartDraft({ market, live, newest, lives, t }: { market: Market; live: 
           </form>
         ) : null}
         {!source && others.length > 0 ? (
-          <form action={suggestDraft.bind(null, market)} aria-label={t.fill(words.suggestLabel, { market })} className="flex flex-wrap items-end gap-3">
+          <form action={suggestDraft.bind(null, market)} aria-label={t.fill(words.suggestLabel, { market: name })} className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1 font-medium">
               {words.convertFrom}
               <select name="fromVersionId" className={field} defaultValue={others[0]?.id}>
                 {others.map((book) => (
                   <option key={book.id} value={book.id}>
-                    {book.currency} {t.fill(t.m.consolePricing.version, { version: book.version })}
+                    {f.market(book.market)} ({book.currency}) {t.fill(t.m.consolePricing.version, { version: book.version })}
                   </option>
                 ))}
               </select>
             </label>
             <label className="flex flex-col gap-1 font-medium">
-              {t.fill(words.rate, { market })}
+              {t.fill(words.rate, { market: currency })}
               <input name="rate" required inputMode="decimal" placeholder="159.5" className={`${field} w-28`} />
             </label>
             <label className="flex flex-col gap-1 font-medium">
@@ -309,10 +315,10 @@ function StartDraft({ market, live, newest, lives, t }: { market: Market; live: 
             </label>
             <label className="flex flex-col gap-1 font-medium">
               {words.roundTo}
-              <input name="rounding" required inputMode="decimal" placeholder={market === 'JPY' ? '1' : '0.01'} className={`${field} w-24`} />
+              <input name="rounding" required inputMode="decimal" placeholder={currency === 'JPY' || currency === 'INR' ? '1' : '0.01'} className={`${field} w-24`} />
             </label>
             <Button type="submit">{words.suggest}</Button>
-            <span className="basis-full text-xs text-muted-foreground">{t.fill(words.suggestNote, { market })}</span>
+            <span className="basis-full text-xs text-muted-foreground">{t.fill(words.suggestNote, { market: currency })}</span>
           </form>
         ) : null}
       </CardContent>
@@ -320,14 +326,16 @@ function StartDraft({ market, live, newest, lives, t }: { market: Market; live: 
   );
 }
 
-function DraftEditor({ market, draft, t }: { market: Market; draft: PriceBookHistoryView; t: I18n }) {
+function DraftEditor({ market, draft, t, f }: { market: Market; draft: PriceBookHistoryView; t: I18n; f: Formats }) {
   const words = t.m.consolePricing.draft;
+  const name = f.market(market);
+  const currency = marketCurrency(market);
   const rows = Math.min(draft.bands.length + 1, MAX_BANDS);
   return (
     <Card>
       <CardHeader>
         <CardTitle className="text-base">
-          {t.fill(words.title, { market, version: draft.version })} <Badge variant="draft">{words.badge}</Badge>
+          {t.fill(words.title, { market: name, version: draft.version })} <Badge variant="draft">{words.badge}</Badge>
         </CardTitle>
         <CardDescription>
           {draft.basedOnVersion ? `${t.fill(words.basedOn, { version: draft.basedOnVersion })} ` : ''}
@@ -335,18 +343,18 @@ function DraftEditor({ market, draft, t }: { market: Market; draft: PriceBookHis
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
-        <form action={saveDraft.bind(null, market, draft.id)} aria-label={t.fill(words.form, { market })} className="flex flex-col gap-4">
+        <form action={saveDraft.bind(null, market, draft.id)} aria-label={t.fill(words.form, { market: name })} className="flex flex-col gap-4">
           <div className="grid gap-3 sm:grid-cols-4">
             <label className="flex flex-col gap-1 font-medium">
-              {t.fill(words.fixedFee, { market })}
+              {t.fill(words.fixedFee, { market: currency })}
               <input name="fixedFee" required inputMode="decimal" defaultValue={draft.fixedFee} className={field} />
             </label>
             <label className="flex flex-col gap-1 font-medium">
-              {t.fill(words.variableCap, { market })}
+              {t.fill(words.variableCap, { market: currency })}
               <input name="variableCap" required inputMode="decimal" defaultValue={draft.variableCap} className={field} />
             </label>
             <label className="flex flex-col gap-1 font-medium">
-              {t.fill(words.pilotFlat, { market })}
+              {t.fill(words.pilotFlat, { market: currency })}
               <input name="pilotFlat" required inputMode="decimal" defaultValue={draft.pilotFlat} className={field} />
             </label>
             <label className="flex flex-col gap-1 font-medium">
@@ -400,7 +408,7 @@ function DraftEditor({ market, draft, t }: { market: Market; draft: PriceBookHis
           </div>
         </form>
         <div className="flex flex-wrap items-end justify-between gap-3 border-t border-border pt-4">
-          <form action={publishDraft.bind(null, market, draft.id)} aria-label={t.fill(words.publishForm, { market, version: draft.version })} className="flex flex-wrap items-end gap-2">
+          <form action={publishDraft.bind(null, market, draft.id)} aria-label={t.fill(words.publishForm, { market: name, version: draft.version })} className="flex flex-wrap items-end gap-2">
             <label className="flex flex-col gap-1 font-medium">
               {words.effectiveFrom}
               <input name="effectiveFrom" type="datetime-local" className={field} />
@@ -478,8 +486,8 @@ function PreviewTable({ market, sizes, preview, draftVersion, liveVersion, t, f 
             {sizes.map((size, index) => (
               <tr key={size.amount}>
                 <th scope="row" className={`${cell} font-medium`} data-numeric>
-                  {t.money({ amount: size.amount, currency: market }, { compact: true })}
-                  {market !== 'USD' ? <span className="block text-xs font-normal text-muted-foreground">{t.fill(words.about, { usd: t.money({ amount: size.usd, currency: 'USD' }, { compact: true }) })}</span> : null}
+                  {t.money({ amount: size.amount, currency: marketCurrency(market) }, { compact: true })}
+                  {marketCurrency(market) !== 'USD' ? <span className="block text-xs font-normal text-muted-foreground">{t.fill(words.about, { usd: t.money({ amount: size.usd, currency: 'USD' }, { compact: true }) })}</span> : null}
                 </th>
                 <QuoteCells quote={preview.live?.[index]} t={t} f={f} />
                 <QuoteCells quote={preview.draft[index]} t={t} f={f} />
@@ -550,7 +558,7 @@ async function PricingPromos({ search, t, f }: { search: Search; t: I18n; f: For
                 {words.currency}
                 <select name="currency" defaultValue="" className={field}>
                   <option value="">—</option>
-                  {PRICING_MARKETS.map((code) => (
+                  {PRICING_CURRENCIES.map((code) => (
                     <option key={code} value={code}>
                       {code}
                     </option>
@@ -561,7 +569,7 @@ async function PricingPromos({ search, t, f }: { search: Search; t: I18n; f: For
             <fieldset className="flex flex-col gap-1">
               <legend className="font-medium">{words.marketsLegend}</legend>
               <div className="flex flex-wrap gap-3">
-                {PRICING_MARKETS.map((code) => (
+                {PRICING_CURRENCIES.map((code) => (
                   <label key={code} className="flex items-center gap-1">
                     <input type="checkbox" name="markets" value={code} /> {code}
                   </label>
