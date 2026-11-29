@@ -19,7 +19,8 @@ describe('dev on the shared non-live base', () => {
     // + the GitHub token for pre-production log triage issues (T-157).
     // + one each for web push's VAPID keys and the Telegram bot (T-146).
     // +4: Slack, Teams, LINE and Google Maps (scripts/channel-key.sh).
-    template.resourceCountIs('AWS::SecretsManager::Secret', 23);
+    // + Stripe's secret key and webhook secret, one JSON secret (T-087b).
+    template.resourceCountIs('AWS::SecretsManager::Secret', 24);
   });
 
   it('creates no network, load balancer or Redis of its own: the base has them, with a NAT instance and no NAT gateway', () => {

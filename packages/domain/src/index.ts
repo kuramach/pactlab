@@ -39,4 +39,5 @@ export * from './feature-requests';
 export * from './reseller';
 export * from './confirmation';
 export * from './seller';
+export * from './live-period';
 export * from './structuring';

@@ -19,6 +19,17 @@ export const notices: Localized<typeof source> = {
     add: 'Website hinzufügen',
     skip: 'Jetzt nicht',
   },
+  livePeriod: {
+    label: 'Laufzeit beendet',
+    title: 'Die Laufzeit dieses Pacts endete am {date}.',
+    body: 'Er ist jetzt schreibgeschützt: Alles lässt sich weiterhin lesen und exportieren, aber nichts mehr ändern.',
+  },
+  pastDue: {
+    label: 'Zahlung überfällig',
+    title: 'Ihre Pactlab-Zahlung ist überfällig.',
+    body: 'Bestehende Pacts bleiben offen, aber neue Pacts können erst nach der Zahlung starten.',
+    link: 'Abrechnung aktualisieren',
+  },
   featureCards: {
     title: 'Neu',
     titleUnread: 'Neu, {count} ungelesen',

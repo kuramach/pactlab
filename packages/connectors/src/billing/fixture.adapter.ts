@@ -98,9 +98,9 @@ export class FixtureBillingProvider implements BillingProvider {
     return this.sign('invoice.paid', { id: id('in'), object: 'invoice', customer: customerId, parent: { type: 'subscription_details', subscription_details: { subscription: subscriptionId } }, amount_paid: toMinor(amount, currency), currency: currency.toLowerCase(), status_transitions: { paid_at: Math.floor(paidAt.getTime() / 1000) }, payments: { object: 'list', data: [{ payment: { type: 'payment_intent', payment_intent: id('pi') } }] } });
   }
 
-  /** A refund of a payment intent's charge; `refundedTotal` is the cumulative amount refunded. */
-  refund(customerId: string, paymentIntentId: string, refundedTotal: string, currency: string): FixtureDelivery {
-    return this.sign('charge.refunded', { id: id('ch'), object: 'charge', customer: customerId, payment_intent: paymentIntentId, amount_refunded: toMinor(refundedTotal, currency), currency: currency.toLowerCase(), refunded: true });
+  /** A refund of a payment intent's charge; `refundedTotal` is the cumulative amount refunded, `full` whether that is the whole charge. */
+  refund(customerId: string, paymentIntentId: string, refundedTotal: string, currency: string, full = true): FixtureDelivery {
+    return this.sign('charge.refunded', { id: id('ch'), object: 'charge', customer: customerId, payment_intent: paymentIntentId, amount_refunded: toMinor(refundedTotal, currency), currency: currency.toLowerCase(), refunded: full });
   }
 
   /** Change a fixture subscription's Stripe status and get the event Stripe would send. */

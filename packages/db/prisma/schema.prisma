@@ -3207,6 +3207,10 @@ model PactCredit {
   grantedAt      DateTime  @default(now()) @map("granted_at") @db.Timestamptz(3)
   consumedDealId String?   @map("consumed_deal_id") @db.Uuid
   consumedAt     DateTime? @map("consumed_at") @db.Timestamptz(3)
+  /// The payment intent of a one-time purchase, so its refund finds it (T-087b).
+  stripePaymentIntentId String? @unique(map: "pact_credits_payment_intent_key") @map("stripe_payment_intent_id")
+  /// Set when a refunded purchase's unused credit is voided (T-087b).
+  voidedAt       DateTime? @map("voided_at") @db.Timestamptz(3)
 
   @@map("pact_credits")
 }

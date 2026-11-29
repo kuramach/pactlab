@@ -60,6 +60,27 @@ describe('billing (database)', () => {
     expect(await consume(ana.organizationId, await deal(ana.organizationId, ana.userId), false)).toBe('FREE');
   });
 
+  it('a refunded purchase voids its unused credit once; a used one stays and is audited once (T-087b)', async () => {
+    const ren = await organization('Ren');
+    expect(await billing.grantPurchase(db.prisma, ren.organizationId, 'PACT', 'evt_refund_1', 'pi_refund_1')).toBe(true);
+    expect(await billing.grantPurchase(db.prisma, ren.organizationId, 'PACT', 'evt_refund_2', 'pi_refund_2')).toBe(true);
+    // The same payment intent grants nothing more, whatever the event.
+    expect(await billing.grantPurchase(db.prisma, ren.organizationId, 'PACT', 'evt_refund_3', 'pi_refund_1')).toBe(false);
+    expect(await billing.voidRefunded(db.prisma, 'pi_refund_1')).toBe('VOIDED');
+    expect(await billing.voidRefunded(db.prisma, 'pi_refund_1')).toBe('VOIDED');
+    expect((await billing.state(db.prisma, ren.organizationId, ren.userId))?.credits).toHaveLength(1);
+    const [account] = await billing.adminAccountsFor(db.prisma, operator, [ren.organizationId]);
+    expect(account?.openCredits).toBe(1);
+    // The other credit pays for a pact, then its purchase is refunded: the pact stays paid for.
+    expect(await consume(ren.organizationId, await deal(ren.organizationId, ren.userId))).toBe('CREDIT');
+    expect(await consume(ren.organizationId, await deal(ren.organizationId, ren.userId))).toBeNull();
+    expect(await billing.voidRefunded(db.prisma, 'pi_refund_2')).toBe('USED');
+    expect(await billing.voidRefunded(db.prisma, 'pi_refund_2')).toBe('USED');
+    expect(await billing.voidRefunded(db.prisma, 'pi_unknown')).toBe('NONE');
+    const audit = await db.owner.query(`SELECT action, count(*)::int AS n FROM audit_events WHERE organization_id = $1 AND action IN ('billing.credit_voided', 'billing.refund_after_use') GROUP BY action ORDER BY action`, [ren.organizationId]);
+    expect(audit.rows).toEqual([{ action: 'billing.credit_voided', n: 1 }, { action: 'billing.refund_after_use', n: 1 }]);
+  });
+
   it('pilot organizations are never charged', async () => {
     const pilot = await organization('Pilot');
     await db.owner.query(`INSERT INTO organization_flags (organization_id, pilot_mode) VALUES ($1, true)`, [pilot.organizationId]);

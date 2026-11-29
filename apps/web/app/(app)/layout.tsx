@@ -20,6 +20,7 @@ import { FeatureCardTrayMount } from './_lib/feature-cards/tray';
 import { DemoBlockedNotice } from './_lib/demo-blocked';
 import { PasskeyOffer } from './settings/passkeys-card';
 import { EmailBanner } from './_lib/email-banner';
+import { PastDueBanner } from './_lib/past-due-banner';
 import { AppErrorCopyProvider } from './_lib/error-copy';
 
 /** The active organization's brand kit (T-123); null for a guest, signed out, or on Pactlab's kit. */
@@ -77,6 +78,12 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       {session.kind === 'signed-in' && !session.demo ? (
         <Suspense fallback={null}>
           <EmailBanner />
+        </Suspense>
+      ) : null}
+      {/* Past due (T-087b): owners and admins see it on every page until Stripe reports the payment. Not for guests or a shared demo. */}
+      {session.kind === 'signed-in' && !session.demo && !session.guest && session.permissions.has('ORG_ADMIN') ? (
+        <Suspense fallback={null}>
+          <PastDueBanner />
         </Suspense>
       ) : null}
       <div data-app-root>

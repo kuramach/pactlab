@@ -59,8 +59,8 @@ export interface SubscriptionSnapshot {
 export type BillingEvent =
   | { readonly id: string; readonly type: 'checkout.completed'; readonly mode: 'payment' | 'subscription'; readonly paid: boolean; readonly organizationId: string | null; readonly planKey: string | null; readonly customerId: string | null; readonly subscriptionId: string | null; readonly collected?: CollectedMoney | null }
   | { readonly id: string; readonly type: 'invoice.paid' | 'invoice.failed'; readonly customerId: string | null; readonly subscriptionId: string | null; readonly collected?: CollectedMoney | null }
-  /** A charge refunded, in whole or part; `refunded` is the charge's cumulative refunded amount. */
-  | { readonly id: string; readonly type: 'charge.refunded'; readonly customerId: string | null; readonly paymentIntentId: string | null; readonly refunded: string; readonly currency: string; readonly at: Date }
+  /** A charge refunded, in whole or part; `refunded` is the charge's cumulative refunded amount, `fullyRefunded` whether that is all of it. */
+  | { readonly id: string; readonly type: 'charge.refunded'; readonly customerId: string | null; readonly paymentIntentId: string | null; readonly refunded: string; readonly currency: string; readonly fullyRefunded: boolean; readonly at: Date }
   | { readonly id: string; readonly type: 'subscription.changed'; readonly subscription: SubscriptionSnapshot }
   | { readonly id: string; readonly type: 'ignored'; readonly stripeType: string };
 

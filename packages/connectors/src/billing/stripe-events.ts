@@ -79,7 +79,7 @@ export function verifyStripeEvent(stripe: Stripe, rawBody: string, signature: st
     case 'charge.refunded': {
       const charge = event.data.object;
       const currency = charge.currency.toUpperCase();
-      return { id: event.id, type: 'charge.refunded', customerId: idOf(charge.customer), paymentIntentId: idOf(charge.payment_intent), refunded: fromMinorUnits(charge.amount_refunded, currency), currency, at: at(event.created) ?? new Date() };
+      return { id: event.id, type: 'charge.refunded', customerId: idOf(charge.customer), paymentIntentId: idOf(charge.payment_intent), refunded: fromMinorUnits(charge.amount_refunded, currency), currency, fullyRefunded: charge.refunded === true, at: at(event.created) ?? new Date() };
     }
     case 'customer.subscription.created':
     case 'customer.subscription.updated':

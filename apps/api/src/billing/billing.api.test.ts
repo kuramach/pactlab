@@ -104,6 +104,35 @@ describe('billing and promo codes', () => {
     expect((await startPact(token)).body).toMatchObject({ code: 'PAYMENT_REQUIRED' });
   });
 
+  it('a refunded pact purchase voids its unused credit (charge.refunded, T-087b); a partial refund or a replay changes nothing more', async () => {
+    const ren = await organization('Ren');
+    const token = await signIn(ren.email);
+    const credits = async () => ((await call('GET', '/v1/billing', undefined, token)).body['credits'] as unknown[]).length;
+    const buy = async () => {
+      const { session, request } = await pay(token, 'PACT');
+      const [delivery] = provider.complete(session);
+      expect((await webhook(delivery!)).status).toBe(200);
+      const intent = (JSON.parse(delivery!.payload) as { data: { object: { payment_intent: string } } }).data.object.payment_intent;
+      return { intent, customer: request!.customerId };
+    };
+    const first = await buy();
+    const second = await buy();
+    expect(await credits()).toBe(2);
+    // A partial refund leaves the credit.
+    expect((await webhook(provider.refund(first.customer, first.intent, '100.00', 'USD', false))).status).toBe(200);
+    expect(await credits()).toBe(2);
+    const full = provider.refund(first.customer, first.intent, '2500.00', 'USD');
+    expect((await webhook(full)).status).toBe(200);
+    expect((await webhook(full)).status).toBe(200);
+    expect(await credits()).toBe(1);
+    // The other credit pays for a pact; refunding it afterwards leaves the pact live (and audited for support).
+    expect((await startPact(token)).status).toBe(201);
+    expect((await startPact(token)).body).toMatchObject({ code: 'PAYMENT_REQUIRED' });
+    expect((await webhook(provider.refund(second.customer, second.intent, '2500.00', 'USD'))).status).toBe(200);
+    const audit = await db.owner.query(`SELECT action FROM audit_events WHERE organization_id = $1 AND action IN ('billing.credit_voided', 'billing.refund_after_use') ORDER BY action`, [ren.organizationId]);
+    expect(audit.rows).toEqual([{ action: 'billing.credit_voided' }, { action: 'billing.refund_after_use' }]);
+  });
+
   it('an unsigned or tampered webhook is refused and changes nothing', async () => {
     const delivery = provider.sign('checkout.session.completed', { id: 'cs_x', mode: 'payment', payment_status: 'paid', client_reference_id: newId(), metadata: { planKey: 'PACT' } });
     expect((await webhook({ payload: delivery.payload, signature: 't=1,v1=deadbeef' })).status).toBe(400);

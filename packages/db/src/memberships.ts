@@ -117,6 +117,7 @@ export async function createDealWithLead(
         baseCurrency: true,
         initiatedBy: true,
         workingLanguage: true,
+        liveUntil: true,
         createdAt: true,
       },
     });

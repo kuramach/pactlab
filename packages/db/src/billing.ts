@@ -150,9 +150,21 @@ export const billing = {
     return row?.id ?? null;
   },
 
-  async grantPurchase(prisma: PrismaClient, organizationId: string, planKey: string, eventId: string): Promise<boolean> {
-    const [row] = await asApp(prisma, (tx) => tx.$queryRaw<{ ok: boolean }[]>`SELECT app_billing_grant_purchase(${organizationId}::uuid, ${planKey}, ${eventId}) AS ok`);
+  /** One credit per purchase event; `paymentIntentId` lets a later refund find it (T-087b). */
+  async grantPurchase(prisma: PrismaClient, organizationId: string, planKey: string, eventId: string, paymentIntentId: string | null = null): Promise<boolean> {
+    const [row] = await asApp(prisma, (tx) =>
+      tx.$queryRaw<{ ok: boolean }[]>`SELECT app_billing_grant_purchase(${organizationId}::uuid, ${planKey}, ${eventId}, ${paymentIntentId}::text) AS ok`,
+    );
     return row?.ok === true;
+  },
+
+  /**
+   * A fully refunded one-time purchase (T-087b): VOIDED its unused credit (or already had), USED when
+   * the credit had already paid for a pact (left as it is, audited), NONE when no credit came from it.
+   */
+  async voidRefunded(prisma: PrismaClient, paymentIntentId: string): Promise<'VOIDED' | 'USED' | 'NONE'> {
+    const [row] = await asApp(prisma, (tx) => tx.$queryRaw<{ result: 'VOIDED' | 'USED' | 'NONE' }[]>`SELECT app_billing_void_refunded(${paymentIntentId}) AS result`);
+    return row?.result ?? 'NONE';
   },
 
   async setSubscription(

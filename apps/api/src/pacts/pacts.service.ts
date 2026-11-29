@@ -143,7 +143,9 @@ export class PactsService {
         });
       },
     );
-    return { ...deal, phase: phaseOf(deal.stage), workingLanguage: workingLanguageOf(deal.workingLanguage), createdAt: deal.createdAt.toISOString() };
+    // The live period is set as the pact is paid for, after this row was read: a new pact is never read-only.
+    const { liveUntil: _before, ...started } = deal;
+    return { ...started, phase: phaseOf(deal.stage), workingLanguage: workingLanguageOf(deal.workingLanguage), readOnly: false, createdAt: deal.createdAt.toISOString() };
   }
 
   /** The current asking price and its history. Buyer-side analysis only. */
