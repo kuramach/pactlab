@@ -6,7 +6,8 @@ import { newId } from '@pactlab/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MAX_RATE_LIMIT_DEFERRALS, processRepositorySyncJob } from '../src/jobs/repository-sync';
 
-describe('evidence.sync_run job (one repository of a GitHub account, T-056)', () => {
+// Each test runs a full repository sync on PGlite; on a busy CI runner one took 5.3 s against vitest's 5 s default (2026-11-29).
+describe('evidence.sync_run job (one repository of a GitHub account, T-056)', { timeout: 30_000 }, () => {
   let db: TestDatabase;
   let a: SyntheticTenant;
   let b: SyntheticTenant;
