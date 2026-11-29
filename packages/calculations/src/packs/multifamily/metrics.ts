@@ -218,6 +218,8 @@ export function multifamilyMetrics(input: PackMetricsInput): PackMetricsReport {
       unit: 'MONEY',
       formula: 'Σ net operating income over the trailing twelve months',
       sourceCount: months.length,
+      // The rows it rests on, so a figure built on it (seller guidance, T-196) cites them.
+      ...(months.length ? { evidenceIds: months.map((month) => month.id) } : {}),
       ...(months.length ? { value: cash(total(months, 'net_operating_income')) } : missing('T-12 operating statement', ['MULTIFAMILY_T12'])),
     },
     {

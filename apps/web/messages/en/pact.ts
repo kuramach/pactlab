@@ -57,6 +57,7 @@ export const pact = {
       '/ic': 'Investment committee',
       '/financing': 'Financing',
       '/confirmation': 'Confirmation',
+      '/seller': 'Seller',
       '/closing': 'Closing',
       '/post-close': 'Post-close',
     },

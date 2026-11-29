@@ -39,6 +39,8 @@ import { LoiService } from '../close/loi.service';
 import { PropertyProfileService } from '../property-profile/property-profile.service';
 import { IcService } from '../ic/ic.service';
 import { ConfirmationService } from '../confirmation/confirmation.service';
+import { SellerService } from '../seller/seller.service';
+import { createScenarioSchema } from '../valuation/valuation.schemas';
 import { DealDeletionService } from '../deals/deletion/deal-deletion.service';
 import { demoModelResponse } from '../demo-seed/seed';
 import { SyndicationService } from '../syndication/syndication.service';
@@ -714,6 +716,58 @@ export async function buildTeaser(app: App, people: People): Promise<{ line: str
   return { line: `${SELLER_LED}: published teaser with property facts`, dealId: started.id };
 }
 
+/**
+ * Seller success (T-196) on the seller-led Multifamily pact: the seller's extracts imported, the seller's own
+ * findings reviewed as a buyer's diligence would read them, two valuation runs, then the price guidance, the
+ * sell-fast posture with one move chosen, and the justification pack. Bidders never see any of it.
+ */
+async function demoSellerSuccess(app: App, owner: OwnerSession, spec: DemoOrgSpec, lead: TenantContext, reviewerPrincipal: TenantContext | null, dealId: string, data: DemoDataSource): Promise<string> {
+  const scoped = (person: TenantContext): TenantContext => ({ ...person, dealIds: [...person.dealIds, dealId as never] });
+  const seller = scoped(lead);
+  await owner.query(`INSERT INTO deal_memberships (id, organization_id, deal_id, user_id, role) VALUES ($1, $2, $3, $4, 'REVIEWER') ON CONFLICT (organization_id, deal_id, user_id) DO NOTHING`, [newId(), spec.id, dealId, spec.reviewer.id]);
+  const reviewer = scoped(reviewerPrincipal ?? lead);
+  const imports = app.get(ImportsService, { strict: false });
+  for (const target of packFor('MULTIFAMILY').importTargets) {
+    const fileName = IMPORT_TARGET_DEFINITIONS[target].fileName;
+    const query = uploadQuerySchema.parse({ system: 'pactlab_standard', fileName, ...(target === 'BILLING_INVOICE_LINE' ? {} : { target }) });
+    const upload = await imports.upload(seller, dealId, query, new Uint8Array(await data.file('MULTIFAMILY', fileName)), REQUEST_ID);
+    await imports.import(seller, dealId, upload.id, upload.suggestedMapping as never, REQUEST_ID);
+  }
+  const documents = app.get(DocumentsService, { strict: false });
+  for (const file of (await data.documents('MULTIFAMILY')).filter((name) => name.endsWith('.pdf') && !name.startsWith('99-'))) {
+    const pdf = await data.file('MULTIFAMILY', `documents/${file}`);
+    await documents.upload(seller, dealId, { fileName: file, contentType: 'application/pdf', contentBase64: pdf.toString('base64'), retentionClass: 'DEAL_TERM', dataClass: 'BUSINESS', aiExcluded: false, shared: false }, REQUEST_ID);
+  }
+  const findings = app.get(FindingsService, { strict: false });
+  await findings.runPackRules(seller, dealId, REQUEST_ID);
+  const drafts = (await findings.list(seller, dealId, { status: 'DRAFT', limit: 20 }, REQUEST_ID)).items;
+  const wanted = drafts.filter((draft) => draft.title === 'Deferred maintenance above the capital plan' || draft.title === 'Loss-to-lease (upside, not price)');
+  const priced: string[] = [];
+  for (const draft of wanted) {
+    const submitted = await findings.review(seller, dealId, draft.id, { expectedVersion: draft.version, decision: 'SUBMITTED', rationale: 'Checked against the extracts (synthetic demo).' }, REQUEST_ID);
+    await findings.review(reviewer, dealId, draft.id, { expectedVersion: submitted.finding.version, decision: 'ACCEPTED', rationale: 'Confirmed from the inspections and rent roll (synthetic demo).' }, REQUEST_ID);
+    if (draft.direction === -1) priced.push(draft.id);
+  }
+  const metrics = await app.get(MetricsService, { strict: false }).packMetrics(seller, dealId, REQUEST_ID);
+  const noi = metrics.metrics.find((metric) => metric.key === 't12_noi')?.value ?? '0';
+  const valuation = app.get(ValuationService, { strict: false });
+  for (const [name, capRate, links] of [
+    ['Base: T-12 NOI at 5.5% (synthetic)', '0.055', []],
+    ['Downside: T-12 NOI at 6.0% (synthetic)', '0.06', priced.map((findingId) => ({ findingId, point: 'HIGH' as const }))],
+  ] as const) {
+    const created = await valuation.create(seller, dealId, createScenarioSchema.parse({ name, values: { assumptions: { method: 'NOI_CAP_RATE', noi, capRate }, bridge: { cash: '0', debt: '0', debtLikeItems: '0', workingCapitalAdjustment: '0' }, findingLinks: links } }), REQUEST_ID);
+    const scenario = (created as { scenario: { id: string; version: number } }).scenario;
+    await valuation.run(seller, dealId, scenario.id, { expectedVersion: scenario.version }, REQUEST_ID);
+  }
+  const service = app.get(SellerService, { strict: false });
+  await service.run(seller, dealId, REQUEST_ID);
+  const fast = await service.setPosture(seller, dealId, { posture: 'SELL_FAST' }, REQUEST_ID);
+  const move = fast.moves.find((entry) => entry.key === 'SHORT_EXCLUSIVITY') ?? fast.moves[0];
+  if (move) await service.choose(seller, dealId, move.key, REQUEST_ID);
+  const view = await service.draftPack(seller, dealId, REQUEST_ID);
+  return `seller success: guidance from ${view.run?.derivedFrom.length ?? 0} valuation runs, sell fast${move ? ` with "${move.label}" chosen` : ''}, justification pack of ${view.pack?.items.length ?? 0} lines`;
+}
+
 /** Creates the organization, then whatever pacts are missing (all of them after `reset`). Returns the report lines. */
 export async function runDemoOrg(
   app: App,
@@ -769,6 +823,10 @@ export async function runDemoOrg(
         report.push(teaser.line);
         // handled: an operator run; the step's failure is in the run's report
         report.push(await bidProcess(app, owner, buyer, teaser.dealId, spec.bidders, (userId) => principal(userId)).catch((error: unknown) => `bid process FAILED (${error instanceof Error ? error.message : 'unknown error'})`));
+        // The seller's own layer (T-196): guidance, sell fast with a move chosen, and the justification pack.
+        const reviewer = await principal(spec.reviewer.id);
+        // handled: an operator run; the step's failure is in the run's report
+        report.push(await demoSellerSuccess(app, owner, spec, buyer, reviewer, teaser.dealId, options.data).catch((error: unknown) => `seller success FAILED (${error instanceof Error ? error.message : 'unknown error'})`));
       } catch (error) {
         report.push(`${SELLER_LED}: FAILED (${error instanceof Error ? error.message : 'unknown error'})`);
       }

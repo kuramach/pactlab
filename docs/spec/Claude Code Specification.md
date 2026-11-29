@@ -2195,3 +2195,13 @@ For the buyer: no surprises after the purchase. Before closing, every material f
 - **Findings:** an inconsistency or failed footing links to the finding that already carries it, or is drafted through `VALUATION_DIRECTION_MAP` (`confirmation.figure`, −1 assumption drags a person prices).
 - **The closing checklist:** an item per material figure, per required pack input and per agreed term that rests on figures or a finding, plus the joint closing conditions both sides work on Closing. An item completes only by a passed confirmation or the deal lead's waiver (who, when, a required reason). Once a run exists, the buyer's close waits on every open item; the investment committee sees unconfirmed items and every waiver by name.
 - **Buyer-confidential.** The seller sees only joint closing items, on Closing.
+
+## 34. Seller success: price guidance, the justification pack and the sell-fast posture (T-196, ADR 0073)
+
+For the seller: advice in the seller's own interest, in a layer the buyer side never sees.
+
+- **Where it lives:** the own side of a seller-led pact (the seller holds it; bidders are the buyer side). Seller-confidential under RLS (`app_is_seller_side`).
+- **Price guidance**, run explicitly and stamped with the valuation runs it derives from: the defensible top (the highest equity value before pushback), the floor (the lowest price after the seller's accepted findings), the midpoint, and each likely buyer pushback point (the seller's own −1 findings) with the seller's answer: evidence on file, the bounded price, or a named gap. Every figure traces to evidence (an imported figure, a page, a file's rows) or is labelled a claim; rates and multiples are claims.
+- **The posture:** maximize price (ask the top), balanced (the midpoint) or sell fast. Under sell fast, explicit price moves, each stating its concession and what it buys (a wider buyer pool, a short exclusivity, cleaner terms). The chosen move becomes the seller-facing position's proposed terms, its price through the valuation bridge, stamped with the posture.
+- **The justification pack:** the value story drafted from the guidance, every line cited to its source document and page or rows, or labelled a claim in the pack itself; the seller edits it, and a citation survives an edit only while the line still states what it cites. Exported as a PDF; it never reveals the posture or a move.
+
