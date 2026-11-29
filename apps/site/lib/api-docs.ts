@@ -336,6 +336,7 @@ export const MCP_TOOLS = {
   propose: [
     { name: 'propose_term', body: 'Suggest that an accepted, priced risk go on the draft terms as a lever. The amount is Pactlab’s own; a person approves it.' },
     { name: 'draft_document_requests', body: 'Suggest a request to the other side for missing documents; a person approves it before they see it.' },
+    { name: 'submit_evidence', body: 'Submit one evidence record you found, with its source. It is checked against its type’s schema and kept as submitted evidence, labelled with you and your app; it never becomes a finding by itself.' },
     { name: 'list_my_proposals', body: 'What became of your suggestions, with the approver’s note.' },
     { name: 'export_counterparty_view', body: 'Only what the other side may see of the pact.' },
   ],
@@ -343,7 +344,7 @@ export const MCP_TOOLS = {
 
 export const API_MCP = {
   title: 'MCP: the same pacts, for AI agents',
-  body: 'REST is for your systems; the Model Context Protocol server is for agents such as Claude. It reads the same services as the API, with the same permissions, and adds the views an agent needs to reason about a deal: the claims register, the valuation bridge, the post-close register and Foresight. An agent can suggest a deal term or a document request; a person decides each one in Pactlab.',
+  body: 'REST is for your systems; the Model Context Protocol server is for agents such as Claude. It reads the same services as the API, with the same permissions, and adds the views an agent needs to reason about a deal: the claims register, the valuation bridge, the post-close register and Foresight. An agent can suggest a deal term or a document request, or submit evidence it found; a person decides each one in Pactlab.',
   address: `${API_ORIGIN}/v1/mcp`,
   connect: 'In Claude: Settings → Connectors → Add custom connector, then enter the address. Claude opens Pactlab’s sign-in; you check the organization and what it may read, and approve. Other MCP clients discover everything from the same address. An organization admin switches MCP on first.',
 } as const;

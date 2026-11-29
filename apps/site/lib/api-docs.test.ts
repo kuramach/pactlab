@@ -52,7 +52,7 @@ describe('the public API page (T-085 Part 6)', () => {
       expect(() => JSON.parse(family.example.response) as unknown, family.slug).not.toThrow();
     }
     // The agent-side families are on the page through the MCP tools.
-    for (const name of ['get_claims_register', 'get_valuation_bridge', 'get_post_close_register', 'get_foresight', 'propose_term']) expect(copy()).toContain(name);
+    for (const name of ['get_claims_register', 'get_valuation_bridge', 'get_post_close_register', 'get_foresight', 'propose_term', 'submit_evidence']) expect(copy()).toContain(name);
   });
 
   it('carries no credential and no customer data: placeholders and HealthyCo only', () => {

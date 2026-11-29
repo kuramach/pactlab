@@ -62,7 +62,19 @@ T-084 puts Pactlab inside the AI tools deal teams already use (Claude, Copilot a
   - otherwise the proposed terms and open document requests.
 - **Isolation:** RLS on `agent_proposals` is buyer side only, on the organization and the deal. Tests cover another organization and a target contributor.
 - **Audit:** `agent_proposal.created`, `.approved`, `.rejected` and `.failed`, plus `mcp.tool_called`.
-- **Still to come:** `submit_evidence` follows as T-084b PR 2, through an external-agent evidence source and the direction-map checks.
+
+## Addendum (2026-11-29): evidence from connected apps (T-084 `submit_evidence`)
+
+- **The tool:** with `mcp:propose`, `submit_evidence` takes one candidate record: the pact, an evidence type, the type's canonical fields as strings, and an optional citation (an https URL or a document reference, and a quote). Caps: 40 fields, 500 characters a value, 8,000 for the payload, 1,000 for the quote. The schema is shared (`submitEvidenceInputSchema` in `@pactlab/contracts`).
+- **No business logic in the MCP layer:** the tool passes its arguments to `AgentEvidenceService`, which validates them, checks access and runs the pipeline.
+- **The standard pipeline:** the record is read as one row of its import target's standard template (`normalizeSubmission`, the import transforms of ADR 0042), then the type must have a `VALUATION_DIRECTION_MAP` entry; an unregistered type is refused (`NOT_REGISTERED`) and can never produce a finding. The sync engine ingests it like any source: versioned, cited by a `provider_record` locator, with lineage.
+- **Refused (rules 5 and 7):** types that describe people at all (aggregate or pseudonymous included), line-by-line statements, fields that look like people data, values with email addresses or phone numbers, and anything that reads like source code.
+- **The source:** an `external-agent` connection per pact, person, client and side, named "Submitted through MCP by <person> via <client>". It is LIVE with no credential (the migration widens `connections_credential_matches_mode`, expand-only) and records trust level 2 in its config (T-200's ladder: submitted, never documentary or system evidence). Evidence `source_system` is `mcp-agent`.
+- **Authorization:** buyer-side members with deal write access, and seller contributors, whose submissions are shared with the seller side only (as their own connections are). Other roles are refused (403, audited); another organization's pact is not found.
+- **Never a finding by itself:** submitting drafts nothing; the record feeds the checks a person runs, and a person decides.
+- **Rate limits:** 60 an hour per person and 200 per pact, counted from the submissions' sync runs, so every API task shares the window.
+- **Audit:** `evidence.submitted` for every call, with the principal, the deal, and the target "type · result · client"; refusals included. The payload is never logged.
+- **Rollback:** remove the tool; delete external-agent connections' evidence, then restore the previous check.
 
 ## Addendum (T-128, 2026-11-16): the REST API as a second protected resource
 
