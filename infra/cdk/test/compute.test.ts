@@ -177,19 +177,13 @@ describe('dev: the running application (ADR 0019)', () => {
     first.hasOutput('ServiceImageTag', { Value: 'none' });
   });
 
-  it('keeps a scanner value the running code knows until the services run the release (live, 2026-11-29)', () => {
+  it('gives every task the release scanner value, also while services still run the previous image', () => {
     const scannerOf = (template: Template, name: string) => {
       const containers = Object.values(template.findResources('AWS::ECS::TaskDefinition')).flatMap((definition) => (definition as { Properties: { ContainerDefinitions: { Name: string; Environment?: { Name: string; Value: unknown }[] }[] } }).Properties.ContainerDefinitions);
       return containers.find((container) => container.Name === name)?.Environment?.find((entry) => entry.Name === 'MALWARE_SCANNER')?.Value;
     };
-    const live = ENVIRONMENTS.prod;
-    const staged = platformStack(live, { imageTag: 'new0001', serviceImageTag: 'old0001' }).template;
-    expect(scannerOf(staged, 'api')).toBe('signature');
-    expect(scannerOf(staged, 'worker')).toBe('signature');
-    expect(scannerOf(staged, 'migrate')).toBe('guardduty');
-    const release = platformStack(live, { imageTag: 'new0001', serviceImageTag: 'new0001' }).template;
-    expect(scannerOf(release, 'api')).toBe('guardduty');
-    expect(scannerOf(release, 'worker')).toBe('guardduty');
+    const staged = platformStack(ENVIRONMENTS.prod, { imageTag: 'new0001', serviceImageTag: 'old0001' }).template;
+    for (const name of ['api', 'worker', 'migrate']) expect(scannerOf(staged, name), name).toBe('guardduty');
   });
 
   it('keeps an unchanged service on the image it runs, and records what each runs', () => {
