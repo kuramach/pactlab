@@ -1,4 +1,6 @@
 import { Badge } from '@pactlab/ui';
+import { Rich } from '../_lib/code';
+import type { Messages } from '../../../../lib/i18n';
 
 type JsonSchema = { type?: string | string[]; enum?: unknown[]; format?: string; items?: JsonSchema; anyOf?: JsonSchema[]; minimum?: number; maximum?: number; default?: unknown };
 interface Parameter {
@@ -43,7 +45,7 @@ export function describeSchema(schema: JsonSchema): string {
 }
 
 /** The API reference (T-128), rendered from `/v1/openapi.json`: every route open to API tokens, by area. */
-export function Reference({ spec }: { spec: OpenApiSpec }) {
+export function Reference({ spec, copy }: { spec: OpenApiSpec; copy: Messages['developers']['api']['reference'] }) {
   const operations = Object.entries(spec.paths).flatMap(([path, methods]) => Object.entries(methods).map(([method, operation]) => ({ path, method, operation })));
   return (
     <div className="flex flex-col gap-6">
@@ -69,13 +71,13 @@ export function Reference({ spec }: { spec: OpenApiSpec }) {
                     <div className="flex flex-col gap-3 border-t border-border px-3 py-3 text-sm">
                       <p>{operation.description}</p>
                       {operation.parameters.length > 0 ? (
-                        <table className="w-full text-left text-xs" aria-label={`Parameters of ${method.toUpperCase()} ${path}`}>
+                        <table className="w-full text-left text-xs" aria-label={copy.parametersOf.replace('{operation}', `${method.toUpperCase()} ${path}`)}>
                           <thead className="uppercase text-muted-foreground">
                             <tr>
-                              <th className="py-1 pr-3">Name</th>
-                              <th className="py-1 pr-3">In</th>
-                              <th className="py-1 pr-3">Type</th>
-                              <th className="py-1">Required</th>
+                              <th className="py-1 pr-3">{copy.name}</th>
+                              <th className="py-1 pr-3">{copy.in}</th>
+                              <th className="py-1 pr-3">{copy.type}</th>
+                              <th className="py-1">{copy.required}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-border">
@@ -84,7 +86,7 @@ export function Reference({ spec }: { spec: OpenApiSpec }) {
                                 <td className="py-1 pr-3 font-mono">{parameter.name}</td>
                                 <td className="py-1 pr-3">{parameter.in}</td>
                                 <td className="py-1 pr-3 font-mono">{describeSchema(parameter.schema)}</td>
-                                <td className="py-1">{parameter.required ? 'yes' : 'no'}</td>
+                                <td className="py-1">{parameter.required ? copy.yes : copy.no}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -92,12 +94,12 @@ export function Reference({ spec }: { spec: OpenApiSpec }) {
                       ) : null}
                       {operation.requestBody ? (
                         <div className="flex flex-col gap-1">
-                          <p className="text-xs font-medium text-muted-foreground">Request body (JSON Schema)</p>
+                          <p className="text-xs font-medium text-muted-foreground">{copy.requestBody}</p>
                           <pre className="max-h-72 overflow-auto rounded-md border border-border bg-muted px-3 py-2 text-xs">{JSON.stringify(operation.requestBody.content['application/json'].schema, null, 2)}</pre>
                         </div>
                       ) : null}
                       <p className="text-xs text-muted-foreground">
-                        Returns: {Object.values(operation.responses)[0]?.description ?? 'the result.'} Errors are problem details with a stable <code>code</code>.
+                        {copy.returns} {Object.values(operation.responses)[0]?.description ?? copy.theResult} <Rich text={copy.errors} />
                       </p>
                     </div>
                   </details>

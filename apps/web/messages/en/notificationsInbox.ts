@@ -1,0 +1,27 @@
+/** The inbox behind the bell (T-172d). */
+export const notificationsInbox = {
+  home: 'Home',
+  title: 'Notifications',
+  description: 'What changed on your pacts. Act-now items are emailed at once; the rest go in your digest. Choose how in Settings → Notifications.',
+  markAllRead: 'Mark all read',
+  show: 'Show',
+  all: 'All',
+  unread: 'Unread',
+  settings: 'Notification settings',
+  nothingUnread: 'Nothing unread',
+  nothingYet: 'Nothing yet',
+  emptyDescription: 'When something changes on one of your pacts, it appears here.',
+  unreadPrefix: 'Unread:',
+  actNow: 'Act now',
+  emailNotes: {
+    SENT: 'Emailed',
+    SUPPRESSED: 'Not emailed: your address bounced or reported spam; ask your administrator',
+    FAILED: 'The email could not be delivered',
+    NO_ADDRESS: 'Not emailed: no email address on your sign-in',
+  },
+  markReadLabel: 'Mark “{title}” on {pact} read',
+  markRead: 'Mark read',
+  openLabel: 'Open “{title}” on {pact}',
+  open: 'Open',
+  pages: 'Notification pages',
+};

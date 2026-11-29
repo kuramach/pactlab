@@ -1,3 +1,4 @@
+import { getI18n } from '../../../../lib/i18n/server';
 import { CRITICAL_COMPARATOR_LABELS, CRITICAL_COMPARATORS, CRITICAL_MAX_LOOKBACK_YEARS, CRITICAL_METRICS, formatCriticalValue, percentToRatio, type CriticalMetricId, type CriticalStructure } from '@pactlab/domain';
 
 /** What the API lists as the metrics a critical may target (`GET /v1/criticals/metrics`, or the panel's vocabulary). */
@@ -17,11 +18,12 @@ const forInput = (value: string | null | undefined, metric: CriticalMetricId | u
  * The structured form of a critical: metric, comparator, threshold, lookback and Even band. Ratios are typed in
  * percent and points; the form posts them as the person typed them and `structureFrom` turns them into fractions.
  */
-export function StructureFields({ metrics, value, lockMetric = false }: { metrics: readonly CriticalMetricOption[]; value: CriticalStructure | null; lockMetric?: boolean }) {
+export async function StructureFields({ metrics, value, lockMetric = false }: { metrics: readonly CriticalMetricOption[]; value: CriticalStructure | null; lockMetric?: boolean }) {
+  const c = (await getI18n()).m.appSettings.criticalFields;
   return (
     <div className="flex flex-wrap items-end gap-2">
       <label className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">Metric</span>
+        <span className="text-xs text-muted-foreground">{c.metric}</span>
         <select name="metric" defaultValue={value?.metric ?? metrics[0]?.id} className={inputClass} disabled={lockMetric}>
           {metrics.map((metric) => (
             <option key={metric.id} value={metric.id}>
@@ -32,7 +34,7 @@ export function StructureFields({ metrics, value, lockMetric = false }: { metric
         {lockMetric && value ? <input type="hidden" name="metric" value={value.metric} /> : null}
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">Must be</span>
+        <span className="text-xs text-muted-foreground">{c.mustBe}</span>
         <select name="comparator" defaultValue={value?.comparator ?? 'AT_LEAST'} className={inputClass}>
           {CRITICAL_COMPARATORS.map((comparator) => (
             <option key={comparator} value={comparator}>
@@ -42,15 +44,15 @@ export function StructureFields({ metrics, value, lockMetric = false }: { metric
         </select>
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">Threshold (% for a percentage)</span>
+        <span className="text-xs text-muted-foreground">{c.threshold}</span>
         <input name="threshold" required inputMode="decimal" defaultValue={forInput(value?.threshold, value?.metric)} className={`${inputClass} w-28`} />
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">In each of the last … years</span>
+        <span className="text-xs text-muted-foreground">{c.lookback}</span>
         <input name="lookbackYears" type="number" min={1} max={CRITICAL_MAX_LOOKBACK_YEARS} defaultValue={value?.lookbackYears ?? ''} className={`${inputClass} w-20`} />
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">Even within (points)</span>
+        <span className="text-xs text-muted-foreground">{c.evenBand}</span>
         <input name="evenBand" inputMode="decimal" defaultValue={forInput(value?.evenBand, value?.metric)} className={`${inputClass} w-24`} />
       </label>
     </div>

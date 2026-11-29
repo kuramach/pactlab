@@ -63,32 +63,30 @@ export default async function NotificationSettingsPage({ searchParams }: { searc
   ]);
   if (settings.kind !== 'ok') return <ApiState result={settings} />;
   const person = settings.data;
+  const c = t.m.appSettings.notifications;
   const myDevices = devices.kind === 'ok' ? devices.data.items : [];
   const linked = new Set<AlertChannel>([...(contact.kind === 'ok' ? contact.data.channels.map((channel) => channel.kind as AlertChannel) : []), ...(myDevices.length > 0 ? (['WEB_PUSH'] as const) : [])]);
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         tone="navy"
-        breadcrumbs={[{ href: '/', label: 'Home' }, { href: '/settings', label: 'Settings' }, { label: 'Notifications' }]}
-        title="Notifications"
-        description="How you hear what changes on your pacts. Everything is always in your inbox behind the bell; these choose what is also emailed, and when."
+        breadcrumbs={[{ href: '/', label: c.home }, { href: '/settings', label: c.settings }, { label: c.title }]}
+        title={c.title}
+        description={c.description}
       />
-      {saved === 'yes' ? <p role="status" className="text-sm text-emerald-800">Saved.</p> : saved === 'invalid' ? <p role="alert" className="text-sm text-red-800">That could not be saved. Check the quiet hours and time zone, then try again.</p> : null}
+      {saved === 'yes' ? <p role="status" className="text-sm text-emerald-800">{c.saved}</p> : saved === 'invalid' ? <p role="alert" className="text-sm text-red-800">{c.invalid}</p> : null}
       <Card>
         <CardHeader>
-          <CardTitle>For every pact</CardTitle>
-          <CardDescription>
-            Act now: a signature waiting for you, terms to answer, a deadline within two days, an investment committee decision, a question for you. For your information: new documents from the other side, findings, people joining, valuations submitted and syncs.
-            Emails name the pact and what happened, and link back; never amounts, valuations or document text.
-          </CardDescription>
+          <CardTitle>{c.everyPact}</CardTitle>
+          <CardDescription>{c.everyPactDescription}</CardDescription>
         </CardHeader>
         <CardContent>
           <form action={saveNotificationSettings} className="flex flex-col gap-4">
             <div className="grid gap-4 md:grid-cols-3">
-              <ModeSelect name="actNow" label="Act now" value={person.actNow} />
-              <ModeSelect name="fyi" label="For your information" value={person.fyi} />
+              <ModeSelect name="actNow" label={c.actNow} value={person.actNow} />
+              <ModeSelect name="fyi" label={c.fyi} value={person.fyi} />
               <label className="flex flex-col gap-1 text-sm">
-                <span className="font-medium">Digest</span>
+                <span className="font-medium">{c.digest}</span>
                 <select name="digest" defaultValue={person.digest} className={selectClass}>
                   {DIGEST_CADENCES.map((cadence) => (
                     <option key={cadence} value={cadence}>
@@ -99,17 +97,17 @@ export default async function NotificationSettingsPage({ searchParams }: { searc
               </label>
             </div>
             <fieldset className="grid gap-4 md:grid-cols-3">
-              <legend className="mb-2 text-sm font-medium">Quiet hours (no email; leave both empty for none)</legend>
+              <legend className="mb-2 text-sm font-medium">{c.quietHours}</legend>
               <label className="flex flex-col gap-1 text-sm">
-                <span>From</span>
+                <span>{c.from}</span>
                 <input type="time" name="quietStart" defaultValue={hhmm(person.quietStart)} className={selectClass} />
               </label>
               <label className="flex flex-col gap-1 text-sm">
-                <span>Until</span>
+                <span>{c.until}</span>
                 <input type="time" name="quietEnd" defaultValue={hhmm(person.quietEnd)} className={selectClass} />
               </label>
               <label className="flex flex-col gap-1 text-sm">
-                <span>Time zone</span>
+                <span>{c.timeZone}</span>
                 <select name="timeZone" defaultValue={person.timeZone} className={selectClass}>
                   {(ZONES.includes(person.timeZone) ? ZONES : [person.timeZone, ...ZONES]).map((zone) => (
                     <option key={zone} value={zone}>
@@ -121,11 +119,11 @@ export default async function NotificationSettingsPage({ searchParams }: { searc
             </fieldset>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" name="actNowThroughQuiet" defaultChecked={person.actNowThroughQuiet} className="h-4 w-4 accent-navy" />
-              Email act-now items during quiet hours too
+              {c.throughQuiet}
             </label>
             <div>
               <Button type="submit" size="sm">
-                Save
+                {c.save}
               </Button>
             </div>
           </form>
@@ -143,23 +141,23 @@ export default async function NotificationSettingsPage({ searchParams }: { searc
       ) : null}
       <Card id="pact">
         <CardHeader>
-          <CardTitle>For one pact</CardTitle>
-          <CardDescription>Override how you hear about one pact, for example every update at once on a deal in full flight. Time zone, digest and quiet hours stay yours.</CardDescription>
+          <CardTitle>{c.onePact}</CardTitle>
+          <CardDescription>{c.onePactDescription}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {chosen?.kind === 'ok' && override?.kind === 'ok' && dealParam ? (
             <form action={savePactNotificationSettings.bind(null, dealParam)} className="flex flex-col gap-4">
               <p className="text-sm font-medium">{chosen.data.name}</p>
               <div className="grid gap-4 md:grid-cols-2">
-                <ModeSelect name="actNow" label="Act now" value={override.data.actNow} inherit={`As for every pact (${EMAIL_MODE_LABELS[person.actNow]})`} />
-                <ModeSelect name="fyi" label="For your information" value={override.data.fyi} inherit={`As for every pact (${EMAIL_MODE_LABELS[person.fyi]})`} />
+                <ModeSelect name="actNow" label={c.actNow} value={override.data.actNow} inherit={t.fill(c.inherit, { mode: EMAIL_MODE_LABELS[person.actNow] })} />
+                <ModeSelect name="fyi" label={c.fyi} value={override.data.fyi} inherit={t.fill(c.inherit, { mode: EMAIL_MODE_LABELS[person.fyi] })} />
               </div>
               <div className="flex gap-3">
                 <Button type="submit" size="sm">
-                  Save for this pact
+                  {c.saveForPact}
                 </Button>
                 <Link href="/settings/notifications#pact" className="self-center text-sm text-indigo-ink hover:underline">
-                  Choose another pact
+                  {c.another}
                 </Link>
               </div>
             </form>
@@ -167,30 +165,30 @@ export default async function NotificationSettingsPage({ searchParams }: { searc
             <>
               <form action="/settings/notifications#pact" role="search" className="flex flex-wrap items-center gap-2">
                 <label className="sr-only" htmlFor="pact-search">
-                  Search your pacts
+                  {c.searchPacts}
                 </label>
-                <input id="pact-search" name="q" type="search" defaultValue={query} placeholder="Search your pacts" maxLength={200} className={`${selectClass} w-full max-w-sm`} />
+                <input id="pact-search" name="q" type="search" defaultValue={query} placeholder={c.searchPacts} maxLength={200} className={`${selectClass} w-full max-w-sm`} />
                 <Button type="submit" size="sm" variant="outline">
-                  Search
+                  {c.search}
                 </Button>
               </form>
               {pacts.kind !== 'ok' ? (
                 <ApiState result={pacts} />
               ) : pacts.data.items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No pacts match.</p>
+                <p className="text-sm text-muted-foreground">{c.noMatch}</p>
               ) : (
                 <>
-                  <ul className="divide-y divide-border rounded-lg border border-border" aria-label="Your pacts">
+                  <ul className="divide-y divide-border rounded-lg border border-border" aria-label={c.yourPacts}>
                     {pacts.data.items.map((pact) => (
                       <li key={pact.id} className="flex items-center justify-between px-3 py-2 text-sm">
                         <span>{pact.name}</span>
-                        <Link href={`/settings/notifications?deal=${pact.id}#pact`} className="font-medium text-indigo-ink hover:underline" aria-label={`Choose notifications for ${pact.name}`}>
-                          Choose
+                        <Link href={`/settings/notifications?deal=${pact.id}#pact`} className="font-medium text-indigo-ink hover:underline" aria-label={t.fill(c.chooseLabel, { pact: pact.name })}>
+                          {c.choose}
                         </Link>
                       </li>
                     ))}
                   </ul>
-                  <Pager label="Pact pages" base="/settings/notifications" links={pagerLinks({ ...pacts.data, itemCount: pacts.data.items.length }, position, keepParams(params))} />
+                  <Pager label={c.pactPages} base="/settings/notifications" links={pagerLinks({ ...pacts.data, itemCount: pacts.data.items.length }, position, keepParams(params))} />
                 </>
               )}
             </>

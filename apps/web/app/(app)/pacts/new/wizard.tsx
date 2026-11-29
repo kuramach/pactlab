@@ -10,10 +10,13 @@ import {
 } from '@pactlab/domain';
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Glossed } from '@pactlab/ui';
 import { useActionState, useState } from 'react';
+import type { Messages } from '../../../../lib/i18n';
 import { problemUpTo, stepsFor, type WizardStep } from '../_lib/form';
 import { startPact, type StartPactState } from './actions';
 import { PersonaCard } from '../../valuation/_lib/persona-card';
 import type { PersonaOption } from '../../valuation/_lib/pricing';
+
+export type WizardCopy = Messages['pactWizard'];
 
 /** The buyer's deal-making style (T-105): the options and the organization default it starts on. */
 export interface PersonaChoice {
@@ -22,11 +25,11 @@ export interface PersonaChoice {
 }
 
 /** How this buyer prices what diligence finds. Buyer-confidential; changeable any time on the pact. */
-function PersonaField({ values, set, personas }: { values: Values; set: (key: string, value: string) => void; personas: PersonaChoice }) {
+function PersonaField({ values, set, personas, copy }: { values: Values; set: (key: string, value: string) => void; personas: PersonaChoice; copy: WizardCopy }) {
   return (
     <fieldset className="flex flex-col gap-2 text-sm">
-      <legend className="mb-1 font-medium">Deal-making style</legend>
-      <p className="text-xs text-muted-foreground">How Sextant prices what diligence finds for this pact. Never shown to the seller; you can re-evaluate under another style at any time.</p>
+      <legend className="mb-1 font-medium">{copy.persona.title}</legend>
+      <p className="text-xs text-muted-foreground">{copy.persona.description}</p>
       <div className="grid gap-3 sm:grid-cols-3">
         {personas.options.map((option) => (
           <label key={option.persona} className="cursor-pointer">
@@ -42,21 +45,7 @@ function PersonaField({ values, set, personas }: { values: Values; set: (key: st
   );
 }
 
-const STEP_TITLES: Readonly<Record<WizardStep, string>> = {
-  pact: 'Name the Pact',
-  buyer: 'Buying entity',
-  seller: 'Selling entity',
-  asking: 'Asking price',
-  review: 'Review and start',
-};
-
-const ASKING_SOURCES = [
-  ['TEASER', 'Teaser or information memorandum'],
-  ['MANAGEMENT', 'Seller’s management'],
-  ['LETTER_OF_INTENT', 'Letter of intent'],
-  ['BANKER', 'Sell-side banker'],
-  ['OTHER', 'Other'],
-] as const;
+const ASKING_SOURCES = ['TEASER', 'MANAGEMENT', 'LETTER_OF_INTENT', 'BANKER', 'OTHER'] as const;
 
 const groupDigits = (value: string) => {
   const [integer = '', fraction] = value.replaceAll(',', '').split('.');
@@ -65,15 +54,15 @@ const groupDigits = (value: string) => {
 };
 
 /** The seller's number, as quoted. This is what the platform tests. */
-function AskingFields({ values, set }: { values: Values; set: (key: string, value: string) => void }) {
+function AskingFields({ values, set, copy }: { values: Values; set: (key: string, value: string) => void; copy: WizardCopy }) {
   const known = values['askingPrice.known'] !== 'no';
   const field = (name: string) => values[`askingPrice.${name}`] ?? '';
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-2 sm:grid-cols-2">
         {[
-          ['yes', 'We have an asking price', 'Pactlab tests it against the evidence and every Sextant scenario.'],
-          ['no', 'Not known yet', 'Add it later from the Valuation tab when the seller names a price.'],
+          ['yes', copy.asking.known, copy.asking.knownDetail],
+          ['no', copy.asking.unknown, copy.asking.unknownDetail],
         ].map(([value, label, detail]) => (
           <label
             key={value}
@@ -92,7 +81,7 @@ function AskingFields({ values, set }: { values: Values; set: (key: string, valu
       {known ? (
         <>
           <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
-            <Field label="Asking price">
+            <Field label={copy.asking.price}>
               <input
                 className={inputClass}
                 inputMode="decimal"
@@ -102,7 +91,7 @@ function AskingFields({ values, set }: { values: Values; set: (key: string, valu
                 autoFocus
               />
             </Field>
-            <Field label="Currency">
+            <Field label={copy.currency}>
               <select className={inputClass} value={field('currency') || values['baseCurrency']} onChange={(event) => set('askingPrice.currency', event.target.value)}>
                 {CURRENCIES.map((currency) => (
                   <option key={currency}>{currency}</option>
@@ -111,12 +100,12 @@ function AskingFields({ values, set }: { values: Values; set: (key: string, valu
             </Field>
           </div>
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 text-sm font-medium">Quoted as</legend>
+            <legend className="mb-1 text-sm font-medium">{copy.asking.quotedAs}</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {(
                 [
-                  ['ENTERPRISE_VALUE', 'Enterprise value', 'Price for the business, before cash and debt.'],
-                  ['EQUITY_VALUE', 'Equity value', 'Price for the shares, after cash and debt.'],
+                  ['ENTERPRISE_VALUE', copy.asking.enterpriseValue, copy.asking.enterpriseValueDetail],
+                  ['EQUITY_VALUE', copy.asking.equityValue, copy.asking.equityValueDetail],
                 ] as const
               ).map(([value, label, detail]) => (
                 <label
@@ -133,19 +122,19 @@ function AskingFields({ values, set }: { values: Values; set: (key: string, valu
             </div>
           </fieldset>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Where it came from">
+            <Field label={copy.asking.cameFrom}>
               <select className={inputClass} value={field('source')} onChange={(event) => set('askingPrice.source', event.target.value)}>
-                {ASKING_SOURCES.map(([value, label]) => (
+                {ASKING_SOURCES.map((value) => (
                   <option key={value} value={value}>
-                    {label}
+                    {copy.asking.sources[value]}
                   </option>
                 ))}
               </select>
             </Field>
-            <Field label="Date quoted" hint="Optional.">
+            <Field label={copy.asking.dateQuoted} hint={copy.optional}>
               <input type="date" className={inputClass} value={field('quotedOn')} onChange={(event) => set('askingPrice.quotedOn', event.target.value)} />
             </Field>
-            <Field label="Of which earn-out" hint="Optional: the contingent part of the price.">
+            <Field label={copy.asking.earnOut} hint={copy.asking.earnOutHint}>
               <input
                 className={inputClass}
                 inputMode="decimal"
@@ -153,7 +142,7 @@ function AskingFields({ values, set }: { values: Values; set: (key: string, valu
                 onChange={(event) => set('askingPrice.earnOutAmount', groupDigits(event.target.value.replace(/[^\d.,]/g, '')))}
               />
             </Field>
-            <Field label="Note" hint="Optional, e.g. “cash-free, debt-free”.">
+            <Field label={copy.asking.note} hint={copy.asking.noteHint}>
               <input className={inputClass} maxLength={500} value={field('note')} onChange={(event) => set('askingPrice.note', event.target.value)} />
             </Field>
           </div>
@@ -167,12 +156,6 @@ const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'INR', 'JPY', 'CHF', 'SGD
 
 const inputClass =
   'w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring';
-
-const DEAL_TYPE_LABELS = {
-  PUBLIC_ACQUIRER: 'Public acquirer',
-  PRIVATE_ACQUIRER: 'Private acquisition',
-  TAKE_PRIVATE: 'Take-private',
-} as const;
 
 type Values = Record<string, string>;
 
@@ -191,18 +174,20 @@ function PartyFields({
   values,
   set,
   companyTypes,
+  copy,
 }: {
   role: 'buyer' | 'seller';
   values: Values;
   set: (key: string, value: string) => void;
   /** Released packs only, or every type in preview (dev, qa), where unreleased ones are marked. */
   companyTypes: readonly CompanyType[];
+  copy: WizardCopy;
 }) {
   const key = (field: string) => `${role}.${field}`;
   const ownership = values[key('ownership')] ?? '';
   return (
     <div className="flex flex-col gap-4">
-      <Field label="Legal or trading name">
+      <Field label={copy.party.name}>
         <input
           className={inputClass}
           value={values[key('name')] ?? ''}
@@ -212,7 +197,7 @@ function PartyFields({
         />
       </Field>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">Is it public or private?</legend>
+        <legend className="mb-1 text-sm font-medium">{copy.party.publicOrPrivate}</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {(['PRIVATE', 'PUBLIC'] as const).map((option) => (
             <label
@@ -228,10 +213,10 @@ function PartyFields({
                   checked={ownership === option}
                   onChange={() => set(key('ownership'), option)}
                 />
-                {option === 'PUBLIC' ? 'Public' : 'Private'}
+                {option === 'PUBLIC' ? copy.party.public : copy.party.private}
               </span>
               <span className="text-muted-foreground">
-                {option === 'PUBLIC' ? 'Listed on a stock exchange.' : 'Privately held, including PE- or VC-backed.'}
+                {option === 'PUBLIC' ? copy.party.publicDetail : copy.party.privateDetail}
               </span>
             </label>
           ))}
@@ -239,7 +224,7 @@ function PartyFields({
       </fieldset>
       {ownership === 'PUBLIC' ? (
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Ticker symbol">
+          <Field label={copy.party.ticker}>
             <input
               className={`${inputClass} uppercase`}
               value={values[key('ticker')] ?? ''}
@@ -247,7 +232,7 @@ function PartyFields({
               maxLength={12}
             />
           </Field>
-          <Field label="Exchange" hint="Optional, e.g. NASDAQ, NYSE, LSE.">
+          <Field label={copy.party.exchange} hint={copy.party.exchangeHint}>
             <input
               className={inputClass}
               value={values[key('exchange')] ?? ''}
@@ -257,7 +242,7 @@ function PartyFields({
           </Field>
         </div>
       ) : null}
-      <Field label="Website" hint="Optional.">
+      <Field label={copy.party.website} hint={copy.optional}>
         <input
           className={inputClass}
           type="url"
@@ -268,7 +253,7 @@ function PartyFields({
       </Field>
       {role === 'seller' ? (
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-sm font-medium">What kind of company is it?</legend>
+          <legend className="mb-1 text-sm font-medium">{copy.party.kind}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
             {companyTypes.map((type) => {
               const plan = sourcesFor(type);
@@ -288,12 +273,12 @@ function PartyFields({
                       onChange={() => set(key('companyType'), type)}
                     />
                     {COMPANY_TYPE_LABELS[type]}
-                    {isReleasedCompanyType(type) ? null : <Badge variant="draft">Preview</Badge>}
+                    {isReleasedCompanyType(type) ? null : <Badge variant="draft">{copy.party.preview}</Badge>}
                   </span>
                   {type === 'OTHER' ? null : plan.packAvailable ? (
-                    <Badge variant="calculation">Full pack</Badge>
+                    <Badge variant="calculation">{copy.party.fullPack}</Badge>
                   ) : (
-                    <Badge>Pack planned</Badge>
+                    <Badge>{copy.party.packPlanned}</Badge>
                   )}
                 </label>
               );
@@ -305,50 +290,50 @@ function PartyFields({
   );
 }
 
-function Review({ values }: { values: Values }) {
+function Review({ values, copy }: { values: Values; copy: WizardCopy }) {
   const buyer = { name: values['buyer.name'] ?? '', ownership: values['buyer.ownership'] === 'PUBLIC' ? 'PUBLIC' : 'PRIVATE' } as const;
   const seller = { name: values['seller.name'] ?? '', ownership: values['seller.ownership'] === 'PUBLIC' ? 'PUBLIC' : 'PRIVATE' } as const;
   const dealType = deriveTransactionType(buyer, seller);
   const plan = sourcesFor((values['seller.companyType'] ?? 'OTHER') as CompanyType);
   const describe = (party: typeof buyer, prefix: string) => {
     const ticker = values[`${prefix}.ticker`]?.trim().toUpperCase();
-    return `${party.name} · ${party.ownership === 'PUBLIC' ? `public${ticker ? ` (${ticker})` : ''}` : 'private'}`;
+    return `${party.name} · ${party.ownership === 'PUBLIC' ? `${copy.review.public}${ticker ? ` (${ticker})` : ''}` : copy.review.private}`;
   };
   return (
     <div className="flex flex-col gap-5 text-sm">
       <dl className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-lg border border-border p-3">
-          <dt className="text-xs uppercase tracking-wide text-muted-foreground">Buyer</dt>
-          <dd className="font-medium">{values['initiatedBy'] === 'SELLER' ? 'Bid process — you invite buyers once the pact starts' : describe(buyer, 'buyer')}</dd>
+          <dt className="text-xs uppercase tracking-wide text-muted-foreground">{copy.review.buyer}</dt>
+          <dd className="font-medium">{values['initiatedBy'] === 'SELLER' ? copy.review.bidProcess : describe(buyer, 'buyer')}</dd>
         </div>
         <div className="rounded-lg border border-border p-3">
-          <dt className="text-xs uppercase tracking-wide text-muted-foreground">Seller</dt>
+          <dt className="text-xs uppercase tracking-wide text-muted-foreground">{copy.review.seller}</dt>
           <dd className="font-medium">{describe(seller, 'seller')}</dd>
         </div>
       </dl>
       <div className="flex flex-col gap-1 rounded-lg border border-border p-4">
-        <span className="text-xs uppercase tracking-wide text-muted-foreground">Asking price</span>
+        <span className="text-xs uppercase tracking-wide text-muted-foreground">{copy.asking.price}</span>
         {values['askingPrice.known'] === 'no' ? (
-          <span className="text-muted-foreground">Not known yet — add it later from the Valuation tab.</span>
+          <span className="text-muted-foreground">{copy.review.priceUnknown}</span>
         ) : (
           <span className="text-base font-semibold">
             {values['askingPrice.currency'] || values['baseCurrency']} {values['askingPrice.amount']}{' '}
             <span className="text-sm font-normal text-muted-foreground">
-              {values['askingPrice.basis'] === 'EQUITY_VALUE' ? 'equity value' : 'enterprise value'}
-              {values['askingPrice.earnOutAmount'] ? ` · of which ${values['askingPrice.earnOutAmount']} earn-out` : ''}
+              {values['askingPrice.basis'] === 'EQUITY_VALUE' ? copy.review.equityValue : copy.review.enterpriseValue}
+              {values['askingPrice.earnOutAmount'] ? ` · ${copy.review.ofWhichEarnOut.replace('{amount}', values['askingPrice.earnOutAmount'])}` : ''}
             </span>
           </span>
         )}
       </div>
       <div className="flex flex-col gap-1 rounded-lg bg-muted p-4">
-        <span className="text-xs uppercase tracking-wide text-muted-foreground">Deal type</span>
-        <span className="text-base font-semibold">{DEAL_TYPE_LABELS[dealType]}</span>
+        <span className="text-xs uppercase tracking-wide text-muted-foreground">{copy.review.dealType}</span>
+        <span className="text-base font-semibold">{copy.dealTypes[dealType]}</span>
         <span className="text-muted-foreground">
           <Glossed text={TRANSACTION_TYPE_EXPLANATIONS[dealType]} />
         </span>
       </div>
       <div className="flex flex-col gap-2">
-        <span className="font-medium">Sources Pactlab will ask for</span>
+        <span className="font-medium">{copy.review.sources}</span>
         {plan.note ? <p className="text-muted-foreground">{plan.note}</p> : null}
         <ul className="grid gap-2 sm:grid-cols-2">
           {plan.sources.map((source) => (
@@ -363,7 +348,7 @@ function Review({ values }: { values: Values }) {
           ))}
         </ul>
         <p className="text-xs text-muted-foreground">
-          Each source connects through its API or by uploading an export. You choose on the next screen.
+          {copy.review.sourcesNote}
         </p>
       </div>
     </div>
@@ -371,7 +356,7 @@ function Review({ values }: { values: Values }) {
 }
 
 /** Five steps, one form. The server action re-validates and the API decides. */
-export function PactWizard({ companyTypes, personas }: { companyTypes: readonly CompanyType[]; personas: PersonaChoice | null }) {
+export function PactWizard({ companyTypes, personas, copy }: { companyTypes: readonly CompanyType[]; personas: PersonaChoice | null; copy: WizardCopy }) {
   const [values, setValues] = useState<Values>({
     baseCurrency: 'USD',
     ...(personas ? { persona: personas.defaultPersona } : {}),
@@ -398,7 +383,7 @@ export function PactWizard({ companyTypes, personas }: { companyTypes: readonly 
   return (
     <Card>
       <CardHeader>
-        <ol className="flex flex-wrap gap-2 text-xs" aria-label="Steps">
+        <ol className="flex flex-wrap gap-2 text-xs" aria-label={copy.steps}>
           {steps.map((entry, position) => (
             <li
               key={entry}
@@ -407,21 +392,13 @@ export function PactWizard({ companyTypes, personas }: { companyTypes: readonly 
                 entry === step ? 'border-indigo-ink font-semibold' : 'border-border text-muted-foreground'
               }`}
             >
-              {position + 1}. {STEP_TITLES[entry]}
+              {position + 1}. {copy.stepTitles[entry]}
             </li>
           ))}
         </ol>
-        <CardTitle className="pt-2">{STEP_TITLES[step]}</CardTitle>
+        <CardTitle className="pt-2">{copy.stepTitles[step]}</CardTitle>
         <CardDescription>
-          {step === 'pact'
-            ? 'A working name your team will recognise — most teams use a code name.'
-            : step === 'buyer'
-              ? 'Who is acquiring? Usually your organization or a fund or portfolio company it manages.'
-              : step === 'seller'
-                ? 'Who is being acquired? Its type decides which sources Pactlab switches on.'
-                : step === 'asking'
-                  ? 'The seller’s price. Every Sextant scenario is tested against it, and revisions are kept.'
-                  : 'Check the details. The deal type is fixed when the Pact starts.'}
+          {copy.stepDescriptions[step]}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
@@ -433,34 +410,34 @@ export function PactWizard({ companyTypes, personas }: { companyTypes: readonly 
 
         {step === 'pact' ? (
           <fieldset className="mb-4 flex flex-col gap-2 text-sm">
-            <legend className="mb-1 font-medium">Who are you in this deal?</legend>
+            <legend className="mb-1 font-medium">{copy.role.title}</legend>
             <label className="flex items-start gap-2">
               <input type="radio" name="initiatedBy-choice" checked={values['initiatedBy'] !== 'SELLER'} onChange={() => set('initiatedBy', 'BUYER')} />
               <span>
-                <span className="font-medium">We are buying</span> — diligence on a target we want to acquire or invest in.
+                <span className="font-medium">{copy.role.buying}</span> — {copy.role.buyingDetail}
               </span>
             </label>
             <label className="flex items-start gap-2">
               <input type="radio" name="initiatedBy-choice" checked={values['initiatedBy'] === 'SELLER'} onChange={() => set('initiatedBy', 'SELLER')} />
               <span>
-                <span className="font-medium">We are selling (or raising)</span> — invite several buyers or investors, answer their questions and compare their offers.
+                <span className="font-medium">{copy.role.selling}</span> — {copy.role.sellingDetail}
               </span>
             </label>
           </fieldset>
         ) : null}
         {step === 'pact' ? (
           <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
-            <Field label="Pact name">
+            <Field label={copy.pactName}>
               <input
                 className={inputClass}
                 value={values['name'] ?? ''}
                 onChange={(event) => set('name', event.target.value)}
-                placeholder="Project Harbor"
+                placeholder={copy.pactNamePlaceholder}
                 maxLength={200}
                 autoFocus
               />
             </Field>
-            <Field label="Base currency">
+            <Field label={copy.baseCurrency}>
               <select
                 className={inputClass}
                 value={values['baseCurrency']}
@@ -473,11 +450,11 @@ export function PactWizard({ companyTypes, personas }: { companyTypes: readonly 
             </Field>
           </div>
         ) : null}
-        {step === 'buyer' ? <PartyFields key="buyer" role="buyer" values={values} set={set} companyTypes={companyTypes} /> : null}
-        {step === 'buyer' && personas ? <PersonaField values={values} set={set} personas={personas} /> : null}
-        {step === 'seller' ? <PartyFields key="seller" role="seller" values={values} set={set} companyTypes={companyTypes} /> : null}
-        {step === 'asking' ? <AskingFields values={values} set={set} /> : null}
-        {step === 'review' ? <Review values={values} /> : null}
+        {step === 'buyer' ? <PartyFields key="buyer" role="buyer" values={values} set={set} companyTypes={companyTypes} copy={copy} /> : null}
+        {step === 'buyer' && personas ? <PersonaField values={values} set={set} personas={personas} copy={copy} /> : null}
+        {step === 'seller' ? <PartyFields key="seller" role="seller" values={values} set={set} companyTypes={companyTypes} copy={copy} /> : null}
+        {step === 'asking' ? <AskingFields values={values} set={set} copy={copy} /> : null}
+        {step === 'review' ? <Review values={values} copy={copy} /> : null}
 
         <form action={action} className="flex items-center justify-between gap-3 border-t border-border pt-4">
           {Object.entries(values).map(([key, value]) => (
@@ -491,16 +468,16 @@ export function PactWizard({ companyTypes, personas }: { companyTypes: readonly 
               setStep(steps[index - 1] ?? step);
             }}
           >
-            Back
+            {copy.back}
           </Button>
           {/* Distinct keys: reusing one element would turn the clicked Next into a submit mid-click and skip Review. */}
           {step === 'review' ? (
             <Button key="start" type="submit" disabled={pending}>
-              {pending ? 'Starting…' : 'Start Pact'}
+              {pending ? copy.starting : copy.start}
             </Button>
           ) : (
             <Button key="next" type="button" onClick={next}>
-              Next
+              {copy.next}
             </Button>
           )}
         </form>

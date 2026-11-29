@@ -2,30 +2,19 @@ import type { ConnectedAppView } from '@pactlab/contracts';
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, PageHeader } from '@pactlab/ui';
 import { oauthOrigins } from '../../../../lib/oauth-metadata';
 import { apiGet } from '../../deals/_lib/api';
-import { Code, type DeveloperAccess, Step } from '../_lib/code';
+import { getI18n } from '../../../../lib/i18n/server';
+import { Code, type DeveloperAccess, Rich, Step } from '../_lib/code';
 
 export const dynamic = 'force-dynamic';
 
-const SCOPES = [
-  { scope: 'mcp:read', words: 'Read your pacts: findings, claims, valuation, Foresight and evidence, with citations. Always included.' },
-  { scope: 'mcp:confidential', words: 'Also confidential material your role already allows (the confirmed-value ledger, founder-confidential findings).' },
-  { scope: 'mcp:propose', words: 'Suggest terms and document requests. They wait on the pact for a person to approve; Claude never approves, sends or changes anything.' },
-];
-const PROMPTS = [
-  { title: 'Screen this deal', words: 'A GO / NO_GO read from the screening, findings and claims.' },
-  { title: 'Prep me for IC', words: 'Findings, the valuation bridge and open claims, in order of materiality.' },
-  { title: 'What will the investor find?', words: 'Venture Raise self-diligence: the risks an investor will discover, in the order they would.' },
-];
-const QUESTIONS = [
-  'Which of my pacts have open high-severity findings?',
-  'Summarise the claims register for this pact: what is contradicted, and by which evidence?',
-  'Walk me through the valuation bridge and the assumptions behind the biggest adjustment.',
-  'What documents are we still waiting on from the seller?',
-];
+const SCOPES = ['mcp:read', 'mcp:confidential', 'mcp:propose'] as const;
+const PROMPT_KEYS = ['screen', 'ic', 'investor'] as const;
 
 /** Developers → Use with Claude (T-128): connect Claude to Pactlab's MCP server, as yourself. */
 export default async function McpDevelopersPage() {
   const { resource } = oauthOrigins();
+  const t = await getI18n();
+  const c = t.m.developers.mcp;
   const [access, apps] = await Promise.all([apiGet<DeveloperAccess>('/v1/me/developer-access'), apiGet<{ apps: ConnectedAppView[] }>('/v1/me/connected-apps')]);
   const state = access.kind === 'ok' ? access.data : null;
   const connected = apps.kind === 'ok' ? apps.data.apps.filter((app) => app.scopes.some((scope) => scope.startsWith('mcp:'))) : [];
@@ -33,35 +22,35 @@ export default async function McpDevelopersPage() {
   return (
     <div className="flex max-w-5xl flex-col gap-6">
       <PageHeader
-        breadcrumbs={[{ href: '/', label: 'Home' }, { label: 'Developers' }, { label: 'Use with Claude' }]}
-        title="Use Pactlab with Claude"
-        description="Ask Claude about your pacts, with answers grounded in Pactlab’s findings, evidence and valuation and cited back to the source. Claude signs in as you and sees only what you can see."
+        breadcrumbs={[{ href: '/', label: c.home }, { label: c.developers }, { label: c.crumb }]}
+        title={c.title}
+        description={c.description}
       />
 
       <Card>
         <CardHeader>
           <CardTitle className="flex flex-wrap items-center gap-2 text-base">
-            Your organization{' '}
-            {state ? <Badge variant={state.mcpEnabled && state.pactlabSignIn ? 'calculation' : 'neutral'}>{state.mcpEnabled && state.pactlabSignIn ? 'Ready to connect' : 'Not available yet'}</Badge> : null}
+            {c.yourOrganization}{' '}
+            {state ? <Badge variant={state.mcpEnabled && state.pactlabSignIn ? 'calculation' : 'neutral'}>{state.mcpEnabled && state.pactlabSignIn ? c.ready : c.notAvailable}</Badge> : null}
           </CardTitle>
           <CardDescription>
             {!state
-              ? 'Couldn’t check right now.'
+              ? c.checkFailed
               : !state.pactlabSignIn
-                ? 'Connecting Claude is available for organizations that sign in with Pactlab (email code or passkey). Company single sign-on is not supported yet.'
+                ? c.notPactlabSignIn
                 : state.mcpEnabled
-                  ? 'Connecting AI apps is switched on for your organization.'
-                  : 'Connecting AI apps isn’t switched on for your organization yet. Ask Pactlab to turn it on.'}
+                  ? c.switchedOn
+                  : c.switchedOff}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {connected.length === 0 ? (
-            <p className="text-sm text-muted-foreground">You haven’t connected Claude yet.</p>
+            <p className="text-sm text-muted-foreground">{c.notConnected}</p>
           ) : (
-            <ul className="flex flex-col gap-1 text-sm" aria-label="Your connected AI apps">
+            <ul className="flex flex-col gap-1 text-sm" aria-label={c.connectedApps}>
               {connected.map((app) => (
                 <li key={app.id}>
-                  <strong>{app.clientName}</strong> · {app.organizationName} · {app.lastUsedAt ? `last used ${app.lastUsedAt.slice(0, 10)}` : 'not used yet'}
+                  <strong>{app.clientName}</strong> · {app.organizationName} · {app.lastUsedAt ? t.fill(c.lastUsed, { date: app.lastUsedAt.slice(0, 10) }) : c.notUsed}
                 </li>
               ))}
             </ul>
@@ -71,37 +60,35 @@ export default async function McpDevelopersPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Connect Claude</CardTitle>
-          <CardDescription>Pactlab is a remote MCP server. You add it once, then sign in to Pactlab from Claude.</CardDescription>
+          <CardTitle className="text-base">{c.connect}</CardTitle>
+          <CardDescription>{c.connectDescription}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
-          <Step n={1} title="Add Pactlab as a connector">
+          <Step n={1} title={c.step1.title}>
             <p>
-              In Claude (web or desktop), open <strong>Settings → Connectors</strong>, choose <strong>Add custom connector</strong>, name it Pactlab and paste this
-              address:
+              <Rich text={c.step1.body} />
             </p>
-            <Code label="Connector URL">{resource}</Code>
+            <Code label={c.step1.url}>{resource}</Code>
           </Step>
-          <Step n={2} title="Sign in and approve">
+          <Step n={2} title={c.step2.title}>
             <p>
-              Choose <strong>Connect</strong>. Claude opens Pactlab: sign in, check the organization, and approve what Claude may do. You choose from these
-              permissions:
+              <Rich text={c.step2.body} />
             </p>
             <ul className="flex flex-col gap-2">
               {SCOPES.map((entry) => (
-                <li key={entry.scope} className="flex gap-2">
+                <li key={entry} className="flex gap-2">
                   <Badge variant="neutral" className="shrink-0 font-mono">
-                    {entry.scope}
+                    {entry}
                   </Badge>
-                  <span>{entry.words}</span>
+                  <span>{c.scopes[entry]}</span>
                 </li>
               ))}
             </ul>
           </Step>
-          <Step n={3} title="Or use Claude Code">
-            <Code label="Terminal">{`claude mcp add --transport http pactlab ${resource}`}</Code>
+          <Step n={3} title={c.step3.title}>
+            <Code label={c.step3.terminal}>{`claude mcp add --transport http pactlab ${resource}`}</Code>
             <p>
-              Then run <code>/mcp</code> in Claude Code and choose Pactlab to sign in.
+              <Rich text={c.step3.body} />
             </p>
           </Step>
         </CardContent>
@@ -110,20 +97,20 @@ export default async function McpDevelopersPage() {
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">What you can ask</CardTitle>
-            <CardDescription>Built-in prompts appear in Claude’s prompt menu once connected.</CardDescription>
+            <CardTitle className="text-base">{c.ask}</CardTitle>
+            <CardDescription>{c.askDescription}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 text-sm">
             <ul className="flex flex-col gap-2">
-              {PROMPTS.map((prompt) => (
-                <li key={prompt.title}>
-                  <strong>{prompt.title}</strong>: {prompt.words}
+              {PROMPT_KEYS.map((key) => (
+                <li key={key}>
+                  <strong>{c.prompts[key].title}</strong>: {c.prompts[key].words}
                 </li>
               ))}
             </ul>
-            <p className="font-medium">Or just ask, for example:</p>
+            <p className="font-medium">{c.orAsk}</p>
             <ul className="list-disc pl-5 text-muted-foreground">
-              {QUESTIONS.map((question) => (
+              {Object.values(c.questions).map((question) => (
                 <li key={question}>{question}</li>
               ))}
             </ul>
@@ -131,38 +118,37 @@ export default async function McpDevelopersPage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Suggestions stay suggestions</CardTitle>
+            <CardTitle className="text-base">{c.suggestions}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2 text-sm">
             <p>
-              With <code>mcp:propose</code>, Claude can suggest a deal term or a document request. Each one lands on the pact as a suggestion; a person reviews and approves it
-              in Pactlab. Claude never approves, sends or prices anything itself.
+              <Rich text={c.suggestionsBody} />
             </p>
-            <p>Every call Claude makes is in your organization’s audit log under your name.</p>
+            <p>{c.audit}</p>
           </CardContent>
         </Card>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Disconnecting and troubleshooting</CardTitle>
+          <CardTitle className="text-base">{c.troubleshooting}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-2 text-sm">
           <p>
-            <strong>Disconnect</strong> any time in{' '}
+            <strong>{c.disconnect}</strong> {c.disconnectIn}{' '}
             <a href="/settings#connected-apps" className="font-medium text-indigo-ink underline">
-              Settings → Connected apps
+              {c.connectedAppsLink}
             </a>
-            ; Claude’s access stops at once.
+            {c.disconnectAfter}
           </p>
           <p>
-            <strong>“Not switched on”:</strong> connecting AI apps is turned on per organization by Pactlab. Ask us.
+            <Rich text={c.notSwitchedOn} />
           </p>
           <p>
-            <strong>Claude says it lost access:</strong> you disconnected it, left the organization, or it was switched off. Connect again from Claude’s connector settings.
+            <Rich text={c.lostAccess} />
           </p>
           <p>
-            <strong>Several organizations:</strong> Claude connects to the one you choose when signing in. Connect again to use another.
+            <Rich text={c.several} />
           </p>
         </CardContent>
       </Card>

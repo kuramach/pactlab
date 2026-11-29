@@ -4,19 +4,22 @@ import { COMPARABLE_BATCH_MAX_ROWS, csvCell, type ComparableBatchPreviewView, ty
 import { Badge, Button, buttonVariants } from '@pactlab/ui';
 import { useActionState, useState, type ChangeEvent } from 'react';
 import { formatMoney } from '../metrics/_lib/format';
+import type { Messages } from '../../../lib/i18n';
+import { fill, plural as pluralFor, type PluralForms } from '@pactlab/ui';
 import { batchComparables, type BatchState } from './actions';
 import { formatMultiple } from './_lib/view';
 
+type Copy = Messages['comparables']['batch'];
 const STATUS = {
-  OK: { variant: 'calculation', text: 'OK' },
-  PROBLEM: { variant: 'danger', text: 'Problem' },
-  DUPLICATE: { variant: 'draft', text: 'Duplicate?' },
+  OK: { variant: 'calculation', key: 'ok' },
+  PROBLEM: { variant: 'danger', key: 'problem' },
+  DUPLICATE: { variant: 'draft', key: 'duplicate' },
 } as const;
 
 /** The rows with problems, as a CSV with the file's own headers plus the reasons, to fix and upload again. */
-function problemsCsv(preview: ComparableBatchPreviewView): string {
+function problemsCsv(preview: ComparableBatchPreviewView, problemsHeader: string): string {
   const headers = preview.headers.length > 0 ? preview.headers : Object.keys(preview.rows[0]?.cells ?? {});
-  const lines = [[...headers, 'Problems'], ...preview.rows.filter((row) => row.status === 'PROBLEM').map((row) => [...headers.map((header) => row.cells[header] ?? ''), problemText(row)])];
+  const lines = [[...headers, problemsHeader], ...preview.rows.filter((row) => row.status === 'PROBLEM').map((row) => [...headers.map((header) => row.cells[header] ?? ''), problemText(row)])];
   return `${lines.map((cells) => cells.map(csvCell).join(',')).join('\r\n')}\r\n`;
 }
 
@@ -35,7 +38,8 @@ function downloadCsv(text: string, name: string) {
  * "Add many" (T-111): a CSV file or rows pasted from a spreadsheet, checked
  * row by row before anything is saved, then imported in one go.
  */
-export function BatchImport() {
+export function BatchImport({ copy, lang }: { copy: Copy; lang: string }) {
+  const plural = (count: number, forms: PluralForms) => pluralFor(lang, count, forms);
   const [state, action, pending] = useActionState<BatchState, FormData>(batchComparables, { kind: 'idle' });
   const [text, setText] = useState('');
   const preview = state.kind === 'checked' ? state.preview : state.kind === 'imported' ? state.result : null;
@@ -54,23 +58,23 @@ export function BatchImport() {
     <form action={action} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <a href="/comparables/template.csv" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
-          Download template
+          {copy.template}
         </a>
         <label className="flex items-center gap-2 font-medium">
-          CSV file
+          {copy.csvFile}
           <input type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" onChange={onFile} className="text-sm" />
         </label>
-        <span className="text-muted-foreground">or paste rows, header first, straight from Excel or Google Sheets. Up to {COMPARABLE_BATCH_MAX_ROWS} rows.</span>
+        <span className="text-muted-foreground">{fill(copy.orPaste, { max: COMPARABLE_BATCH_MAX_ROWS })}</span>
       </div>
       <label className="flex flex-col gap-1 text-sm font-medium">
-        Rows
+        {copy.rows}
         <textarea
           name="text"
           value={text}
           onChange={(event) => setText(event.target.value)}
           rows={6}
           spellCheck={false}
-          placeholder={'Kind\tName\tTarget\tAcquirer\tDate\tCompany type\t…'}
+          placeholder={copy.placeholder}
           className="w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-ring"
         />
       </label>
@@ -82,30 +86,29 @@ export function BatchImport() {
       ) : null}
       {state.kind === 'imported' ? (
         <p role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
-          Imported {state.result.imported} comparable{state.result.imported === 1 ? '' : 's'}. Benchmarks on every deal now include them.
-          {state.result.counts.problems > 0 ? ` ${state.result.counts.problems} row${state.result.counts.problems === 1 ? ' was' : 's were'} left out; download them below to fix.` : ''}
+          {plural(state.result.imported, copy.imported)}
+          {state.result.counts.problems > 0 ? ` ${plural(state.result.counts.problems, copy.leftOut)}` : ''}
         </p>
       ) : null}
 
       {preview ? (
         <div className="flex flex-col gap-3">
           <p className="text-sm" aria-live="polite">
-            <span className="font-semibold">{preview.counts.total} rows:</span> {preview.counts.ok} ready, {preview.counts.problems} with problems, {preview.counts.duplicates} possible
-            duplicate{preview.counts.duplicates === 1 ? '' : 's'}.
-            {preview.unknownColumns.length > 0 ? ` Ignored columns: ${preview.unknownColumns.join(', ')}.` : ''}
-            {preview.missingColumns.length > 0 ? ` Missing columns: ${preview.missingColumns.join(', ')}.` : ''}
+            <span className="font-semibold">{plural(preview.counts.total, copy.rowsCount)}</span> {fill(copy.summary, { ok: preview.counts.ok, problems: preview.counts.problems, duplicates: plural(preview.counts.duplicates, copy.duplicates) })}
+            {preview.unknownColumns.length > 0 ? ` ${fill(copy.ignored, { columns: preview.unknownColumns.join(', ') })}` : ''}
+            {preview.missingColumns.length > 0 ? ` ${fill(copy.missing, { columns: preview.missingColumns.join(', ') })}` : ''}
           </p>
           <div className="max-h-[28rem] overflow-auto rounded-lg border border-border">
             <table className="w-full min-w-[48rem] text-left text-sm">
               <thead className="sticky top-0 bg-background text-xs uppercase tracking-wide text-slate-text">
                 <tr>
-                  <th className="px-3 py-2 font-bold">Row</th>
-                  <th className="px-3 py-2 font-bold">Status</th>
-                  <th className="px-3 py-2 font-bold">Comparable</th>
-                  <th className="px-3 py-2 text-right font-bold">EV</th>
-                  <th className="px-3 py-2 text-right font-bold">ARR</th>
-                  <th className="px-3 py-2 text-right font-bold">Multiple</th>
-                  <th className="px-3 py-2 font-bold">Problems</th>
+                  <th className="px-3 py-2 font-bold">{copy.columns.row}</th>
+                  <th className="px-3 py-2 font-bold">{copy.columns.status}</th>
+                  <th className="px-3 py-2 font-bold">{copy.columns.comparable}</th>
+                  <th className="px-3 py-2 text-right font-bold">{copy.columns.ev}</th>
+                  <th className="px-3 py-2 text-right font-bold">{copy.columns.arr}</th>
+                  <th className="px-3 py-2 text-right font-bold">{copy.columns.multiple}</th>
+                  <th className="px-3 py-2 font-bold">{copy.columns.problems}</th>
                 </tr>
               </thead>
               <tbody>
@@ -113,7 +116,7 @@ export function BatchImport() {
                   <tr key={row.line} className="border-t border-navy/5 align-top">
                     <td className="px-3 py-2 font-mono text-xs">{row.line}</td>
                     <td className="px-3 py-2">
-                      <Badge variant={STATUS[row.status].variant}>{STATUS[row.status].text}</Badge>
+                      <Badge variant={STATUS[row.status].variant}>{copy.status[STATUS[row.status].key]}</Badge>
                     </td>
                     <td className="px-3 py-2">
                       {row.summary ? (
@@ -144,10 +147,10 @@ export function BatchImport() {
                         state.kind === 'checked' ? (
                           <label className="flex items-center gap-2">
                             <input type="checkbox" name="keep" value={row.line} />
-                            {row.duplicateOf === 'EXISTING' ? 'Same name, target and date as a comparable on record.' : 'Same as an earlier row.'} Keep it anyway
+                            {row.duplicateOf === 'EXISTING' ? copy.duplicateExisting : copy.duplicateEarlier} {copy.keep}
                           </label>
                         ) : (
-                          'Left out as a duplicate.'
+                          copy.leftOutDuplicate
                         )
                       ) : null}
                     </td>
@@ -161,16 +164,16 @@ export function BatchImport() {
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" name="intent" value="check" variant={checkedCurrent ? 'outline' : 'default'} disabled={pending || text.trim() === ''}>
-          {pending ? 'Working…' : 'Check rows'}
+          {pending ? copy.working : copy.check}
         </Button>
         {checkedCurrent ? (
           <Button type="submit" name="intent" value="import" disabled={pending}>
-            Import {ready > 0 ? `${ready} ready row${ready === 1 ? '' : 's'}` : 'kept rows'}
+            {ready > 0 ? plural(ready, copy.importReady) : copy.importKept}
           </Button>
         ) : null}
         {preview && preview.counts.problems > 0 ? (
-          <Button type="button" variant="outline" onClick={() => downloadCsv(problemsCsv(preview), 'comparables-with-problems.csv')}>
-            Download rows with problems
+          <Button type="button" variant="outline" onClick={() => downloadCsv(problemsCsv(preview, copy.columns.problems), 'comparables-with-problems.csv')}>
+            {copy.downloadProblems}
           </Button>
         ) : null}
       </div>

@@ -1,67 +1,69 @@
 import { PageHeader, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, StepPanel } from '@pactlab/ui';
 import { Lightbulb } from 'lucide-react';
+import { getI18n } from '../../../lib/i18n/server';
 
-export default function DesignSystemPage() {
+export default async function DesignSystemPage() {
+  const c = (await getI18n()).m.designSystem;
   return (
     <div className="flex max-w-5xl flex-col gap-8">
       <PageHeader
-        breadcrumbs={[{ href: '/', label: 'Home' }, { href: '/settings', label: 'Settings' }, { label: 'Design system' }]}
-        title="Design system"
-        description="Shared components from @pactlab/ui."
+        breadcrumbs={[{ href: '/', label: c.home }, { href: '/settings', label: c.settings }, { label: c.title }]}
+        title={c.title}
+        description={c.description}
       />
       <Card>
         <CardHeader>
-          <CardTitle>Buttons</CardTitle>
+          <CardTitle>{c.buttons}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3">
-          <Button>Primary</Button>
-          <Button variant="secondary">Secondary</Button>
-          <Button variant="outline">Outline</Button>
-          <Button variant="ghost">Ghost</Button>
-          <Button variant="destructive">Destructive</Button>
-          <Button disabled>Disabled</Button>
+          <Button>{c.primary}</Button>
+          <Button variant="secondary">{c.secondary}</Button>
+          <Button variant="outline">{c.outline}</Button>
+          <Button variant="ghost">{c.ghost}</Button>
+          <Button variant="destructive">{c.destructive}</Button>
+          <Button disabled>{c.disabled}</Button>
         </CardContent>
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>Provenance badges</CardTitle>
-          <CardDescription>Source evidence, calculations, model drafts and reviewed decisions never look alike.</CardDescription>
+          <CardTitle>{c.provenance}</CardTitle>
+          <CardDescription>{c.provenanceDescription}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3">
-          <Badge variant="evidence">Source evidence</Badge>
-          <Badge variant="calculation">Deterministic calculation</Badge>
-          <Badge variant="draft">Model draft</Badge>
-          <Badge variant="reviewed">Human reviewed</Badge>
-          <Badge variant="danger">Blocked</Badge>
+          <Badge variant="evidence">{c.sourceEvidence}</Badge>
+          <Badge variant="calculation">{c.calculation}</Badge>
+          <Badge variant="draft">{c.modelDraft}</Badge>
+          <Badge variant="reviewed">{c.reviewed}</Badge>
+          <Badge variant="danger">{c.blocked}</Badge>
         </CardContent>
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>Step panel</CardTitle>
-          <CardDescription>The one way to step through items: the guided tour and What’s new. Approved 2026-11-25; see docs/ui-patterns.md.</CardDescription>
+          <CardTitle>{c.stepPanel}</CardTitle>
+          <CardDescription>{c.stepPanelDescription}</CardDescription>
         </CardHeader>
         <CardContent>
           <StepPanel
-            label="Step panel example"
+            label={c.stepExample}
             icon={<Lightbulb />}
-            eyebrow="Tour · 2 of 9"
-            title="A step’s title"
+            eyebrow={c.stepEyebrow}
+            title={c.stepTitle}
             actions={
               <>
                 <Button type="button" size="sm" variant="outline">
-                  Back
+                  {c.back}
                 </Button>
                 <Button type="button" size="sm">
-                  Next
+                  {c.next}
                 </Button>
               </>
             }
           >
-            <p className="text-slate-text">What this step shows, in a sentence or two.</p>
+            <p className="text-slate-text">{c.stepBody}</p>
           </StepPanel>
         </CardContent>
       </Card>
-      <EmptyState title="Empty state" description="Used when a list has no rows the viewer is permitted to see." />
+      <EmptyState title={c.emptyTitle} description={c.emptyDescription} />
     </div>
   );
 }

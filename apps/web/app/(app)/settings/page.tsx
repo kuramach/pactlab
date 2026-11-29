@@ -6,7 +6,7 @@ import { getSessionContext } from '../../../lib/session';
 import { signOut } from '../../_actions/sign-out';
 import { apiGet } from '../deals/_lib/api';
 import { currentRelease, releaseLabel } from '../../../lib/release';
-import { isOpen, STATUS_LABELS, statusBadge } from './bug-reports/_lib/status';
+import { isOpen, statusBadge } from './bug-reports/_lib/status';
 import { setDefaultPersona } from './persona-actions';
 import { connectDocuSign, disconnectDocuSign } from './docusign-actions';
 import { ChatAppsCard } from './chat-apps-card';
@@ -26,12 +26,11 @@ import type { PersonaOption } from '../valuation/_lib/pricing';
 import { PersonaCard } from '../valuation/_lib/persona-card';
 import { LanguageCard } from './language-card';
 import { deviceLocale, getI18n } from '../../../lib/i18n/server';
+import type { I18n } from '../../../lib/i18n';
 import { FeatureRequestsCard } from './feature-requests-card';
 
 // Per-user data: never prerender.
 export const dynamic = 'force-dynamic';
-
-const ROLE_LABELS: Record<string, string> = { ORG_OWNER: 'Owner', ORG_ADMIN: 'Administrator', MEMBER: 'Member' };
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -49,19 +48,18 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 async function DealStyleCard() {
   const result = await apiGet<{ defaultPersona: string | null; effective: string; canEdit: boolean; options: PersonaOption[] }>('/v1/organization/persona');
   if (result.kind !== 'ok') return null;
+  const c = (await getI18n()).m.appSettings.page.dealStyle;
   const { effective, canEdit, options, defaultPersona } = result.data;
   return (
     <Card id="deal-style" section="deal-style">
       <CardHeader>
-        <CardTitle>Deal-making style</CardTitle>
-        <CardDescription>
-          How your organization prices what diligence finds. New pacts start with this persona; each pact can change it, and any pact can be re-evaluated through another. Never shown to sellers.
-        </CardDescription>
+        <CardTitle>{c.title}</CardTitle>
+        <CardDescription>{c.description}</CardDescription>
       </CardHeader>
       <CardContent>
         <form action={setDefaultPersona} className="flex flex-col gap-3">
           <fieldset className="grid gap-3 md:grid-cols-3" disabled={!canEdit}>
-            <legend className="sr-only">Deal-making style</legend>
+            <legend className="sr-only">{c.title}</legend>
             {options.map((option) => (
               <label key={option.persona} className="cursor-pointer">
                 <PersonaCard
@@ -75,11 +73,11 @@ async function DealStyleCard() {
           {canEdit ? (
             <div>
               <Button type="submit" size="sm">
-                Save style
+                {c.save}
               </Button>
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">Organization owners and administrators can change this.</p>
+            <p className="text-xs text-muted-foreground">{c.adminOnly}</p>
           )}
         </form>
       </CardContent>
@@ -95,22 +93,24 @@ async function DealStyleCard() {
 async function DocuSignCard() {
   const result = await apiGet<{ available: boolean; connected: { accountName: string; connectedAt: string } | null; canEdit: boolean }>('/v1/organization/docusign');
   if (result.kind !== 'ok' || !result.data.available) return null;
+  const t = await getI18n();
+  const c = t.m.appSettings.page.docusign;
   const { connected, canEdit } = result.data;
   return (
     <Card id="docusign" section="signing">
       <CardHeader>
-        <CardTitle>E-signature (DocuSign)</CardTitle>
-        <CardDescription>Agreed terms are sent for signature from your organization’s own DocuSign account. Pactlab never sends from an account of its own.</CardDescription>
+        <CardTitle>{c.title}</CardTitle>
+        <CardDescription>{c.description}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center gap-3 text-sm">
         {connected ? (
           <>
-            <Badge variant="reviewed">Connected · {connected.accountName}</Badge>
-            <span className="text-muted-foreground">since {connected.connectedAt.slice(0, 10)}</span>
+            <Badge variant="reviewed">{t.fill(c.connected, { account: connected.accountName })}</Badge>
+            <span className="text-muted-foreground">{t.fill(c.since, { date: connected.connectedAt.slice(0, 10) })}</span>
             {canEdit ? (
               <form action={disconnectDocuSign}>
                 <Button type="submit" size="sm" variant="outline">
-                  Disconnect
+                  {c.disconnect}
                 </Button>
               </form>
             ) : null}
@@ -118,11 +118,11 @@ async function DocuSignCard() {
         ) : canEdit ? (
           <form action={connectDocuSign}>
             <Button type="submit" size="sm">
-              Connect DocuSign
+              {c.connect}
             </Button>
           </form>
         ) : (
-          <span className="text-muted-foreground">Not connected. An organization owner or administrator connects it.</span>
+          <span className="text-muted-foreground">{c.notConnected}</span>
         )}
       </CardContent>
     </Card>
@@ -133,32 +133,34 @@ async function DocuSignCard() {
 async function BugsSubmittedCard() {
   const result = await apiGet<{ items: MyBugReportView[] }>('/v1/bug-reports/mine');
   const items = result.kind === 'ok' ? result.data.items : [];
+  const t = await getI18n();
+  const c = t.m.appSettings.page.bugs;
   const open = items.filter((bug) => isOpen(bug.status)).length;
   return (
     <Card section="bugs">
       <CardHeader className="flex flex-row items-start justify-between gap-3">
         <div className="flex flex-col gap-1.5">
           <CardTitle className="flex items-center gap-2">
-            <Bug aria-hidden className="h-4 w-4" /> Bugs submitted
+            <Bug aria-hidden className="h-4 w-4" /> {c.title}
           </CardTitle>
           <CardDescription>
-            {items.length === 0 ? 'Nothing reported yet. Use the bug button at the bottom right of any page.' : `${open} open · ${items.length - open} closed. Open one to see where it stands and our reply.`}
+            {items.length === 0 ? c.none : t.fill(c.counts, { open, closed: items.length - open })}
           </CardDescription>
         </div>
         <Link href="/settings/bug-reports" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
-          See all <ArrowRight aria-hidden className="h-4 w-4" />
+          {c.seeAll} <ArrowRight aria-hidden className="h-4 w-4" />
         </Link>
       </CardHeader>
       {items.length > 0 ? (
         <CardContent>
-          <ul className="divide-y divide-border text-sm" aria-label="Latest bugs submitted">
+          <ul className="divide-y divide-border text-sm" aria-label={c.latest}>
             {items.slice(0, 3).map((bug) => (
               <li key={bug.id}>
                 <Link href={`/settings/bug-reports/${bug.id}`} className="flex flex-wrap items-center gap-2 py-2 hover:underline">
                   <span className="font-mono text-xs text-muted-foreground">{bug.reference}</span>
                   <span className="font-medium">{bug.title}</span>
-                  <Badge variant={statusBadge(bug.status)}>{STATUS_LABELS[bug.status] ?? bug.status}</Badge>
-                  {bug.hasReply ? <span className="text-xs font-semibold text-indigo-ink">Replied</span> : null}
+                  <Badge variant={statusBadge(bug.status)}>{(t.m.appSettings.bugReports.status as Record<string, string>)[bug.status] ?? bug.status}</Badge>
+                  {bug.hasReply ? <span className="text-xs font-semibold text-indigo-ink">{c.replied}</span> : null}
                 </Link>
               </li>
             ))}
@@ -172,12 +174,13 @@ async function BugsSubmittedCard() {
 /** Which release of Pactlab this is (T-100): the version tag and the build. */
 async function AboutCard() {
   const release = await currentRelease();
+  const c = (await getI18n()).m.appSettings.page.about;
   return (
     <Card section="about">
       <CardHeader>
-        <CardTitle>About Pactlab</CardTitle>
+        <CardTitle>{c.title}</CardTitle>
         <CardDescription>
-          Version: <span className="font-mono">{releaseLabel(release)}</span>
+          {c.version} <span className="font-mono">{releaseLabel(release)}</span>
         </CardDescription>
       </CardHeader>
     </Card>
@@ -193,12 +196,15 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const brandOutcome = (await searchParams)['brand'];
   const brandSince = (await searchParams)['since'];
   const session = await getSessionContext();
-  const crumbs = [{ href: '/', label: 'Home' }, { label: 'Settings' }];
+  const t = await getI18n();
+  const c = t.m.appSettings.page;
+  const roleLabels: Record<string, string> = { ORG_OWNER: c.profile.owner, ORG_ADMIN: c.profile.admin, MEMBER: c.profile.member };
+  const crumbs = [{ href: '/', label: c.home }, { label: c.title }];
   if (session.kind !== 'signed-in') {
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader breadcrumbs={crumbs} title="Settings" />
-        <EmptyState title="Sign in required" description="Sign in to manage your settings." />
+        <PageHeader breadcrumbs={crumbs} title={c.title} />
+        <EmptyState title={c.signInRequired} description={c.signInDescription} />
       </div>
     );
   }
@@ -208,49 +214,49 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader breadcrumbs={crumbs} title="Settings" description="Your profile, your organization and its controls." />
+      <PageHeader breadcrumbs={crumbs} title={c.title} description={c.description} />
 
       <Card section="profile">
         <CardHeader>
-          <CardTitle>Profile</CardTitle>
-          <CardDescription>How you appear on reviews, approvals and the audit log.</CardDescription>
+          <CardTitle>{c.profile.title}</CardTitle>
+          <CardDescription>{c.profile.description}</CardDescription>
         </CardHeader>
         <CardContent>
           <dl className="divide-y divide-border">
-            <Row label="Name">{session.displayName}</Row>
-            <Row label="Role">{organization ? (ROLE_LABELS[organization.role] ?? organization.role) : '—'}</Row>
+            <Row label={c.profile.name}>{session.displayName}</Row>
+            <Row label={c.profile.role}>{organization ? (roleLabels[organization.role] ?? organization.role) : '—'}</Row>
           </dl>
         </CardContent>
       </Card>
 
-      <GuideCard hidden={await guideHidden()} />
+      <GuideCard hidden={await guideHidden()} t={t} />
 
       <Card id="profile">
         <CardHeader>
-          <CardTitle>Your profile</CardTitle>
-          <CardDescription>Your email, and Telegram, WhatsApp, Slack or Teams, so Pactlab can tell you when a pact needs you. Each shows whether it is verified.</CardDescription>
+          <CardTitle>{c.yourProfile.title}</CardTitle>
+          <CardDescription>{c.yourProfile.description}</CardDescription>
         </CardHeader>
         <CardContent>
           <Link href="/settings/profile" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
-            Your profile <ArrowRight aria-hidden className="h-4 w-4" />
+            {c.yourProfile.title} <ArrowRight aria-hidden className="h-4 w-4" />
           </Link>
         </CardContent>
       </Card>
 
       <Card id="notifications">
         <CardHeader>
-          <CardTitle>Notifications</CardTitle>
-          <CardDescription>What is emailed to you when a pact changes, your digest, quiet hours, and overrides for one pact.</CardDescription>
+          <CardTitle>{c.notifications.title}</CardTitle>
+          <CardDescription>{c.notifications.description}</CardDescription>
         </CardHeader>
         <CardContent>
           <Link href="/settings/notifications" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
-            Notification settings <ArrowRight aria-hidden className="h-4 w-4" />
+            {c.notifications.link} <ArrowRight aria-hidden className="h-4 w-4" />
           </Link>
         </CardContent>
       </Card>
 
       <LanguageCard
-        t={await getI18n()}
+        t={t}
         outcome={typeof outcome === 'string' ? outcome : undefined}
         chosen={session.locale ?? (await deviceLocale())}
         organization={organization && !session.guest ? { name: organization.name, defaultLocale: organization.defaultLocale ?? null, canEdit: organization.role === 'ORG_OWNER' || organization.role === 'ORG_ADMIN' } : null}
@@ -267,7 +273,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       {organization ? <PartnerCodeCard outcome={typeof partnerOutcome === 'string' ? partnerOutcome : undefined} /> : null}
 
       <BugsSubmittedCard />
-      <FeatureRequestsCard t={await getI18n()} />
+      <FeatureRequestsCard t={t} />
 
       {organization ? <DealStyleCard /> : null}
 
@@ -285,30 +291,30 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
       <Card section="organization">
         <CardHeader>
-          <CardTitle>Organization</CardTitle>
-          <CardDescription>Deals, evidence and audit trails are kept separate for every organization.</CardDescription>
+          <CardTitle>{c.organization.title}</CardTitle>
+          <CardDescription>{c.organization.description}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {organization ? (
             <dl className="divide-y divide-border">
-              <Row label="Name">{organization.name}</Row>
-              <Row label="Workspace ID">
+              <Row label={c.organization.name}>{organization.name}</Row>
+              <Row label={c.organization.workspaceId}>
                 <span className="font-mono text-xs">{organization.slug}</span>
               </Row>
-              <Row label="Sign-in method">
+              <Row label={c.organization.signInMethod}>
                 {organization.authMethod === 'AUTH0' ? (
-                  <Badge variant="calculation">Company SSO</Badge>
+                  <Badge variant="calculation">{c.organization.sso}</Badge>
                 ) : (
-                  <Badge>Emailed one-time code</Badge>
+                  <Badge>{c.organization.emailCode}</Badge>
                 )}
               </Row>
             </dl>
           ) : (
-            <p className="text-sm text-muted-foreground">No active organization.</p>
+            <p className="text-sm text-muted-foreground">{c.organization.none}</p>
           )}
           <div>
             <Link href="/select-organization" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
-              Switch organization
+              {c.organization.switch}
             </Link>
           </div>
         </CardContent>
@@ -317,17 +323,17 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       {admin || audit ? (
         <Card section="administration">
           <CardHeader>
-            <CardTitle>Administration</CardTitle>
-            <CardDescription>Available to organization owners and administrators.</CardDescription>
+            <CardTitle>{c.administration.title}</CardTitle>
+            <CardDescription>{c.administration.description}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col divide-y divide-border p-0">
             {[
-              ...(audit ? [{ href: '/audit', title: 'Audit log', body: 'Every sensitive read, change, approval and denial.' }] : []),
+              ...(audit ? [{ href: '/audit', title: c.administration.audit.title, body: c.administration.audit.body }] : []),
               ...(admin
                 ? [
-                    { href: '/settings/criticals', title: 'Deal criticals', body: 'Your red lines, written once and rated on every pact of the type. Sellers never see them.' },
-                    { href: '/settings/ai-models', title: 'AI models', body: 'How your AI work is routed, job by job, and which approved model each job uses.' },
-                    { href: '/settings/controls', title: 'Pilot controls', body: 'Controls, audit export and rollback paths for the pilot.' },
+                    { href: '/settings/criticals', title: c.administration.criticals.title, body: c.administration.criticals.body },
+                    { href: '/settings/ai-models', title: c.administration.aiModels.title, body: c.administration.aiModels.body },
+                    { href: '/settings/controls', title: c.administration.controls.title, body: c.administration.controls.body },
                   ]
                 : []),
             ].map((item) => (
@@ -347,15 +353,15 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
       <Card section="session">
         <CardHeader>
-          <CardTitle>Session</CardTitle>
+          <CardTitle>{c.session.title}</CardTitle>
           <CardDescription>
-            Signing out ends this session. Design reference: <Link href="/design-system" className="text-indigo-ink underline">design system</Link>.
+            {c.session.description} <Link href="/design-system" className="text-indigo-ink underline">{c.session.designSystem}</Link>.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form action={signOut}>
             <Button type="submit" variant="outline" size="sm">
-              <LogOut aria-hidden className="h-4 w-4" /> Sign out
+              <LogOut aria-hidden className="h-4 w-4" /> {c.session.signOut}
             </Button>
           </form>
         </CardContent>
@@ -365,20 +371,19 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 }
 
 /** The guided tour and "Why this matters" callouts on each pact (2026-11-13): on unless hidden here. */
-function GuideCard({ hidden }: { hidden: boolean }) {
+function GuideCard({ hidden, t }: { hidden: boolean; t: I18n }) {
+  const c = t.m.appSettings.page.guide;
   return (
     <Card id="guide" section="guide">
       <CardHeader>
-        <CardTitle>Guided tour</CardTitle>
-        <CardDescription>
-          A short note at the top of each pact tab on what it shows and why it matters, and a step-by-step tour through a pact. Handy for demos and for new team members.
-        </CardDescription>
+        <CardTitle>{c.title}</CardTitle>
+        <CardDescription>{c.description}</CardDescription>
       </CardHeader>
       <CardContent className="flex items-center gap-3 text-sm">
-        <span>{hidden ? 'Hidden on this browser.' : 'Shown.'}</span>
+        <span>{hidden ? c.hidden : c.shown}</span>
         <form action={hidden ? showGuide : hideGuide}>
           <Button type="submit" size="sm" variant="outline">
-            {hidden ? 'Show the guide' : 'Hide the guide'}
+            {hidden ? c.show : c.hide}
           </Button>
         </form>
       </CardContent>

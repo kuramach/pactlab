@@ -30,3 +30,18 @@ export interface DeveloperAccess {
   mcpEnabled: boolean;
   pactlabSignIn: boolean;
 }
+
+/** Catalog prose with `<code>…</code>` and `<strong>…</strong>` marked, so a translation can move them with the words. */
+export function Rich({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(<code>.*?<\/code>|<strong>.*?<\/strong>)/g).map((part, index) => {
+        const code = /^<code>(.*)<\/code>$/.exec(part);
+        if (code) return <code key={index}>{code[1]}</code>;
+        const strong = /^<strong>(.*)<\/strong>$/.exec(part);
+        if (strong) return <strong key={index}>{strong[1]}</strong>;
+        return part;
+      })}
+    </>
+  );
+}

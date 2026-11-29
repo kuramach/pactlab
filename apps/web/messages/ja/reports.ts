@@ -1,0 +1,41 @@
+import type { Localized } from '@pactlab/ui';
+import type { reports as source } from '../en/reports';
+
+/** レポート(T-172d): 機械翻訳。ネイティブによるレビュー待ち。 */
+export const reports: Localized<typeof source> = {
+  title: 'レポート',
+  description: '各パクトの現状、または 1 つのパクトの完全な記録を、転送できる PDF として。レポートは日付付きのバージョンで、過去のバージョンは変わりません。',
+  outcomes: {
+    'ok-generating': 'レポートを生成しています。数秒後に下に「準備完了」として表示されます。',
+    failed: 'レポートを開始できず、何も変更されていません。しばらくしてからもう一度お試しください。',
+    'pick-pact': '詳細レポートのパクトを選んでください。',
+  },
+  generating: 'レポートを生成しています…数秒後に下に「準備完了」として表示されます。',
+  generatingSlow: 'このレポートは通常より時間がかかっています。バックグラウンドで続行されます。数分後に戻るか、「失敗」と表示された場合は再生成してください。',
+  failed: '直近のレポートを作成できませんでした。ほかに変更はありません。下から再生成してください。それでも失敗する場合は、「不具合を報告」から連絡してください。',
+  executive: 'エグゼクティブレポート',
+  executiveDescription: 'すべてのパクトを 1 ページに: フェーズ、希望価格と評価額、未解決のリスク、次に対応が必要なこと、そしてその合計。',
+  generateExecutive: 'エグゼクティブレポートを生成',
+  pact: 'パクトレポート',
+  pactDescription: '1 つのパクトの完全な記録: エビデンス、所見、主張、評価額、条件、クロージング後。あなたの側から見える内容そのままです。',
+  find: 'パクトを探す',
+  findPlaceholder: '名前または対象',
+  search: '検索',
+  matching: '{total} 件が一致',
+  showingNewest: '{total} 件中、新しい {shown} 件を表示',
+  pactLabel: 'パクト',
+  choose: 'パクトを選ぶ',
+  generatePact: 'パクトレポートを生成',
+  history: '履歴',
+  historyDescription: 'すべてのバージョンを新しい順に、データの取得時点とともに。',
+  emptyTitle: 'レポートはまだありません',
+  emptyDescription: '上でエグゼクティブレポートまたはパクトレポートを生成してください。',
+  historyLabel: 'レポート履歴',
+  columns: { report: 'レポート', version: 'バージョン', dataAsOf: 'データ時点', generatedBy: '生成者', status: 'ステータス' },
+  pactReportOf: 'パクトレポート: {name}',
+  aPact: 'パクト',
+  status: { GENERATING: '生成中', READY: '準備完了', FAILED: '失敗', PURGED: 'パクトとともに削除済み' },
+  download: '{report} v{version} をダウンロード',
+  tryAgain: '再試行',
+  pages: 'レポートのページ',
+};

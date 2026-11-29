@@ -1,7 +1,8 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, PageHeader } from '@pactlab/ui';
 import { oauthOrigins } from '../../../../lib/oauth-metadata';
 import { apiGet } from '../../deals/_lib/api';
-import { Code, type DeveloperAccess, Step } from '../_lib/code';
+import { getI18n } from '../../../../lib/i18n/server';
+import { Code, type DeveloperAccess, Rich, Step } from '../_lib/code';
 import { Reference, type OpenApiSpec } from './reference';
 
 export const dynamic = 'force-dynamic';
@@ -14,6 +15,7 @@ const DEVICE = 'urn:ietf:params:oauth:grant-type:device_code';
  */
 export default async function ApiDevelopersPage() {
   const { api, issuer } = oauthOrigins();
+  const c = (await getI18n()).m.developers.api;
   const [access, spec] = await Promise.all([apiGet<DeveloperAccess>('/v1/me/developer-access'), apiGet<OpenApiSpec>('/v1/openapi.json')]);
   const state = access.kind === 'ok' ? access.data : null;
   const curl = `API=${api}
@@ -67,47 +69,43 @@ curl -s -X POST $API/v1/oauth/token \\
   return (
     <div className="flex max-w-5xl flex-col gap-6">
       <PageHeader
-        breadcrumbs={[{ href: '/', label: 'Home' }, { label: 'Developers' }, { label: 'API' }]}
-        title="Pactlab API"
-        description="Use Pactlab from your own scripts and tools. You sign each one in as yourself, so it sees only what you can see, and every call is in the audit log under your name. There are no shared keys to paste or leak."
+        breadcrumbs={[{ href: '/', label: c.home }, { label: c.developers }, { label: c.crumb }]}
+        title={c.title}
+        description={c.description}
       />
 
       {state && !state.pactlabSignIn ? (
         <p role="status" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
-          API sign-in is available for organizations that sign in with Pactlab (email code or passkey). Company single sign-on is not supported yet.
+          {c.notPactlabSignIn}
         </p>
       ) : state && !state.apiEnabled ? (
         <p role="status" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
-          API access is switched off for your organization. An owner or admin can turn it on in Settings → API access.
+          {c.off}
         </p>
       ) : null}
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Getting started</CardTitle>
-          <CardDescription>
-            Scripts sign in with a short code you approve here (the OAuth device flow). Nothing secret is ever copied out of Pactlab.
-          </CardDescription>
+          <CardTitle className="text-base">{c.gettingStarted}</CardTitle>
+          <CardDescription>{c.gettingStartedDescription}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
-          <Step n={1} title="Sign your script in">
+          <Step n={1} title={c.step1.title}>
             <p>
-              Your script asks for a code, then shows you a link and an eight-letter code. Open the link while signed in, check the code matches, and approve. Ask for{' '}
-              <code>api:read</code> (the default) unless the script needs to change things; then add <code>scope=api:write</code>.
+              <Rich text={c.step1.body} />
             </p>
-            <Code label="Terminal (curl)">{curl}</Code>
+            <Code label={c.step1.terminal}>{curl}</Code>
           </Step>
-          <Step n={2} title="Call the API">
+          <Step n={2} title={c.step2.title}>
             <p>
-              Send the access token as <code>Authorization: Bearer …</code>. Lists come a page at a time: <code>items</code>, <code>nextCursor</code>, <code>total</code>{' '}
-              and <code>limit</code> (default 50, at most 100). Pass <code>nextCursor</code> back as <code>cursor</code> until it is null.
+              <Rich text={c.step2.body} />
             </p>
-            <Code label="Python (requests)">{python}</Code>
+            <Code label={c.step2.python}>{python}</Code>
           </Step>
-          <Step n={3} title="Keep it signed in">
-            <Code label="Refresh">{refresh}</Code>
+          <Step n={3} title={c.step3.title}>
+            <Code label={c.step3.refresh}>{refresh}</Code>
             <p>
-              Store tokens like passwords. If a used refresh token is ever presented again, Pactlab ends that sign-in, so a copied token stops working.
+              {c.step3.body}
             </p>
           </Step>
         </CardContent>
@@ -116,34 +114,31 @@ curl -s -X POST $API/v1/oauth/token \\
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">What the API will and won’t do</CardTitle>
+            <CardTitle className="text-base">{c.willWont}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2 text-sm">
             <p>
-              <strong>Will:</strong> read your pacts, documents, findings, evidence, valuation and reports, with your role’s limits. With <code>api:write</code>: upload
-              documents, draft findings and request documents, as you.
+              <Rich text={c.will} />
             </p>
             <p>
-              <strong>Won’t:</strong> approve or sign anything off, change billing, members or settings. Those stay in the app, with a person. Calls to them return 403{' '}
-              <code>NOT_AVAILABLE_TO_API</code>.
+              <Rich text={c.wont} />
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Errors and access</CardTitle>
+            <CardTitle className="text-base">{c.errorsTitle}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2 text-sm">
             <p>
-              Errors are RFC 9457 problem details with a stable <code>code</code>: 401 means sign in again, 403 <code>INSUFFICIENT_SCOPE</code> means ask for{' '}
-              <code>api:write</code>, 403 <code>API_DISABLED</code> means your organization turned the API off.
+              <Rich text={c.errorsBody} />
             </p>
             <p>
-              See and remove your signed-in scripts in{' '}
+              {c.seeScripts}{' '}
               <a href="/settings#connected-apps" className="font-medium text-indigo-ink underline">
-                Settings → Connected apps
+                {c.connectedApps}
               </a>
-              . Apps with a web sign-in use the authorization code flow with PKCE and <code>resource={api}/v1</code>.
+              . <Rich text={c.webSignIn.replace('{resource}', `${api}/v1`)} />
             </p>
           </CardContent>
         </Card>
@@ -151,17 +146,17 @@ curl -s -X POST $API/v1/oauth/token \\
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Reference</CardTitle>
+          <CardTitle className="text-base">{c.referenceTitle}</CardTitle>
           <CardDescription>
-            Every endpoint open to the API, generated from the checks the API itself runs.{' '}
+            {c.referenceDescription}{' '}
             <a href={`${api}/v1/openapi.json`} className="font-medium text-indigo-ink underline">
-              Download the OpenAPI 3.1 file
+              {c.download}
             </a>{' '}
-            for code generators and API tools.
+            {c.downloadAfter}
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {spec.kind === 'ok' ? <Reference spec={spec.data} /> : <p className="text-sm text-muted-foreground">The reference could not be loaded. Try again in a moment.</p>}
+          {spec.kind === 'ok' ? <Reference spec={spec.data} copy={c.reference} /> : <p className="text-sm text-muted-foreground">{c.referenceFailed}</p>}
         </CardContent>
       </Card>
     </div>

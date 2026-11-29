@@ -1,0 +1,41 @@
+import type { Localized } from '@pactlab/ui';
+import type { reports as source } from '../en/reports';
+
+/** Rapports (T-172d) : traduction automatique, en attente de relecture par un locuteur natif. */
+export const reports: Localized<typeof source> = {
+  title: 'Rapports',
+  description: 'Où en est chaque pacte, ou le dossier complet de l’un d’eux, en PDF à transmettre. Chaque rapport est une version datée ; les versions antérieures ne changent jamais.',
+  outcomes: {
+    'ok-generating': 'Génération de votre rapport. Il apparaît ci-dessous comme Prêt dans quelques secondes.',
+    failed: 'Le rapport n’a pas pu être lancé et rien n’a été modifié. Veuillez réessayer dans un instant.',
+    'pick-pact': 'Choisissez un pacte pour le rapport détaillé.',
+  },
+  generating: 'Génération de votre rapport… il apparaît ci-dessous comme Prêt dans quelques secondes.',
+  generatingSlow: 'Ce rapport prend plus de temps que d’habitude. Il continue en arrière-plan : revenez dans quelques minutes, ou relancez-le s’il apparaît comme Échoué.',
+  failed: 'Votre dernier rapport n’a pas pu être produit. Rien d’autre n’a changé. Relancez-le ci-dessous ; si cela échoue encore, utilisez « Signaler un bogue » pour que nous regardions.',
+  executive: 'Rapport de direction',
+  executiveDescription: 'Tous vos pactes sur une page : phase, valeur demandée et chiffrée, risques ouverts et ce qui demande votre attention ensuite, avec les totaux correspondants.',
+  generateExecutive: 'Générer le rapport de direction',
+  pact: 'Rapport de pacte',
+  pactDescription: 'Le dossier complet d’un pacte : éléments de preuve, constats, affirmations, valorisation, conditions et post-closing — exactement ce que votre côté peut voir.',
+  find: 'Trouver un pacte',
+  findPlaceholder: 'Nom ou cible',
+  search: 'Rechercher',
+  matching: '{total} correspondants',
+  showingNewest: 'Affichage des {shown} plus récents sur {total}',
+  pactLabel: 'Pacte',
+  choose: 'Choisir un pacte',
+  generatePact: 'Générer le rapport de pacte',
+  history: 'Historique',
+  historyDescription: 'Chaque version, la plus récente d’abord, avec la date de ses données.',
+  emptyTitle: 'Aucun rapport',
+  emptyDescription: 'Générez ci-dessus un rapport de direction ou un rapport de pacte.',
+  historyLabel: 'Historique des rapports',
+  columns: { report: 'Rapport', version: 'Version', dataAsOf: 'Données au', generatedBy: 'Généré par', status: 'Statut' },
+  pactReportOf: 'Rapport de pacte : {name}',
+  aPact: 'un pacte',
+  status: { GENERATING: 'En cours', READY: 'Prêt', FAILED: 'Échoué', PURGED: 'Supprimé avec son pacte' },
+  download: 'Télécharger le {report} v{version}',
+  tryAgain: 'Réessayer',
+  pages: 'Pages des rapports',
+};
