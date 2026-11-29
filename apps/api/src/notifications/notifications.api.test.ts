@@ -220,4 +220,18 @@ describe('pact activity notifications (T-145)', () => {
     expect((await call('lead', 'POST', '/v1/notifications/read-all')).body['unread']).toBe(0);
     expect((await inbox('lead', '?unread=true')).total).toBe(0);
   });
+  it('never emails anyone in the demo organization: its notifications stay in the inbox (2026-11-29)', async () => {
+    await db.owner.query(`UPDATE organizations SET created_via = 'DEMO' WHERE id = $1`, [a.organizationId]);
+    try {
+      const before = sender.sent.length;
+      const drafted = await call('seller', 'POST', deal('/terms/drafts'), { currency: 'USD', terms: [{ lever: 'PURCHASE_PRICE', amount: '30000000.00', note: 'Demo.' }] });
+      expect(drafted.status, drafted.text).toBe(201);
+      await call('seller', 'POST', deal(`/terms/${(drafted.body['draft'] as { id: string }).id}/propose`));
+      expect((await inbox('lead')).items.some((item) => item.type === 'TERMS_PROPOSED')).toBe(true);
+      await dispatcher.run();
+      expect(sender.sent.length).toBe(before);
+    } finally {
+      await db.owner.query(`UPDATE organizations SET created_via = 'OPERATOR' WHERE id = $1`, [a.organizationId]);
+    }
+  });
 });
