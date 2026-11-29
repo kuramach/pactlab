@@ -249,6 +249,11 @@ export interface DocumentCopy {
       readonly empty: string;
     };
   };
+  /** The seller of record when a trust holds the seller's interest (T-122): the party, and the trustee who signs for it. Names are quoted as recorded. */
+  readonly sellerOfRecord: {
+    readonly trust: (trust: string, trustee: string) => string;
+    readonly trusteeSigns: (person: string, trust: string) => string;
+  };
   readonly termSheet: {
     readonly title: string;
     readonly documentTitle: (pact: string, version: number) => string;
@@ -562,6 +567,10 @@ export const EN_DOCUMENTS = {
       topRisks: (pact) => `${pact}: top priced risks`,
       empty: 'No pacts yet.',
     },
+  },
+  sellerOfRecord: {
+    trust: (trust, trustee) => `${trust}, by ${trustee} as trustee`,
+    trusteeSigns: (person, trust) => `${person}, as trustee of ${trust}`,
   },
   termSheet: {
     title: 'Term sheet',

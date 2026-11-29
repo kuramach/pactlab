@@ -84,6 +84,8 @@ export const DEAL_SECTION_RULES: Readonly<Record<string, (context: SectionContex
   '/confirmation': buyerLedAcquisition,
   // Seller success (T-196): price guidance, the justification pack and the sell-fast posture, a seller-led pact's own side.
   '/seller': (context) => context.initiatedBy === 'SELLER' && notRaise(context),
+  // Pre-sale structuring readiness (T-122): the seller's party only (its contributors on a buyer-led pact, its own side on a seller-led one), from pact creation.
+  '/structuring': notRaise,
   '/closing': buyerLedAcquisition,
   '/post-close': notRaise,
 };

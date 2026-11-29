@@ -34,3 +34,4 @@ export * from './feature-requests';
 export * from './resellers';
 export * from './confirmation';
 export * from './seller';
+export * from './structuring';

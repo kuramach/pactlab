@@ -16,6 +16,7 @@ import { PRISMA } from '../tokens';
 import type { ClosingItemBody, DisputeBody, EsignBody, PaidBody, SignatoryBody } from './close.schemas';
 import { CLOSE_DEPENDENCIES, type CloseDependencies } from './close.dependencies';
 import { SIGN_ANCHORS, termSheetPdf } from './term-sheet';
+import { noteRepaymentItem, sellerOfRecord, type NoteRepaymentItem } from '../structuring/seller-of-record';
 import { documentCopy } from '../document-copy/catalogs';
 import { DOCUMENT_LANGUAGES, resolveDocumentLanguage } from '../document-copy/document-copy';
 
@@ -62,6 +63,10 @@ export interface CloseView {
   /** What still stands between the pact and its close; empty when it can close. */
   readonly missing: readonly string[];
   readonly closed: { readonly at: string; readonly buyer: string; readonly seller: string } | null;
+  /** Who signs and is paid as the seller (T-122): a trust and its trustee once a transfer completed; null when it is the seller as recorded. Both sides see it. */
+  readonly sellerOfRecord: { readonly name: string; readonly trusteeName: string } | null;
+  /** The seller's own closing items (T-122), present only for the seller's party: the trust's note repaid from proceeds. Never part of the joint checklist. */
+  readonly sellerOnly?: { readonly noteRepayment: NoteRepaymentItem };
 }
 
 /**
@@ -115,6 +120,7 @@ export class CloseService {
         this.signing.forNewEnvelope(tx, tenant.organizationId),
         tx.termProposalBatch.count({ where: { dealId, proposedAt: { not: null } } }),
       ]);
+      const [record, repayment] = [await sellerOfRecord(tx, dealId), await noteRepaymentItem(tx, dealId)];
       const ids = [...new Set([...members.map((member) => member.userId), ...items.flatMap((item) => [item.doneBy, item.paidBy]), deal?.closedByBuyer, deal?.closedBySeller].filter((id): id is string => Boolean(id)))];
       // bounded: the ids just above (one page, or the few people and records it names)
       const users = new Map((await tx.user.findMany({ where: { id: { in: ids } }, select: { id: true, displayName: true } })).map((user) => [user.id, user.displayName]));
@@ -200,6 +206,8 @@ export class CloseService {
           : null,
         missing: deal?.closedAt ? [] : missing,
         closed: deal?.closedAt ? { at: deal.closedAt.toISOString(), buyer: name(deal.closedByBuyer), seller: name(deal.closedBySeller) } : null,
+        sellerOfRecord: record ? { name: record.name, trusteeName: record.trusteeName } : null,
+        ...(repayment ? { sellerOnly: { noteRepayment: repayment } } : {}),
       };
     });
   }
@@ -272,12 +280,13 @@ export class CloseService {
   }
 
   private async render(tx: TransactionClient, dealId: string, agreed: NonNullable<Awaited<ReturnType<CloseService['agreedBatch']>>>) {
-    const [deal, parties, buyer, seller] = await Promise.all([
+    const [deal, parties, buyer, seller, record] = await Promise.all([
       tx.deal.findUnique({ where: { id: dealId }, select: { name: true, workingLanguage: true, organization: { select: { defaultLocale: true } } } }),
       // bounded: one pact's own records of this kind (tens: a checklist, versions, entries, its sources)
       tx.dealParty.findMany({ where: { dealId }, select: { role: true, name: true } }),
       this.signatory(tx, dealId, 'BUYER'),
       this.signatory(tx, dealId, 'SELLER'),
+      sellerOfRecord(tx, dealId),
     ]);
     // bounded: the ids just above (one page, or the few people and records it names)
     const names = new Map((await tx.user.findMany({ where: { id: { in: [buyer?.userId, seller?.userId].filter((id): id is string => Boolean(id)) } }, select: { id: true, displayName: true } })).map((user) => [user.id, user.displayName]));
@@ -289,6 +298,7 @@ export class CloseService {
       agreedAt: (agreed.agreedAt as Date).toISOString(),
       terms: agreed.terms.map((term) => ({ lever: term.lever, amount: term.amount.toFixed(2), currency: term.currency, note: term.sellerNote, dueOn: term.dueOn?.toISOString().slice(0, 10) ?? null })),
       signatories: { buyer: (buyer && names.get(buyer.userId)) ?? 'Buyer signatory', seller: (seller && names.get(seller.userId)) ?? 'Seller signatory' },
+      ...(record ? { sellerOfRecord: record } : {}),
     };
     // In the pact's working language (T-174c). A sheet already sent for signature is frozen by its digest:
     // it renders in the language whose bytes match the envelope, never re-translated after a language change.
