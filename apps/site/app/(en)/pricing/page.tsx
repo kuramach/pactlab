@@ -4,6 +4,7 @@ import { FeatureGrid } from '../../../components/features';
 import { Icon, IconTile } from '../../../components/icon';
 import { PageHero, Section } from '../../../components/page-hero';
 import { siteConfig } from '../../../lib/config';
+import { site } from '../../../lib/i18n/catalog';
 import { PILOT, PLANS, PRICING } from '../../../lib/content';
 import { jsonLdScript, offerCatalogJsonLd, pageMetadata } from '../../../lib/seo';
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = pageMetadata({ title: 'Pricing', description: 
 
 export default function PricingPage() {
   const { contactHref } = siteConfig();
+  const sso = site('en').ui.pricingSso;
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(offerCatalogJsonLd()) }} />
@@ -61,6 +63,37 @@ export default function PricingPage() {
             </li>
           ))}
         </ul>
+      </Section>
+      <Section title={sso.title} body={sso.body} tone="cloud">
+        <div className="flex flex-col gap-6 rounded-2xl border border-navy/10 bg-white p-6 md:flex-row md:gap-10">
+          <dl className="flex flex-col gap-6 sm:flex-row md:flex-col">
+            <div>
+              <dd className="text-4xl font-extrabold tracking-tight text-navy">{sso.setupPrice}</dd>
+              <dt className="text-sm text-slate-text">{sso.setupLabel}</dt>
+            </div>
+            <div>
+              <dd className="text-4xl font-extrabold tracking-tight text-navy">{sso.connectionPrice}</dd>
+              <dt className="text-sm text-slate-text">{sso.connectionLabel}</dt>
+            </div>
+          </dl>
+          <div className="flex flex-col gap-4">
+            <ul className="flex flex-col gap-2 text-sm">
+              {sso.points.map((line) => (
+                <li key={line} className="flex items-start gap-2">
+                  <span className="mt-0.5 text-indigo-ink">
+                    <Icon name="BadgeCheck" className="h-4 w-4" />
+                  </span>
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+            {contactHref ? (
+              <a href={contactHref} className="font-semibold text-indigo-ink underline-offset-4 hover:underline">
+                {sso.cta}
+              </a>
+            ) : null}
+          </div>
+        </div>
       </Section>
       <Section title="What every plan includes" tone="mist">
         <FeatureGrid features={PRICING.notes} />
