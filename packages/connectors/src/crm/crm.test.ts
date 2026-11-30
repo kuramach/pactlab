@@ -4,8 +4,8 @@ import { sha256 } from '../ledger/quickbooks';
 import { CRM_ACCOUNT_EVIDENCE, CRM_DEAL_EVIDENCE, CRM_DEAL_HISTORY_EVIDENCE, CrmError, crmAccessToken, isoTime } from './common';
 import { HUBSPOT_HISTORY_PROPERTIES, hubSpotStages, normalizeHubSpotDeals, pullHubSpot } from './hubspot';
 import { HubSpotFixtureTransport } from './hubspot.fixture';
-import { HubSpotLiveTransport } from './hubspot.live';
-import { HUBSPOT_REVOKE_URL, HUBSPOT_TOKEN_URL, HubSpotOAuth, SalesforceOAuth } from './oauth';
+import { HubSpotLiveTransport, hubSpotPortalId } from './hubspot.live';
+import { HUBSPOT_REVOKE_URL, HUBSPOT_TOKEN_URL, HubSpotOAuth, SalesforceOAuth, salesforcePkce, storedCrmRefreshToken } from './oauth';
 import { SALESFORCE_OPPORTUNITY_QUERY, normalizeSalesforceOpportunities, pullSalesforce } from './salesforce';
 import { SalesforceFixtureTransport } from './salesforce.fixture';
 import { SalesforceLiveTransport } from './salesforce.live';
@@ -78,6 +78,22 @@ describe('the fixture pulls', () => {
     expect(new Set(history.map((h) => h.canonical['property']))).toEqual(new Set(HUBSPOT_HISTORY_PROPERTIES));
     expect(JSON.stringify(pull.records)).not.toMatch(/userId|70000001/);
     expect(pull.issues).toEqual([]);
+  });
+  it('HubSpot: the cooked portal\'s history shows amounts raised after the win and close dates moved back; the clean one none', async () => {
+    const edits = async (portal: 'wren-clean' | 'wren-cooked') => {
+      const history = (await pullHubSpot(new HubSpotFixtureTransport(portal, { now }))).records.filter((r) => r.evidenceType === CRM_DEAL_HISTORY_EVIDENCE);
+      const values = new Map<string, Set<string>>();
+      for (const h of history) {
+        const key = `${h.canonical['record_id']}:${h.canonical['property']}`;
+        values.set(key, new Set([...(values.get(key) ?? []), String(h.canonical['value'])]));
+      }
+      const changed = (property: string) => [...values].filter(([key, v]) => key.endsWith(`:${property}`) && v.size > 1).length;
+      return { amount: changed('amount'), closedate: changed('closedate') };
+    };
+    expect(await edits('wren-clean')).toEqual({ amount: 0, closedate: 0 });
+    const cooked = await edits('wren-cooked');
+    expect(cooked.amount).toBeGreaterThanOrEqual(3);
+    expect(cooked.closedate).toBe(12);
   });
   it('Salesforce: follows nextRecordsUrl to the end', async () => {
     const pull = await pullSalesforce(new SalesforceFixtureTransport('finch-cooked', { now }));
@@ -161,7 +177,27 @@ describe('CRM consent', () => {
     await expect(new HubSpotOAuth({ clientId: 'id', clientSecret: 'sec', fetch: (async () => new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 400 })) as typeof fetch }).refresh('r')).rejects.toMatchObject({ reason: 'REVOKED' });
     const revoked: Call[] = [];
     expect(await new HubSpotOAuth({ clientId: 'id', clientSecret: 'sec', fetch: recording(() => new Response('', { status: 200 }), revoked) }).revoke('r')).toBe(true);
-    expect(revoked[0]!.url).toBe(HUBSPOT_REVOKE_URL);
+    expect(revoked[0]!.url).toBe('https://api.hubapi.com/oauth/2026-03/token/revoke');
+    expect(Object.fromEntries(new URLSearchParams(String(revoked[0]!.init.body)))).toEqual({ token: 'r', token_type_hint: 'refresh_token', client_id: 'id', client_secret: 'sec' });
+    expect(HUBSPOT_TOKEN_URL).toBe('https://api.hubapi.com/oauth/2026-03/token');
+    expect(HUBSPOT_REVOKE_URL).toBe(revoked[0]!.url);
+  });
+  it('HubSpot: names the portal from the account details, and refuses anything else', async () => {
+    const calls: Call[] = [];
+    expect(await hubSpotPortalId('tok', recording(() => new Response(JSON.stringify({ portalId: 9100002, companyCurrency: 'USD' }), { status: 200 }), calls))).toBe('9100002');
+    expect(calls[0]).toMatchObject({ url: 'https://api.hubapi.com/account-info/v3/details', init: { method: 'GET', redirect: 'manual', headers: { Authorization: 'Bearer tok' } } });
+    await expect(hubSpotPortalId('tok', (async () => new Response('{}', { status: 200 })) as typeof fetch)).rejects.toMatchObject({ code: 'MALFORMED' });
+    await expect(hubSpotPortalId('tok', (async () => new Response('{}', { status: 401 })) as typeof fetch)).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+  });
+  it('Salesforce: a PKCE challenge from a server-side verifier; the stored refresh token for revoke', async () => {
+    const verifier = 'v'.repeat(64);
+    expect(salesforcePkce(verifier)).toEqual({ verifier, challenge: salesforcePkce(verifier).challenge });
+    expect(salesforcePkce(verifier).challenge).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(() => salesforcePkce('short')).toThrow(CrmError);
+    const secrets = new MemorySecretStore();
+    await secrets.put('secretref:o/d/verified-source/c', JSON.stringify({ accessToken: 'a', refreshToken: 'r', expiresAt: null }));
+    expect(await storedCrmRefreshToken(secrets, 'secretref:o/d/verified-source/c')).toBe('r');
+    expect(await storedCrmRefreshToken(secrets, 'secretref:missing')).toBeNull();
   });
   it('refreshes a stored token a minute early, or once per pull when no lifetime is stated', async () => {
     const secrets = new MemorySecretStore();

@@ -31,14 +31,14 @@ export const connectNetSuiteBodySchema = z.strictObject({
 });
 export type ConnectNetSuiteBody = z.infer<typeof connectNetSuiteBodySchema>;
 
-/** A synthetic HubSpot portal (T-200g, fixture mode); live CRM consent is T-200l. */
+/** A synthetic HubSpot portal (T-200g, fixture mode); a live portal goes through consent below (T-200l). */
 export const connectHubSpotBodySchema = z.strictObject({
   portal: z.string().min(1).max(60),
   via: z.enum(['RINSE', 'PACT']).default('PACT'),
 });
 export type ConnectHubSpotBody = z.infer<typeof connectHubSpotBodySchema>;
 
-/** A synthetic Salesforce org (T-200g, fixture mode); live CRM consent is T-200l. */
+/** A synthetic Salesforce org (T-200g, fixture mode); a live org goes through consent below (T-200l). */
 export const connectSalesforceBodySchema = z.strictObject({
   org: z.string().min(1).max(60),
   via: z.enum(['RINSE', 'PACT']).default('PACT'),
@@ -85,6 +85,19 @@ export const netSuiteCallbackBodySchema = z.strictObject({
 export type NetSuiteCallbackBody = z.infer<typeof netSuiteCallbackBodySchema>;
 export type NetSuiteConsentResult = QuickBooksConsentResult;
 
+/** Start the seller's consent at HubSpot or Salesforce (T-200l): Pactlab returns the provider's sign-in page with a signed state. */
+export const startCrmConsentBodySchema = startQuickBooksConsentBodySchema;
+export type StartCrmConsentBody = StartQuickBooksConsentBody;
+export type CrmConsentStart = QuickBooksConsentStart;
+
+/** What HubSpot or Salesforce appends to its registered callback, relayed by the web app server-side. */
+export const crmCallbackBodySchema = z.strictObject({
+  code: z.string().min(1).max(2000),
+  state: z.string().min(1).max(4000),
+});
+export type CrmCallbackBody = z.infer<typeof crmCallbackBodySchema>;
+export type CrmConsentResult = QuickBooksConsentResult;
+
 export const recordNdaBodySchema = z.strictObject({ signedOn: z.iso.date() });
 export type RecordNdaBody = z.infer<typeof recordNdaBodySchema>;
 
@@ -128,6 +141,10 @@ export interface VerifiedSourcesList {
   readonly liveConsent: boolean;
   /** Whether this environment can take a live NetSuite sign-in (Pactlab's integration record set and a credential store; T-200k). */
   readonly netSuiteLiveConsent: boolean;
+  /** Whether this environment can take a live HubSpot sign-in (Pactlab's HubSpot app set and a credential store; T-200l). */
+  readonly hubSpotLiveConsent: boolean;
+  /** Whether this environment can take a live Salesforce sign-in (Pactlab's connected app set and a credential store; T-200l). */
+  readonly salesforceLiveConsent: boolean;
   /** Whether the caller may connect, pull, revoke and release (the seller's party). */
   readonly canManage: boolean;
 }

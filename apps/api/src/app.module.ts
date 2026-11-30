@@ -144,7 +144,7 @@ export interface AppDependencies {
    */
   emailLogin?: { tokenSecret: string; emailSender?: EmailSender; webauthn?: WebAuthnRelyingParty };
   /** Verified sources (T-200): the pseudonym key secret when email login is not mounted, and a test clock. */
-  verifiedSources?: { keySecret?: string; now?: () => Date; live?: VerifiedSourceDependencies['live']; netSuite?: VerifiedSourceDependencies['netSuite'] };
+  verifiedSources?: { keySecret?: string; now?: () => Date; live?: VerifiedSourceDependencies['live']; netSuite?: VerifiedSourceDependencies['netSuite']; hubSpot?: VerifiedSourceDependencies['hubSpot']; salesforce?: VerifiedSourceDependencies['salesforce'] };
   /** SES delivery events (T-109): the SNS topic's verifier; absent, the endpoint refuses every message. */
   emailEvents?: { verifier: SnsVerifier | null };
   /**
@@ -439,7 +439,7 @@ export class AppModule {
         StructuringModule.register({ objectStore: deps.documents?.objectStore ?? new UnavailableObjectStore(), scanner: deps.documents?.malwareScanner ?? new UnavailableMalwareScanner() }),
         // Verified source extraction (T-200): seller-granted server-to-server pulls, forensics, staged disclosure,
         // the clean team and independent confirmations (T-200h, sent with Pactlab's own email).
-        VerifiedSourcesModule.register({ store: deps.documents?.objectStore ?? new UnavailableObjectStore(), keySecret: deps.verifiedSources?.keySecret ?? deps.emailLogin?.tokenSecret ?? LOCAL_DISCLOSURE_KEY, ...(deps.verifiedSources?.now ? { now: deps.verifiedSources.now } : {}), live: deps.verifiedSources?.live ?? null, netSuite: deps.verifiedSources?.netSuite ?? null, email: deps.emailLogin?.emailSender ? { sender: deps.emailLogin.emailSender, webOrigin } : null }),
+        VerifiedSourcesModule.register({ store: deps.documents?.objectStore ?? new UnavailableObjectStore(), keySecret: deps.verifiedSources?.keySecret ?? deps.emailLogin?.tokenSecret ?? LOCAL_DISCLOSURE_KEY, ...(deps.verifiedSources?.now ? { now: deps.verifiedSources.now } : {}), live: deps.verifiedSources?.live ?? null, netSuite: deps.verifiedSources?.netSuite ?? null, hubSpot: deps.verifiedSources?.hubSpot ?? null, salesforce: deps.verifiedSources?.salesforce ?? null, email: deps.emailLogin?.emailSender ? { sender: deps.emailLogin.emailSender, webOrigin } : null }),
         BrandModule.register({ store: deps.documents?.objectStore ?? new UnavailableObjectStore(), fetcher: deps.webFetcher ?? new HttpsWebFetcher() }),
         FeatureCardsModule,
         SupportChatModule.register({
