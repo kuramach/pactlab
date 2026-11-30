@@ -69,6 +69,7 @@ export const documents: Localized<typeof source> = {
     pageOf: 'Page {page} sur {count}',
   },
   uploader: {
+    retrying: 'Le téléversement a été interrompu (Pactlab est peut-être en cours de mise à jour). Nouvelle tentative…',
     status: {
       ready: 'Prêt à téléverser',
       uploading: 'Téléversement…',

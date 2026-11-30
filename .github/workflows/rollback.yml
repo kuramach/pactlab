@@ -1,0 +1,177 @@
+name: rollback
+
+# One-command rollback (T-205, ADR 0079): re-apply an environment's stack with an earlier release's images, already
+# built and still in ECR. No build, the same rolling update as a deploy, and the same GitHub Environment approval
+# (Kumar approves in the app). scripts/rollback.sh dispatches it and prints the run's link.
+#
+#   release: a release tag (v2026.11.4) or a commit; empty means the previous successful release.
+#
+# It refuses when no earlier release is recorded (/pactlab/<env>/releases, written by every deploy since T-205), when
+# an image is gone from ECR, or when a contract migration ran since the target (its code expects what was removed:
+# fix forward instead). Infrastructure is this commit's (main), so only the images change; if the bad change was
+# infrastructure, revert it in a PR and deploy instead. Target: under 5 minutes from approval to traffic on the old version.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to roll back
+        type: choice
+        options: [dev, qa, stage, live]
+        required: true
+      release:
+        description: Release tag or commit to go back to (empty = the previous successful release)
+        type: string
+        required: false
+        default: ''
+      dry_run:
+        description: Show the plan and the change set; change nothing
+        type: boolean
+        default: false
+
+permissions:
+  id-token: write
+  contents: read
+
+# Never alongside a deploy of the same environment.
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-2
+  ENV_NAME: ${{ inputs.environment == 'live' && 'prod' || inputs.environment }}
+
+jobs:
+  rollback:
+    runs-on: ubuntu-24.04-arm
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ steps.release.outputs.origin }}
+    steps:
+      - name: Which branches may roll back here
+        env:
+          REF: ${{ github.ref_name }}
+        run: |
+          case "$ENV_NAME" in
+            dev) echo "dev accepts any branch: rolling back from $REF" ;;
+            stage)
+              if [ "$REF" = main ]; then echo "stage: rolling back from main"
+              else echo "::warning title=Branch on stage::rolling stage back with $REF's infrastructure, not main's."; fi ;;
+            *)
+              if [ "$REF" != main ]; then echo "::error title=main only::$ENV_NAME rolls back from main only (this run is on $REF)."; exit 1; fi
+              echo "$ENV_NAME: rolling back from main" ;;
+          esac
+      - uses: actions/checkout@v4
+        with:
+          # The contract-migration check compares the target's commit with the running one.
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: rollback-${{ inputs.environment }}-${{ github.run_id }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Plan the rollback
+        id: plan
+        env:
+          WANTED: ${{ inputs.release }}
+        run: |
+          H="$RUNNER_TEMP/history.json"
+          aws ssm get-parameter --name "/pactlab/$ENV_NAME/releases" --query Parameter.Value --output text > "$H" 2>/dev/null || echo '[]' > "$H"
+          releases() { pnpm --silent --filter @pactlab/cdk exec tsx bin/releases.ts "$@"; }
+          read -r TARGET CURRENT < <(releases target "$ENV_NAME" "$H" ${WANTED:+"$WANTED"}) || { echo "::error title=Rollback refused::$(releases target "$ENV_NAME" "$H" ${WANTED:+"$WANTED"} 2>&1 >/dev/null)"; exit 1; }
+          # Migrations added since the target: a contract migration among them refuses the rollback.
+          git cat-file -e "$TARGET^{commit}" && git cat-file -e "$CURRENT^{commit}" || { echo "::error title=Rollback refused::Cannot compare migrations: commit $TARGET or $CURRENT is not in this repository."; exit 1; }
+          git diff --name-only --diff-filter=A "$TARGET" "$CURRENT" -- packages/db/prisma/migrations > "$RUNNER_TEMP/added.txt"
+          sed -n 's#packages/db/prisma/migrations/\([^/]*\)/.*#\1#p' "$RUNNER_TEMP/added.txt" | sort -u > "$RUNNER_TEMP/folders.txt"
+          if ! PLAN=$(releases rollback-plan "$ENV_NAME" "$H" "$RUNNER_TEMP/folders.txt" ${WANTED:+"$WANTED"} 2> "$RUNNER_TEMP/refused.txt"); then
+            echo "::error title=Rollback refused::$(cat "$RUNNER_TEMP/refused.txt")"; exit 1
+          fi
+          field() { node -e "const p = JSON.parse(process.argv[1]); console.log(process.argv[2].split('.').reduce((o, k) => o?.[k], p) ?? '')" "$PLAN" "$1"; }
+          echo "$(field summary)"
+          echo "**$(field summary)**" >> "$GITHUB_STEP_SUMMARY"
+          # deploy.yml's TAG is the release's commit; here it is the target's.
+          echo "TAG=$(field target.sha)" >> "$GITHUB_ENV"
+          echo "ROLLBACK_CTX=$(node -e "console.log(JSON.parse(process.argv[1]).context.join(' '))" "$PLAN")" >> "$GITHUB_ENV"
+          for KEY in sha version images.web images.api images.worker images.tools; do echo "${KEY//./_}=$(field "target.$KEY")" >> "$GITHUB_OUTPUT"; done
+
+      # The same context as deploy.yml's (a test keeps the two steps identical), with TAG the target's commit (set above).
+      - name: Names
+        run: |
+          STACK="Pactlab$(echo "${ENV_NAME:0:1}" | tr a-z A-Z)${ENV_NAME:1}"
+          echo "STACK=$STACK" >> "$GITHUB_ENV"
+          # Hosting cost (live): the payer account's read-only Cost Explorer role, from the environment's variables.
+          COST_CTX=""
+          [ -n "${{ vars.COST_EXPLORER_ROLE_ARN }}" ] && COST_CTX=" -c pactlab:${ENV_NAME}:costExplorerRoleArn=${{ vars.COST_EXPLORER_ROLE_ARN }}"
+          # Live's Hosting cost page reads dev, qa and stage's power state (ADR 0063): `dev=<arn>,qa=<arn>,stage=<arn>`.
+          [ -n "${{ vars.POWER_READ_ROLE_ARNS }}" ] && COST_CTX="$COST_CTX -c pactlab:${ENV_NAME}:powerReadRoleArns=${{ vars.POWER_READ_ROLE_ARNS }}"
+          # Hibernation (ADR 0063): each environment's shape and, once its database was restored from a snapshot, that
+          # snapshot. It must be named on every deploy: CloudFormation replaces a restored instance with an empty one
+          # when it is dropped. dev and qa also pass the neighbour's (the shared base).
+          # Company SSO (T-104): the Auth0 tenant's public settings, from the environment's variables (live only;
+          # scripts/auth0-live-setup.sh sets them). None set: email-code sign-in only. Some but not all: synthesis stops.
+          [ -n "${{ vars.AUTH0_DOMAIN }}" ] && COST_CTX="$COST_CTX -c pactlab:${ENV_NAME}:auth0Domain=${{ vars.AUTH0_DOMAIN }}"
+          [ -n "${{ vars.AUTH0_CLIENT_ID }}" ] && COST_CTX="$COST_CTX -c pactlab:${ENV_NAME}:auth0ClientId=${{ vars.AUTH0_CLIENT_ID }}"
+          [ -n "${{ vars.AUTH0_AUDIENCE }}" ] && COST_CTX="$COST_CTX -c pactlab:${ENV_NAME}:auth0Audience=${{ vars.AUTH0_AUDIENCE }}"
+          POWER_CTX=$(SLEEP_CERTIFICATE_ARN="${{ vars.SLEEP_CERTIFICATE_ARN }}" scripts/power-context.sh "$ENV_NAME")
+          echo "Shape: ${POWER_CTX:-live (always on)}"
+          echo "CDK=pnpm --filter @pactlab/cdk exec cdk -c pactlab:${ENV_NAME}:account=${{ vars.AWS_ACCOUNT_ID }} -c pactlab:${ENV_NAME}:imageTag=${TAG} -c pactlab:${ENV_NAME}:githubOidc=existing${COST_CTX}${POWER_CTX}" >> "$GITHUB_ENV"
+
+      # The images must still be in ECR (20 are kept per repository): nothing is ever rebuilt here.
+      - name: Check the images are still there
+        run: |
+          check() { aws ecr describe-images --repository-name "pactlab-${ENV_NAME}-$1" --image-ids imageTag="$2" >/dev/null 2>&1 || { echo "::error title=Rollback refused::pactlab-${ENV_NAME}-$1:$2 is no longer in ECR. Deploy that commit instead."; exit 1; }; }
+          check web "${{ steps.plan.outputs.images_web }}"
+          check server "${{ steps.plan.outputs.images_api }}"
+          check server "${{ steps.plan.outputs.images_worker }}"
+          check server "${{ steps.plan.outputs.images_tools }}-tools"
+
+      - name: Make sure the environment is awake
+        if: ${{ !inputs.dry_run }}
+        run: scripts/wake-environment.sh "$ENV_NAME" --hold
+
+      - name: Change set (dry run)
+        if: ${{ inputs.dry_run }}
+        run: $CDK diff "$STACK" --method=template $ROLLBACK_CTX
+
+      # The same rolling update as a deploy: new tasks on the old images start, pass health checks, take traffic, then
+      # the current ones drain. dev and qa: the worker is moved alongside, as deploy.yml does.
+      - name: Roll back
+        id: release
+        if: ${{ !inputs.dry_run }}
+        run: |
+          DONE="$RUNNER_TEMP/cdk-exit"; : > "$DONE"
+          ( set +e; $CDK deploy "$STACK" --require-approval never $ROLLBACK_CTX --outputs-file "$RUNNER_TEMP/outputs.json"; echo $? > "$DONE" ) &
+          CDK_PID=$!
+          ROLL_PID=""
+          if [ "$ENV_NAME" = dev ] || [ "$ENV_NAME" = qa ]; then scripts/roll-worker.sh "$STACK" "$DONE" & ROLL_PID=$!; fi
+          wait "$CDK_PID"
+          ROLL=0; [ -z "$ROLL_PID" ] || wait "$ROLL_PID" || ROLL=$?
+          test "$(cat "$DONE")" = 0 && test "$ROLL" = 0
+          ORIGIN=$(node -e "console.log(require(process.argv[1])[process.argv[2]].Origin)" "$RUNNER_TEMP/outputs.json" "$STACK")
+          echo "origin=$ORIGIN" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test
+        if: ${{ !inputs.dry_run }}
+        run: |
+          ORIGIN="${{ steps.release.outputs.origin }}"
+          curl --fail --silent --show-error --retry 10 --retry-delay 15 --retry-all-errors "$ORIGIN/health"
+          curl --fail --silent --show-error --output /dev/null --retry 5 --retry-delay 10 --retry-all-errors "$ORIGIN/login"
+
+      - name: Wait through the bake
+        if: ${{ !inputs.dry_run }}
+        run: scripts/deploy-watch.sh wait "$ENV_NAME" "$STACK"
+
+      - name: Record the rollback
+        if: ${{ !inputs.dry_run }}
+        run: scripts/record-release.sh "$ENV_NAME" "$STACK" "$RUNNER_TEMP/outputs.json" "${{ steps.plan.outputs.sha }}" "${{ steps.plan.outputs.version }}" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" rollback
+
+      - name: If it failed, say why
+        if: failure()
+        run: scripts/deploy-watch.sh explain "$ENV_NAME" "$STACK" || true

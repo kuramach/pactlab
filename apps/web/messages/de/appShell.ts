@@ -12,6 +12,9 @@ export const appShell: Localized<typeof source> = {
     keepWorking: '. Sie können weiterarbeiten oder es erneut versuchen.',
     tryAgain: 'Erneut versuchen',
     tellUs: 'Sagen Sie uns, was Sie getan haben',
+    updatedTitle: 'Pactlab wurde aktualisiert.',
+    updatedBody: 'Diese Seite wurde mit einer früheren Version geöffnet, deshalb konnte die Aktion nicht ausgeführt werden. Nichts wurde gespeichert. Laden Sie neu und versuchen Sie es noch einmal.',
+    refresh: 'Neu laden',
   },
   bugReporter: {
     button: 'Fehler melden',
