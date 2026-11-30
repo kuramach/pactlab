@@ -790,6 +790,7 @@ model AuditEvent {
 
   @@index([organizationId, occurredAt])
   @@index([organizationId, dealId, occurredAt])
+  @@index([organizationId, dealId, chainSeq], map: "audit_events_deal_chain_idx")
   @@map("audit_events")
 }
 
@@ -811,6 +812,7 @@ model OutboxEvent {
 
   @@unique([organizationId, idempotencyKey])
   @@index([publishedAt, createdAt])
+  @@index([organizationId, dealId, aggregateType, createdAt], map: "outbox_events_deal_aggregate_idx")
   @@map("outbox_events")
 }
 
@@ -936,6 +938,7 @@ model SyncRun {
   @@unique([organizationId, dealId, id])
   @@unique([organizationId, dealId, idempotencyKey])
   @@index([organizationId, dealId, connectionId, createdAt])
+  @@index([connectionId, createdAt(sort: Desc), id(sort: Desc)], map: "sync_runs_connection_latest_idx")
   @@map("sync_runs")
 }
 
@@ -1912,6 +1915,7 @@ model Comparable {
   @@unique([organizationId, id])
   @@unique([organizationId, sourceDealId])
   @@index([organizationId, status, companyType])
+  @@index([organizationId, status, recordedAt(sort: Desc), id(sort: Desc)], map: "comparables_status_recorded_idx")
   @@map("comparables")
 }
 
@@ -2782,6 +2786,7 @@ model ListingMedia {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([listingId, position], map: "listing_media_listing_idx")
+  @@index([organizationId, dealId], map: "listing_media_deal_idx")
   @@map("listing_media")
 }
 
@@ -3034,6 +3039,7 @@ model SignatureEnvelope {
 
   @@unique([provider, providerEnvelopeId], map: "signature_envelopes_provider_key")
   @@index([batchId, sentAt], map: "signature_envelopes_batch_idx")
+  @@index([organizationId, dealId, status], map: "signature_envelopes_deal_idx")
   @@map("signature_envelopes")
 }
 
@@ -3545,6 +3551,7 @@ model IcDecision {
   decidedBy      String   @map("decided_by") @db.Uuid
   decidedAt      DateTime @default(now()) @map("decided_at") @db.Timestamptz(3)
 
+  @@index([organizationId, dealId], map: "ic_decisions_deal_idx")
   @@map("ic_decisions")
 }
 
@@ -3564,6 +3571,7 @@ model IcCondition {
   clearedAt      DateTime? @map("cleared_at") @db.Timestamptz(3)
 
   @@unique([decisionId, ordinal], map: "ic_conditions_ordinal_key")
+  @@index([organizationId, dealId, status], map: "ic_conditions_deal_idx")
   @@map("ic_conditions")
 }
 

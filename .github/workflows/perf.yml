@@ -1,0 +1,87 @@
+name: perf
+# The large-data benchmark (T-204, Layer 2; docs/runbooks/query-performance.md): seed a million evidence items,
+# two million audit events and the rest into a fresh Postgres, drive every GET route and the worker's jobs, and
+# hold each statement and request to its budget. Too heavy for every PR: nightly on main, and on demand.
+# The report is uploaded every run. On a new breach it opens (or updates) an env-triage issue; Kumar's
+# `triage-approved` label then files the task, as for the other nightly checks (triage-to-task.yml).
+on:
+  workflow_dispatch:
+    inputs:
+      scale:
+        description: 'Per-pact volume multiplier (1 = the budgets'' scale)'
+        default: '1'
+  schedule:
+    - cron: '30 3 * * *'
+
+# Where jobs run (T-190, docs/runbooks/home-server.md): GitHub-hosted until PACTLAB_CI_RUNNER is set.
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: perf
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ${{ fromJSON(vars.PACTLAB_CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 180
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: pactlab_owner
+          POSTGRES_PASSWORD: pactlab_owner_ci
+          POSTGRES_DB: pactlab
+        ports:
+          - 5432
+        options: >-
+          --health-cmd "pg_isready -U pactlab_owner -d pactlab"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    steps:
+      - name: Service addresses
+        env:
+          PG: ${{ job.services.postgres.ports['5432'] }}
+        run: |
+          echo "PG_PORT=$PG" >> "$GITHUB_ENV"
+          echo "PERF_DATABASE_MIGRATION_URL=postgresql://pactlab_owner:pactlab_owner_ci@localhost:$PG/pactlab_perf" >> "$GITHUB_ENV"
+          echo "PERF_DATABASE_URL=postgresql://pactlab_api:pactlab_api_ci@localhost:$PG/pactlab_perf" >> "$GITHUB_ENV"
+          echo "PERF_OUTPUT=$RUNNER_TEMP/perf-output" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Provision runtime database roles (CI only)
+        run: |
+          psql "postgresql://pactlab_owner:pactlab_owner_ci@localhost:$PG_PORT/pactlab" -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE pactlab_app NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+          CREATE ROLE pactlab_api LOGIN PASSWORD 'pactlab_api_ci' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT;
+          GRANT pactlab_app TO pactlab_api;
+          SQL
+      - name: Benchmark
+        id: perf
+        env:
+          PERF_SCALE: ${{ inputs.scale || '1' }}
+        run: pnpm perf
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-report
+          path: |
+            ${{ runner.temp }}/perf-output/perf-report.md
+            ${{ runner.temp }}/perf-output/perf-report.json
+            ${{ runner.temp }}/perf-output/worker-section.json
+            ${{ runner.temp }}/perf-output/seed.json
+          retention-days: 30
+      - if: always()
+        run: test -f "$PERF_OUTPUT/perf-report.md" && head -c 60000 "$PERF_OUTPUT/perf-report.md" >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Open or update the triage issue
+        if: failure() && steps.perf.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: scripts/perf-issue.sh

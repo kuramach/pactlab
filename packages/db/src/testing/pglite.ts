@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { PrismaPGlite } from 'pglite-prisma-adapter';
 import { createPrismaClientWithAdapter, type PrismaClient } from '../client';
+import { withPrismaCallSites, withQueryCapture } from '../perf/query-capture';
 
 const MIGRATIONS_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../prisma/migrations');
 
@@ -102,8 +103,10 @@ async function createOwner(): Promise<PGlite> {
  * through the production `pg` driver adapter.
  */
 export async function startTestDatabase(): Promise<TestDatabase> {
-  const owner = await createOwner();
-  const prisma = createPrismaClientWithAdapter(new PrismaPGlite(owner));
+  const session = await createOwner();
+  // PACTLAB_QUERY_CAPTURE (T-204): record the statements both sessions run, for the index audit. Off by default.
+  const owner = withQueryCapture(session, 'owner');
+  const prisma = withPrismaCallSites(createPrismaClientWithAdapter(new PrismaPGlite(withQueryCapture(session, 'prisma'))));
   return {
     prisma,
     owner,

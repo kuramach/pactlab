@@ -99,9 +99,12 @@ function renderTask({ id, issue }) {
   if (!services.length) touches.unshift('apps');
   const lane = SERVICE_LANES[services[0]] ?? 'api';
   const env = environmentOf(issue);
-  const found = env
-    ? `Pre-production log triage (T-157) found this failing in the **${env}** environment, before it reached live,`
-    : 'Live log triage (T-150) found this failing in production';
+  const perf = (issue.labels ?? []).some((label) => (label && label.name) === 'perf-breach');
+  const found = perf
+    ? 'The nightly large-data benchmark (T-204, docs/runbooks/query-performance.md) found these over budget'
+    : env
+      ? `Pre-production log triage (T-157) found this failing in the **${env}** environment, before it reached live,`
+      : 'Live log triage (T-150) found this failing in production';
   return [
     env ? `# ${id} — Pre-production triage (${env}): ${taskTitle(issue.title)}` : `# ${id} — Live triage: ${taskTitle(issue.title)}`,
     '',
