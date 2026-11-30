@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { figureTrustLevel, preferHighest, trustBadgeLabel, trustLevelOf } from '../evidence/trust';
-import { approvalOwed, assignPseudonyms, cleanTeamStatus, confirmationExpiry, confirmationStatus, disclosureStage, isNameReleased, maskAccountNumber, pseudonymLetter, stageAtLeast } from './index';
+import { approvalOwed, assignPseudonyms, cleanTeamStatus, confirmationExpiry, confirmationOutcome, confirmationStatus, disclosureStage, isNameReleased, maskAccountNumber, pseudonymLetter, stageAtLeast } from './index';
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
@@ -129,5 +129,16 @@ describe('the clean team and independent confirmations (T-200h)', () => {
   it('reads an answered confirmation with its recorded response as level 4', () => {
     expect(trustLevelOf({ kind: 'evidence', provider: 'third-party-confirmation', origin: 'STANDARD', providerPullId: 'p1', rinsed: false })).toBe(4);
     expect(trustLevelOf({ kind: 'evidence', provider: 'third-party-confirmation', origin: 'STANDARD', providerPullId: null, rinsed: false })).toBe(2);
+  });
+});
+
+describe('reading a confirmation answer (T-200m)', () => {
+  it('agrees, tolerates a rounding difference, and flags a disagreement or a decline', () => {
+    expect(confirmationOutcome({ statedAmount: '1000000.00', answer: 'AGREED', answerAmount: null })).toEqual({ kind: 'AGREED' });
+    expect(confirmationOutcome({ statedAmount: '1000000.00', answer: 'DISAGREED', answerAmount: '1004000' })).toEqual({ kind: 'WITHIN_TOLERANCE', difference: '4000' });
+    expect(confirmationOutcome({ statedAmount: '1000000.00', answer: 'DISAGREED', answerAmount: '1005000' })).toEqual({ kind: 'WITHIN_TOLERANCE', difference: '5000' });
+    expect(confirmationOutcome({ statedAmount: '1000000.00', answer: 'DISAGREED', answerAmount: '820000.50' })).toEqual({ kind: 'DISAGREED', difference: '-179999.5', share: '17.99995' });
+    expect(confirmationOutcome({ statedAmount: '0', answer: 'DISAGREED', answerAmount: '10' })).toEqual({ kind: 'DISAGREED', difference: '10', share: '' });
+    expect(confirmationOutcome({ statedAmount: '500', answer: 'DECLINED', answerAmount: null })).toEqual({ kind: 'DECLINED' });
   });
 });
