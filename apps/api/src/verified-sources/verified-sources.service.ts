@@ -1,4 +1,4 @@
-import { createHmac } from 'node:crypto';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import {
   ForbiddenException,
   Inject,
@@ -21,16 +21,31 @@ import {
   QUICKBOOKS_AUDIT_LOG_AVAILABLE,
   QUICKBOOKS_FIXTURE_COMPANIES,
   QUICKBOOKS_PROVIDER,
+  QUICKBOOKS_LIVE_VERSION,
   QuickBooksFixtureTransport,
+  QuickBooksLiveTransport,
+  QuickBooksOAuthError,
   defaultDirectionFor,
+  destroySecret,
+  quickBooksAccessToken,
+  storedQuickBooksRefreshToken,
+  type QuickBooksOAuth,
+  type SecretStore,
   isQuickBooksFixtureCompany,
   quickBooksSource,
 } from '@pactlab/connectors';
 import type {
   ConnectQuickBooksBody,
+  DisclosureCounterparty,
   DisclosureReleaseBody,
+  DisclosureReleaseView,
+  QuickBooksCallbackBody,
+  QuickBooksConsentResult,
+  QuickBooksConsentStart,
   RecordNdaBody,
+  StartQuickBooksConsentBody,
   VerifiedSourceDisclosureView,
+  VerifiedSourcesList,
   VerifiedSourceView,
 } from '@pactlab/contracts';
 import {
@@ -71,6 +86,37 @@ export interface VerifiedSourceDependencies {
   /** Server secret the per-pact pseudonym key is derived from; never stored or returned. */
   readonly keySecret: string;
   readonly now?: () => Date;
+  /**
+   * Live consent (T-200b, ADR 0078 §2): Pactlab's Intuit client, the credential store the seller's refresh
+   * token lives in, and where Intuit sends the seller back. Absent, only the synthetic companies connect.
+   */
+  readonly live?: {
+    readonly quickBooks: QuickBooksOAuth;
+    /** The QuickBooks API minor version the deployment pins. */
+    readonly minorVersion: string;
+    readonly secrets: SecretStore;
+    /** Signs the OAuth state; never sent anywhere. */
+    readonly stateSecret: string;
+    /** The web origin; Intuit's registered callback is `<origin>/settings/verified-sources/quickbooks/callback`. */
+    readonly webOrigin: string;
+    /** The HTTP client for QuickBooks reads (tests replay through it; never a live call in CI). */
+    readonly fetch?: typeof fetch;
+  } | null;
+}
+
+/** Intuit's one registered callback for every verified-source sign-in. */
+export const QUICKBOOKS_CALLBACK_PATH = '/settings/verified-sources/quickbooks/callback';
+const STATE_TTL_MS = 10 * 60_000;
+
+/** The signed OAuth state of a verified-source sign-in: who, which pact, how, until when (ADR 0038 v2 format, kind VERIFIED_SOURCE). */
+interface ConsentState {
+  readonly k: 'VERIFIED_SOURCE';
+  readonly p: 'quickbooks';
+  readonly o: string;
+  readonly u: string;
+  readonly d: string;
+  readonly v: 'RINSE' | 'PACT';
+  readonly e: number;
 }
 
 /** The buyer-side connection that holds forensic results as evidence a finding can cite. */
@@ -78,6 +124,8 @@ export const VERIFIED_CHECKS_PROVIDER = 'verified-checks';
 const CHECKS_VERSION = 'verified-checks-1';
 const MAX_CUSTOMERS_SHOWN = 25;
 const MAX_EDGES_PER_RESULT = 25;
+const MAX_COUNTERPARTIES = 50;
+const MAX_RELEASES_SHOWN = 50;
 
 /** The signal a forensic check drafts under, in `VALUATION_DIRECTION_MAP`. */
 const SIGNALS = {
@@ -129,22 +177,12 @@ export class VerifiedSourcesService {
     body: ConnectQuickBooksBody,
     requestId: string,
   ): Promise<VerifiedSourceView> {
-    const { initiatedBy } = await this.requireSellerParty(
-      tenant,
-      dealId,
-      'verified_source.connect_started',
-      requestId,
-    );
-    if (initiatedBy === 'SELLER')
-      throw refused(
-        'SELLER_LED_NOT_YET',
-        'Verified sources reach bidders per bid in a later release; on a seller-led sale, share documents for now.',
-      );
-    // The live consent flow (Intuit sign-in, the registered callback) is the next slice; nothing live is reachable yet.
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
+    // A live company is connected only through the seller's own consent at Intuit (startConsent).
     if (body.mode !== 'FIXTURE')
       throw refused(
-        'LIVE_CONSENT_NOT_CONFIGURED',
-        'QuickBooks sign-in is not set up for this environment yet.',
+        'USE_CONSENT',
+        'Connect a live QuickBooks company by signing in at Intuit.',
       );
     if (!isQuickBooksFixtureCompany(body.company))
       throw refused('UNKNOWN_FIXTURE', 'Not a synthetic QuickBooks company.');
@@ -186,6 +224,112 @@ export class VerifiedSourcesService {
     return this.viewOne(tenant, dealId, connection.id);
   }
 
+  /** The seller signs in at Intuit: its consent page, with a state signed to this person, pact and way in. */
+  async startConsent(
+    tenant: TenantContext,
+    dealId: string,
+    body: StartQuickBooksConsentBody,
+    requestId: string,
+  ): Promise<QuickBooksConsentStart> {
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
+    const live = this.requireLive();
+    const expires = this.now().getTime() + STATE_TTL_MS;
+    const state = this.signState({ k: 'VERIFIED_SOURCE', p: 'quickbooks', o: tenant.organizationId, u: tenant.userId, d: dealId, v: body.via, e: expires });
+    let authorizeUrl: string;
+    try {
+      authorizeUrl = await live.quickBooks.authorizeUrl(this.callbackUrl(), state);
+    } catch {
+      throw refused('QUICKBOOKS_UNAVAILABLE', 'Intuit could not be reached. Nothing changed; try again in a minute.');
+    }
+    await withTenant(this.prisma, tenant, (tx) =>
+      appendAuditEvent(tx, {
+        organizationId: tenant.organizationId,
+        dealId,
+        actorUserId: tenant.userId,
+        action: 'verified_source.connect_started',
+        targetType: 'deal',
+        targetId: `${dealId} · quickbooks · ${body.via}`,
+        outcome: 'SUCCEEDED',
+        requestId,
+      }),
+    );
+    return { authorizeUrl, expiresAt: new Date(expires).toISOString() };
+  }
+
+  /**
+   * Intuit sent the seller back: the state must be this person's, unexpired and for a pact where they are
+   * still the seller's party. The code is exchanged server side; the refresh token goes only to the
+   * credential store; the first pull runs at once.
+   */
+  async completeConsent(
+    tenant: TenantContext,
+    body: QuickBooksCallbackBody,
+    requestId: string,
+  ): Promise<QuickBooksConsentResult> {
+    const live = this.requireLive();
+    const state = this.readState(body.state);
+    if (!state || state.o !== tenant.organizationId || state.u !== tenant.userId)
+      throw refused('CONSENT_EXPIRED', 'This QuickBooks sign-in expired or was started by someone else. Start it again from the pact.');
+    const dealId = state.d;
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connected', requestId);
+    let tokens;
+    try {
+      tokens = await live.quickBooks.exchangeCode(body.code, this.callbackUrl());
+    } catch (error) {
+      if (error instanceof QuickBooksOAuthError && error.reason === 'REVOKED')
+        throw refused('CONSENT_REFUSED', 'Intuit did not accept this sign-in. Start it again from the pact.');
+      throw refused('QUICKBOOKS_UNAVAILABLE', 'Intuit could not be reached. Nothing changed; try again in a minute.');
+    }
+    const existing = await withTenant(this.prisma, tenant, async (tx) =>
+      (await verifiedSources.list(tx, dealId)).find(
+        (row) => row.provider === QUICKBOOKS_PROVIDER && row.mode === 'LIVE' && row.externalAccountRef === body.realmId && row.revokedAt === null,
+      ) ?? null,
+    );
+    const connectionId = existing?.id ?? newId();
+    const credentialRef = existing?.credentialRef ?? `secretref:${tenant.organizationId}/${dealId}/verified-source/${connectionId}`;
+    await live.secrets.put(credentialRef, JSON.stringify(tokens));
+    if (!existing) {
+      try {
+        await withTenant(this.prisma, tenant, async (tx) => {
+          await verifiedSources.create(tx, {
+            id: connectionId,
+            organizationId: tenant.organizationId,
+            dealId,
+            provider: QUICKBOOKS_PROVIDER,
+            displayName: 'QuickBooks Online (verified source)',
+            mode: 'LIVE',
+            credentialRef,
+            config: { environment: live.quickBooks.environment },
+            externalAccountRef: body.realmId,
+            connectedVia: state.v,
+            rinseBindingId: null,
+            createdBy: tenant.userId,
+          });
+          await appendAuditEvent(tx, {
+            organizationId: tenant.organizationId,
+            dealId,
+            actorUserId: tenant.userId,
+            action: 'verified_source.connected',
+            targetType: 'connection',
+            targetId: connectionId,
+            outcome: 'SUCCEEDED',
+            requestId,
+          });
+        });
+      } catch (error) {
+        // handled: the grant is destroyed so nothing usable is left, and the error reaches the callback page.
+        await destroySecret(live.secrets, credentialRef).catch(() => undefined);
+        throw error;
+      }
+    }
+    try {
+      await this.runPull(tenant, dealId, connectionId, requestId);
+    } catch {
+      // handled: the connection exists and the pull's failure is on its sync run, shown on the Sources page with Pull again.
+    }
+    return { dealId, connectionId };
+  }
+
   async pull(
     tenant: TenantContext,
     dealId: string,
@@ -207,7 +351,14 @@ export class VerifiedSourcesService {
     await withTenant(this.prisma, tenant, async (tx) => {
       const connection = await this.verifiedConnection(tx, dealId, connectionId);
       if (connection.revokedAt) return;
-      // A live grant would be revoked at Intuit here and its stored credential destroyed; a fixture holds none.
+      // A live grant is revoked at Intuit and its stored credential destroyed; a fixture holds none.
+      let intuit: 'confirmed' | 'not confirmed' | null = null;
+      if (connection.mode === 'LIVE' && connection.credentialRef && this.deps.live) {
+        const live = this.deps.live;
+        const token = await storedQuickBooksRefreshToken(live.secrets, connection.credentialRef);
+        intuit = token && (await live.quickBooks.revoke(token)) ? 'confirmed' : 'not confirmed';
+        await destroySecret(live.secrets, connection.credentialRef);
+      }
       await verifiedSources.revoke(tx, connectionId, tenant.userId);
       await appendAuditEvent(tx, {
         organizationId: tenant.organizationId,
@@ -215,7 +366,7 @@ export class VerifiedSourcesService {
         actorUserId: tenant.userId,
         action: 'verified_source.revoked',
         targetType: 'connection',
-        targetId: connectionId,
+        targetId: intuit ? `${connectionId} · revoked at Intuit: ${intuit}` : connectionId,
         outcome: 'SUCCEEDED',
         requestId,
       });
@@ -263,10 +414,17 @@ export class VerifiedSourcesService {
     body: DisclosureReleaseBody,
     requestId: string,
   ): Promise<{ releaseId: string }> {
-    await this.requireSellerParty(tenant, dealId, 'disclosure.released', requestId);
+    const { initiatedBy } = await this.requireSellerParty(tenant, dealId, 'disclosure.released', requestId);
     return withTenant(this.prisma, tenant, async (tx) => {
       await this.verifiedConnection(tx, dealId, connectionId);
       const id = newId();
+      // A seller-led sale releases to one bid at a time; a buyer-led pact has one buyer and names no bid.
+      const bidId = body.scope === 'WITHDRAW' ? null : (body.bidId ?? null);
+      if (body.scope !== 'WITHDRAW') {
+        if (initiatedBy === 'SELLER' && !bidId) throw refused('BID_REQUIRED', 'On a sale, choose the bidder these names are released to.');
+        if (initiatedBy !== 'SELLER' && bidId) throw refused('NO_BIDS', 'This pact has one buyer; a release names no bid.');
+        if (bidId && !(await tx.bid.findFirst({ where: { id: bidId, dealId }, select: { id: true } }))) throw new NotFoundException();
+      }
       if (body.scope === 'WITHDRAW') {
         const target = await tx.disclosureRelease.findFirst({
           where: { id: body.withdraws, dealId, connectionId, withdrawsId: null },
@@ -282,6 +440,7 @@ export class VerifiedSourcesService {
             scope: target.scope,
             recordKeys: target.recordKeys,
             withdrawsId: target.id,
+            bidId: target.bidId,
             releasedBy: tenant.userId,
           },
         });
@@ -306,6 +465,7 @@ export class VerifiedSourcesService {
             audience: 'BUYER',
             scope: body.scope,
             recordKeys: keys,
+            bidId,
             releasedBy: tenant.userId,
           },
         });
@@ -315,7 +475,7 @@ export class VerifiedSourcesService {
           actorUserId: tenant.userId,
           action: 'disclosure.released',
           targetType: 'disclosure_release',
-          targetId: id,
+          targetId: bidId ? `${id} · bid ${bidId}` : id,
           outcome: 'SUCCEEDED',
           requestId,
         });
@@ -330,15 +490,20 @@ export class VerifiedSourcesService {
     tenant: TenantContext,
     dealId: string,
     requestId: string,
-  ): Promise<{ items: VerifiedSourceView[] }> {
-    await this.access.require(tenant, dealId, (role) => role !== 'INVESTOR' && role !== 'BIDDER', {
+  ): Promise<VerifiedSourcesList> {
+    const role = await this.access.require(tenant, dealId, (r) => r !== 'INVESTOR', {
       action: 'verified_source.listed',
       requestId,
     });
-    const ids = await withTenant(this.prisma, tenant, async (tx) =>
-      (await verifiedSources.list(tx, dealId)).map((row) => row.id),
-    );
-    return { items: await Promise.all(ids.map((id) => this.viewOne(tenant, dealId, id))) };
+    const { ids, initiatedBy } = await withTenant(this.prisma, tenant, async (tx) => ({
+      ids: (await verifiedSources.list(tx, dealId)).map((row) => row.id),
+      initiatedBy: (await tx.deal.findFirst({ where: { id: dealId }, select: { initiatedBy: true } }))?.initiatedBy ?? 'BUYER',
+    }));
+    return {
+      items: await Promise.all(ids.map((id) => this.viewOne(tenant, dealId, id))),
+      liveConsent: this.deps.live != null,
+      canManage: isSellerParty(role, initiatedBy),
+    };
   }
 
   /**
@@ -350,12 +515,13 @@ export class VerifiedSourcesService {
     tenant: TenantContext,
     dealId: string,
     connectionId: string,
+    query: { bidId?: string | undefined },
     requestId: string,
   ): Promise<VerifiedSourceDisclosureView> {
     const role = await this.access.require(
       tenant,
       dealId,
-      (r) => r !== 'INVESTOR' && r !== 'BIDDER' && permissionsForDealRole(r).has('DEAL_READ'),
+      (r) => r !== 'INVESTOR' && permissionsForDealRole(r).has('DEAL_READ'),
       { action: 'disclosure.viewed', requestId },
     );
     return withTenant(this.prisma, tenant, async (tx) => {
@@ -365,10 +531,24 @@ export class VerifiedSourcesService {
       });
       if (!deal) throw new NotFoundException();
       const connection = await this.verifiedConnection(tx, dealId, connectionId);
+      const sellerLed = deal.initiatedBy === 'SELLER';
       const seller = isSellerParty(role, deal.initiatedBy);
-      if (!seller && deal.initiatedBy === 'SELLER') throw new ForbiddenException();
-      const stage = await this.stageOf(tx, dealId);
-      const releases = await this.releasesOf(tx, dealId, connectionId);
+      // Whose view: a bidder sees its own bid's; the seller may preview a bid's; a buyer-led pact has one buyer.
+      let bid: { id: string; firmName: string; ndaAcceptedAt: Date | null; status: string } | null = null;
+      if (role === 'BIDDER') {
+        const membership = await tx.dealMembership.findFirst({
+          where: { dealId, userId: tenant.userId, status: 'ACTIVE', role: 'BIDDER' },
+          select: { bidId: true },
+        });
+        bid = membership?.bidId ? await this.bidOf(tx, dealId, membership.bidId) : null;
+        if (!bid) throw new ForbiddenException();
+      } else if (seller && query.bidId) {
+        if (!sellerLed) throw new NotFoundException();
+        bid = await this.bidOf(tx, dealId, query.bidId);
+        if (!bid) throw new NotFoundException();
+      } else if (!seller && sellerLed) throw new ForbiddenException();
+      const stage = await this.stageOf(tx, dealId, bid);
+      const releases = await this.releasesOf(tx, dealId, connectionId, bid?.id ?? null);
       const records = await verifiedSources.records(tx, dealId, connectionId);
       const invoices = records.filter(
         (r) => r.evidenceType === LEDGER_TRANSACTION_EVIDENCE && r.canonical.kind === 'INVOICE',
@@ -396,10 +576,16 @@ export class VerifiedSourcesService {
       const ranked = [...totals].sort(([, a], [, b]) => b.size.comparedTo(a.size));
       const topShare = (n: number) =>
         share(ranked.slice(0, n).reduce((sum, [, c]) => sum.plus(c.size), new D(0)));
-      const letters = assignPseudonyms(
-        new Map(),
-        ranked.map(([k, c]) => ({ key: k, size: c.size.toFixed() })),
-      );
+      const showDetail = seller ? !bid || stage !== 'TEASER' : stage !== 'TEASER';
+      // Letters are stored at first disclosure to each counterparty, so a later pull never moves them (T-200b).
+      // Nothing is stored before the counterparty sees detail: the order is fixed when detail is first shown.
+      const letters = showDetail
+        ? await verifiedSources.pseudonyms(
+            tx,
+            { organizationId: tenant.organizationId, dealId, connectionId, bidId: bid?.id ?? null },
+            (existing) => assignPseudonyms(existing, ranked.map(([k, c]) => ({ key: k, size: c.size.toFixed() }))),
+          )
+        : new Map<string, string>();
       const checks = seller
         ? []
         : await tx.forensicResult.findMany({
@@ -407,15 +593,16 @@ export class VerifiedSourcesService {
             orderBy: { runAt: 'desc' },
             take: 5,
           });
-      const showDetail = seller || stage !== 'TEASER';
+      // The seller previewing a bid sees what that bid sees; otherwise its own data in full.
+      const asCounterparty = !seller || bid !== null;
       let unmasked = 0;
       const customers = showDetail
         ? ranked.slice(0, MAX_CUSTOMERS_SHOWN).map(([k, c]) => {
-            const named = seller || isNameReleased(stage, k, releases);
+            const named = !asCounterparty || isNameReleased(stage, k, releases);
             if (named && !seller) unmasked += 1;
             return {
               key: k,
-              label: `Customer ${letters.get(k)}`,
+              label: `Customer ${letters.get(k) ?? '?'}`,
               name: named ? c.name : null,
               share: share(c.size),
               revenue: c.size.toFixed(),
@@ -429,14 +616,19 @@ export class VerifiedSourcesService {
           actorUserId: tenant.userId,
           action: unmasked > 0 ? 'disclosure.unmasked_read' : 'disclosure.viewed',
           targetType: 'connection',
-          targetId: `${connectionId} · ${stage}${unmasked > 0 ? ` · ${unmasked} named` : ''}`,
+          targetId: `${connectionId} · ${stage}${bid ? ` · bid ${bid.id}` : ''}${unmasked > 0 ? ` · ${unmasked} named` : ''}`,
           outcome: 'SUCCEEDED',
           requestId,
         });
+      const counterparties: DisclosureCounterparty[] = seller ? await this.counterpartiesOf(tx, dealId, sellerLed) : [];
+      const releaseLog: DisclosureReleaseView[] = seller ? await this.releaseLog(tx, dealId, connectionId) : [];
       return {
         connectionId,
         stage,
-        viewer: seller ? 'SELLER' : 'BUYER',
+        viewer: seller ? 'SELLER' : role === 'BIDDER' ? 'BIDDER' : 'BUYER',
+        bidId: bid?.id ?? null,
+        counterparties,
+        releases: releaseLog,
         revoked: connection.revokedAt
           ? {
               on: connection.revokedAt.toISOString().slice(0, 10),
@@ -480,11 +672,6 @@ export class VerifiedSourcesService {
         select: { initiatedBy: true, targetName: true },
       });
       if (!deal) throw new NotFoundException();
-      if (deal.initiatedBy === 'SELLER')
-        throw refused(
-          'SELLER_LED_NOT_YET',
-          'Forensics on a seller-led sale run per bid in a later release.',
-        );
       const connection = await this.verifiedConnection(tx, dealId, connectionId);
       return { deal, connection, records: await verifiedSources.records(tx, dealId, connectionId) };
     });
@@ -644,20 +831,14 @@ export class VerifiedSourcesService {
         organizationId: tenant.organizationId,
         dealId,
         connectionId,
-        connectorVersion: 'quickbooks-fixture-1',
+        connectorVersion: found.mode === 'LIVE' ? QUICKBOOKS_LIVE_VERSION : 'quickbooks-fixture-1',
         idempotencyKey: `verified-pull:${requestId}`,
         requestedBy: tenant.userId,
         correlationId: requestId,
       });
       return { connection: found, runId: requested.run.id };
     });
-    const company = (connection.config as { company?: unknown } | null)?.company;
-    if (connection.mode !== 'FIXTURE' || !isQuickBooksFixtureCompany(company))
-      throw refused(
-        'LIVE_CONSENT_NOT_CONFIGURED',
-        'QuickBooks sign-in is not set up for this environment yet.',
-      );
-    const transport = new QuickBooksFixtureTransport(company, { now: this.now });
+    const transport = this.transportFor(connection);
     await executeSyncRun(
       this.prisma,
       {
@@ -685,6 +866,64 @@ export class VerifiedSourcesService {
         requestId,
       }),
     );
+  }
+
+  /** The synthetic company a fixture names, or the live company through the seller's stored grant (refreshed at pull time). */
+  private transportFor(connection: { mode: string; config: unknown; credentialRef: string | null; externalAccountRef: string | null }) {
+    if (connection.mode === 'FIXTURE') {
+      const company = (connection.config as { company?: unknown } | null)?.company;
+      if (!isQuickBooksFixtureCompany(company)) throw refused('UNKNOWN_FIXTURE', 'Not a synthetic QuickBooks company.');
+      return new QuickBooksFixtureTransport(company, { now: this.now });
+    }
+    const live = this.requireLive();
+    if (!connection.credentialRef || !connection.externalAccountRef)
+      throw refused('CONSENT_REQUIRED', 'The seller needs to connect QuickBooks again.');
+    return new QuickBooksLiveTransport({
+      realmId: connection.externalAccountRef,
+      environment: live.quickBooks.environment,
+      accessToken: quickBooksAccessToken(live.quickBooks, live.secrets, connection.credentialRef, () => this.now().getTime()),
+      minorVersion: live.minorVersion,
+      now: this.now,
+      ...(live.fetch ? { fetch: live.fetch } : {}),
+    });
+  }
+
+  private requireLive() {
+    const live = this.deps.live;
+    if (!live)
+      throw refused('LIVE_CONSENT_NOT_CONFIGURED', 'QuickBooks sign-in is not set up for this environment yet.');
+    return live;
+  }
+
+  private callbackUrl(): string {
+    return `${this.requireLive().webOrigin.replace(/\/$/, '')}${QUICKBOOKS_CALLBACK_PATH}`;
+  }
+
+  private stateMac(payload: string): string {
+    return createHmac('sha256', this.requireLive().stateSecret).update(`verified-source-state:v2:${payload}`).digest('base64url');
+  }
+
+  private signState(state: ConsentState): string {
+    const payload = Buffer.from(JSON.stringify(state)).toString('base64url');
+    return `${payload}.${this.stateMac(payload)}`;
+  }
+
+  /** The state when its signature holds and it has not expired; null otherwise (never a reason why). */
+  private readState(text: string): ConsentState | null {
+    const [payload, signature, ...rest] = text.split('.');
+    if (!payload || !signature || rest.length > 0) return null;
+    const expected = Buffer.from(this.stateMac(payload));
+    const given = Buffer.from(signature);
+    if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
+    let state: ConsentState;
+    try {
+      state = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as ConsentState;
+    } catch {
+      return null;
+    }
+    if (state.k !== 'VERIFIED_SOURCE' || state.p !== 'quickbooks' || typeof state.e !== 'number' || state.e < this.now().getTime()) return null;
+    if (typeof state.d !== 'string' || (state.v !== 'PACT' && state.v !== 'RINSE')) return null;
+    return state;
   }
 
   /** The exact bodies, encrypted at rest under the pact's prefix. A store that cannot keep them leaves the key empty, shown on the provenance. */
@@ -889,36 +1128,95 @@ export class VerifiedSourcesService {
     return connection;
   }
 
+  /**
+   * The stage, derived from records, never typed. A buyer-led pact: the seller-recorded NDA and a
+   * countersigned letter with running exclusivity. A seller-led sale, per bid: the bid's own NDA
+   * acceptance, and LOI only for the bid the sale was awarded to (WON), while the pact's countersigned
+   * letter keeps exclusivity running.
+   */
   private async stageOf(
     tx: Parameters<Parameters<typeof withTenant>[2]>[0],
     dealId: string,
+    bid: { ndaAcceptedAt: Date | null; status: string } | null,
   ): Promise<DisclosureStage> {
-    const nda = await tx.pactNda.findFirst({
-      where: { dealId },
-      orderBy: { signedOn: 'asc' },
-      select: { signedOn: true },
-    });
-    const loi = await tx.loiVersion.findFirst({
-      where: { dealId, status: 'COUNTERSIGNED' },
-      orderBy: { countersignedAt: 'desc' },
-      select: { countersignedAt: true, exclusivityEndsAt: true },
-    });
+    const nda = bid
+      ? null
+      : await tx.pactNda.findFirst({
+          where: { dealId },
+          orderBy: { signedOn: 'asc' },
+          select: { signedOn: true },
+        });
+    const loi = !bid || bid.status === 'WON'
+      ? await tx.loiVersion.findFirst({
+          where: { dealId, status: 'COUNTERSIGNED' },
+          orderBy: { countersignedAt: 'desc' },
+          select: { countersignedAt: true, exclusivityEndsAt: true },
+        })
+      : null;
     return disclosureStage({
-      ndaAt: nda?.signedOn ?? null,
+      ndaAt: bid ? bid.ndaAcceptedAt : (nda?.signedOn ?? null),
       loiCountersignedAt: loi?.countersignedAt ?? null,
       exclusivityEndsAt: loi?.exclusivityEndsAt ?? null,
       now: this.now(),
     });
   }
 
+  private async bidOf(tx: Parameters<Parameters<typeof withTenant>[2]>[0], dealId: string, bidId: string) {
+    return tx.bid.findFirst({
+      where: { id: bidId, dealId },
+      select: { id: true, firmName: true, ndaAcceptedAt: true, status: true },
+    });
+  }
+
+  /** The seller's list: each bid and its stage on a sale, else the pact's one buyer. */
+  private async counterpartiesOf(
+    tx: Parameters<Parameters<typeof withTenant>[2]>[0],
+    dealId: string,
+    sellerLed: boolean,
+  ): Promise<DisclosureCounterparty[]> {
+    if (!sellerLed) return [{ bidId: null, label: 'The buyer', stage: await this.stageOf(tx, dealId, null) }];
+    // bounded: the bids on one sale, at most MAX_COUNTERPARTIES shown.
+    const bids = await tx.bid.findMany({
+      where: { dealId, status: { notIn: ['DECLINED', 'PASSED'] } },
+      orderBy: { createdAt: 'asc' },
+      select: { id: true, firmName: true, ndaAcceptedAt: true, status: true },
+      take: MAX_COUNTERPARTIES,
+    });
+    return Promise.all(bids.map(async (b) => ({ bidId: b.id, label: b.firmName, stage: await this.stageOf(tx, dealId, b) })));
+  }
+
+  private async releaseLog(
+    tx: Parameters<Parameters<typeof withTenant>[2]>[0],
+    dealId: string,
+    connectionId: string,
+  ): Promise<DisclosureReleaseView[]> {
+    const rows = await tx.disclosureRelease.findMany({
+      where: { dealId, connectionId },
+      orderBy: { releasedAt: 'desc' },
+      take: MAX_RELEASES_SHOWN,
+    });
+    const withdrawn = new Map(rows.filter((r) => r.withdrawsId).map((r) => [r.withdrawsId as string, r.releasedAt]));
+    return rows
+      .filter((r) => !r.withdrawsId)
+      .map((r) => ({
+        id: r.id,
+        bidId: r.bidId,
+        scope: r.scope === 'ALL' ? 'ALL' : 'RECORDS',
+        customers: r.recordKeys.length,
+        releasedAt: r.releasedAt.toISOString(),
+        withdrawnAt: withdrawn.get(r.id)?.toISOString() ?? null,
+      }));
+  }
+
   private async releasesOf(
     tx: Parameters<Parameters<typeof withTenant>[2]>[0],
     dealId: string,
     connectionId: string,
+    bidId: string | null,
   ): Promise<DisclosureRelease[]> {
-    // bounded: a seller's releases on one source are a handful of rows (each names up to 500 customers).
+    // bounded: a seller's releases on one source for one counterparty are a handful of rows (each names up to 500 customers).
     const rows = await tx.disclosureRelease.findMany({
-      where: { dealId, connectionId },
+      where: { dealId, connectionId, bidId },
       orderBy: { releasedAt: 'asc' },
     });
     const withdrawn = new Set(rows.filter((r) => r.withdrawsId).map((r) => r.withdrawsId));

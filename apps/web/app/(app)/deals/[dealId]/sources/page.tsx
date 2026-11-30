@@ -304,6 +304,19 @@ export default async function DealSourcesPage({
         </Card>
       ) : null}
 
+      <p className="text-sm text-muted-foreground">
+        <Slots
+          text={c.verified}
+          slots={{
+            link: (
+              <Link href={`/deals/${dealId}/sources/verified`} className="font-semibold text-indigo-ink hover:underline">
+                {c.verifiedLink}
+              </Link>
+            ),
+          }}
+        />
+      </p>
+
       {synthetic.kind === 'ok' && synthetic.data.allowed ? (
         <p className="text-sm text-muted-foreground">
           <Slots

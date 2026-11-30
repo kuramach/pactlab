@@ -1,6 +1,6 @@
 import { Module, type DynamicModule } from '@nestjs/common';
 import { DealAccess } from '../deals/deal-access';
-import { VerifiedSourcesController } from './verified-sources.controller';
+import { VerifiedSourceSignInsController, VerifiedSourcesController } from './verified-sources.controller';
 import {
   VERIFIED_SOURCE_DEPENDENCIES,
   VerifiedSourcesService,
@@ -13,7 +13,7 @@ export class VerifiedSourcesModule {
   static register(deps: VerifiedSourceDependencies): DynamicModule {
     return {
       module: VerifiedSourcesModule,
-      controllers: [VerifiedSourcesController],
+      controllers: [VerifiedSourcesController, VerifiedSourceSignInsController],
       providers: [
         VerifiedSourcesService,
         DealAccess,

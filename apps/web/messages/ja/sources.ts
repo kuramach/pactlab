@@ -21,6 +21,8 @@ export const sources: Localized<typeof source> = {
     upload: '{label}をアップロード',
     testing: 'テストですか?{link} — エンジニアリングタブを試すための架空の企業です。本番環境では利用できません。',
     syntheticLink: '合成コードと Jira データを接続',
+    verified: '{link}：売り手が会計システムを接続し、Pactlab が段階ごとに直接読み取ります。',
+    verifiedLink: '検証済みソース',
     connectedTitle: '接続済みのソース',
     emptyTitle: '接続済みのソースはまだありません',
     emptyDescription: '上のソースを接続して、エビデンスの収集を始めましょう。',

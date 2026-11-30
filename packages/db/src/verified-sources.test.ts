@@ -92,4 +92,36 @@ describe('verified sources: provenance, trust level and the seller-restricted wa
     await expect(executeSyncRun(db.prisma, { organizationId: a.organizationId, dealId: a.dealId, requestedBy: seller.userId, syncRunId: run.run.id }, source('200.00'))).rejects.toThrow(/disabled/);
     expect(await inTenant(a.context, (tx) => verifiedSources.records(tx, a.dealId, connectionId))).toHaveLength(1);
   });
+
+  it('stores pseudonyms once per counterparty; a bidder reads only its own bid, another tenant none (T-200b)', async () => {
+    const key = (n: number) => n.toString(16).padStart(24, '0');
+    const assign = (existing: ReadonlyMap<string, string>) => new Map([...existing, ...[1, 2].filter((n) => !existing.has(key(n))).map((n, i) => [key(n), String.fromCharCode(65 + existing.size + i)] as const)]);
+    const input = { organizationId: a.organizationId, dealId: a.dealId, connectionId, bidId: null };
+    const first = await inTenant(a.context, (tx) => verifiedSources.pseudonyms(tx, input, assign));
+    expect(Object.fromEntries(first)).toEqual({ [key(1)]: 'A', [key(2)]: 'B' });
+    // A second reader gets the stored letters back, whatever it would assign itself.
+    const again = await inTenant(seller.context, (tx) => verifiedSources.pseudonyms(tx, input, () => new Map([[key(1), 'Q'], [key(2), 'R']])));
+    expect(Object.fromEntries(again)).toEqual({ [key(1)]: 'A', [key(2)]: 'B' });
+    // A bid's map on a seller-led sale: its bidder reads it; another bidder and another tenant read nothing.
+    await db.owner.query(`UPDATE deals SET initiated_by = 'SELLER' WHERE id = $1`, [a.dealId]);
+    const bidRows: string[] = [];
+    const bidders: TenantContext[] = [];
+    for (const firm of ['One', 'Two']) {
+      const bidId = crypto.randomUUID();
+      bidRows.push(bidId);
+      await db.owner.query(`INSERT INTO bids (id, organization_id, deal_id, firm_name, created_by) VALUES ($1, $2, $3, $4, $5)`, [bidId, a.organizationId, a.dealId, `${firm} (synthetic)`, a.userId]);
+      const userId = crypto.randomUUID();
+      await db.owner.query(`INSERT INTO users (id, auth0_subject, display_name) VALUES ($1, $2, 'Bidder (synthetic)')`, [userId, `auth0|b-${userId.slice(-8)}`]);
+      await db.owner.query(`INSERT INTO deal_memberships (id, organization_id, deal_id, user_id, role, bid_id) VALUES ($1, $2, $3, $4, 'BIDDER', $5)`, [crypto.randomUUID(), a.organizationId, a.dealId, userId, bidId]);
+      bidders.push({ ...a.context, userId: userId as TenantContext['userId'], organizationRole: 'MEMBER' });
+    }
+    await inTenant(a.context, (tx) => verifiedSources.pseudonyms(tx, { ...input, bidId: bidRows[0]! }, assign));
+    const own = await inTenant(bidders[0]!, (tx) => tx.pseudonymMap.findMany({ where: { connectionId }, take: 10 }));
+    expect(own.map((r) => r.bidId)).toEqual([bidRows[0], bidRows[0]]);
+    expect(await inTenant(bidders[1]!, (tx) => tx.pseudonymMap.findMany({ where: { connectionId }, take: 10 }))).toEqual([]);
+    await expect(inTenant(bidders[1]!, (tx) => tx.pseudonymMap.create({ data: { id: crypto.randomUUID(), organizationId: a.organizationId, dealId: a.dealId, connectionId, bidId: bidRows[0]!, counterparty: bidRows[0]!, recordKey: key(9), letter: 'Z' } }))).rejects.toThrow();
+    expect(await inTenant(b.context, (tx) => tx.pseudonymMap.findMany({ where: { connectionId }, take: 10 }))).toEqual([]);
+    await expect(inTenant(a.context, (tx) => tx.pseudonymMap.create({ data: { id: crypto.randomUUID(), organizationId: a.organizationId, dealId: a.dealId, connectionId, bidId: null, counterparty: 'other', recordKey: key(9), letter: 'Z' } }))).rejects.toThrow();
+    await db.owner.query(`UPDATE deals SET initiated_by = 'BUYER' WHERE id = $1`, [a.dealId]);
+  });
 });

@@ -18,6 +18,8 @@ export const sources = {
     upload: 'Upload {label}',
     testing: 'Testing? {link} — invented companies for trying the Engineering tab; not available in production.',
     syntheticLink: 'Connect synthetic code and Jira data',
+    verified: '{link}: the seller connects its accounting system and Pactlab reads it directly, stage by stage.',
+    verifiedLink: 'Verified sources',
     connectedTitle: 'Connected sources',
     emptyTitle: 'No sources connected yet',
     emptyDescription: 'Connect the sources above to start collecting evidence.',
