@@ -9,6 +9,7 @@ import {
   CONFIRMATION_ENGINE_VERSION,
   claimedDate,
   confirmFigure,
+  confirmationOutcome,
   duplicatesWithDifferentFigures,
   isCounterpartyRole,
   metadataAnomalies,
@@ -24,6 +25,8 @@ import {
   type IntegritySignal,
   type ProposedFinding,
   type TenantContext,
+  type ThirdPartyAnswer,
+  type ConfirmationAnswer,
 } from '@pactlab/domain';
 import { PDFDocument } from 'pdf-lib';
 import { DealAccess } from '../deals/deal-access';
@@ -52,6 +55,8 @@ const MAX_CLAIM_SOURCES = 25;
 type IntegrityRecord = IntegritySignalView;
 
 const TOOL = { commitSha: null, toolName: 'pactlab-confirmation', toolVersion: CONFIRMATION_ENGINE_VERSION, rulesetVersion: null, path: null, lineStart: null, lineEnd: null } as const;
+/** What a run stores about an answer: never the request's address or figures beyond what the figure shows. */
+const answerOnly = (answer: ThirdPartyAnswer): ThirdPartyAnswer => ({ confirmationId: answer.confirmationId, counterparty: answer.counterparty, outcome: answer.outcome, evidenceItemId: answer.evidenceItemId, findingId: answer.findingId });
 const plain = (value: string) => value.replace(/\.0+$/, '').replace(/(\.\d*?)0+$/, '$1');
 
 /**
@@ -141,6 +146,7 @@ export class ConfirmationService {
       const inputs: FigureInput[] = [];
       const docSignals = (sources: readonly FigureSource[]) => [...new Set(sources.flatMap((item) => (item.documentId ? (integrity.byDocument.get(item.documentId) ?? []) : [])))];
       const names = await this.documentNames(tx, dealId);
+      const answers = await this.thirdPartyAnswers(tx, dealId);
       const pageSource = (citation: { documentId: string; pageNumber: number }): FigureSource => ({ kind: 'DOCUMENT_PAGE', label: `${names.get(citation.documentId) ?? 'Document'}, page ${citation.pageNumber}`, documentId: citation.documentId, pageNumber: citation.pageNumber, evidenceItemIds: [] });
 
       // (1) Claims: what the seller said, each with the evidence that bears on it.
@@ -177,6 +183,7 @@ export class ConfirmationService {
           claim: { status: claim.status, origin: claim.origin },
           integrity: docSignals(sources),
           findingId: claim.findings[0]?.id ?? null,
+          thirdParty: answers.filter((answer) => ids.includes(answer.evidenceItemId)).map(answerOnly),
         });
       }
 
@@ -221,7 +228,15 @@ export class ConfirmationService {
         const onPage = page?.text?.includes(item.citation.quote) ?? false;
         const stated = statedFigures(item.citation.quote);
         const amount = plain(item.amount);
-        const sources = [pageSource(item.citation)];
+        // A bank's own answer for this cash line: the same date, currency and figure the request stated (T-200m).
+        const matched =
+          item.kind === 'CASH'
+            ? answers.filter((answer) => answer.kind === 'BANK_BALANCE' && answer.asOf === item.asOf && answer.currency === item.currency && plain(answer.statedAmount) === amount)
+            : [];
+        const sources: FigureSource[] = [
+          pageSource(item.citation),
+          ...matched.map((answer) => ({ kind: 'EVIDENCE' as const, label: `Answered directly by ${answer.counterparty}`, documentId: null, pageNumber: null, evidenceItemIds: [answer.evidenceItemId] })),
+        ];
         inputs.push({
           key: `bridge:${item.id}`,
           kind: 'BRIDGE_LINE',
@@ -234,6 +249,7 @@ export class ConfirmationService {
           claim: null,
           integrity: docSignals(sources),
           findingId: null,
+          thirdParty: matched.map(answerOnly),
         });
       }
       return { inputs, integrity: integrity.signals };
@@ -254,6 +270,39 @@ export class ConfirmationService {
       await appendAuditEvent(tx, { organizationId: tenant.organizationId, dealId, actorUserId: tenant.userId, action: 'confirmation.run', targetType: 'confirmation_run', targetId: id, outcome: 'SUCCEEDED', requestId });
     });
     return this.view(tenant, dealId, requestId);
+  }
+
+  /**
+   * The pact's answered independent confirmations (T-200h, T-200m), read as agreeing or disagreeing with the
+   * figure they were asked about, each with its level-4 evidence and the draft a disagreement raised.
+   */
+  private async thirdPartyAnswers(tx: TransactionClient, dealId: string) {
+    // bounded: a pact's answered confirmation requests; a handful.
+    const rows = await tx.thirdPartyConfirmation.findMany({
+      where: { dealId, status: 'ANSWERED', answer: { in: ['AGREED', 'DISAGREED'] }, evidenceItemId: { not: null } },
+      orderBy: { answeredAt: 'asc' },
+      take: 200,
+    });
+    // bounded: at most one draft per request above.
+    const drafts = rows.length ? await tx.finding.findMany({ where: { dealId, fingerprint: { in: rows.map((row) => `confirmation:${row.id}`) } }, select: { id: true, fingerprint: true } }) : [];
+    const draftOf = new Map(drafts.map((draft) => [draft.fingerprint, draft.id]));
+    return rows.flatMap((row) => {
+      const outcome = confirmationOutcome({ statedAmount: row.statedAmount.toString(), answer: row.answer as ConfirmationAnswer, answerAmount: row.answerAmount?.toString() ?? null });
+      if (outcome.kind === 'DECLINED' || !row.evidenceItemId) return [];
+      return [
+        {
+          confirmationId: row.id,
+          counterparty: row.counterpartyName,
+          outcome: outcome.kind === 'DISAGREED' ? 'DISAGREES' : 'AGREES',
+          evidenceItemId: row.evidenceItemId,
+          findingId: draftOf.get(`confirmation:${row.id}`) ?? null,
+          kind: row.kind,
+          asOf: row.asOf ? row.asOf.toISOString().slice(0, 10) : null,
+          currency: row.currency,
+          statedAmount: row.statedAmount.toString(),
+        } satisfies ThirdPartyAnswer & Record<string, unknown>,
+      ];
+    });
   }
 
   /** An inconsistency, or a failed footing, becomes a DRAFT finding through the direction map; a person prices and decides it. */

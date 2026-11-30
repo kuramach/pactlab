@@ -207,6 +207,68 @@ describe('the clean team and independent confirmations (T-200h)', { timeout: 240
     expect((await call('other', 'GET', deal('/third-party-confirmations'))).status).toBe(404);
     const audit = await db.owner.query<{ action: string }>(`SELECT DISTINCT action FROM audit_events WHERE deal_id = $1 AND action LIKE 'third_party_confirmation.%'`, [a.dealId]);
     expect(audit.rows.map((r) => r.action)).toEqual(expect.arrayContaining(['third_party_confirmation.requested', 'third_party_confirmation.consented', 'third_party_confirmation.sent', 'third_party_confirmation.evidence_recorded']));
+    ids['disagreed'] = id;
+    ids['disagreedEvidence'] = buyerView.answer!.evidenceItemId!;
+  });
+
+  /** Proposes, consents, sends and answers one request; returns its id and evidence. */
+  async function answeredRequest(request: Body, answer: Body) {
+    const id = (await call('lead', 'POST', deal('/third-party-confirmations'), request)).body['id'] as string;
+    expect((await call('seller', 'POST', deal(`/third-party-confirmations/${id}/consent`), { decision: 'CONSENT' })).status).toBe(201);
+    expect((await call('lead', 'POST', deal(`/third-party-confirmations/${id}/send`))).status).toBe(201);
+    expect((await call(null, 'POST', `/v1/public/third-party-confirmations/${linkToken(mail.sent.at(-1))}`, answer)).status).toBe(200);
+    const view = (await confirmations('lead')).find((c) => c.id === id)!;
+    return { id, evidenceItemId: view.answer!.evidenceItemId! };
+  }
+  const draftOf = async (confirmationId: string) =>
+    (await db.owner.query<{ id: string; status: string; direction: number | null; evidence: string | null }>(
+      `SELECT f.id, f.status, f.direction, l.evidence_item_id AS evidence FROM findings f LEFT JOIN finding_evidence_links l ON l.finding_id = f.id WHERE f.deal_id = $1 AND f.fingerprint = $2`,
+      [a.dealId, `confirmation:${confirmationId}`],
+    )).rows;
+
+  it('drafts a cited finding when the counterparty disagrees beyond the tolerance, or declines; never when it agrees (T-200m)', async () => {
+    const [disagreed] = await draftOf(ids['disagreed']!);
+    expect(disagreed).toMatchObject({ status: 'DRAFT', direction: -1, evidence: ids['disagreedEvidence'] });
+    const finding = await call('lead', 'GET', deal(`/findings/${disagreed!.id}`));
+    expect(finding.status, finding.text).toBe(200);
+    expect(JSON.stringify(finding.body)).toContain('First Synthetic Bank did not confirm the stated balance');
+    // The seller never sees the buyer's draft.
+    expect([403, 404]).toContain((await call('seller', 'GET', deal(`/findings/${disagreed!.id}`))).status);
+    const base = { kind: 'CUSTOMER_REVENUE', periodStart: '2026-01-01', periodEnd: '2026-06-30', counterpartyEmail: 'ap@customer.example', contactSource: "Customer's accounts payable team, by phone", currency: 'USD', statedAmount: '84000' };
+    const declined = await answeredRequest({ ...base, counterpartyName: 'Customer 02 (synthetic)' }, { answer: 'DECLINED' });
+    expect((await draftOf(declined.id))[0]).toMatchObject({ status: 'DRAFT', direction: 0 });
+    const close = await answeredRequest({ ...base, counterpartyName: 'Customer 03 (synthetic)' }, { answer: 'DISAGREED', amount: '84200' });
+    expect(await draftOf(close.id)).toEqual([]);
+    const agreed = await answeredRequest({ ...base, counterpartyName: 'Customer 04 (synthetic)' }, { answer: 'AGREED' });
+    expect(await draftOf(agreed.id)).toEqual([]);
+    ids['agreedEvidence'] = agreed.evidenceItemId;
+    // Reading the list again drafts nothing twice.
+    await confirmations('lead');
+    expect(await draftOf(declined.id)).toHaveLength(1);
+  });
+
+  it("confirms the matching claim in the buyer's confirmation pass; a disagreement makes it inconsistent (T-200m)", async () => {
+    const claimFor = async (statement: string, evidenceItemId: string) => {
+      const created = await call('lead', 'POST', deal('/claims'), { statement, source: 'Management presentation (synthetic)' });
+      expect(created.status, created.text).toBe(201);
+      const id = (created.body['items'] as { id: string; statement: string }[]).find((claim) => claim.statement === statement)!.id;
+      const updated = await app.inject({
+        method: 'PUT',
+        url: deal(`/claims/${id}`),
+        headers: { authorization: `Bearer ${tokens['lead']!}` },
+        payload: { expectedVersion: 1, status: 'UNVERIFIED', rationale: 'Sent for independent confirmation (synthetic)', evidenceItemIds: [evidenceItemId] },
+      });
+      expect(updated.statusCode, updated.body).toBe(200);
+      return id;
+    };
+    const agreedClaim = await claimFor('Customer 04 billed 84,000 in H1 2026 (synthetic)', ids['agreedEvidence']!);
+    const disagreedClaim = await claimFor('Cash at the bank was 1,250,000 at 30 September 2026 (synthetic)', ids['disagreedEvidence']!);
+    const ran = await call('lead', 'POST', deal('/confirmation/run'));
+    expect(ran.status, ran.text).toBe(200);
+    const figures = ran.body['figures'] as { key: string; status: string; reason: string; findingId: string | null }[];
+    expect(figures.find((f) => f.key === `claim:${agreedClaim}`)).toMatchObject({ status: 'CONFIRMED', reason: 'Confirmed directly to the buyer by Customer 04 (synthetic).' });
+    const [draft] = await draftOf(ids['disagreed']!);
+    expect(figures.find((f) => f.key === `claim:${disagreedClaim}`)).toMatchObject({ status: 'INCONSISTENT', findingId: draft!.id });
   });
 
   it('closes a request past its 14 days, and a refused one is never sent', async () => {
