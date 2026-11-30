@@ -6,3 +6,7 @@ export * from './xero';
 export * from './xero.live';
 export * from './xero.fixture';
 export * from './xero.oauth';
+export * from './netsuite';
+export * from './netsuite.live';
+export * from './netsuite.fixture';
+export * from './netsuite.oauth';

@@ -1,5 +1,6 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query } from '@nestjs/common';
 import {
+  connectNetSuiteBodySchema,
   connectQuickBooksBodySchema,
   connectXeroBodySchema,
   disclosureQuerySchema,
@@ -9,6 +10,7 @@ import {
   recordNdaBodySchema,
   verifiedSourceConnectionParamsSchema,
   verifiedSourceParamsSchema,
+  type ConnectNetSuiteBody,
   type ConnectQuickBooksBody,
   type ConnectXeroBody,
   type DisclosureQuery,
@@ -61,6 +63,18 @@ export class VerifiedSourcesController {
     @Body(new ZodValidationPipe(connectXeroBodySchema)) body: ConnectXeroBody,
   ) {
     return this.service.connectXero(tenant, params.dealId, body, requestId);
+  }
+
+  /** A synthetic NetSuite account (T-200f); live NetSuite consent is T-200k. */
+  @Post('netsuite')
+  @HttpCode(201)
+  connectNetSuite(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(connectNetSuiteBodySchema)) body: ConnectNetSuiteBody,
+  ) {
+    return this.service.connectNetSuite(tenant, params.dealId, body, requestId);
   }
 
   /** The seller's consent at Intuit: returns Intuit's sign-in page (opened in the browser, or the system browser from Rinse). */
