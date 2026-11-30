@@ -82,6 +82,7 @@ import { ConfirmationModule } from './confirmation/confirmation.module';
 import { SellerModule } from './seller/seller.module';
 import { StructuringModule } from './structuring/structuring.module';
 import { VerifiedSourcesModule } from './verified-sources/verified-sources.module';
+import { PactEndModule } from './deals/pact-end';
 import type { VerifiedSourceDependencies } from './verified-sources/verified-sources.service';
 import { BillingModule } from './billing/billing.module';
 import { ResellersModule } from './resellers/resellers.module';
@@ -144,7 +145,7 @@ export interface AppDependencies {
    */
   emailLogin?: { tokenSecret: string; emailSender?: EmailSender; webauthn?: WebAuthnRelyingParty };
   /** Verified sources (T-200): the pseudonym key secret when email login is not mounted, and a test clock. */
-  verifiedSources?: { keySecret?: string; now?: () => Date; live?: VerifiedSourceDependencies['live'] };
+  verifiedSources?: { keySecret?: string; now?: () => Date; live?: VerifiedSourceDependencies['live']; plaid?: VerifiedSourceDependencies['plaid'] };
   /** SES delivery events (T-109): the SNS topic's verifier; absent, the endpoint refuses every message. */
   emailEvents?: { verifier: SnsVerifier | null };
   /**
@@ -330,6 +331,8 @@ export class AppModule {
       module: AppModule,
       imports: [
         InfrastructureModule.register(deps, identityVerifier, apiTokens),
+        // What must stop when a pact ends: a verified bank feed is removed at Plaid (T-200d).
+        PactEndModule,
         ResellersModule.register({
           payouts: deps.resellers?.payouts ?? new FixturePayoutProvider(`${webOrigin}/reseller/connect/fixture`),
           emailSender: deps.emailLogin?.emailSender ?? null,
@@ -438,7 +441,7 @@ export class AppModule {
         // Seller pre-sale structuring readiness (T-122): the seller's party only; its evidence is stored apart from the document library.
         StructuringModule.register({ objectStore: deps.documents?.objectStore ?? new UnavailableObjectStore(), scanner: deps.documents?.malwareScanner ?? new UnavailableMalwareScanner() }),
         // Verified source extraction (T-200): seller-granted server-to-server pulls, forensics and staged disclosure.
-        VerifiedSourcesModule.register({ store: deps.documents?.objectStore ?? new UnavailableObjectStore(), keySecret: deps.verifiedSources?.keySecret ?? deps.emailLogin?.tokenSecret ?? LOCAL_DISCLOSURE_KEY, ...(deps.verifiedSources?.now ? { now: deps.verifiedSources.now } : {}), live: deps.verifiedSources?.live ?? null }),
+        VerifiedSourcesModule.register({ store: deps.documents?.objectStore ?? new UnavailableObjectStore(), keySecret: deps.verifiedSources?.keySecret ?? deps.emailLogin?.tokenSecret ?? LOCAL_DISCLOSURE_KEY, ...(deps.verifiedSources?.now ? { now: deps.verifiedSources.now } : {}), live: deps.verifiedSources?.live ?? null, plaid: deps.verifiedSources?.plaid ?? null }),
         BrandModule.register({ store: deps.documents?.objectStore ?? new UnavailableObjectStore(), fetcher: deps.webFetcher ?? new HttpsWebFetcher() }),
         FeatureCardsModule,
         SupportChatModule.register({

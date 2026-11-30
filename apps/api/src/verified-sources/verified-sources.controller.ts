@@ -1,5 +1,11 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query } from '@nestjs/common';
 import {
+  completeBankLinkBodySchema,
+  connectBankBodySchema,
+  startBankLinkBodySchema,
+  type CompleteBankLinkBody,
+  type ConnectBankBody,
+  type StartBankLinkBody,
   connectQuickBooksBodySchema,
   disclosureQuerySchema,
   disclosureReleaseBodySchema,
@@ -58,6 +64,51 @@ export class VerifiedSourcesController {
     @Body(new ZodValidationPipe(startQuickBooksConsentBodySchema)) body: StartQuickBooksConsentBody,
   ) {
     return this.service.startConsent(tenant, params.dealId, body, requestId);
+  }
+
+  /** A synthetic bank (fixture mode): connected and pulled at once. */
+  @Post('bank')
+  @HttpCode(201)
+  connectBank(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(connectBankBodySchema)) body: ConnectBankBody,
+  ) {
+    return this.service.connectBank(tenant, params.dealId, body, requestId);
+  }
+
+  /** The seller's own bank: Plaid's Link token for the seller's browser. */
+  @Post('bank/start')
+  startBank(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(startBankLinkBodySchema)) body: StartBankLinkBody,
+  ) {
+    return this.service.startBankLink(tenant, params.dealId, body, requestId);
+  }
+
+  /** Link finished in the seller's browser: its public token, exchanged server side. */
+  @Post('bank/complete')
+  @HttpCode(201)
+  completeBank(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(completeBankLinkBodySchema)) body: CompleteBankLinkBody,
+  ) {
+    return this.service.completeBankLink(tenant, params.dealId, body, requestId);
+  }
+
+  /** The buyer side compares the bank with the ledger and with Stripe, by quarter. */
+  @Post('triangulate')
+  triangulate(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+  ) {
+    return this.service.runTriangulation(tenant, params.dealId, requestId);
   }
 
   @Post('nda')

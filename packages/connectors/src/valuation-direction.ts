@@ -2,6 +2,7 @@ import type { FindingDomain, ValuationDirection } from '@pactlab/domain';
 import { CODE_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE, ISSUE_LINK_EVIDENCE_TYPE, PULL_REQUEST_EVIDENCE_TYPE, REPOSITORY_HEAD_EVIDENCE_TYPE } from './github/evidence';
 import { DELIVERY_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE, JIRA_ISSUE_EVIDENCE_TYPE, JIRA_SPRINT_EVIDENCE_TYPE } from './jira/evidence';
 import { DEPENDENCY_ALERT_EVIDENCE_TYPE } from './mcp/evidence-types';
+import { BANK_ACCOUNT_EVIDENCE, BANK_TRANSACTION_EVIDENCE } from './bank/plaid';
 import { LEDGER_COMPANY_EVIDENCE, LEDGER_TRANSACTION_EVIDENCE } from './ledger/quickbooks';
 import { INVOICE_LINE_EVIDENCE_TYPE } from './stripe/invoice-line';
 
@@ -124,6 +125,19 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
     { signal: 'company-age', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
     // The ledger's legal name or tax id is not the target's.
     { signal: 'identity', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+  ],
+  // The seller's bank feed (T-200d): its deposits are compared with the ledger and with Stripe, never priced by themselves.
+  [BANK_ACCOUNT_EVIDENCE]: [
+    {
+      signal: 'account-on-file',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'An account is the place deposits are read from; its mask and owner names never move value by themselves.',
+    },
+  ],
+  [BANK_TRANSACTION_EVIDENCE]: [
+    { signal: 'triangulation-mismatch', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
   ],
   [LEDGER_TRANSACTION_EVIDENCE]: [
     { signal: 'posting-lag', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
@@ -727,6 +741,8 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
 export const ADAPTER_EVIDENCE_TYPES = [
   LEDGER_COMPANY_EVIDENCE,
   LEDGER_TRANSACTION_EVIDENCE,
+  BANK_ACCOUNT_EVIDENCE,
+  BANK_TRANSACTION_EVIDENCE,
   FORENSIC_RESULT_EVIDENCE_TYPE,
   REPOSITORY_HEAD_EVIDENCE_TYPE,
   CODE_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE,

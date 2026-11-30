@@ -19,6 +19,7 @@ import { PRISMA } from '../tokens';
 import { PhasesService } from '../phases/phases.service';
 import { memberAddedNotice } from '../notifications/notices';
 import { DealAccess } from './deal-access';
+import { PactEndHooks } from './pact-end';
 import type {
   AddMemberCommand,
   CreateDealCommand,
@@ -49,6 +50,7 @@ export class DealsService {
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(DealAccess) private readonly access: DealAccess,
     @Optional() @Inject(PhasesService) private readonly phases: PhasesService | null,
+    @Optional() @Inject(PactEndHooks) private readonly pactEnd?: PactEndHooks,
   ) {}
 
   /** Summaries for some deal rows: parties, the buyer-side asking price, and the caller's role. */
@@ -159,6 +161,9 @@ export class DealsService {
     if (!deal) throw new NotFoundException();
     // Closing opens Post-Close: its registers come from diligence output, by reference.
     if (command.stage === 'CLOSED' && this.phases) await this.phases.generatePostClose(tenant, dealId, requestId);
+    // A closed or withdrawn pact needs no bank feed: it is removed at Plaid so its monthly billing stops (T-200d).
+    if (command.stage === 'CLOSED') await this.pactEnd?.run(tenant, dealId, 'CLOSED', requestId);
+    else if (command.status === 'ARCHIVED') await this.pactEnd?.run(tenant, dealId, 'WITHDRAWN', requestId);
     return toSummary(deal);
   }
 

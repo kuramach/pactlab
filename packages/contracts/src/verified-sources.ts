@@ -40,6 +40,52 @@ export interface QuickBooksConsentResult {
   readonly connectionId: string;
 }
 
+/**
+ * The bank feed (T-200d): a synthetic bank (fixture), or the seller's own bank through Plaid Link. Link runs
+ * in the seller's browser; its public token is exchanged server side and the access token kept only in the
+ * credential store.
+ */
+export const connectBankBodySchema = z.strictObject({
+  bank: z.string().min(1).max(60),
+  via: z.enum(['RINSE', 'PACT']).default('PACT'),
+});
+export type ConnectBankBody = z.infer<typeof connectBankBodySchema>;
+
+export const startBankLinkBodySchema = z.strictObject({ via: z.enum(['RINSE', 'PACT']).default('PACT') });
+export type StartBankLinkBody = z.infer<typeof startBankLinkBodySchema>;
+
+export interface BankLinkStart {
+  /** Plaid's Link token for the seller's browser; short-lived, never stored. */
+  readonly linkToken: string;
+  readonly expiresAt: string | null;
+}
+
+export const completeBankLinkBodySchema = z.strictObject({
+  publicToken: z.string().regex(/^public-[a-z]+-[0-9A-Za-z-]{8,200}$/),
+  via: z.enum(['RINSE', 'PACT']).default('PACT'),
+});
+export type CompleteBankLinkBody = z.infer<typeof completeBankLinkBodySchema>;
+
+/** One comparison of independent systems by quarter (ledger ↔ bank, Stripe ↔ bank). */
+export interface TriangulationView {
+  readonly key: string;
+  readonly outcome: 'PASS' | 'FLAG' | 'NOT_AVAILABLE';
+  readonly title: string;
+  readonly detail: string;
+  readonly period: string | null;
+  readonly periods: readonly { readonly period: string; readonly left: string; readonly right: string; readonly delta: string; readonly within: boolean }[];
+}
+
+export interface TriangulationRun {
+  readonly results: readonly TriangulationView[];
+  readonly drafted: number;
+  readonly existing: number;
+}
+
+/** An operator sets how many bank accounts one pact of an organization may connect (Plaid bills each a month). */
+export const bankAccountCapBodySchema = z.strictObject({ cap: z.number().int().min(1).max(25) });
+export type BankAccountCapBody = z.infer<typeof bankAccountCapBodySchema>;
+
 export const recordNdaBodySchema = z.strictObject({ signedOn: z.iso.date() });
 export type RecordNdaBody = z.infer<typeof recordNdaBodySchema>;
 
@@ -54,6 +100,8 @@ export type DisclosureReleaseBody = z.infer<typeof disclosureReleaseBodySchema>;
 export interface VerifiedSourceView {
   readonly id: string;
   readonly provider: string;
+  /** A ledger (QuickBooks) or a bank feed (Plaid). */
+  readonly kind: 'LEDGER' | 'BANK';
   readonly displayName: string;
   readonly mode: 'FIXTURE' | 'LIVE';
   readonly connectedVia: 'RINSE' | 'PACT';
@@ -80,6 +128,13 @@ export interface VerifiedSourcesList {
   readonly liveConsent: boolean;
   /** Whether the caller may connect, pull, revoke and release (the seller's party). */
   readonly canManage: boolean;
+  /** Whether this environment can take a live bank connection through Plaid Link. */
+  readonly bankLink: boolean;
+  /** Bank accounts this pact may connect, and how many are connected now (revoked ones excluded). */
+  readonly bankAccountCap: number;
+  readonly bankAccountsConnected: number;
+  /** Whether the caller may run the bank comparisons (the buyer side). */
+  readonly canTriangulate: boolean;
 }
 
 /** A counterparty and the stage it is at, for the seller. */
@@ -111,7 +166,15 @@ export interface VerifiedSourceDisclosureView {
   /** For the seller: the release log. Empty for anyone else. */
   readonly releases: readonly DisclosureReleaseView[];
   readonly revoked: { readonly on: string; readonly label: string } | null;
-  readonly trust: { readonly level: 4; readonly label: string; readonly triangulated: readonly string[] };
+  readonly kind: 'LEDGER' | 'BANK';
+  /** Level 5 while the latest comparison with an independent system agrees; a later mismatch takes it away. */
+  readonly trust: { readonly level: 4 | 5; readonly label: string; readonly triangulated: readonly string[] };
+  /** A bank feed: accounts by the bank's mask only (after the NDA), and deposits by year at every stage. */
+  readonly bank: {
+    readonly accountCount: number;
+    readonly accounts: readonly { readonly label: string; readonly type: string | null }[];
+    readonly depositsByYear: readonly { readonly year: string; readonly amount: string }[];
+  } | null;
   /** Aggregates every stage shows. */
   readonly revenueByYear: readonly { readonly year: string; readonly amount: string }[];
   readonly concentration: { readonly customers: number; readonly largest: string; readonly top5: string; readonly top10: string };
