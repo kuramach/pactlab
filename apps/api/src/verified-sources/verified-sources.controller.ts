@@ -1,13 +1,19 @@
-import { Body, Controller, Get, HttpCode, Inject, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query } from '@nestjs/common';
 import {
   connectQuickBooksBodySchema,
+  disclosureQuerySchema,
   disclosureReleaseBodySchema,
+  quickBooksCallbackBodySchema,
+  startQuickBooksConsentBodySchema,
   recordNdaBodySchema,
   verifiedSourceConnectionParamsSchema,
   verifiedSourceParamsSchema,
   type ConnectQuickBooksBody,
+  type DisclosureQuery,
   type DisclosureReleaseBody,
+  type QuickBooksCallbackBody,
   type RecordNdaBody,
+  type StartQuickBooksConsentBody,
 } from '@pactlab/contracts';
 import type { TenantContext } from '@pactlab/domain';
 import { Tenant } from '../auth/tenant.decorator';
@@ -41,6 +47,17 @@ export class VerifiedSourcesController {
     @Body(new ZodValidationPipe(connectQuickBooksBodySchema)) body: ConnectQuickBooksBody,
   ) {
     return this.service.connect(tenant, params.dealId, body, requestId);
+  }
+
+  /** The seller's consent at Intuit: returns Intuit's sign-in page (opened in the browser, or the system browser from Rinse). */
+  @Post('quickbooks/start')
+  start(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(startQuickBooksConsentBodySchema)) body: StartQuickBooksConsentBody,
+  ) {
+    return this.service.startConsent(tenant, params.dealId, body, requestId);
   }
 
   @Post('nda')
@@ -86,8 +103,9 @@ export class VerifiedSourcesController {
     @Tenant() tenant: TenantContext,
     @RequestId() requestId: string,
     @Param(new ZodValidationPipe(verifiedSourceConnectionParamsSchema)) params: ConnectionParams,
+    @Query(new ZodValidationPipe(disclosureQuerySchema)) query: DisclosureQuery,
   ) {
-    return this.service.disclosure(tenant, params.dealId, params.connectionId, requestId);
+    return this.service.disclosure(tenant, params.dealId, params.connectionId, query, requestId);
   }
 
   @Post(':connectionId/releases')
@@ -99,5 +117,23 @@ export class VerifiedSourcesController {
     @Body(new ZodValidationPipe(disclosureReleaseBodySchema)) body: DisclosureReleaseBody,
   ) {
     return this.service.release(tenant, params.dealId, params.connectionId, body, requestId);
+  }
+}
+
+/**
+ * Intuit's one registered callback (T-200b): the web app relays `code`, `state` and `realmId` here
+ * server-side, under the seller's own session. The signed state names the pact.
+ */
+@Controller('v1/verified-source-sign-ins/quickbooks')
+export class VerifiedSourceSignInsController {
+  constructor(@Inject(VerifiedSourcesService) private readonly service: VerifiedSourcesService) {}
+
+  @Post('callback')
+  callback(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Body(new ZodValidationPipe(quickBooksCallbackBodySchema)) body: QuickBooksCallbackBody,
+  ) {
+    return this.service.completeConsent(tenant, body, requestId);
   }
 }

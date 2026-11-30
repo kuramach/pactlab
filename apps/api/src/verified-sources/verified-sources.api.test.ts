@@ -164,7 +164,7 @@ describe('verified source extraction: the ledger (T-200)', { timeout: 240_000 },
           company: 'northwind-cooked',
         })
       ).body['code'],
-    ).toBe('LIVE_CONSENT_NOT_CONFIGURED');
+    ).toBe('USE_CONSENT');
     const connected = await call('seller', 'POST', deal('/verified-sources/quickbooks'), {
       company: 'northwind-cooked',
     });

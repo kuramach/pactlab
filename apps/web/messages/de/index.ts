@@ -27,6 +27,7 @@ import { foresight } from './foresight';
 import { engineering } from './engineering';
 import { documents } from './documents';
 import { spv } from './spv';
+import { verifiedSources } from './verifiedSources';
 import { energy } from './energy';
 import { healthcare } from './healthcare';
 import { catalog } from './catalog';
@@ -66,4 +67,4 @@ import { settings } from './settings';
 import { shell } from './shell';
 
 /** German (T-172 pilot): machine-made, awaiting a native speaker's review (docs/runbooks/app-translations.md). */
-export const de: Localized<Messages> = { admin, appHome, appSettings, appShell, audit, comparables, dealsHub, designSystem, developers, notificationsInbox, pactWizard, reports, valuation, sources, finances, qoe, documents, engineering, spv, energy, healthcare, catalog, ecommerce, telecom, syndication, pharma, foresight, regulatory, screening, criticals, confirmation, seller, structuring, claims, featureRequests, team, terms, ic, loi, closing, listing, services, fintech, financing, clinics, bid, bidders, raise, evidence, postClose, property, suggestions, sign, common, pact, home, findings, settings, profile, shell, notices, consolePricing, reseller, marketing };
+export const de: Localized<Messages> = { admin, appHome, appSettings, appShell, audit, comparables, dealsHub, designSystem, developers, notificationsInbox, pactWizard, reports, valuation, sources, finances, qoe, documents, engineering, spv, verifiedSources, energy, healthcare, catalog, ecommerce, telecom, syndication, pharma, foresight, regulatory, screening, criticals, confirmation, seller, structuring, claims, featureRequests, team, terms, ic, loi, closing, listing, services, fintech, financing, clinics, bid, bidders, raise, evidence, postClose, property, suggestions, sign, common, pact, home, findings, settings, profile, shell, notices, consolePricing, reseller, marketing };

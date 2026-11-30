@@ -5265,9 +5265,31 @@ model DisclosureRelease {
   recordKeys     String[] @map("record_keys")
   /// Set on a withdrawal: the release it withdraws.
   withdrawsId    String?  @map("withdraws_id") @db.Uuid
+  /// T-200b: on a seller-led sale, the bid the release is for; null is the pact's buyer.
+  bidId          String?  @map("bid_id") @db.Uuid
   releasedBy     String   @map("released_by") @db.Uuid
   releasedAt     DateTime @default(now()) @map("released_at") @db.Timestamptz(3)
 
   @@index([organizationId, dealId, connectionId, releasedAt], map: "disclosure_releases_deal_idx")
   @@map("disclosure_releases")
+}
+
+/// T-200b (ADR 0078 §4): the letter a customer was given at first disclosure, per counterparty. Insert-only.
+model PseudonymMap {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  connectionId   String   @map("connection_id") @db.Uuid
+  /// The bid on a seller-led sale; null for the pact's buyer.
+  bidId          String?  @map("bid_id") @db.Uuid
+  /// The bid id, or PACT.
+  counterparty   String
+  /// Opaque per-pact key of the record (never a provider id).
+  recordKey      String   @map("record_key")
+  letter         String
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([organizationId, dealId, connectionId, counterparty, recordKey], map: "pseudonym_maps_record_key")
+  @@unique([organizationId, dealId, connectionId, counterparty, letter], map: "pseudonym_maps_letter_key")
+  @@map("pseudonym_maps")
 }

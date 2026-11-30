@@ -9,7 +9,7 @@ import { z } from 'zod';
 export const verifiedSourceParamsSchema = z.strictObject({ dealId: z.uuid() });
 export const verifiedSourceConnectionParamsSchema = z.strictObject({ dealId: z.uuid(), connectionId: z.uuid() });
 
-/** Slice 1 connects the synthetic QuickBooks companies; the live consent flow is the next slice. */
+/** The synthetic QuickBooks companies (fixture mode, local and dev); a live connection goes through consent below. */
 export const connectQuickBooksBodySchema = z.strictObject({
   mode: z.enum(['FIXTURE', 'LIVE']).default('FIXTURE'),
   company: z.string().min(1).max(60),
@@ -17,12 +17,36 @@ export const connectQuickBooksBodySchema = z.strictObject({
 });
 export type ConnectQuickBooksBody = z.infer<typeof connectQuickBooksBodySchema>;
 
+/** Start the seller's consent at Intuit (T-200b): Pactlab returns Intuit's sign-in page with a signed state. */
+export const startQuickBooksConsentBodySchema = z.strictObject({ via: z.enum(['RINSE', 'PACT']).default('PACT') });
+export type StartQuickBooksConsentBody = z.infer<typeof startQuickBooksConsentBodySchema>;
+
+export interface QuickBooksConsentStart {
+  readonly authorizeUrl: string;
+  /** When the signed state stops being accepted. */
+  readonly expiresAt: string;
+}
+
+/** What Intuit appends to the registered callback, relayed by the web app server-side. */
+export const quickBooksCallbackBodySchema = z.strictObject({
+  code: z.string().min(1).max(2000),
+  state: z.string().min(1).max(4000),
+  realmId: z.string().regex(/^\d{1,30}$/),
+});
+export type QuickBooksCallbackBody = z.infer<typeof quickBooksCallbackBodySchema>;
+
+export interface QuickBooksConsentResult {
+  readonly dealId: string;
+  readonly connectionId: string;
+}
+
 export const recordNdaBodySchema = z.strictObject({ signedOn: z.iso.date() });
 export type RecordNdaBody = z.infer<typeof recordNdaBodySchema>;
 
+/** On a seller-led sale a release names the bid it is for; on a buyer-led pact it names none. */
 export const disclosureReleaseBodySchema = z.union([
-  z.strictObject({ scope: z.literal('ALL'), withdraws: z.undefined().optional(), customerKeys: z.undefined().optional() }),
-  z.strictObject({ scope: z.literal('RECORDS'), customerKeys: z.array(z.string().regex(/^[0-9a-f]{24}$/)).min(1).max(500), withdraws: z.undefined().optional() }),
+  z.strictObject({ scope: z.literal('ALL'), bidId: z.uuid().optional(), withdraws: z.undefined().optional(), customerKeys: z.undefined().optional() }),
+  z.strictObject({ scope: z.literal('RECORDS'), bidId: z.uuid().optional(), customerKeys: z.array(z.string().regex(/^[0-9a-f]{24}$/)).min(1).max(500), withdraws: z.undefined().optional() }),
   z.strictObject({ scope: z.literal('WITHDRAW'), withdraws: z.uuid(), customerKeys: z.undefined().optional() }),
 ]);
 export type DisclosureReleaseBody = z.infer<typeof disclosureReleaseBodySchema>;
@@ -46,10 +70,46 @@ export interface VerifiedSourceView {
 
 export const disclosureStageSchema = z.enum(DISCLOSURE_STAGES);
 
+/** The seller previews one counterparty's view: a bid on a seller-led sale (`?bidId=`). */
+export const disclosureQuerySchema = z.strictObject({ bidId: z.uuid().optional() });
+export type DisclosureQuery = z.infer<typeof disclosureQuerySchema>;
+
+export interface VerifiedSourcesList {
+  readonly items: readonly VerifiedSourceView[];
+  /** Whether this environment can take a live QuickBooks sign-in (client set and a credential store). */
+  readonly liveConsent: boolean;
+  /** Whether the caller may connect, pull, revoke and release (the seller's party). */
+  readonly canManage: boolean;
+}
+
+/** A counterparty and the stage it is at, for the seller. */
+export interface DisclosureCounterparty {
+  /** The bid on a seller-led sale; null for the pact's buyer. */
+  readonly bidId: string | null;
+  readonly label: string;
+  readonly stage: DisclosureStage;
+}
+
+/** One release the seller made, for the release log. */
+export interface DisclosureReleaseView {
+  readonly id: string;
+  readonly bidId: string | null;
+  readonly scope: 'ALL' | 'RECORDS';
+  readonly customers: number;
+  readonly releasedAt: string;
+  readonly withdrawnAt: string | null;
+}
+
 export interface VerifiedSourceDisclosureView {
   readonly connectionId: string;
   readonly stage: DisclosureStage;
-  readonly viewer: 'SELLER' | 'BUYER';
+  readonly viewer: 'SELLER' | 'BUYER' | 'BIDDER';
+  /** Whose view this is: the pact's buyer (null) or one bid. */
+  readonly bidId: string | null;
+  /** For the seller: every counterparty and its stage. Empty for anyone else. */
+  readonly counterparties: readonly DisclosureCounterparty[];
+  /** For the seller: the release log. Empty for anyone else. */
+  readonly releases: readonly DisclosureReleaseView[];
   readonly revoked: { readonly on: string; readonly label: string } | null;
   readonly trust: { readonly level: 4; readonly label: string; readonly triangulated: readonly string[] };
   /** Aggregates every stage shows. */
