@@ -9,6 +9,9 @@ export const appShell = {
     keepWorking: '. You can keep working, or try again.',
     tryAgain: 'Try again',
     tellUs: 'Tell us what you were doing',
+    updatedTitle: 'Pactlab was updated.',
+    updatedBody: 'This page was opened on an earlier version, so that action could not run. Nothing was saved. Refresh, then try it again.',
+    refresh: 'Refresh',
   },
   bugReporter: {
     button: 'Report a bug',

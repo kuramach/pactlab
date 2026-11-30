@@ -8,6 +8,7 @@ import { HttpException } from '@nestjs/common';
 import { AdminService } from './admin/admin.service';
 import type { AuthenticatedRequest } from './auth/auth.guard';
 import { ProblemDetailsFilter } from './common/problem-details.filter';
+import { closeConnectionsWhenDraining } from './common/graceful-shutdown';
 
 export async function createApp(deps: AppDependencies, options: { webOrigin?: string } = {}): Promise<NestFastifyApplication> {
   const adapter = new FastifyAdapter({
@@ -16,6 +17,8 @@ export async function createApp(deps: AppDependencies, options: { webOrigin?: st
     bodyLimit: 1_048_576,
     logger: false,
   });
+  // Graceful drains (T-205): while shutting down for a release, answered connections close, so the task exits promptly.
+  closeConnectionsWhenDraining(adapter.getInstance());
   // Import uploads (CSV, TSV or Excel) arrive as the raw file with their own, larger limit; every other body stays at 1 MB.
   adapter
     .getInstance()

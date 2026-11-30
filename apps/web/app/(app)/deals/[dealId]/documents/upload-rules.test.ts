@@ -33,3 +33,36 @@ describe('PowerPoint and images (T-121)', () => {
     expect(UPLOAD_PROBLEMS.type).toContain('save them as .docx, .xlsx or .pptx');
   });
 });
+
+import { withOneRetry } from './upload-rules';
+
+describe('a cut-off upload is tried once more (T-205)', () => {
+  const failed = (r: string) => r === 'failed';
+  it('retries once after a dropped connection, and says so', async () => {
+    let calls = 0;
+    const retried: string[] = [];
+    const result = await withOneRetry(
+      async () => {
+        calls += 1;
+        if (calls === 1) throw new TypeError('fetch failed');
+        return 'ok';
+      },
+      failed,
+      () => retried.push('retrying'),
+    );
+    expect(result).toBe('ok');
+    expect(calls).toBe(2);
+    expect(retried).toEqual(['retrying']);
+  });
+  it('gives up after the second failure, with nothing hidden', async () => {
+    let calls = 0;
+    const result = await withOneRetry(async () => (calls += 1, 'failed'), failed, () => undefined);
+    expect(result).toBeNull();
+    expect(calls).toBe(2);
+  });
+  it('never retries a success or a refusal', async () => {
+    let calls = 0;
+    expect(await withOneRetry(async () => (calls += 1, 'rejected'), failed, () => undefined)).toBe('rejected');
+    expect(calls).toBe(1);
+  });
+});
