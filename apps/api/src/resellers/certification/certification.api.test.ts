@@ -124,7 +124,14 @@ describe('reseller certification', () => {
     const session = new URL(checkout.body['url'] as string).searchParams.get('session') ?? '';
     for (const delivery of billing.complete(session)) expect((await webhook(delivery)).status).toBe(200);
   }
-  const commissions = async (token: string) => ((await call('GET', '/v1/reseller/statement', undefined, token)).body['lines'] as { kind: string }[]).filter((line) => line.kind === 'COMMISSION').length;
+  // Commissions accrue at real time while the statement defaults to the test clock's month; the clock runs 25 h ahead,
+  // so near a month end the two differ (failed on 2026-11-29 at 23:5x UTC). Count both months.
+  const commissions = async (token: string) => {
+    const periods = [...new Set([new Date(), now].map((at) => at.toISOString().slice(0, 7)))];
+    let count = 0;
+    for (const period of periods) count += ((await call('GET', `/v1/reseller/statement?period=${period}`, undefined, token)).body['lines'] as { kind: string }[]).filter((line) => line.kind === 'COMMISSION').length;
+    return count;
+  };
   const tag = async (code: string, token: string) => (await call('POST', '/v1/billing/partner', { code }, token)).body['outcome'];
   const codeActive = async (code: string) => (await call('GET', `/v1/public/reseller-codes/${code}`)).body['active'];
 
