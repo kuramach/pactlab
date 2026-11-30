@@ -3,6 +3,7 @@ import { CODE_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE, ISSUE_LINK_EVIDENCE_TYPE, PULL
 import { DELIVERY_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE, JIRA_ISSUE_EVIDENCE_TYPE, JIRA_SPRINT_EVIDENCE_TYPE } from './jira/evidence';
 import { DEPENDENCY_ALERT_EVIDENCE_TYPE } from './mcp/evidence-types';
 import { LEDGER_COMPANY_EVIDENCE, LEDGER_TRANSACTION_EVIDENCE } from './ledger/quickbooks';
+import { LEDGER_HISTORY_EVIDENCE } from './ledger/xero';
 import { INVOICE_LINE_EVIDENCE_TYPE } from './stripe/invoice-line';
 
 /** A forensic check over a verified pull (T-200): the buyer-side evidence its draft cites. */
@@ -138,6 +139,16 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
       rationale: 'A first-digit screen is a question for the seller, never proof; pricing tiers and fixed fees can produce it honestly.',
     },
   ],
+  // An invoice's edit trail (Xero `/History`, T-200e): read and kept, but no edit check is defined over it yet.
+  [LEDGER_HISTORY_EVIDENCE]: [
+    {
+      signal: 'edit-activity',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'History entries are what changed and when; until a versioned edit check reads them they draft nothing.',
+    },
+  ],
   [FORENSIC_RESULT_EVIDENCE_TYPE]: [
     { signal: 'company-age', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
     { signal: 'identity', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
@@ -157,7 +168,7 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
       findingDomain: 'FINANCIAL',
       defaultDirection: 0,
       channel: 'INFORMATIONAL',
-      rationale: 'Read only where the provider offers an audit log; QuickBooks exposes none Pactlab has verified, so it is never drafted.',
+      rationale: 'Read only where the provider offers an audit log: QuickBooks exposes none Pactlab has verified; Xero history is read but no edit check is defined yet, so it is never drafted.',
     },
     // Two independent systems by period: a mismatch beyond tolerance is a drag; agreement raises the figure to level 5, never the price.
     { signal: 'triangulation-mismatch', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
@@ -727,6 +738,7 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
 export const ADAPTER_EVIDENCE_TYPES = [
   LEDGER_COMPANY_EVIDENCE,
   LEDGER_TRANSACTION_EVIDENCE,
+  LEDGER_HISTORY_EVIDENCE,
   FORENSIC_RESULT_EVIDENCE_TYPE,
   REPOSITORY_HEAD_EVIDENCE_TYPE,
   CODE_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE,

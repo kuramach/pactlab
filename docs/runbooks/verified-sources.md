@@ -1,4 +1,4 @@
-# Verified sources: QuickBooks Online (T-200, T-200b, ADR 0078)
+# Verified sources: QuickBooks Online and Xero (T-200, T-200b, T-200e, ADR 0078)
 
 The seller grants read access to its QuickBooks company; Pactlab pulls it server to server.
 
@@ -17,3 +17,8 @@ Not yet automated (T-200i): a `scripts/verified-source-key.sh` helper and the CD
 
 ## Revoking
 The seller's **Revoke access** revokes the grant at Intuit, destroys the stored credential and stops further pulls. The audit entry (`verified_source.revoked`) records whether Intuit confirmed the revocation; if it did not, the credential is still destroyed, and the seller can also disconnect Pactlab from their Intuit account's connected apps.
+
+## Xero (T-200e)
+- Only the synthetic organisations connect today (`kestrel-clean`, `kestrel-cooked`, `POST /v1/deals/:dealId/verified-sources/xero`). Live Xero consent is T-200j.
+- Posting lag reads NOT_AVAILABLE on every Xero source: Xero states no record-created time on invoices. That is expected, not a failure.
+- Each pull reads invoice history for the 50 most recently changed invoices and records an issue naming how many it read. If Xero rate-limits the history read, the pull still succeeds with fewer; **Pull again** later reads the same invoices.
