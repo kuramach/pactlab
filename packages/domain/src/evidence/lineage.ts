@@ -2,7 +2,7 @@ import {
   describeLocator,
   type ConnectionMode,
   type EvidenceEdgeType,
-  type EvidenceVisibility,
+  type StoredEvidenceVisibility,
   type SourceLocator,
   type SyncRunStatus,
 } from './types';
@@ -16,7 +16,7 @@ export interface EvidenceItemView {
   readonly sourceRecordId: string;
   readonly observedAt: string | null;
   readonly contentHash: string;
-  readonly visibility: EvidenceVisibility;
+  readonly visibility: StoredEvidenceVisibility;
   readonly connectionId: string;
   readonly createdAt: string;
   readonly canonical: Readonly<Record<string, string | null>>;

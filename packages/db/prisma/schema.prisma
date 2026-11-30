@@ -322,6 +322,8 @@ enum SyncRunStatus {
 enum EvidenceVisibility {
   BUYER_ONLY
   SHARED
+  /// T-200: a verified-source pull; the seller's party reads it, the buyer side through staged disclosure.
+  SELLER_RESTRICTED
 
   @@map("evidence_visibility")
 }
@@ -876,6 +878,15 @@ model Connection {
   updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
   /// A repository of a GitHub account connection (T-056): the account connection it belongs to.
   parentConnectionId String?            @map("parent_connection_id") @db.Uuid
+  /// T-200: STANDARD | VERIFIED_SOURCE (granted by the seller's party, pulled server to server).
+  origin             String             @default("STANDARD")
+  /// The provider account or company id a verified source reads (e.g. a QuickBooks realm id).
+  externalAccountRef String?            @map("external_account_ref")
+  /// RINSE | PACT
+  connectedVia       String?            @map("connected_via")
+  rinseBindingId     String?            @map("rinse_binding_id") @db.Uuid
+  revokedAt          DateTime?          @map("revoked_at") @db.Timestamptz(3)
+  revokedBy          String?            @map("revoked_by") @db.Uuid
 
   organization  Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   deal          Deal           @relation(fields: [organizationId, dealId], references: [organizationId, id], onDelete: Restrict)
@@ -949,6 +960,9 @@ model EvidenceItem {
   sharedBy       String?            @map("shared_by") @db.Uuid
   sharedAt       DateTime?          @map("shared_at") @db.Timestamptz(3)
   createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// T-200 trust ladder, levels 1–4 written at ingest (null on rows written before it); 4 names its provider response.
+  trustLevel     Int?               @map("trust_level") @db.SmallInt
+  providerPullId String?            @map("provider_pull_id") @db.Uuid
 
   organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   deal         Deal                  @relation(fields: [organizationId, dealId], references: [organizationId, id], onDelete: Restrict)
@@ -5170,4 +5184,90 @@ model MarketingLeadFiling {
   @@index([ipHash, at], map: "marketing_lead_filings_ip_idx")
   @@index([emailHash, at], map: "marketing_lead_filings_email_idx")
   @@map("marketing_lead_filings")
+}
+
+/// T-200 (ADR 0078 §2): one provider response a verified-source pull read. Insert-only.
+model ProviderPull {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  connectionId   String   @map("connection_id") @db.Uuid
+  syncRunId      String   @map("sync_run_id") @db.Uuid
+  pullKey        String   @map("pull_key")
+  provider       String
+  accountRef     String   @map("account_ref")
+  endpoint       String
+  pulledAt       DateTime @map("pulled_at") @db.Timestamptz(3)
+  requestId      String?  @map("request_id")
+  httpStatus     Int      @map("http_status")
+  bytes          Int
+  responseSha256 String   @map("response_sha256") @db.Char(64)
+  /// Encrypted copy of the exact body in the object store, for re-hashing and re-running forensics.
+  objectKey      String?  @map("object_key")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([organizationId, dealId, syncRunId, pullKey], map: "provider_pulls_run_key")
+  @@unique([organizationId, dealId, id], map: "provider_pulls_scope_key")
+  @@index([organizationId, dealId, connectionId, pulledAt], map: "provider_pulls_connection_idx")
+  @@map("provider_pulls")
+}
+
+/// T-200 (ADR 0078 §3): a deterministic forensic check over a verified pull. Buyer-confidential; append-only.
+model ForensicResult {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  connectionId   String   @map("connection_id") @db.Uuid
+  checkName      String   @map("check_name")
+  resultKey      String   @map("result_key")
+  engineVersion  String   @map("engine_version")
+  /// PASS | FLAG | NOT_AVAILABLE
+  outcome        String
+  direction      Int      @db.SmallInt
+  period         String?
+  title          String
+  detail         String
+  figures        Json
+  thresholds     Json
+  evidenceIds    String[] @map("evidence_ids") @db.Uuid
+  findingId      String?  @map("finding_id") @db.Uuid
+  runBy          String   @map("run_by") @db.Uuid
+  runAt          DateTime @default(now()) @map("run_at") @db.Timestamptz(3)
+
+  @@index([organizationId, dealId, connectionId, runAt], map: "forensic_results_deal_idx")
+  @@map("forensic_results")
+}
+
+/// T-200: a buyer-led pact's NDA, recorded by the seller's party. Append-only; the earliest counts.
+model PactNda {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  signedOn       DateTime @map("signed_on") @db.Date
+  recordedBy     String   @map("recorded_by") @db.Uuid
+  recordedAt     DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
+
+  @@index([organizationId, dealId, recordedAt], map: "pact_ndas_deal_idx")
+  @@map("pact_ndas")
+}
+
+/// T-200: the seller's release of names and line detail, or its withdrawal. Append-only.
+model DisclosureRelease {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  connectionId   String   @map("connection_id") @db.Uuid
+  /// BUYER | CLEAN_TEAM
+  audience       String
+  /// ALL | RECORDS
+  scope          String
+  /// Opaque per-pact keys of the released records (never provider ids).
+  recordKeys     String[] @map("record_keys")
+  /// Set on a withdrawal: the release it withdraws.
+  withdrawsId    String?  @map("withdraws_id") @db.Uuid
+  releasedBy     String   @map("released_by") @db.Uuid
+  releasedAt     DateTime @default(now()) @map("released_at") @db.Timestamptz(3)
+
+  @@index([organizationId, dealId, connectionId, releasedAt], map: "disclosure_releases_deal_idx")
+  @@map("disclosure_releases")
 }

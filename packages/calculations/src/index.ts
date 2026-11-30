@@ -11,3 +11,4 @@ export * from './syndication';
 export * from './pnl';
 export * from './criticals';
 export * from './seller';
+export * from './forensics';

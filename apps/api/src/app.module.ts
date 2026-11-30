@@ -81,6 +81,7 @@ import { IcModule } from './ic/ic.module';
 import { ConfirmationModule } from './confirmation/confirmation.module';
 import { SellerModule } from './seller/seller.module';
 import { StructuringModule } from './structuring/structuring.module';
+import { VerifiedSourcesModule } from './verified-sources/verified-sources.module';
 import { BillingModule } from './billing/billing.module';
 import { ResellersModule } from './resellers/resellers.module';
 import { LeadsModule } from './leads/leads.module';
@@ -100,6 +101,9 @@ import { ContactsModule } from './contacts/contacts.module';
 import { LINE_FREE_MONTHLY_MESSAGES } from './contacts/line-allowance';
 import type { IdentityEmailSource } from './contacts/auth0-userinfo';
 import { DatabaseSuppressionList } from './email-events/email-events.service';
+
+/** Pseudonym key where no server secret is mounted (local runs and tests); deployments derive it from AUTH_TOKEN_SECRET. */
+const LOCAL_DISCLOSURE_KEY = 'pactlab-local-disclosure-key-not-a-secret';
 
 export interface AppDependencies {
   /** Pactlab Rinse preparers (T-178b): where invite links point, and per-account AI limits. */
@@ -138,6 +142,8 @@ export interface AppDependencies {
    * never delivered.
    */
   emailLogin?: { tokenSecret: string; emailSender?: EmailSender; webauthn?: WebAuthnRelyingParty };
+  /** Verified sources (T-200): the pseudonym key secret when email login is not mounted, and a test clock. */
+  verifiedSources?: { keySecret?: string; now?: () => Date };
   /** SES delivery events (T-109): the SNS topic's verifier; absent, the endpoint refuses every message. */
   emailEvents?: { verifier: SnsVerifier | null };
   /**
@@ -430,6 +436,8 @@ export class AppModule {
         SellerModule.register({ valuation: valuationModule, store: deps.documents?.objectStore ?? new UnavailableObjectStore() }),
         // Seller pre-sale structuring readiness (T-122): the seller's party only; its evidence is stored apart from the document library.
         StructuringModule.register({ objectStore: deps.documents?.objectStore ?? new UnavailableObjectStore(), scanner: deps.documents?.malwareScanner ?? new UnavailableMalwareScanner() }),
+        // Verified source extraction (T-200): seller-granted server-to-server pulls, forensics and staged disclosure.
+        VerifiedSourcesModule.register({ store: deps.documents?.objectStore ?? new UnavailableObjectStore(), keySecret: deps.verifiedSources?.keySecret ?? deps.emailLogin?.tokenSecret ?? LOCAL_DISCLOSURE_KEY, ...(deps.verifiedSources?.now ? { now: deps.verifiedSources.now } : {}) }),
         BrandModule.register({ store: deps.documents?.objectStore ?? new UnavailableObjectStore(), fetcher: deps.webFetcher ?? new HttpsWebFetcher() }),
         FeatureCardsModule,
         SupportChatModule.register({

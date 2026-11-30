@@ -42,3 +42,4 @@ export * from './seller';
 export * from './live-period';
 export * from './structuring';
 export * from './marketing';
+export * from './disclosure';

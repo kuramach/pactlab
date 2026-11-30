@@ -14,6 +14,18 @@ export const PPTX_CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.
 export const ACCEPTED_CONTENT_TYPES = ['text/plain', 'text/markdown', 'text/csv', 'application/pdf', DOCX_CONTENT_TYPE, XLSX_CONTENT_TYPE, PPTX_CONTENT_TYPE, 'image/png', 'image/jpeg'] as const;
 export type AcceptedContentType = (typeof ACCEPTED_CONTENT_TYPES)[number];
 
+/** A document's visibility: documents are never seller-restricted (that class is verified-source evidence, T-200). */
+export type DocumentVisibility = 'BUYER_ONLY' | 'SHARED';
+
+/**
+ * Narrows a stored visibility to a document's. The database enum is shared with evidence, which may be
+ * SELLER_RESTRICTED (ADR 0078); a document row holding it would be a bug, so it is refused rather than shown.
+ */
+export function documentVisibility(stored: string): DocumentVisibility {
+  if (stored === 'BUYER_ONLY' || stored === 'SHARED') return stored;
+  throw new Error(`A document cannot have visibility ${stored}`);
+}
+
 /** Spec `documents`: metadata, object key, checksum, page count and retention class. */
 export interface DocumentRecord {
   readonly id: string;
@@ -30,7 +42,7 @@ export interface DocumentRecord {
   readonly aiExcluded: boolean;
   readonly retentionClass: RetentionClass;
   readonly retainUntil: string | null;
-  readonly visibility: 'BUYER_ONLY' | 'SHARED';
+  readonly visibility: DocumentVisibility;
   readonly malwareScanner: string;
   /**
    * AVAILABLE is the only readable state. T-103: SCANNING waits in quarantine for the malware scanner;

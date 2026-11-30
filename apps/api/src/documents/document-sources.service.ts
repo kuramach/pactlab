@@ -39,7 +39,7 @@ import { DocumentConnectionsService } from './document-connections.service';
 import type { ConnectDocumentSourceBody, DocumentSignInBody } from './documents.schemas';
 import type { SignInState } from './oauth-state';
 import { DocumentsService } from './documents.service';
-import { DOCX_CONTENT_TYPE, XLSX_CONTENT_TYPE, type AcceptedContentType } from './documents.types';
+import { documentVisibility, DOCX_CONTENT_TYPE, XLSX_CONTENT_TYPE, type AcceptedContentType } from './documents.types';
 import { ArchiveError, unpackArchiveFiles } from './archive';
 import type { ImportRinsedArchiveBody } from './documents.schemas';
 import { rinseIntakeReason, type RinseSyncSummary } from './rinse-injection';
@@ -524,7 +524,7 @@ export class DocumentSourcesService {
     if (canManage(role)) {
       for (const filed of rinseFiled) await this.documents.fileFromRinseManifest(tenant, dealId, filed.documentId, filed.proposal, requestId);
     }
-    const rinse = await this.injectRinse(tenant, dealId, role, rinsed, { origin: 'SYNC', sourceId, visibility: source.visibility, documents: rinseDocuments, filed: canManage(role) ? rinseFiled.map((filed) => filed.documentId) : [] }, requestId);
+    const rinse = await this.injectRinse(tenant, dealId, role, rinsed, { origin: 'SYNC', sourceId, visibility: documentVisibility(source.visibility), documents: rinseDocuments, filed: canManage(role) ? rinseFiled.map((filed) => filed.documentId) : [] }, requestId);
 
     const summary = Object.fromEntries(
       (['NEW', 'UPDATED', 'UNCHANGED', 'DUPLICATE', 'REMOVED', 'SKIPPED', 'REJECTED', 'WAITING'] as const).map((outcome) => [outcome, files.filter((file) => file.outcome === outcome).length]),

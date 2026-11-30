@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest';
+import { figureTrustLevel, preferHighest, trustBadgeLabel, trustLevelOf } from '../evidence/trust';
+import { assignPseudonyms, disclosureStage, isNameReleased, maskAccountNumber, pseudonymLetter, stageAtLeast } from './index';
+
+const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
+
+describe('the trust ladder', () => {
+  it('computes levels 1–4 from the source', () => {
+    expect(trustLevelOf({ kind: 'claim' })).toBe(1);
+    expect(trustLevelOf({ kind: 'evidence', provider: 'billing_upload', origin: 'STANDARD', providerPullId: null, rinsed: false })).toBe(2);
+    expect(trustLevelOf({ kind: 'document', rinsed: true })).toBe(3);
+    expect(trustLevelOf({ kind: 'evidence', provider: 'quickbooks', origin: 'VERIFIED_SOURCE', providerPullId: 'p1', rinsed: false })).toBe(4);
+  });
+
+  it('never reads a verified source without a recorded provider response as a pull', () => {
+    expect(trustLevelOf({ kind: 'evidence', provider: 'quickbooks', origin: 'VERIFIED_SOURCE', providerPullId: null, rinsed: false })).toBe(2);
+    expect(trustLevelOf({ kind: 'evidence', provider: 'stripe', origin: 'STANDARD', providerPullId: 'p1', rinsed: false })).toBe(2);
+  });
+
+  it('gives a figure its weakest source, and none without a source', () => {
+    expect(figureTrustLevel([4, 4, 2])).toBe(2);
+    expect(figureTrustLevel([])).toBeNull();
+  });
+
+  it('prefers the highest set when sources compete', () => {
+    const upload = { name: 'upload', trustLevel: 2 as const };
+    const pull = { name: 'pull', trustLevel: 4 as const };
+    const { chosen, others } = preferHighest([upload, pull]);
+    expect(chosen?.name).toBe('pull');
+    expect(others).toEqual([upload]);
+  });
+
+  it('labels a badge, with the basis level 5 states', () => {
+    expect(trustBadgeLabel(4)).toBe('Level 4 · Pulled');
+    expect(trustBadgeLabel(5, 'Revenue verified against the bank: matches within 0.4%')).toBe('Triangulated: Revenue verified against the bank: matches within 0.4%');
+  });
+});
+
+describe('disclosure stages', () => {
+  const now = day('2027-02-01');
+  it('starts at the teaser', () => {
+    expect(disclosureStage({ ndaAt: null, loiCountersignedAt: null, exclusivityEndsAt: null, now })).toBe('TEASER');
+  });
+  it('moves to NDA once one is in place, not before', () => {
+    expect(disclosureStage({ ndaAt: day('2027-01-10'), loiCountersignedAt: null, exclusivityEndsAt: null, now })).toBe('NDA');
+    expect(disclosureStage({ ndaAt: day('2027-03-10'), loiCountersignedAt: null, exclusivityEndsAt: null, now })).toBe('TEASER');
+  });
+  it('is LOI only while exclusivity runs, then falls back to NDA', () => {
+    expect(disclosureStage({ ndaAt: day('2027-01-01'), loiCountersignedAt: day('2027-01-20'), exclusivityEndsAt: day('2027-03-01'), now })).toBe('LOI');
+    expect(disclosureStage({ ndaAt: day('2027-01-01'), loiCountersignedAt: day('2027-01-02'), exclusivityEndsAt: day('2027-01-30'), now })).toBe('NDA');
+  });
+  it('orders stages', () => {
+    expect(stageAtLeast('NDA', 'TEASER')).toBe(true);
+    expect(stageAtLeast('TEASER', 'NDA')).toBe(false);
+  });
+});
+
+describe('releases', () => {
+  const all = [{ audience: 'BUYER' as const, scope: { kind: 'ALL' as const }, withdrawnAt: null }];
+  it('never releases a name before LOI, even when the seller has released it', () => {
+    expect(isNameReleased('NDA', 'c1', all)).toBe(false);
+    expect(isNameReleased('TEASER', 'c1', all)).toBe(false);
+  });
+  it('releases at LOI only what the seller released, and not after a withdrawal', () => {
+    expect(isNameReleased('LOI', 'c1', [])).toBe(false);
+    expect(isNameReleased('LOI', 'c1', all)).toBe(true);
+    expect(isNameReleased('LOI', 'c1', [{ audience: 'BUYER', scope: { kind: 'RECORDS', recordIds: ['c2'] }, withdrawnAt: null }])).toBe(false);
+    expect(isNameReleased('LOI', 'c1', [{ audience: 'BUYER', scope: { kind: 'ALL' }, withdrawnAt: day('2027-01-01') }])).toBe(false);
+  });
+  it('keeps clean-team releases from the rest of the buyer side', () => {
+    expect(isNameReleased('LOI', 'c1', [{ audience: 'CLEAN_TEAM', scope: { kind: 'ALL' }, withdrawnAt: null }])).toBe(false);
+  });
+});
+
+describe('pseudonyms and masking', () => {
+  it('letters past Z', () => {
+    expect([0, 25, 26, 27, 701, 702].map(pseudonymLetter)).toEqual(['A', 'Z', 'AA', 'AB', 'ZZ', 'AAA']);
+  });
+  it('gives the largest the first letter, and keeps letters already given', () => {
+    const first = assignPseudonyms(new Map(), [
+      { key: 'k1', size: '100.00' },
+      { key: 'k2', size: '900.00' },
+      { key: 'k3', size: '50' },
+    ]);
+    expect(Object.fromEntries(first)).toEqual({ k2: 'A', k1: 'B', k3: 'C' });
+    const later = assignPseudonyms(first, [
+      { key: 'k1', size: '5000' },
+      { key: 'k4', size: '10000' },
+    ]);
+    expect(later.get('k1')).toBe('B');
+    expect(later.get('k4')).toBe('D');
+  });
+  it('masks account numbers to the last four', () => {
+    expect(maskAccountNumber('0123-4567-8901')).toBe('••••8901');
+    expect(maskAccountNumber(null)).toBeNull();
+  });
+});

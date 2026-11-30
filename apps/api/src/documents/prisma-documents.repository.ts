@@ -28,6 +28,7 @@ import type {
   DocumentSourceLink,
   DocumentVisionState,
 } from './documents.types';
+import { documentVisibility } from './documents.types';
 
 type DocumentRow = Prisma.DocumentGetPayload<object>;
 type PageRow = Prisma.DocumentPageGetPayload<object>;
@@ -51,7 +52,7 @@ function toDocument(row: DocumentRow): DocumentRecord {
     aiExcluded: row.aiExcluded,
     retentionClass: row.retentionClass,
     retainUntil: iso(row.retainUntil),
-    visibility: row.visibility,
+    visibility: documentVisibility(row.visibility),
     malwareScanner: row.malwareScanner,
     status: row.status,
     scanRequestedAt: iso(row.scanRequestedAt),
