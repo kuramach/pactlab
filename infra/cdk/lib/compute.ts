@@ -223,6 +223,16 @@ export class PactlabCompute extends Construct {
     const teamsBot = messagingSecret('MessagingTeams', 'teams', 'Teams bot app id, password and token tenant', ['appId', 'appPassword', 'tokenTenant']);
     const lineChannels = messagingSecret('MessagingLine', 'line', 'LINE Messaging API and LINE Login channels', ['channelAccessToken', 'channelSecret', 'loginChannelId', 'loginChannelSecret', 'basicId']);
     const mapsKey = messagingSecret('MessagingMaps', 'maps', 'Google Maps Platform key for property photos', ['apiKey']);
+    // Verified sources (T-200b, T-200i, ADR 0078): Pactlab's Intuit app for live QuickBooks consent, one JSON secret,
+    // each field `unset` (live consent off; only the synthetic companies connect) until scripts/verified-source-key.sh
+    // sets it. Only the API reads it; the seller's own grants live under credentials/, never here.
+    const quickBooksApp = new secretsmanager.Secret(this, 'VerifiedSourceQuickBooks', {
+      secretName: `pactlab/${config.name}/verified-sources/quickbooks`,
+      description: `Pactlab ${config.name}: Intuit app client id and secret for verified QuickBooks sources (unset: off)`,
+      encryptionKey: dataKey,
+      secretStringValue: SecretValue.unsafePlainText(JSON.stringify({ clientId: 'unset', clientSecret: 'unset', environment: 'unset' })),
+      removalPolicy: statefulRemoval,
+    });
     // Stripe (T-087, T-087b): the secret key and the webhook signing secret, one JSON secret, each field `unset` (billing
     // falls back as with no keys) until set (docs/runbooks/billing.md). Read by the API and the nightly reconcile task only.
     const stripeKeys = new secretsmanager.Secret(this, 'BillingStripe', {
@@ -384,6 +394,9 @@ export class PactlabCompute extends Construct {
           GOOGLE_PICKER_API_KEY: ecs.Secret.fromSecretsManager(googlePickerKey),
           GOOGLE_PROJECT_NUMBER: ecs.Secret.fromSecretsManager(googleProjectNumber),
           RENTCAST_API_KEY: ecs.Secret.fromSecretsManager(rentcastKey),
+          QUICKBOOKS_CLIENT_ID: ecs.Secret.fromSecretsManager(quickBooksApp, 'clientId'),
+          QUICKBOOKS_CLIENT_SECRET: ecs.Secret.fromSecretsManager(quickBooksApp, 'clientSecret'),
+          QUICKBOOKS_ENVIRONMENT: ecs.Secret.fromSecretsManager(quickBooksApp, 'environment'),
           VAPID_PUBLIC_KEY: ecs.Secret.fromSecretsManager(vapidKeys, 'publicKey'),
           VAPID_PRIVATE_KEY: ecs.Secret.fromSecretsManager(vapidKeys, 'privateKey'),
           VAPID_SUBJECT: ecs.Secret.fromSecretsManager(vapidKeys, 'subject'),

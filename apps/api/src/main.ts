@@ -265,7 +265,7 @@ const app = await createApp(
     },
     webFetcher,
     // Verified sources (T-200b): live QuickBooks consent once Pactlab's Intuit client is set and a credential store exists.
-    verifiedSources: { live: quickBooksLive(process.env, { secrets: 'secrets' in providers ? providers.secrets : undefined, webOrigin: config.APP_WEB_ORIGIN, stateSecret: config.AUTH_TOKEN_SECRET }) },
+    verifiedSources: { live: quickBooksLive(config, { secrets: 'secrets' in providers ? providers.secrets : undefined, webOrigin: config.APP_WEB_ORIGIN, stateSecret: config.AUTH_TOKEN_SECRET }) },
     emailLogin: {
       tokenSecret: config.AUTH_TOKEN_SECRET,
       webauthn: relyingParty(config.APP_WEB_ORIGIN, config.WEBAUTHN_RP_ID),

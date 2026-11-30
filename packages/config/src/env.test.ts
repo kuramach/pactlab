@@ -42,6 +42,15 @@ describe('loadConfig', () => {
     expect(loadConfig(apiEnvSchema, { ...validApi, AUTH0_DOMAIN: 'pactlab.us.auth0.com' }).AUTH0_DOMAIN).toBe('pactlab.us.auth0.com');
   });
 
+  it('reads the Intuit app for live QuickBooks consent: both or neither, `unset` off, sandbox by default (T-200i)', () => {
+    expect(loadConfig(apiEnvSchema, validApi)).toMatchObject({ QUICKBOOKS_ENVIRONMENT: 'sandbox', QUICKBOOKS_MINOR_VERSION: '75' });
+    expect(loadConfig(apiEnvSchema, { ...validApi, QUICKBOOKS_CLIENT_ID: 'unset', QUICKBOOKS_CLIENT_SECRET: 'unset', QUICKBOOKS_ENVIRONMENT: 'unset' })).toMatchObject({ QUICKBOOKS_CLIENT_ID: undefined, QUICKBOOKS_ENVIRONMENT: 'sandbox' });
+    expect(() => loadConfig(apiEnvSchema, { ...validApi, QUICKBOOKS_CLIENT_ID: 'id', QUICKBOOKS_CLIENT_SECRET: 'unset' })).toThrow(/QUICKBOOKS_CLIENT_SECRET/);
+    expect(() => loadConfig(apiEnvSchema, { ...validApi, QUICKBOOKS_ENVIRONMENT: 'live' })).toThrow(/QUICKBOOKS_ENVIRONMENT/);
+    expect(() => loadConfig(apiEnvSchema, { ...validApi, QUICKBOOKS_MINOR_VERSION: '75a' })).toThrow(/QUICKBOOKS_MINOR_VERSION/);
+    expect(loadConfig(apiEnvSchema, { ...validApi, QUICKBOOKS_CLIENT_ID: 'id', QUICKBOOKS_CLIENT_SECRET: 'secret', QUICKBOOKS_ENVIRONMENT: 'production' })).toMatchObject({ QUICKBOOKS_CLIENT_ID: 'id', QUICKBOOKS_ENVIRONMENT: 'production' });
+  });
+
   it('requires sign-up approval unless explicitly turned off', () => {
     expect(loadConfig(apiEnvSchema, validApi).SIGNUP_REQUIRES_APPROVAL).toBe(true);
     expect(loadConfig(apiEnvSchema, { ...validApi, SIGNUP_REQUIRES_APPROVAL: 'false' }).SIGNUP_REQUIRES_APPROVAL).toBe(false);
