@@ -30,7 +30,7 @@ import { FixtureMalwareQuarantine, QuarantineMalwareScanner, S3MalwareQuarantine
 import { SecretsManagerSecretStore } from './connections/secrets-manager-store';
 import { stripeKeys } from './billing/stripe-keys';
 import { marketingSettings } from './leads/marketing-config';
-import { netSuiteLive, quickBooksLive } from './verified-sources/live-config';
+import { hubSpotLive, netSuiteLive, quickBooksLive, salesforceLive } from './verified-sources/live-config';
 import { plaidLive } from './verified-sources/plaid-config';
 import { FixtureMacroForecastProvider, ImfMacroForecastProvider } from '@pactlab/connectors';
 
@@ -265,11 +265,13 @@ const app = await createApp(
       ...channelAdapters(process.env, config.APP_ENV),
     },
     webFetcher,
-    // Verified sources (T-200b, T-200k): live QuickBooks and NetSuite consent once Pactlab's client is set and a credential store exists.
+    // Verified sources (T-200b, T-200k, T-200l): live QuickBooks, NetSuite, HubSpot and Salesforce consent once Pactlab's client is set and a credential store exists.
     // The bank feed (T-200d): live Plaid Links once Pactlab's Plaid keys are set (paid per connection; Kumar approved 2026-11-29).
     verifiedSources: {
       live: quickBooksLive(process.env, { secrets: 'secrets' in providers ? providers.secrets : undefined, webOrigin: config.APP_WEB_ORIGIN, stateSecret: config.AUTH_TOKEN_SECRET }),
       netSuite: netSuiteLive(config, { secrets: 'secrets' in providers ? providers.secrets : undefined, webOrigin: config.APP_WEB_ORIGIN, stateSecret: config.AUTH_TOKEN_SECRET }),
+      hubSpot: hubSpotLive(config, { secrets: 'secrets' in providers ? providers.secrets : undefined, webOrigin: config.APP_WEB_ORIGIN, stateSecret: config.AUTH_TOKEN_SECRET }),
+      salesforce: salesforceLive(config, { secrets: 'secrets' in providers ? providers.secrets : undefined, webOrigin: config.APP_WEB_ORIGIN, stateSecret: config.AUTH_TOKEN_SECRET }),
       plaid: plaidLive(process.env, { secrets: 'secrets' in providers ? providers.secrets : undefined }),
     },
     emailLogin: {

@@ -1,6 +1,6 @@
 'use server';
 
-import type { BankLinkStart, NetSuiteConsentStart, QuickBooksConsentStart } from '@pactlab/contracts';
+import type { BankLinkStart, CrmConsentStart, NetSuiteConsentStart, QuickBooksConsentStart } from '@pactlab/contracts';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { apiSend, type SendResult } from '../../../_lib/api';
@@ -19,6 +19,7 @@ function outcomeOf(result: SendResult<unknown>, ok: string): string {
     if (result.code === 'LIVE_CONSENT_NOT_CONFIGURED') return 'notConfigured';
     if (result.code === 'QUICKBOOKS_UNAVAILABLE') return 'unavailable';
     if (result.code === 'NETSUITE_UNAVAILABLE') return 'netSuiteUnavailable';
+    if (result.code === 'HUBSPOT_UNAVAILABLE' || result.code === 'SALESFORCE_UNAVAILABLE' || result.code === 'CRM_UNAVAILABLE') return 'crmUnavailable';
     if (result.code === 'BID_REQUIRED') return 'bidRequired';
     if (result.code === 'BANK_ACCOUNT_CAP') return 'bankCap';
     if (result.code === 'PLAID_UNAVAILABLE') return 'plaidUnavailable';
@@ -46,6 +47,15 @@ export async function startQuickBooks(dealId: string): Promise<void> {
 export async function startNetSuite(dealId: string): Promise<void> {
   guard(dealId);
   const result = await apiSend<NetSuiteConsentStart>('POST', `${path(dealId)}/netsuite/start`, { via: 'PACT' });
+  if (result.kind === 'ok') redirect(result.data.authorizeUrl);
+  redirect(`${base(dealId)}?outcome=${outcomeOf(result, 'error')}`);
+}
+
+/** The seller's sign-in at HubSpot or Salesforce (T-200l): the provider's own page, back to its registered callback. */
+export async function startCrm(dealId: string, provider: 'hubspot' | 'salesforce'): Promise<void> {
+  guard(dealId);
+  if (provider !== 'hubspot' && provider !== 'salesforce') redirect(base(dealId));
+  const result = await apiSend<CrmConsentStart>('POST', `${path(dealId)}/${provider}/start`, { via: 'PACT' });
   if (result.kind === 'ok') redirect(result.data.authorizeUrl);
   redirect(`${base(dealId)}?outcome=${outcomeOf(result, 'error')}`);
 }

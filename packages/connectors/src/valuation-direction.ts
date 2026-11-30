@@ -190,7 +190,7 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
       findingDomain: 'FINANCIAL',
       defaultDirection: 0,
       channel: 'INFORMATIONAL',
-      rationale: 'A deal property\'s earlier values and when they were set (HubSpot history); read and kept, but no edit check is defined over them yet.',
+      rationale: 'A deal property\'s earlier values and when they were set (HubSpot history): the deal-edit check (T-200l) reads them, and drafts on its own result, never on an entry.',
     },
   ],
   [FORENSIC_RESULT_EVIDENCE_TYPE]: [
@@ -212,7 +212,7 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
       findingDomain: 'FINANCIAL',
       defaultDirection: 0,
       channel: 'INFORMATIONAL',
-      rationale: 'Read only where the provider offers an audit log: QuickBooks exposes none Pactlab has verified; Xero history and NetSuite system notes are read but no edit check is defined yet, so it is never drafted.',
+      rationale: 'A question for the seller, never proof: honest corrections and migrations look the same. Over a ledger it reads only a verified audit log (QuickBooks exposes none; Xero history and NetSuite system notes have no check yet). Over a CRM (deal-edits-1, T-200l) it drafts when won deals were backdated, raised after the win or entered in bulk late; whether bookings were inflated is the closed-won comparison\'s to price.',
     },
     // Two independent systems by period: a mismatch beyond tolerance is a drag; agreement raises the figure to level 5, never the price.
     { signal: 'triangulation-mismatch', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },

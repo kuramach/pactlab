@@ -14,6 +14,8 @@ import {
   bankDeposits,
   bankTriangulations,
   closedWonTriangulation,
+  dealEditChecks,
+  type CrmDealHistoryEntry,
   ledgerForensics,
   quarterlyTotals,
   triangulate,
@@ -41,6 +43,19 @@ import {
   plaidSource,
   type PlaidClient,
   CRM_DEAL_EVIDENCE,
+  CRM_DEAL_HISTORY_EVIDENCE,
+  CrmError,
+  CrmOAuthError,
+  HUBSPOT_LIVE_VERSION,
+  HubSpotLiveTransport,
+  SALESFORCE_LIVE_VERSION,
+  SalesforceLiveTransport,
+  crmAccessToken,
+  hubSpotPortalId,
+  salesforcePkce,
+  storedCrmRefreshToken,
+  type HubSpotOAuth,
+  type SalesforceOAuth,
   FORENSIC_RESULT_EVIDENCE_TYPE,
   INVOICE_LINE_EVIDENCE_TYPE,
   HUBSPOT_FIXTURE_PORTALS,
@@ -103,6 +118,10 @@ import type {
   TriangulationRun,
   TriangulationView,
   ConnectHubSpotBody,
+  CrmCallbackBody,
+  CrmConsentResult,
+  CrmConsentStart,
+  StartCrmConsentBody,
   ConnectNetSuiteBody,
   ConnectQuickBooksBody,
   ConnectSalesforceBody,
@@ -203,6 +222,13 @@ export interface VerifiedSourceDependencies {
     readonly fetch?: typeof fetch;
   } | null;
   /**
+   * Live HubSpot consent (T-200l, ADR 0078 §2): Pactlab's HubSpot app, the credential store the seller's tokens
+   * live in, and where HubSpot sends the seller back. Absent, only the synthetic portals connect.
+   */
+  readonly hubSpot?: LiveCrm<HubSpotOAuth> | null;
+  /** Live Salesforce consent (T-200l): Pactlab's connected app, as for HubSpot. Absent, only the synthetic orgs connect. */
+  readonly salesforce?: LiveCrm<SalesforceOAuth> | null;
+  /**
    * The bank feed through Plaid (T-200d): Pactlab's Plaid client and the credential store each Item's access
    * token lives in. Absent, only the synthetic banks connect. Turned on only with Kumar's cost approval recorded.
    */
@@ -212,22 +238,37 @@ export interface VerifiedSourceDependencies {
   } | null;
 }
 
+/** A CRM's live consent: the OAuth client, the credential store, the state secret and the web origin. */
+export interface LiveCrm<OAuth> {
+  readonly oauth: OAuth;
+  readonly secrets: SecretStore;
+  /** Signs the OAuth state; never sent anywhere. */
+  readonly stateSecret: string;
+  /** The web origin; the registered callback is `<origin>/settings/verified-sources/<provider>/callback`. */
+  readonly webOrigin: string;
+  /** The HTTP client for the CRM's reads (tests replay through it; never a live call in CI). */
+  readonly fetch?: typeof fetch;
+}
+
 /** Intuit's one registered callback for every verified-source sign-in. */
 export const QUICKBOOKS_CALLBACK_PATH = '/settings/verified-sources/quickbooks/callback';
 /** NetSuite's registered callback (the integration record's redirect URI). */
 export const NETSUITE_CALLBACK_PATH = '/settings/verified-sources/netsuite/callback';
+/** HubSpot's and Salesforce's registered callbacks (T-200l). */
+export const HUBSPOT_CALLBACK_PATH = '/settings/verified-sources/hubspot/callback';
+export const SALESFORCE_CALLBACK_PATH = '/settings/verified-sources/salesforce/callback';
 const STATE_TTL_MS = 10 * 60_000;
 
 /** The signed OAuth state of a verified-source sign-in: who, which pact, how, until when (ADR 0038 v2 format, kind VERIFIED_SOURCE). */
 interface ConsentState {
   readonly k: 'VERIFIED_SOURCE';
-  readonly p: 'quickbooks' | 'netsuite';
+  readonly p: 'quickbooks' | 'netsuite' | 'hubspot' | 'salesforce';
   readonly o: string;
   readonly u: string;
   readonly d: string;
   readonly v: 'RINSE' | 'PACT';
   readonly e: number;
-  /** NetSuite only: the nonce the PKCE verifier is derived from server side; never the verifier itself. */
+  /** NetSuite and Salesforce: the nonce the PKCE verifier is derived from server side; never the verifier itself. */
   readonly n?: string;
 }
 
@@ -312,6 +353,13 @@ const CRMS = {
   [SALESFORCE_PROVIDER]: { label: 'Salesforce', displayName: 'Salesforce (verified source)', fixtureVersion: SALESFORCE_FIXTURE_VERSION },
 } as const;
 type CrmProvider = keyof typeof CRMS;
+/** The live connector version a provider's pulls are recorded under. */
+const LIVE_VERSIONS: Readonly<Record<string, string>> = {
+  [QUICKBOOKS_PROVIDER]: QUICKBOOKS_LIVE_VERSION,
+  [NETSUITE_PROVIDER]: NETSUITE_LIVE_VERSION,
+  [HUBSPOT_PROVIDER]: HUBSPOT_LIVE_VERSION,
+  [SALESFORCE_PROVIDER]: SALESFORCE_LIVE_VERSION,
+};
 const isCrm = (provider: string): provider is CrmProvider => provider in CRMS;
 /** Any verified source: a ledger or a CRM. */
 const sourceOf = (provider: string) => (isCrm(provider) ? CRMS[provider] : ledgerOf(provider));
@@ -599,10 +647,7 @@ export class VerifiedSourcesService implements OnModuleInit {
     return this.connectFixture(tenant, dealId, NETSUITE_PROVIDER, body.account, NETSUITE_FIXTURE_ACCOUNTS[body.account].accountId, body.via, requestId);
   }
 
-  /**
-   * A synthetic HubSpot portal (T-200g). Live HubSpot consent (its sign-in, the registered callback,
-   * configuration) is T-200l; until then only the fixture connects.
-   */
+  /** A synthetic HubSpot portal (T-200g). A live portal connects only through the seller's consent at HubSpot (startHubSpotConsent). */
   async connectHubSpot(
     tenant: TenantContext,
     dealId: string,
@@ -615,7 +660,7 @@ export class VerifiedSourcesService implements OnModuleInit {
     return this.connectFixture(tenant, dealId, HUBSPOT_PROVIDER, body.portal, HUBSPOT_FIXTURE_PORTALS[body.portal].portalId, body.via, requestId);
   }
 
-  /** A synthetic Salesforce org (T-200g); live Salesforce consent is T-200l. */
+  /** A synthetic Salesforce org (T-200g). A live org connects only through the seller's consent at Salesforce (startSalesforceConsent). */
   async connectSalesforce(
     tenant: TenantContext,
     dealId: string,
@@ -759,7 +804,7 @@ export class VerifiedSourcesService implements OnModuleInit {
     const live = this.requireNetSuite();
     const expires = this.now().getTime() + STATE_TTL_MS;
     const nonce = randomBytes(18).toString('base64url');
-    const pkce = netSuitePkce(this.netSuiteVerifier(live.stateSecret, nonce));
+    const pkce = netSuitePkce(this.pkceVerifier(live.stateSecret, nonce, 'netsuite'));
     const state = this.signState({ k: 'VERIFIED_SOURCE', p: 'netsuite', o: tenant.organizationId, u: tenant.userId, d: dealId, v: body.via, e: expires, n: nonce }, live.stateSecret);
     const authorizeUrl = live.oauth.authorizeUrl(this.netSuiteCallbackUrl(), state, pkce.challenge);
     await withTenant(this.prisma, tenant, (tx) =>
@@ -794,7 +839,7 @@ export class VerifiedSourcesService implements OnModuleInit {
     if (!state || !state.n || state.o !== tenant.organizationId || state.u !== tenant.userId) throw expired();
     const dealId = state.d;
     await this.requireSellerParty(tenant, dealId, 'verified_source.connected', requestId);
-    const verifier = this.netSuiteVerifier(live.stateSecret, state.n);
+    const verifier = this.pkceVerifier(live.stateSecret, state.n, 'netsuite');
     const accountId = body.company.toUpperCase();
     let tokens;
     try {
@@ -814,6 +859,119 @@ export class VerifiedSourcesService implements OnModuleInit {
       secrets: live.secrets,
     }, requestId);
     return { dealId, connectionId };
+  }
+
+  /**
+   * The seller signs in at HubSpot (T-200l): its consent page for the read scopes, with a state signed to this
+   * person, pact and way in. HubSpot documents no PKCE for its authorization-code flow; the client secret stays server side.
+   */
+  async startHubSpotConsent(tenant: TenantContext, dealId: string, body: StartCrmConsentBody, requestId: string): Promise<CrmConsentStart> {
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
+    const live = this.requireCrm(HUBSPOT_PROVIDER);
+    const expires = this.now().getTime() + STATE_TTL_MS;
+    const state = this.signState({ k: 'VERIFIED_SOURCE', p: 'hubspot', o: tenant.organizationId, u: tenant.userId, d: dealId, v: body.via, e: expires }, live.stateSecret);
+    const authorizeUrl = live.oauth.authorizeUrl(this.crmCallbackUrl(HUBSPOT_PROVIDER), state);
+    await this.auditConnectStarted(tenant, dealId, HUBSPOT_PROVIDER, body.via, requestId);
+    return { authorizeUrl, expiresAt: new Date(expires).toISOString() };
+  }
+
+  /**
+   * HubSpot sent the seller back: the state must be this person's, unexpired and for a pact where they are still
+   * the seller's party. The code is exchanged; the portal is read from the account details; the tokens go only to
+   * the credential store; the first pull runs at once.
+   */
+  async completeHubSpotConsent(tenant: TenantContext, body: CrmCallbackBody, requestId: string): Promise<CrmConsentResult> {
+    const live = this.requireCrm(HUBSPOT_PROVIDER);
+    const state = this.readState(body.state, 'hubspot', live.stateSecret);
+    if (!state || state.o !== tenant.organizationId || state.u !== tenant.userId)
+      throw refused('CONSENT_EXPIRED', 'This HubSpot sign-in expired or was started by someone else. Start it again from the pact.');
+    const dealId = state.d;
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connected', requestId);
+    let tokens;
+    let portalId: string;
+    try {
+      tokens = await live.oauth.exchangeCode(body.code, this.crmCallbackUrl(HUBSPOT_PROVIDER));
+      portalId = await hubSpotPortalId(tokens.accessToken, live.fetch);
+    } catch (error) {
+      if ((error instanceof CrmOAuthError && error.reason === 'REVOKED') || (error instanceof CrmError && (error.code === 'UNAUTHORIZED' || error.code === 'MALFORMED')))
+        throw refused('CONSENT_REFUSED', 'HubSpot did not accept this sign-in. Start it again from the pact.');
+      throw refused('HUBSPOT_UNAVAILABLE', 'HubSpot could not be reached. Nothing changed; try again in a minute.');
+    }
+    const connectionId = await this.keepLiveGrant(tenant, dealId, {
+      provider: HUBSPOT_PROVIDER,
+      displayName: CRMS[HUBSPOT_PROVIDER].displayName,
+      accountRef: portalId,
+      config: {},
+      via: state.v,
+      grant: JSON.stringify(tokens),
+      secrets: live.secrets,
+    }, requestId);
+    return { dealId, connectionId };
+  }
+
+  /**
+   * The seller signs in at Salesforce (T-200l): its consent page for `api refresh_token`, with a signed state and a
+   * PKCE `S256` challenge. The verifier is derived server side from the state's nonce, as NetSuite's is.
+   */
+  async startSalesforceConsent(tenant: TenantContext, dealId: string, body: StartCrmConsentBody, requestId: string): Promise<CrmConsentStart> {
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
+    const live = this.requireCrm(SALESFORCE_PROVIDER);
+    const expires = this.now().getTime() + STATE_TTL_MS;
+    const nonce = randomBytes(18).toString('base64url');
+    const pkce = salesforcePkce(this.pkceVerifier(live.stateSecret, nonce, 'salesforce'));
+    const state = this.signState({ k: 'VERIFIED_SOURCE', p: 'salesforce', o: tenant.organizationId, u: tenant.userId, d: dealId, v: body.via, e: expires, n: nonce }, live.stateSecret);
+    const authorizeUrl = live.oauth.authorizeUrl(this.crmCallbackUrl(SALESFORCE_PROVIDER), state, pkce.challenge);
+    await this.auditConnectStarted(tenant, dealId, SALESFORCE_PROVIDER, body.via, requestId);
+    return { authorizeUrl, expiresAt: new Date(expires).toISOString() };
+  }
+
+  /**
+   * Salesforce sent the seller back. The code is exchanged with the verifier derived again; the org's own host
+   * (`instance_url`, which must be a Salesforce host the live transport accepts) and the login environment are
+   * kept on the connection, the org id names its account, and the tokens go only to the credential store.
+   */
+  async completeSalesforceConsent(tenant: TenantContext, body: CrmCallbackBody, requestId: string): Promise<CrmConsentResult> {
+    const live = this.requireCrm(SALESFORCE_PROVIDER);
+    const state = this.readState(body.state, 'salesforce', live.stateSecret);
+    if (!state || !state.n || state.o !== tenant.organizationId || state.u !== tenant.userId)
+      throw refused('CONSENT_EXPIRED', 'This Salesforce sign-in expired or was started by someone else. Start it again from the pact.');
+    const dealId = state.d;
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connected', requestId);
+    let grant;
+    try {
+      grant = await live.oauth.exchangeCode(body.code, this.crmCallbackUrl(SALESFORCE_PROVIDER), this.pkceVerifier(live.stateSecret, state.n, 'salesforce'));
+      // Refused before anything is kept: an org host outside the Salesforce lane is never stored.
+      new SalesforceLiveTransport({ orgId: grant.orgId, instanceUrl: grant.instanceUrl, accessToken: async () => '' });
+    } catch (error) {
+      if ((error instanceof CrmOAuthError && error.reason === 'REVOKED') || error instanceof CrmError)
+        throw refused('CONSENT_REFUSED', 'Salesforce did not accept this sign-in. Start it again from the pact.');
+      throw refused('SALESFORCE_UNAVAILABLE', 'Salesforce could not be reached. Nothing changed; try again in a minute.');
+    }
+    const connectionId = await this.keepLiveGrant(tenant, dealId, {
+      provider: SALESFORCE_PROVIDER,
+      displayName: CRMS[SALESFORCE_PROVIDER].displayName,
+      accountRef: grant.orgId,
+      config: { environment: live.oauth.environment, instanceUrl: grant.instanceUrl },
+      via: state.v,
+      grant: JSON.stringify(grant.tokens),
+      secrets: live.secrets,
+    }, requestId);
+    return { dealId, connectionId };
+  }
+
+  private async auditConnectStarted(tenant: TenantContext, dealId: string, provider: string, via: 'RINSE' | 'PACT', requestId: string): Promise<void> {
+    await withTenant(this.prisma, tenant, (tx) =>
+      appendAuditEvent(tx, {
+        organizationId: tenant.organizationId,
+        dealId,
+        actorUserId: tenant.userId,
+        action: 'verified_source.connect_started',
+        targetType: 'deal',
+        targetId: `${dealId} · ${provider} · ${via}`,
+        outcome: 'SUCCEEDED',
+        requestId,
+      }),
+    );
   }
 
   /**
@@ -892,6 +1050,13 @@ export class VerifiedSourcesService implements OnModuleInit {
         throw refused('CONSENT_REQUIRED', 'NetSuite refused the connection: the sign-in lapsed after seven days, or the role changed. Connect NetSuite again.');
       if (error instanceof NetSuiteError && (error.code === 'UNAVAILABLE' || error.code === 'RATE_LIMITED'))
         throw refused('NETSUITE_UNAVAILABLE', 'NetSuite could not be reached. Nothing changed; try again in a minute.');
+      if (error instanceof CrmError && error.code !== 'NOT_ALLOWED' && error.code !== 'MALFORMED') {
+        const provider = await withTenant(this.prisma, tenant, async (tx) => (await this.verifiedConnection(tx, dealId, connectionId)).provider);
+        const label = isCrm(provider) ? CRMS[provider].label : 'The CRM';
+        if (error.code === 'UNAUTHORIZED')
+          throw refused('CONSENT_REQUIRED', `${label} refused the connection: the sign-in was revoked, or the user's access changed. Connect ${label} again.`);
+        throw refused('CRM_UNAVAILABLE', `${label} could not be reached. Nothing changed; try again in a minute.`);
+      }
       throw error;
     }
     return this.viewOne(tenant, dealId, connectionId);
@@ -925,6 +1090,14 @@ export class VerifiedSourcesService implements OnModuleInit {
         const token = await storedNetSuiteRefreshToken(live.secrets, connection.credentialRef);
         atProvider = `revoked at NetSuite: ${token && (await live.oauth.revoke(connection.externalAccountRef, token)) ? 'confirmed' : 'not confirmed'}`;
         await destroySecret(live.secrets, connection.credentialRef);
+      }
+      if (isCrm(connection.provider) && connection.mode === 'LIVE' && connection.credentialRef) {
+        const live = connection.provider === HUBSPOT_PROVIDER ? this.deps.hubSpot : this.deps.salesforce;
+        if (live) {
+          const token = await storedCrmRefreshToken(live.secrets, connection.credentialRef);
+          atProvider = `revoked at ${CRMS[connection.provider].label}: ${token && (await live.oauth.revoke(token)) ? 'confirmed' : 'not confirmed'}`;
+          await destroySecret(live.secrets, connection.credentialRef);
+        }
       }
       await verifiedSources.revoke(tx, connectionId, tenant.userId);
       await appendAuditEvent(tx, {
@@ -1074,6 +1247,8 @@ export class VerifiedSourcesService implements OnModuleInit {
       items: await Promise.all(ids.map((id) => this.viewOne(tenant, dealId, id))),
       liveConsent: this.deps.live != null,
       netSuiteLiveConsent: this.deps.netSuite != null,
+      hubSpotLiveConsent: this.deps.hubSpot != null,
+      salesforceLiveConsent: this.deps.salesforce != null,
       canManage: isSellerParty(role, initiatedBy),
       bankLink: this.deps.plaid != null,
       bankAccountCap: cap,
@@ -1410,6 +1585,26 @@ export class VerifiedSourcesService implements OnModuleInit {
             evidenceIds: [],
           },
         ];
+    // Were the won deals edited after the fact (T-200l)? HubSpot's history is read; Salesforce's is not yet, so those checks say NOT_AVAILABLE.
+    results.push(
+      ...dealEditChecks({
+        system: crm.label,
+        deals: records.flatMap((r) =>
+          r.evidenceType === CRM_DEAL_EVIDENCE && r.canonical.record_id
+            ? [{ evidenceId: r.id, recordId: r.canonical.record_id, won: r.canonical.won === 'true', stage: r.canonical.stage ?? null, closeDate: r.canonical.close_date ?? null, amount: r.canonical.amount ?? null, createdAt: r.canonical.created_at ?? null }]
+            : [],
+        ),
+        history:
+          provider === HUBSPOT_PROVIDER
+            ? records.flatMap((r): CrmDealHistoryEntry[] => {
+                const property = r.canonical.property;
+                return r.evidenceType === CRM_DEAL_HISTORY_EVIDENCE && r.canonical.record_id && r.canonical.changed_at && (property === 'amount' || property === 'closedate' || property === 'dealstage')
+                  ? [{ evidenceId: r.id, recordId: r.canonical.record_id, property, value: r.canonical.value ?? null, changedAt: r.canonical.changed_at }]
+                  : [];
+              })
+            : null,
+      }),
+    );
     const pullIds = [...new Set([...records.map((r) => r.providerPullId), ...outcomes.flatMap((o) => o.pullIds)].filter((id): id is string => !!id))];
     const ledgerOfResult = new Map(outcomes.map((o) => [o.result.key, o]));
     const readFrom = outcomes.length ? `${crm.label} and ${[...new Set(outcomes.map((o) => o.label))].join(', ')}` : crm.label;
@@ -1455,8 +1650,8 @@ export class VerifiedSourcesService implements OnModuleInit {
                 ? `Bank deposits read from ${BANK_LABEL} server to server (level 4), against the pact's Stripe invoice lines, by complete calendar quarter, allowing for Stripe's fees.`
                 : result.check === 'TRIANGULATION' && result.title.includes(STRIPE_SYSTEM)
                   ? `Ledger invoices read from ${labels.readFrom} server to server (level 4), against the pact's Stripe invoice lines, by calendar quarter.`
-                  : `Read from ${labels.readFrom} server to server (level 4: pulled from the system of record).`
-          } A deterministic check (${FORENSICS_VERSION}); what it means is for a person to decide.`,
+                  : `Read from ${result.key.startsWith('deal-edits:') ? labels.checks : labels.readFrom} server to server (level 4: pulled from the system of record).`
+          } A deterministic check (${result.version}); what it means is for a person to decide.`,
           severity: result.direction === -1 ? 'HIGH' : 'MEDIUM',
           confidence: 'HIGH',
           origin: 'HEURISTIC',
@@ -1467,7 +1662,7 @@ export class VerifiedSourcesService implements OnModuleInit {
               documentCitation: null,
               commitSha: null,
               toolName: 'pactlab-forensics',
-              toolVersion: FORENSICS_VERSION,
+              toolVersion: result.version,
               rulesetVersion: null,
               path: null,
               lineStart: null,
@@ -1559,7 +1754,7 @@ export class VerifiedSourcesService implements OnModuleInit {
         connectorVersion:
           found.provider === PLAID_PROVIDER
             ? found.mode === 'LIVE' ? PLAID_LIVE_VERSION : PLAID_FIXTURE_VERSION
-            : found.mode !== 'LIVE' ? sourceOf(found.provider).fixtureVersion : found.provider === NETSUITE_PROVIDER ? NETSUITE_LIVE_VERSION : QUICKBOOKS_LIVE_VERSION,
+            : found.mode !== 'LIVE' ? sourceOf(found.provider).fixtureVersion : LIVE_VERSIONS[found.provider] ?? QUICKBOOKS_LIVE_VERSION,
         idempotencyKey: `verified-pull:${requestId}`,
         requestedBy: tenant.userId,
         correlationId: requestId,
@@ -1603,14 +1798,37 @@ export class VerifiedSourcesService implements OnModuleInit {
   private sourceFor(connection: { provider: string; mode: string; config: unknown; credentialRef: string | null; externalAccountRef: string | null }): EvidenceSource {
     const company = (connection.config as { company?: unknown } | null)?.company;
     if (connection.provider === HUBSPOT_PROVIDER) {
-      if (connection.mode !== 'FIXTURE' || !isHubSpotFixturePortal(company))
-        throw refused('UNKNOWN_FIXTURE', 'Not a synthetic HubSpot portal.');
-      return hubSpotSource(new HubSpotFixtureTransport(company, { now: this.now }));
+      if (connection.mode === 'FIXTURE') {
+        if (!isHubSpotFixturePortal(company)) throw refused('UNKNOWN_FIXTURE', 'Not a synthetic HubSpot portal.');
+        return hubSpotSource(new HubSpotFixtureTransport(company, { now: this.now }));
+      }
+      const live = this.requireCrm(HUBSPOT_PROVIDER);
+      if (!connection.credentialRef || !connection.externalAccountRef)
+        throw refused('CONSENT_REQUIRED', 'The seller needs to connect HubSpot again.');
+      return hubSpotSource(new HubSpotLiveTransport({
+        portalId: connection.externalAccountRef,
+        accessToken: crmAccessToken((token) => live.oauth.refresh(token), live.secrets, connection.credentialRef, () => this.now().getTime()),
+        now: this.now,
+        ...(live.fetch ? { fetch: live.fetch } : {}),
+      }));
     }
     if (connection.provider === SALESFORCE_PROVIDER) {
-      if (connection.mode !== 'FIXTURE' || !isSalesforceFixtureOrg(company))
-        throw refused('UNKNOWN_FIXTURE', 'Not a synthetic Salesforce org.');
-      return salesforceSource(new SalesforceFixtureTransport(company, { now: this.now }));
+      if (connection.mode === 'FIXTURE') {
+        if (!isSalesforceFixtureOrg(company)) throw refused('UNKNOWN_FIXTURE', 'Not a synthetic Salesforce org.');
+        return salesforceSource(new SalesforceFixtureTransport(company, { now: this.now }));
+      }
+      const live = this.requireCrm(SALESFORCE_PROVIDER);
+      const config = (connection.config ?? {}) as { environment?: unknown; instanceUrl?: unknown };
+      // A grant from the other login host (production against sandbox) cannot be refreshed here.
+      if (!connection.credentialRef || !connection.externalAccountRef || typeof config.instanceUrl !== 'string' || config.environment !== live.oauth.environment)
+        throw refused('CONSENT_REQUIRED', 'The seller needs to connect Salesforce again.');
+      return salesforceSource(new SalesforceLiveTransport({
+        orgId: connection.externalAccountRef,
+        instanceUrl: config.instanceUrl,
+        accessToken: crmAccessToken((token) => live.oauth.refresh(token), live.secrets, connection.credentialRef, () => this.now().getTime()),
+        now: this.now,
+        ...(live.fetch ? { fetch: live.fetch } : {}),
+      }));
     }
     if (connection.provider === XERO_PROVIDER) {
       if (connection.mode !== 'FIXTURE' || !isXeroFixtureOrganisation(company))
@@ -1738,13 +1956,27 @@ export class VerifiedSourcesService implements OnModuleInit {
     return `${this.requireLive().webOrigin.replace(/\/$/, '')}${QUICKBOOKS_CALLBACK_PATH}`;
   }
 
+  private requireCrm(provider: typeof HUBSPOT_PROVIDER): LiveCrm<HubSpotOAuth>;
+  private requireCrm(provider: typeof SALESFORCE_PROVIDER): LiveCrm<SalesforceOAuth>;
+  private requireCrm(provider: CrmProvider): LiveCrm<HubSpotOAuth> | LiveCrm<SalesforceOAuth> {
+    const live = provider === HUBSPOT_PROVIDER ? this.deps.hubSpot : this.deps.salesforce;
+    if (!live)
+      throw refused('LIVE_CONSENT_NOT_CONFIGURED', `${CRMS[provider].label} sign-in is not set up for this environment yet.`);
+    return live;
+  }
+
+  private crmCallbackUrl(provider: CrmProvider): string {
+    const live = provider === HUBSPOT_PROVIDER ? this.requireCrm(HUBSPOT_PROVIDER) : this.requireCrm(SALESFORCE_PROVIDER);
+    return `${live.webOrigin.replace(/\/$/, '')}${provider === HUBSPOT_PROVIDER ? HUBSPOT_CALLBACK_PATH : SALESFORCE_CALLBACK_PATH}`;
+  }
+
   private netSuiteCallbackUrl(): string {
     return `${this.requireNetSuite().webOrigin.replace(/\/$/, '')}${NETSUITE_CALLBACK_PATH}`;
   }
 
-  /** A NetSuite sign-in's PKCE verifier: only Pactlab, holding the secret, can derive it from the state's nonce. */
-  private netSuiteVerifier(secret: string, nonce: string): string {
-    return createHmac('sha384', secret).update(`verified-source-pkce:v1:${nonce}`).digest('base64url');
+  /** A sign-in's PKCE verifier: only Pactlab, holding the secret, can derive it from the state's nonce. Each provider's is its own. */
+  private pkceVerifier(secret: string, nonce: string, provider: 'netsuite' | 'salesforce'): string {
+    return createHmac('sha384', secret).update(provider === 'netsuite' ? `verified-source-pkce:v1:${nonce}` : `verified-source-pkce:v1:${provider}:${nonce}`).digest('base64url');
   }
 
   private stateMac(payload: string, secret: string): string {

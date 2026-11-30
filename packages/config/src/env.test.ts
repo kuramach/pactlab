@@ -41,6 +41,16 @@ describe('loadConfig', () => {
     expect(loadConfig(apiEnvSchema, { ...validApi, NETSUITE_CLIENT_ID: 'id', NETSUITE_CLIENT_SECRET: 's' }).NETSUITE_CLIENT_SECRET).toBe('s');
   });
 
+  it('takes the HubSpot and Salesforce apps as pairs, and the Salesforce login host by name (T-200l)', () => {
+    expect(loadConfig(apiEnvSchema, { ...validApi, HUBSPOT_CLIENT_ID: 'unset', HUBSPOT_CLIENT_SECRET: 'unset' }).HUBSPOT_CLIENT_ID).toBeUndefined();
+    expect(() => loadConfig(apiEnvSchema, { ...validApi, HUBSPOT_CLIENT_ID: 'id' })).toThrow(/HUBSPOT_CLIENT_SECRET/);
+    expect(() => loadConfig(apiEnvSchema, { ...validApi, SALESFORCE_CLIENT_SECRET: 's' })).toThrow(/SALESFORCE_CLIENT_ID/);
+    const config = loadConfig(apiEnvSchema, { ...validApi, SALESFORCE_CLIENT_ID: 'id', SALESFORCE_CLIENT_SECRET: 's', SALESFORCE_LOGIN: 'sandbox' });
+    expect(config.SALESFORCE_LOGIN).toBe('sandbox');
+    expect(loadConfig(apiEnvSchema, validApi).SALESFORCE_LOGIN).toBeUndefined();
+    expect(() => loadConfig(apiEnvSchema, { ...validApi, SALESFORCE_LOGIN: 'test.salesforce.com' })).toThrow(/SALESFORCE_LOGIN/);
+  });
+
   it('refuses an Auth0 domain with a scheme or a path (T-104)', () => {
     for (const domain of ['https://pactlab.us.auth0.com', 'pactlab.us.auth0.com/', 'localhost']) {
       expect(() => loadConfig(apiEnvSchema, { ...validApi, AUTH0_DOMAIN: domain })).toThrow(/AUTH0_DOMAIN/);

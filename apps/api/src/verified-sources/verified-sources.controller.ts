@@ -11,6 +11,8 @@ import {
   connectQuickBooksBodySchema,
   connectSalesforceBodySchema,
   connectXeroBodySchema,
+  crmCallbackBodySchema,
+  startCrmConsentBodySchema,
   disclosureQuerySchema,
   disclosureReleaseBodySchema,
   netSuiteCallbackBodySchema,
@@ -25,6 +27,8 @@ import {
   type ConnectQuickBooksBody,
   type ConnectSalesforceBody,
   type ConnectXeroBody,
+  type CrmCallbackBody,
+  type StartCrmConsentBody,
   type DisclosureQuery,
   type DisclosureReleaseBody,
   type NetSuiteCallbackBody,
@@ -91,7 +95,7 @@ export class VerifiedSourcesController {
     return this.service.connectNetSuite(tenant, params.dealId, body, requestId);
   }
 
-  /** A synthetic HubSpot portal (T-200g); live CRM consent is T-200l. */
+  /** A synthetic HubSpot portal (T-200g); a live portal connects through `hubspot/start` (T-200l). */
   @Post('hubspot')
   @HttpCode(201)
   connectHubSpot(
@@ -103,7 +107,7 @@ export class VerifiedSourcesController {
     return this.service.connectHubSpot(tenant, params.dealId, body, requestId);
   }
 
-  /** A synthetic Salesforce org (T-200g); live CRM consent is T-200l. */
+  /** A synthetic Salesforce org (T-200g); a live org connects through `salesforce/start` (T-200l). */
   @Post('salesforce')
   @HttpCode(201)
   connectSalesforce(
@@ -135,6 +139,28 @@ export class VerifiedSourcesController {
     @Body(new ZodValidationPipe(startNetSuiteConsentBodySchema)) body: StartNetSuiteConsentBody,
   ) {
     return this.service.startNetSuiteConsent(tenant, params.dealId, body, requestId);
+  }
+
+  /** The seller's consent at HubSpot (T-200l): returns HubSpot's sign-in page. */
+  @Post('hubspot/start')
+  startHubSpot(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(startCrmConsentBodySchema)) body: StartCrmConsentBody,
+  ) {
+    return this.service.startHubSpotConsent(tenant, params.dealId, body, requestId);
+  }
+
+  /** The seller's consent at Salesforce (T-200l): returns Salesforce's sign-in page, with a PKCE challenge. */
+  @Post('salesforce/start')
+  startSalesforce(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(startCrmConsentBodySchema)) body: StartCrmConsentBody,
+  ) {
+    return this.service.startSalesforceConsent(tenant, params.dealId, body, requestId);
   }
 
   /** A synthetic bank (fixture mode): connected and pulled at once. */
@@ -268,5 +294,25 @@ export class VerifiedSourceSignInsController {
     @Body(new ZodValidationPipe(netSuiteCallbackBodySchema)) body: NetSuiteCallbackBody,
   ) {
     return this.service.completeNetSuiteConsent(tenant, body, requestId);
+  }
+
+  /** HubSpot (T-200l): `code` and `state`. */
+  @Post('hubspot/callback')
+  hubSpotCallback(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Body(new ZodValidationPipe(crmCallbackBodySchema)) body: CrmCallbackBody,
+  ) {
+    return this.service.completeHubSpotConsent(tenant, body, requestId);
+  }
+
+  /** Salesforce (T-200l): `code` and `state`. */
+  @Post('salesforce/callback')
+  salesforceCallback(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Body(new ZodValidationPipe(crmCallbackBodySchema)) body: CrmCallbackBody,
+  ) {
+    return this.service.completeSalesforceConsent(tenant, body, requestId);
   }
 }
