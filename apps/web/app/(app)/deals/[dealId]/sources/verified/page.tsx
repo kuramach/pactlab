@@ -1,5 +1,5 @@
 import type { CleanTeamView, ThirdPartyConfirmationsList, VerifiedSourceDisclosureView, VerifiedSourcesList, VerifiedSourceView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ProviderButton } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { I18n } from '../../../../../../lib/i18n';
@@ -86,12 +86,12 @@ function Connect({ dealId, live, netSuite, t }: { dealId: string; live: boolean;
           <div className="flex flex-wrap gap-2">
             {live ? (
               <form action={startQuickBooks.bind(null, dealId)}>
-                <Button type="submit">{c.quickBooks}</Button>
+                <ProviderButton type="submit" provider="quickbooks" action="connect" label={c.quickBooks} locale={t.locale} />
               </form>
             ) : null}
             {netSuite ? (
               <form action={startNetSuite.bind(null, dealId)}>
-                <Button type="submit">{c.netSuite}</Button>
+                <ProviderButton type="submit" provider="netsuite" action="connect" label={c.netSuite} locale={t.locale} />
               </form>
             ) : null}
           </div>

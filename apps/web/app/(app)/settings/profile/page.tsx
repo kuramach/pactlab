@@ -1,6 +1,6 @@
 import type { ContactProfileView, MaskedMemberContactView, Page } from '@pactlab/contracts';
 import { PHONE_COUNTRIES } from '@pactlab/domain';
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, PageHeader } from '@pactlab/ui';
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, PageHeader, ProviderButton } from '@pactlab/ui';
 import { getI18n } from '../../../../lib/i18n/server';
 import { getSessionContext } from '../../../../lib/session';
 import { LineCard } from './line-card';
@@ -137,9 +137,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           ) : me.available.telegram ? (
             <>
               <form action={connectTelegram}>
-                <Button type="submit" size="sm">
-                  {p.telegram.connect}
-                </Button>
+                <ProviderButton type="submit" size="sm" provider="telegram" action="connect" label={p.telegram.connect} locale={t.locale} />
               </form>
               <p className="text-xs text-muted-foreground">{p.telegram.connectHelp}</p>
             </>
@@ -254,9 +252,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
             ) : (
               <>
                 <form action={connectChat.bind(null, chat.provider)}>
-                  <Button type="submit" size="sm">
-                    {t.fill(p.chat.connect, { name: chat.short })}
-                  </Button>
+                  <ProviderButton type="submit" size="sm" provider={chat.provider} action="connect" label={t.fill(p.chat.connect, { name: chat.short })} locale={t.locale} />
                 </form>
                 <p className="text-xs text-muted-foreground">{p.chat.connectHelp}</p>
               </>
