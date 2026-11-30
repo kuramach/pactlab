@@ -30,4 +30,5 @@ export const shell = {
   noOrganization: 'No active organization',
   bugsSubmitted: 'Bugs submitted',
   signOut: 'Sign out',
+  nonProduction: 'Non-production environment:',
 };

@@ -9,6 +9,7 @@ import {
 import {
   D,
   FORENSICS_VERSION,
+  closedWonTriangulation,
   ledgerForensics,
   quarterlyTotals,
   triangulate,
@@ -18,8 +19,21 @@ import {
   type LedgerTransaction,
 } from '@pactlab/calculations';
 import {
+  CRM_DEAL_EVIDENCE,
   FORENSIC_RESULT_EVIDENCE_TYPE,
   INVOICE_LINE_EVIDENCE_TYPE,
+  HUBSPOT_FIXTURE_PORTALS,
+  HUBSPOT_FIXTURE_VERSION,
+  HUBSPOT_PROVIDER,
+  HubSpotFixtureTransport,
+  SALESFORCE_FIXTURE_ORGS,
+  SALESFORCE_FIXTURE_VERSION,
+  SALESFORCE_PROVIDER,
+  SalesforceFixtureTransport,
+  hubSpotSource,
+  isHubSpotFixturePortal,
+  isSalesforceFixtureOrg,
+  salesforceSource,
   LEDGER_COMPANY_EVIDENCE,
   LEDGER_TRANSACTION_EVIDENCE,
   QUICKBOOKS_AUDIT_LOG_AVAILABLE,
@@ -30,6 +44,15 @@ import {
   QuickBooksLiveTransport,
   QuickBooksOAuthError,
   STRIPE_PROVIDER,
+  LEDGER_HISTORY_EVIDENCE,
+  NETSUITE_FIXTURE_ACCOUNTS,
+  NETSUITE_FIXTURE_VERSION,
+  NETSUITE_PROVIDER,
+  NetSuiteFixtureTransport,
+  XERO_FIXTURE_ORGANISATIONS,
+  XERO_FIXTURE_VERSION,
+  XERO_PROVIDER,
+  XeroFixtureTransport,
   defaultDirectionFor,
   destroySecret,
   quickBooksAccessToken,
@@ -37,10 +60,18 @@ import {
   type QuickBooksOAuth,
   type SecretStore,
   isQuickBooksFixtureCompany,
+  isNetSuiteFixtureAccount,
+  isXeroFixtureOrganisation,
+  netSuiteSource,
   quickBooksSource,
+  xeroSource,
 } from '@pactlab/connectors';
 import type {
+  ConnectHubSpotBody,
+  ConnectNetSuiteBody,
   ConnectQuickBooksBody,
+  ConnectSalesforceBody,
+  ConnectXeroBody,
   DisclosureCounterparty,
   DisclosureReleaseBody,
   DisclosureReleaseView,
@@ -75,12 +106,14 @@ import {
   type DealRole,
   type DisclosureRelease,
   type DisclosureStage,
+  type EvidenceSource,
   type NormalizedEvidence,
   type ProposedFinding,
   type ProviderResponse,
   type TenantContext,
 } from '@pactlab/domain';
 import { DealAccess } from '../deals/deal-access';
+import type { EmailSender } from '../email-login/email-sender';
 import type { DocumentObjectStore } from '../documents/documents.repository';
 import { FindingsService } from '../findings/findings.service';
 import { PRISMA } from '../tokens';
@@ -93,6 +126,11 @@ export interface VerifiedSourceDependencies {
   /** Server secret the per-pact pseudonym key is derived from; never stored or returned. */
   readonly keySecret: string;
   readonly now?: () => Date;
+  /**
+   * Independent confirmations (T-200h): Pactlab's own sender, and the web origin the single-use form lives on.
+   * Absent, a consented request cannot be sent.
+   */
+  readonly email?: { readonly sender: EmailSender; readonly webOrigin: string } | null;
   /**
    * Live consent (T-200b, ADR 0078 §2): Pactlab's Intuit client, the credential store the seller's refresh
    * token lives in, and where Intuit sends the seller back. Absent, only the synthetic companies connect.
@@ -152,11 +190,53 @@ const STRIPE_SOURCE_SYSTEMS = [`${BILLING_UPLOAD_PROVIDER}:${STRIPE_PROVIDER}`, 
 /** Invoice lines that were never billed: left out of revenue on the Stripe side, as a voided invoice is on the ledger's. */
 const UNBILLED_STATUSES = new Set(['void', 'draft']);
 const MAX_STRIPE_LINES = 100_000;
-const LEDGER_SYSTEM = 'QuickBooks Online';
 const STRIPE_SYSTEM = 'Stripe';
 
 const refused = (code: string, message: string) =>
   new UnprocessableEntityException({ code, message });
+
+/**
+ * The ledgers a seller can connect, on the same seams (T-200e, T-200f): one shared normalization into
+ * `ledger.company` and `ledger.transaction`, so the forensics run unchanged.
+ */
+const LEDGERS = {
+  [QUICKBOOKS_PROVIDER]: { label: 'QuickBooks Online', displayName: 'QuickBooks Online (verified source)', fixtureVersion: 'quickbooks-fixture-1' },
+  [XERO_PROVIDER]: { label: 'Xero', displayName: 'Xero (verified source)', fixtureVersion: XERO_FIXTURE_VERSION },
+  [NETSUITE_PROVIDER]: { label: 'NetSuite', displayName: 'NetSuite (verified source)', fixtureVersion: NETSUITE_FIXTURE_VERSION },
+} as const;
+type LedgerProvider = keyof typeof LEDGERS;
+const ledgerOf = (provider: string) => {
+  if (!(provider in LEDGERS)) throw refused('UNKNOWN_PROVIDER', 'Not a ledger Pactlab reads.');
+  return LEDGERS[provider as LedgerProvider];
+};
+
+/**
+ * The CRMs a seller can connect (T-200g): one shared normalization into `crm.deal`, so closed-won is
+ * checked against the pact's ledgers the same way whichever CRM it came from.
+ */
+const CRMS = {
+  [HUBSPOT_PROVIDER]: { label: 'HubSpot', displayName: 'HubSpot (verified source)', fixtureVersion: HUBSPOT_FIXTURE_VERSION },
+  [SALESFORCE_PROVIDER]: { label: 'Salesforce', displayName: 'Salesforce (verified source)', fixtureVersion: SALESFORCE_FIXTURE_VERSION },
+} as const;
+type CrmProvider = keyof typeof CRMS;
+const isCrm = (provider: string): provider is CrmProvider => provider in CRMS;
+/** Any verified source: a ledger or a CRM. */
+const sourceOf = (provider: string) => (isCrm(provider) ? CRMS[provider] : ledgerOf(provider));
+/** Ledgers a closed-won comparison reads per run; a pact connects one or two. */
+const MAX_LEDGERS_COMPARED = 10;
+
+/**
+ * The forensics engine (`forensics-1`, packages/calculations) words a few results for QuickBooks; on another
+ * ledger the provider's own name is put in, so a draft never names a system it was not read from (T-200j).
+ */
+const PROVIDERS_WORDS: Readonly<Record<string, readonly [company: string, system: string]>> = {
+  [XERO_PROVIDER]: ['Xero organisation', 'Xero'],
+  [NETSUITE_PROVIDER]: ['NetSuite account', 'NetSuite'],
+};
+const inProvidersWords = (provider: string, text: string) => {
+  const words = PROVIDERS_WORDS[provider];
+  return words ? text.replaceAll('QuickBooks company', words[0]).replaceAll('QuickBooks', words[1]) : text;
+};
 
 /** The seller's party: its contributors when the buyer holds the pact, its own side when the seller does. */
 const isSellerParty = (role: DealRole, initiatedBy: string) =>
@@ -201,25 +281,98 @@ export class VerifiedSourcesService {
       );
     if (!isQuickBooksFixtureCompany(body.company))
       throw refused('UNKNOWN_FIXTURE', 'Not a synthetic QuickBooks company.');
-    const realmId = QUICKBOOKS_FIXTURE_COMPANIES[body.company].realmId;
+    return this.connectFixture(tenant, dealId, QUICKBOOKS_PROVIDER, body.company, QUICKBOOKS_FIXTURE_COMPANIES[body.company].realmId, body.via, requestId);
+  }
+
+  /**
+   * A synthetic Xero organisation (T-200e). Live Xero consent (Xero's sign-in, its registered callback
+   * and the organisation the seller picks) is T-200j; until then only the fixture connects.
+   */
+  async connectXero(
+    tenant: TenantContext,
+    dealId: string,
+    body: ConnectXeroBody,
+    requestId: string,
+  ): Promise<VerifiedSourceView> {
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
+    if (!isXeroFixtureOrganisation(body.organisation))
+      throw refused('UNKNOWN_FIXTURE', 'Not a synthetic Xero organisation.');
+    return this.connectFixture(tenant, dealId, XERO_PROVIDER, body.organisation, XERO_FIXTURE_ORGANISATIONS[body.organisation].tenantId, body.via, requestId);
+  }
+
+  /**
+   * A synthetic NetSuite account (T-200f). Live NetSuite consent (the integration record, the seller's
+   * role, the registered callback) is T-200k; until then only the fixture connects.
+   */
+  async connectNetSuite(
+    tenant: TenantContext,
+    dealId: string,
+    body: ConnectNetSuiteBody,
+    requestId: string,
+  ): Promise<VerifiedSourceView> {
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
+    if (!isNetSuiteFixtureAccount(body.account))
+      throw refused('UNKNOWN_FIXTURE', 'Not a synthetic NetSuite account.');
+    return this.connectFixture(tenant, dealId, NETSUITE_PROVIDER, body.account, NETSUITE_FIXTURE_ACCOUNTS[body.account].accountId, body.via, requestId);
+  }
+
+  /**
+   * A synthetic HubSpot portal (T-200g). Live HubSpot consent (its sign-in, the registered callback,
+   * configuration) is T-200l; until then only the fixture connects.
+   */
+  async connectHubSpot(
+    tenant: TenantContext,
+    dealId: string,
+    body: ConnectHubSpotBody,
+    requestId: string,
+  ): Promise<VerifiedSourceView> {
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
+    if (!isHubSpotFixturePortal(body.portal))
+      throw refused('UNKNOWN_FIXTURE', 'Not a synthetic HubSpot portal.');
+    return this.connectFixture(tenant, dealId, HUBSPOT_PROVIDER, body.portal, HUBSPOT_FIXTURE_PORTALS[body.portal].portalId, body.via, requestId);
+  }
+
+  /** A synthetic Salesforce org (T-200g); live Salesforce consent is T-200l. */
+  async connectSalesforce(
+    tenant: TenantContext,
+    dealId: string,
+    body: ConnectSalesforceBody,
+    requestId: string,
+  ): Promise<VerifiedSourceView> {
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
+    if (!isSalesforceFixtureOrg(body.org))
+      throw refused('UNKNOWN_FIXTURE', 'Not a synthetic Salesforce org.');
+    return this.connectFixture(tenant, dealId, SALESFORCE_PROVIDER, body.org, SALESFORCE_FIXTURE_ORGS[body.org].orgId, body.via, requestId);
+  }
+
+  /** One synthetic ledger or CRM as a fixture connection (no credential), then its first pull. */
+  private async connectFixture(
+    tenant: TenantContext,
+    dealId: string,
+    provider: LedgerProvider | CrmProvider,
+    company: string,
+    accountRef: string,
+    via: 'RINSE' | 'PACT',
+    requestId: string,
+  ): Promise<VerifiedSourceView> {
     const connection = await withTenant(this.prisma, tenant, async (tx) => {
       const existing = (await verifiedSources.list(tx, dealId)).find(
         (row) =>
-          row.provider === QUICKBOOKS_PROVIDER &&
-          row.externalAccountRef === realmId &&
+          row.provider === provider &&
+          row.externalAccountRef === accountRef &&
           row.revokedAt === null,
       );
       if (existing) return existing;
       const created = await verifiedSources.create(tx, {
         organizationId: tenant.organizationId,
         dealId,
-        provider: QUICKBOOKS_PROVIDER,
-        displayName: 'QuickBooks Online (verified source)',
+        provider,
+        displayName: sourceOf(provider).displayName,
         mode: 'FIXTURE',
         credentialRef: null,
-        config: { company: body.company },
-        externalAccountRef: realmId,
-        connectedVia: body.via,
+        config: { company },
+        externalAccountRef: accountRef,
+        connectedVia: via,
         rinseBindingId: null,
         createdBy: tenant.userId,
       });
@@ -368,7 +521,7 @@ export class VerifiedSourcesService {
       if (connection.revokedAt) return;
       // A live grant is revoked at Intuit and its stored credential destroyed; a fixture holds none.
       let intuit: 'confirmed' | 'not confirmed' | null = null;
-      if (connection.mode === 'LIVE' && connection.credentialRef && this.deps.live) {
+      if (connection.provider === QUICKBOOKS_PROVIDER && connection.mode === 'LIVE' && connection.credentialRef && this.deps.live) {
         const live = this.deps.live;
         const token = await storedQuickBooksRefreshToken(live.secrets, connection.credentialRef);
         intuit = token && (await live.quickBooks.revoke(token)) ? 'confirmed' : 'not confirmed';
@@ -439,6 +592,8 @@ export class VerifiedSourcesService {
         if (initiatedBy === 'SELLER' && !bidId) throw refused('BID_REQUIRED', 'On a sale, choose the bidder these names are released to.');
         if (initiatedBy !== 'SELLER' && bidId) throw refused('NO_BIDS', 'This pact has one buyer; a release names no bid.');
         if (bidId && !(await tx.bid.findFirst({ where: { id: bidId, dealId }, select: { id: true } }))) throw new NotFoundException();
+        // The clean team (T-200h) is a buyer-led pact's; a sale's bidders have no deal lead to approve one yet.
+        if (body.audience === 'CLEAN_TEAM' && initiatedBy === 'SELLER') throw refused('SELLER_LED_NOT_YET', 'The clean team runs on buyer-led pacts for now.');
       }
       if (body.scope === 'WITHDRAW') {
         const target = await tx.disclosureRelease.findFirst({
@@ -477,7 +632,7 @@ export class VerifiedSourcesService {
             organizationId: tenant.organizationId,
             dealId,
             connectionId,
-            audience: 'BUYER',
+            audience: body.audience,
             scope: body.scope,
             recordKeys: keys,
             bidId,
@@ -490,7 +645,7 @@ export class VerifiedSourcesService {
           actorUserId: tenant.userId,
           action: 'disclosure.released',
           targetType: 'disclosure_release',
-          targetId: bidId ? `${id} · bid ${bidId}` : id,
+          targetId: `${id}${bidId ? ` · bid ${bidId}` : ''}${body.audience === 'CLEAN_TEAM' ? ' · clean team' : ''}`,
           outcome: 'SUCCEEDED',
           requestId,
         });
@@ -564,9 +719,15 @@ export class VerifiedSourcesService {
       } else if (!seller && sellerLed) throw new ForbiddenException();
       const stage = await this.stageOf(tx, dealId, bid);
       const releases = await this.releasesOf(tx, dealId, connectionId, bid?.id ?? null);
+      // An active clean-team member (T-200h) also reads CLEAN_TEAM releases; RLS hides them from everyone else.
+      const cleanTeam = !seller && !sellerLed && (await this.isCleanTeamMember(tx, dealId));
       const records = await verifiedSources.records(tx, dealId, connectionId);
-      const invoices = records.filter(
-        (r) => r.evidenceType === LEDGER_TRANSACTION_EVIDENCE && r.canonical.kind === 'INVOICE',
+      // A ledger shows invoiced revenue; a CRM its won deals (T-200g), by the year of the close.
+      const crm = isCrm(connection.provider);
+      const invoices = records.filter((r) =>
+        crm
+          ? r.evidenceType === CRM_DEAL_EVIDENCE && r.canonical.won === 'true'
+          : r.evidenceType === LEDGER_TRANSACTION_EVIDENCE && r.canonical.kind === 'INVOICE',
       );
       const key = this.pactKey(dealId, connectionId);
       const totals = new Map<string, { size: InstanceType<typeof D>; name: string | null }>();
@@ -575,7 +736,7 @@ export class VerifiedSourcesService {
       for (const invoice of invoices) {
         const amount = new D(invoice.canonical.amount ?? '0');
         total = total.plus(amount);
-        const year = (invoice.canonical.txn_date ?? '').slice(0, 4);
+        const year = ((crm ? invoice.canonical.close_date : invoice.canonical.txn_date) ?? '').slice(0, 4);
         byYear.set(year, (byYear.get(year) ?? new D(0)).plus(amount));
         const customer = key(invoice.canonical.customer_ref ?? 'none');
         const entry = totals.get(customer) ?? {
@@ -606,16 +767,21 @@ export class VerifiedSourcesService {
       // The seller previewing a bid sees what that bid sees; otherwise its own data in full.
       const asCounterparty = !seller || bid !== null;
       let unmasked = 0;
+      let cleanTeamNamed = 0;
       const customers = showDetail
         ? ranked.slice(0, MAX_CUSTOMERS_SHOWN).map(([k, c]) => {
-            const named = !asCounterparty || isNameReleased(stage, k, releases);
+            const toBuyer = !asCounterparty || isNameReleased(stage, k, releases);
+            const toCleanTeam = !toBuyer && cleanTeam && isNameReleased(stage, k, releases, 'CLEAN_TEAM');
+            const named = toBuyer || toCleanTeam;
             if (named && !seller) unmasked += 1;
+            if (toCleanTeam) cleanTeamNamed += 1;
             return {
               key: k,
               label: `Customer ${letters.get(k) ?? '?'}`,
               name: named ? c.name : null,
               share: share(c.size),
               revenue: c.size.toFixed(),
+              cleanTeamOnly: toCleanTeam,
             };
           })
         : [];
@@ -627,6 +793,18 @@ export class VerifiedSourcesService {
           action: unmasked > 0 ? 'disclosure.unmasked_read' : 'disclosure.viewed',
           targetType: 'connection',
           targetId: `${connectionId} · ${stage}${bid ? ` · bid ${bid.id}` : ''}${unmasked > 0 ? ` · ${unmasked} named` : ''}`,
+          outcome: 'SUCCEEDED',
+          requestId,
+        });
+      // Every read of clean-team detail is audited on its own, by the member who read it.
+      if (cleanTeamNamed > 0)
+        await appendAuditEvent(tx, {
+          organizationId: tenant.organizationId,
+          dealId,
+          actorUserId: tenant.userId,
+          action: 'clean_team.read',
+          targetType: 'connection',
+          targetId: `${connectionId} · ${cleanTeamNamed} named for the clean team`,
           outcome: 'SUCCEEDED',
           requestId,
         });
@@ -648,6 +826,7 @@ export class VerifiedSourcesService {
         trust: triangulated
           ? { level: 5, label: trustBadgeLabel(5, triangulated), triangulated: [triangulated] }
           : { level: 4, label: trustBadgeLabel(4), triangulated: [] },
+        measure: crm ? 'CLOSED_WON' : 'INVOICED_REVENUE',
         revenueByYear: [...byYear]
           .filter(([year]) => year)
           .sort(([a], [b]) => (a < b ? -1 : 1))
@@ -660,6 +839,7 @@ export class VerifiedSourcesService {
         },
         customers,
         customersShown: customers.length,
+        cleanTeam: { member: cleanTeam },
       };
     });
   }
@@ -692,6 +872,9 @@ export class VerifiedSourcesService {
         stripe: await this.stripeInvoiceLines(tx, dealId),
       };
     });
+    const provider = input.connection.provider;
+    if (isCrm(provider)) return this.runClosedWon(tenant, dealId, connectionId, provider, input.records, requestId);
+    const ledger = ledgerOf(provider);
     const key = this.pactKey(dealId, connectionId);
     const companyRow = input.records.find((r) => r.evidenceType === LEDGER_COMPANY_EVIDENCE);
     if (!companyRow)
@@ -737,15 +920,105 @@ export class VerifiedSourcesService {
         transactions,
         target: { names: [input.deal.targetName], taxIdLast4: null },
         pulledAt: this.now(),
-        auditLogAvailable: QUICKBOOKS_AUDIT_LOG_AVAILABLE,
-      }),
-      this.revenueTriangulation(connectionId, transactions, input.stripe, ledgerCurrency),
+        // Xero's invoice history and NetSuite's system notes are edit trails; QuickBooks offers none Pactlab has verified (ADR 0078 §8).
+        auditLogAvailable:
+          provider === QUICKBOOKS_PROVIDER
+            ? QUICKBOOKS_AUDIT_LOG_AVAILABLE
+            : input.records.some((r) => r.evidenceType === LEDGER_HISTORY_EVIDENCE),
+      }).map((result) => ({ ...result, detail: inProvidersWords(provider, result.detail) })),
+      this.revenueTriangulation(connectionId, ledger.label, transactions, input.stripe, ledgerCurrency),
     ];
 
+    return this.draftAndStore(tenant, dealId, connectionId, { checks: ledger.label, readFrom: ledger.label }, results, pullIds, () => [], requestId);
+  }
+
+  // ---------------------------------------------------------------- internals
+
+  /**
+   * A CRM's checks (T-200g, ADR 0078 §3d): new customers' closed-won by quarter against their first invoices
+   * in each ledger the pact has connected, through `triangulate`. Agreement is level 5 for both sources; a
+   * mismatch is a −1 draft citing the deals and the invoices. Names match customers in memory only.
+   */
+  private async runClosedWon(
+    tenant: TenantContext,
+    dealId: string,
+    connectionId: string,
+    provider: CrmProvider,
+    records: Awaited<ReturnType<typeof verifiedSources.records>>,
+    requestId: string,
+  ): Promise<{ results: readonly ForensicResult[]; drafted: number; existing: number }> {
+    const crm = CRMS[provider];
+    const deals = records.flatMap((r) =>
+      r.evidenceType === CRM_DEAL_EVIDENCE && r.canonical.won === 'true' && r.canonical.close_date && r.canonical.amount
+        ? [{ evidenceId: r.id, customerName: r.canonical.customer_name ?? null, closeDate: r.canonical.close_date, amount: r.canonical.amount, currency: r.canonical.currency ?? null }]
+        : [],
+    );
+    if (records.length === 0) throw refused('NOTHING_PULLED', 'Nothing has been pulled from this source yet.');
+    const ledgers = await withTenant(this.prisma, tenant, async (tx) => {
+      // bounded: the verified ledgers of one pact, at most MAX_LEDGERS_COMPARED.
+      const rows = await tx.connection.findMany({
+        where: { dealId, origin: 'VERIFIED_SOURCE', provider: { in: Object.keys(LEDGERS) } },
+        orderBy: { createdAt: 'asc' },
+        select: { id: true, provider: true },
+        take: MAX_LEDGERS_COMPARED,
+      });
+      return Promise.all(rows.map(async (row) => ({ ...row, records: await verifiedSources.records(tx, dealId, row.id) })));
+    });
+    const outcomes = ledgers.map((ledger) => {
+      const label = ledgerOf(ledger.provider).label;
+      const invoices = ledger.records.flatMap((r) =>
+        r.evidenceType === LEDGER_TRANSACTION_EVIDENCE && r.canonical.kind === 'INVOICE' && r.canonical.txn_date && r.canonical.amount
+          ? [{ evidenceId: r.id, customerName: r.canonical.customer_name ?? null, txnDate: r.canonical.txn_date, amount: r.canonical.amount, currency: r.canonical.currency ?? null, voided: r.canonical.voided === 'true' }]
+          : [],
+      );
+      const { result } = closedWonTriangulation({ crm: { system: crm.label, sourceKey: connectionId, deals }, ledger: { system: label, sourceKey: ledger.id, invoices }, asOf: this.now() });
+      // Two ledgers of the same kind are two comparisons; the key names which.
+      return { ledgerId: ledger.id, label, pullIds: ledger.records.map((r) => r.providerPullId), result: { ...result, key: `${result.key}:${ledger.id}` } };
+    });
+    const results: ForensicResult[] = outcomes.length
+      ? outcomes.map((o) => o.result)
+      : [
+          {
+            check: 'TRIANGULATION',
+            version: FORENSICS_VERSION,
+            key: `triangulation:${crm.label}:closed-won:no-ledger`,
+            outcome: 'NOT_AVAILABLE',
+            direction: 0,
+            period: null,
+            title: `Closed-won in ${crm.label} cannot be compared yet`,
+            detail: 'No ledger is connected to this pact to compare closed-won against; the seller connects one from Verified sources.',
+            figures: {},
+            thresholds: {},
+            evidenceIds: [],
+          },
+        ];
+    const pullIds = [...new Set([...records.map((r) => r.providerPullId), ...outcomes.flatMap((o) => o.pullIds)].filter((id): id is string => !!id))];
+    const ledgerOfResult = new Map(outcomes.map((o) => [o.result.key, o]));
+    const readFrom = outcomes.length ? `${crm.label} and ${[...new Set(outcomes.map((o) => o.label))].join(', ')}` : crm.label;
+    return this.draftAndStore(tenant, dealId, connectionId, { checks: crm.label, readFrom }, results, pullIds, (result) => {
+      const ledger = ledgerOfResult.get(result.key);
+      return ledger ? [ledger.ledgerId] : [];
+    }, requestId);
+  }
+
+  /**
+   * Each FLAG becomes a cited buyer-side draft; every result is stored on the source it ran over (and on
+   * the other side of a comparison), and the run is audited.
+   */
+  private async draftAndStore(
+    tenant: TenantContext,
+    dealId: string,
+    connectionId: string,
+    labels: { readonly checks: string; readonly readFrom: string },
+    results: readonly ForensicResult[],
+    pullIds: readonly string[],
+    alsoOn: (result: ForensicResult) => readonly string[],
+    requestId: string,
+  ): Promise<{ results: readonly ForensicResult[]; drafted: number; existing: number }> {
     // Each FLAG becomes a buyer-side evidence item a finding can cite, with lineage to the restricted records.
     const flags = results.filter((r) => r.outcome === 'FLAG');
     const evidenceIds = flags.length
-      ? await this.recordResultEvidence(tenant, dealId, connectionId, flags, pullIds, requestId)
+      ? await this.recordResultEvidence(tenant, dealId, connectionId, labels.checks, flags, pullIds, requestId)
       : new Map<string, string>();
     const proposals: ProposedFinding[] = flags.flatMap((result) => {
       const evidenceItemId = evidenceIds.get(result.key);
@@ -758,9 +1031,9 @@ export class VerifiedSourcesService {
           domain: 'FINANCIAL',
           title: result.title.slice(0, 160),
           description: `${result.detail} ${
-            result.check === 'TRIANGULATION'
-              ? `Ledger invoices read from QuickBooks Online server to server (level 4), against the pact's Stripe invoice lines (${input.stripe.lines.length} lines), by calendar quarter.`
-              : 'Read from QuickBooks Online server to server (level 4: pulled from the system of record).'
+            result.check === 'TRIANGULATION' && result.title.includes(STRIPE_SYSTEM)
+              ? `Ledger invoices read from ${labels.readFrom} server to server (level 4), against the pact's Stripe invoice lines, by calendar quarter.`
+              : `Read from ${labels.readFrom} server to server (level 4: pulled from the system of record).`
           } A deterministic check (${FORENSICS_VERSION}); what it means is for a person to decide.`,
           severity: result.direction === -1 ? 'HIGH' : 'MEDIUM',
           confidence: 'HIGH',
@@ -804,15 +1077,16 @@ export class VerifiedSourcesService {
         : [];
       for (const row of existing) if (row.fingerprint) byFingerprint.set(row.fingerprint, row.id);
       await tx.forensicResult.createMany({
-        data: results.map((result) => {
+        data: results.flatMap((result) => {
           const fingerprint = proposals.find((p) =>
             p.fingerprint.startsWith(`forensics:${connectionId}:${result.key}:`),
           )?.fingerprint;
-          return {
+          // A comparison between two sources is stored on each, so both show it.
+          return [connectionId, ...alsoOn(result)].map((on) => ({
             id: newId(),
             organizationId: tenant.organizationId,
             dealId,
-            connectionId,
+            connectionId: on,
             checkName: result.check,
             resultKey: result.key,
             engineVersion: result.version,
@@ -826,7 +1100,7 @@ export class VerifiedSourcesService {
             evidenceIds: [],
             findingId: fingerprint ? (byFingerprint.get(fingerprint) ?? null) : null,
             runBy: tenant.userId,
-          };
+          }));
         }),
       });
       await appendAuditEvent(tx, {
@@ -842,8 +1116,6 @@ export class VerifiedSourcesService {
     });
     return { results, drafted: recorded.created.length, existing: recorded.existing };
   }
-
-  // ---------------------------------------------------------------- internals
 
   private async runPull(
     tenant: TenantContext,
@@ -862,14 +1134,14 @@ export class VerifiedSourcesService {
         organizationId: tenant.organizationId,
         dealId,
         connectionId,
-        connectorVersion: found.mode === 'LIVE' ? QUICKBOOKS_LIVE_VERSION : 'quickbooks-fixture-1',
+        connectorVersion: found.mode === 'LIVE' ? QUICKBOOKS_LIVE_VERSION : sourceOf(found.provider).fixtureVersion,
         idempotencyKey: `verified-pull:${requestId}`,
         requestedBy: tenant.userId,
         correlationId: requestId,
       });
       return { connection: found, runId: requested.run.id };
     });
-    const transport = this.transportFor(connection);
+    const source = this.sourceFor(connection);
     await executeSyncRun(
       this.prisma,
       {
@@ -878,7 +1150,7 @@ export class VerifiedSourcesService {
         requestedBy: tenant.userId,
         syncRunId: runId,
       },
-      quickBooksSource(transport),
+      source,
       {
         notifySuccess: false,
         timeoutMs: 120_000,
@@ -900,23 +1172,43 @@ export class VerifiedSourcesService {
   }
 
   /** The synthetic company a fixture names, or the live company through the seller's stored grant (refreshed at pull time). */
-  private transportFor(connection: { mode: string; config: unknown; credentialRef: string | null; externalAccountRef: string | null }) {
+  private sourceFor(connection: { provider: string; mode: string; config: unknown; credentialRef: string | null; externalAccountRef: string | null }): EvidenceSource {
+    const company = (connection.config as { company?: unknown } | null)?.company;
+    if (connection.provider === HUBSPOT_PROVIDER) {
+      if (connection.mode !== 'FIXTURE' || !isHubSpotFixturePortal(company))
+        throw refused('UNKNOWN_FIXTURE', 'Not a synthetic HubSpot portal.');
+      return hubSpotSource(new HubSpotFixtureTransport(company, { now: this.now }));
+    }
+    if (connection.provider === SALESFORCE_PROVIDER) {
+      if (connection.mode !== 'FIXTURE' || !isSalesforceFixtureOrg(company))
+        throw refused('UNKNOWN_FIXTURE', 'Not a synthetic Salesforce org.');
+      return salesforceSource(new SalesforceFixtureTransport(company, { now: this.now }));
+    }
+    if (connection.provider === XERO_PROVIDER) {
+      if (connection.mode !== 'FIXTURE' || !isXeroFixtureOrganisation(company))
+        throw refused('UNKNOWN_FIXTURE', 'Not a synthetic Xero organisation.');
+      return xeroSource(new XeroFixtureTransport(company, { now: this.now }));
+    }
+    if (connection.provider === NETSUITE_PROVIDER) {
+      if (connection.mode !== 'FIXTURE' || !isNetSuiteFixtureAccount(company))
+        throw refused('UNKNOWN_FIXTURE', 'Not a synthetic NetSuite account.');
+      return netSuiteSource(new NetSuiteFixtureTransport(company, { now: this.now }));
+    }
     if (connection.mode === 'FIXTURE') {
-      const company = (connection.config as { company?: unknown } | null)?.company;
       if (!isQuickBooksFixtureCompany(company)) throw refused('UNKNOWN_FIXTURE', 'Not a synthetic QuickBooks company.');
-      return new QuickBooksFixtureTransport(company, { now: this.now });
+      return quickBooksSource(new QuickBooksFixtureTransport(company, { now: this.now }));
     }
     const live = this.requireLive();
     if (!connection.credentialRef || !connection.externalAccountRef)
       throw refused('CONSENT_REQUIRED', 'The seller needs to connect QuickBooks again.');
-    return new QuickBooksLiveTransport({
+    return quickBooksSource(new QuickBooksLiveTransport({
       realmId: connection.externalAccountRef,
       environment: live.quickBooks.environment,
       accessToken: quickBooksAccessToken(live.quickBooks, live.secrets, connection.credentialRef, () => this.now().getTime()),
       minorVersion: live.minorVersion,
       now: this.now,
       ...(live.fetch ? { fetch: live.fetch } : {}),
-    });
+    }));
   }
 
   private requireLive() {
@@ -987,6 +1279,7 @@ export class VerifiedSourcesService {
     tenant: TenantContext,
     dealId: string,
     sourceConnectionId: string,
+    ledgerLabel: string,
     flags: readonly ForensicResult[],
     pullIds: readonly string[],
     requestId: string,
@@ -1007,7 +1300,7 @@ export class VerifiedSourcesService {
             organizationId: tenant.organizationId,
             dealId,
             provider: VERIFIED_CHECKS_PROVIDER,
-            displayName: 'Forensic checks on QuickBooks Online (verified source)',
+            displayName: `Forensic checks on ${ledgerLabel} (verified source)`,
             mode: 'LIVE',
             credentialRef: null,
             config: { sourceConnectionId },
@@ -1152,6 +1445,7 @@ export class VerifiedSourcesService {
    */
   private revenueTriangulation(
     connectionId: string,
+    ledgerSystem: string,
     transactions: readonly LedgerTransaction[],
     stripe: { readonly lines: readonly { evidenceId: string; date: string; amount: string; currency: string | null; status: string | null }[]; readonly sourceKey: string },
     ledgerCurrency: string | null,
@@ -1166,7 +1460,7 @@ export class VerifiedSourcesService {
     const other = billed.length - comparable.length;
     const right = quarterlyTotals(comparable.map((l): DatedAmount => ({ date: l.date, amount: l.amount, evidenceId: l.evidenceId })));
     const outcome = triangulate(
-      { system: LEDGER_SYSTEM, sourceKey: connectionId, figures: ledger.figures },
+      { system: ledgerSystem, sourceKey: connectionId, figures: ledger.figures },
       { system: STRIPE_SYSTEM, sourceKey: stripe.sourceKey || 'none', figures: right.figures },
       undefined,
       'Revenue',
@@ -1325,6 +1619,7 @@ export class VerifiedSourcesService {
       .map((r) => ({
         id: r.id,
         bidId: r.bidId,
+        audience: r.audience === 'CLEAN_TEAM' ? 'CLEAN_TEAM' : 'BUYER',
         scope: r.scope === 'ALL' ? 'ALL' : 'RECORDS',
         customers: r.recordKeys.length,
         releasedAt: r.releasedAt.toISOString(),
@@ -1354,6 +1649,11 @@ export class VerifiedSourcesService {
             : { kind: 'RECORDS' as const, recordIds: r.recordKeys },
         withdrawnAt: withdrawn.has(r.id) ? r.releasedAt : null,
       }));
+  }
+
+  private async isCleanTeamMember(tx: Parameters<Parameters<typeof withTenant>[2]>[0], dealId: string): Promise<boolean> {
+    const [row] = await tx.$queryRaw<{ member: boolean }[]>`SELECT app_is_clean_team_member(${dealId}::uuid) AS member`;
+    return row?.member === true;
   }
 
   /** Opaque per-pact customer keys: an HMAC the provider's own ids cannot be read back from. */

@@ -32,4 +32,5 @@ export const shell: Localized<typeof source> = {
   noOrganization: '有効な組織がありません',
   bugsSubmitted: '送信したバグ報告',
   signOut: 'サインアウト',
+  nonProduction: '非本番環境:',
 };

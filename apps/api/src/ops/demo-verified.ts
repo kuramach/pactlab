@@ -8,7 +8,7 @@
  *
  * Not yet called from `runDemoOrg`: the demo seller is a pact guest (ADR 0014), and the sync engine's job
  * context refuses a requester without an organization membership, so the seller's pull fails
- * (reproduced in verified-sources.api.test.ts). T-200j fixes that and wires these pacts in.
+ * (reproduced in verified-sources.api.test.ts). T-200n fixes that and wires these pacts in.
  */
 import { uploadQuerySchema } from '@pactlab/contracts';
 import { quickBooksFixtureStripeExport, type QuickBooksFixtureCompany } from '@pactlab/connectors';

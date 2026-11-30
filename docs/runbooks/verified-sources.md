@@ -1,4 +1,4 @@
-# Verified sources: QuickBooks Online (T-200, T-200b, T-200c, ADR 0078)
+# Verified sources: QuickBooks Online, Xero, NetSuite, HubSpot and Salesforce; Stripe triangulation; independent confirmations and the clean team (T-200, T-200b, T-200c, T-200e, T-200f, T-200g, T-200h, ADR 0078)
 
 The seller grants read access to its QuickBooks company; Pactlab pulls it server to server.
 
@@ -77,3 +77,38 @@ Edit activity is *not available* (no audit log in QuickBooks Online's API), as o
 
 ## Revoking
 The seller's **Revoke access** revokes the grant at Intuit, destroys the stored credential and stops further pulls. The audit entry (`verified_source.revoked`) records whether Intuit confirmed the revocation; if it did not, the credential is still destroyed, and the seller can also disconnect Pactlab from their Intuit account's connected apps.
+
+## Xero (T-200e)
+- Only the synthetic organisations connect today (`kestrel-clean`, `kestrel-cooked`, `POST /v1/deals/:dealId/verified-sources/xero`). Live Xero consent is T-200j.
+- Posting lag reads NOT_AVAILABLE on every Xero source: Xero states no record-created time on invoices. That is expected, not a failure.
+- Each pull reads invoice history for the 50 most recently changed invoices and records an issue naming how many it read. If Xero rate-limits the history read, the pull still succeeds with fewer; **Pull again** later reads the same invoices.
+
+## NetSuite (T-200f)
+- Only the synthetic accounts connect today (`heron-clean`, `heron-cooked`, `POST /v1/deals/:dealId/verified-sources/netsuite`). Live NetSuite consent is T-200k.
+- Company age reads NOT_AVAILABLE on every NetSuite source: NetSuite states no account creation date. That is expected, not a failure.
+- NetSuite has **no read-only scope**. Pactlab asks for `rest_webservices` only and reads through four constant SuiteQL SELECTs. What Pactlab can read is the role the seller grants, so ask the seller's NetSuite administrator for a dedicated role, never Administrator:
+  - Setup: **REST Web Services** and **Log in using OAuth 2.0 Access Tokens** (the levels NetSuite requires for them); **SuiteAnalytics Workbook** if NetSuite asks for it (Oracle's REST prerequisites list it);
+  - Lists: **System Notes for Analytics and REST** (without it NetSuite returns only the integration user's own changes, and the pull records "No system notes were returned"); **Subsidiaries**, **Customers**, **Currency**: View;
+  - Transactions: **Invoice** and **Customer Payment**: View;
+  - nothing at Create, Edit or Full on any record, and never **OAuth 2.0 Authorized Applications Management** (NetSuite then refuses REST access through OAuth 2.0).
+  The exact permission names are confirmed in a sandbox in T-200k before live is enabled.
+- If the pull says "No system notes were returned for invoices", the role lacks System Notes for Analytics and REST, or the account has "Log System Notes on Updates Only" on. The edit trail is then unknown, not clean.
+- A NetSuite refresh token lasts seven days; after that a pull fails `UNAUTHORIZED` and the seller connects again (live, T-200k).
+- A query refused with HTTP 400 after a NetSuite release usually means a column was renamed; check `NETSUITE_QUERIES` in `packages/connectors/src/ledger/netsuite.ts` against the Records Catalog.
+
+## CRMs: HubSpot and Salesforce (T-200g)
+- Only the synthetic accounts connect today: HubSpot `wren-clean`, `wren-cooked` (`POST /v1/deals/:dealId/verified-sources/hubspot`, body `{ "portal": … }`) and Salesforce `finch-clean`, `finch-cooked` (`…/salesforce`, body `{ "org": … }`). They pair with the QuickBooks company `northwind-clean`. Live consent is T-200l.
+- **Run checks** on a CRM compares new customers' closed-won by quarter with their first invoices in every verified ledger on the pact (the invoice may fall in the won quarter or the next). With no ledger connected the result is NOT_AVAILABLE; connect the ledger and run checks again.
+- A mismatch is a draft for a person to decide, citing the deals and invoices. Common honest causes to rule out before reading it as inflated bookings: customers billed monthly (the first invoice is a fraction of the deal), account names in the CRM that differ from the customer names in the ledger beyond case, punctuation and legal suffixes, and deals won in a different currency (those read NOT_AVAILABLE, never compared).
+- The two most recent quarters are not compared until the quarter after each has ended, so a fresh win is never a mismatch for want of an invoice.
+- Salesforce has **no read-only scope**: ask the seller for a dedicated integration user whose profile can read Opportunity and Account only. HubSpot asks for `crm.objects.deals.read`, `crm.objects.companies.read` and `oauth`, which are read-only.
+- If a live Salesforce pull fails with HTTP 400 after a release, a field in `SALESFORCE_OPPORTUNITY_QUERY` (`packages/connectors/src/crm/salesforce.ts`) was renamed or is not visible to the integration user's profile; check it with `sobjects/Opportunity/describe`.
+- HubSpot's deal history is kept as each earlier amount, close date and stage, with when and how it was set (`CRM_UI`, `IMPORT`, `API`, …), never who. No check reads it yet.
+
+## Independent confirmations and the clean team (T-200h)
+- **Sending needs email.** Without the environment's email sender, a consented request cannot be sent (503 `EMAIL_NOT_CONFIGURED`, and the card says so). The form lives on the web origin at `/confirm/<token>`.
+- **A counterparty says the link does not work.** Links work once and for 14 days. Check the request's trail on the card: `ANSWERED` means it was used; `EXPIRED` or `WITHDRAWN` means it is closed. Propose a new request (the seller consents again); never resend an old one, because the token is not stored.
+- **An answer is shown but not marked as evidence.** The evidence is written when the answer arrives, under the requester's own access; if the requester has left the pact it is written on the next buyer-side read of the page. Open the page as anyone on the buyer side.
+- **The address** is the buyer's to source (a bank's published confirmation address, a call to the customer's finance team) and is recorded with where it was found. The seller never sees it; never ask the seller for it.
+- **Clean team.** A member reads clean-team releases only once both the seller and the buyer's deal lead approved them, and only at the LOI stage. If a member says they see nothing: check the card shows them Active, the release is not withdrawn, and the pact is at LOI. Ending a membership closes access on the next read. Every read of clean-team names is in the audit log as `clean_team.read`.
+- Both run on buyer-led pacts only for now; a sale answers `SELLER_LED_NOT_YET`.

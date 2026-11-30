@@ -210,3 +210,8 @@ export function quickBooksFixtureStripeExport(company: QuickBooksFixtureCompany)
 export function isQuickBooksFixtureCompany(value: unknown): value is QuickBooksFixtureCompany {
   return typeof value === 'string' && value in QUICKBOOKS_FIXTURE_COMPANIES;
 }
+
+/** A synthetic company's invoices (date, amount, customer), for fixtures that pair with it (the CRM twins, T-200g). */
+export function quickBooksFixtureInvoices(company: QuickBooksFixtureCompany): readonly { readonly txnDate: string; readonly amount: number; readonly customer: string }[] {
+  return dataOf(company).Invoice.map((row) => ({ txnDate: row.TxnDate, amount: row.TotalAmt, customer: row.CustomerRef.name }));
+}

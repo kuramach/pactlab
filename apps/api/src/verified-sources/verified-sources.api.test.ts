@@ -429,9 +429,9 @@ describe('verified source extraction: the ledger (T-200)', { timeout: 240_000 },
     expect((await view()).trust.level).toBe(4);
   });
 
-  // T-200j reproduces: a pact guest (ADR 0014: a deal membership, never an organization one) is the seller's
+  // T-200n reproduces: a pact guest (ADR 0014: a deal membership, never an organization one) is the seller's
   // contributor on a real pact, but the sync engine's job context requires an organization membership, so the
-  // guest's pull is refused. Marked `fails` until T-200j lets a guest's own pull run; then drop `.fails`.
+  // guest's pull is refused. Marked `fails` until T-200n lets a guest's own pull run; then drop `.fails`.
   it.fails('a pact guest seller (no organization membership) connects and the pull runs', async () => {
     const guest = await createSyntheticTenant(db.owner, 'Guested');
     const userId = newId();

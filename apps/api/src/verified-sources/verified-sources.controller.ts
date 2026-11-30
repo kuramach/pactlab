@@ -1,6 +1,10 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query } from '@nestjs/common';
 import {
+  connectHubSpotBodySchema,
+  connectNetSuiteBodySchema,
   connectQuickBooksBodySchema,
+  connectSalesforceBodySchema,
+  connectXeroBodySchema,
   disclosureQuerySchema,
   disclosureReleaseBodySchema,
   quickBooksCallbackBodySchema,
@@ -8,7 +12,11 @@ import {
   recordNdaBodySchema,
   verifiedSourceConnectionParamsSchema,
   verifiedSourceParamsSchema,
+  type ConnectHubSpotBody,
+  type ConnectNetSuiteBody,
   type ConnectQuickBooksBody,
+  type ConnectSalesforceBody,
+  type ConnectXeroBody,
   type DisclosureQuery,
   type DisclosureReleaseBody,
   type QuickBooksCallbackBody,
@@ -47,6 +55,54 @@ export class VerifiedSourcesController {
     @Body(new ZodValidationPipe(connectQuickBooksBodySchema)) body: ConnectQuickBooksBody,
   ) {
     return this.service.connect(tenant, params.dealId, body, requestId);
+  }
+
+  /** A synthetic Xero organisation (T-200e); live Xero consent is T-200j. */
+  @Post('xero')
+  @HttpCode(201)
+  connectXero(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(connectXeroBodySchema)) body: ConnectXeroBody,
+  ) {
+    return this.service.connectXero(tenant, params.dealId, body, requestId);
+  }
+
+  /** A synthetic NetSuite account (T-200f); live NetSuite consent is T-200k. */
+  @Post('netsuite')
+  @HttpCode(201)
+  connectNetSuite(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(connectNetSuiteBodySchema)) body: ConnectNetSuiteBody,
+  ) {
+    return this.service.connectNetSuite(tenant, params.dealId, body, requestId);
+  }
+
+  /** A synthetic HubSpot portal (T-200g); live CRM consent is T-200l. */
+  @Post('hubspot')
+  @HttpCode(201)
+  connectHubSpot(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(connectHubSpotBodySchema)) body: ConnectHubSpotBody,
+  ) {
+    return this.service.connectHubSpot(tenant, params.dealId, body, requestId);
+  }
+
+  /** A synthetic Salesforce org (T-200g); live CRM consent is T-200l. */
+  @Post('salesforce')
+  @HttpCode(201)
+  connectSalesforce(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(connectSalesforceBodySchema)) body: ConnectSalesforceBody,
+  ) {
+    return this.service.connectSalesforce(tenant, params.dealId, body, requestId);
   }
 
   /** The seller's consent at Intuit: returns Intuit's sign-in page (opened in the browser, or the system browser from Rinse). */

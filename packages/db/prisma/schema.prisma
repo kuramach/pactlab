@@ -5293,3 +5293,89 @@ model PseudonymMap {
   @@unique([organizationId, dealId, connectionId, counterparty, letter], map: "pseudonym_maps_letter_key")
   @@map("pseudonym_maps")
 }
+
+/// T-200h (ADR 0078 §4, decision 9): a clean-team member, active only once both the seller's party and the buyer's deal lead approved them.
+model CleanTeamMember {
+  id               String    @id @db.Uuid
+  organizationId   String    @map("organization_id") @db.Uuid
+  dealId           String    @map("deal_id") @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  /// SELLER | BUYER: the side that named the member (and approved them for itself at once).
+  namedSide        String    @map("named_side")
+  namedBy          String    @map("named_by") @db.Uuid
+  namedAt          DateTime  @default(now()) @map("named_at") @db.Timestamptz(3)
+  sellerApprovedBy String?   @map("seller_approved_by") @db.Uuid
+  sellerApprovedAt DateTime? @map("seller_approved_at") @db.Timestamptz(3)
+  buyerApprovedBy  String?   @map("buyer_approved_by") @db.Uuid
+  buyerApprovedAt  DateTime? @map("buyer_approved_at") @db.Timestamptz(3)
+  endedBy          String?   @map("ended_by") @db.Uuid
+  endedAt          DateTime? @map("ended_at") @db.Timestamptz(3)
+
+  @@index([organizationId, dealId, namedAt], map: "clean_team_members_deal_idx")
+  @@map("clean_team_members")
+}
+
+/// T-200h (ADR 0078 §3e, decision 6): a confirmation the buyer asks a bank or customer for directly, with the seller's consent.
+model ThirdPartyConfirmation {
+  id               String    @id @db.Uuid
+  organizationId   String    @map("organization_id") @db.Uuid
+  dealId           String    @map("deal_id") @db.Uuid
+  /// BANK_BALANCE | CUSTOMER_REVENUE
+  kind             String
+  counterpartyName String    @map("counterparty_name")
+  /// Sourced by the buyer, never typed by the seller; never shown to the seller.
+  counterpartyEmail String   @map("counterparty_email")
+  /// Where the buyer found the address.
+  contactSource    String    @map("contact_source")
+  asOf             DateTime? @map("as_of") @db.Date
+  periodStart      DateTime? @map("period_start") @db.Date
+  periodEnd        DateTime? @map("period_end") @db.Date
+  currency         String    @db.Char(3)
+  /// The figure being confirmed; the counterparty agrees, or states its own.
+  statedAmount     Decimal   @map("stated_amount") @db.Decimal(21, 6)
+  /// PROPOSED | CONSENTED | REFUSED | SENT | ANSWERED | EXPIRED | WITHDRAWN
+  status           String
+  proposedBy       String    @map("proposed_by") @db.Uuid
+  proposedAt       DateTime  @default(now()) @map("proposed_at") @db.Timestamptz(3)
+  consentBy        String?   @map("consent_by") @db.Uuid
+  consentAt        DateTime? @map("consent_at") @db.Timestamptz(3)
+  /// The template's language, fixed when sent (the pact's working language).
+  language         String?
+  /// The company being confirmed and the firm asking, as written into the request when sent.
+  subjectName      String?   @map("subject_name")
+  requestedByName  String?   @map("requested_by_name")
+  /// SHA-256 of the single-use form token; the token itself is never stored.
+  tokenHash        String?   @unique(map: "third_party_confirmations_token_key") @map("token_hash") @db.Char(64)
+  sentBy           String?   @map("sent_by") @db.Uuid
+  sentAt           DateTime? @map("sent_at") @db.Timestamptz(3)
+  expiresAt        DateTime? @map("expires_at") @db.Timestamptz(3)
+  openedAt         DateTime? @map("opened_at") @db.Timestamptz(3)
+  /// AGREED | DISAGREED | DECLINED
+  answer           String?
+  answerAmount     Decimal?  @map("answer_amount") @db.Decimal(21, 6)
+  answerNote       String?   @map("answer_note")
+  answeredAt       DateTime? @map("answered_at") @db.Timestamptz(3)
+  /// The level-4 evidence the answer became.
+  evidenceItemId   String?   @map("evidence_item_id") @db.Uuid
+  endedBy          String?   @map("ended_by") @db.Uuid
+  endedAt          DateTime? @map("ended_at") @db.Timestamptz(3)
+
+  @@unique([organizationId, dealId, id], map: "third_party_confirmations_scope_key")
+  @@index([organizationId, dealId, proposedAt, id], map: "third_party_confirmations_deal_idx")
+  @@map("third_party_confirmations")
+}
+
+/// T-200h: a confirmation's own trail. Append-only; the counterparty's opening and answer carry no actor.
+model ThirdPartyConfirmationEvent {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  confirmationId String   @map("confirmation_id") @db.Uuid
+  /// REQUESTED | CONSENTED | REFUSED | SENT | OPENED | ANSWERED | EVIDENCE_RECORDED | EXPIRED | WITHDRAWN
+  event          String
+  actorUserId    String?  @map("actor_user_id") @db.Uuid
+  at             DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([organizationId, dealId, confirmationId, at], map: "third_party_confirmation_events_idx")
+  @@map("third_party_confirmation_events")
+}
