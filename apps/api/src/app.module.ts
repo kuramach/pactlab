@@ -145,7 +145,7 @@ export interface AppDependencies {
    */
   emailLogin?: { tokenSecret: string; emailSender?: EmailSender; webauthn?: WebAuthnRelyingParty };
   /** Verified sources (T-200): the pseudonym key secret when email login is not mounted, and a test clock. */
-  verifiedSources?: { keySecret?: string; now?: () => Date; live?: VerifiedSourceDependencies['live']; plaid?: VerifiedSourceDependencies['plaid'] };
+  verifiedSources?: { keySecret?: string; now?: () => Date; live?: VerifiedSourceDependencies['live']; netSuite?: VerifiedSourceDependencies['netSuite']; plaid?: VerifiedSourceDependencies['plaid'] };
   /** SES delivery events (T-109): the SNS topic's verifier; absent, the endpoint refuses every message. */
   emailEvents?: { verifier: SnsVerifier | null };
   /**
@@ -440,8 +440,9 @@ export class AppModule {
         SellerModule.register({ valuation: valuationModule, store: deps.documents?.objectStore ?? new UnavailableObjectStore() }),
         // Seller pre-sale structuring readiness (T-122): the seller's party only; its evidence is stored apart from the document library.
         StructuringModule.register({ objectStore: deps.documents?.objectStore ?? new UnavailableObjectStore(), scanner: deps.documents?.malwareScanner ?? new UnavailableMalwareScanner() }),
-        // Verified source extraction (T-200): seller-granted server-to-server pulls, forensics and staged disclosure.
-        VerifiedSourcesModule.register({ store: deps.documents?.objectStore ?? new UnavailableObjectStore(), keySecret: deps.verifiedSources?.keySecret ?? deps.emailLogin?.tokenSecret ?? LOCAL_DISCLOSURE_KEY, ...(deps.verifiedSources?.now ? { now: deps.verifiedSources.now } : {}), live: deps.verifiedSources?.live ?? null, plaid: deps.verifiedSources?.plaid ?? null }),
+        // Verified source extraction (T-200): seller-granted server-to-server pulls, forensics, staged disclosure,
+        // the clean team and independent confirmations (T-200h, sent with Pactlab's own email) and the bank feed (T-200d).
+        VerifiedSourcesModule.register({ store: deps.documents?.objectStore ?? new UnavailableObjectStore(), keySecret: deps.verifiedSources?.keySecret ?? deps.emailLogin?.tokenSecret ?? LOCAL_DISCLOSURE_KEY, ...(deps.verifiedSources?.now ? { now: deps.verifiedSources.now } : {}), live: deps.verifiedSources?.live ?? null, netSuite: deps.verifiedSources?.netSuite ?? null, plaid: deps.verifiedSources?.plaid ?? null, email: deps.emailLogin?.emailSender ? { sender: deps.emailLogin.emailSender, webOrigin } : null }),
         BrandModule.register({ store: deps.documents?.objectStore ?? new UnavailableObjectStore(), fetcher: deps.webFetcher ?? new HttpsWebFetcher() }),
         FeatureCardsModule,
         SupportChatModule.register({

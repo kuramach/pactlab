@@ -52,6 +52,15 @@ describe('confirmFigure (confirmation-1)', () => {
     expect(confirmFigure(figure({ integrity: ['DUPLICATE_DIFFERS'] })).status).toBe('UNCONFIRMED');
     expect(confirmFigure(figure({ integrity: ['CONVERSION_MISMATCH'] })).status).toBe('CONFIRMED');
   });
+  it('reads an independent confirmation as documentary evidence from outside the seller (T-200m)', () => {
+    const agreed = { confirmationId: 'c1', counterparty: 'First Bank', outcome: 'AGREES' as const, evidenceItemId: 'e9', findingId: null };
+    const disagreed = { ...agreed, outcome: 'DISAGREES' as const, findingId: 'f9' };
+    const claim = figure({ kind: 'CLAIM', claim: { status: 'UNVERIFIED', origin: 'HAND_SOURCED' }, sources: [] });
+    expect(confirmFigure({ ...claim, thirdParty: [agreed] })).toMatchObject({ status: 'CONFIRMED', provenance: true, reason: 'Confirmed directly to the buyer by First Bank.' });
+    expect(confirmFigure({ ...claim, thirdParty: [agreed, disagreed] })).toMatchObject({ status: 'INCONSISTENT', findingId: 'f9' });
+    // A contradiction in the documents stays a contradiction whatever the counterparty said.
+    expect(confirmFigure(figure({ footing: 'DISAGREES', thirdParty: [agreed] })).status).toBe('INCONSISTENT');
+  });
   it('covers every status and signal in its registries', () => {
     expect(FIGURE_STATUSES).toHaveLength(3);
     for (const signal of INTEGRITY_SIGNALS) expect(INTEGRITY_SIGNAL_EFFECT[signal]).toBeDefined();

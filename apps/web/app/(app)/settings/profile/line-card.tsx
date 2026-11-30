@@ -1,5 +1,5 @@
 import type { ContactProfileView } from '@pactlab/contracts';
-import { Button, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
+import { Button, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle, ProviderButton } from '@pactlab/ui';
 import type { I18n } from '../../../../lib/i18n';
 import { connectLine, disconnectChannel, testChannel } from './actions';
 
@@ -54,9 +54,7 @@ export function LineCard({ t, profile }: { t: I18n; profile: ContactProfileView 
         ) : (
           <>
             <form action={connectLine}>
-              <Button type="submit" size="sm">
-                {words.connect}
-              </Button>
+              <ProviderButton type="submit" provider="line" action="sign-in" label={words.connect} locale={t.locale} />
             </form>
             <p className="text-xs text-muted-foreground">{words.connectHint}</p>
           </>

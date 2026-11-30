@@ -431,7 +431,8 @@ describe('rollout speed', () => {
     dev.hasResourceProperties('AWS::ECS::Service', { DeploymentConfiguration: Match.objectLike({ MinimumHealthyPercent: 0, MaximumPercent: 100 }), AvailabilityZoneRebalancing: 'DISABLED' });
     const careful = platformStack({ ...ENVIRONMENTS.stage, service: { ...devConfig.service!, rollout: 'careful' } }, { imageTag: 'abc1234' }).template;
     expect(Object.fromEntries(rolloutOf(careful))).toMatchObject({ AppWorkerService: { MinimumHealthyPercent: 100, MaximumPercent: 200 } });
-    expect(workerStop(careful)).toBeUndefined();
+    // Careful rollout: Fargate's maximum, so the current job finishes (T-205).
+    expect(workerStop(careful)).toBe('120');
   });
 
   it('lets the deploy move the worker in dev and qa (the service names its task family), not elsewhere', () => {

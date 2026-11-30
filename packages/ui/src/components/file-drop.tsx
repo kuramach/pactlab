@@ -3,6 +3,16 @@
 import { useId, useRef, useState, type DragEvent } from 'react';
 import { cn } from '../utils';
 
+/** The drop zone's words; the host passes the reader's language (these are the English defaults). */
+export interface FileDropCopy {
+  /** After the file's size, once one is chosen. */
+  replace: string;
+  choose: string;
+  drop: string;
+}
+
+const ENGLISH: FileDropCopy = { replace: 'click or drop to replace', choose: 'Choose file', drop: 'or drag and drop it here' };
+
 /**
  * An obvious file picker: a drop zone with a "Choose file" button that shows
  * the chosen file's name and size. It wraps a real `<input type="file">` (same
@@ -15,6 +25,7 @@ export function FileDrop({
   hint,
   formats,
   className,
+  copy = ENGLISH,
 }: {
   name: string;
   /** Passed to the input, e.g. ".csv,text/csv". */
@@ -25,6 +36,7 @@ export function FileDrop({
   /** Short format badges, e.g. ["CSV"] or ["PDF", "Word", "Text"]. */
   formats?: readonly string[];
   className?: string;
+  copy?: FileDropCopy;
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -71,12 +83,12 @@ export function FileDrop({
       {file ? (
         <>
           <span className="font-semibold text-navy">{file.name}</span>
-          <span className="text-xs text-slate-text">{size(file.size)} · click or drop to replace</span>
+          <span className="text-xs text-slate-text">{size(file.size)} · {copy.replace}</span>
         </>
       ) : (
         <>
-          <span className="rounded-lg bg-navy px-4 py-2 font-semibold text-white">Choose file</span>
-          <span className="text-slate-text">or drag and drop it here</span>
+          <span className="rounded-lg bg-navy px-4 py-2 font-semibold text-white">{copy.choose}</span>
+          <span className="text-slate-text">{copy.drop}</span>
         </>
       )}
       <span className="flex flex-wrap items-center justify-center gap-1.5 text-xs text-muted-foreground">

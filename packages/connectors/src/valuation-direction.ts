@@ -1,9 +1,17 @@
 import type { FindingDomain, ValuationDirection } from '@pactlab/domain';
+import {
+  CONFIRMATION_AGREED_SIGNAL,
+  CONFIRMATION_DECLINED_SIGNAL,
+  CONFIRMATION_DISAGREED_SIGNAL,
+  THIRD_PARTY_CONFIRMATION_EVIDENCE,
+} from '@pactlab/domain';
 import { CODE_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE, ISSUE_LINK_EVIDENCE_TYPE, PULL_REQUEST_EVIDENCE_TYPE, REPOSITORY_HEAD_EVIDENCE_TYPE } from './github/evidence';
 import { DELIVERY_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE, JIRA_ISSUE_EVIDENCE_TYPE, JIRA_SPRINT_EVIDENCE_TYPE } from './jira/evidence';
 import { DEPENDENCY_ALERT_EVIDENCE_TYPE } from './mcp/evidence-types';
 import { BANK_ACCOUNT_EVIDENCE, BANK_TRANSACTION_EVIDENCE } from './bank/plaid';
 import { LEDGER_COMPANY_EVIDENCE, LEDGER_TRANSACTION_EVIDENCE } from './ledger/quickbooks';
+import { LEDGER_HISTORY_EVIDENCE } from './ledger/xero';
+import { CRM_ACCOUNT_EVIDENCE, CRM_DEAL_EVIDENCE, CRM_DEAL_HISTORY_EVIDENCE } from './crm/common';
 import { INVOICE_LINE_EVIDENCE_TYPE } from './stripe/invoice-line';
 
 /** A forensic check over a verified pull (T-200): the buyer-side evidence its draft cites. */
@@ -152,6 +160,39 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
       rationale: 'A first-digit screen is a question for the seller, never proof; pricing tiers and fixed fees can produce it honestly.',
     },
   ],
+  // An invoice's edit trail (Xero `/History`, T-200e; NetSuite system notes, T-200f): read and kept, but no edit check is defined over it yet.
+  [LEDGER_HISTORY_EVIDENCE]: [
+    {
+      signal: 'edit-activity',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'History entries are what changed and when; until a versioned edit check reads them they draft nothing.',
+    },
+  ],
+  // CRM sources (T-200g): read to check closed-won against the ledger's first invoices; a draft comes only from that comparison.
+  [CRM_ACCOUNT_EVIDENCE]: [
+    {
+      signal: 'crm-account',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'What the CRM account says about itself (its id, type and currency): context for the comparison, never a signal.',
+    },
+  ],
+  [CRM_DEAL_EVIDENCE]: [
+    // New customers' closed-won by quarter doesn't meet their first invoices: bookings the ledger never billed.
+    { signal: 'triangulation-mismatch', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+  ],
+  [CRM_DEAL_HISTORY_EVIDENCE]: [
+    {
+      signal: 'edit-activity',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A deal property\'s earlier values and when they were set (HubSpot history); read and kept, but no edit check is defined over them yet.',
+    },
+  ],
   [FORENSIC_RESULT_EVIDENCE_TYPE]: [
     { signal: 'company-age', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
     { signal: 'identity', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
@@ -171,7 +212,7 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
       findingDomain: 'FINANCIAL',
       defaultDirection: 0,
       channel: 'INFORMATIONAL',
-      rationale: 'Read only where the provider offers an audit log; QuickBooks exposes none Pactlab has verified, so it is never drafted.',
+      rationale: 'Read only where the provider offers an audit log: QuickBooks exposes none Pactlab has verified; Xero history and NetSuite system notes are read but no edit check is defined yet, so it is never drafted.',
     },
     // Two independent systems by period: a mismatch beyond tolerance is a drag; agreement raises the figure to level 5, never the price.
     { signal: 'triangulation-mismatch', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
@@ -326,6 +367,20 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
   ],
   [FINTECH_LOAN_EVIDENCE_TYPE]: [{ signal: 'allowance-shortfall', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'PRICED_TERM' }],
   [FINTECH_AML_ALERT_EVIDENCE_TYPE]: [{ signal: 'unreviewed-alerts', findingDomain: 'REGULATORY', defaultDirection: -1, channel: 'PRICED_TERM' }],
+  // An independent confirmation's answer (T-200h, T-200m): the counterparty answered the buyer directly.
+  [THIRD_PARTY_CONFIRMATION_EVIDENCE]: [
+    // Its own figure differs from the one the seller's records state, beyond the stated tolerance.
+    { signal: CONFIRMATION_DISAGREED_SIGNAL, findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    {
+      signal: CONFIRMATION_DECLINED_SIGNAL,
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A decline says nothing about the figure; it leaves it unconfirmed, for a person to follow up another way.',
+    },
+    // An agreement confirms the figure in the buyer's confirmation pass; it never raises the price.
+    { signal: CONFIRMATION_AGREED_SIGNAL, findingDomain: 'FINANCIAL', defaultDirection: 1, channel: 'CONFIRMATION' },
+  ],
   [CONFIRMATION_FIGURE_EVIDENCE_TYPE]: [
     { signal: CONFIRMATION_INCONSISTENT_SIGNAL, findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
     { signal: CONFIRMATION_FOOTING_SIGNAL, findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
@@ -741,9 +796,14 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
 export const ADAPTER_EVIDENCE_TYPES = [
   LEDGER_COMPANY_EVIDENCE,
   LEDGER_TRANSACTION_EVIDENCE,
+  LEDGER_HISTORY_EVIDENCE,
+  CRM_ACCOUNT_EVIDENCE,
+  CRM_DEAL_EVIDENCE,
+  CRM_DEAL_HISTORY_EVIDENCE,
   BANK_ACCOUNT_EVIDENCE,
   BANK_TRANSACTION_EVIDENCE,
   FORENSIC_RESULT_EVIDENCE_TYPE,
+  THIRD_PARTY_CONFIRMATION_EVIDENCE,
   REPOSITORY_HEAD_EVIDENCE_TYPE,
   CODE_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE,
   PULL_REQUEST_EVIDENCE_TYPE,

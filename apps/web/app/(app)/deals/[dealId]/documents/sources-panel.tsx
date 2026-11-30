@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button, fill } from '@pactlab/ui';
+import { Badge, Button, fill, ProviderButton } from '@pactlab/ui';
 import { documents } from '../../../../../messages/en/documents';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -445,17 +445,14 @@ function ConnectForm({
           </Button>
         ) : organization ? (
           <>
-            <Button type="button" size="sm" disabled={busy} onClick={() => void connect(true)}>
-              {busy ? copy.connecting : fill(copy.connectNamed, { provider: live?.label ?? '' })}
-            </Button>
+            <ProviderButton size="sm" provider={kind} action="connect" disabled={busy} onClick={() => void connect(true)} label={busy ? copy.connecting : fill(copy.connectNamed, { provider: live?.label ?? '' })} />
             <Button type="button" size="sm" variant="link" disabled={busy} onClick={() => void connect(false)}>
               {copy.differentAccount}
             </Button>
           </>
         ) : (
-          <Button type="button" size="sm" disabled={busy} onClick={() => void connect(false)}>
-            {busy ? copy.opening : fill(copy.connectNamed, { provider: live?.label ?? '' })}
-          </Button>
+          // Off to Google or Microsoft to sign in: OneDrive's is Sign in with Microsoft as published (T-203).
+          <ProviderButton size="sm" provider={kind} action="sign-in" disabled={busy} onClick={() => void connect(false)} label={busy ? copy.opening : fill(copy.connectNamed, { provider: live?.label ?? '' })} />
         )}
         {error ? <span className="text-xs text-red-700">{error}</span> : null}
       </div>

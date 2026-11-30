@@ -1,4 +1,4 @@
-import { canonicalJson, isCounterpartyRole, newId, type EvidenceSource, type NormalizedEvidence, type StoredEvidenceVisibility, type ProviderResponse } from '@pactlab/domain';
+import { THIRD_PARTY_CONFIRMATION_PROVIDER, canonicalJson, isCounterpartyRole, newId, type EvidenceSource, type NormalizedEvidence, type StoredEvidenceVisibility, type ProviderResponse } from '@pactlab/domain';
 import { appendAuditEvent, enqueueOutboxEvent } from './audit';
 import type { PrismaClient, TransactionClient } from './client';
 import { sha256Hex } from './hash';
@@ -250,8 +250,9 @@ export async function executeSyncRun(
 
   try {
     const pull = await source.pull();
-    // Only a verified source records provider responses; a record naming none is never level 4.
-    const responses = run.connection.origin === 'VERIFIED_SOURCE' ? (pull.responses ?? []) : [];
+    // Only a verified source, or a counterparty's own answer (T-200h), records provider responses; a record
+    // naming none is never level 4.
+    const responses = run.connection.origin === 'VERIFIED_SOURCE' || run.connection.provider === THIRD_PARTY_CONFIRMATION_PROVIDER ? (pull.responses ?? []) : [];
     const objectKeys = responses.length > 0 && options.retainResponses ? await options.retainResponses(responses) : new Map<string, string>();
     return await withTenant(prisma, tenant, async (tx) => {
       // Serialize concurrent executions of the same run; the loser sees SUCCEEDED.

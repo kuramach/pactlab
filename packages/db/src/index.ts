@@ -50,3 +50,4 @@ export * from './feature-requests';
 export * from './malware-scans';
 export * from './leads';
 export * from './verified-sources';
+export * from './third-party-confirmations';

@@ -25,13 +25,14 @@ of what a pilot partner gets, which controls protect them, and how we roll back.
 | [support-chat.md](support-chat.md)                                   | The help chat: setup, what it knows, a wrong answer   |
 | [connector-outage.md](connector-outage.md)                           | A provider (Stripe, GitHub, VDR) is failing           |
 | [mcp-evidence-servers.md](mcp-evidence-servers.md)                   | Approving, connecting or adding an MCP evidence server |
+| [query-performance.md](query-performance.md)                         | The index audit or the nightly benchmark failed; adding an index on live |
 | [stuck-queue.md](stuck-queue.md)                                     | Jobs not progressing or piling into dead-letter       |
 | [failed-scan-cleanup.md](failed-scan-cleanup.md)                     | A scan workspace may not have been destroyed          |
 | [malware-scanning.md](malware-scanning.md)                           | Uploads stuck in "Checking for malware…", a blocked file, GuardDuty setup and prices |
 | [suspected-cross-tenant-access.md](suspected-cross-tenant-access.md) | Any hint that one tenant saw another's data           |
 | [invalid-ai-citations.md](invalid-ai-citations.md)                   | AI output cites something that does not resolve       |
 | [rinse.md](rinse.md)                                                 | Pactlab Rinse: status, connecting a rinsed folder, a refused manifest |
-| [verified-sources.md](verified-sources.md)                           | QuickBooks verified sources: turning live consent on, failed pulls, revoking |
+| [verified-sources.md](verified-sources.md)                           | QuickBooks, Xero, NetSuite, HubSpot and Salesforce verified sources: connecting, forensics and what each check means, Stripe triangulation, the cooked-books demo, closed-won checks, failed pulls, revoking |
 | [search-consoles.md](search-consoles.md)                             | Verifying pactlab.ai in Google and Bing, submitting the sitemap |
 | [site-analytics.md](site-analytics.md)                               | Turning on or checking the marketing site's Cloudflare Web Analytics |
 | [document-retrieval.md](document-retrieval.md)                       | A question across a large data room missed or read only part of it |

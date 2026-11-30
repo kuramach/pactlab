@@ -22,3 +22,5 @@ export * from './billing';
 export * from './payouts';
 export * from './ledger';
 export * from './bank';
+export * from './crm';
+export * from './providers';

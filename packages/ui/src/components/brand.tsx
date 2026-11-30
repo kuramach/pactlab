@@ -6,6 +6,9 @@ export const PACTLAB_TAGLINE = 'AI rigor. Human judgment.';
 export const PACTLAB_PROMISE = 'Test the pact before you sign it.';
 export const PACTLAB_PILLAR = 'AI diligence. Human instinct.';
 
+/** The product's name, as the logo's alt text: a name, not copy. */
+const PACTLAB_NAME = 'Pactlab';
+
 /** Locked B2 brand assets served by the host app under `/brand`. */
 const LOGO = {
   onLight: { src: '/brand/pactlab-logo.svg', width: 393, height: 150 },
@@ -20,7 +23,7 @@ function LockupArtwork({ src, className }: { src: string; className?: string }) 
         src={src}
         width={LOGO.onLight.width}
         height={LOGO.onLight.height}
-        alt="Pactlab"
+        alt={PACTLAB_NAME}
         className="absolute left-0 top-[-25%] h-[150%] w-auto max-w-none"
       />
     </span>

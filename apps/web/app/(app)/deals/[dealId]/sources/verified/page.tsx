@@ -1,5 +1,5 @@
-import type { VerifiedSourceDisclosureView, VerifiedSourcesList, VerifiedSourceView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@pactlab/ui';
+import type { CleanTeamView, ThirdPartyConfirmationsList, VerifiedSourceDisclosureView, VerifiedSourcesList, VerifiedSourceView } from '@pactlab/contracts';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ProviderButton } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { I18n } from '../../../../../../lib/i18n';
@@ -8,7 +8,10 @@ import { apiGet } from '../../../_lib/api';
 import { isUuidParam } from '../../../_lib/filters';
 import { OutcomeBanner } from '../../../_lib/outcome';
 import { ApiState } from '../../../_lib/states';
-import { compareWithBank, connectSynthetic, connectSyntheticBank, pullSource, recordNda, releaseNames, revokeSource, startQuickBooks, withdrawRelease } from './actions';
+import { keepParams, pageApiQuery, pagerLinks, readPage } from '../../../../../_components/pager';
+import { CleanTeamCard } from './clean-team-card';
+import { ConfirmationsCard } from './confirmations-card';
+import { compareWithBank, connectSynthetic, connectSyntheticBank, pullSource, recordNda, releaseNames, revokeSource, startNetSuite, startQuickBooks, withdrawRelease } from './actions';
 import { BankLinkButton } from './bank-link';
 
 // Per-user data: never prerender.
@@ -31,12 +34,16 @@ export default async function VerifiedSourcesPage({ params, searchParams }: { pa
   const outcome = read('outcome');
   const listed = await apiGet<VerifiedSourcesList>(`/v1/deals/${dealId}/verified-sources`);
   if (listed.kind !== 'ok') return <ApiState result={listed} t={t} />;
-  const { items, liveConsent, canManage, bankLink, bankAccountCap, bankAccountsConnected, canTriangulate } = listed.data;
+  const { items, liveConsent, netSuiteLiveConsent, canManage, bankLink, bankAccountCap, bankAccountsConnected, canTriangulate } = listed.data;
   const chosen = items.find((s) => s.id === read('source')) ?? items[0];
   const bid = read('bid');
-  const view = chosen
-    ? await apiGet<VerifiedSourceDisclosureView>(`/v1/deals/${dealId}/verified-sources/${chosen.id}/disclosure${bid && isUuidParam(bid) ? `?bidId=${bid}` : ''}`)
-    : null;
+  const position = readPage(search);
+  const [view, team, confirmations] = await Promise.all([
+    chosen ? apiGet<VerifiedSourceDisclosureView>(`/v1/deals/${dealId}/verified-sources/${chosen.id}/disclosure${bid && isUuidParam(bid) ? `?bidId=${bid}` : ''}`) : Promise.resolve(null),
+    // The clean team and independent confirmations (T-200h) run on buyer-led pacts; elsewhere the API refuses and they are not shown.
+    apiGet<CleanTeamView>(`/v1/deals/${dealId}/clean-team`),
+    apiGet<ThirdPartyConfirmationsList>(`/v1/deals/${dealId}/third-party-confirmations?${pageApiQuery(position)}`),
+  ]);
 
   return (
     <div className="flex max-w-5xl flex-col gap-6">
@@ -49,7 +56,7 @@ export default async function VerifiedSourcesPage({ params, searchParams }: { pa
       </div>
       <OutcomeBanner outcome={outcome} messages={c.outcomes} t={t} />
 
-      {canManage ? <Connect dealId={dealId} live={liveConsent} t={t} /> : null}
+      {canManage ? <Connect dealId={dealId} live={liveConsent} netSuite={netSuiteLiveConsent} t={t} /> : null}
       {canManage ? <ConnectBank dealId={dealId} live={bankLink} cap={bankAccountCap} used={bankAccountsConnected} t={t} /> : null}
       {canTriangulate && items.some((s) => s.kind === 'BANK') ? <Compare dealId={dealId} t={t} /> : null}
 
@@ -60,11 +67,16 @@ export default async function VerifiedSourcesPage({ params, searchParams }: { pa
       )}
 
       {chosen && view ? view.kind === 'ok' ? <Staged dealId={dealId} source={chosen} view={view.data} canManage={canManage} t={t} /> : <ApiState result={view} t={t} /> : null}
+
+      {team.kind === 'ok' ? <CleanTeamCard dealId={dealId} team={team.data} t={t} /> : null}
+      {confirmations.kind === 'ok' ? (
+        <ConfirmationsCard dealId={dealId} list={confirmations.data} links={pagerLinks({ ...confirmations.data, itemCount: confirmations.data.items.length }, position, keepParams(search), '', t)} seller={canManage} t={t} />
+      ) : null}
     </div>
   );
 }
 
-function Connect({ dealId, live, t }: { dealId: string; live: boolean; t: I18n }) {
+function Connect({ dealId, live, netSuite, t }: { dealId: string; live: boolean; netSuite: boolean; t: I18n }) {
   const c = t.m.verifiedSources.connect;
   return (
     <Card>
@@ -73,10 +85,19 @@ function Connect({ dealId, live, t }: { dealId: string; live: boolean; t: I18n }
         <CardDescription>{c.help}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
-        {live ? (
-          <form action={startQuickBooks.bind(null, dealId)}>
-            <Button type="submit">{c.quickBooks}</Button>
-          </form>
+        {live || netSuite ? (
+          <div className="flex flex-wrap gap-2">
+            {live ? (
+              <form action={startQuickBooks.bind(null, dealId)}>
+                <ProviderButton type="submit" provider="quickbooks" action="connect" label={c.quickBooks} locale={t.locale} />
+              </form>
+            ) : null}
+            {netSuite ? (
+              <form action={startNetSuite.bind(null, dealId)}>
+                <ProviderButton type="submit" provider="netsuite" action="connect" label={c.netSuite} locale={t.locale} />
+              </form>
+            ) : null}
+          </div>
         ) : (
           <p className="text-muted-foreground">{c.notConfigured}</p>
         )}
@@ -112,7 +133,7 @@ function ConnectBank({ dealId, live, cap, used, t }: { dealId: string; live: boo
       <CardContent className="flex flex-col gap-4 text-sm">
         {used >= cap ? <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-amber-950">{t.fill(c.capReached, { cap })}</p> : null}
         {live ? (
-          used < cap ? <BankLinkButton dealId={dealId} label={c.connect} busyLabel={c.opening} failedLabel={c.openFailed} /> : null
+          used < cap ? <BankLinkButton dealId={dealId} label={c.connect} busyLabel={c.opening} failedLabel={c.openFailed} locale={t.locale} /> : null
         ) : (
           <p className="text-muted-foreground">{c.notConfigured}</p>
         )}
@@ -234,12 +255,8 @@ function Staged({ dealId, source, view, canManage, t }: { dealId: string; source
       </CardHeader>
       <CardContent className="flex flex-col gap-5 text-sm">
         {view.revoked ? <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-amber-950">{view.revoked.label}</p> : null}
-        {view.trust.triangulated.length > 0 ? (
-          <p className="flex flex-wrap items-center gap-2 text-muted-foreground">
-            <Badge variant="evidence">{view.trust.label}</Badge>
-            {t.fill(v.triangulated, { checks: view.trust.triangulated.join('; ') })}
-          </p>
-        ) : null}
+        {view.cleanTeam.member ? <p className="rounded-md border border-border bg-muted/40 px-3 py-2">{v.cleanTeamMember}</p> : null}
+        {view.trust.triangulated.length > 0 ? <p className="text-muted-foreground">{t.fill(v.triangulated, { checks: view.trust.triangulated.join('; ') })}</p> : null}
 
         {seller && view.counterparties.length > 0 ? (
           <section className="flex flex-col gap-2">
@@ -305,6 +322,7 @@ function Staged({ dealId, source, view, canManage, t }: { dealId: string; source
                   <li key={customer.key} className="flex flex-wrap items-center gap-2 px-3 py-2">
                     <span className="font-medium">{customer.label}</span>
                     <span className={customer.name ? '' : 'text-muted-foreground'}>{customer.name ?? v.hidden}</span>
+                    {customer.cleanTeamOnly ? <Badge variant="draft">{c.release.cleanOne}</Badge> : null}
                     <span className="ml-auto tabular-nums">{pct(customer.share)}</span>
                     {canManage && (preview || !sellerLed) ? (
                       <form action={releaseNames.bind(null, dealId, source.id)}>
@@ -312,6 +330,15 @@ function Staged({ dealId, source, view, canManage, t }: { dealId: string; source
                         {releaseTo ? <input type="hidden" name="bidId" value={releaseTo} /> : null}
                         <Button type="submit" variant="ghost" size="sm">
                           {c.release.one}
+                        </Button>
+                      </form>
+                    ) : null}
+                    {canManage && !sellerLed ? (
+                      <form action={releaseNames.bind(null, dealId, source.id)}>
+                        <input type="hidden" name="customerKey" value={customer.key} />
+                        <input type="hidden" name="audience" value="CLEAN_TEAM" />
+                        <Button type="submit" variant="ghost" size="sm">
+                          {c.release.cleanOne}
                         </Button>
                       </form>
                     ) : null}
@@ -408,6 +435,14 @@ function SellerControls({ dealId, source, view, sellerLed, t }: { dealId: string
           </Button>
         </div>
       </form>
+      {!sellerLed ? (
+        <form action={releaseNames.bind(null, dealId, source.id)}>
+          <input type="hidden" name="audience" value="CLEAN_TEAM" />
+          <Button type="submit" variant="outline" size="sm">
+            {c.release.cleanAll}
+          </Button>
+        </form>
+      ) : null}
 
       {view.releases.length > 0 ? (
         <section className="flex flex-col gap-2">
@@ -416,7 +451,7 @@ function SellerControls({ dealId, source, view, sellerLed, t }: { dealId: string
             {view.releases.map((release) => (
               <li key={release.id} className="flex flex-wrap items-center gap-2">
                 <span>
-                  {labelOf(release.bidId)} · {t.fill(c.release.logRow, { scope: release.scope === 'ALL' ? c.release.scopeAll : t.fill(c.release.scopeRecords, { count: release.customers }), date: t.date(release.releasedAt) })}
+                  {labelOf(release.bidId)}{release.audience === 'CLEAN_TEAM' ? ` (${c.release.audienceCleanTeam})` : ''} · {t.fill(c.release.logRow, { scope: release.scope === 'ALL' ? c.release.scopeAll : t.fill(c.release.scopeRecords, { count: release.customers }), date: t.date(release.releasedAt) })}
                 </span>
                 {release.withdrawnAt ? (
                   <span className="text-muted-foreground">{t.fill(c.release.withdrawnOn, { date: t.date(release.withdrawnAt) })}</span>

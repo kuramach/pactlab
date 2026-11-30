@@ -1,4 +1,4 @@
-import { Badge, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, PageHeader, Button } from '@pactlab/ui';
+import { Badge, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, PageHeader, Button, ProviderButton } from '@pactlab/ui';
 import type { MyBugReportView } from '@pactlab/contracts';
 import { ArrowRight, Bug, LogOut } from 'lucide-react';
 import Link from 'next/link';
@@ -117,9 +117,7 @@ async function DocuSignCard() {
           </>
         ) : canEdit ? (
           <form action={connectDocuSign}>
-            <Button type="submit" size="sm">
-              {c.connect}
-            </Button>
+            <ProviderButton type="submit" size="sm" provider="docusign" action="connect" label={c.connect} locale={t.locale} />
           </form>
         ) : (
           <span className="text-muted-foreground">{c.notConnected}</span>

@@ -13,6 +13,7 @@ import { InMemoryObjectStore } from '../documents/testing';
 import { SignatureMalwareScanner } from '../documents/upload-policy';
 import { DEMO_COVERAGE_EXCEPTIONS, DEMO_SECTION_COVERAGE } from './demo-coverage';
 import { DEMO_ORG, KAFKA_PACT, pactName, pactVariants, runDemoOrg } from './demo-org';
+import { VERIFIED_DEMO_PACTS } from './demo-verified';
 import { DEAL_SECTION_RULES, sectionApplies, type CompanyType } from '@pactlab/domain';
 import { generatedDemoData } from './demo-data.testing';
 
@@ -315,6 +316,39 @@ describe('demo organization (batch 2)', () => {
     expect(count('code.issue_link'), 'KAFKA links').toBeGreaterThan(0);
     // People are pseudonymous: nothing synced carries an email address.
     expect(await rows(`SELECT 1 FROM evidence_items WHERE deal_id = $1 AND canonical::text ~ '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\\.[A-Za-z]{2,}' LIMIT 1`, [dealId])).toEqual([]);
+  });
+
+  it('the verified-source pacts (T-200n): the cooked books raise one cited draft per flag; the clean twin none, triangulated', async () => {
+    const pact = async (name: string) => {
+      const [deal] = await rows(`SELECT id FROM deals WHERE organization_id = $1 AND name = $2`, [DEMO_ORG.id, name]);
+      expect(deal, name).toBeDefined();
+      const dealId = deal!['id'] as string;
+      // The seller, a guest, connected it: their pull ran.
+      expect(await rows(`SELECT 1 FROM organization_memberships WHERE organization_id = $1 AND user_id = $2`, [DEMO_ORG.id, DEMO_ORG.seller.id])).toEqual([]);
+      expect(await rows(`SELECT DISTINCT s.status FROM sync_runs s WHERE s.connection_id IN (SELECT connection_id FROM forensic_results WHERE deal_id = $1)`, [dealId])).toEqual([{ status: 'SUCCEEDED' }]);
+      const results = (await rows(
+        `SELECT r.check_name, r.outcome, r.finding_id, f.status, (SELECT count(*)::int FROM finding_evidence_links l WHERE l.finding_id = f.id) AS cited
+           FROM forensic_results r LEFT JOIN findings f ON f.id = r.finding_id WHERE r.deal_id = $1`,
+        [dealId],
+      )) as { check_name: string; outcome: string; finding_id: string | null; status: string | null; cited: number | null }[];
+      return { dealId, results, flags: results.filter((r) => r.outcome === 'FLAG') };
+    };
+    const [cooked, clean] = VERIFIED_DEMO_PACTS;
+    expect(first.find((line) => line.startsWith(cooked.name))).toMatch(/cited drafts/);
+    const cookedBooks = await pact(cooked.name);
+    expect(new Set(cookedBooks.flags.map((r) => r.check_name))).toEqual(
+      new Set(['COMPANY_AGE', 'POSTING_LAG', 'IDENTITY', 'BENFORD', 'ROUND_AMOUNTS', 'SMOOTH_SERIES', 'DUPLICATE_DOCUMENT_NUMBERS', 'TRIANGULATION']),
+    );
+    for (const flag of cookedBooks.flags) {
+      expect(flag.status, flag.check_name).toBe('DRAFT');
+      expect(flag.cited, flag.check_name).toBeGreaterThan(0);
+    }
+    expect(new Set(cookedBooks.flags.map((flag) => flag.finding_id)).size).toBe(cookedBooks.flags.length);
+    expect(await rows(`SELECT 1 FROM findings WHERE deal_id = $1 AND fingerprint LIKE 'forensics:%'`, [cookedBooks.dealId])).toHaveLength(cookedBooks.flags.length);
+    const cleanBooks = await pact(clean.name);
+    expect(cleanBooks.flags).toEqual([]);
+    expect(cleanBooks.results.find((r) => r.check_name === 'TRIANGULATION')?.outcome).toBe('PASS');
+    expect(await rows(`SELECT 1 FROM findings WHERE deal_id = $1 AND fingerprint LIKE 'forensics:%'`, [cleanBooks.dealId])).toEqual([]);
   });
 
   // The re-run walks every demo pact (one more per pack), so it outgrew the 5s default on CI as packs were added.

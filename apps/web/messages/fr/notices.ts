@@ -24,6 +24,13 @@ export const notices: Localized<typeof source> = {
     title: 'La période active de ce pact a pris fin le {date}.',
     body: 'Il est désormais en lecture seule : tout reste consultable et exportable, mais plus rien ne peut changer.',
   },
+  newVersion: {
+    label: 'Une nouvelle version de Pactlab',
+    ready: 'Une nouvelle version de Pactlab est prête.',
+    updated: 'Pactlab a été mis à jour pendant que cette page était ouverte : cette action n’a pas pu s’exécuter. Actualisez, puis réessayez.',
+    refresh: 'Actualiser',
+    note: 'Rien ne se recharge tout seul : terminez d’abord votre saisie.',
+  },
   pastDue: {
     label: 'Paiement en retard',
     title: 'Votre paiement Pactlab est en retard.',

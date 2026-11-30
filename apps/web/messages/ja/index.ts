@@ -1,6 +1,9 @@
 import type { Localized } from '@pactlab/ui';
 import type { Messages } from '../en';
 import { admin } from './admin';
+import { aiRouting } from './aiRouting';
+import { auth } from './auth';
+import { publicListing } from './publicListing';
 import { appHome } from './appHome';
 import { appSettings } from './appSettings';
 import { appShell } from './appShell';
@@ -67,4 +70,4 @@ import { settings } from './settings';
 import { shell } from './shell';
 
 /** Japanese (T-173): machine-made, awaiting a native speaker's review (docs/runbooks/app-translations.md). */
-export const ja: Localized<Messages> = { admin, appHome, appSettings, appShell, audit, comparables, dealsHub, designSystem, developers, notificationsInbox, pactWizard, reports, valuation, sources, finances, qoe, documents, engineering, spv, verifiedSources, energy, healthcare, catalog, ecommerce, telecom, syndication, pharma, foresight, regulatory, screening, criticals, confirmation, seller, structuring, claims, featureRequests, team, terms, ic, loi, closing, listing, services, fintech, financing, clinics, bid, bidders, raise, evidence, postClose, property, suggestions, sign, common, pact, home, findings, settings, profile, shell, notices, consolePricing, reseller, marketing };
+export const ja: Localized<Messages> = { admin, aiRouting, auth, publicListing, appHome, appSettings, appShell, audit, comparables, dealsHub, designSystem, developers, notificationsInbox, pactWizard, reports, valuation, sources, finances, qoe, documents, engineering, spv, verifiedSources, energy, healthcare, catalog, ecommerce, telecom, syndication, pharma, foresight, regulatory, screening, criticals, confirmation, seller, structuring, claims, featureRequests, team, terms, ic, loi, closing, listing, services, fintech, financing, clinics, bid, bidders, raise, evidence, postClose, property, suggestions, sign, common, pact, home, findings, settings, profile, shell, notices, consolePricing, reseller, marketing };

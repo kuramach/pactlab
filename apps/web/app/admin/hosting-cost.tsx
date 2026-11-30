@@ -31,6 +31,8 @@ const usd = (amount: string) => formatAmount(amount, 'USD', { display: 'symbol',
 const iso = (date: Date) => date.toISOString().slice(0, 10);
 const month = (date: Date, offset: number) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + offset, 1));
 const field = 'rounded-md border border-border bg-background px-2 py-1 text-sm';
+/** A model ID as a field's placeholder: an identifier, not copy. */
+const MODEL_ID_EXAMPLE = 'us.anthropic.claude-sonnet-5-5';
 const RATE_KINDS: Rate['kind'][] = ['BEDROCK_INPUT_PER_MTOK', 'BEDROCK_OUTPUT_PER_MTOK', 'S3_STORAGE_GB_MONTH'];
 const envLabel = (t: I18n, environment: string) => (t.m.admin.cost.environmentNames as Record<string, string>)[environment] ?? environment;
 
@@ -418,7 +420,7 @@ export async function HostingCost({ preset: asked, from, to, environment, search
           </label>
           <label className="flex flex-col gap-1 font-medium">
             {c.modelId}
-            <input name="key" list="cost-models" maxLength={200} placeholder="us.anthropic.claude-sonnet-5-5" className={`${field} w-72 font-mono text-xs`} />
+            <input name="key" list="cost-models" maxLength={200} placeholder={MODEL_ID_EXAMPLE} className={`${field} w-72 font-mono text-xs`} />
             <datalist id="cost-models">
               {[...new Set([...view.metered.missingRates.filter((entry) => entry.startsWith('BEDROCK')).map((entry) => entry.split(' ')[1] ?? ''), ...view.rates.filter((rate) => rate.kind !== 'S3_STORAGE_GB_MONTH').map((rate) => rate.key)])]
                 .filter(Boolean)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { figureTrustLevel, preferHighest, trustBadgeLabel, trustLevelOf } from '../evidence/trust';
-import { assignPseudonyms, disclosureStage, isNameReleased, maskAccountNumber, pseudonymLetter, stageAtLeast } from './index';
+import { approvalOwed, assignPseudonyms, cleanTeamStatus, confirmationExpiry, confirmationOutcome, confirmationStatus, disclosureStage, isNameReleased, maskAccountNumber, pseudonymLetter, stageAtLeast } from './index';
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
@@ -93,5 +93,52 @@ describe('pseudonyms and masking', () => {
   it('masks account numbers to the last four', () => {
     expect(maskAccountNumber('0123-4567-8901')).toBe('••••8901');
     expect(maskAccountNumber(null)).toBeNull();
+  });
+});
+
+describe('the clean team and independent confirmations (T-200h)', () => {
+  const at = new Date('2026-11-29T00:00:00Z');
+  it('is active only once both sides approved, and ends for good', () => {
+    expect(cleanTeamStatus({ sellerApprovedAt: at, buyerApprovedAt: null, endedAt: null })).toBe('AWAITING_BUYER');
+    expect(cleanTeamStatus({ sellerApprovedAt: null, buyerApprovedAt: at, endedAt: null })).toBe('AWAITING_SELLER');
+    expect(cleanTeamStatus({ sellerApprovedAt: at, buyerApprovedAt: at, endedAt: null })).toBe('ACTIVE');
+    expect(cleanTeamStatus({ sellerApprovedAt: at, buyerApprovedAt: at, endedAt: at })).toBe('ENDED');
+  });
+
+  it('owes an approval only to the side that has not given it', () => {
+    const awaitingBuyer = { sellerApprovedAt: at, buyerApprovedAt: null, endedAt: null };
+    expect(approvalOwed(awaitingBuyer, { sellerParty: true, buyerDealLead: false })).toBeNull();
+    expect(approvalOwed(awaitingBuyer, { sellerParty: false, buyerDealLead: true })).toBe('BUYER');
+  });
+
+  it('shows a clean-team release only to active members', () => {
+    const releases = [{ audience: 'CLEAN_TEAM' as const, scope: { kind: 'ALL' as const }, withdrawnAt: null }];
+    expect(isNameReleased('LOI', 'k', releases)).toBe(false);
+    expect(isNameReleased('LOI', 'k', releases, 'CLEAN_TEAM')).toBe(true);
+    expect(isNameReleased('NDA', 'k', releases, 'CLEAN_TEAM')).toBe(false);
+  });
+
+  it('reads a sent request past its 14 days as expired', () => {
+    const expires = confirmationExpiry(at);
+    expect(expires.toISOString()).toBe('2026-12-13T00:00:00.000Z');
+    expect(confirmationStatus('SENT', expires, new Date('2026-12-12T23:59:59Z'))).toBe('SENT');
+    expect(confirmationStatus('SENT', expires, expires)).toBe('EXPIRED');
+    expect(confirmationStatus('ANSWERED', expires, new Date('2027-01-01T00:00:00Z'))).toBe('ANSWERED');
+  });
+
+  it('reads an answered confirmation with its recorded response as level 4', () => {
+    expect(trustLevelOf({ kind: 'evidence', provider: 'third-party-confirmation', origin: 'STANDARD', providerPullId: 'p1', rinsed: false })).toBe(4);
+    expect(trustLevelOf({ kind: 'evidence', provider: 'third-party-confirmation', origin: 'STANDARD', providerPullId: null, rinsed: false })).toBe(2);
+  });
+});
+
+describe('reading a confirmation answer (T-200m)', () => {
+  it('agrees, tolerates a rounding difference, and flags a disagreement or a decline', () => {
+    expect(confirmationOutcome({ statedAmount: '1000000.00', answer: 'AGREED', answerAmount: null })).toEqual({ kind: 'AGREED' });
+    expect(confirmationOutcome({ statedAmount: '1000000.00', answer: 'DISAGREED', answerAmount: '1004000' })).toEqual({ kind: 'WITHIN_TOLERANCE', difference: '4000' });
+    expect(confirmationOutcome({ statedAmount: '1000000.00', answer: 'DISAGREED', answerAmount: '1005000' })).toEqual({ kind: 'WITHIN_TOLERANCE', difference: '5000' });
+    expect(confirmationOutcome({ statedAmount: '1000000.00', answer: 'DISAGREED', answerAmount: '820000.50' })).toEqual({ kind: 'DISAGREED', difference: '-179999.5', share: '17.99995' });
+    expect(confirmationOutcome({ statedAmount: '0', answer: 'DISAGREED', answerAmount: '10' })).toEqual({ kind: 'DISAGREED', difference: '10', share: '' });
+    expect(confirmationOutcome({ statedAmount: '500', answer: 'DECLINED', answerAmount: null })).toEqual({ kind: 'DECLINED' });
   });
 });

@@ -9,7 +9,8 @@ import { setOrganizationRoute } from './actions';
 /** Settings → AI models (Kumar, 2026-11-19): this organization's routing diagram; owners and admins choose models. */
 export default async function AiModelsSettingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const outcome = (await searchParams)['outcome'];
-  const c = (await getI18n()).m.appSettings.aiModels;
+  const t = await getI18n();
+  const c = t.m.appSettings.aiModels;
   const outcomeMessage = typeof outcome === 'string' && Object.hasOwn(c.outcomes, outcome) ? c.outcomes[outcome as keyof typeof c.outcomes] : undefined;
   const result = await apiGet<{ enabled: boolean; canEdit: boolean; choices: ModelChoice[]; routing: RoutingView | null }>('/v1/ai/routing');
   return (
@@ -33,7 +34,7 @@ export default async function AiModelsSettingsPage({ searchParams }: { searchPar
           {result.kind !== 'ok' ? (
             <ApiState result={result} />
           ) : result.data.routing ? (
-            <RoutingFlow view={result.data.routing} choices={result.data.choices} editable={result.data.canEdit} save={setOrganizationRoute} rolesClearable />
+            <RoutingFlow view={result.data.routing} choices={result.data.choices} editable={result.data.canEdit} save={setOrganizationRoute} rolesClearable copy={t.m.aiRouting} />
           ) : (
             <p className="text-sm text-muted-foreground">{c.off}</p>
           )}

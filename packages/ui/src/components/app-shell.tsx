@@ -10,19 +10,22 @@ export function AppShell({
   sidebar,
   topbar,
   environmentLabel,
+  environmentNote = 'Non-production environment:',
   children,
 }: {
   sidebar: ReactNode;
   topbar: ReactNode;
   /** Shown as a persistent banner outside production. */
   environmentLabel?: string | undefined;
+  /** The banner's words before the environment's name; the host passes the reader's language. */
+  environmentNote?: string;
   children: ReactNode;
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-cloud text-foreground">
       {environmentLabel ? (
         <div role="note" className="bg-amber-400 px-4 py-1 text-center text-xs font-semibold text-amber-950">
-          Non-production environment: {environmentLabel}
+          {environmentNote} {environmentLabel}
         </div>
       ) : null}
       <div className="flex flex-1">

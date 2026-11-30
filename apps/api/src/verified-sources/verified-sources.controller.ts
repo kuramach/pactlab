@@ -6,19 +6,31 @@ import {
   type CompleteBankLinkBody,
   type ConnectBankBody,
   type StartBankLinkBody,
+  connectHubSpotBodySchema,
+  connectNetSuiteBodySchema,
   connectQuickBooksBodySchema,
+  connectSalesforceBodySchema,
+  connectXeroBodySchema,
   disclosureQuerySchema,
   disclosureReleaseBodySchema,
+  netSuiteCallbackBodySchema,
   quickBooksCallbackBodySchema,
+  startNetSuiteConsentBodySchema,
   startQuickBooksConsentBodySchema,
   recordNdaBodySchema,
   verifiedSourceConnectionParamsSchema,
   verifiedSourceParamsSchema,
+  type ConnectHubSpotBody,
+  type ConnectNetSuiteBody,
   type ConnectQuickBooksBody,
+  type ConnectSalesforceBody,
+  type ConnectXeroBody,
   type DisclosureQuery,
   type DisclosureReleaseBody,
+  type NetSuiteCallbackBody,
   type QuickBooksCallbackBody,
   type RecordNdaBody,
+  type StartNetSuiteConsentBody,
   type StartQuickBooksConsentBody,
 } from '@pactlab/contracts';
 import type { TenantContext } from '@pactlab/domain';
@@ -55,6 +67,54 @@ export class VerifiedSourcesController {
     return this.service.connect(tenant, params.dealId, body, requestId);
   }
 
+  /** A synthetic Xero organisation (T-200e); live Xero consent is T-200j. */
+  @Post('xero')
+  @HttpCode(201)
+  connectXero(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(connectXeroBodySchema)) body: ConnectXeroBody,
+  ) {
+    return this.service.connectXero(tenant, params.dealId, body, requestId);
+  }
+
+  /** A synthetic NetSuite account (T-200f); a live account connects through `netsuite/start` (T-200k). */
+  @Post('netsuite')
+  @HttpCode(201)
+  connectNetSuite(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(connectNetSuiteBodySchema)) body: ConnectNetSuiteBody,
+  ) {
+    return this.service.connectNetSuite(tenant, params.dealId, body, requestId);
+  }
+
+  /** A synthetic HubSpot portal (T-200g); live CRM consent is T-200l. */
+  @Post('hubspot')
+  @HttpCode(201)
+  connectHubSpot(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(connectHubSpotBodySchema)) body: ConnectHubSpotBody,
+  ) {
+    return this.service.connectHubSpot(tenant, params.dealId, body, requestId);
+  }
+
+  /** A synthetic Salesforce org (T-200g); live CRM consent is T-200l. */
+  @Post('salesforce')
+  @HttpCode(201)
+  connectSalesforce(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(connectSalesforceBodySchema)) body: ConnectSalesforceBody,
+  ) {
+    return this.service.connectSalesforce(tenant, params.dealId, body, requestId);
+  }
+
   /** The seller's consent at Intuit: returns Intuit's sign-in page (opened in the browser, or the system browser from Rinse). */
   @Post('quickbooks/start')
   start(
@@ -64,6 +124,17 @@ export class VerifiedSourcesController {
     @Body(new ZodValidationPipe(startQuickBooksConsentBodySchema)) body: StartQuickBooksConsentBody,
   ) {
     return this.service.startConsent(tenant, params.dealId, body, requestId);
+  }
+
+  /** The seller's consent at NetSuite (T-200k): returns NetSuite's sign-in page, with a PKCE challenge. */
+  @Post('netsuite/start')
+  startNetSuite(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(startNetSuiteConsentBodySchema)) body: StartNetSuiteConsentBody,
+  ) {
+    return this.service.startNetSuiteConsent(tenant, params.dealId, body, requestId);
   }
 
   /** A synthetic bank (fixture mode): connected and pulled at once. */
@@ -172,19 +243,30 @@ export class VerifiedSourcesController {
 }
 
 /**
- * Intuit's one registered callback (T-200b): the web app relays `code`, `state` and `realmId` here
- * server-side, under the seller's own session. The signed state names the pact.
+ * The providers' registered callbacks: the web app relays what the provider appended here server-side,
+ * under the seller's own session. The signed state names the pact.
  */
-@Controller('v1/verified-source-sign-ins/quickbooks')
+@Controller('v1/verified-source-sign-ins')
 export class VerifiedSourceSignInsController {
   constructor(@Inject(VerifiedSourcesService) private readonly service: VerifiedSourcesService) {}
 
-  @Post('callback')
+  /** Intuit (T-200b): `code`, `state` and `realmId`. */
+  @Post('quickbooks/callback')
   callback(
     @Tenant() tenant: TenantContext,
     @RequestId() requestId: string,
     @Body(new ZodValidationPipe(quickBooksCallbackBodySchema)) body: QuickBooksCallbackBody,
   ) {
     return this.service.completeConsent(tenant, body, requestId);
+  }
+
+  /** NetSuite (T-200k): `code`, `state` and `company`, the account id. */
+  @Post('netsuite/callback')
+  netSuiteCallback(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Body(new ZodValidationPipe(netSuiteCallbackBodySchema)) body: NetSuiteCallbackBody,
+  ) {
+    return this.service.completeNetSuiteConsent(tenant, body, requestId);
   }
 }

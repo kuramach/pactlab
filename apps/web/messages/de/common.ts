@@ -60,4 +60,5 @@ export const common: Localized<typeof source> = {
     item: 'zurückgezogen am {date}: „{reason}“',
   },
   evidence: { documentPage: 'Dokument S. {page}', record: 'Nachweis', open: 'Nachweis öffnen' },
+  fileDrop: { replace: 'Klicken oder ablegen zum Ersetzen', choose: 'Datei auswählen', drop: 'oder hierher ziehen und ablegen' },
 };

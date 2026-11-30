@@ -1,9 +1,12 @@
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, PactlabLockup } from '@pactlab/ui';
 import type { Metadata } from 'next';
+import { getI18n } from '../../../../lib/i18n/server';
 import { confirmRequest } from './actions';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Confirm your request — Pactlab', robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getI18n()).m.publicListing.confirm.pageTitle, robots: { index: false, follow: false } };
+}
 
 /**
  * Confirm a request for access. A button, not an automatic confirmation on load, so mail
@@ -12,29 +15,30 @@ export const metadata: Metadata = { title: 'Confirm your request — Pactlab', r
 export default async function ConfirmRequestPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ result?: string }> }) {
   const { token } = await params;
   const { result } = await searchParams;
+  const c = (await getI18n()).m.publicListing.confirm;
   return (
     <main className="flex min-h-screen flex-col items-center gap-6 bg-muted/40 px-4 py-12">
       <PactlabLockup withTagline={false} />
       <Card className="w-full max-w-md">
         {result === 'ok' ? (
           <CardHeader>
-            <CardTitle>Request sent to the seller</CardTitle>
-            <CardDescription>The seller reviews every request. If they approve yours, you get an email invitation to sign the NDA and see the details.</CardDescription>
+            <CardTitle>{c.sentTitle}</CardTitle>
+            <CardDescription>{c.sentDescription}</CardDescription>
           </CardHeader>
         ) : result === 'invalid' ? (
           <CardHeader>
-            <CardTitle>This link no longer works</CardTitle>
-            <CardDescription>It may have been used already or expired (links last 7 days). Open the deal page again to send a new request.</CardDescription>
+            <CardTitle>{c.invalidTitle}</CardTitle>
+            <CardDescription>{c.invalidDescription}</CardDescription>
           </CardHeader>
         ) : (
           <>
             <CardHeader>
-              <CardTitle>Confirm your request</CardTitle>
-              <CardDescription>Confirm that this is your email address. Your request then goes to the seller.</CardDescription>
+              <CardTitle>{c.title}</CardTitle>
+              <CardDescription>{c.description}</CardDescription>
             </CardHeader>
             <CardContent>
               <form action={confirmRequest.bind(null, token)}>
-                <Button type="submit">Confirm my request</Button>
+                <Button type="submit">{c.submit}</Button>
               </form>
             </CardContent>
           </>

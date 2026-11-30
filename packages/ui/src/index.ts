@@ -11,5 +11,6 @@ export * from './utils';
 export * from './components/file-drop';
 export * from './components/marks';
 export * from './components/step-panel';
+export * from './components/provider-button';
 export * from './section-accents';
 export * from './i18n';

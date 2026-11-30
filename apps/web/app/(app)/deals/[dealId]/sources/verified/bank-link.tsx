@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@pactlab/ui';
+import { ProviderButton } from '@pactlab/ui';
 import { useState } from 'react';
 import { completeBankLink, startBankLink } from './actions';
 
@@ -37,7 +37,7 @@ function loadScript(): Promise<void> {
   });
 }
 
-export function BankLinkButton({ dealId, label, busyLabel, failedLabel }: { dealId: string; label: string; busyLabel: string; failedLabel: string }) {
+export function BankLinkButton({ dealId, label, busyLabel, failedLabel, locale }: { dealId: string; label: string; busyLabel: string; failedLabel: string; locale: string }) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   async function open() {
@@ -70,9 +70,7 @@ export function BankLinkButton({ dealId, label, busyLabel, failedLabel }: { deal
   return (
     <div className="flex flex-col gap-1">
       <div>
-        <Button type="button" onClick={() => void open()} disabled={busy}>
-          {busy ? busyLabel : label}
-        </Button>
+        <ProviderButton type="button" provider="plaid" action="connect" label={busy ? busyLabel : label} locale={locale} onClick={() => void open()} disabled={busy} />
       </div>
       {failed ? <p className="text-sm text-amber-900">{failedLabel}</p> : null}
     </div>
