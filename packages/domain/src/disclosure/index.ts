@@ -57,6 +57,9 @@ export function isNameReleased(stage: DisclosureStage, recordId: string, release
   );
 }
 
+export * from './clean-team';
+export * from './confirmations';
+
 /** Spreadsheet-style letters: A…Z, AA, AB… */
 export function pseudonymLetter(index: number): string {
   if (!Number.isInteger(index) || index < 0) throw new Error('Pseudonym index must be a non-negative integer');

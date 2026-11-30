@@ -437,8 +437,9 @@ export class AppModule {
         SellerModule.register({ valuation: valuationModule, store: deps.documents?.objectStore ?? new UnavailableObjectStore() }),
         // Seller pre-sale structuring readiness (T-122): the seller's party only; its evidence is stored apart from the document library.
         StructuringModule.register({ objectStore: deps.documents?.objectStore ?? new UnavailableObjectStore(), scanner: deps.documents?.malwareScanner ?? new UnavailableMalwareScanner() }),
-        // Verified source extraction (T-200): seller-granted server-to-server pulls, forensics and staged disclosure.
-        VerifiedSourcesModule.register({ store: deps.documents?.objectStore ?? new UnavailableObjectStore(), keySecret: deps.verifiedSources?.keySecret ?? deps.emailLogin?.tokenSecret ?? LOCAL_DISCLOSURE_KEY, ...(deps.verifiedSources?.now ? { now: deps.verifiedSources.now } : {}), live: deps.verifiedSources?.live ?? null }),
+        // Verified source extraction (T-200): seller-granted server-to-server pulls, forensics, staged disclosure,
+        // the clean team and independent confirmations (T-200h, sent with Pactlab's own email).
+        VerifiedSourcesModule.register({ store: deps.documents?.objectStore ?? new UnavailableObjectStore(), keySecret: deps.verifiedSources?.keySecret ?? deps.emailLogin?.tokenSecret ?? LOCAL_DISCLOSURE_KEY, ...(deps.verifiedSources?.now ? { now: deps.verifiedSources.now } : {}), live: deps.verifiedSources?.live ?? null, email: deps.emailLogin?.emailSender ? { sender: deps.emailLogin.emailSender, webOrigin } : null }),
         BrandModule.register({ store: deps.documents?.objectStore ?? new UnavailableObjectStore(), fetcher: deps.webFetcher ?? new HttpsWebFetcher() }),
         FeatureCardsModule,
         SupportChatModule.register({

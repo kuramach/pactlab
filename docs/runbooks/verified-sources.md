@@ -1,4 +1,4 @@
-# Verified sources: QuickBooks Online, Xero, NetSuite, HubSpot and Salesforce (T-200, T-200b, T-200e, T-200f, T-200g, ADR 0078)
+# Verified sources: QuickBooks Online, Xero, NetSuite, HubSpot and Salesforce; independent confirmations and the clean team (T-200, T-200b, T-200e, T-200f, T-200g, T-200h, ADR 0078)
 
 The seller grants read access to its QuickBooks company; Pactlab pulls it server to server.
 
@@ -44,3 +44,11 @@ The seller's **Revoke access** revokes the grant at Intuit, destroys the stored 
 - Salesforce has **no read-only scope**: ask the seller for a dedicated integration user whose profile can read Opportunity and Account only. HubSpot asks for `crm.objects.deals.read`, `crm.objects.companies.read` and `oauth`, which are read-only.
 - If a live Salesforce pull fails with HTTP 400 after a release, a field in `SALESFORCE_OPPORTUNITY_QUERY` (`packages/connectors/src/crm/salesforce.ts`) was renamed or is not visible to the integration user's profile; check it with `sobjects/Opportunity/describe`.
 - HubSpot's deal history is kept as each earlier amount, close date and stage, with when and how it was set (`CRM_UI`, `IMPORT`, `API`, …), never who. No check reads it yet.
+
+## Independent confirmations and the clean team (T-200h)
+- **Sending needs email.** Without the environment's email sender, a consented request cannot be sent (503 `EMAIL_NOT_CONFIGURED`, and the card says so). The form lives on the web origin at `/confirm/<token>`.
+- **A counterparty says the link does not work.** Links work once and for 14 days. Check the request's trail on the card: `ANSWERED` means it was used; `EXPIRED` or `WITHDRAWN` means it is closed. Propose a new request (the seller consents again); never resend an old one, because the token is not stored.
+- **An answer is shown but not marked as evidence.** The evidence is written when the answer arrives, under the requester's own access; if the requester has left the pact it is written on the next buyer-side read of the page. Open the page as anyone on the buyer side.
+- **The address** is the buyer's to source (a bank's published confirmation address, a call to the customer's finance team) and is recorded with where it was found. The seller never sees it; never ask the seller for it.
+- **Clean team.** A member reads clean-team releases only once both the seller and the buyer's deal lead approved them, and only at the LOI stage. If a member says they see nothing: check the card shows them Active, the release is not withdrawn, and the pact is at LOI. Ending a membership closes access on the next read. Every read of clean-team names is in the audit log as `clean_team.read`.
+- Both run on buyer-led pacts only for now; a sale answers `SELLER_LED_NOT_YET`.

@@ -19,6 +19,9 @@ function outcomeOf(result: SendResult<unknown>, ok: string): string {
     if (result.code === 'LIVE_CONSENT_NOT_CONFIGURED') return 'notConfigured';
     if (result.code === 'QUICKBOOKS_UNAVAILABLE') return 'unavailable';
     if (result.code === 'BID_REQUIRED') return 'bidRequired';
+    if (result.code === 'CONSENT_REQUIRED') return 'consentRequired';
+    if (result.code === 'EMAIL_NOT_CONFIGURED') return 'emailNotConfigured';
+    if (result.code === 'SELLER_LED_NOT_YET') return 'sellerLedNotYet';
   }
   return 'error';
 }
@@ -62,20 +65,91 @@ export async function recordNda(dealId: string, connectionId: string, formData: 
   redirect(`${base(dealId)}?outcome=${outcomeOf(result, 'ok-ndaRecorded')}&source=${connectionId}`);
 }
 
-/** Release names to the pact's buyer, or to one bid on a sale; all of them, or one customer. */
+/**
+ * Release names to the pact's buyer, or to one bid on a sale; all of them, or one customer. On a buyer-led
+ * pact the seller may release to the clean team only (T-200h).
+ */
 export async function releaseNames(dealId: string, connectionId: string, formData: FormData): Promise<void> {
   guard(dealId, connectionId);
   const bid = formData.get('bidId');
   const customer = formData.get('customerKey');
   const bidId = typeof bid === 'string' && uuid.safeParse(bid).success ? bid : undefined;
   const key = typeof customer === 'string' && /^[0-9a-f]{24}$/.test(customer) ? customer : undefined;
-  const body = key ? { scope: 'RECORDS', customerKeys: [key], ...(bidId ? { bidId } : {}) } : { scope: 'ALL', ...(bidId ? { bidId } : {}) };
+  const audience = formData.get('audience') === 'CLEAN_TEAM' ? 'CLEAN_TEAM' : 'BUYER';
+  const body = key ? { scope: 'RECORDS', customerKeys: [key], audience, ...(bidId ? { bidId } : {}) } : { scope: 'ALL', audience, ...(bidId ? { bidId } : {}) };
   const result = await apiSend('POST', `${path(dealId)}/${connectionId}/releases`, body);
-  redirect(`${base(dealId)}?outcome=${outcomeOf(result, 'ok-released')}&source=${connectionId}${bidId ? `&bid=${bidId}` : ''}`);
+  redirect(`${base(dealId)}?outcome=${outcomeOf(result, audience === 'CLEAN_TEAM' ? 'ok-cleanReleased' : 'ok-released')}&source=${connectionId}${bidId ? `&bid=${bidId}` : ''}`);
 }
 
 export async function withdrawRelease(dealId: string, connectionId: string, releaseId: string): Promise<void> {
   guard(dealId, connectionId, releaseId);
   const result = await apiSend('POST', `${path(dealId)}/${connectionId}/releases`, { scope: 'WITHDRAW', withdraws: releaseId });
   redirect(`${base(dealId)}?outcome=${outcomeOf(result, 'ok-withdrawn')}&source=${connectionId}`);
+}
+
+// ---------------------------------------------------------------- the clean team (T-200h)
+
+const cleanTeam = (dealId: string) => `/v1/deals/${encodeURIComponent(dealId)}/clean-team`;
+
+export async function nameCleanTeamMember(dealId: string, formData: FormData): Promise<void> {
+  guard(dealId);
+  const userId = uuid.safeParse(formData.get('userId'));
+  if (!userId.success) redirect(`${base(dealId)}?outcome=error#clean-team`);
+  const result = await apiSend('POST', cleanTeam(dealId), { userId: userId.data });
+  redirect(`${base(dealId)}?outcome=${outcomeOf(result, 'ok-named')}#clean-team`);
+}
+
+export async function approveCleanTeamMember(dealId: string, memberId: string): Promise<void> {
+  guard(dealId, memberId);
+  const result = await apiSend('POST', `${cleanTeam(dealId)}/${memberId}/approve`, {});
+  redirect(`${base(dealId)}?outcome=${outcomeOf(result, 'ok-approved')}#clean-team`);
+}
+
+export async function endCleanTeamMember(dealId: string, memberId: string): Promise<void> {
+  guard(dealId, memberId);
+  const result = await apiSend('POST', `${cleanTeam(dealId)}/${memberId}/end`, {});
+  redirect(`${base(dealId)}?outcome=${outcomeOf(result, 'ok-ended')}#clean-team`);
+}
+
+// ---------------------------------------------------------------- independent confirmations (T-200h)
+
+const confirmations = (dealId: string) => `/v1/deals/${encodeURIComponent(dealId)}/third-party-confirmations`;
+const text = (formData: FormData, name: string) => {
+  const value = formData.get(name);
+  return typeof value === 'string' ? value.trim() : '';
+};
+
+/** The buyer's request; the API validates every field again and refuses the seller. */
+export async function proposeConfirmation(dealId: string, formData: FormData): Promise<void> {
+  guard(dealId);
+  const kind = text(formData, 'kind') === 'CUSTOMER_REVENUE' ? 'CUSTOMER_REVENUE' : 'BANK_BALANCE';
+  const common = {
+    kind,
+    counterpartyName: text(formData, 'counterpartyName'),
+    counterpartyEmail: text(formData, 'counterpartyEmail'),
+    contactSource: text(formData, 'contactSource'),
+    currency: text(formData, 'currency').toUpperCase(),
+    statedAmount: text(formData, 'statedAmount').replaceAll(',', ''),
+  };
+  const body = kind === 'BANK_BALANCE' ? { ...common, asOf: text(formData, 'asOf') } : { ...common, periodStart: text(formData, 'periodStart'), periodEnd: text(formData, 'periodEnd') };
+  const result = await apiSend('POST', confirmations(dealId), body);
+  redirect(`${base(dealId)}?outcome=${outcomeOf(result, 'ok-proposed')}#confirmations`);
+}
+
+export async function consentConfirmation(dealId: string, confirmationId: string, decision: 'CONSENT' | 'REFUSE'): Promise<void> {
+  guard(dealId, confirmationId);
+  const result = await apiSend('POST', `${confirmations(dealId)}/${confirmationId}/consent`, { decision: decision === 'REFUSE' ? 'REFUSE' : 'CONSENT' });
+  redirect(`${base(dealId)}?outcome=${outcomeOf(result, decision === 'REFUSE' ? 'ok-refused' : 'ok-consented')}#confirmations`);
+}
+
+export async function sendConfirmation(dealId: string, confirmationId: string): Promise<void> {
+  guard(dealId, confirmationId);
+  const result = await apiSend('POST', `${confirmations(dealId)}/${confirmationId}/send`, {});
+  redirect(`${base(dealId)}?outcome=${outcomeOf(result, 'ok-sent')}#confirmations`);
+}
+
+export async function withdrawConfirmation(dealId: string, confirmationId: string): Promise<void> {
+  guard(dealId, confirmationId);
+  const result = await apiSend('POST', `${confirmations(dealId)}/${confirmationId}/withdraw`, {});
+  redirect(`${base(dealId)}?outcome=${outcomeOf(result, 'ok-confirmationWithdrawn')}#confirmations`);
 }

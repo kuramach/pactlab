@@ -1,4 +1,4 @@
-import { DISCLOSURE_STAGES, type DisclosureStage } from '@pactlab/domain';
+import { CLEAN_TEAM_STATUSES, CONFIRMATION_ANSWERS, CONFIRMATION_STATUSES, DISCLOSURE_STAGES, type CleanTeamStatus, type ConfirmationAnswer, type ConfirmationKind, type ConfirmationStatus, type DisclosureStage } from '@pactlab/domain';
 import { z } from 'zod';
 
 /**
@@ -71,10 +71,13 @@ export interface QuickBooksConsentResult {
 export const recordNdaBodySchema = z.strictObject({ signedOn: z.iso.date() });
 export type RecordNdaBody = z.infer<typeof recordNdaBodySchema>;
 
+/** Who a release is for: the buyer's whole side, or only its active clean team (T-200h). */
+export const releaseAudienceSchema = z.enum(['BUYER', 'CLEAN_TEAM']);
+
 /** On a seller-led sale a release names the bid it is for; on a buyer-led pact it names none. */
 export const disclosureReleaseBodySchema = z.union([
-  z.strictObject({ scope: z.literal('ALL'), bidId: z.uuid().optional(), withdraws: z.undefined().optional(), customerKeys: z.undefined().optional() }),
-  z.strictObject({ scope: z.literal('RECORDS'), bidId: z.uuid().optional(), customerKeys: z.array(z.string().regex(/^[0-9a-f]{24}$/)).min(1).max(500), withdraws: z.undefined().optional() }),
+  z.strictObject({ scope: z.literal('ALL'), bidId: z.uuid().optional(), audience: releaseAudienceSchema.default('BUYER'), withdraws: z.undefined().optional(), customerKeys: z.undefined().optional() }),
+  z.strictObject({ scope: z.literal('RECORDS'), bidId: z.uuid().optional(), audience: releaseAudienceSchema.default('BUYER'), customerKeys: z.array(z.string().regex(/^[0-9a-f]{24}$/)).min(1).max(500), withdraws: z.undefined().optional() }),
   z.strictObject({ scope: z.literal('WITHDRAW'), withdraws: z.uuid(), customerKeys: z.undefined().optional() }),
 ]);
 export type DisclosureReleaseBody = z.infer<typeof disclosureReleaseBodySchema>;
@@ -122,6 +125,7 @@ export interface DisclosureCounterparty {
 export interface DisclosureReleaseView {
   readonly id: string;
   readonly bidId: string | null;
+  readonly audience: 'BUYER' | 'CLEAN_TEAM';
   readonly scope: 'ALL' | 'RECORDS';
   readonly customers: number;
   readonly releasedAt: string;
@@ -148,7 +152,138 @@ export interface VerifiedSourceDisclosureView {
   /** Aggregates every stage shows. */
   readonly revenueByYear: readonly { readonly year: string; readonly amount: string }[];
   readonly concentration: { readonly customers: number; readonly largest: string; readonly top5: string; readonly top10: string };
-  /** Empty at the teaser; pseudonymised after the NDA; named only where the seller released them after the LOI. */
-  readonly customers: readonly { readonly key: string; readonly label: string; readonly name: string | null; readonly share: string; readonly revenue: string }[];
+  /**
+   * Empty at the teaser; pseudonymised after the NDA; named only where the seller released them after the LOI.
+   * `cleanTeamOnly` marks a name the caller reads as an active clean-team member (T-200h).
+   */
+  readonly customers: readonly { readonly key: string; readonly label: string; readonly name: string | null; readonly share: string; readonly revenue: string; readonly cleanTeamOnly: boolean }[];
+  /** Whether the caller reads as an active clean-team member (T-200h). */
+  readonly cleanTeam: { readonly member: boolean };
   readonly customersShown: number;
+}
+
+// ---------------------------------------------------------------- the clean team (T-200h, ADR 0078 §4)
+
+export const cleanTeamParamsSchema = z.strictObject({ dealId: z.uuid(), memberId: z.uuid() });
+export const nameCleanTeamMemberBodySchema = z.strictObject({ userId: z.uuid() });
+export type NameCleanTeamMemberBody = z.infer<typeof nameCleanTeamMemberBodySchema>;
+export const cleanTeamStatusSchema = z.enum(CLEAN_TEAM_STATUSES);
+
+export interface CleanTeamMemberView {
+  readonly id: string;
+  readonly userId: string;
+  readonly name: string;
+  readonly status: CleanTeamStatus;
+  readonly namedSide: 'SELLER' | 'BUYER';
+  readonly namedAt: string;
+  readonly sellerApprovedAt: string | null;
+  readonly buyerApprovedAt: string | null;
+  readonly endedAt: string | null;
+  /** The approval the caller can give now: the seller's for the seller's party, the buyer's for the deal lead. */
+  readonly canApprove: boolean;
+  readonly canEnd: boolean;
+}
+
+export interface CleanTeamView {
+  /** The live members first, then the ended ones; at most 50. */
+  readonly members: readonly CleanTeamMemberView[];
+  /** Buyer-side people the caller may name (the seller's party and the deal lead only). */
+  readonly candidates: readonly { readonly userId: string; readonly name: string }[];
+  readonly canName: boolean;
+  /** Whether the caller is an active member. */
+  readonly member: boolean;
+}
+
+// ---------------------------------------------------------------- third-party confirmations (T-200h, ADR 0078 §3e)
+
+export const thirdPartyConfirmationParamsSchema = z.strictObject({ dealId: z.uuid(), confirmationId: z.uuid() });
+
+const counterpartyFields = {
+  counterpartyName: z.string().trim().min(1).max(200),
+  /** Sourced by the buyer itself, never typed by the seller. */
+  counterpartyEmail: z.email().max(320),
+  /** Where the buyer found the address (a bank's published confirmations address, a call to the customer's finance team…). */
+  contactSource: z.string().trim().min(3).max(300),
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  /** The figure the buyer asks the counterparty to confirm (from the seller's own records). */
+  statedAmount: z.string().regex(/^-?\d{1,15}(\.\d{1,6})?$/),
+};
+export const proposeConfirmationBodySchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('BANK_BALANCE'), asOf: z.iso.date(), ...counterpartyFields }),
+  z.strictObject({ kind: z.literal('CUSTOMER_REVENUE'), periodStart: z.iso.date(), periodEnd: z.iso.date(), ...counterpartyFields }).refine((b) => b.periodStart <= b.periodEnd, { message: 'The period ends after it starts.', path: ['periodEnd'] }),
+]);
+export type ProposeConfirmationBody = z.infer<typeof proposeConfirmationBodySchema>;
+
+export const confirmationConsentBodySchema = z.strictObject({ decision: z.enum(['CONSENT', 'REFUSE']) });
+export type ConfirmationConsentBody = z.infer<typeof confirmationConsentBodySchema>;
+
+export const confirmationStatusSchema = z.enum(CONFIRMATION_STATUSES);
+
+export interface ThirdPartyConfirmationView {
+  readonly id: string;
+  readonly kind: ConfirmationKind;
+  readonly counterpartyName: string;
+  /** The buyer side only; null for the seller, who never sees the address the buyer sourced. */
+  readonly counterpartyEmail: string | null;
+  readonly contactSource: string | null;
+  readonly asOf: string | null;
+  readonly periodStart: string | null;
+  readonly periodEnd: string | null;
+  readonly currency: string;
+  readonly statedAmount: string;
+  readonly status: ConfirmationStatus;
+  readonly proposedAt: string;
+  readonly sentAt: string | null;
+  readonly expiresAt: string | null;
+  readonly language: string | null;
+  /** The buyer side only: what the counterparty said. Null for the seller and before an answer. */
+  readonly answer: { readonly value: ConfirmationAnswer; readonly amount: string | null; readonly note: string | null; readonly answeredAt: string; readonly evidenceItemId: string | null; readonly trustLevel: 4 | null } | null;
+  /** The request's own trail. */
+  readonly events: readonly { readonly event: string; readonly at: string; readonly byCounterparty: boolean }[];
+  readonly canConsent: boolean;
+  readonly canSend: boolean;
+  readonly canWithdraw: boolean;
+}
+
+export interface ThirdPartyConfirmationsList {
+  readonly items: readonly ThirdPartyConfirmationView[];
+  readonly nextCursor: string | null;
+  readonly total: number;
+  readonly limit: number;
+  /** Whether the caller may propose and send (the buyer side, with write access). */
+  readonly canPropose: boolean;
+  /** Whether this environment can send email; without it a consented request cannot be sent. */
+  readonly canEmail: boolean;
+}
+
+// The signed-out form: the counterparty has no account; the token is the link's.
+export const confirmationTokenParamsSchema = z.strictObject({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/) });
+export type ConfirmationTokenParams = z.infer<typeof confirmationTokenParamsSchema>;
+
+export const confirmationAnswerBodySchema = z.discriminatedUnion('answer', [
+  z.strictObject({ answer: z.literal('AGREED'), note: z.string().max(1000).optional() }),
+  z.strictObject({ answer: z.literal('DISAGREED'), amount: z.string().regex(/^-?\d{1,15}(\.\d{1,6})?$/), note: z.string().max(1000).optional() }),
+  z.strictObject({ answer: z.literal('DECLINED'), note: z.string().max(1000).optional() }),
+]);
+export type ConfirmationAnswerBody = z.infer<typeof confirmationAnswerBodySchema>;
+export const confirmationAnswerSchema = z.enum(CONFIRMATION_ANSWERS);
+
+/** The form's words come in the request's own language, so the counterparty reads one language. */
+export interface ConfirmationFormView {
+  readonly status: 'OPEN' | 'ANSWERED' | 'EXPIRED' | 'CLOSED';
+  readonly language: string;
+  readonly copy: {
+    readonly title: string;
+    readonly intro: string;
+    readonly question: string;
+    readonly agree: string;
+    readonly disagree: string;
+    readonly decline: string;
+    readonly amountLabel: string;
+    readonly noteLabel: string;
+    readonly submit: string;
+    readonly closed: string;
+    readonly thanks: string;
+    readonly expiresOn: string;
+  };
 }
