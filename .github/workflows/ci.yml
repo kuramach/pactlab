@@ -60,7 +60,9 @@ jobs:
           restore-keys: turbo-${{ runner.os }}-
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm test
+      # At most 4 packages' suites at once on the 4-vCPU runner: turbo's default (10) ran ~10 vitest pools of
+      # PGlite databases together, and whichever test was slowest that minute timed out (2026-11-29/30).
+      - run: pnpm turbo run test --concurrency=4
       - run: pnpm test:fixtures
       - name: Provision runtime database roles (CI only)
         run: |
@@ -73,6 +75,36 @@ jobs:
       - run: pnpm test:integration
       - name: Synthesize CDK (no deploy)
         run: pnpm --filter @pactlab/cdk synth
+
+  # Index coverage (T-204, docs/runbooks/query-performance.md): every statement the API and worker suites run,
+  # planned with sequential scans disabled as pactlab_app with a tenant set; a new statement with no index behind
+  # it fails, and so does a baseline entry that no longer applies. Runs beside the build, never in front of it.
+  # The capture (the suites' statements) is cached by the sources it comes from, so an unchanged tree plans in seconds.
+  index-audit:
+    runs-on: ${{ fromJSON(vars.PACTLAB_CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @pactlab/db generate
+      - name: Restore the query capture
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/query-capture
+          key: query-capture-${{ hashFiles('apps/api/src/**', 'apps/worker/src/**', 'apps/worker/test/**', 'packages/*/src/**', 'packages/db/prisma/migrations/**', 'pnpm-lock.yaml') }}
+      - name: Index audit
+        run: pnpm db:index-audit --capture "$RUNNER_TEMP/query-capture"
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: index-audit-report
+          path: ${{ runner.temp }}/query-capture/index-audit-report.json
+          retention-days: 7
 
   # Browser tests (apps/e2e): real API, web app and database; synthetic data only, AI off.
   e2e:

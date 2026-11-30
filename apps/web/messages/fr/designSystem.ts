@@ -31,4 +31,8 @@ export const designSystem: Localized<typeof source> = {
   stepBody: 'Ce que montre cette étape, en une ou deux phrases.',
   emptyTitle: 'État vide',
   emptyDescription: 'Utilisé quand une liste n’a aucune ligne que la personne est autorisée à voir.',
+  providerButtons: 'Boutons de connexion tiers',
+  providerButtonsDescription: 'Le bouton ou la marque propre à chaque fournisseur, depuis PROVIDER_BRANDS (T-203) ; voir docs/ui-patterns.md.',
+  providerConnect: 'Connecter {provider}',
+  onDark: 'Sur fond sombre',
 };

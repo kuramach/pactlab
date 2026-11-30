@@ -7,7 +7,7 @@ import { documents } from '../../../../../messages/en/documents';
 import { fill } from '@pactlab/ui';
 import { uploadArchive, uploadOne, type ArchiveFile } from './actions';
 import { sortDocument } from './sorting';
-import { ACCEPT, checkFile, guessDataClass, isArchive, UPLOAD_PROBLEMS } from './upload-rules';
+import { ACCEPT, checkFile, guessDataClass, isArchive, UPLOAD_PROBLEMS, withOneRetry } from './upload-rules';
 
 type Status =
   | 'ready'
@@ -160,12 +160,13 @@ export function DocumentUploader({ dealId, aiOn, shareLabel = null, copy = docum
         router.refresh();
         continue;
       }
-      let result: Awaited<ReturnType<typeof uploadOne>>;
-      try {
-        result = await uploadOne(dealId, form);
-      } catch {
-        result = { kind: 'error', message: UPLOAD_PROBLEMS.failed };
-      }
+      // A cut-off upload (a release replacing the server mid-request) is tried once more (T-205).
+      const result: Awaited<ReturnType<typeof uploadOne>> =
+        (await withOneRetry(
+          () => uploadOne(dealId, form),
+          (outcome) => outcome.kind === 'error' && outcome.message === UPLOAD_PROBLEMS.failed,
+          () => update(item.key, { status: 'uploading', message: copy.retrying }),
+        )) ?? { kind: 'error', message: UPLOAD_PROBLEMS.failed };
       if (result.kind === 'error') {
         update(item.key, { status: 'failed', message: result.message });
         continue;

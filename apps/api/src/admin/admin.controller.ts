@@ -1,5 +1,6 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Put, Query, Res } from '@nestjs/common';
 import {
+  bankAccountCapBodySchema,
   adminBugParamsSchema,
   myBugParamsSchema,
   adminMemberParamsSchema,
@@ -124,6 +125,24 @@ export class AdminController {
     @Body(new ZodValidationPipe(z.strictObject({ enabled: z.boolean() }))) body: { enabled: boolean },
   ) {
     return this.admin.setMcp(tenant, params.organizationId, body.enabled);
+  }
+
+  /** Bank accounts one pact of the organization may connect through Plaid (T-200d): 1–25, default 5. */
+  @Get('organizations/:organizationId/bank-account-cap')
+  bankAccountCap(
+    @Tenant() tenant: TenantContext,
+    @Param(new ZodValidationPipe(adminOrganizationParamsSchema)) params: { organizationId: string },
+  ) {
+    return this.admin.bankAccountCap(tenant, params.organizationId);
+  }
+
+  @Put('organizations/:organizationId/bank-account-cap')
+  setBankAccountCap(
+    @Tenant() tenant: TenantContext,
+    @Param(new ZodValidationPipe(adminOrganizationParamsSchema)) params: { organizationId: string },
+    @Body(new ZodValidationPipe(bankAccountCapBodySchema)) body: { cap: number },
+  ) {
+    return this.admin.setBankAccountCap(tenant, params.organizationId, body.cap);
   }
 
   @Get('users')

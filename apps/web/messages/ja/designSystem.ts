@@ -31,4 +31,8 @@ export const designSystem: Localized<typeof source> = {
   stepBody: 'このステップが示す内容を、1〜2 文で。',
   emptyTitle: '空の状態',
   emptyDescription: '閲覧者が見ることを許された行がリストにないときに使います。',
+  providerButtons: 'サードパーティの接続ボタン',
+  providerButtonsDescription: '各プロバイダー独自のボタンまたはブランド（PROVIDER_BRANDS、T-203）。docs/ui-patterns.md を参照してください。',
+  providerConnect: '{provider} に接続',
+  onDark: '暗い背景の上',
 };

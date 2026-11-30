@@ -31,4 +31,8 @@ export const designSystem: Localized<typeof source> = {
   stepBody: 'Was dieser Schritt zeigt, in ein bis zwei Sätzen.',
   emptyTitle: 'Leerer Zustand',
   emptyDescription: 'Wird verwendet, wenn eine Liste keine Zeilen hat, die die betrachtende Person sehen darf.',
+  providerButtons: 'Verbindungsschaltflächen von Drittanbietern',
+  providerButtonsDescription: 'Die eigene Schaltfläche oder Marke jedes Anbieters, aus PROVIDER_BRANDS (T-203); siehe docs/ui-patterns.md.',
+  providerConnect: '{provider} verbinden',
+  onDark: 'Auf dunklem Hintergrund',
 };

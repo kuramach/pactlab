@@ -13,6 +13,11 @@ export const QUICKBOOKS_FIXTURE_VERSION = 'quickbooks-fixture-1';
  *   but claims three years; FY2023–FY2025 revenue was bulk-posted in one fortnight; the amounts are
  *   round and grow by the same step every month; three invoice numbers are reused; and its legal
  *   name is another entity's. Each planted defect surfaces as a draft finding.
+ *
+ * Each company also has a Stripe twin (`quickBooksFixtureStripeExport`): the same business's invoice
+ * lines as Stripe billed them, for ledger ↔ Stripe triangulation (T-200c). The clean twin's Stripe
+ * matches its ledger within 0.1% a quarter (a few small invoices paid by bank transfer); the cooked
+ * company's Stripe billed 27–43% less than its ledger claims in every quarter before 2026, and exactly what it claims from 2026.
  */
 export const QUICKBOOKS_FIXTURE_COMPANIES = {
   'northwind-clean': { realmId: '9130350000000001', target: 'Northwind Analytics (synthetic)' },
@@ -156,8 +161,67 @@ export class QuickBooksFixtureTransport implements QuickBooksTransport {
   }
 }
 
+/** Columns of the Stripe Sigma `invoice_line_items` export (amounts in cents), as the `stripe` billing template reads it. */
+export const STRIPE_TWIN_COLUMNS = ['id', 'invoice_id', 'customer_id', 'subscription', 'price_id', 'currency', 'amount', 'period_start', 'period_end', 'invoice_status', 'created'] as const;
+
+/** Whether Stripe billed this ledger invoice: what the planted gap between the two systems is. */
+function billedInStripe(company: QuickBooksFixtureCompany, invoice: FixtureRow): boolean {
+  const id = Number(invoice.Id);
+  // An honest file: a handful of small invoices were paid by bank transfer, outside Stripe.
+  if (company === 'northwind-clean') return !(id % 97 === 0 && invoice.TotalAmt < 500);
+  // Cooked: one ledger invoice in four before 2026 was never billed anywhere.
+  return !(invoice.TxnDate < '2026-01-01' && id % 4 === 0);
+}
+
+const nextMonth = (date: string) => {
+  const year = Number(date.slice(0, 4));
+  const month = Number(date.slice(5, 7));
+  return month === 12 ? `${year + 1}-01-01` : `${year}-${pad(month + 1)}-01`;
+};
+
+/**
+ * The synthetic company's invoice lines as its Stripe account billed them, as a Sigma export CSV
+ * (one line per invoice, amounts in cents, dates YYYY-MM-DD). Customers by Stripe id only, never by name,
+ * so the export never names anyone the staged disclosure would not. Synthetic, deterministic, no real account.
+ */
+export function quickBooksFixtureStripeExport(company: QuickBooksFixtureCompany): string {
+  if (!(company in QUICKBOOKS_FIXTURE_COMPANIES)) throw new QuickBooksError('NOT_ALLOWED', 'Not a synthetic QuickBooks company');
+  const rows = dataOf(company)
+    .Invoice.filter((invoice) => billedInStripe(company, invoice))
+    .map((invoice) => {
+      const start = `${invoice.TxnDate.slice(0, 7)}-01`;
+      return [
+        `il_nw_${invoice.Id.padStart(5, '0')}`,
+        `in_nw_${invoice.Id.padStart(5, '0')}`,
+        `cus_nw_${invoice.CustomerRef.value}`,
+        `sub_nw_${invoice.CustomerRef.value}`,
+        'price_nw_platform_m',
+        'usd',
+        String(Math.round(invoice.TotalAmt * 100)),
+        start,
+        nextMonth(start),
+        'paid',
+        invoice.TxnDate,
+      ].join(',');
+    });
+  return `${[STRIPE_TWIN_COLUMNS.join(','), ...rows].join('\n')}\n`;
+}
+
 export function isQuickBooksFixtureCompany(value: unknown): value is QuickBooksFixtureCompany {
   return typeof value === 'string' && value in QUICKBOOKS_FIXTURE_COMPANIES;
+}
+
+/**
+ * Invoice revenue by calendar month (YYYY-MM → integer cents) of a synthetic company, so the synthetic bank
+ * feed (T-200d) can deposit what an honest company collects, or less than a cooked ledger claims.
+ */
+export function quickBooksFixtureMonthlyRevenue(company: QuickBooksFixtureCompany): ReadonlyMap<string, number> {
+  const months = new Map<string, number>();
+  for (const row of dataOf(company).Invoice) {
+    const month = row.TxnDate.slice(0, 7);
+    months.set(month, (months.get(month) ?? 0) + Math.round(row.TotalAmt * 100));
+  }
+  return months;
 }
 
 /** A synthetic company's invoices (date, amount, customer), for fixtures that pair with it (the CRM twins, T-200g). */

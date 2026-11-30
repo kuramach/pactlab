@@ -90,6 +90,12 @@ export const verifiedSources = {
     return current;
   },
 
+  /** The most bank accounts a pact of this organization may connect (T-200d): the operator's setting, else 5. */
+  async bankAccountCap(tx: TransactionClient, organizationId: string): Promise<number> {
+    const [row] = await tx.$queryRaw<{ cap: number }[]>`SELECT app_bank_account_cap(${organizationId}::uuid) AS cap`;
+    return Number(row?.cap ?? 5);
+  },
+
   async pulls(tx: TransactionClient, dealId: string, connectionId: string, limit: number) {
     return tx.providerPull.findMany({ where: { dealId, connectionId }, orderBy: [{ pulledAt: 'desc' }, { id: 'desc' }], take: limit });
   },

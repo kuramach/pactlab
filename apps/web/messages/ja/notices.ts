@@ -24,6 +24,13 @@ export const notices: Localized<typeof source> = {
     title: 'この Pact の利用期間は {date} に終了しました。',
     body: '現在は閲覧専用です。すべての内容を閲覧・エクスポートできますが、変更はできません。',
   },
+  newVersion: {
+    label: 'Pactlab の新しいバージョン',
+    ready: 'Pactlab の新しいバージョンを利用できます。',
+    updated: 'このページを開いている間に Pactlab が更新されたため、この操作を実行できませんでした。再読み込みしてから、もう一度お試しください。',
+    refresh: '再読み込み',
+    note: '自動で再読み込みされることはありません。入力中の内容を先に仕上げてください。',
+  },
   pastDue: {
     label: 'お支払いの遅延',
     title: 'Pactlab のお支払いが遅れています。',

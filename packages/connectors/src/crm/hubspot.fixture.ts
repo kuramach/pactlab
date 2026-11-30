@@ -10,7 +10,8 @@ export const HUBSPOT_FIXTURE_VERSION = 'hubspot-fixture-1';
  * `propertiesWithHistory` and company associations, companies batch read), so the fixture runs the same
  * normalization, provenance and comparison as a live pull. Both pair with QuickBooks `northwind-clean`.
  * - `wren-clean`: closed-won meets the first invoices in every quarter.
- * - `wren-cooked`: inflated first deals and twelve won customers never invoiced, entered in September 2026.
+ * - `wren-cooked`: inflated first deals (raised after the win) and twelve won customers never invoiced, entered
+ *   in September 2026 with their close dates moved back.
  */
 export const HUBSPOT_FIXTURE_PORTALS = {
   'wren-clean': { portalId: '9100001', variant: 'clean', target: 'Northwind Analytics (synthetic)' },
@@ -33,13 +34,16 @@ const offsetOf = (after: string | null) => (after ? Number(Buffer.from(after, 'b
 function dealJson(row: FixtureDeal) {
   const closedate = `${row.closeDate}T00:00:00Z`;
   const amount = centsText(row.cents);
-  const history = (value: string) => [{ value, timestamp: row.setAt.toISOString(), sourceType: 'CRM_UI', sourceId: 'userId:70000001', updatedByUserId: 70000001 }];
+  const entry = (value: string, at: Date) => ({ value, timestamp: at.toISOString(), sourceType: 'CRM_UI', sourceId: 'userId:70000001', updatedByUserId: 70000001 });
+  const history = (value: string) => [entry(value, row.setAt)];
+  // Newest first, as HubSpot lists history: today's value, then what it replaced.
+  const edited = (value: string, before: string | undefined) => (row.edited && before !== undefined ? [entry(value, row.edited.at), entry(before, row.setAt)] : history(value));
   return {
     id: String(800_000 + row.id),
     properties: { amount, closedate, dealstage: STAGE_OF[row.stage], pipeline: 'default' },
     propertiesWithHistory: {
-      amount: history(amount),
-      closedate: history(closedate),
+      amount: edited(amount, row.edited?.cents !== undefined ? centsText(row.edited.cents) : undefined),
+      closedate: edited(closedate, row.edited?.closeDate !== undefined ? `${row.edited.closeDate}T00:00:00Z` : undefined),
       dealstage: [...(row.stage === 'open' ? [] : history(STAGE_OF[row.stage])), { value: 'qualifiedtobuy', timestamp: row.createdAt.toISOString(), sourceType: 'CRM_UI', sourceId: 'userId:70000001', updatedByUserId: 70000001 }],
     },
     createdAt: row.createdAt.toISOString(),

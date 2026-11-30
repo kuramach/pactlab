@@ -14,6 +14,11 @@ name: deploy
 #   4. app stack again with the services on the release; wait for them; smoke test
 #   5. the environment's copy of the marketing site, built to point at this app (never indexed)
 #
+# Hot deploys (T-205, ADR 0079): the web image carries the previous three releases' page files and the commit as
+# Next.js's deploymentId, so open tabs keep working; web and API carry deployment alarms, and step 4 waits through
+# the bake and names any alarm that rolled the release back. Every release's image tags are recorded
+# (/pactlab/<env>/releases) for rollback.yml (scripts/rollback.sh), which goes back without a build.
+#
 # Fast path: when no migration changed since the release the services run, steps 2 and 3 are
 # skipped and step 4 moves everything in one deploy; when nothing under the site changed, step 5
 # is skipped. Only services whose code changed get a new image (scripts/service-changed.sh); the
@@ -186,7 +191,7 @@ jobs:
         id: need
         run: |
           exists() { aws ecr describe-images --repository-name "pactlab-${ENV_NAME}-$1" --image-ids imageTag="$2" >/dev/null 2>&1; }
-          TARGETS=""; RELEASE_CTX=""; RUNNING_CTX=""
+          TARGETS=""; RELEASE_CTX=""; RUNNING_CTX=""; CARRY=false
           for IMAGE in web api worker tools; do
             case "$IMAGE" in web) REPO=web; TARGET=web; SUFFIX="" ;; tools) REPO=server; TARGET=tools; SUFFIX=-tools ;; *) REPO=server; TARGET=server; SUFFIX="" ;; esac
             R="RUNNING_$IMAGE"; C="CHANGED_$IMAGE"; RUNNING=${!R}; CHANGED=${!C}
@@ -196,6 +201,8 @@ jobs:
             else
               USE=$TAG
               if exists "$REPO" "$TAG$SUFFIX"; then echo "$IMAGE: pactlab-${ENV_NAME}-${REPO}:${TAG}${SUFFIX} already pushed"
+              # The web image is built as <tag>-build, then the previous releases' page files are layered in (T-205).
+              elif [ "$IMAGE" = web ]; then CARRY=true; exists web "$TAG-build" || TARGETS="${TARGETS:+$TARGETS,}web"
               else case ",$TARGETS," in *",$TARGET,"*) ;; *) TARGETS="${TARGETS:+$TARGETS,}$TARGET" ;; esac; fi
             fi
             RELEASE_CTX="$RELEASE_CTX -c pactlab:${ENV_NAME}:${IMAGE}ImageTag=$USE"
@@ -207,6 +214,7 @@ jobs:
           [ -n "$RELEASE_VERSION" ] && RELEASE_CTX="$RELEASE_CTX -c pactlab:${ENV_NAME}:releaseVersion=$RELEASE_VERSION"
           [ -n "$RUNNING_RELEASE" ] && RUNNING_CTX="$RUNNING_CTX -c pactlab:${ENV_NAME}:releaseVersion=$RUNNING_RELEASE"
           echo "targets=$TARGETS" >> "$GITHUB_OUTPUT"
+          echo "carry=$CARRY" >> "$GITHUB_OUTPUT"
           echo "RELEASE_CTX=$RELEASE_CTX" >> "$GITHUB_ENV"
           echo "RUNNING_CTX=$RUNNING_CTX" >> "$GITHUB_ENV"
           echo "build: ${TARGETS:-nothing}"
@@ -225,6 +233,10 @@ jobs:
       # The new images in one parallel build, sharing the dependency and build layers. Layers are cached in
       # GitHub Actions' cache between runs (server and tools: shared; web: per environment), so a code-only change
       # skips the package download and reuses everything that did not change. See infra/docker/docker-bake.hcl.
+      # Version skew (T-205): Next.js's deploymentId is the commit the web is built from (next.config.ts reads this file).
+      - name: 1. Pin the web build's deployment id
+        run: echo "$TAG" > apps/web/.deployment-id
+
       - name: 1. Build and push images (parallel, cached)
         if: steps.need.outputs.targets != ''
         uses: docker/bake-action@v6
@@ -240,6 +252,13 @@ jobs:
           files: infra/docker/docker-bake.hcl
           targets: ${{ steps.need.outputs.targets }}
           push: true
+          # The web goes up as <tag>-build; the next step adds the previous releases' page files and pushes <tag>.
+          set: web.tags=${{ steps.ecr.outputs.registry }}/pactlab-${{ env.ENV_NAME }}-web:${{ env.TAG }}-build
+
+      # Version skew (T-205): a tab opened before this deploy still loads its chunks from the new web tasks.
+      - name: 1. Keep the previous releases' page files in the web image
+        if: steps.need.outputs.carry == 'true'
+        run: scripts/carry-web-static.sh "${{ steps.ecr.outputs.registry }}" "$ENV_NAME" "$TAG" "${{ steps.plan.outputs.web_running }}"
 
       # A rolled-back attempt keeps the secrets it created (RemovalPolicy.RETAIN), and the next create then fails with
       # "already exists" (live, 2026-11-29). Clear only those this stack created, no longer manages and nobody filled.
@@ -298,6 +317,18 @@ jobs:
           ORIGIN="${{ steps.release.outputs.origin }}"
           curl --fail --silent --show-error --retry 10 --retry-delay 15 --retry-all-errors "$ORIGIN/health"
           curl --fail --silent --show-error --output /dev/null --retry 5 --retry-delay 10 --retry-all-errors "$ORIGIN/login"
+
+      # Automatic rollback (T-205): ECS watches the deployment alarms through the bake; wait for it to finish.
+      - name: 4b. Wait through the bake
+        run: scripts/deploy-watch.sh wait "$ENV_NAME" "$STACK"
+
+      # Every release's image tags, for rollback.yml (no build to go back).
+      - name: 4c. Record the release
+        run: scripts/record-release.sh "$ENV_NAME" "$STACK" "$RUNNER_TEMP/outputs.json" "$TAG" "${{ steps.plan.outputs.release }}" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" deploy
+
+      - name: If it was rolled back, say why
+        if: failure()
+        run: scripts/deploy-watch.sh explain "$ENV_NAME" "$STACK" || true
 
       # 6. The demos follow the release (T-124): on live, the demo-pool sweep runs now (it would anyway within
       #    15 minutes). Idle demo slots and the main demo organization built by an older release are rebuilt;

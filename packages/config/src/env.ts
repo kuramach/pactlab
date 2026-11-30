@@ -177,6 +177,23 @@ export const apiEnvSchema = baseEnvSchema.extend({
   GOOGLE_OAUTH_CLIENT_SECRET: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
   MICROSOFT_OAUTH_CLIENT_ID: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
   MICROSOFT_OAUTH_CLIENT_SECRET: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
+  /**
+   * Pactlab's NetSuite integration record (T-200k, ADR 0078 §2): the seller signs in to its own NetSuite
+   * account with it. Both or neither (`unset` is off); docs/runbooks/verified-sources.md registers it.
+   */
+  NETSUITE_CLIENT_ID: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
+  NETSUITE_CLIENT_SECRET: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
+  /**
+   * Pactlab's HubSpot app and Salesforce connected app (T-200l, ADR 0078 §2): the seller signs in to its own
+   * CRM with them. Each pair both or neither (`unset` is off); docs/runbooks/verified-sources.md registers them.
+   * `SALESFORCE_LOGIN` picks the login host: `production` (login.salesforce.com, the default) or `sandbox`
+   * (test.salesforce.com).
+   */
+  HUBSPOT_CLIENT_ID: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
+  HUBSPOT_CLIENT_SECRET: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
+  SALESFORCE_CLIENT_ID: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
+  SALESFORCE_CLIENT_SECRET: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
+  SALESFORCE_LOGIN: z.preprocess(unsetValue, z.enum(['production', 'sandbox']).optional()),
   /** Google's file picker (Google Drive sources choose files with it): a browser API key and the Cloud project number. */
   GOOGLE_PICKER_API_KEY: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
   GOOGLE_PROJECT_NUMBER: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
@@ -319,6 +336,9 @@ export const apiEnvSchema = baseEnvSchema.extend({
   .superRefine(allOrNone(['MICROSOFT_OAUTH_CLIENT_ID', 'MICROSOFT_OAUTH_CLIENT_SECRET']))
   .superRefine(allOrNone(['GOOGLE_PICKER_API_KEY', 'GOOGLE_PROJECT_NUMBER']))
   .superRefine(allOrNone(['QUICKBOOKS_CLIENT_ID', 'QUICKBOOKS_CLIENT_SECRET']))
+  .superRefine(allOrNone(['NETSUITE_CLIENT_ID', 'NETSUITE_CLIENT_SECRET']))
+  .superRefine(allOrNone(['HUBSPOT_CLIENT_ID', 'HUBSPOT_CLIENT_SECRET']))
+  .superRefine(allOrNone(['SALESFORCE_CLIENT_ID', 'SALESFORCE_CLIENT_SECRET']))
   .superRefine((value, context) => {
     if (value.AI_PROVIDER === 'fixture' && value.APP_ENV !== 'local' && value.APP_ENV !== 'test') {
       context.addIssue({ code: 'custom', path: ['AI_PROVIDER'], message: 'fixture is for local and test runs only' });

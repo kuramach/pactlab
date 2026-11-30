@@ -19,14 +19,17 @@ const ISSUER = 'https://pactlab-test.example/';
 const AUDIENCE = 'https://api.pactlab.test';
 type Body = Record<string, unknown>;
 type Source = { id: string; provider: string; trustLevel: number; accountRef: string; provenance: { endpoint: string; sha256: string; requestId: string | null; bodyRetained: boolean }[] };
-type Result = { check: string; outcome: string; title: string; detail: string };
+type Result = { check: string; key: string; version: string; outcome: string; direction: number; title: string; detail: string };
 
 /**
  * T-200g acceptance: CRM sources on the T-200 seams. A seller connects a synthetic HubSpot portal or
  * Salesforce org; Pactlab pulls it server-side, level 4 with provenance, restricted from the buyer, and keeps
  * HubSpot's deal history without who made each change. The buyer's checks compare new customers' closed-won
  * by quarter against their first invoices in the pact's ledger (+1 quarter): the cooked portal raises one
- * cited −1 draft; the clean org matches, and both sources show it.
+ * cited −1 draft; the clean org matches, and both sources show it. The deal-edit checks (T-200l) read the same
+ * pull: the cooked portal's history shows close dates moved back, amounts raised after the win and deals
+ * entered in bulk, each a question for the seller (direction 0); Salesforce's history is not read, so only
+ * its bulk-entry check runs.
  */
 describe('verified source extraction: CRM closed-won against invoices (T-200g)', { timeout: 300_000 }, () => {
   let db: TestDatabase;
@@ -108,11 +111,23 @@ describe('verified source extraction: CRM closed-won against invoices (T-200g)',
     expect(view.text).not.toContain('(synthetic)');
   });
 
-  it('with no ledger connected, the comparison says so and drafts nothing', async () => {
+  it('with no ledger connected, the comparison says so; the deal-edit checks still read HubSpot\'s history', async () => {
     const run = await call('lead', deal(cooked.dealId, `/verified-sources/${hubspotId}/forensics`), {});
     expect(run.status, run.text).toBe(201);
-    expect(run.body['results']).toEqual([expect.objectContaining({ check: 'TRIANGULATION', outcome: 'NOT_AVAILABLE' })]);
-    expect(run.body['drafted']).toBe(0);
+    const results = run.body['results'] as Result[];
+    expect(results.map((r) => [r.check, r.key, r.outcome])).toEqual([
+      ['TRIANGULATION', 'triangulation:HubSpot:closed-won:no-ledger', 'NOT_AVAILABLE'],
+      ['EDIT_ACTIVITY', 'deal-edits:backdated-close', 'FLAG'],
+      ['EDIT_ACTIVITY', 'deal-edits:amount-raised', 'FLAG'],
+      ['EDIT_ACTIVITY', 'deal-edits:bulk-entry', 'FLAG'],
+    ]);
+    expect(results.slice(1).every((r) => r.version === 'deal-edits-1' && r.direction === 0)).toBe(true);
+    expect(JSON.stringify(results)).not.toContain('(synthetic)');
+    // Three questions for the seller, each citing the history it read.
+    expect(run.body['drafted']).toBe(3);
+    const drafts = await db.owner.query<{ description: string; direction: number }>(`SELECT description, direction FROM findings WHERE deal_id = $1 AND fingerprint LIKE 'forensics:%'`, [cooked.dealId]);
+    expect(drafts.rows).toHaveLength(3);
+    expect(drafts.rows.every((r) => r.direction === 0 && r.description.includes('Read from HubSpot server to server') && r.description.includes('(deal-edits-1)'))).toBe(true);
   });
 
   it('the cooked portal against the ledger raises one cited −1 draft, linked to deals and invoices', async () => {
@@ -127,12 +142,13 @@ describe('verified source extraction: CRM closed-won against invoices (T-200g)',
     expect(result?.detail).toContain("New customers' closed-won by the quarter first won");
     expect(JSON.stringify(run.body)).not.toContain('(synthetic)');
     expect(run.body['drafted']).toBe(1);
-    const findings = await db.owner.query<{ id: string; description: string; status: string; direction: number }>(`SELECT id, description, status, direction FROM findings WHERE deal_id = $1 AND fingerprint LIKE 'forensics:%'`, [cooked.dealId]);
+    const findings = await db.owner.query<{ id: string; description: string; status: string; direction: number }>(`SELECT id, description, status, direction FROM findings WHERE deal_id = $1 AND fingerprint LIKE 'forensics:%' AND direction = -1`, [cooked.dealId]);
     expect(findings.rows).toHaveLength(1);
     expect(findings.rows[0]).toMatchObject({ status: 'DRAFT', direction: -1 });
     expect(findings.rows[0]?.description).toContain('Read from HubSpot and QuickBooks Online server to server');
+    // Records the drafts rest on (a re-run of the edit checks also links each result to the one it supersedes).
     const linked = await db.owner.query<{ connection_id: string }>(
-      `SELECT DISTINCT target.connection_id FROM evidence_edges e JOIN evidence_items target ON target.id = e.to_evidence_id JOIN evidence_items source ON source.id = e.from_evidence_id WHERE source.evidence_type = 'forensics.result' AND source.deal_id = $1`,
+      `SELECT DISTINCT target.connection_id FROM evidence_edges e JOIN evidence_items target ON target.id = e.to_evidence_id JOIN evidence_items source ON source.id = e.from_evidence_id WHERE source.evidence_type = 'forensics.result' AND target.evidence_type <> 'forensics.result' AND source.deal_id = $1`,
       [cooked.dealId],
     );
     expect(linked.rows.map((r) => r.connection_id).sort()).toEqual([hubspotId, ledgerId].sort());
@@ -140,7 +156,7 @@ describe('verified source extraction: CRM closed-won against invoices (T-200g)',
     expect(stored.rows.map((r) => r.connection_id).sort()).toEqual([hubspotId, ledgerId].sort());
     // A re-run drafts nothing new.
     const again = await call('lead', deal(cooked.dealId, `/verified-sources/${hubspotId}/forensics`), {});
-    expect(again.body).toMatchObject({ drafted: 0, existing: 1 });
+    expect(again.body).toMatchObject({ drafted: 0, existing: 4 });
   });
 
   it('the cooked Salesforce org is flagged the same way', async () => {
@@ -148,7 +164,12 @@ describe('verified source extraction: CRM closed-won against invoices (T-200g)',
     expect(crm.status, crm.text).toBe(201);
     const run = await call('lead', deal(cooked.dealId, `/verified-sources/${(crm.body as unknown as Source).id}/forensics`), {});
     expect(run.status, run.text).toBe(201);
-    expect((run.body['results'] as Result[]).map((r) => [r.outcome, r.title])).toEqual([['FLAG', "Closed-won in Salesforce doesn't match first invoices in QuickBooks Online"]]);
+    expect((run.body['results'] as Result[]).map((r) => [r.outcome, r.title])).toEqual([
+      ['FLAG', "Closed-won in Salesforce doesn't match first invoices in QuickBooks Online"],
+      ['NOT_AVAILABLE', 'Close-date history not available in Salesforce'],
+      ['NOT_AVAILABLE', 'Amount history not available in Salesforce'],
+      ['FLAG', 'Won deals in Salesforce were entered in bulk long after they closed'],
+    ]);
   });
 
   it('the clean Salesforce org matches, and the ledger shows it was checked against the CRM', async () => {

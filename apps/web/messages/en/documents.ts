@@ -66,6 +66,7 @@ export const documents = {
     pageOf: 'Page {page} of {count}',
   },
   uploader: {
+    retrying: 'The upload was interrupted (Pactlab may be updating). Trying it once more…',
     status: {
       ready: 'Ready to upload',
       uploading: 'Uploading…',

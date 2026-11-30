@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { PROVIDER_BRANDS } from '@pactlab/ui';
 import { describe, expect, it } from 'vitest';
+import { en } from '../messages/en';
 
 /**
  * One button style everywhere (batch 1): screens use `Button` / `buttonVariants`
@@ -26,6 +28,74 @@ function files(dir: string): string[] {
     return /\.tsx$/.test(name) && !/\.test\.tsx$/.test(name) ? [path] : [];
   });
 }
+
+/**
+ * Third-party connect buttons (T-203): connecting to, signing in with, installing or opening a provider goes through
+ * `ProviderButton`, in the provider's own brand. Every catalog string that connects a provider by name ("Connect
+ * Telegram", "Add to Slack", "Connect {provider}") is found from the English catalog; a plain `Button` or a
+ * `buttonVariants` link showing one fails here.
+ */
+const PROVIDER_VERB = /\b(Connect|Add to|Sign in (?:to|with)|Log in with|Install)\b/;
+
+/** Not a provider's connect button, and why: listed deliberately, never to get round the rule. */
+const NOT_PROVIDER_BUTTONS: Readonly<Record<string, string>> = {
+  // "Connect {provider} API" opens Pactlab's own Sources page for it, not the provider.
+  'app/(app)/deals/[dealId]/sources/page.tsx': 'links to a Pactlab page',
+  // The synthetic test room's Connect is Pactlab's own data room.
+  'app/(app)/deals/[dealId]/documents/sources-panel.tsx': 'the synthetic room',
+  // Connects Pactlab's synthetic companies, not a provider.
+  'app/(app)/deals/[dealId]/sources/synthetic/page.tsx': 'synthetic data',
+};
+
+function providerConnectKeys(): Set<string> {
+  const names = Object.values(PROVIDER_BRANDS).map((brand) => brand.name.replace(/^Microsoft /, ''));
+  const leaves = new Set<string>();
+  const walk = (node: unknown, key: string) => {
+    if (typeof node === 'string') {
+      // Headings, help text and error messages name the action but are not button labels.
+      if (/title|description|help|^[A-Z_]+$/i.test(key)) return;
+      if (PROVIDER_VERB.test(node) && (names.some((name) => node.toLowerCase().includes(name.toLowerCase())) || /\{(provider|name)\}/.test(node))) leaves.add(key);
+    } else if (node && typeof node === 'object') for (const [child, value] of Object.entries(node)) walk(value, child);
+  };
+  walk(en, '');
+  return leaves;
+}
+
+describe('provider buttons (T-203)', () => {
+  it('a connect action for a known provider renders through ProviderButton, never a plain Button', () => {
+    const root = join(__dirname, '..');
+    const leaves = [...providerConnectKeys()];
+    const offenders: string[] = [];
+    for (const file of files(join(root, 'app'))) {
+      const path = relative(root, file);
+      if (NOT_PROVIDER_BUTTONS[path]) continue;
+      const text = readFileSync(file, 'utf8');
+      const blocks = [...text.matchAll(/<Button\b[\s\S]*?(?:<\/Button>|\/>)|<(?:a|Link)\b[^>]*buttonVariants[\s\S]*?<\/(?:a|Link)>/g)].map((match) => match[0]);
+      for (const block of blocks) {
+        const leaf = leaves.find((key) => new RegExp(`\\.${key}\\b`).test(block));
+        if (leaf) offenders.push(`${path}: ${leaf}`);
+      }
+    }
+    expect(offenders, 'Use ProviderButton (@pactlab/ui) for third-party connect buttons; see docs/ui-patterns.md').toEqual([]);
+  });
+
+  it('the connect buttons named in T-203 are built from it', () => {
+    const root = join(__dirname, '..');
+    for (const file of [
+      'app/(app)/settings/chat-apps-card.tsx',
+      'app/(app)/settings/profile/page.tsx',
+      'app/(app)/settings/profile/line-card.tsx',
+      'app/(app)/settings/document-sources-card.tsx',
+      'app/(app)/settings/page.tsx',
+      'app/(app)/deals/[dealId]/documents/sources-panel.tsx',
+      'app/(app)/deals/[dealId]/sources/github/connect-form.tsx',
+      'app/(app)/deals/[dealId]/sources/github/page.tsx',
+      'app/(app)/deals/[dealId]/sources/verified/page.tsx',
+      'app/(app)/reseller/page.tsx',
+    ])
+      expect(readFileSync(join(root, file), 'utf8'), file).toContain('<ProviderButton');
+  });
+});
 
 describe('buttons (batch 1)', () => {
   it('uses the shared Button everywhere except the allowed custom controls', () => {

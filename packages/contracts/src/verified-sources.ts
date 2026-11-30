@@ -24,21 +24,21 @@ export const connectXeroBodySchema = z.strictObject({
 });
 export type ConnectXeroBody = z.infer<typeof connectXeroBodySchema>;
 
-/** A synthetic NetSuite account (T-200f, fixture mode); live NetSuite consent is T-200k. */
+/** A synthetic NetSuite account (T-200f, fixture mode); a live account goes through consent below (T-200k). */
 export const connectNetSuiteBodySchema = z.strictObject({
   account: z.string().min(1).max(60),
   via: z.enum(['RINSE', 'PACT']).default('PACT'),
 });
 export type ConnectNetSuiteBody = z.infer<typeof connectNetSuiteBodySchema>;
 
-/** A synthetic HubSpot portal (T-200g, fixture mode); live CRM consent is T-200l. */
+/** A synthetic HubSpot portal (T-200g, fixture mode); a live portal goes through consent below (T-200l). */
 export const connectHubSpotBodySchema = z.strictObject({
   portal: z.string().min(1).max(60),
   via: z.enum(['RINSE', 'PACT']).default('PACT'),
 });
 export type ConnectHubSpotBody = z.infer<typeof connectHubSpotBodySchema>;
 
-/** A synthetic Salesforce org (T-200g, fixture mode); live CRM consent is T-200l. */
+/** A synthetic Salesforce org (T-200g, fixture mode); a live org goes through consent below (T-200l). */
 export const connectSalesforceBodySchema = z.strictObject({
   org: z.string().min(1).max(60),
   via: z.enum(['RINSE', 'PACT']).default('PACT'),
@@ -80,6 +80,82 @@ export interface RinseQuickBooksConsentResult {
   readonly outcome: 'CONNECTED' | 'ALREADY_CONNECTED';
 }
 
+/** Start the seller's consent at NetSuite (T-200k): Pactlab returns NetSuite's sign-in page with a signed state. */
+export const startNetSuiteConsentBodySchema = startQuickBooksConsentBodySchema;
+export type StartNetSuiteConsentBody = StartQuickBooksConsentBody;
+export type NetSuiteConsentStart = QuickBooksConsentStart;
+
+/**
+ * What NetSuite appends to the registered callback, relayed by the web app server-side. `company` is the
+ * account id (production `1234567`, sandbox `1234567_SB1`, release preview `1234567_RP`).
+ */
+export const netSuiteCallbackBodySchema = z.strictObject({
+  code: z.string().min(1).max(2000),
+  state: z.string().min(22).max(4000),
+  company: z.string().regex(/^\d{1,12}(_(SB\d{1,3}|RP))?$/i),
+});
+export type NetSuiteCallbackBody = z.infer<typeof netSuiteCallbackBodySchema>;
+export type NetSuiteConsentResult = QuickBooksConsentResult;
+
+/** Start the seller's consent at HubSpot or Salesforce (T-200l): Pactlab returns the provider's sign-in page with a signed state. */
+export const startCrmConsentBodySchema = startQuickBooksConsentBodySchema;
+export type StartCrmConsentBody = StartQuickBooksConsentBody;
+export type CrmConsentStart = QuickBooksConsentStart;
+
+/** What HubSpot or Salesforce appends to its registered callback, relayed by the web app server-side. */
+export const crmCallbackBodySchema = z.strictObject({
+  code: z.string().min(1).max(2000),
+  state: z.string().min(1).max(4000),
+});
+export type CrmCallbackBody = z.infer<typeof crmCallbackBodySchema>;
+export type CrmConsentResult = QuickBooksConsentResult;
+
+/**
+ * The bank feed (T-200d): a synthetic bank (fixture), or the seller's own bank through Plaid Link. Link runs
+ * in the seller's browser; its public token is exchanged server side and the access token kept only in the
+ * credential store.
+ */
+export const connectBankBodySchema = z.strictObject({
+  bank: z.string().min(1).max(60),
+  via: z.enum(['RINSE', 'PACT']).default('PACT'),
+});
+export type ConnectBankBody = z.infer<typeof connectBankBodySchema>;
+
+export const startBankLinkBodySchema = z.strictObject({ via: z.enum(['RINSE', 'PACT']).default('PACT') });
+export type StartBankLinkBody = z.infer<typeof startBankLinkBodySchema>;
+
+export interface BankLinkStart {
+  /** Plaid's Link token for the seller's browser; short-lived, never stored. */
+  readonly linkToken: string;
+  readonly expiresAt: string | null;
+}
+
+export const completeBankLinkBodySchema = z.strictObject({
+  publicToken: z.string().regex(/^public-[a-z]+-[0-9A-Za-z-]{8,200}$/),
+  via: z.enum(['RINSE', 'PACT']).default('PACT'),
+});
+export type CompleteBankLinkBody = z.infer<typeof completeBankLinkBodySchema>;
+
+/** One comparison of independent systems by quarter (ledger ↔ bank, Stripe ↔ bank). */
+export interface TriangulationView {
+  readonly key: string;
+  readonly outcome: 'PASS' | 'FLAG' | 'NOT_AVAILABLE';
+  readonly title: string;
+  readonly detail: string;
+  readonly period: string | null;
+  readonly periods: readonly { readonly period: string; readonly left: string; readonly right: string; readonly delta: string; readonly within: boolean }[];
+}
+
+export interface TriangulationRun {
+  readonly results: readonly TriangulationView[];
+  readonly drafted: number;
+  readonly existing: number;
+}
+
+/** An operator sets how many bank accounts one pact of an organization may connect (Plaid bills each a month). */
+export const bankAccountCapBodySchema = z.strictObject({ cap: z.number().int().min(1).max(25) });
+export type BankAccountCapBody = z.infer<typeof bankAccountCapBodySchema>;
+
 export const recordNdaBodySchema = z.strictObject({ signedOn: z.iso.date() });
 export type RecordNdaBody = z.infer<typeof recordNdaBodySchema>;
 
@@ -97,6 +173,8 @@ export type DisclosureReleaseBody = z.infer<typeof disclosureReleaseBodySchema>;
 export interface VerifiedSourceView {
   readonly id: string;
   readonly provider: string;
+  /** A ledger, a CRM (T-200g) or a bank feed (Plaid, T-200d). */
+  readonly kind: 'LEDGER' | 'CRM' | 'BANK';
   readonly displayName: string;
   readonly mode: 'FIXTURE' | 'LIVE';
   readonly connectedVia: 'RINSE' | 'PACT';
@@ -121,8 +199,21 @@ export interface VerifiedSourcesList {
   readonly items: readonly VerifiedSourceView[];
   /** Whether this environment can take a live QuickBooks sign-in (client set and a credential store). */
   readonly liveConsent: boolean;
+  /** Whether this environment can take a live NetSuite sign-in (Pactlab's integration record set and a credential store; T-200k). */
+  readonly netSuiteLiveConsent: boolean;
+  /** Whether this environment can take a live HubSpot sign-in (Pactlab's HubSpot app set and a credential store; T-200l). */
+  readonly hubSpotLiveConsent: boolean;
+  /** Whether this environment can take a live Salesforce sign-in (Pactlab's connected app set and a credential store; T-200l). */
+  readonly salesforceLiveConsent: boolean;
   /** Whether the caller may connect, pull, revoke and release (the seller's party). */
   readonly canManage: boolean;
+  /** Whether this environment can take a live bank connection through Plaid Link. */
+  readonly bankLink: boolean;
+  /** Bank accounts this pact may connect, and how many are connected now (revoked ones excluded). */
+  readonly bankAccountCap: number;
+  readonly bankAccountsConnected: number;
+  /** Whether the caller may run the bank comparisons (the buyer side). */
+  readonly canTriangulate: boolean;
 }
 
 /** A counterparty and the stage it is at, for the seller. */
@@ -155,12 +246,21 @@ export interface VerifiedSourceDisclosureView {
   /** For the seller: the release log. Empty for anyone else. */
   readonly releases: readonly DisclosureReleaseView[];
   readonly revoked: { readonly on: string; readonly label: string } | null;
-  readonly trust: { readonly level: 4; readonly label: string; readonly triangulated: readonly string[] };
+  /** A ledger, a CRM (T-200g) or a bank feed (T-200d). */
+  readonly kind: 'LEDGER' | 'CRM' | 'BANK';
+  /** Level 5 while the newest comparison with an independent system passed and nothing it compared has changed since; otherwise 4. */
+  readonly trust: { readonly level: 4 | 5; readonly label: string; readonly triangulated: readonly string[] };
   /**
    * What the figures below are: invoiced revenue from a ledger, or closed-won deals from a CRM (T-200g),
-   * by the year of the invoice or of the close.
+   * by the year of the invoice or of the close. A bank feed has none: its deposits are in `bank`.
    */
   readonly measure: 'INVOICED_REVENUE' | 'CLOSED_WON';
+  /** A bank feed: accounts by the bank's mask only (after the NDA), and deposits by year at every stage. */
+  readonly bank: {
+    readonly accountCount: number;
+    readonly accounts: readonly { readonly label: string; readonly type: string | null }[];
+    readonly depositsByYear: readonly { readonly year: string; readonly amount: string }[];
+  } | null;
   /** Aggregates every stage shows. */
   readonly revenueByYear: readonly { readonly year: string; readonly amount: string }[];
   readonly concentration: { readonly customers: number; readonly largest: string; readonly top5: string; readonly top10: string };

@@ -1,5 +1,5 @@
 import type { ApiEnv } from '@pactlab/config';
-import { QuickBooksOAuth, type SecretStore } from '@pactlab/connectors';
+import { HubSpotOAuth, NetSuiteOAuth, QuickBooksOAuth, SalesforceOAuth, type SecretStore } from '@pactlab/connectors';
 import type { VerifiedSourceDependencies } from './verified-sources.service';
 
 /** The validated settings live QuickBooks consent reads (packages/config, T-200i). */
@@ -23,5 +23,63 @@ export function quickBooksLive(
     secrets: context.secrets,
     stateSecret: context.stateSecret,
     webOrigin: context.webOrigin,
+  };
+}
+
+/**
+ * Live NetSuite consent (T-200k): Pactlab's integration record from the validated configuration
+ * (`NETSUITE_CLIENT_ID`, `NETSUITE_CLIENT_SECRET`, both or neither in `packages/config`). Without a
+ * credential store it stays off, as QuickBooks does.
+ */
+export function netSuiteLive(
+  config: { readonly NETSUITE_CLIENT_ID?: string | undefined; readonly NETSUITE_CLIENT_SECRET?: string | undefined },
+  context: { readonly secrets: SecretStore | undefined; readonly webOrigin: string; readonly stateSecret: string; readonly fetch?: typeof fetch },
+): VerifiedSourceDependencies['netSuite'] {
+  const clientId = config.NETSUITE_CLIENT_ID;
+  const clientSecret = config.NETSUITE_CLIENT_SECRET;
+  if (!clientId || !clientSecret || !context.secrets) return null;
+  return {
+    oauth: new NetSuiteOAuth({ clientId, clientSecret, ...(context.fetch ? { fetch: context.fetch } : {}) }),
+    secrets: context.secrets,
+    stateSecret: context.stateSecret,
+    webOrigin: context.webOrigin,
+  };
+}
+
+type LiveContext = { readonly secrets: SecretStore | undefined; readonly webOrigin: string; readonly stateSecret: string; readonly fetch?: typeof fetch };
+
+/**
+ * Live HubSpot consent (T-200l): Pactlab's HubSpot app from the validated configuration (`HUBSPOT_CLIENT_ID`,
+ * `HUBSPOT_CLIENT_SECRET`, both or neither in `packages/config`). Without a credential store it stays off.
+ */
+export function hubSpotLive(
+  config: { readonly HUBSPOT_CLIENT_ID?: string | undefined; readonly HUBSPOT_CLIENT_SECRET?: string | undefined },
+  context: LiveContext,
+): VerifiedSourceDependencies['hubSpot'] {
+  const clientId = config.HUBSPOT_CLIENT_ID;
+  const clientSecret = config.HUBSPOT_CLIENT_SECRET;
+  if (!clientId || !clientSecret || !context.secrets) return null;
+  const fetcher = context.fetch ? { fetch: context.fetch } : {};
+  return { oauth: new HubSpotOAuth({ clientId, clientSecret, ...fetcher }), secrets: context.secrets, stateSecret: context.stateSecret, webOrigin: context.webOrigin, ...fetcher };
+}
+
+/**
+ * Live Salesforce consent (T-200l): Pactlab's connected app (`SALESFORCE_CLIENT_ID`, `SALESFORCE_CLIENT_SECRET`)
+ * at the login host `SALESFORCE_LOGIN` names (production by default; sandbox for test.salesforce.com).
+ */
+export function salesforceLive(
+  config: { readonly SALESFORCE_CLIENT_ID?: string | undefined; readonly SALESFORCE_CLIENT_SECRET?: string | undefined; readonly SALESFORCE_LOGIN?: 'production' | 'sandbox' | undefined },
+  context: LiveContext,
+): VerifiedSourceDependencies['salesforce'] {
+  const clientId = config.SALESFORCE_CLIENT_ID;
+  const clientSecret = config.SALESFORCE_CLIENT_SECRET;
+  if (!clientId || !clientSecret || !context.secrets) return null;
+  const fetcher = context.fetch ? { fetch: context.fetch } : {};
+  return {
+    oauth: new SalesforceOAuth({ clientId, clientSecret, environment: config.SALESFORCE_LOGIN ?? 'production', ...fetcher }),
+    secrets: context.secrets,
+    stateSecret: context.stateSecret,
+    webOrigin: context.webOrigin,
+    ...fetcher,
   };
 }

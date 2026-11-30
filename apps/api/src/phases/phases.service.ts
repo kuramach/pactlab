@@ -1,4 +1,4 @@
-import { ConflictException, Inject, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
+import { ConflictException, Inject, Injectable, NotFoundException, Optional, UnprocessableEntityException } from '@nestjs/common';
 import type {
   ClaimView,
   CreateClaimInput,
@@ -22,6 +22,7 @@ import {
   type TenantContext,
 } from '@pactlab/domain';
 import { DealAccess } from '../deals/deal-access';
+import { PactEndHooks } from '../deals/pact-end';
 import { PRISMA } from '../tokens';
 
 const canRead = (role: DealRole) => permissionsForDealRole(role).has('BUYER_ANALYSIS_READ');
@@ -45,6 +46,7 @@ export class PhasesService {
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(DealAccess) private readonly access: DealAccess,
+    @Optional() @Inject(PactEndHooks) private readonly pactEnd?: PactEndHooks,
   ) {}
 
   private audit(tx: TransactionClient, tenant: TenantContext, dealId: string, action: string, targetType: string, targetId: string, requestId: string) {
@@ -156,6 +158,8 @@ export class PhasesService {
       }
       await this.audit(tx, tenant, dealId, `screening.verdict_${input.verdict.toLowerCase()}`, 'screening_review', decided.id, requestId);
     });
+    // A no-go withdraws the pact: a verified bank feed is removed at Plaid so its monthly billing stops (T-200d).
+    if (input.verdict === 'NO_GO') await this.pactEnd?.run(tenant, dealId, 'WITHDRAWN', requestId);
     return this.screening(tenant, dealId, requestId);
   }
 

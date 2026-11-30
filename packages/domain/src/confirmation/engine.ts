@@ -36,6 +36,20 @@ export interface FigureInput {
   readonly integrity: readonly IntegritySignal[];
   /** A finding that already carries the figure's inconsistency (a pack rule's, a QoE conflict's). */
   readonly findingId: string | null;
+  /**
+   * Independent confirmations that answer for this figure (T-200m): the counterparty answered the buyer
+   * directly, bypassing the seller. AGREES within the tolerance, or DISAGREES beyond it. Absent on runs before.
+   */
+  readonly thirdParty?: readonly ThirdPartyAnswer[];
+}
+
+export interface ThirdPartyAnswer {
+  readonly confirmationId: string;
+  readonly counterparty: string;
+  readonly outcome: 'AGREES' | 'DISAGREES';
+  readonly evidenceItemId: string;
+  /** The draft a disagreement raised, if any. */
+  readonly findingId: string | null;
 }
 
 export interface ConfirmedFigure extends FigureInput {
@@ -59,6 +73,11 @@ export function confirmFigure(input: FigureInput): ConfirmedFigure {
   if (input.claim?.status === 'CONTRADICTED') return judged('INCONSISTENT', 'The evidence contradicts it: the documents compared do not agree.');
   if (input.footing === 'DISAGREES') return judged('INCONSISTENT', input.footingNote ?? 'The documents that should agree do not.');
   if (input.integrity.some((signal) => INTEGRITY_SIGNAL_EFFECT[signal] === 'INCONSISTENT')) return judged('INCONSISTENT', 'A document it rests on does not foot: its lines do not sum to its stated total.');
+  const disagreed = input.thirdParty?.find((answer) => answer.outcome === 'DISAGREES');
+  if (disagreed) return { ...judged('INCONSISTENT', `${disagreed.counterparty} answered the buyer directly with a different figure.`), findingId: input.findingId ?? disagreed.findingId };
+  // An independent answer is documentary evidence from outside the seller: it confirms a claim or a hand-sourced entry too.
+  const agreed = input.thirdParty?.find((answer) => answer.outcome === 'AGREES');
+  if (agreed) return { ...judged('CONFIRMED', `Confirmed directly to the buyer by ${agreed.counterparty}.`), provenance: true };
   if (handSourced && (input.claim?.status !== 'VERIFIED' || !provenance)) return judged('UNCONFIRMED', 'Hand-sourced entry: a claim until documentary evidence replaces it.');
   if (input.claim && input.claim.status !== 'VERIFIED') return judged('UNCONFIRMED', 'A claim not yet checked against documentary evidence.');
   if (!provenance) return judged('UNCONFIRMED', 'No source document or page anchor behind it.');

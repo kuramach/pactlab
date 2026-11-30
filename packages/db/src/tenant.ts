@@ -150,6 +150,10 @@ async function resolveGuest(
 /**
  * Background jobs re-establish tenant context from the job envelope and
  * re-check that the requester still holds an active membership on the deal.
+ * A pact guest (ADR 0014: no organization membership, an active deal
+ * membership) gets the same context `resolveGuest` gives their session,
+ * limited to the job's deal. A member whose organization membership is no
+ * longer active is refused, never demoted to a guest.
  */
 export async function resolveJobContext(
   prisma: PrismaClient,
@@ -160,19 +164,20 @@ export async function resolveJobContext(
     await applySettings(tx, { 'app.organization_id': job.organizationId, 'app.user_id': job.requestedBy });
     const [orgMembership, dealMembership] = await Promise.all([
       tx.organizationMembership.findFirst({
-        where: { organizationId: job.organizationId, userId: job.requestedBy, status: 'ACTIVE' },
-        select: { role: true },
+        where: { organizationId: job.organizationId, userId: job.requestedBy },
+        select: { role: true, status: true },
       }),
       tx.dealMembership.findFirst({
         where: { organizationId: job.organizationId, dealId: job.dealId, userId: job.requestedBy, status: 'ACTIVE' },
         select: { dealId: true },
       }),
     ]);
-    if (!orgMembership || !dealMembership) return null;
+    if (!dealMembership) return null;
+    if (orgMembership && orgMembership.status !== 'ACTIVE') return null;
     return {
       organizationId: job.organizationId as OrganizationId,
       userId: job.requestedBy as UserId,
-      organizationRole: orgMembership.role as OrganizationRole,
+      organizationRole: orgMembership ? (orgMembership.role as OrganizationRole) : 'GUEST',
       dealIds: [job.dealId as DealId],
     } satisfies TenantContext;
   });
