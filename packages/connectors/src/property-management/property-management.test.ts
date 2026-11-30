@@ -7,7 +7,8 @@ import { PROPERTY_MANAGEMENT_PLATFORMS } from './exports';
 
 const now = () => new Date('2026-11-29T12:00:00Z');
 
-describe('the Buildium fixture pull', () => {
+// Each test pulls the whole synthetic Buildium account; one took 7.8 s on a busy CI runner (2026-11-30).
+describe('the Buildium fixture pull', { timeout: 30_000 }, () => {
   it('records every response with its hash, and every record names one', async () => {
     const pull = await pullPropertyManagement(new BuildiumFixtureTransport('briarwood-clean', { now }));
     const keys = new Set(pull.responses.map((r) => r.key));
