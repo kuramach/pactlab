@@ -4,6 +4,7 @@ import { DELIVERY_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE, JIRA_ISSUE_EVIDENCE_TYPE, 
 import { DEPENDENCY_ALERT_EVIDENCE_TYPE } from './mcp/evidence-types';
 import { LEDGER_COMPANY_EVIDENCE, LEDGER_TRANSACTION_EVIDENCE } from './ledger/quickbooks';
 import { LEDGER_HISTORY_EVIDENCE } from './ledger/xero';
+import { CRM_ACCOUNT_EVIDENCE, CRM_DEAL_EVIDENCE, CRM_DEAL_HISTORY_EVIDENCE } from './crm/common';
 import { INVOICE_LINE_EVIDENCE_TYPE } from './stripe/invoice-line';
 
 /** A forensic check over a verified pull (T-200): the buyer-side evidence its draft cites. */
@@ -147,6 +148,29 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
       defaultDirection: 0,
       channel: 'INFORMATIONAL',
       rationale: 'History entries are what changed and when; until a versioned edit check reads them they draft nothing.',
+    },
+  ],
+  // CRM sources (T-200g): read to check closed-won against the ledger's first invoices; a draft comes only from that comparison.
+  [CRM_ACCOUNT_EVIDENCE]: [
+    {
+      signal: 'crm-account',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'What the CRM account says about itself (its id, type and currency): context for the comparison, never a signal.',
+    },
+  ],
+  [CRM_DEAL_EVIDENCE]: [
+    // New customers' closed-won by quarter doesn't meet their first invoices: bookings the ledger never billed.
+    { signal: 'triangulation-mismatch', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+  ],
+  [CRM_DEAL_HISTORY_EVIDENCE]: [
+    {
+      signal: 'edit-activity',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A deal property\'s earlier values and when they were set (HubSpot history); read and kept, but no edit check is defined over them yet.',
     },
   ],
   [FORENSIC_RESULT_EVIDENCE_TYPE]: [
@@ -739,6 +763,9 @@ export const ADAPTER_EVIDENCE_TYPES = [
   LEDGER_COMPANY_EVIDENCE,
   LEDGER_TRANSACTION_EVIDENCE,
   LEDGER_HISTORY_EVIDENCE,
+  CRM_ACCOUNT_EVIDENCE,
+  CRM_DEAL_EVIDENCE,
+  CRM_DEAL_HISTORY_EVIDENCE,
   FORENSIC_RESULT_EVIDENCE_TYPE,
   REPOSITORY_HEAD_EVIDENCE_TYPE,
   CODE_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE,
