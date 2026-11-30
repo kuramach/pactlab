@@ -1,5 +1,5 @@
 import type { ChatAppsView, ChatAppView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, ProviderButton } from '@pactlab/ui';
 import type { I18n } from '../../../lib/i18n';
 import { getI18n } from '../../../lib/i18n/server';
 import { apiGet } from '../deals/_lib/api';
@@ -30,9 +30,8 @@ function Row({ t, name, provider, app, canEdit, help }: { t: I18n; name: string;
           </>
         ) : canEdit ? (
           <form action={installChatApp.bind(null, provider)}>
-            <Button type="submit" size="sm">
-              {provider === 'slack' ? c.addToSlack : c.connectTeams}
-            </Button>
+            {/* The provider's own install button (T-203): Add to Slack; Teams installs through Sign in with Microsoft. */}
+            <ProviderButton type="submit" provider={provider} action={provider === 'slack' ? 'install' : 'sign-in'} label={provider === 'slack' ? c.addToSlack : c.connectTeams} locale={t.locale} />
           </form>
         ) : (
           <span className="text-muted-foreground">{c.notInstalled}</span>
