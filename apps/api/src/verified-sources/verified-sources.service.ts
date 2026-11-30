@@ -106,6 +106,7 @@ import {
   type TenantContext,
 } from '@pactlab/domain';
 import { DealAccess } from '../deals/deal-access';
+import type { EmailSender } from '../email-login/email-sender';
 import type { DocumentObjectStore } from '../documents/documents.repository';
 import { FindingsService } from '../findings/findings.service';
 import { PRISMA } from '../tokens';
@@ -118,6 +119,11 @@ export interface VerifiedSourceDependencies {
   /** Server secret the per-pact pseudonym key is derived from; never stored or returned. */
   readonly keySecret: string;
   readonly now?: () => Date;
+  /**
+   * Independent confirmations (T-200h): Pactlab's own sender, and the web origin the single-use form lives on.
+   * Absent, a consented request cannot be sent.
+   */
+  readonly email?: { readonly sender: EmailSender; readonly webOrigin: string } | null;
   /**
    * Live consent (T-200b, ADR 0078 §2): Pactlab's Intuit client, the credential store the seller's refresh
    * token lives in, and where Intuit sends the seller back. Absent, only the synthetic companies connect.
@@ -572,6 +578,8 @@ export class VerifiedSourcesService {
         if (initiatedBy === 'SELLER' && !bidId) throw refused('BID_REQUIRED', 'On a sale, choose the bidder these names are released to.');
         if (initiatedBy !== 'SELLER' && bidId) throw refused('NO_BIDS', 'This pact has one buyer; a release names no bid.');
         if (bidId && !(await tx.bid.findFirst({ where: { id: bidId, dealId }, select: { id: true } }))) throw new NotFoundException();
+        // The clean team (T-200h) is a buyer-led pact's; a sale's bidders have no deal lead to approve one yet.
+        if (body.audience === 'CLEAN_TEAM' && initiatedBy === 'SELLER') throw refused('SELLER_LED_NOT_YET', 'The clean team runs on buyer-led pacts for now.');
       }
       if (body.scope === 'WITHDRAW') {
         const target = await tx.disclosureRelease.findFirst({
@@ -610,7 +618,7 @@ export class VerifiedSourcesService {
             organizationId: tenant.organizationId,
             dealId,
             connectionId,
-            audience: 'BUYER',
+            audience: body.audience,
             scope: body.scope,
             recordKeys: keys,
             bidId,
@@ -623,7 +631,7 @@ export class VerifiedSourcesService {
           actorUserId: tenant.userId,
           action: 'disclosure.released',
           targetType: 'disclosure_release',
-          targetId: bidId ? `${id} · bid ${bidId}` : id,
+          targetId: `${id}${bidId ? ` · bid ${bidId}` : ''}${body.audience === 'CLEAN_TEAM' ? ' · clean team' : ''}`,
           outcome: 'SUCCEEDED',
           requestId,
         });
@@ -697,6 +705,8 @@ export class VerifiedSourcesService {
       } else if (!seller && sellerLed) throw new ForbiddenException();
       const stage = await this.stageOf(tx, dealId, bid);
       const releases = await this.releasesOf(tx, dealId, connectionId, bid?.id ?? null);
+      // An active clean-team member (T-200h) also reads CLEAN_TEAM releases; RLS hides them from everyone else.
+      const cleanTeam = !seller && !sellerLed && (await this.isCleanTeamMember(tx, dealId));
       const records = await verifiedSources.records(tx, dealId, connectionId);
       // A ledger shows invoiced revenue; a CRM its won deals (T-200g), by the year of the close.
       const crm = isCrm(connection.provider);
@@ -748,16 +758,21 @@ export class VerifiedSourcesService {
       // The seller previewing a bid sees what that bid sees; otherwise its own data in full.
       const asCounterparty = !seller || bid !== null;
       let unmasked = 0;
+      let cleanTeamNamed = 0;
       const customers = showDetail
         ? ranked.slice(0, MAX_CUSTOMERS_SHOWN).map(([k, c]) => {
-            const named = !asCounterparty || isNameReleased(stage, k, releases);
+            const toBuyer = !asCounterparty || isNameReleased(stage, k, releases);
+            const toCleanTeam = !toBuyer && cleanTeam && isNameReleased(stage, k, releases, 'CLEAN_TEAM');
+            const named = toBuyer || toCleanTeam;
             if (named && !seller) unmasked += 1;
+            if (toCleanTeam) cleanTeamNamed += 1;
             return {
               key: k,
               label: `Customer ${letters.get(k) ?? '?'}`,
               name: named ? c.name : null,
               share: share(c.size),
               revenue: c.size.toFixed(),
+              cleanTeamOnly: toCleanTeam,
             };
           })
         : [];
@@ -769,6 +784,18 @@ export class VerifiedSourcesService {
           action: unmasked > 0 ? 'disclosure.unmasked_read' : 'disclosure.viewed',
           targetType: 'connection',
           targetId: `${connectionId} · ${stage}${bid ? ` · bid ${bid.id}` : ''}${unmasked > 0 ? ` · ${unmasked} named` : ''}`,
+          outcome: 'SUCCEEDED',
+          requestId,
+        });
+      // Every read of clean-team detail is audited on its own, by the member who read it.
+      if (cleanTeamNamed > 0)
+        await appendAuditEvent(tx, {
+          organizationId: tenant.organizationId,
+          dealId,
+          actorUserId: tenant.userId,
+          action: 'clean_team.read',
+          targetType: 'connection',
+          targetId: `${connectionId} · ${cleanTeamNamed} named for the clean team`,
           outcome: 'SUCCEEDED',
           requestId,
         });
@@ -801,6 +828,7 @@ export class VerifiedSourcesService {
         },
         customers,
         customersShown: customers.length,
+        cleanTeam: { member: cleanTeam },
       };
     });
   }
@@ -1467,6 +1495,7 @@ export class VerifiedSourcesService {
       .map((r) => ({
         id: r.id,
         bidId: r.bidId,
+        audience: r.audience === 'CLEAN_TEAM' ? 'CLEAN_TEAM' : 'BUYER',
         scope: r.scope === 'ALL' ? 'ALL' : 'RECORDS',
         customers: r.recordKeys.length,
         releasedAt: r.releasedAt.toISOString(),
@@ -1496,6 +1525,11 @@ export class VerifiedSourcesService {
             : { kind: 'RECORDS' as const, recordIds: r.recordKeys },
         withdrawnAt: withdrawn.has(r.id) ? r.releasedAt : null,
       }));
+  }
+
+  private async isCleanTeamMember(tx: Parameters<Parameters<typeof withTenant>[2]>[0], dealId: string): Promise<boolean> {
+    const [row] = await tx.$queryRaw<{ member: boolean }[]>`SELECT app_is_clean_team_member(${dealId}::uuid) AS member`;
+    return row?.member === true;
   }
 
   /** Opaque per-pact customer keys: an HMAC the provider's own ids cannot be read back from. */
