@@ -47,7 +47,14 @@ git branch -D "$BRANCH" 2>/dev/null || true
 git fetch -q origin "$BRANCH" 2>/dev/null || true
 if git log -1 --format=%s "origin/$BRANCH" 2>/dev/null | grep -q '^WIP (usage limit)'; then
   git worktree add -B "$BRANCH" "$WT" "origin/$BRANCH" >>"$LOG" 2>&1
-  (cd "$WT" && git merge -q --no-edit origin/main >>"$LOG" 2>&1) || echo "warn: could not merge main into the resumed work" | tee -a "$LOG"
+  # A clean merge brings the work up to date. On conflicts, back out so the claim can commit, and hand the
+  # merge to the agent (main moved underneath the work; resolving it needs judgment, not a script).
+  MAIN_CONFLICTS=false
+  if ! (cd "$WT" && git merge -q --no-edit origin/main >>"$LOG" 2>&1); then
+    (cd "$WT" && git merge --abort >>"$LOG" 2>&1) || true
+    MAIN_CONFLICTS=true
+    echo "resumed work conflicts with main: the agent merges origin/main first" | tee -a "$LOG"
+  fi
   echo "resuming $TASK_ID from its unfinished work on origin/$BRANCH" | tee -a "$LOG"
   RESUMING=true
 else
@@ -63,6 +70,7 @@ fi
 ACTIVE="$WT/$ACTIVE"
 
 RESUMING="${RESUMING:-false}"
+MAIN_CONFLICTS="${MAIN_CONFLICTS:-false}"
 
 # --- context tier: CONTEXT_TIER env > task's Context: > standard ---
 TIER="${CONTEXT_TIER:-$(grep -E '^Context:' "$ACTIVE" | head -1 | sed 's/^Context:[[:space:]]*//' || true)}"
@@ -92,6 +100,7 @@ run_attempt() { # run_attempt <tier> — build context, run the agent, install, 
 CLAUDE.md at the repo root is loaded; follow it exactly, including the Autonomous multi-agent operation section.
 Your task file is $ACTIVE — implement ONLY that task, touching ONLY its Touches: paths.
 $($RESUMING && echo "An earlier run of this task was cut off by a usage limit; its unfinished work is already in this worktree (the last commit, WIP). Review it with git log and git diff origin/main, keep what is sound, and finish the task.")
+$(${MAIN_CONFLICTS:-false} && echo "Main has moved and conflicts with this work. First run git merge origin/main, resolve every conflict keeping the features of both sides (port this work onto the current design on main where they differ), commit the merge, then finish the task.")
 Your context tier is $tier: the context below is what you start with. Open other docs only when the task needs them.
 If missing context blocks you, print a line starting CONTEXT-STARVED: naming what you needed, then stop.
 When finished: run the task's Checks:, commit your work on this branch, and push the branch to origin. Do NOT merge or touch main.
