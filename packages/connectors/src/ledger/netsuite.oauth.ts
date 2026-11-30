@@ -43,9 +43,9 @@ export interface NetSuiteOAuthConfig {
   readonly now?: () => number;
 }
 
-/** A PKCE pair: the verifier is kept with the signed state; the challenge goes to NetSuite. */
-export function netSuitePkce(): { verifier: string; challenge: string } {
-  const verifier = randomBytes(48).toString('base64url');
+/** A PKCE pair: the verifier stays server side; the challenge goes to NetSuite. A given verifier (43 to 128 URL-safe characters) is kept. */
+export function netSuitePkce(verifier: string = randomBytes(48).toString('base64url')): { verifier: string; challenge: string } {
+  if (!/^[A-Za-z0-9._~-]{43,128}$/.test(verifier)) throw new NetSuiteError('NOT_ALLOWED', 'A PKCE verifier is 43 to 128 URL-safe characters');
   return { verifier, challenge: createHash('sha256').update(verifier).digest('base64url') };
 }
 
@@ -139,4 +139,14 @@ export function netSuiteAccessToken(client: NetSuiteOAuth, secrets: SecretStore,
       throw new NetSuiteError('UNAUTHORIZED', 'NetSuite refused the connection; the seller may need to connect again');
     }
   };
+}
+
+/** The stored refresh token, for revoking at NetSuite; null when nothing usable is stored. */
+export async function storedNetSuiteRefreshToken(secrets: SecretStore, credentialRef: string): Promise<string | null> {
+  try {
+    const stored = JSON.parse(await secrets.get(credentialRef)) as Partial<NetSuiteTokens>;
+    return typeof stored.refreshToken === 'string' && stored.refreshToken ? stored.refreshToken : null;
+  } catch {
+    return null;
+  }
 }

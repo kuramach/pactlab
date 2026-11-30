@@ -7,7 +7,9 @@ import {
   connectXeroBodySchema,
   disclosureQuerySchema,
   disclosureReleaseBodySchema,
+  netSuiteCallbackBodySchema,
   quickBooksCallbackBodySchema,
+  startNetSuiteConsentBodySchema,
   startQuickBooksConsentBodySchema,
   recordNdaBodySchema,
   verifiedSourceConnectionParamsSchema,
@@ -19,8 +21,10 @@ import {
   type ConnectXeroBody,
   type DisclosureQuery,
   type DisclosureReleaseBody,
+  type NetSuiteCallbackBody,
   type QuickBooksCallbackBody,
   type RecordNdaBody,
+  type StartNetSuiteConsentBody,
   type StartQuickBooksConsentBody,
 } from '@pactlab/contracts';
 import type { TenantContext } from '@pactlab/domain';
@@ -69,7 +73,7 @@ export class VerifiedSourcesController {
     return this.service.connectXero(tenant, params.dealId, body, requestId);
   }
 
-  /** A synthetic NetSuite account (T-200f); live NetSuite consent is T-200k. */
+  /** A synthetic NetSuite account (T-200f); a live account connects through `netsuite/start` (T-200k). */
   @Post('netsuite')
   @HttpCode(201)
   connectNetSuite(
@@ -114,6 +118,17 @@ export class VerifiedSourcesController {
     @Body(new ZodValidationPipe(startQuickBooksConsentBodySchema)) body: StartQuickBooksConsentBody,
   ) {
     return this.service.startConsent(tenant, params.dealId, body, requestId);
+  }
+
+  /** The seller's consent at NetSuite (T-200k): returns NetSuite's sign-in page, with a PKCE challenge. */
+  @Post('netsuite/start')
+  startNetSuite(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(startNetSuiteConsentBodySchema)) body: StartNetSuiteConsentBody,
+  ) {
+    return this.service.startNetSuiteConsent(tenant, params.dealId, body, requestId);
   }
 
   @Post('nda')
@@ -177,19 +192,30 @@ export class VerifiedSourcesController {
 }
 
 /**
- * Intuit's one registered callback (T-200b): the web app relays `code`, `state` and `realmId` here
- * server-side, under the seller's own session. The signed state names the pact.
+ * The providers' registered callbacks: the web app relays what the provider appended here server-side,
+ * under the seller's own session. The signed state names the pact.
  */
-@Controller('v1/verified-source-sign-ins/quickbooks')
+@Controller('v1/verified-source-sign-ins')
 export class VerifiedSourceSignInsController {
   constructor(@Inject(VerifiedSourcesService) private readonly service: VerifiedSourcesService) {}
 
-  @Post('callback')
+  /** Intuit (T-200b): `code`, `state` and `realmId`. */
+  @Post('quickbooks/callback')
   callback(
     @Tenant() tenant: TenantContext,
     @RequestId() requestId: string,
     @Body(new ZodValidationPipe(quickBooksCallbackBodySchema)) body: QuickBooksCallbackBody,
   ) {
     return this.service.completeConsent(tenant, body, requestId);
+  }
+
+  /** NetSuite (T-200k): `code`, `state` and `company`, the account id. */
+  @Post('netsuite/callback')
+  netSuiteCallback(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Body(new ZodValidationPipe(netSuiteCallbackBodySchema)) body: NetSuiteCallbackBody,
+  ) {
+    return this.service.completeNetSuiteConsent(tenant, body, requestId);
   }
 }

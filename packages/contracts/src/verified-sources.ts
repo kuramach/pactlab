@@ -24,7 +24,7 @@ export const connectXeroBodySchema = z.strictObject({
 });
 export type ConnectXeroBody = z.infer<typeof connectXeroBodySchema>;
 
-/** A synthetic NetSuite account (T-200f, fixture mode); live NetSuite consent is T-200k. */
+/** A synthetic NetSuite account (T-200f, fixture mode); a live account goes through consent below (T-200k). */
 export const connectNetSuiteBodySchema = z.strictObject({
   account: z.string().min(1).max(60),
   via: z.enum(['RINSE', 'PACT']).default('PACT'),
@@ -68,6 +68,23 @@ export interface QuickBooksConsentResult {
   readonly connectionId: string;
 }
 
+/** Start the seller's consent at NetSuite (T-200k): Pactlab returns NetSuite's sign-in page with a signed state. */
+export const startNetSuiteConsentBodySchema = startQuickBooksConsentBodySchema;
+export type StartNetSuiteConsentBody = StartQuickBooksConsentBody;
+export type NetSuiteConsentStart = QuickBooksConsentStart;
+
+/**
+ * What NetSuite appends to the registered callback, relayed by the web app server-side. `company` is the
+ * account id (production `1234567`, sandbox `1234567_SB1`, release preview `1234567_RP`).
+ */
+export const netSuiteCallbackBodySchema = z.strictObject({
+  code: z.string().min(1).max(2000),
+  state: z.string().min(22).max(4000),
+  company: z.string().regex(/^\d{1,12}(_(SB\d{1,3}|RP))?$/i),
+});
+export type NetSuiteCallbackBody = z.infer<typeof netSuiteCallbackBodySchema>;
+export type NetSuiteConsentResult = QuickBooksConsentResult;
+
 export const recordNdaBodySchema = z.strictObject({ signedOn: z.iso.date() });
 export type RecordNdaBody = z.infer<typeof recordNdaBodySchema>;
 
@@ -109,6 +126,8 @@ export interface VerifiedSourcesList {
   readonly items: readonly VerifiedSourceView[];
   /** Whether this environment can take a live QuickBooks sign-in (client set and a credential store). */
   readonly liveConsent: boolean;
+  /** Whether this environment can take a live NetSuite sign-in (Pactlab's integration record set and a credential store; T-200k). */
+  readonly netSuiteLiveConsent: boolean;
   /** Whether the caller may connect, pull, revoke and release (the seller's party). */
   readonly canManage: boolean;
 }
