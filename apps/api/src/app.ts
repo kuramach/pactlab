@@ -10,7 +10,11 @@ import type { AuthenticatedRequest } from './auth/auth.guard';
 import { ProblemDetailsFilter } from './common/problem-details.filter';
 import { closeConnectionsWhenDraining } from './common/graceful-shutdown';
 
-export async function createApp(deps: AppDependencies, options: { webOrigin?: string } = {}): Promise<NestFastifyApplication> {
+export async function createApp(
+  deps: AppDependencies,
+  /** `onRoute`: every route as it is registered (the large-data benchmark enumerates the GET routes, T-204). */
+  options: { webOrigin?: string; onRoute?: (route: { method: string | string[]; url: string }) => void } = {},
+): Promise<NestFastifyApplication> {
   const adapter = new FastifyAdapter({
     // Request IDs are server-generated; client-supplied values are not trusted.
     genReqId: () => randomUUID(),
@@ -53,6 +57,7 @@ export async function createApp(deps: AppDependencies, options: { webOrigin?: st
   });
   // Document uploads (PDF and Word up to 10 MB, sent as base64 JSON) get a larger limit on that route only.
   adapter.getInstance().addHook('onRoute', (route) => {
+    options.onRoute?.({ method: route.method, url: route.url });
     if (route.method === 'POST' && /^\/v1\/deals\/:dealId\/documents\/?$/.test(route.url)) route.bodyLimit = 15 * 1_048_576;
     // Financing documents (T-117): PDF up to 10 MB, base64 in JSON.
     if (route.method === 'POST' && route.url === '/v1/deals/:dealId/financing/documents') route.bodyLimit = 15 * 1_048_576;
