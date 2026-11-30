@@ -25,6 +25,7 @@ of what a pilot partner gets, which controls protect them, and how we roll back.
 | [support-chat.md](support-chat.md)                                   | The help chat: setup, what it knows, a wrong answer   |
 | [connector-outage.md](connector-outage.md)                           | A provider (Stripe, GitHub, VDR) is failing           |
 | [mcp-evidence-servers.md](mcp-evidence-servers.md)                   | Approving, connecting or adding an MCP evidence server |
+| [query-performance.md](query-performance.md)                         | The index audit or the nightly benchmark failed; adding an index on live |
 | [stuck-queue.md](stuck-queue.md)                                     | Jobs not progressing or piling into dead-letter       |
 | [failed-scan-cleanup.md](failed-scan-cleanup.md)                     | A scan workspace may not have been destroyed          |
 | [malware-scanning.md](malware-scanning.md)                           | Uploads stuck in "Checking for malware…", a blocked file, GuardDuty setup and prices |

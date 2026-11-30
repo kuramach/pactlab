@@ -1,5 +1,6 @@
 import { CfnOutput, Duration, RemovalPolicy, Stack, type StackProps, SecretValue } from 'aws-cdk-lib';
 import * as acm from 'aws-cdk-lib/aws-certificatemanager';
+import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as ecr from 'aws-cdk-lib/aws-ecr';
 import * as ecs from 'aws-cdk-lib/aws-ecs';
@@ -16,12 +17,28 @@ import * as ses from 'aws-cdk-lib/aws-ses';
 import * as sns from 'aws-cdk-lib/aws-sns';
 import { MalwareProtection } from './malware-protection';
 import { Construct } from 'constructs';
-import type { EnvironmentConfig, EnvironmentName, ServiceConfig, TaskSize } from '../config';
+import {
+  ALARM_DATAPOINTS_TO_ALARM,
+  ALARM_EVALUATION_PERIODS,
+  ALARM_PERIOD_SECONDS,
+  ERROR_RATE_PERCENT,
+  MIN_REQUESTS_PER_MINUTE,
+  P95_LATENCY_SECONDS,
+  WORKER_STOP_TIMEOUT_SECONDS,
+  type EnvironmentConfig,
+  type EnvironmentName,
+  type ServiceConfig,
+  type TaskSize,
+} from '../config';
 import { auth0SecretName, companySsoFromContext, type CompanySso } from './company-sso';
 
 /** The app's own name for each environment (packages/config `APP_ENV`). */
 export const APP_ENV: Readonly<Record<EnvironmentName, string>> = { dev: 'dev', qa: 'qa', stage: 'stage', prod: 'production' };
 export const repositoryName = (env: EnvironmentName, image: 'server' | 'web') => `pactlab-${env}-${image}`;
+/** The deployment alarms (T-205): one error-rate and one latency alarm per target group, named so the deploy can say which fired. */
+export const deploymentAlarmName = (env: EnvironmentName, service: 'web' | 'api', kind: '5xx-rate' | 'p95-latency') => `pactlab-${env}-${service}-${kind}`;
+/** Seconds the load balancer drains a stopped web or API task, and its stopTimeout (T-205). */
+export const drainSecondsFor = (service: ServiceConfig): number => service.drainSeconds ?? (service.rollout === 'fast' ? 5 : 15);
 
 /**
  * The image registry for one environment, in its own stack so the deploy can
@@ -42,7 +59,9 @@ export class PactlabRegistryStack extends Stack {
         // never expires what it wakes on.
         lifecycleRules: [
           { rulePriority: 1, description: 'Keep the images hibernated environments wake on', tagPrefixList: ['keep-'], maxImageCount: 50 },
-          { rulePriority: 2, description: 'Keep the last 20 images', maxImageCount: 20 },
+          // The web build before the previous releases' page files are layered in (T-205): only needed during the deploy.
+          { rulePriority: 2, description: 'Expire the intermediate web builds', tagPatternList: ['*-build'], maxImageAge: Duration.days(1) },
+          { rulePriority: 3, description: 'Keep the last 20 images', maxImageCount: 20 },
         ],
         removalPolicy: config.protectedState ? RemovalPolicy.RETAIN : RemovalPolicy.DESTROY,
         emptyOnDelete: !config.protectedState,
@@ -523,6 +542,8 @@ export class PactlabCompute extends Construct {
       });
     const logging = (prefix: string) => ecs.LogDrivers.awsLogs({ logGroup, streamPrefix: prefix });
 
+    const careful = service.rollout !== 'fast';
+    const drainTimeout = careful ? Duration.seconds(Math.min(120, drainSecondsFor(service))) : null;
     const apiTask = definition('Api', service.api, this.roles.api);
     apiTask.addContainer('api', {
       image: serviceImage('api'),
@@ -530,6 +551,8 @@ export class PactlabCompute extends Construct {
       environment: apiEnvironment,
       secrets: { DB_PASSWORD: runtimePassword, AUTH_TOKEN_SECRET: ecs.Secret.fromSecretsManager(tokenSecret), ...kept.apiSecrets },
       portMappings: [{ containerPort: 4000 }],
+      // Graceful drain (T-205): after SIGTERM the API stops taking new requests and finishes those in flight.
+      ...(drainTimeout ? { stopTimeout: drainTimeout } : {}),
       logging: logging('api'),
     });
     // Fast rollout (dev, qa): the worker is replaced in place and gets 10 seconds to close its queues.
@@ -538,7 +561,8 @@ export class PactlabCompute extends Construct {
     workerTask.addContainer('worker', {
       image: serviceImage('worker'),
       ...run('apps/worker', 'src/main.ts'),
-      ...(fast ? { stopTimeout: Duration.seconds(10) } : {}),
+      // Careful rollout: Fargate's maximum to finish the current job (BullMQ's close waits for it; one cut short is re-queued as stalled).
+      stopTimeout: fast ? Duration.seconds(10) : Duration.seconds(WORKER_STOP_TIMEOUT_SECONDS),
       environment: serverEnvironment,
       secrets: { DB_PASSWORD: runtimePassword },
       logging: logging('worker'),
@@ -564,6 +588,7 @@ export class PactlabCompute extends Construct {
           }
         : {}),
       portMappings: [{ containerPort: 3000 }],
+      ...(drainTimeout ? { stopTimeout: drainTimeout } : {}),
       logging: logging('web'),
     });
     // One-off tasks, run by the deploy workflow: migrations as the schema owner, before any rollout.
@@ -692,7 +717,7 @@ export class PactlabCompute extends Construct {
       fast
         ? { path, healthyHttpCodes: codes, interval: Duration.seconds(10), timeout: Duration.seconds(5), healthyThresholdCount: 2, unhealthyThresholdCount: 3 }
         : { path, healthyHttpCodes: codes, interval: Duration.seconds(30) };
-    const drain = Duration.seconds(fast ? 5 : 15);
+    const drain = Duration.seconds(drainSecondsFor(service));
     // Target groups and rules live in this environment's stack, also when the listener is shared.
     const webTargets = new elbv2.ApplicationTargetGroup(this, 'WebTargets', {
       vpc,
@@ -721,6 +746,52 @@ export class PactlabCompute extends Construct {
       https.addTargetGroups('Api', { priority: 10, conditions: [apiPaths], targetGroups: [apiTargets] });
     }
 
+    // --- Automatic rollback (T-205): a release that passes health checks but errors or slows down rolls itself back.
+    const period = Duration.seconds(ALARM_PERIOD_SECONDS);
+    const alarmsFor = (name: 'web' | 'api', targets: elbv2.ApplicationTargetGroup): cloudwatch.Alarm[] => {
+      const Name = name === 'web' ? 'Web' : 'Api';
+      const requests = targets.metrics.requestCount({ period, statistic: cloudwatch.Stats.SUM });
+      const errors = targets.metrics.httpCodeTarget(elbv2.HttpCodeTarget.TARGET_5XX_COUNT, { period, statistic: cloudwatch.Stats.SUM });
+      const p95 = targets.metrics.targetResponseTime({ period, statistic: cloudwatch.Stats.p(95) });
+      const quietFloor = `requests >= ${MIN_REQUESTS_PER_MINUTE}`;
+      const alarm = (id: string, kind: '5xx-rate' | 'p95-latency', metric: cloudwatch.IMetric, threshold: number, description: string) =>
+        new cloudwatch.Alarm(this, `${Name}${id}Alarm`, {
+          alarmName: deploymentAlarmName(config.name, name, kind),
+          alarmDescription: description,
+          metric,
+          threshold,
+          evaluationPeriods: ALARM_EVALUATION_PERIODS,
+          datapointsToAlarm: ALARM_DATAPOINTS_TO_ALARM,
+          comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
+          treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+        });
+      return [
+        alarm(
+          'ErrorRate',
+          '5xx-rate',
+          new cloudwatch.MathExpression({ expression: `IF(${quietFloor}, 100 * FILL(errors, 0) / requests, 0)`, usingMetrics: { requests, errors }, period, label: `${name} 5xx %` }),
+          ERROR_RATE_PERCENT,
+          `Pactlab ${name}: over ${ERROR_RATE_PERCENT}% of requests answered 5xx in ${ALARM_DATAPOINTS_TO_ALARM} of ${ALARM_EVALUATION_PERIODS} minutes (T-205). Rolls a deployment back.`,
+        ),
+        alarm(
+          'Latency',
+          'p95-latency',
+          new cloudwatch.MathExpression({ expression: `IF(${quietFloor}, p95, 0)`, usingMetrics: { requests, p95 }, period, label: `${name} p95 seconds` }),
+          P95_LATENCY_SECONDS[name],
+          `Pactlab ${name}: p95 response time over ${P95_LATENCY_SECONDS[name]} s in ${ALARM_DATAPOINTS_TO_ALARM} of ${ALARM_EVALUATION_PERIODS} minutes (T-205). Rolls a deployment back.`,
+        ),
+      ];
+    };
+    const webAlarms = alarmsFor('web', webTargets);
+    const apiAlarms = alarmsFor('api', apiTargets);
+    // ECS watches them during each rollout and its bake period, and rolls back on any (the circuit breaker covers tasks that never get healthy).
+    const names = (name: 'web' | 'api') => (['5xx-rate', 'p95-latency'] as const).map((kind) => deploymentAlarmName(config.name, name, kind));
+    for (const [svc, alarms] of [[web, webAlarms], [api, apiAlarms]] as const) {
+      alarms.forEach((a) => svc.node.addDependency(a));
+    }
+    web.enableDeploymentAlarms(names('web'), { behavior: ecs.AlarmBehavior.ROLLBACK_ON_ALARM });
+    api.enableDeploymentAlarms(names('api'), { behavior: ecs.AlarmBehavior.ROLLBACK_ON_ALARM });
+
     // --- What the deploy workflow and the operator need (no secrets).
     const outputs: Record<string, string> = {
       ClusterName: cluster.clusterName,
@@ -743,6 +814,9 @@ export class PactlabCompute extends Construct {
       WorkerTaskFamily: workerTask.family,
       // scripts/ai-key.sh and scripts/signing-key.sh restart the API after setting a key (secrets are read at task start).
       ApiServiceName: api.serviceName,
+      // The deploy waits through the bake and names any alarm that rolled it back (T-205).
+      WebServiceName: web.serviceName,
+      DeploymentAlarms: [...names('web'), ...names('api')].join(','),
     };
     // Stack-level outputs with fixed names, read by the deploy workflow.
     for (const [name, value] of Object.entries(outputs)) new CfnOutput(stack, name, { value });

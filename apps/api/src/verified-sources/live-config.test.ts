@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SecretStore } from '@pactlab/connectors';
-import { quickBooksLive, xeroLive } from './live-config';
+import { netSuiteLive, quickBooksLive, xeroLive } from './live-config';
 
 const secrets: SecretStore = { put: async () => undefined, get: async () => '' };
 const context = { secrets, webOrigin: 'https://app.example', stateSecret: 's' };
@@ -21,6 +21,16 @@ describe('live QuickBooks consent configuration', () => {
     const live = quickBooksLive(env, context);
     expect(live?.quickBooks.environment).toBe('sandbox');
     expect(live?.minorVersion).toBe('75');
+  });
+});
+
+describe('live NetSuite consent configuration', () => {
+  it('is off without both values or without a credential store, and on with them', () => {
+    expect(netSuiteLive({}, context)).toBeNull();
+    expect(netSuiteLive({ NETSUITE_CLIENT_ID: 'id' }, context)).toBeNull();
+    const env = { NETSUITE_CLIENT_ID: 'id', NETSUITE_CLIENT_SECRET: 's' };
+    expect(netSuiteLive(env, { ...context, secrets: undefined })).toBeNull();
+    expect(netSuiteLive(env, context)?.webOrigin).toBe('https://app.example');
   });
 });
 

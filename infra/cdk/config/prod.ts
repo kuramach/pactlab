@@ -1,3 +1,4 @@
+import { CAREFUL_DRAIN_SECONDS } from './deploy-safety';
 import type { EnvironmentConfig } from './types';
 
 /**
@@ -86,5 +87,7 @@ export const prodConfig: EnvironmentConfig = {
     operatorEmail: 'kumar@pactlab.ai',
     // Start new before stopping old, 30-second health checks; CloudFormation moves the worker.
     rollout: 'careful',
+    // Graceful drains (T-205): uploads and long answers in flight finish before a task stops.
+    drainSeconds: CAREFUL_DRAIN_SECONDS,
   },
 };

@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, ProviderButton } from '@pactlab/ui';
 import { apiGet } from '../deals/_lib/api';
 import { getI18n } from '../../../lib/i18n/server';
 import { connectDocumentSource, disconnectDocumentSource } from './document-sources-actions';
@@ -61,9 +61,14 @@ export async function DocumentSourcesCard({ outcome }: { outcome?: string | unde
               {canEdit ? (
                 <form action={item.connected ? disconnectDocumentSource : connectDocumentSource}>
                   <input type="hidden" name="provider" value={item.provider} />
-                  <Button type="submit" size="sm" variant={item.connected ? 'outline' : 'default'}>
-                    {item.connected ? c.disconnect : t.fill(c.connect, { provider: item.label })}
-                  </Button>
+                  {item.connected ? (
+                    <Button type="submit" size="sm" variant="outline">
+                      {c.disconnect}
+                    </Button>
+                  ) : (
+                    // The organization signs in to Microsoft: Sign in with Microsoft as published (T-203).
+                    <ProviderButton type="submit" size="sm" provider={item.provider} action="sign-in" label={t.fill(c.connect, { provider: item.label })} locale={t.locale} />
+                  )}
                 </form>
               ) : item.connected ? null : (
                 <span className="text-muted-foreground">{c.adminConnects}</span>

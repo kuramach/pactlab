@@ -77,7 +77,7 @@ export const DEMO_COVERAGE_EXCEPTIONS: Readonly<Record<string, string>> = {
 export function demoBuildVersion(types: readonly CompanyType[]): string {
   const here = dirname(fileURLToPath(import.meta.url));
   const hash = createHash('sha256');
-  for (const file of ['demo-org.ts', 'demo-enrich.ts', 'demo-coverage.ts']) hash.update(readFileSync(join(here, file)));
+  for (const file of ['demo-org.ts', 'demo-enrich.ts', 'demo-coverage.ts', 'demo-verified.ts']) hash.update(readFileSync(join(here, file)));
   hash.update(DEMO_DATA_COMMIT);
   hash.update(JSON.stringify(Object.keys(DEAL_SECTION_RULES).sort()));
   hash.update(JSON.stringify([...types].sort().map((type) => [type, [...packFor(type).importTargets].sort()])));

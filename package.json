@@ -31,7 +31,10 @@
     "login:code": "pnpm --silent --filter @pactlab/api login:code",
     "ai:check": "pnpm --silent --filter @pactlab/api ai:check",
     "eval:live": "pnpm --silent --filter @pactlab/api eval:live",
-    "kit:build": "pnpm --silent --filter @pactlab/api kit:build"
+    "kit:build": "pnpm --silent --filter @pactlab/api kit:build",
+    "db:index-audit": "pnpm --silent --filter @pactlab/db index-audit",
+    "perf:seed": "pnpm --silent --filter @pactlab/db exec tsx ../../scripts/perf-seed.ts",
+    "perf": "scripts/perf.sh"
   },
   "prettier": {
     "singleQuote": true,

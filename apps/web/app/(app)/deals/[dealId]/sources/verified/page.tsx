@@ -1,5 +1,5 @@
 import type { CleanTeamView, ThirdPartyConfirmationsList, VerifiedSourceDisclosureView, VerifiedSourcesList, VerifiedSourceView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ProviderButton } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { I18n } from '../../../../../../lib/i18n';
@@ -11,7 +11,7 @@ import { ApiState } from '../../../_lib/states';
 import { keepParams, pageApiQuery, pagerLinks, readPage } from '../../../../../_components/pager';
 import { CleanTeamCard } from './clean-team-card';
 import { ConfirmationsCard } from './confirmations-card';
-import { connectSynthetic, pullSource, recordNda, releaseNames, revokeSource, startQuickBooks, startXero, withdrawRelease } from './actions';
+import { connectSynthetic, pullSource, recordNda, releaseNames, revokeSource, startNetSuite, startQuickBooks, startXero, withdrawRelease } from './actions';
 
 // Per-user data: never prerender.
 export const dynamic = 'force-dynamic';
@@ -33,7 +33,7 @@ export default async function VerifiedSourcesPage({ params, searchParams }: { pa
   const outcome = read('outcome');
   const listed = await apiGet<VerifiedSourcesList>(`/v1/deals/${dealId}/verified-sources`);
   if (listed.kind !== 'ok') return <ApiState result={listed} t={t} />;
-  const { items, liveConsent, xeroConsent, canManage } = listed.data;
+  const { items, liveConsent, netSuiteLiveConsent, xeroConsent, canManage } = listed.data;
   const chosen = items.find((s) => s.id === read('source')) ?? items[0];
   const bid = read('bid');
   const position = readPage(search);
@@ -55,7 +55,7 @@ export default async function VerifiedSourcesPage({ params, searchParams }: { pa
       </div>
       <OutcomeBanner outcome={outcome} messages={c.outcomes} t={t} />
 
-      {canManage ? <Connect dealId={dealId} live={liveConsent} xero={xeroConsent} t={t} /> : null}
+      {canManage ? <Connect dealId={dealId} live={liveConsent} netSuite={netSuiteLiveConsent} xero={xeroConsent} t={t} /> : null}
 
       {items.length === 0 ? (
         <EmptyState title={c.empty.title} description={canManage ? c.empty.description : `${c.empty.description} ${c.connect.sellerOnly}`} />
@@ -73,7 +73,7 @@ export default async function VerifiedSourcesPage({ params, searchParams }: { pa
   );
 }
 
-function Connect({ dealId, live, xero, t }: { dealId: string; live: boolean; xero: boolean; t: I18n }) {
+function Connect({ dealId, live, netSuite, xero, t }: { dealId: string; live: boolean; netSuite: boolean; xero: boolean; t: I18n }) {
   const c = t.m.verifiedSources.connect;
   return (
     <Card>
@@ -82,17 +82,26 @@ function Connect({ dealId, live, xero, t }: { dealId: string; live: boolean; xer
         <CardDescription>{c.help}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
-        {live ? (
-          <form action={startQuickBooks.bind(null, dealId)}>
-            <Button type="submit">{c.quickBooks}</Button>
-          </form>
+        {live || netSuite ? (
+          <div className="flex flex-wrap gap-2">
+            {live ? (
+              <form action={startQuickBooks.bind(null, dealId)}>
+                <ProviderButton type="submit" provider="quickbooks" action="connect" label={c.quickBooks} locale={t.locale} />
+              </form>
+            ) : null}
+            {netSuite ? (
+              <form action={startNetSuite.bind(null, dealId)}>
+                <ProviderButton type="submit" provider="netsuite" action="connect" label={c.netSuite} locale={t.locale} />
+              </form>
+            ) : null}
+          </div>
         ) : (
           <p className="text-muted-foreground">{c.notConfigured}</p>
         )}
         {xero ? (
           <form action={startXero.bind(null, dealId)} className="flex flex-col gap-2">
             <span className="text-muted-foreground">{c.xeroHelp}</span>
-            <Button type="submit" className="self-start">{c.xero}</Button>
+            <ProviderButton type="submit" provider="xero" action="connect" label={c.xero} locale={t.locale} className="self-start" />
           </form>
         ) : (
           <p className="text-muted-foreground">{c.xeroNotConfigured}</p>

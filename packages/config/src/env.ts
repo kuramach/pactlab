@@ -178,6 +178,12 @@ export const apiEnvSchema = baseEnvSchema.extend({
   MICROSOFT_OAUTH_CLIENT_ID: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
   MICROSOFT_OAUTH_CLIENT_SECRET: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
   /**
+   * Pactlab's NetSuite integration record (T-200k, ADR 0078 §2): the seller signs in to its own NetSuite
+   * account with it. Both or neither (`unset` is off); docs/runbooks/verified-sources.md registers it.
+   */
+  NETSUITE_CLIENT_ID: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
+  NETSUITE_CLIENT_SECRET: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
+  /**
    * Pactlab's Xero app (T-200j, ADR 0078 §2): sellers sign in to their own Xero organisation with it and grant
    * read-only access to one organisation. Both or neither (`unset` is off); the runbook registers it.
    */
@@ -315,6 +321,7 @@ export const apiEnvSchema = baseEnvSchema.extend({
   .superRefine(allOrNone(['MICROSOFT_OAUTH_CLIENT_ID', 'MICROSOFT_OAUTH_CLIENT_SECRET']))
   .superRefine(allOrNone(['XERO_CLIENT_ID', 'XERO_CLIENT_SECRET']))
   .superRefine(allOrNone(['GOOGLE_PICKER_API_KEY', 'GOOGLE_PROJECT_NUMBER']))
+  .superRefine(allOrNone(['NETSUITE_CLIENT_ID', 'NETSUITE_CLIENT_SECRET']))
   .superRefine((value, context) => {
     if (value.AI_PROVIDER === 'fixture' && value.APP_ENV !== 'local' && value.APP_ENV !== 'test') {
       context.addIssue({ code: 'custom', path: ['AI_PROVIDER'], message: 'fixture is for local and test runs only' });

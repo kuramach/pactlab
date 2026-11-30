@@ -1,3 +1,4 @@
+import { CAREFUL_DRAIN_SECONDS } from './deploy-safety';
 import type { EnvironmentConfig } from './types';
 
 /** Production shape at reduced capacity; deployed only by GitHub Actions. */
@@ -70,6 +71,8 @@ export const stageConfig: EnvironmentConfig = {
     operatorEmail: 'kumar@pactlab.ai',
     // Like live: start new before stopping old, 30-second health checks, and CloudFormation moves the worker.
     rollout: 'careful',
+    // Graceful drains (T-205): uploads and long answers in flight finish before a task stops.
+    drainSeconds: CAREFUL_DRAIN_SECONDS,
   },
   site: { domain: 'stage.pactlab.ai', indexing: 'none' },
 };

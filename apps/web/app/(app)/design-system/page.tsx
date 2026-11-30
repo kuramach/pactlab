@@ -1,9 +1,24 @@
-import { PageHeader, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, StepPanel } from '@pactlab/ui';
+import { PageHeader, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, PROVIDER_BRANDS, ProviderButton, StepPanel, type ProviderAction, type ProviderId } from '@pactlab/ui';
 import { Lightbulb } from 'lucide-react';
 import { getI18n } from '../../../lib/i18n/server';
 
+/** One of each look: the providers' own buttons, a brand-colour button and the neutral style (T-203). */
+const PROVIDER_EXAMPLES: readonly (readonly [ProviderId, ProviderAction])[] = [
+  ['slack', 'install'],
+  ['teams', 'sign-in'],
+  ['line', 'sign-in'],
+  ['quickbooks', 'connect'],
+  ['xero', 'connect'],
+  ['github', 'connect'],
+  ['telegram', 'connect'],
+  ['jira', 'connect'],
+  ['google-drive', 'sign-in'],
+  ['netsuite', 'connect'],
+];
+
 export default async function DesignSystemPage() {
-  const c = (await getI18n()).m.designSystem;
+  const t = await getI18n();
+  const c = t.m.designSystem;
   return (
     <div className="flex max-w-5xl flex-col gap-8">
       <PageHeader
@@ -61,6 +76,27 @@ export default async function DesignSystemPage() {
           >
             <p className="text-slate-text">{c.stepBody}</p>
           </StepPanel>
+        </CardContent>
+      </Card>
+      <Card id="provider-buttons">
+        <CardHeader>
+          <CardTitle>{c.providerButtons}</CardTitle>
+          <CardDescription>{c.providerButtonsDescription}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <div className="flex flex-wrap gap-3">
+            {PROVIDER_EXAMPLES.map(([provider, action]) => (
+              <ProviderButton key={`${provider}-${action}`} provider={provider} action={action} label={t.fill(c.providerConnect, { provider: PROVIDER_BRANDS[provider].name })} locale={t.locale} />
+            ))}
+          </div>
+          <div className="flex flex-col gap-3 rounded-lg bg-navy p-4">
+            <span className="text-sm text-white">{c.onDark}</span>
+            <div className="flex flex-wrap gap-3">
+              {PROVIDER_EXAMPLES.map(([provider, action]) => (
+                <ProviderButton key={`${provider}-${action}`} theme="dark" provider={provider} action={action} label={t.fill(c.providerConnect, { provider: PROVIDER_BRANDS[provider].name })} locale={t.locale} />
+              ))}
+            </div>
+          </div>
         </CardContent>
       </Card>
       <EmptyState title={c.emptyTitle} description={c.emptyDescription} />

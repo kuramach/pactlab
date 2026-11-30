@@ -24,6 +24,13 @@ export const notices: Localized<typeof source> = {
     title: 'Die Laufzeit dieses Pacts endete am {date}.',
     body: 'Er ist jetzt schreibgeschützt: Alles lässt sich weiterhin lesen und exportieren, aber nichts mehr ändern.',
   },
+  newVersion: {
+    label: 'Eine neue Version von Pactlab',
+    ready: 'Eine neue Version von Pactlab ist bereit.',
+    updated: 'Pactlab wurde aktualisiert, während diese Seite offen war, deshalb konnte die Aktion nicht ausgeführt werden. Laden Sie die Seite neu und versuchen Sie es noch einmal.',
+    refresh: 'Neu laden',
+    note: 'Nichts lädt von selbst neu: Schreiben Sie zuerst fertig.',
+  },
   pastDue: {
     label: 'Zahlung überfällig',
     title: 'Ihre Pactlab-Zahlung ist überfällig.',

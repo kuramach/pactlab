@@ -54,3 +54,23 @@ export function checkFile(name: string, size: number): { contentType: string } |
 export function guessDataClass(name: string): 'BUSINESS' | 'FINANCIAL' {
   return /balance|financ|ledger|p&l|pnl|income|cash|extract|accounts|t-?12|budget/i.test(name) ? 'FINANCIAL' : 'BUSINESS';
 }
+
+/**
+ * Hot deploys (T-205): an upload cut off in flight (a network error, or the server closing for a release) is
+ * tried once more, automatically; a second failure is shown as it is. The document upload is one request with
+ * no resumable path, and a retry of a file that did arrive comes back as a duplicate, so nothing is stored twice.
+ */
+export async function withOneRetry<T>(attempt: () => Promise<T>, failed: (result: T) => boolean, onRetry: () => void): Promise<T | null> {
+  const once = async (): Promise<T | null> => {
+    try {
+      const result = await attempt();
+      return failed(result) ? null : result;
+    } catch {
+      return null;
+    }
+  };
+  const first = await once();
+  if (first !== null) return first;
+  onRetry();
+  return once();
+}

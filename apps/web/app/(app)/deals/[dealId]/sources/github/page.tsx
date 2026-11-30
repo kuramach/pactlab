@@ -1,4 +1,4 @@
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, ProviderButton } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getI18n } from '../../../../../../lib/i18n/server';
@@ -75,7 +75,7 @@ export default async function ConnectGitHubPage({ params, searchParams }: { para
               <input name="token" type="password" autoComplete="off" className={inputClass} />
             </label>
             <div>
-              <Button type="submit">{r.connect}</Button>
+              <ProviderButton type="submit" provider="github" action="connect" label={r.connect} locale={t.locale} />
             </div>
           </form>
         </CardContent>

@@ -35,6 +35,12 @@ describe('loadConfig', () => {
     expect(() => loadConfig(apiEnvSchema, { ...validApi, AUTH0_AUDIENCE: 'unset' })).toThrow(/AUTH0_AUDIENCE: required together with AUTH0_DOMAIN/);
   });
 
+  it('takes NetSuite\'s integration record as a pair, `unset` counting as not set (T-200k)', () => {
+    expect(loadConfig(apiEnvSchema, { ...validApi, NETSUITE_CLIENT_ID: 'unset', NETSUITE_CLIENT_SECRET: 'unset' }).NETSUITE_CLIENT_ID).toBeUndefined();
+    expect(() => loadConfig(apiEnvSchema, { ...validApi, NETSUITE_CLIENT_ID: 'id' })).toThrow(/NETSUITE_CLIENT_SECRET/);
+    expect(loadConfig(apiEnvSchema, { ...validApi, NETSUITE_CLIENT_ID: 'id', NETSUITE_CLIENT_SECRET: 's' }).NETSUITE_CLIENT_SECRET).toBe('s');
+  });
+
   it("takes Pactlab's Xero app both or neither, `unset` as off (T-200j)", () => {
     expect(loadConfig(apiEnvSchema, validApi).XERO_CLIENT_ID).toBeUndefined();
     expect(loadConfig(apiEnvSchema, { ...validApi, XERO_CLIENT_ID: 'unset', XERO_CLIENT_SECRET: 'unset' }).XERO_CLIENT_SECRET).toBeUndefined();

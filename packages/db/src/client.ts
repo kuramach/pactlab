@@ -6,6 +6,8 @@ export interface DatabaseOptions {
   connectionString: string;
   /** Pool size; keep small per process and rely on RDS Proxy in deployed envs. */
   maxConnections?: number;
+  /** A ceiling on each statement (the large-data benchmark, T-204); absent: the server's own. */
+  statementTimeoutMs?: number;
 }
 
 export function createPrismaClient(options: DatabaseOptions): PrismaClient {
@@ -13,7 +15,7 @@ export function createPrismaClient(options: DatabaseOptions): PrismaClient {
     connectionString: options.connectionString,
     max: options.maxConnections ?? 10,
     // All timestamps are UTC; a non-UTC session timezone skews timestamptz reads.
-    options: '-c TimeZone=UTC',
+    options: options.statementTimeoutMs ? `-c TimeZone=UTC -c statement_timeout=${Math.floor(options.statementTimeoutMs)}` : '-c TimeZone=UTC',
   });
   return new PrismaClient({ adapter });
 }
