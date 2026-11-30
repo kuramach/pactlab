@@ -17,6 +17,13 @@ export const connectQuickBooksBodySchema = z.strictObject({
 });
 export type ConnectQuickBooksBody = z.infer<typeof connectQuickBooksBodySchema>;
 
+/** A synthetic Xero organisation (T-200e, fixture mode); live Xero consent is T-200j. */
+export const connectXeroBodySchema = z.strictObject({
+  organisation: z.string().min(1).max(60),
+  via: z.enum(['RINSE', 'PACT']).default('PACT'),
+});
+export type ConnectXeroBody = z.infer<typeof connectXeroBodySchema>;
+
 /** Start the seller's consent at Intuit (T-200b): Pactlab returns Intuit's sign-in page with a signed state. */
 export const startQuickBooksConsentBodySchema = z.strictObject({ via: z.enum(['RINSE', 'PACT']).default('PACT') });
 export type StartQuickBooksConsentBody = z.infer<typeof startQuickBooksConsentBodySchema>;
@@ -57,7 +64,7 @@ export interface VerifiedSourceView {
   readonly displayName: string;
   readonly mode: 'FIXTURE' | 'LIVE';
   readonly connectedVia: 'RINSE' | 'PACT';
-  /** The provider account (a QuickBooks realm id); never a credential. */
+  /** The provider account (a QuickBooks realm id, a Xero tenant id); never a credential. */
   readonly accountRef: string;
   readonly trustLevel: 4;
   readonly trustLabel: string;

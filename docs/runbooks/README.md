@@ -31,7 +31,7 @@ of what a pilot partner gets, which controls protect them, and how we roll back.
 | [suspected-cross-tenant-access.md](suspected-cross-tenant-access.md) | Any hint that one tenant saw another's data           |
 | [invalid-ai-citations.md](invalid-ai-citations.md)                   | AI output cites something that does not resolve       |
 | [rinse.md](rinse.md)                                                 | Pactlab Rinse: status, connecting a rinsed folder, a refused manifest |
-| [verified-sources.md](verified-sources.md)                           | QuickBooks verified sources: turning live consent on, failed pulls, revoking |
+| [verified-sources.md](verified-sources.md)                           | QuickBooks and Xero verified sources: turning live consent on, failed pulls, revoking |
 | [search-consoles.md](search-consoles.md)                             | Verifying pactlab.ai in Google and Bing, submitting the sitemap |
 | [site-analytics.md](site-analytics.md)                               | Turning on or checking the marketing site's Cloudflare Web Analytics |
 | [document-retrieval.md](document-retrieval.md)                       | A question across a large data room missed or read only part of it |

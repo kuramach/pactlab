@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query } from '@nestjs/common';
 import {
   connectQuickBooksBodySchema,
+  connectXeroBodySchema,
   disclosureQuerySchema,
   disclosureReleaseBodySchema,
   quickBooksCallbackBodySchema,
@@ -9,6 +10,7 @@ import {
   verifiedSourceConnectionParamsSchema,
   verifiedSourceParamsSchema,
   type ConnectQuickBooksBody,
+  type ConnectXeroBody,
   type DisclosureQuery,
   type DisclosureReleaseBody,
   type QuickBooksCallbackBody,
@@ -47,6 +49,18 @@ export class VerifiedSourcesController {
     @Body(new ZodValidationPipe(connectQuickBooksBodySchema)) body: ConnectQuickBooksBody,
   ) {
     return this.service.connect(tenant, params.dealId, body, requestId);
+  }
+
+  /** A synthetic Xero organisation (T-200e); live Xero consent is T-200j. */
+  @Post('xero')
+  @HttpCode(201)
+  connectXero(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(connectXeroBodySchema)) body: ConnectXeroBody,
+  ) {
+    return this.service.connectXero(tenant, params.dealId, body, requestId);
   }
 
   /** The seller's consent at Intuit: returns Intuit's sign-in page (opened in the browser, or the system browser from Rinse). */

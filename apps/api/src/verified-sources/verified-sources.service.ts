@@ -25,6 +25,11 @@ import {
   QuickBooksFixtureTransport,
   QuickBooksLiveTransport,
   QuickBooksOAuthError,
+  LEDGER_HISTORY_EVIDENCE,
+  XERO_FIXTURE_ORGANISATIONS,
+  XERO_FIXTURE_VERSION,
+  XERO_PROVIDER,
+  XeroFixtureTransport,
   defaultDirectionFor,
   destroySecret,
   quickBooksAccessToken,
@@ -32,10 +37,13 @@ import {
   type QuickBooksOAuth,
   type SecretStore,
   isQuickBooksFixtureCompany,
+  isXeroFixtureOrganisation,
   quickBooksSource,
+  xeroSource,
 } from '@pactlab/connectors';
 import type {
   ConnectQuickBooksBody,
+  ConnectXeroBody,
   DisclosureCounterparty,
   DisclosureReleaseBody,
   DisclosureReleaseView,
@@ -68,6 +76,7 @@ import {
   type DealRole,
   type DisclosureRelease,
   type DisclosureStage,
+  type EvidenceSource,
   type NormalizedEvidence,
   type ProposedFinding,
   type ProviderResponse,
@@ -143,6 +152,27 @@ const SIGNALS = {
 const refused = (code: string, message: string) =>
   new UnprocessableEntityException({ code, message });
 
+/**
+ * The ledgers a seller can connect, on the same seams (T-200e): one shared normalization into
+ * `ledger.company` and `ledger.transaction`, so the forensics run unchanged.
+ */
+const LEDGERS = {
+  [QUICKBOOKS_PROVIDER]: { label: 'QuickBooks Online', displayName: 'QuickBooks Online (verified source)', fixtureVersion: 'quickbooks-fixture-1' },
+  [XERO_PROVIDER]: { label: 'Xero', displayName: 'Xero (verified source)', fixtureVersion: XERO_FIXTURE_VERSION },
+} as const;
+type LedgerProvider = keyof typeof LEDGERS;
+const ledgerOf = (provider: string) => {
+  if (!(provider in LEDGERS)) throw refused('UNKNOWN_PROVIDER', 'Not a ledger Pactlab reads.');
+  return LEDGERS[provider as LedgerProvider];
+};
+
+/**
+ * The forensics engine (`forensics-1`, packages/calculations) words a few results for QuickBooks; on another
+ * ledger the provider's own name is put in, so a draft never names a system it was not read from (T-200j).
+ */
+const inProvidersWords = (provider: string, text: string) =>
+  provider === XERO_PROVIDER ? text.replaceAll('QuickBooks company', 'Xero organisation').replaceAll('QuickBooks', 'Xero') : text;
+
 /** The seller's party: its contributors when the buyer holds the pact, its own side when the seller does. */
 const isSellerParty = (role: DealRole, initiatedBy: string) =>
   initiatedBy === 'SELLER' ? !isCounterpartyRole(role) : role === 'TARGET_CONTRIBUTOR';
@@ -186,25 +216,53 @@ export class VerifiedSourcesService {
       );
     if (!isQuickBooksFixtureCompany(body.company))
       throw refused('UNKNOWN_FIXTURE', 'Not a synthetic QuickBooks company.');
-    const realmId = QUICKBOOKS_FIXTURE_COMPANIES[body.company].realmId;
+    return this.connectFixture(tenant, dealId, QUICKBOOKS_PROVIDER, body.company, QUICKBOOKS_FIXTURE_COMPANIES[body.company].realmId, body.via, requestId);
+  }
+
+  /**
+   * A synthetic Xero organisation (T-200e). Live Xero consent (Xero's sign-in, its registered callback
+   * and the organisation the seller picks) is T-200j; until then only the fixture connects.
+   */
+  async connectXero(
+    tenant: TenantContext,
+    dealId: string,
+    body: ConnectXeroBody,
+    requestId: string,
+  ): Promise<VerifiedSourceView> {
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
+    if (!isXeroFixtureOrganisation(body.organisation))
+      throw refused('UNKNOWN_FIXTURE', 'Not a synthetic Xero organisation.');
+    return this.connectFixture(tenant, dealId, XERO_PROVIDER, body.organisation, XERO_FIXTURE_ORGANISATIONS[body.organisation].tenantId, body.via, requestId);
+  }
+
+  /** One synthetic ledger as a fixture connection (no credential), then its first pull. */
+  private async connectFixture(
+    tenant: TenantContext,
+    dealId: string,
+    provider: LedgerProvider,
+    company: string,
+    accountRef: string,
+    via: 'RINSE' | 'PACT',
+    requestId: string,
+  ): Promise<VerifiedSourceView> {
     const connection = await withTenant(this.prisma, tenant, async (tx) => {
       const existing = (await verifiedSources.list(tx, dealId)).find(
         (row) =>
-          row.provider === QUICKBOOKS_PROVIDER &&
-          row.externalAccountRef === realmId &&
+          row.provider === provider &&
+          row.externalAccountRef === accountRef &&
           row.revokedAt === null,
       );
       if (existing) return existing;
       const created = await verifiedSources.create(tx, {
         organizationId: tenant.organizationId,
         dealId,
-        provider: QUICKBOOKS_PROVIDER,
-        displayName: 'QuickBooks Online (verified source)',
+        provider,
+        displayName: LEDGERS[provider].displayName,
         mode: 'FIXTURE',
         credentialRef: null,
-        config: { company: body.company },
-        externalAccountRef: realmId,
-        connectedVia: body.via,
+        config: { company },
+        externalAccountRef: accountRef,
+        connectedVia: via,
         rinseBindingId: null,
         createdBy: tenant.userId,
       });
@@ -353,7 +411,7 @@ export class VerifiedSourcesService {
       if (connection.revokedAt) return;
       // A live grant is revoked at Intuit and its stored credential destroyed; a fixture holds none.
       let intuit: 'confirmed' | 'not confirmed' | null = null;
-      if (connection.mode === 'LIVE' && connection.credentialRef && this.deps.live) {
+      if (connection.provider === QUICKBOOKS_PROVIDER && connection.mode === 'LIVE' && connection.credentialRef && this.deps.live) {
         const live = this.deps.live;
         const token = await storedQuickBooksRefreshToken(live.secrets, connection.credentialRef);
         intuit = token && (await live.quickBooks.revoke(token)) ? 'confirmed' : 'not confirmed';
@@ -675,6 +733,8 @@ export class VerifiedSourcesService {
       const connection = await this.verifiedConnection(tx, dealId, connectionId);
       return { deal, connection, records: await verifiedSources.records(tx, dealId, connectionId) };
     });
+    const provider = input.connection.provider;
+    const ledger = ledgerOf(provider);
     const key = this.pactKey(dealId, connectionId);
     const companyRow = input.records.find((r) => r.evidenceType === LEDGER_COMPANY_EVIDENCE);
     if (!companyRow)
@@ -712,13 +772,17 @@ export class VerifiedSourcesService {
       transactions,
       target: { names: [input.deal.targetName], taxIdLast4: null },
       pulledAt: this.now(),
-      auditLogAvailable: QUICKBOOKS_AUDIT_LOG_AVAILABLE,
-    });
+      // Xero's invoice history is an edit trail; QuickBooks offers none Pactlab has verified (ADR 0078 §8).
+      auditLogAvailable:
+        provider === QUICKBOOKS_PROVIDER
+          ? QUICKBOOKS_AUDIT_LOG_AVAILABLE
+          : input.records.some((r) => r.evidenceType === LEDGER_HISTORY_EVIDENCE),
+    }).map((result) => ({ ...result, detail: inProvidersWords(provider, result.detail) }));
 
     // Each FLAG becomes a buyer-side evidence item a finding can cite, with lineage to the restricted records.
     const flags = results.filter((r) => r.outcome === 'FLAG');
     const evidenceIds = flags.length
-      ? await this.recordResultEvidence(tenant, dealId, connectionId, flags, pullIds, requestId)
+      ? await this.recordResultEvidence(tenant, dealId, connectionId, ledger.label, flags, pullIds, requestId)
       : new Map<string, string>();
     const proposals: ProposedFinding[] = flags.flatMap((result) => {
       const evidenceItemId = evidenceIds.get(result.key);
@@ -730,7 +794,7 @@ export class VerifiedSourcesService {
         {
           domain: 'FINANCIAL',
           title: result.title.slice(0, 160),
-          description: `${result.detail} Read from QuickBooks Online server to server (level 4: pulled from the system of record). A deterministic check (${FORENSICS_VERSION}); what it means is for a person to decide.`,
+          description: `${result.detail} Read from ${ledger.label} server to server (level 4: pulled from the system of record). A deterministic check (${FORENSICS_VERSION}); what it means is for a person to decide.`,
           severity: result.direction === -1 ? 'HIGH' : 'MEDIUM',
           confidence: 'HIGH',
           origin: 'HEURISTIC',
@@ -831,14 +895,14 @@ export class VerifiedSourcesService {
         organizationId: tenant.organizationId,
         dealId,
         connectionId,
-        connectorVersion: found.mode === 'LIVE' ? QUICKBOOKS_LIVE_VERSION : 'quickbooks-fixture-1',
+        connectorVersion: found.mode === 'LIVE' ? QUICKBOOKS_LIVE_VERSION : ledgerOf(found.provider).fixtureVersion,
         idempotencyKey: `verified-pull:${requestId}`,
         requestedBy: tenant.userId,
         correlationId: requestId,
       });
       return { connection: found, runId: requested.run.id };
     });
-    const transport = this.transportFor(connection);
+    const source = this.sourceFor(connection);
     await executeSyncRun(
       this.prisma,
       {
@@ -847,7 +911,7 @@ export class VerifiedSourcesService {
         requestedBy: tenant.userId,
         syncRunId: runId,
       },
-      quickBooksSource(transport),
+      source,
       {
         notifySuccess: false,
         timeoutMs: 120_000,
@@ -869,23 +933,28 @@ export class VerifiedSourcesService {
   }
 
   /** The synthetic company a fixture names, or the live company through the seller's stored grant (refreshed at pull time). */
-  private transportFor(connection: { mode: string; config: unknown; credentialRef: string | null; externalAccountRef: string | null }) {
+  private sourceFor(connection: { provider: string; mode: string; config: unknown; credentialRef: string | null; externalAccountRef: string | null }): EvidenceSource {
+    const company = (connection.config as { company?: unknown } | null)?.company;
+    if (connection.provider === XERO_PROVIDER) {
+      if (connection.mode !== 'FIXTURE' || !isXeroFixtureOrganisation(company))
+        throw refused('UNKNOWN_FIXTURE', 'Not a synthetic Xero organisation.');
+      return xeroSource(new XeroFixtureTransport(company, { now: this.now }));
+    }
     if (connection.mode === 'FIXTURE') {
-      const company = (connection.config as { company?: unknown } | null)?.company;
       if (!isQuickBooksFixtureCompany(company)) throw refused('UNKNOWN_FIXTURE', 'Not a synthetic QuickBooks company.');
-      return new QuickBooksFixtureTransport(company, { now: this.now });
+      return quickBooksSource(new QuickBooksFixtureTransport(company, { now: this.now }));
     }
     const live = this.requireLive();
     if (!connection.credentialRef || !connection.externalAccountRef)
       throw refused('CONSENT_REQUIRED', 'The seller needs to connect QuickBooks again.');
-    return new QuickBooksLiveTransport({
+    return quickBooksSource(new QuickBooksLiveTransport({
       realmId: connection.externalAccountRef,
       environment: live.quickBooks.environment,
       accessToken: quickBooksAccessToken(live.quickBooks, live.secrets, connection.credentialRef, () => this.now().getTime()),
       minorVersion: live.minorVersion,
       now: this.now,
       ...(live.fetch ? { fetch: live.fetch } : {}),
-    });
+    }));
   }
 
   private requireLive() {
@@ -956,6 +1025,7 @@ export class VerifiedSourcesService {
     tenant: TenantContext,
     dealId: string,
     sourceConnectionId: string,
+    ledgerLabel: string,
     flags: readonly ForensicResult[],
     pullIds: readonly string[],
     requestId: string,
@@ -976,7 +1046,7 @@ export class VerifiedSourcesService {
             organizationId: tenant.organizationId,
             dealId,
             provider: VERIFIED_CHECKS_PROVIDER,
-            displayName: 'Forensic checks on QuickBooks Online (verified source)',
+            displayName: `Forensic checks on ${ledgerLabel} (verified source)`,
             mode: 'LIVE',
             credentialRef: null,
             config: { sourceConnectionId },
