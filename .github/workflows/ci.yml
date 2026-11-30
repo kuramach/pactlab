@@ -60,7 +60,9 @@ jobs:
           restore-keys: turbo-${{ runner.os }}-
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm test
+      # At most 4 packages' suites at once on the 4-vCPU runner: turbo's default (10) ran ~10 vitest pools of
+      # PGlite databases together, and whichever test was slowest that minute timed out (2026-11-29/30).
+      - run: pnpm turbo run test --concurrency=4
       - run: pnpm test:fixtures
       - name: Provision runtime database roles (CI only)
         run: |
