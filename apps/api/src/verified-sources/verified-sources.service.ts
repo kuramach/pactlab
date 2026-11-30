@@ -718,7 +718,9 @@ export class VerifiedSourcesService {
     const connectionId = existing?.id ?? input.connectionId;
     const credentialRef = existing?.credentialRef ?? input.credentialRef;
     await xero.secrets.put(credentialRef, JSON.stringify(tokens));
-    if (credentialRef !== input.credentialRef) await destroySecret(xero.secrets, input.credentialRef).catch(() => undefined);
+    if (credentialRef !== input.credentialRef)
+      // silent-ok: the tokens now live under the existing connection's reference; the pending copy is cleanup nobody waits for.
+      await destroySecret(xero.secrets, input.credentialRef).catch(() => undefined);
     if (!existing) {
       try {
         await withTenant(this.prisma, tenant, async (tx) => {
