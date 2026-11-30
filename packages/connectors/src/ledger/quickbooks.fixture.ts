@@ -211,6 +211,19 @@ export function isQuickBooksFixtureCompany(value: unknown): value is QuickBooksF
   return typeof value === 'string' && value in QUICKBOOKS_FIXTURE_COMPANIES;
 }
 
+/**
+ * Invoice revenue by calendar month (YYYY-MM → integer cents) of a synthetic company, so the synthetic bank
+ * feed (T-200d) can deposit what an honest company collects, or less than a cooked ledger claims.
+ */
+export function quickBooksFixtureMonthlyRevenue(company: QuickBooksFixtureCompany): ReadonlyMap<string, number> {
+  const months = new Map<string, number>();
+  for (const row of dataOf(company).Invoice) {
+    const month = row.TxnDate.slice(0, 7);
+    months.set(month, (months.get(month) ?? 0) + Math.round(row.TotalAmt * 100));
+  }
+  return months;
+}
+
 /** A synthetic company's invoices (date, amount, customer), for fixtures that pair with it (the CRM twins, T-200g). */
 export function quickBooksFixtureInvoices(company: QuickBooksFixtureCompany): readonly { readonly txnDate: string; readonly amount: number; readonly customer: string }[] {
   return dataOf(company).Invoice.map((row) => ({ txnDate: row.TxnDate, amount: row.TotalAmt, customer: row.CustomerRef.name }));

@@ -45,6 +45,7 @@ The live examples are on `/design-system`.
 | Jira | `jira` | neutral | yes | [guidelines](https://atlassian.design/foundations/logos/) | 2026-11-30 |
 | Docusign | `docusign` | neutral | name only | [guidelines](https://www.docusign.com/IP/trademark-general) | 2026-11-30 |
 | BoldSign | `boldsign` | neutral | name only | [guidelines](https://boldsign.com/) | 2026-11-30 · **guidelines not confirmed** |
+| Plaid | `plaid` | neutral | name only | [guidelines](https://plaid.com/docs/link/web/) | 2026-11-30 · **guidelines not confirmed** |
 | Stripe | `stripe` | neutral | yes | [guidelines](https://stripe.com/newsroom/information) | 2026-11-30 |
 | QuickBooks | `quickbooks` | official “Connect to QuickBooks”, image to be stored; otherwise neutral | yes | [guidelines](https://developer.intuit.com/app/developer/qbo/docs/go-live/publish-app/technical-requirements) | 2026-11-30 |
 | Xero | `xero` | official “Connect to Xero”, image to be stored; otherwise neutral | yes | [guidelines](https://developer.xero.com/static/otherfiles/xero-app-partner-brand-guidelines.pdf) | 2026-11-30 |

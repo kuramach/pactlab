@@ -11,7 +11,8 @@ import { ApiState } from '../../../_lib/states';
 import { keepParams, pageApiQuery, pagerLinks, readPage } from '../../../../../_components/pager';
 import { CleanTeamCard } from './clean-team-card';
 import { ConfirmationsCard } from './confirmations-card';
-import { connectSynthetic, pullSource, recordNda, releaseNames, revokeSource, startNetSuite, startQuickBooks, withdrawRelease } from './actions';
+import { compareWithBank, connectSynthetic, connectSyntheticBank, pullSource, recordNda, releaseNames, revokeSource, startNetSuite, startQuickBooks, withdrawRelease } from './actions';
+import { BankLinkButton } from './bank-link';
 
 // Per-user data: never prerender.
 export const dynamic = 'force-dynamic';
@@ -33,7 +34,7 @@ export default async function VerifiedSourcesPage({ params, searchParams }: { pa
   const outcome = read('outcome');
   const listed = await apiGet<VerifiedSourcesList>(`/v1/deals/${dealId}/verified-sources`);
   if (listed.kind !== 'ok') return <ApiState result={listed} t={t} />;
-  const { items, liveConsent, netSuiteLiveConsent, canManage } = listed.data;
+  const { items, liveConsent, netSuiteLiveConsent, canManage, bankLink, bankAccountCap, bankAccountsConnected, canTriangulate } = listed.data;
   const chosen = items.find((s) => s.id === read('source')) ?? items[0];
   const bid = read('bid');
   const position = readPage(search);
@@ -56,6 +57,8 @@ export default async function VerifiedSourcesPage({ params, searchParams }: { pa
       <OutcomeBanner outcome={outcome} messages={c.outcomes} t={t} />
 
       {canManage ? <Connect dealId={dealId} live={liveConsent} netSuite={netSuiteLiveConsent} t={t} /> : null}
+      {canManage ? <ConnectBank dealId={dealId} live={bankLink} cap={bankAccountCap} used={bankAccountsConnected} t={t} /> : null}
+      {canTriangulate && items.some((s) => s.kind === 'BANK') ? <Compare dealId={dealId} t={t} /> : null}
 
       {items.length === 0 ? (
         <EmptyState title={c.empty.title} description={canManage ? c.empty.description : `${c.empty.description} ${c.connect.sellerOnly}`} />
@@ -112,6 +115,61 @@ function Connect({ dealId, live, netSuite, t }: { dealId: string; live: boolean;
             ))}
           </div>
         </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function ConnectBank({ dealId, live, cap, used, t }: { dealId: string; live: boolean; cap: number; used: number; t: I18n }) {
+  const c = t.m.verifiedSources.bank;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{c.title}</CardTitle>
+        <CardDescription>
+          {c.help} {t.fill(c.cap, { cap, used })}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4 text-sm">
+        {used >= cap ? <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-amber-950">{t.fill(c.capReached, { cap })}</p> : null}
+        {live ? (
+          used < cap ? <BankLinkButton dealId={dealId} label={c.connect} busyLabel={c.opening} failedLabel={c.openFailed} locale={t.locale} /> : null
+        ) : (
+          <p className="text-muted-foreground">{c.notConfigured}</p>
+        )}
+        <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
+          <span className="font-medium">{c.syntheticTitle}</span>
+          <span className="text-muted-foreground">{c.syntheticHelp}</span>
+          <div className="flex flex-wrap gap-2">
+            {(['northwind-clean', 'northwind-cooked'] as const).map((bank) => (
+              <form key={bank} action={connectSyntheticBank.bind(null, dealId)}>
+                <input type="hidden" name="bank" value={bank} />
+                <Button type="submit" variant="outline" size="sm">
+                  {bank === 'northwind-clean' ? c.clean : c.cooked}
+                </Button>
+              </form>
+            ))}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function Compare({ dealId, t }: { dealId: string; t: I18n }) {
+  const c = t.m.verifiedSources.compare;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{c.title}</CardTitle>
+        <CardDescription>{c.help}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form action={compareWithBank.bind(null, dealId)}>
+          <Button type="submit" variant="outline" size="sm">
+            {c.run}
+          </Button>
+        </form>
       </CardContent>
     </Card>
   );
@@ -218,6 +276,10 @@ function Staged({ dealId, source, view, canManage, t }: { dealId: string; source
           </section>
         ) : null}
 
+        {view.bank ? <BankStaged bank={view.bank} t={t} /> : null}
+
+        {view.kind === 'LEDGER' ? (
+          <>
         <section className="flex flex-col gap-2">
           <h2 className="font-medium">{v.revenueTitle}</h2>
           <ul className="grid gap-1 sm:grid-cols-4">
@@ -287,9 +349,45 @@ function Staged({ dealId, source, view, canManage, t }: { dealId: string; source
           )}
         </section>
 
+          </>
+        ) : null}
+
         {canManage ? <SellerControls dealId={dealId} source={source} view={view} sellerLed={sellerLed} t={t} /> : null}
       </CardContent>
     </Card>
+  );
+}
+
+function BankStaged({ bank, t }: { bank: NonNullable<VerifiedSourceDisclosureView['bank']>; t: I18n }) {
+  const v = t.m.verifiedSources.bank;
+  return (
+    <>
+      <section className="flex flex-col gap-2">
+        <h2 className="font-medium">{v.depositsTitle}</h2>
+        <ul className="grid gap-1 sm:grid-cols-4">
+          {bank.depositsByYear.map((row) => (
+            <li key={row.year} className="rounded-md border border-border px-3 py-2">
+              <span className="text-muted-foreground">{row.year}</span> <span className="font-medium tabular-nums">{t.number(row.amount)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="flex flex-col gap-2">
+        <h2 className="font-medium">{v.accountsTitle}</h2>
+        {bank.accounts.length === 0 ? (
+          <p className="text-muted-foreground">{t.fill(v.accountsHidden, { count: bank.accountCount })}</p>
+        ) : (
+          <ul className="flex flex-col gap-1">
+            {bank.accounts.map((account) => (
+              <li key={account.label}>
+                {account.label}
+                {account.type ? <span className="text-muted-foreground"> · {account.type}</span> : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
   );
 }
 

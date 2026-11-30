@@ -6,11 +6,12 @@
 #   scripts/channel-key.sh live teams      # bot app id, client secret, tenant (Azure Bot; tenant only if single-tenant)
 #   scripts/channel-key.sh live line       # Messaging API token + secret, LINE Login channel id + secret, basic id (@…)
 #   scripts/channel-key.sh live maps       # Google Maps Platform API key (property photos)
+#   scripts/channel-key.sh live plaid      # Plaid client ID and secret (Plaid dashboard → Developers → Keys; Production on live)
 #   scripts/channel-key.sh live <channel> off   # that channel off again (every value becomes `unset`)
 # Values are typed hidden, never saved locally, and reach AWS on stdin only. Uses your AWS sign-in (scripts/aws.sh login).
 set -euo pipefail
 ENV_NAME="${1:?environment: dev, qa, stage or live}"
-CHANNEL="${2:?channel: telegram, push, slack, teams, line or maps}"
+CHANNEL="${2:?channel: telegram, push, slack, teams, line, maps or plaid}"
 MODE="${3:-}"
 case "$ENV_NAME" in live | prod) CDK_ENV=prod; PROFILE=pactlab-prod; HOST=app.pactlab.ai ;; stage) CDK_ENV=stage; PROFILE=pactlab-stage; HOST=app.stage.pactlab.ai ;; dev | qa) CDK_ENV="$ENV_NAME"; PROFILE=pactlab-dev; HOST="app.$ENV_NAME.pactlab.ai" ;; *) echo "Unknown environment '$ENV_NAME'." >&2; exit 2 ;; esac
 export AWS_PROFILE="$PROFILE" AWS_REGION=us-east-2 AWS_PAGER=""
@@ -24,7 +25,9 @@ case "$CHANNEL" in
   teams) NAME=teams; FIELDS=("appId:Azure Bot Microsoft App ID" "appPassword:Azure Bot client secret" "tokenTenant?:Tenant ID (single-tenant bots only; Enter to skip)") ;;
   line) NAME=line; FIELDS=("channelAccessToken:LINE Messaging API long-lived channel access token" "channelSecret:LINE Messaging API channel secret" "loginChannelId:LINE Login channel ID" "loginChannelSecret:LINE Login channel secret" "basicId:LINE Official Account basic ID, with the @") ;;
   maps) NAME=maps; FIELDS=("apiKey:Google Maps Platform API key") ;;
-  *) echo "Unknown channel '$CHANNEL' (telegram, push, slack, teams, line, maps)." >&2; exit 2 ;;
+  # The bank feed (T-200d): paid per connection (Kumar approved 2026-11-29); live takes the Production secret.
+  plaid) NAME=plaid; FIELDS=("clientId:Plaid client ID" "secret:Plaid secret (Production on live, Sandbox elsewhere)") ;;
+  *) echo "Unknown channel '$CHANNEL' (telegram, push, slack, teams, line, maps, plaid)." >&2; exit 2 ;;
 esac
 SECRET="pactlab/${CDK_ENV}/messaging/${NAME}"
 

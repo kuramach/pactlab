@@ -116,3 +116,27 @@ The seller's **Revoke access** revokes the grant at Intuit, destroys the stored 
 - **The address** is the buyer's to source (a bank's published confirmation address, a call to the customer's finance team) and is recorded with where it was found. The seller never sees it; never ask the seller for it.
 - **Clean team.** A member reads clean-team releases only once both the seller and the buyer's deal lead approved them, and only at the LOI stage. If a member says they see nothing: check the card shows them Active, the release is not withdrawn, and the pact is at LOI. Ending a membership closes access on the next read. Every read of clean-team names is in the audit log as `clean_team.read`.
 - Both run on buyer-led pacts only for now; a sale answers `SELLER_LED_NOT_YET`.
+
+# The bank feed: Plaid (T-200d)
+
+The seller connects its business bank through Plaid Link (Transactions and Identity, never Auth: Pactlab never receives an account or routing number). Pactlab pulls up to 730 days of posted transactions server to server; every response is recorded with Plaid's `request_id` and its SHA-256. Accounts are stored by the bank's mask and an HMAC of Plaid's account id, never the id itself; owners' phones, emails and addresses are dropped.
+
+Plaid is paid per connection (Kumar's approval, 2026-11-29: Pay as you go, about $2–6 per pact). Two guards keep it bounded:
+- **Auto-disconnect:** closing the pact (Close tab, or stage CLOSED), withdrawing it (status ARCHIVED, or a no-go at screening), deleting it, or the seller revoking the connection removes the Item at Plaid (`/item/remove`) and destroys its access token. Each removal is a `verified_source.revoked` audit entry saying `removed at Plaid: confirmed` or `not confirmed`.
+- **Spend cap:** a pact connects at most 5 bank accounts by default. An operator changes it per organization (1–25): `PUT /v1/admin/organizations/<org id>/bank-account-cap` with `{"cap": n}` (audited `org.bank_account_cap_set`; `GET` the same path reads it). A Link that would go past the cap is refused before the seller signs in, or, if the bank turns out to hold more accounts than allowed, its Item is removed at Plaid straight away and nothing is kept (`verified_source.connect_refused`).
+
+## Turning the bank feed on in an environment
+1. Plaid grants access (Kumar's checklist, T-198 step D). Sandbox keys work straight away for dev, qa and stage; live needs Production access.
+2. `scripts/channel-key.sh <env> plaid` (hidden input): the client ID and the secret (Production on live). It writes `pactlab/<env>/messaging/plaid` (`clientId`, `secret`; `unset` is off) and restarts the API, which reads them as `PLAID_CLIENT_ID` and `PLAID_SECRET`. `PLAID_ENVIRONMENT` is `production` on live and `sandbox` elsewhere (CDK). A half-set pair stops the API at startup.
+3. The API needs its credential store, as for QuickBooks. Without one, live bank links stay off.
+4. Check: Sources → Verified sources, as a seller contributor, shows **Connect a bank**. To turn it off: `scripts/channel-key.sh <env> plaid off`.
+
+## Comparing with the bank
+The buyer side's **Compare now** compares, by complete calendar quarter inside the span both sides cover:
+- the verified ledger's revenue (QuickBooks, Xero or NetSuite invoices) against every bank deposit except transfers between the company's own accounts;
+- Stripe's billed revenue against the deposits the bank names as Stripe's, allowing up to 3.5% below for Stripe's fees.
+Agreement within 2% in every quarter shows the ledger and the bank feed as **level 5** ("Triangulated: …") while it is the latest result; a mismatch drafts a −1 finding citing both sides for a person to decide. Revenue booked on invoices and cash arriving in the bank can differ honestly by timing at quarter edges; the finding says to ask the seller to reconcile.
+
+## When a bank pull fails
+- `UNAUTHORIZED`: the seller must sign in at their bank again (Plaid `ITEM_LOGIN_REQUIRED`). Ask them to revoke and connect again.
+- "Plaid is still gathering the transactions": the first pull right after Link can come before Plaid has the history; **Pull again** in a few minutes.
