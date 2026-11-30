@@ -176,6 +176,13 @@ export const verifiedSources = {
   form: {
     notFound: 'This link is not valid. Check that you opened the whole link from the email.',
   },
+  rinseCallback: {
+    connected: 'QuickBooks is connected to the pact. You can close this window and go back to Pactlab Rinse.',
+    already: 'This QuickBooks company was already connected to the pact. You can close this window and go back to Pactlab Rinse.',
+    cancelled: 'QuickBooks was not connected: the sign-in at Intuit was cancelled. Start it again from Pactlab Rinse.',
+    expired: 'This QuickBooks sign-in expired or is no longer yours to finish. Start it again from Pactlab Rinse.',
+    failed: 'QuickBooks could not be connected. Nothing changed; try again from Pactlab Rinse in a minute.',
+  },
   empty: {
     title: 'No verified sources yet',
     description: 'When the seller connects its accounting system, its verified records show here.',

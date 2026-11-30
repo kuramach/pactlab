@@ -68,6 +68,18 @@ export interface QuickBooksConsentResult {
   readonly connectionId: string;
 }
 
+/**
+ * Pactlab Rinse (T-200i, ADR 0078 §2): a bound preparer starts the seller's consent at Intuit from the desktop,
+ * for the one pact the binding names. Intuit sends the browser to the Rinse callback page, which relays here.
+ */
+export const startRinseQuickBooksConsentBodySchema = z.strictObject({ bindingId: z.uuid() });
+export type StartRinseQuickBooksConsentBody = z.infer<typeof startRinseQuickBooksConsentBodySchema>;
+
+/** The Rinse callback's answer: nothing of the pact, only whether this company was new to it. */
+export interface RinseQuickBooksConsentResult {
+  readonly outcome: 'CONNECTED' | 'ALREADY_CONNECTED';
+}
+
 export const recordNdaBodySchema = z.strictObject({ signedOn: z.iso.date() });
 export type RecordNdaBody = z.infer<typeof recordNdaBodySchema>;
 

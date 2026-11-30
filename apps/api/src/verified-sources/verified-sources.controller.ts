@@ -9,6 +9,7 @@ import {
   disclosureReleaseBodySchema,
   quickBooksCallbackBodySchema,
   startQuickBooksConsentBodySchema,
+  startRinseQuickBooksConsentBodySchema,
   recordNdaBodySchema,
   verifiedSourceConnectionParamsSchema,
   verifiedSourceParamsSchema,
@@ -22,8 +23,11 @@ import {
   type QuickBooksCallbackBody,
   type RecordNdaBody,
   type StartQuickBooksConsentBody,
+  type StartRinseQuickBooksConsentBody,
 } from '@pactlab/contracts';
 import type { TenantContext } from '@pactlab/domain';
+import { AllowUnscoped, NoDemo, Public, type Principal } from '../auth/auth.guard';
+import { CurrentPrincipal } from '../auth/principal.decorator';
 import { Tenant } from '../auth/tenant.decorator';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { RequestId } from '../deals/request-id.decorator';
@@ -191,5 +195,30 @@ export class VerifiedSourceSignInsController {
     @Body(new ZodValidationPipe(quickBooksCallbackBodySchema)) body: QuickBooksCallbackBody,
   ) {
     return this.service.completeConsent(tenant, body, requestId);
+  }
+}
+
+/**
+ * Pactlab Rinse (T-200i, ADR 0078 §2): a bound preparer connects the seller's QuickBooks from the desktop.
+ * Start runs under the preparer's own session (they hold no membership in the pact's organization); the
+ * callback is relayed by the Rinse callback page, signed out: the signed state is its authentication.
+ */
+@Controller('v1/rinse/verified-sources/quickbooks')
+export class RinseVerifiedSourcesController {
+  constructor(@Inject(VerifiedSourcesService) private readonly service: VerifiedSourcesService) {}
+
+  @AllowUnscoped()
+  @NoDemo()
+  @Post('start')
+  @HttpCode(200)
+  start(@CurrentPrincipal() principal: Principal, @Body(new ZodValidationPipe(startRinseQuickBooksConsentBodySchema)) body: StartRinseQuickBooksConsentBody) {
+    return this.service.startRinseConsent(principal.sessionId, principal.subject, body.bindingId);
+  }
+
+  @Public()
+  @Post('callback')
+  @HttpCode(200)
+  callback(@RequestId() requestId: string, @Body(new ZodValidationPipe(quickBooksCallbackBodySchema)) body: QuickBooksCallbackBody) {
+    return this.service.completeRinseConsent(body, requestId);
   }
 }

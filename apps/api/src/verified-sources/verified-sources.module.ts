@@ -3,7 +3,7 @@ import { DealAccess } from '../deals/deal-access';
 import { CleanTeamService } from './clean-team.service';
 import { CleanTeamController, PublicConfirmationsController, ThirdPartyConfirmationsController } from './confirmations.controller';
 import { ThirdPartyConfirmationsService } from './third-party-confirmations.service';
-import { VerifiedSourceSignInsController, VerifiedSourcesController } from './verified-sources.controller';
+import { RinseVerifiedSourcesController, VerifiedSourceSignInsController, VerifiedSourcesController } from './verified-sources.controller';
 import {
   VERIFIED_SOURCE_DEPENDENCIES,
   VerifiedSourcesService,
@@ -16,7 +16,7 @@ export class VerifiedSourcesModule {
   static register(deps: VerifiedSourceDependencies): DynamicModule {
     return {
       module: VerifiedSourcesModule,
-      controllers: [VerifiedSourcesController, VerifiedSourceSignInsController, CleanTeamController, ThirdPartyConfirmationsController, PublicConfirmationsController],
+      controllers: [VerifiedSourcesController, VerifiedSourceSignInsController, RinseVerifiedSourcesController, CleanTeamController, ThirdPartyConfirmationsController, PublicConfirmationsController],
       providers: [
         VerifiedSourcesService,
         CleanTeamService,

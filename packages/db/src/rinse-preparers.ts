@@ -104,6 +104,24 @@ export const rinsePreparers = {
     return row?.count !== null && row?.count !== undefined;
   },
 
+  /**
+   * The preparer granted QuickBooks from Rinse (T-200i, ADR 0078 §2): the verified source on the bound pact,
+   * created through app_rinse_verified_source_connect only for the preparer's own live binding while they
+   * hold a live session, and audited. A company already connected there is returned as it is. Null when the
+   * binding is not theirs, revoked, or the pact is gone.
+   */
+  async connectVerifiedSource(
+    prisma: PrismaClient,
+    input: { userId: string; bindingId: string; connectionId: string; realmId: string; environment: 'sandbox' | 'production'; requestId: string },
+  ): Promise<{ connectionId: string; organizationId: string; dealId: string; credentialRef: string; created: boolean } | null> {
+    const [row] = await asApp(prisma, (tx) =>
+      tx.$queryRaw<{ connection_id: string; organization_id: string; deal_id: string; credential_ref: string; created: boolean }[]>`
+        SELECT connection_id::text, organization_id::text, deal_id::text, credential_ref, created
+          FROM app_rinse_verified_source_connect(${input.userId}::uuid, ${input.bindingId}::uuid, ${input.connectionId}::uuid, ${input.realmId}, ${input.environment}, ${input.requestId})`,
+    );
+    return row ? { connectionId: row.connection_id, organizationId: row.organization_id, dealId: row.deal_id, credentialRef: row.credential_ref, created: row.created } : null;
+  },
+
   /** Inside the pact's tenant transaction, whichever side syncs: is this binding live for the pact? */
   async bindingLive(tx: TransactionClient, dealId: string, bindingId: string): Promise<boolean> {
     const [row] = await tx.$queryRaw<{ live: boolean }[]>`SELECT app_rinse_binding_live(${dealId}::uuid, ${bindingId}::uuid) AS live`;
