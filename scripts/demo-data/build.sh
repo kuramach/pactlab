@@ -9,6 +9,8 @@
 #      documents/*.md into a PDF, so PDFs match what Pactlab's upload reads.
 #   3. dataroom.py arranges each dataset as a seller's data room (dataroom/,
 #      dataroom.zip) with deliberate intake tests, and adds them to the README.
+#   4. verified-demo-data.ts writes verified-sources/northwind/: the Stripe twins
+#      of the synthetic QuickBooks companies, from the fixture, and a README.
 # Then copy <out_dir>/* over a clone of pactlab-demo-data and open a PR there.
 # Synthetic data only — never edit real data into the generator.
 #
@@ -35,4 +37,6 @@ for d in "$OUT"/*/*/ "$OUT"/*/*/*/; do
 done
 # 3. Arrange each dataset as a seller's data room (dataroom/ and dataroom.zip) for the intake test (T-098).
 python3 "$ROOT/scripts/demo-data/dataroom.py" "$OUT" >/dev/null
+# 4. The verified-sources demo (T-200n): the Stripe twins from the QuickBooks fixture itself, so they never drift.
+(cd "$ROOT/apps/api" && pnpm exec tsx src/ops/verified-demo-data.ts "$OUT" >/dev/null)
 echo "demo data: $n pack/currency folders in $OUT"
