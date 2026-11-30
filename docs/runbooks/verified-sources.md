@@ -1,4 +1,4 @@
-# Verified sources: QuickBooks Online, Xero and NetSuite (T-200, T-200b, T-200e, T-200f, ADR 0078)
+# Verified sources: QuickBooks Online, Xero, NetSuite, HubSpot and Salesforce (T-200, T-200b, T-200e, T-200f, T-200g, ADR 0078)
 
 The seller grants read access to its QuickBooks company; Pactlab pulls it server to server.
 
@@ -35,3 +35,12 @@ The seller's **Revoke access** revokes the grant at Intuit, destroys the stored 
 - If the pull says "No system notes were returned for invoices", the role lacks System Notes for Analytics and REST, or the account has "Log System Notes on Updates Only" on. The edit trail is then unknown, not clean.
 - A NetSuite refresh token lasts seven days; after that a pull fails `UNAUTHORIZED` and the seller connects again (live, T-200k).
 - A query refused with HTTP 400 after a NetSuite release usually means a column was renamed; check `NETSUITE_QUERIES` in `packages/connectors/src/ledger/netsuite.ts` against the Records Catalog.
+
+## CRMs: HubSpot and Salesforce (T-200g)
+- Only the synthetic accounts connect today: HubSpot `wren-clean`, `wren-cooked` (`POST /v1/deals/:dealId/verified-sources/hubspot`, body `{ "portal": … }`) and Salesforce `finch-clean`, `finch-cooked` (`…/salesforce`, body `{ "org": … }`). They pair with the QuickBooks company `northwind-clean`. Live consent is T-200l.
+- **Run checks** on a CRM compares new customers' closed-won by quarter with their first invoices in every verified ledger on the pact (the invoice may fall in the won quarter or the next). With no ledger connected the result is NOT_AVAILABLE; connect the ledger and run checks again.
+- A mismatch is a draft for a person to decide, citing the deals and invoices. Common honest causes to rule out before reading it as inflated bookings: customers billed monthly (the first invoice is a fraction of the deal), account names in the CRM that differ from the customer names in the ledger beyond case, punctuation and legal suffixes, and deals won in a different currency (those read NOT_AVAILABLE, never compared).
+- The two most recent quarters are not compared until the quarter after each has ended, so a fresh win is never a mismatch for want of an invoice.
+- Salesforce has **no read-only scope**: ask the seller for a dedicated integration user whose profile can read Opportunity and Account only. HubSpot asks for `crm.objects.deals.read`, `crm.objects.companies.read` and `oauth`, which are read-only.
+- If a live Salesforce pull fails with HTTP 400 after a release, a field in `SALESFORCE_OPPORTUNITY_QUERY` (`packages/connectors/src/crm/salesforce.ts`) was renamed or is not visible to the integration user's profile; check it with `sobjects/Opportunity/describe`.
+- HubSpot's deal history is kept as each earlier amount, close date and stage, with when and how it was set (`CRM_UI`, `IMPORT`, `API`, …), never who. No check reads it yet.

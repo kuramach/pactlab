@@ -31,6 +31,20 @@ export const connectNetSuiteBodySchema = z.strictObject({
 });
 export type ConnectNetSuiteBody = z.infer<typeof connectNetSuiteBodySchema>;
 
+/** A synthetic HubSpot portal (T-200g, fixture mode); live CRM consent is T-200l. */
+export const connectHubSpotBodySchema = z.strictObject({
+  portal: z.string().min(1).max(60),
+  via: z.enum(['RINSE', 'PACT']).default('PACT'),
+});
+export type ConnectHubSpotBody = z.infer<typeof connectHubSpotBodySchema>;
+
+/** A synthetic Salesforce org (T-200g, fixture mode); live CRM consent is T-200l. */
+export const connectSalesforceBodySchema = z.strictObject({
+  org: z.string().min(1).max(60),
+  via: z.enum(['RINSE', 'PACT']).default('PACT'),
+});
+export type ConnectSalesforceBody = z.infer<typeof connectSalesforceBodySchema>;
+
 /** Start the seller's consent at Intuit (T-200b): Pactlab returns Intuit's sign-in page with a signed state. */
 export const startQuickBooksConsentBodySchema = z.strictObject({ via: z.enum(['RINSE', 'PACT']).default('PACT') });
 export type StartQuickBooksConsentBody = z.infer<typeof startQuickBooksConsentBodySchema>;
@@ -71,7 +85,7 @@ export interface VerifiedSourceView {
   readonly displayName: string;
   readonly mode: 'FIXTURE' | 'LIVE';
   readonly connectedVia: 'RINSE' | 'PACT';
-  /** The provider account (a QuickBooks realm id, a Xero tenant id, a NetSuite account id); never a credential. */
+  /** The provider account (a QuickBooks realm id, a Xero tenant id, a NetSuite account id, a HubSpot portal or Salesforce org id); never a credential. */
   readonly accountRef: string;
   readonly trustLevel: 4;
   readonly trustLabel: string;
@@ -126,6 +140,11 @@ export interface VerifiedSourceDisclosureView {
   readonly releases: readonly DisclosureReleaseView[];
   readonly revoked: { readonly on: string; readonly label: string } | null;
   readonly trust: { readonly level: 4; readonly label: string; readonly triangulated: readonly string[] };
+  /**
+   * What the figures below are: invoiced revenue from a ledger, or closed-won deals from a CRM (T-200g),
+   * by the year of the invoice or of the close.
+   */
+  readonly measure: 'INVOICED_REVENUE' | 'CLOSED_WON';
   /** Aggregates every stage shows. */
   readonly revenueByYear: readonly { readonly year: string; readonly amount: string }[];
   readonly concentration: { readonly customers: number; readonly largest: string; readonly top5: string; readonly top10: string };
