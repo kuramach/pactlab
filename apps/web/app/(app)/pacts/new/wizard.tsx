@@ -19,6 +19,9 @@ import type { PersonaOption } from '../../valuation/_lib/pricing';
 
 export type WizardCopy = Messages['pactWizard'];
 
+/** A link's scheme as a field's placeholder: a format, not copy. */
+const URL_PREFIX = 'https://';
+
 /** The buyer's deal-making style (T-105): the options and the organization default it starts on. */
 export interface PersonaChoice {
   readonly defaultPersona: string;
@@ -247,7 +250,7 @@ function PartyFields({
         <input
           className={inputClass}
           type="url"
-          placeholder="https://"
+          placeholder={URL_PREFIX}
           value={values[key('website')] ?? ''}
           onChange={(event) => set(key('website'), event.target.value)}
         />

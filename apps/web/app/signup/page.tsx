@@ -4,25 +4,14 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { publicEnv } from '../../lib/env';
 import { getSessionContext } from '../../lib/session';
+import { getI18n } from '../../lib/i18n/server';
 import { confirmSignup, startSignup } from './actions';
 
 // Per-request: reads cookies and query state.
 export const dynamic = 'force-dynamic';
 
-const ERRORS: Record<string, string> = {
-  details: 'Fill in your name, your organization (at least 2 characters) and a valid email address.',
-  'sso-work-email': 'Company single sign-on needs your work email address. Use it, or untick SSO to continue with this address and sign in with codes.',
-  code: 'That code did not work. Check it, or start again for a new one.',
-  expired: 'Your sign-up attempt expired. Start again.',
-  unavailable: 'Sign-up is unavailable right now. Try again shortly.',
-  // Promo codes (T-087).
-  'promo-UNKNOWN': 'That promo code isn’t one we know. Check it, or leave it empty to sign up without it.',
-  'promo-INACTIVE': 'That promo code is no longer active. Leave it empty to sign up without it.',
-  'promo-NOT_YET': 'That promo code isn’t active yet. Leave it empty, or try again from its start date.',
-  'promo-EXPIRED': 'That promo code has expired. Leave it empty to sign up without it.',
-  'promo-USED_UP': 'That promo code has been fully used. Leave it empty to sign up without it.',
-  'promo-RATE_LIMITED': 'Too many code attempts from here. Wait an hour, or sign up without a code.',
-};
+/** The command a developer runs locally to read the latest code: a command, not copy. */
+const LOGIN_CODE_COMMAND = 'pnpm login:code';
 
 const inputClass =
   'w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring';
@@ -37,8 +26,10 @@ export default async function SignupPage({
   searchParams: Promise<{ step?: string; error?: string }>;
 }) {
   const params = await searchParams;
+  const t = await getI18n();
+  const c = t.m.auth.signup;
   if ((await getSessionContext()).kind === 'signed-in') redirect('/');
-  const error = params.error ? ERRORS[params.error] : undefined;
+  const error = params.error && Object.hasOwn(c.errors, params.error) ? c.errors[params.error as keyof typeof c.errors] : undefined;
   const step = params.step ?? 'details';
 
   return (
@@ -47,27 +38,27 @@ export default async function SignupPage({
         {step === 'pending' || step === 'ready' ? (
           <>
             <CardHeader>
-              <CardTitle>{step === 'pending' ? 'Thanks — we’re reviewing your organization' : 'Your organization is ready'}</CardTitle>
+              <CardTitle>{step === 'pending' ? c.pendingTitle : c.readyTitle}</CardTitle>
               <CardDescription>
                 {step === 'pending'
-                  ? 'We review new organizations during the pilot. You’ll get an email at the address you used as soon as it’s approved.'
-                  : 'Log in with the email address you used to sign up.'}
+                  ? c.pendingDescription
+                  : c.readyDescription}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Link href="/login" className="text-sm font-medium text-indigo-ink underline">
-                Go to log in
+                {c.goToLogin}
               </Link>
             </CardContent>
           </>
         ) : (
           <>
             <CardHeader>
-              <CardTitle>Create your organization</CardTitle>
+              <CardTitle>{c.title}</CardTitle>
               <CardDescription>
                 {step === 'code'
-                  ? `Enter the 6-digit code we emailed you. It expires in 10 minutes.${publicEnv().NEXT_PUBLIC_APP_ENV === 'local' ? ' (Local development: run pnpm login:code to see it.)' : ''}`
-                  : 'Your team signs in with one-time codes sent to their email. A work or personal address both work.'}
+                  ? `${c.codeDescription}${publicEnv().NEXT_PUBLIC_APP_ENV === 'local' ? ` ${t.fill(c.codeLocal, { command: LOGIN_CODE_COMMAND })}` : ''}`
+                  : c.detailsDescription}
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-5">
@@ -79,7 +70,7 @@ export default async function SignupPage({
               {step === 'code' ? (
                 <form action={confirmSignup} className="flex flex-col gap-3">
                   <label className="flex flex-col gap-1 text-sm font-medium">
-                    6-digit code
+                    {t.m.auth.codeLabel}
                     <input
                       name="code"
                       inputMode="numeric"
@@ -91,43 +82,42 @@ export default async function SignupPage({
                       className={`${inputClass} tracking-[0.4em]`}
                     />
                   </label>
-                  <Button type="submit">Create organization</Button>
+                  <Button type="submit">{c.createOrganization}</Button>
                   <Link href="/signup" className="text-center text-sm underline">
-                    Start again
+                    {c.startAgain}
                   </Link>
                 </form>
               ) : (
                 <form action={startSignup} className="flex flex-col gap-3">
                   <label className="flex flex-col gap-1 text-sm font-medium">
-                    Organization name
+                    {c.organizationName}
                     <input name="organizationName" required minLength={2} maxLength={120} autoComplete="organization" className={inputClass} />
                   </label>
                   <label className="flex flex-col gap-1 text-sm font-medium">
-                    Your name
+                    {c.yourName}
                     <input name="displayName" required maxLength={120} autoComplete="name" className={inputClass} />
                   </label>
                   <label className="flex flex-col gap-1 text-sm font-medium">
-                    Email
+                    {c.email}
                     <input name="email" type="email" required autoComplete="email" className={inputClass} />
                   </label>
                   <label className="flex items-start gap-2 text-sm">
                     <input name="ssoRequested" type="checkbox" className="mt-1" />
                     <span>
-                      We’ll need company single sign-on (SSO) through our identity provider.{' '}
-                      <span className="text-muted-foreground">Company SSO is available on Firm and set up with you on request; until then, codes work.</span>
+                      {c.sso} <span className="text-muted-foreground">{c.ssoHint}</span>
                     </span>
                   </label>
                   <label className="flex flex-col gap-1 text-sm font-medium">
-                    Promo code <span className="font-normal text-muted-foreground">(optional)</span>
+                    {c.promoCode} <span className="font-normal text-muted-foreground">{c.optional}</span>
                     <input name="promoCode" maxLength={40} pattern="[A-Za-z0-9-]{4,40}" autoComplete="off" className={`${inputClass} uppercase`} />
                   </label>
-                  <Button type="submit">Email me a code</Button>
+                  <Button type="submit">{c.emailMeCode}</Button>
                 </form>
               )}
               <p className="text-center text-sm text-muted-foreground">
-                Already have an account?{' '}
+                {c.haveAccount}{' '}
                 <Link href="/login" className="font-medium text-indigo-ink underline">
-                  Log in
+                  {c.logIn}
                 </Link>
               </p>
             </CardContent>

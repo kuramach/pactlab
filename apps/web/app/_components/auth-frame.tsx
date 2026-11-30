@@ -2,6 +2,8 @@ import { Glossed, PactlabLockup, PACTLAB_PROMISE, PACTLAB_TAGLINE } from '@pactl
 import { Compass, Orbit, ShieldCheck, Sparkles } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { themeCss, type ThemeVariables } from '../../lib/brand';
+import { getI18n } from '../../lib/i18n/server';
+import { Slots } from '../(app)/deals/_lib/slots';
 
 /** An organization's own sign-in page (T-123): its name, logo and theme. */
 export interface AuthBrand {
@@ -13,7 +15,7 @@ export interface AuthBrand {
 }
 
 /** The organization's logo, or its name as a wordmark, with Pactlab named beneath. */
-function BrandMark({ brand, onDark }: { brand: AuthBrand; onDark: boolean }) {
+function BrandMark({ brand, onDark, label }: { brand: AuthBrand; onDark: boolean; label: string }) {
   return (
     <span className="flex flex-col gap-1">
       {brand.logoUrl ? (
@@ -23,23 +25,20 @@ function BrandMark({ brand, onDark }: { brand: AuthBrand; onDark: boolean }) {
       ) : (
         <span className="text-2xl font-extrabold tracking-tight">{brand.name}</span>
       )}
-      <span className={onDark ? 'text-xs text-white/60' : 'text-xs text-muted-foreground'}>on Pactlab</span>
+      <span className={onDark ? 'text-xs text-white/60' : 'text-xs text-muted-foreground'}>{label}</span>
     </span>
   );
 }
 
-const PILLARS = [
-  { icon: Sparkles, title: 'AI rigor. Human judgment.', body: 'Every invoice, commit and clause read and cited — every decision signed by a person.' },
-  { icon: Orbit, title: 'A 360° view of the deal', body: 'Revenue, code, delivery, contracts, valuation and human capital in one place.' },
-  { icon: Compass, title: 'Sextant for smart M&A', body: 'Priced risks, scenarios and the purchase-price bridge — tested against the asking price.' },
-  { icon: ShieldCheck, title: 'Security first, built on AWS', body: 'Each organization isolated in the database, every sensitive read audited.' },
-] as const;
+/** The four pillars' icons, by the catalog's `frame.pillars` keys (the words are the reader's). */
+const PILLAR_ICONS = { rigor: Sparkles, view: Orbit, sextant: Compass, security: ShieldCheck } as const;
 
 /**
  * Sign-in, sign-up and organization pages in the website's design: a navy
  * brand panel with the lockup and promises, and the form on white.
  */
-export function AuthFrame({ children, brand }: { children: ReactNode; brand?: AuthBrand }) {
+export async function AuthFrame({ children, brand }: { children: ReactNode; brand?: AuthBrand }) {
+  const c = (await getI18n()).m.auth.frame;
   const css = brand ? themeCss(brand.variables) : null;
   return (
     <main className="grid min-h-screen bg-white lg:grid-cols-[1.05fr_1fr]">
@@ -49,7 +48,7 @@ export function AuthFrame({ children, brand }: { children: ReactNode; brand?: Au
         <div aria-hidden className="pointer-events-none absolute -bottom-40 -left-20 h-96 w-96 rounded-full bg-teal/10 blur-3xl" />
         {brand ? (
           <div className="relative">
-            <BrandMark brand={brand} onDark />
+            <BrandMark brand={brand} onDark label={c.onPactlab} />
           </div>
         ) : (
           <PactlabLockup tone="onDark" className="relative" />
@@ -57,12 +56,15 @@ export function AuthFrame({ children, brand }: { children: ReactNode; brand?: Au
         <div className="relative flex flex-col gap-8">
           <div className="flex flex-col gap-3">
             <p className="text-sm font-bold uppercase tracking-widest text-indigo">
-              Diligence for <Glossed text="M&A" />
+              <Slots text={c.diligenceFor} slots={{ term: <Glossed text="M&A" /> }} />
             </p>
             <h1 className="max-w-md text-4xl font-extrabold leading-tight tracking-tight">{PACTLAB_PROMISE}</h1>
           </div>
           <ul className="grid max-w-xl gap-4 sm:grid-cols-2">
-            {PILLARS.map(({ icon: Icon, title, body }) => (
+            {(Object.keys(PILLAR_ICONS) as (keyof typeof PILLAR_ICONS)[]).map((key) => {
+              const { title, body } = c.pillars[key];
+              const Icon = PILLAR_ICONS[key];
+              return (
               <li key={title} className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/5 p-4">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-indigo/20 text-indigo">
                   <Icon aria-hidden className="h-5 w-5" />
@@ -74,7 +76,8 @@ export function AuthFrame({ children, brand }: { children: ReactNode; brand?: Au
                   <Glossed text={body} />
                 </span>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </div>
         <p className="relative text-sm text-white/50">
@@ -84,7 +87,7 @@ export function AuthFrame({ children, brand }: { children: ReactNode; brand?: Au
       <section className="flex flex-col items-center justify-center gap-8 bg-mist p-6 sm:p-10">
         {brand ? (
           <div className="lg:hidden">
-            <BrandMark brand={brand} onDark={false} />
+            <BrandMark brand={brand} onDark={false} label={c.onPactlab} />
           </div>
         ) : (
           <PactlabLockup className="lg:hidden" />
