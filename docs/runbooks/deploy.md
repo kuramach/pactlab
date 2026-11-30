@@ -41,7 +41,9 @@ active credentials resolve to a different account.
 6. Dispatch the release workflow for the tag; an authorized reviewer approves
    the GitHub Environment gate.
 7. The workflow runs the one-off migration task first; non-zero exit stops the
-   release. Then application rollout with health checks and bake alarms.
+   release. Then the rolling update, with health checks and deployment alarms;
+   the workflow waits through the bake and says which alarm rolled it back, if
+   one did ([rollback.md](rollback.md)).
 8. Record environment, tag, SHA, digests, diff, run URL, operator, approver,
    timestamps, migration result and outcome in the deployment log.
 
@@ -59,3 +61,28 @@ the operator steps are in `docs/runbooks/environments.md`.
 Live scans uploads with GuardDuty Malware Protection for S3 (T-103) and refuses
 to start without it; the deploy that brings it is described in
 `docs/runbooks/malware-scanning.md`.
+
+## What users see during a deploy (T-205, ADR 0079)
+
+A deploy is a rolling update: new tasks start beside the old ones and take
+traffic once they pass their health checks; the old ones then drain for 60
+seconds (stage and live) before they stop. Nobody is signed out (sessions are
+cookies) and nothing is down.
+
+- **Working in an open tab:** pages keep working. The web image carries the
+  previous three releases' page files, so a tab loaded before the deploy still
+  loads its chunks. Its next click to another page is a full page load of the
+  new release (Next.js's deployment id).
+- **The banner:** within a few minutes, a small notice says "A new version of
+  Pactlab is ready. Refresh". It never reloads by itself, so a half-filled form
+  is never lost; the person refreshes when ready.
+- **A button pressed on an old page** (a Server Action the new release no longer
+  has): "Pactlab was updated: refresh", with nothing saved, instead of an error.
+- **An upload or a long answer in flight** finishes: the old task keeps serving
+  it while it drains. An upload cut off anyway is tried once more, with a note
+  saying so.
+- **Background jobs:** the old worker finishes its current job (up to two
+  minutes); a job cut short is picked up again by the new worker.
+- **If the release misbehaves:** ECS rolls it back by itself within minutes
+  (deployment alarms); users see at most a few errors before the old release is
+  serving again.

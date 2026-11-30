@@ -110,6 +110,7 @@ Never weaken these rules to pass a test or accelerate a demo.
 - Propagate stale state when evidence or accepted findings change.
 - **Imports are deterministic, in every pack (ADR 0042).** The AI proposes structure only (header, layout, columns, line kinds) and a person confirms it; code reads every value; a confirmed format is saved and reused with no AI; every import target feeds a versioned metric calculator whose missing figures name the import they need. A new pack is not done without its calculator.
 - **One approved pattern per kind of UI (Kumar, 2026-11-25).** Before building a UI element, check `docs/ui-patterns.md`. If the pattern is approved there, build from its shared component, unchanged; never a look-alike, and never a local restyle. A new pattern is approved by Kumar first, then added there. `apps/web/lib/ui-patterns.test.ts` enforces the step panel.
+- **Third-party buttons are the provider's own (Kumar, 2026-11-30, T-203).** Every connect, sign-in, install or open button for a provider renders through `ProviderButton` (`@pactlab/ui`) in that provider's brand. A new connector ships with its provider's brand row and official button, verified from the provider's guidelines (`PROVIDER_BRANDS`; `packages/connectors/src/providers.test.ts` fails CI without one).
 - Ask before changing settled architecture or adding a paid dependency.
 
 ## Testing principles

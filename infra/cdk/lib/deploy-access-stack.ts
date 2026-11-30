@@ -142,6 +142,19 @@ export class PactlabEnvironmentDeployAccessStack extends Stack {
         resources: ['server', 'web'].map((image) => arn('ecr', `repository/pactlab-${environment}-${image}`)),
       }),
     );
+    // Hot deploys (T-205): the web image carries the previous releases' page files, so the deploy pulls the image the web runs now.
+    this.role.addToPolicy(new iam.PolicyStatement({ sid: 'PullPreviousWeb', actions: ['ecr:GetDownloadUrlForLayer'], resources: [arn('ecr', `repository/pactlab-${environment}-web`)] }));
+    // Every release's image tags, newest first, so rollback.yml can find the previous one without a build (T-205).
+    this.role.addToPolicy(
+      new iam.PolicyStatement({
+        sid: 'ReleaseHistory',
+        actions: ['ssm:GetParameter', 'ssm:PutParameter'],
+        resources: [`arn:${this.partition}:ssm:${this.region}:${account}:parameter/pactlab/${environment}/releases`],
+      }),
+    );
+    // The deploy waits through the bake and names the deployment alarm that rolled it back (T-205). Read only; CloudWatch
+    // has no resource-level permission for DescribeAlarms.
+    this.role.addToPolicy(new iam.PolicyStatement({ sid: 'ReadDeploymentAlarms', actions: ['cloudwatch:DescribeAlarms'], resources: ['*'] }));
     // One-off tasks (migrate, seed) and the rollout wait; only on this environment's cluster.
     const cluster = arn('ecs', `cluster/pactlab-${environment}`);
     this.role.addToPolicy(

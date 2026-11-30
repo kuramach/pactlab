@@ -69,6 +69,7 @@ export const documents: Localized<typeof source> = {
     pageOf: 'Seite {page} von {count}',
   },
   uploader: {
+    retrying: 'Der Upload wurde unterbrochen (Pactlab wird eventuell gerade aktualisiert). Noch ein Versuch…',
     status: {
       ready: 'Bereit zum Hochladen',
       uploading: 'Wird hochgeladen…',

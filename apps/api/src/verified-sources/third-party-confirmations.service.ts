@@ -30,10 +30,15 @@ import {
   type PrismaClient,
   type TransactionClient,
 } from '@pactlab/db';
+import { defaultDirectionFor } from '@pactlab/connectors';
 import {
+  CONFIRMATION_DECLINED_SIGNAL,
+  CONFIRMATION_DISAGREED_SIGNAL,
+  CONFIRMATION_TOLERANCE,
   THIRD_PARTY_CONFIRMATION_EVIDENCE,
   THIRD_PARTY_CONFIRMATION_PROVIDER,
   canonicalJson,
+  confirmationOutcome,
   confirmationExpiry,
   confirmationStatus,
   isCounterpartyRole,
@@ -44,11 +49,13 @@ import {
   type ConfirmationStatus,
   type DealRole,
   type NormalizedEvidence,
+  type ProposedFinding,
   type ProviderResponse,
   type TenantContext,
 } from '@pactlab/domain';
 import { DealAccess } from '../deals/deal-access';
 import { resolveEmailLocale, type EmailLocale } from '../email-login/email-catalog';
+import { FindingsService } from '../findings/findings.service';
 import { PRISMA } from '../tokens';
 import { CONFIRMATION_COPY, confirmationDate, confirmationQuestion } from './confirmation-copy';
 import { VERIFIED_SOURCE_DEPENDENCIES, type VerifiedSourceDependencies } from './verified-sources.service';
@@ -83,6 +90,7 @@ export class ThirdPartyConfirmationsService {
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(DealAccess) private readonly access: DealAccess,
     @Inject(VERIFIED_SOURCE_DEPENDENCIES) private readonly deps: VerifiedSourceDependencies,
+    @Inject(FindingsService) private readonly findings: FindingsService,
   ) {
     this.now = deps.now ?? (() => new Date());
   }
@@ -295,6 +303,46 @@ export class ThirdPartyConfirmationsService {
       return stale.filter((r) => r.status === 'ANSWERED').map((r) => r.id);
     });
     for (const id of pending) await this.recordEvidence(tenant, dealId, id, requestId);
+    await this.draftMissing(tenant, dealId, requestId);
+  }
+
+  /** Answers recorded as evidence whose draft could not be written then (the requester could not draft). */
+  private async draftMissing(tenant: TenantContext, dealId: string, requestId: string): Promise<void> {
+    const ids = await withTenant(this.prisma, tenant, async (tx) => {
+      // bounded: a pact's answered requests that did not agree; a handful at most.
+      const rows = await tx.thirdPartyConfirmation.findMany({
+        where: { dealId, status: 'ANSWERED', answer: { in: ['DISAGREED', 'DECLINED'] }, evidenceItemId: { not: null } },
+        select: { id: true },
+        take: 50,
+      });
+      if (!rows.length) return [];
+      // bounded: at most one draft per row above.
+      const drafted = await tx.finding.findMany({
+        where: { dealId, fingerprint: { in: rows.map((r) => fingerprintOf(r.id)) } },
+        select: { fingerprint: true },
+      });
+      const done = new Set(drafted.map((f) => f.fingerprint));
+      return rows.filter((r) => !done.has(fingerprintOf(r.id))).map((r) => r.id);
+    });
+    for (const id of ids) await this.draft(tenant, dealId, id, requestId);
+  }
+
+  /**
+   * A disagreeing answer (beyond the tolerance) or a decline becomes a cited buyer-side draft (T-200m); a person
+   * decides what it means. Idempotent per request by its fingerprint. A caller who may not draft leaves it for
+   * the next buyer-side read by someone who may.
+   */
+  private async draft(tenant: TenantContext, dealId: string, confirmationId: string, requestId: string): Promise<void> {
+    const row = await withTenant(this.prisma, tenant, (tx) => this.row(tx, dealId, confirmationId));
+    if (row.status !== 'ANSWERED' || !row.answer || !row.evidenceItemId) return;
+    const proposal = confirmationDraft(row);
+    if (!proposal) return;
+    try {
+      await this.findings.recordProposals(tenant, dealId, [proposal], { kind: 'SYSTEM', component: CONNECTOR_VERSION }, requestId);
+    } catch (error) {
+      // handled: the draft is written on the next buyer-side read by someone who may draft (draftMissing).
+      if (!(error instanceof ForbiddenException) && !(error instanceof NotFoundException)) throw error;
+    }
   }
 
   /**
@@ -393,6 +441,7 @@ export class ThirdPartyConfirmationsService {
       await this.event(tx, tenant, dealId, row.id, 'EVIDENCE_RECORDED');
       await this.audit(tx, tenant, dealId, 'third_party_confirmation.evidence_recorded', `${row.id} · evidence ${item.id}`, requestId);
     });
+    await this.draft(tenant, dealId, row.id, requestId);
   }
 
   // ---------------------------------------------------------------- helpers
@@ -507,4 +556,60 @@ export class ThirdPartyConfirmationsService {
     }
     return role;
   }
+}
+
+const fingerprintOf = (confirmationId: string) => `confirmation:${confirmationId}`;
+
+const KIND_WORDS: Record<ConfirmationKind, string> = {
+  BANK_BALANCE: 'balance',
+  CUSTOMER_REVENUE: 'revenue',
+};
+
+/** The draft an answer asks for, or none (an agreement, or a figure within the tolerance). */
+export function confirmationDraft(row: Row): ProposedFinding | null {
+  if (!row.answer || !row.evidenceItemId) return null;
+  const outcome = confirmationOutcome({
+    statedAmount: row.statedAmount.toString(),
+    answer: row.answer as ConfirmationAnswer,
+    answerAmount: row.answerAmount?.toString() ?? null,
+  });
+  if (outcome.kind !== 'DISAGREED' && outcome.kind !== 'DECLINED') return null;
+  const signal = outcome.kind === 'DISAGREED' ? CONFIRMATION_DISAGREED_SIGNAL : CONFIRMATION_DECLINED_SIGNAL;
+  const direction = defaultDirectionFor(THIRD_PARTY_CONFIRMATION_EVIDENCE, signal) ?? (outcome.kind === 'DISAGREED' ? -1 : 0);
+  const what = KIND_WORDS[row.kind as ConfirmationKind];
+  const when =
+    row.kind === 'BANK_BALANCE' ? `at ${isoDay(row.asOf)}` : `from ${isoDay(row.periodStart)} to ${isoDay(row.periodEnd)}`;
+  const stated = `${row.currency} ${row.statedAmount.toString()}`;
+  const title =
+    outcome.kind === 'DISAGREED'
+      ? `${row.counterpartyName} did not confirm the stated ${what}`
+      : `${row.counterpartyName} declined to confirm the stated ${what}`;
+  const description =
+    outcome.kind === 'DISAGREED'
+      ? `Asked to confirm ${stated} ${when}, ${row.counterpartyName} answered ${row.currency} ${row.answerAmount?.toString() ?? ''} directly to the buyer: a difference of ${row.currency} ${outcome.difference}${outcome.share ? ` (${outcome.share}% of the stated figure)` : ''}, beyond the ${Number(CONFIRMATION_TOLERANCE) * 100}% tolerance.`
+      : `Asked to confirm ${stated} ${when}, ${row.counterpartyName} declined to answer. The figure stays unconfirmed by the counterparty; follow it up another way.`;
+  return {
+    domain: 'FINANCIAL',
+    title: title.slice(0, 160),
+    description: `${description} An independent confirmation answered on Pactlab's own form (level 4); what it means is for a person to decide.`,
+    severity: outcome.kind === 'DISAGREED' ? 'HIGH' : 'MEDIUM',
+    confidence: 'HIGH',
+    origin: 'HEURISTIC',
+    fingerprint: fingerprintOf(row.id),
+    evidence: [
+      {
+        evidenceItemId: row.evidenceItemId,
+        documentCitation: null,
+        commitSha: null,
+        toolName: 'pactlab-confirmations',
+        toolVersion: CONNECTOR_VERSION,
+        rulesetVersion: null,
+        path: null,
+        lineStart: null,
+        lineEnd: null,
+      },
+    ],
+    pricedRisk: null,
+    direction: direction === 1 ? 0 : direction,
+  };
 }

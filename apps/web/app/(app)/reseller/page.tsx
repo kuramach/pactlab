@@ -1,5 +1,5 @@
 import type { CertificationView, Page, ResellerCustomerView, ResellerLedgerLineView, ResellerPayoutView, ResellerPortalView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, PageHeader } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, PageHeader, ProviderButton } from '@pactlab/ui';
 import { getI18n } from '../../../lib/i18n/server';
 import { keepParams, Pager, pageApiQuery, pagerLinks, readPage } from '../../_components/pager';
 import { CopyButton } from '../_lib/copy-button';
@@ -142,7 +142,7 @@ export default async function ResellerPortal({ searchParams }: { searchParams: P
           {me.connect.ready ? <p>{words.payouts.connected}</p> : me.connect.connected ? (
             <div className="flex flex-wrap items-center gap-2"><span>{words.payouts.pending}</span><form action={refreshConnect}><Button size="sm" variant="outline" type="submit">{words.payouts.refresh}</Button></form></div>
           ) : (
-            <form action={connectPayouts}><Button type="submit" disabled={!me.agreement.accepted}>{words.payouts.connect}</Button></form>
+            <form action={connectPayouts}><ProviderButton type="submit" provider="stripe" action="connect" disabled={!me.agreement.accepted} label={words.payouts.connect} locale={t.locale} /></form>
           )}
           {payouts.kind === 'ok' && payouts.data.items.length > 0 ? (
             <ul className="divide-y divide-border">

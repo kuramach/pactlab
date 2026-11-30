@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
+import { ciTimeouts } from '@pactlab/config/vitest';
 
 export default defineConfig({
-  test: { include: ['lib/**/*.test.ts'], environment: 'node' },
+  test: { ...ciTimeouts, include: ['lib/**/*.test.ts'], environment: 'node' },
 });

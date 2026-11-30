@@ -1,4 +1,10 @@
 import type { FindingDomain, ValuationDirection } from '@pactlab/domain';
+import {
+  CONFIRMATION_AGREED_SIGNAL,
+  CONFIRMATION_DECLINED_SIGNAL,
+  CONFIRMATION_DISAGREED_SIGNAL,
+  THIRD_PARTY_CONFIRMATION_EVIDENCE,
+} from '@pactlab/domain';
 import { CODE_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE, ISSUE_LINK_EVIDENCE_TYPE, PULL_REQUEST_EVIDENCE_TYPE, REPOSITORY_HEAD_EVIDENCE_TYPE } from './github/evidence';
 import { DELIVERY_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE, JIRA_ISSUE_EVIDENCE_TYPE, JIRA_SPRINT_EVIDENCE_TYPE } from './jira/evidence';
 import { DEPENDENCY_ALERT_EVIDENCE_TYPE } from './mcp/evidence-types';
@@ -347,6 +353,20 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
   ],
   [FINTECH_LOAN_EVIDENCE_TYPE]: [{ signal: 'allowance-shortfall', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'PRICED_TERM' }],
   [FINTECH_AML_ALERT_EVIDENCE_TYPE]: [{ signal: 'unreviewed-alerts', findingDomain: 'REGULATORY', defaultDirection: -1, channel: 'PRICED_TERM' }],
+  // An independent confirmation's answer (T-200h, T-200m): the counterparty answered the buyer directly.
+  [THIRD_PARTY_CONFIRMATION_EVIDENCE]: [
+    // Its own figure differs from the one the seller's records state, beyond the stated tolerance.
+    { signal: CONFIRMATION_DISAGREED_SIGNAL, findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    {
+      signal: CONFIRMATION_DECLINED_SIGNAL,
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A decline says nothing about the figure; it leaves it unconfirmed, for a person to follow up another way.',
+    },
+    // An agreement confirms the figure in the buyer's confirmation pass; it never raises the price.
+    { signal: CONFIRMATION_AGREED_SIGNAL, findingDomain: 'FINANCIAL', defaultDirection: 1, channel: 'CONFIRMATION' },
+  ],
   [CONFIRMATION_FIGURE_EVIDENCE_TYPE]: [
     { signal: CONFIRMATION_INCONSISTENT_SIGNAL, findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
     { signal: CONFIRMATION_FOOTING_SIGNAL, findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
@@ -767,6 +787,7 @@ export const ADAPTER_EVIDENCE_TYPES = [
   CRM_DEAL_EVIDENCE,
   CRM_DEAL_HISTORY_EVIDENCE,
   FORENSIC_RESULT_EVIDENCE_TYPE,
+  THIRD_PARTY_CONFIRMATION_EVIDENCE,
   REPOSITORY_HEAD_EVIDENCE_TYPE,
   CODE_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE,
   PULL_REQUEST_EVIDENCE_TYPE,

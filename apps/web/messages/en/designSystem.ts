@@ -28,4 +28,8 @@ export const designSystem = {
   stepBody: 'What this step shows, in a sentence or two.',
   emptyTitle: 'Empty state',
   emptyDescription: 'Used when a list has no rows the viewer is permitted to see.',
+  providerButtons: 'Third-party connect buttons',
+  providerButtonsDescription: 'Each provider’s own button or brand, from PROVIDER_BRANDS (T-203); see docs/ui-patterns.md.',
+  providerConnect: 'Connect {provider}',
+  onDark: 'On a dark surface',
 };

@@ -1,5 +1,5 @@
 import type { CleanTeamView, ThirdPartyConfirmationsList, VerifiedSourceDisclosureView, VerifiedSourcesList, VerifiedSourceView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ProviderButton } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { I18n } from '../../../../../../lib/i18n';
@@ -86,22 +86,22 @@ function Connect({ dealId, live, netSuite, hubSpot, salesforce, t }: { dealId: s
           <div className="flex flex-wrap gap-2">
             {live ? (
               <form action={startQuickBooks.bind(null, dealId)}>
-                <Button type="submit">{c.quickBooks}</Button>
+                <ProviderButton type="submit" provider="quickbooks" action="connect" label={c.quickBooks} locale={t.locale} />
               </form>
             ) : null}
             {netSuite ? (
               <form action={startNetSuite.bind(null, dealId)}>
-                <Button type="submit">{c.netSuite}</Button>
+                <ProviderButton type="submit" provider="netsuite" action="connect" label={c.netSuite} locale={t.locale} />
               </form>
             ) : null}
             {hubSpot ? (
               <form action={startCrm.bind(null, dealId, 'hubspot')}>
-                <Button type="submit">{c.hubSpot}</Button>
+                <ProviderButton type="submit" provider="hubspot" action="connect" label={c.hubSpot} locale={t.locale} />
               </form>
             ) : null}
             {salesforce ? (
               <form action={startCrm.bind(null, dealId, 'salesforce')}>
-                <Button type="submit">{c.salesforce}</Button>
+                <ProviderButton type="submit" provider="salesforce" action="connect" label={c.salesforce} locale={t.locale} />
               </form>
             ) : null}
           </div>

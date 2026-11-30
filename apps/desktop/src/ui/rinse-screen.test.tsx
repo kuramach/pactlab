@@ -46,4 +46,17 @@ describe('the Rinse screens (T-178)', () => {
     expect(signedIn).toContain('Signed in to OneDrive as dana@harbourlane.example');
     expect(signedIn).toContain('Upload the finished set to OneDrive');
   });
+
+  it('signs in to a drive with the provider’s own button, from the shared brand table (T-203)', () => {
+    const set = new RinseSet({ name: 'Harbour Lane (synthetic)', companyType: 'MULTIFAMILY', currency: 'USD', preparer: PREPARER, converter: new LinesConverter() });
+    const screen = (kind: 'ONEDRIVE' | 'GOOGLE_DRIVE' | 'BOX') => renderToStaticMarkup(<RinseScreen name="Harbour Lane (synthetic)" view={set.view()} running={false} destination={{ kind, signedInAs: null }} />);
+    const onedrive = screen('ONEDRIVE');
+    expect(onedrive).toContain('data-provider="onedrive"');
+    expect(onedrive).toContain('Sign in with Microsoft');
+    expect(onedrive).toContain('aria-label="Sign in with Microsoft: Sign in to OneDrive"');
+    // Microsoft's dark variant on Rinse's dark bench.
+    expect(onedrive).toContain('background-color:#2F2F2F');
+    expect(screen('GOOGLE_DRIVE')).toContain('data-provider="google-drive"');
+    expect(screen('BOX')).toContain('data-provider="box"');
+  });
 });

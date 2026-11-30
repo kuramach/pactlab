@@ -218,6 +218,58 @@ describe('PostgreSQL row-level security', () => {
       ).rejects.toThrow(/no access/);
       await expect(resolveJobContext(db.prisma, { ...job(a), dealId: b.dealId })).rejects.toThrow(/no access/);
     });
+
+    describe('a pact guest (ADR 0014)', () => {
+      const guest = async (tenant: SyntheticTenant, status: 'ACTIVE' | 'REVOKED' = 'ACTIVE') => {
+        const userId = newId();
+        await db.owner.query(`INSERT INTO users (id, auth0_subject, display_name) VALUES ($1, $2, 'Guest seller (synthetic)')`, [userId, `pactlab|${userId}`]);
+        await db.owner.query(
+          `INSERT INTO deal_memberships (id, organization_id, deal_id, user_id, role, status) VALUES ($1, $2, $3, $4, 'TARGET_CONTRIBUTOR', $5)`,
+          [newId(), tenant.organizationId, tenant.dealId, userId, status],
+        );
+        return userId;
+      };
+
+      it('runs a job on their pact as GUEST, scoped to that pact only (allow)', async () => {
+        const userId = await guest(a);
+        await expect(resolveJobContext(db.prisma, { ...job(a), requestedBy: userId })).resolves.toEqual({
+          organizationId: a.organizationId,
+          userId,
+          organizationRole: 'GUEST',
+          dealIds: [a.dealId],
+        });
+      });
+
+      it('is refused on another pact of the same organization (deny)', async () => {
+        const userId = await guest(a);
+        const otherDealId = newId();
+        await db.owner.query(
+          `INSERT INTO deals (id, organization_id, name, target_name, transaction_type, created_by, updated_at)
+           VALUES ($1, $2, 'Project Other', 'Other Target Software', 'PRIVATE_ACQUIRER', $3, now())`,
+          [otherDealId, a.organizationId, a.userId],
+        );
+        await expect(resolveJobContext(db.prisma, { ...job(a, otherDealId), requestedBy: userId })).rejects.toThrow(/no access/);
+      });
+
+      it('is refused once their pact membership is revoked (deny)', async () => {
+        const userId = await guest(a, 'REVOKED');
+        await expect(resolveJobContext(db.prisma, { ...job(a), requestedBy: userId })).rejects.toThrow(/no access/);
+      });
+
+      it("is refused in another organization, on its pact or naming their own (deny)", async () => {
+        const userId = await guest(b);
+        await expect(resolveJobContext(db.prisma, { ...job(a), requestedBy: userId })).rejects.toThrow(/no access/);
+        await expect(resolveJobContext(db.prisma, { ...job(a), dealId: b.dealId, requestedBy: userId })).rejects.toThrow(/no access/);
+      });
+
+      it('a member whose organization membership is suspended is not demoted to a guest (deny)', async () => {
+        const userId = newId();
+        await db.owner.query(`INSERT INTO users (id, auth0_subject, display_name) VALUES ($1, $2, 'Suspended member (synthetic)')`, [userId, `auth0|${userId}`]);
+        await db.owner.query(`INSERT INTO organization_memberships (id, organization_id, user_id, role, status) VALUES ($1, $2, $3, 'MEMBER', 'SUSPENDED')`, [newId(), a.organizationId, userId]);
+        await db.owner.query(`INSERT INTO deal_memberships (id, organization_id, deal_id, user_id, role) VALUES ($1, $2, $3, $4, 'ANALYST')`, [newId(), a.organizationId, a.dealId, userId]);
+        await expect(resolveJobContext(db.prisma, { ...job(a), requestedBy: userId })).rejects.toThrow(/no access/);
+      });
+    });
   });
 
   describe('files', () => {

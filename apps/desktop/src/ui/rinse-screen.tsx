@@ -1,4 +1,4 @@
-import { Button } from '@pactlab/ui';
+import { Button, ProviderButton, type ProviderId } from '@pactlab/ui';
 import { formsFor, type RinseGap } from '@pactlab/domain';
 import type { FileView, RinseSet } from '../engine/rinse-set';
 import { FlaskMark, type FlaskState } from './flask-mark';
@@ -30,6 +30,9 @@ export interface DestinationChoice {
 
 export const DESTINATION_LABELS: Readonly<Record<DestinationKind, string>> = { FOLDER: 'A folder', ONEDRIVE: 'OneDrive', GOOGLE_DRIVE: 'Google Drive', BOX: 'Box' };
 
+/** A drive's sign-in is its provider's own button (T-203), drawn from the same brand table as the web app. */
+export const DESTINATION_PROVIDERS: Readonly<Record<Exclude<DestinationKind, 'FOLDER'>, ProviderId>> = { ONEDRIVE: 'onedrive', GOOGLE_DRIVE: 'google-drive', BOX: 'box' };
+
 /** Ready to upload: the set is clean, and a cloud destination is signed in. */
 export const canUpload = (ready: boolean, destination: DestinationChoice) => ready && (destination.kind === 'FOLDER' || destination.signedInAs !== null);
 
@@ -59,7 +62,7 @@ function Destination({ destination, actions }: { destination: DestinationChoice;
               </Button>
             </>
           ) : (
-            <Button onClick={() => actions.onSignIn?.(cloud)}>Sign in to {DESTINATION_LABELS[cloud]}</Button>
+            <ProviderButton theme="dark" provider={DESTINATION_PROVIDERS[cloud]} action="sign-in" label={`Sign in to ${DESTINATION_LABELS[cloud]}`} onClick={() => actions.onSignIn?.(cloud)} />
           )}
           <p className="w-full">
             Your own {DESTINATION_LABELS[cloud]} sign-in, not your Pactlab login. The set is written to your account from this machine; Pactlab never gets access to your drive.

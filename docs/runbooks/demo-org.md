@@ -39,6 +39,13 @@ Every tab of every demo pact has synthetic data (2026-11-09).
   - **Recorded once:** the people are pseudonymised (`kafka-dev-…`, `kafka-jira-…`; no names, emails or handles), and the record date is in the sources' names.
   - **Never refreshed:** neither the demo nor its refresh calls GitHub or Jira.
   - **Re-recording** is a deliberate, reviewed change. Set `GITHUB_TOKEN` (read-only, public repositories), then run `pnpm --filter @pactlab/api exec tsx ../../packages/connectors/scripts/record-kafka-snapshot.ts`.
+- **Cooked books demo (synthetic)** and **Clean books demo (synthetic)** (T-200n, with the Software pack): verified sources and forensics (ADR 0078).
+  - **On each:** the demo seller, a guest, connects a synthetic QuickBooks company (`northwind-cooked` or `northwind-clean`, pulled through the fixture transport); the buyer imports its Stripe twin and runs forensics.
+  - **Cooked:** company age, posting lag (one per year), identity, first digits, round amounts, smooth series, duplicate numbers and the Stripe mismatch, each one cited draft for the buyer to review. Nothing is accepted.
+  - **Clean:** no drafts, and revenue at level 5, "Revenue verified against Stripe".
+  - **The defects and drafts** are the table in [verified-sources.md](verified-sources.md#the-cooked-books-demo-t-200c); the Stripe files are in `kuramach/pactlab-demo-data` under `verified-sources/northwind/`.
+  - **Not in the report on a re-run:** like the other pacts they are matched by name, but skipped without a line.
+  - **Dated:** the company-age draft stops firing once the synthetic company file is 12 months old (September 2027).
 - **Organization-wide:** entered comparables for every pack, and an executive report plus a pact report in Reports.
 
 ## Run

@@ -1,12 +1,17 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
+import { readDeploymentId } from './deployment-id';
 
 // Monorepo: configuration lives in the root .env (see .env.example).
 const rootEnv = new URL('../../.env', import.meta.url);
 if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
 
+// Version skew (T-205): a tab from another build hard-navigates instead of mixing builds.
+const deploymentId = readDeploymentId(new URL('./.deployment-id', import.meta.url));
+
 const nextConfig: NextConfig = {
+  ...(deploymentId ? { deploymentId } : {}),
   reactStrictMode: true,
   poweredByHeader: false,
   // The dev server would otherwise write AGENTS.md / CLAUDE.md into this app on every start.

@@ -22,6 +22,13 @@ export const notices = {
     title: 'This pact’s live period ended on {date}.',
     body: 'It is read-only now: everything can still be read and exported, but nothing can change.',
   },
+  newVersion: {
+    label: 'A new version of Pactlab',
+    ready: 'A new version of Pactlab is ready.',
+    updated: 'Pactlab was updated while this page was open, so that action could not run. Refresh, then try it again.',
+    refresh: 'Refresh',
+    note: 'Nothing reloads by itself: finish what you are typing first.',
+  },
   pastDue: {
     label: 'Payment past due',
     title: 'Your Pactlab payment is past due.',
