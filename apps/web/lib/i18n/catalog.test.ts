@@ -9,7 +9,8 @@ const at = (value: unknown, path: string): unknown =>
     .split('.')
     .reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], value);
 
-describe('the app catalogs (T-172)', () => {
+// Walks every key of four full catalogs; on a busy CI runner it took 5.4 s against the 5 s default (2026-11-30).
+describe('the app catalogs (T-172)', { timeout: 30_000 }, () => {
   it('has a complete catalog for every language, with the same placeholders (T-173)', () => {
     // Every language the app knows, offered or not: a catalog behind the pilot flag must still be whole, so enabling it is a config flip.
     for (const locale of APP_LOCALES) {
