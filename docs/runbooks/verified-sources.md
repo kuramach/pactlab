@@ -84,7 +84,10 @@ The seller's **Revoke access** revokes the grant at Intuit, destroys the stored 
 - Each pull reads invoice history for the 50 most recently changed invoices and records an issue naming how many it read. If Xero rate-limits the history read, the pull still succeeds with fewer; **Pull again** later reads the same invoices.
 
 ## NetSuite (T-200f)
-- Only the synthetic accounts connect today (`heron-clean`, `heron-cooked`, `POST /v1/deals/:dealId/verified-sources/netsuite`). Live NetSuite consent is T-200k.
+- The synthetic accounts connect with `POST /v1/deals/:dealId/verified-sources/netsuite` (`heron-clean`, `heron-cooked`). Live consent (T-200k) is built but **off until the sandbox confirmations in ADR 0078 (slice 3c) are done**. To turn it on in an environment:
+  1. Kumar creates Pactlab's integration record in NetSuite (OAuth 2.0, Authorization Code Grant, confidential client, scope **REST Web Services** only) with the redirect URI `https://<app host>/settings/verified-sources/netsuite/callback` exactly, after checking the SuiteCloud partner terms and any cost.
+  2. Set `NETSUITE_CLIENT_ID` and `NETSUITE_CLIENT_SECRET` on the API (Secrets Manager values when deployed). `unset` counts as not set; a half-set pair stops the API at startup, by design. A credential store must be configured.
+  3. "Connect NetSuite" then shows on the pact's Verified sources page for the seller's party.
 - Company age reads NOT_AVAILABLE on every NetSuite source: NetSuite states no account creation date. That is expected, not a failure.
 - NetSuite has **no read-only scope**. Pactlab asks for `rest_webservices` only and reads through four constant SuiteQL SELECTs. What Pactlab can read is the role the seller grants, so ask the seller's NetSuite administrator for a dedicated role, never Administrator:
   - Setup: **REST Web Services** and **Log in using OAuth 2.0 Access Tokens** (the levels NetSuite requires for them); **SuiteAnalytics Workbook** if NetSuite asks for it (Oracle's REST prerequisites list it);
@@ -93,7 +96,8 @@ The seller's **Revoke access** revokes the grant at Intuit, destroys the stored 
   - nothing at Create, Edit or Full on any record, and never **OAuth 2.0 Authorized Applications Management** (NetSuite then refuses REST access through OAuth 2.0).
   The exact permission names are confirmed in a sandbox in T-200k before live is enabled.
 - If the pull says "No system notes were returned for invoices", the role lacks System Notes for Analytics and REST, or the account has "Log System Notes on Updates Only" on. The edit trail is then unknown, not clean.
-- A NetSuite refresh token lasts seven days; after that a pull fails `UNAUTHORIZED` and the seller connects again (live, T-200k).
+- A NetSuite refresh token lasts seven days; after that **Pull again** answers "Connect NetSuite again" (`CONSENT_REQUIRED`), the sync run is FAILED, and the seller signs in again from the same page. Whether to move to OAuth 2.0 client credentials instead is still Kumar's decision.
+- Revoking calls NetSuite's revoke endpoint with the stored refresh token and destroys the credential; the audit event says whether NetSuite confirmed it. If it says "not confirmed", ask the seller's NetSuite administrator to revoke Pactlab's authorization in NetSuite (the exact menu is to be confirmed in the sandbox).
 - A query refused with HTTP 400 after a NetSuite release usually means a column was renamed; check `NETSUITE_QUERIES` in `packages/connectors/src/ledger/netsuite.ts` against the Records Catalog.
 
 ## CRMs: HubSpot and Salesforce (T-200g)

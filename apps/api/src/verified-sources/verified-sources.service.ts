@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import {
   ForbiddenException,
   Inject,
@@ -49,6 +49,14 @@ import {
   NETSUITE_FIXTURE_VERSION,
   NETSUITE_PROVIDER,
   NetSuiteFixtureTransport,
+  NETSUITE_LIVE_VERSION,
+  NetSuiteError,
+  NetSuiteLiveTransport,
+  NetSuiteOAuthError,
+  netSuiteAccessToken,
+  netSuitePkce,
+  storedNetSuiteRefreshToken,
+  type NetSuiteOAuth,
   XERO_FIXTURE_ORGANISATIONS,
   XERO_FIXTURE_VERSION,
   XERO_PROVIDER,
@@ -75,10 +83,14 @@ import type {
   DisclosureCounterparty,
   DisclosureReleaseBody,
   DisclosureReleaseView,
+  NetSuiteCallbackBody,
+  NetSuiteConsentResult,
+  NetSuiteConsentStart,
   QuickBooksCallbackBody,
   QuickBooksConsentResult,
   QuickBooksConsentStart,
   RecordNdaBody,
+  StartNetSuiteConsentBody,
   StartQuickBooksConsentBody,
   VerifiedSourceDisclosureView,
   VerifiedSourcesList,
@@ -147,21 +159,39 @@ export interface VerifiedSourceDependencies {
     /** The HTTP client for QuickBooks reads (tests replay through it; never a live call in CI). */
     readonly fetch?: typeof fetch;
   } | null;
+  /**
+   * Live NetSuite consent (T-200k, ADR 0078 §2): Pactlab's integration record, the credential store the
+   * seller's tokens live in, and where NetSuite sends the seller back. Absent, only the synthetic accounts connect.
+   */
+  readonly netSuite?: {
+    readonly oauth: NetSuiteOAuth;
+    readonly secrets: SecretStore;
+    /** Signs the OAuth state; never sent anywhere. */
+    readonly stateSecret: string;
+    /** The web origin; NetSuite's registered callback is `<origin>/settings/verified-sources/netsuite/callback`. */
+    readonly webOrigin: string;
+    /** The HTTP client for SuiteQL reads (tests replay through it; never a live call in CI). */
+    readonly fetch?: typeof fetch;
+  } | null;
 }
 
 /** Intuit's one registered callback for every verified-source sign-in. */
 export const QUICKBOOKS_CALLBACK_PATH = '/settings/verified-sources/quickbooks/callback';
+/** NetSuite's registered callback (the integration record's redirect URI). */
+export const NETSUITE_CALLBACK_PATH = '/settings/verified-sources/netsuite/callback';
 const STATE_TTL_MS = 10 * 60_000;
 
 /** The signed OAuth state of a verified-source sign-in: who, which pact, how, until when (ADR 0038 v2 format, kind VERIFIED_SOURCE). */
 interface ConsentState {
   readonly k: 'VERIFIED_SOURCE';
-  readonly p: 'quickbooks';
+  readonly p: 'quickbooks' | 'netsuite';
   readonly o: string;
   readonly u: string;
   readonly d: string;
   readonly v: 'RINSE' | 'PACT';
   readonly e: number;
+  /** NetSuite only: the nonce the PKCE verifier is derived from server side; never the verifier itself. */
+  readonly n?: string;
 }
 
 /** The buyer-side connection that holds forensic results as evidence a finding can cite. */
@@ -300,10 +330,7 @@ export class VerifiedSourcesService {
     return this.connectFixture(tenant, dealId, XERO_PROVIDER, body.organisation, XERO_FIXTURE_ORGANISATIONS[body.organisation].tenantId, body.via, requestId);
   }
 
-  /**
-   * A synthetic NetSuite account (T-200f). Live NetSuite consent (the integration record, the seller's
-   * role, the registered callback) is T-200k; until then only the fixture connects.
-   */
+  /** A synthetic NetSuite account (T-200f). A live account connects only through the seller's consent at NetSuite (startNetSuiteConsent). */
   async connectNetSuite(
     tenant: TenantContext,
     dealId: string,
@@ -402,7 +429,7 @@ export class VerifiedSourcesService {
     await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
     const live = this.requireLive();
     const expires = this.now().getTime() + STATE_TTL_MS;
-    const state = this.signState({ k: 'VERIFIED_SOURCE', p: 'quickbooks', o: tenant.organizationId, u: tenant.userId, d: dealId, v: body.via, e: expires });
+    const state = this.signState({ k: 'VERIFIED_SOURCE', p: 'quickbooks', o: tenant.organizationId, u: tenant.userId, d: dealId, v: body.via, e: expires }, live.stateSecret);
     let authorizeUrl: string;
     try {
       authorizeUrl = await live.quickBooks.authorizeUrl(this.callbackUrl(), state);
@@ -435,7 +462,7 @@ export class VerifiedSourcesService {
     requestId: string,
   ): Promise<QuickBooksConsentResult> {
     const live = this.requireLive();
-    const state = this.readState(body.state);
+    const state = this.readState(body.state, 'quickbooks', live.stateSecret);
     if (!state || state.o !== tenant.organizationId || state.u !== tenant.userId)
       throw refused('CONSENT_EXPIRED', 'This QuickBooks sign-in expired or was started by someone else. Start it again from the pact.');
     const dealId = state.d;
@@ -448,14 +475,110 @@ export class VerifiedSourcesService {
         throw refused('CONSENT_REFUSED', 'Intuit did not accept this sign-in. Start it again from the pact.');
       throw refused('QUICKBOOKS_UNAVAILABLE', 'Intuit could not be reached. Nothing changed; try again in a minute.');
     }
+    const connectionId = await this.keepLiveGrant(tenant, dealId, {
+      provider: QUICKBOOKS_PROVIDER,
+      displayName: 'QuickBooks Online (verified source)',
+      accountRef: body.realmId,
+      config: { environment: live.quickBooks.environment },
+      via: state.v,
+      grant: JSON.stringify(tokens),
+      secrets: live.secrets,
+    }, requestId);
+    return { dealId, connectionId };
+  }
+
+  /**
+   * The seller signs in at NetSuite (T-200k): its consent page for REST web services, with a state signed to
+   * this person, pact and way in. The PKCE verifier is derived server side from the state's nonce and a
+   * server secret: never stored, never in the state or the URL; only the challenge goes to the browser, and
+   * the verifier only to NetSuite's token endpoint.
+   */
+  async startNetSuiteConsent(
+    tenant: TenantContext,
+    dealId: string,
+    body: StartNetSuiteConsentBody,
+    requestId: string,
+  ): Promise<NetSuiteConsentStart> {
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
+    const live = this.requireNetSuite();
+    const expires = this.now().getTime() + STATE_TTL_MS;
+    const nonce = randomBytes(18).toString('base64url');
+    const pkce = netSuitePkce(this.netSuiteVerifier(live.stateSecret, nonce));
+    const state = this.signState({ k: 'VERIFIED_SOURCE', p: 'netsuite', o: tenant.organizationId, u: tenant.userId, d: dealId, v: body.via, e: expires, n: nonce }, live.stateSecret);
+    const authorizeUrl = live.oauth.authorizeUrl(this.netSuiteCallbackUrl(), state, pkce.challenge);
+    await withTenant(this.prisma, tenant, (tx) =>
+      appendAuditEvent(tx, {
+        organizationId: tenant.organizationId,
+        dealId,
+        actorUserId: tenant.userId,
+        action: 'verified_source.connect_started',
+        targetType: 'deal',
+        targetId: `${dealId} · netsuite · ${body.via}`,
+        outcome: 'SUCCEEDED',
+        requestId,
+      }),
+    );
+    return { authorizeUrl, expiresAt: new Date(expires).toISOString() };
+  }
+
+  /**
+   * NetSuite sent the seller back: the state must be this person's, unexpired and for a pact where they are
+   * still the seller's party. The code is exchanged, with the verifier derived again, on the account the
+   * redirect's `company` names (NetSuite accepts a code once); the tokens go only to the credential store; the
+   * first pull runs at once.
+   */
+  async completeNetSuiteConsent(
+    tenant: TenantContext,
+    body: NetSuiteCallbackBody,
+    requestId: string,
+  ): Promise<NetSuiteConsentResult> {
+    const live = this.requireNetSuite();
+    const state = this.readState(body.state, 'netsuite', live.stateSecret);
+    const expired = () => refused('CONSENT_EXPIRED', 'This NetSuite sign-in expired or was started by someone else. Start it again from the pact.');
+    if (!state || !state.n || state.o !== tenant.organizationId || state.u !== tenant.userId) throw expired();
+    const dealId = state.d;
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connected', requestId);
+    const verifier = this.netSuiteVerifier(live.stateSecret, state.n);
+    const accountId = body.company.toUpperCase();
+    let tokens;
+    try {
+      tokens = await live.oauth.exchangeCode(accountId, body.code, this.netSuiteCallbackUrl(), verifier);
+    } catch (error) {
+      if (error instanceof NetSuiteOAuthError && error.reason === 'REVOKED')
+        throw refused('CONSENT_REFUSED', 'NetSuite did not accept this sign-in. Start it again from the pact.');
+      throw refused('NETSUITE_UNAVAILABLE', 'NetSuite could not be reached. Nothing changed; try again in a minute.');
+    }
+    const connectionId = await this.keepLiveGrant(tenant, dealId, {
+      provider: NETSUITE_PROVIDER,
+      displayName: 'NetSuite (verified source)',
+      accountRef: accountId,
+      config: {},
+      via: state.v,
+      grant: JSON.stringify(tokens),
+      secrets: live.secrets,
+    }, requestId);
+    return { dealId, connectionId };
+  }
+
+  /**
+   * A live grant into the credential store, on the pact's existing live connection to that account or a new
+   * one. The grant is never returned, logged or audited. The first pull runs at once; its failure stays on its
+   * sync run, shown on the Sources page with Pull again.
+   */
+  private async keepLiveGrant(
+    tenant: TenantContext,
+    dealId: string,
+    grant: { provider: string; displayName: string; accountRef: string; config: Record<string, string>; via: 'RINSE' | 'PACT'; grant: string; secrets: SecretStore },
+    requestId: string,
+  ): Promise<string> {
     const existing = await withTenant(this.prisma, tenant, async (tx) =>
       (await verifiedSources.list(tx, dealId)).find(
-        (row) => row.provider === QUICKBOOKS_PROVIDER && row.mode === 'LIVE' && row.externalAccountRef === body.realmId && row.revokedAt === null,
+        (row) => row.provider === grant.provider && row.mode === 'LIVE' && row.externalAccountRef === grant.accountRef && row.revokedAt === null,
       ) ?? null,
     );
     const connectionId = existing?.id ?? newId();
     const credentialRef = existing?.credentialRef ?? `secretref:${tenant.organizationId}/${dealId}/verified-source/${connectionId}`;
-    await live.secrets.put(credentialRef, JSON.stringify(tokens));
+    await grant.secrets.put(credentialRef, grant.grant);
     if (!existing) {
       try {
         await withTenant(this.prisma, tenant, async (tx) => {
@@ -463,13 +586,13 @@ export class VerifiedSourcesService {
             id: connectionId,
             organizationId: tenant.organizationId,
             dealId,
-            provider: QUICKBOOKS_PROVIDER,
-            displayName: 'QuickBooks Online (verified source)',
+            provider: grant.provider,
+            displayName: grant.displayName,
             mode: 'LIVE',
             credentialRef,
-            config: { environment: live.quickBooks.environment },
-            externalAccountRef: body.realmId,
-            connectedVia: state.v,
+            config: grant.config,
+            externalAccountRef: grant.accountRef,
+            connectedVia: grant.via,
             rinseBindingId: null,
             createdBy: tenant.userId,
           });
@@ -486,7 +609,7 @@ export class VerifiedSourcesService {
         });
       } catch (error) {
         // handled: the grant is destroyed so nothing usable is left, and the error reaches the callback page.
-        await destroySecret(live.secrets, credentialRef).catch(() => undefined);
+        await destroySecret(grant.secrets, credentialRef).catch(() => undefined);
         throw error;
       }
     }
@@ -495,7 +618,7 @@ export class VerifiedSourcesService {
     } catch {
       // handled: the connection exists and the pull's failure is on its sync run, shown on the Sources page with Pull again.
     }
-    return { dealId, connectionId };
+    return connectionId;
   }
 
   async pull(
@@ -505,7 +628,16 @@ export class VerifiedSourcesService {
     requestId: string,
   ): Promise<VerifiedSourceView> {
     await this.requireSellerParty(tenant, dealId, 'verified_source.pulled', requestId);
-    await this.runPull(tenant, dealId, connectionId, requestId);
+    try {
+      await this.runPull(tenant, dealId, connectionId, requestId);
+    } catch (error) {
+      // The sync run already says FAILED; the seller is told what to do. A NetSuite refresh token lasts seven days.
+      if (error instanceof NetSuiteError && error.code === 'UNAUTHORIZED')
+        throw refused('CONSENT_REQUIRED', 'NetSuite refused the connection: the sign-in lapsed after seven days, or the role changed. Connect NetSuite again.');
+      if (error instanceof NetSuiteError && (error.code === 'UNAVAILABLE' || error.code === 'RATE_LIMITED'))
+        throw refused('NETSUITE_UNAVAILABLE', 'NetSuite could not be reached. Nothing changed; try again in a minute.');
+      throw error;
+    }
     return this.viewOne(tenant, dealId, connectionId);
   }
 
@@ -519,12 +651,18 @@ export class VerifiedSourcesService {
     await withTenant(this.prisma, tenant, async (tx) => {
       const connection = await this.verifiedConnection(tx, dealId, connectionId);
       if (connection.revokedAt) return;
-      // A live grant is revoked at Intuit and its stored credential destroyed; a fixture holds none.
-      let intuit: 'confirmed' | 'not confirmed' | null = null;
+      // A live grant is revoked at the provider and its stored credential destroyed; a fixture holds none.
+      let atProvider: string | null = null;
       if (connection.provider === QUICKBOOKS_PROVIDER && connection.mode === 'LIVE' && connection.credentialRef && this.deps.live) {
         const live = this.deps.live;
         const token = await storedQuickBooksRefreshToken(live.secrets, connection.credentialRef);
-        intuit = token && (await live.quickBooks.revoke(token)) ? 'confirmed' : 'not confirmed';
+        atProvider = `revoked at Intuit: ${token && (await live.quickBooks.revoke(token)) ? 'confirmed' : 'not confirmed'}`;
+        await destroySecret(live.secrets, connection.credentialRef);
+      }
+      if (connection.provider === NETSUITE_PROVIDER && connection.mode === 'LIVE' && connection.credentialRef && connection.externalAccountRef && this.deps.netSuite) {
+        const live = this.deps.netSuite;
+        const token = await storedNetSuiteRefreshToken(live.secrets, connection.credentialRef);
+        atProvider = `revoked at NetSuite: ${token && (await live.oauth.revoke(connection.externalAccountRef, token)) ? 'confirmed' : 'not confirmed'}`;
         await destroySecret(live.secrets, connection.credentialRef);
       }
       await verifiedSources.revoke(tx, connectionId, tenant.userId);
@@ -534,7 +672,7 @@ export class VerifiedSourcesService {
         actorUserId: tenant.userId,
         action: 'verified_source.revoked',
         targetType: 'connection',
-        targetId: intuit ? `${connectionId} · revoked at Intuit: ${intuit}` : connectionId,
+        targetId: atProvider ? `${connectionId} · ${atProvider}` : connectionId,
         outcome: 'SUCCEEDED',
         requestId,
       });
@@ -672,6 +810,7 @@ export class VerifiedSourcesService {
     return {
       items: await Promise.all(ids.map((id) => this.viewOne(tenant, dealId, id))),
       liveConsent: this.deps.live != null,
+      netSuiteLiveConsent: this.deps.netSuite != null,
       canManage: isSellerParty(role, initiatedBy),
     };
   }
@@ -1134,7 +1273,7 @@ export class VerifiedSourcesService {
         organizationId: tenant.organizationId,
         dealId,
         connectionId,
-        connectorVersion: found.mode === 'LIVE' ? QUICKBOOKS_LIVE_VERSION : sourceOf(found.provider).fixtureVersion,
+        connectorVersion: found.mode !== 'LIVE' ? sourceOf(found.provider).fixtureVersion : found.provider === NETSUITE_PROVIDER ? NETSUITE_LIVE_VERSION : QUICKBOOKS_LIVE_VERSION,
         idempotencyKey: `verified-pull:${requestId}`,
         requestedBy: tenant.userId,
         correlationId: requestId,
@@ -1190,9 +1329,19 @@ export class VerifiedSourcesService {
       return xeroSource(new XeroFixtureTransport(company, { now: this.now }));
     }
     if (connection.provider === NETSUITE_PROVIDER) {
-      if (connection.mode !== 'FIXTURE' || !isNetSuiteFixtureAccount(company))
-        throw refused('UNKNOWN_FIXTURE', 'Not a synthetic NetSuite account.');
-      return netSuiteSource(new NetSuiteFixtureTransport(company, { now: this.now }));
+      if (connection.mode === 'FIXTURE') {
+        if (!isNetSuiteFixtureAccount(company)) throw refused('UNKNOWN_FIXTURE', 'Not a synthetic NetSuite account.');
+        return netSuiteSource(new NetSuiteFixtureTransport(company, { now: this.now }));
+      }
+      const live = this.requireNetSuite();
+      if (!connection.credentialRef || !connection.externalAccountRef)
+        throw refused('CONSENT_REQUIRED', 'The seller needs to connect NetSuite again.');
+      return netSuiteSource(new NetSuiteLiveTransport({
+        accountId: connection.externalAccountRef,
+        accessToken: netSuiteAccessToken(live.oauth, live.secrets, connection.credentialRef, connection.externalAccountRef, () => this.now().getTime()),
+        now: this.now,
+        ...(live.fetch ? { fetch: live.fetch } : {}),
+      }));
     }
     if (connection.mode === 'FIXTURE') {
       if (!isQuickBooksFixtureCompany(company)) throw refused('UNKNOWN_FIXTURE', 'Not a synthetic QuickBooks company.');
@@ -1218,24 +1367,40 @@ export class VerifiedSourcesService {
     return live;
   }
 
+  private requireNetSuite() {
+    const live = this.deps.netSuite;
+    if (!live)
+      throw refused('LIVE_CONSENT_NOT_CONFIGURED', 'NetSuite sign-in is not set up for this environment yet.');
+    return live;
+  }
+
   private callbackUrl(): string {
     return `${this.requireLive().webOrigin.replace(/\/$/, '')}${QUICKBOOKS_CALLBACK_PATH}`;
   }
 
-  private stateMac(payload: string): string {
-    return createHmac('sha256', this.requireLive().stateSecret).update(`verified-source-state:v2:${payload}`).digest('base64url');
+  private netSuiteCallbackUrl(): string {
+    return `${this.requireNetSuite().webOrigin.replace(/\/$/, '')}${NETSUITE_CALLBACK_PATH}`;
   }
 
-  private signState(state: ConsentState): string {
+  /** A NetSuite sign-in's PKCE verifier: only Pactlab, holding the secret, can derive it from the state's nonce. */
+  private netSuiteVerifier(secret: string, nonce: string): string {
+    return createHmac('sha384', secret).update(`verified-source-pkce:v1:${nonce}`).digest('base64url');
+  }
+
+  private stateMac(payload: string, secret: string): string {
+    return createHmac('sha256', secret).update(`verified-source-state:v2:${payload}`).digest('base64url');
+  }
+
+  private signState(state: ConsentState, secret: string): string {
     const payload = Buffer.from(JSON.stringify(state)).toString('base64url');
-    return `${payload}.${this.stateMac(payload)}`;
+    return `${payload}.${this.stateMac(payload, secret)}`;
   }
 
-  /** The state when its signature holds and it has not expired; null otherwise (never a reason why). */
-  private readState(text: string): ConsentState | null {
+  /** The state when its signature holds, it is for this provider and it has not expired; null otherwise (never a reason why). */
+  private readState(text: string, provider: ConsentState['p'], secret: string): ConsentState | null {
     const [payload, signature, ...rest] = text.split('.');
     if (!payload || !signature || rest.length > 0) return null;
-    const expected = Buffer.from(this.stateMac(payload));
+    const expected = Buffer.from(this.stateMac(payload, secret));
     const given = Buffer.from(signature);
     if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
     let state: ConsentState;
@@ -1244,7 +1409,8 @@ export class VerifiedSourcesService {
     } catch {
       return null;
     }
-    if (state.k !== 'VERIFIED_SOURCE' || state.p !== 'quickbooks' || typeof state.e !== 'number' || state.e < this.now().getTime()) return null;
+    if (state.k !== 'VERIFIED_SOURCE' || state.p !== provider || typeof state.e !== 'number' || state.e < this.now().getTime()) return null;
+    if (state.n !== undefined && (typeof state.n !== 'string' || !/^[A-Za-z0-9_-]{24}$/.test(state.n))) return null;
     if (typeof state.d !== 'string' || (state.v !== 'PACT' && state.v !== 'RINSE')) return null;
     return state;
   }

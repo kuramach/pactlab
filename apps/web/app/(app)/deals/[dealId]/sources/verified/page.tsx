@@ -11,7 +11,7 @@ import { ApiState } from '../../../_lib/states';
 import { keepParams, pageApiQuery, pagerLinks, readPage } from '../../../../../_components/pager';
 import { CleanTeamCard } from './clean-team-card';
 import { ConfirmationsCard } from './confirmations-card';
-import { connectSynthetic, pullSource, recordNda, releaseNames, revokeSource, startQuickBooks, withdrawRelease } from './actions';
+import { connectSynthetic, pullSource, recordNda, releaseNames, revokeSource, startNetSuite, startQuickBooks, withdrawRelease } from './actions';
 
 // Per-user data: never prerender.
 export const dynamic = 'force-dynamic';
@@ -33,7 +33,7 @@ export default async function VerifiedSourcesPage({ params, searchParams }: { pa
   const outcome = read('outcome');
   const listed = await apiGet<VerifiedSourcesList>(`/v1/deals/${dealId}/verified-sources`);
   if (listed.kind !== 'ok') return <ApiState result={listed} t={t} />;
-  const { items, liveConsent, canManage } = listed.data;
+  const { items, liveConsent, netSuiteLiveConsent, canManage } = listed.data;
   const chosen = items.find((s) => s.id === read('source')) ?? items[0];
   const bid = read('bid');
   const position = readPage(search);
@@ -55,7 +55,7 @@ export default async function VerifiedSourcesPage({ params, searchParams }: { pa
       </div>
       <OutcomeBanner outcome={outcome} messages={c.outcomes} t={t} />
 
-      {canManage ? <Connect dealId={dealId} live={liveConsent} t={t} /> : null}
+      {canManage ? <Connect dealId={dealId} live={liveConsent} netSuite={netSuiteLiveConsent} t={t} /> : null}
 
       {items.length === 0 ? (
         <EmptyState title={c.empty.title} description={canManage ? c.empty.description : `${c.empty.description} ${c.connect.sellerOnly}`} />
@@ -73,7 +73,7 @@ export default async function VerifiedSourcesPage({ params, searchParams }: { pa
   );
 }
 
-function Connect({ dealId, live, t }: { dealId: string; live: boolean; t: I18n }) {
+function Connect({ dealId, live, netSuite, t }: { dealId: string; live: boolean; netSuite: boolean; t: I18n }) {
   const c = t.m.verifiedSources.connect;
   return (
     <Card>
@@ -82,10 +82,19 @@ function Connect({ dealId, live, t }: { dealId: string; live: boolean; t: I18n }
         <CardDescription>{c.help}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
-        {live ? (
-          <form action={startQuickBooks.bind(null, dealId)}>
-            <Button type="submit">{c.quickBooks}</Button>
-          </form>
+        {live || netSuite ? (
+          <div className="flex flex-wrap gap-2">
+            {live ? (
+              <form action={startQuickBooks.bind(null, dealId)}>
+                <Button type="submit">{c.quickBooks}</Button>
+              </form>
+            ) : null}
+            {netSuite ? (
+              <form action={startNetSuite.bind(null, dealId)}>
+                <Button type="submit">{c.netSuite}</Button>
+              </form>
+            ) : null}
+          </div>
         ) : (
           <p className="text-muted-foreground">{c.notConfigured}</p>
         )}

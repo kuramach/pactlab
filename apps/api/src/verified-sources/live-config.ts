@@ -1,4 +1,4 @@
-import { QuickBooksOAuth, type SecretStore } from '@pactlab/connectors';
+import { NetSuiteOAuth, QuickBooksOAuth, type SecretStore } from '@pactlab/connectors';
 import type { VerifiedSourceDependencies } from './verified-sources.service';
 
 /**
@@ -29,6 +29,26 @@ export function quickBooksLive(
   return {
     quickBooks: new QuickBooksOAuth({ clientId, clientSecret, environment, ...(context.fetch ? { fetch: context.fetch } : {}) }),
     minorVersion,
+    secrets: context.secrets,
+    stateSecret: context.stateSecret,
+    webOrigin: context.webOrigin,
+  };
+}
+
+/**
+ * Live NetSuite consent (T-200k): Pactlab's integration record from the validated configuration
+ * (`NETSUITE_CLIENT_ID`, `NETSUITE_CLIENT_SECRET`, both or neither in `packages/config`). Without a
+ * credential store it stays off, as QuickBooks does.
+ */
+export function netSuiteLive(
+  config: { readonly NETSUITE_CLIENT_ID?: string | undefined; readonly NETSUITE_CLIENT_SECRET?: string | undefined },
+  context: { readonly secrets: SecretStore | undefined; readonly webOrigin: string; readonly stateSecret: string; readonly fetch?: typeof fetch },
+): VerifiedSourceDependencies['netSuite'] {
+  const clientId = config.NETSUITE_CLIENT_ID;
+  const clientSecret = config.NETSUITE_CLIENT_SECRET;
+  if (!clientId || !clientSecret || !context.secrets) return null;
+  return {
+    oauth: new NetSuiteOAuth({ clientId, clientSecret, ...(context.fetch ? { fetch: context.fetch } : {}) }),
     secrets: context.secrets,
     stateSecret: context.stateSecret,
     webOrigin: context.webOrigin,

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { MemorySecretStore } from '../credentials';
 import { LEDGER_COMPANY_EVIDENCE, LEDGER_TRANSACTION_EVIDENCE, sha256 } from './quickbooks';
@@ -5,7 +6,7 @@ import { LEDGER_HISTORY_EVIDENCE } from './xero';
 import { NETSUITE_QUERIES, NetSuiteError, netSuiteHostLabel, normalizeNetSuitePage, normalizeSubsidiaries, normalizeSystemNotes, pullNetSuite, type NetSuiteTransport } from './netsuite';
 import { NetSuiteFixtureTransport } from './netsuite.fixture';
 import { NetSuiteLiveTransport } from './netsuite.live';
-import { NetSuiteOAuth, netSuiteAccessToken, netSuitePkce } from './netsuite.oauth';
+import { NetSuiteOAuth, netSuiteAccessToken, netSuitePkce, storedNetSuiteRefreshToken } from './netsuite.oauth';
 
 const now = () => new Date('2026-11-29T12:00:00Z');
 const page = (items: object[], hasMore = false) => JSON.stringify({ links: [], count: items.length, hasMore, offset: 0, totalResults: items.length, items });
@@ -112,6 +113,21 @@ describe('NetSuite consent', () => {
       }) as unknown as typeof fetch,
     });
   const state = 's'.repeat(32);
+
+  it('keeps a given PKCE verifier (derived server side) and refuses one outside RFC 7636', () => {
+    const verifier = 'v'.repeat(43);
+    expect(netSuitePkce(verifier)).toEqual({ verifier, challenge: createHash('sha256').update(verifier).digest('base64url') });
+    expect(() => netSuitePkce('short')).toThrow(NetSuiteError);
+    expect(() => netSuitePkce(`${'v'.repeat(43)}/`)).toThrow(NetSuiteError);
+  });
+
+  it('reads the stored refresh token for revoking, and null when nothing usable is stored', async () => {
+    const values = new Map([['secretref:o/d/verified-source/c', JSON.stringify({ accessToken: 'a', refreshToken: 'rt', expiresAt: 0 })], ['secretref:o/d/verified-source/e', '']]);
+    const store = { put: async () => undefined, get: async (ref: string) => values.get(ref) ?? Promise.reject(new Error('missing')) };
+    expect(await storedNetSuiteRefreshToken(store, 'secretref:o/d/verified-source/c')).toBe('rt');
+    expect(await storedNetSuiteRefreshToken(store, 'secretref:o/d/verified-source/e')).toBeNull();
+    expect(await storedNetSuiteRefreshToken(store, 'secretref:o/d/verified-source/x')).toBeNull();
+  });
 
   it('asks for REST web services only, with PKCE S256, on the account host when known', () => {
     const { verifier, challenge } = netSuitePkce();
