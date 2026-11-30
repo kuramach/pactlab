@@ -28,12 +28,52 @@ export function quarterOf(date: string): string {
   return `${date.slice(0, 4)}-Q${Math.floor((Number(date.slice(5, 7)) - 1) / 3) + 1}`;
 }
 
+/** One dated amount a period total is summed from: an invoice, a line, a payout. */
+export interface DatedAmount {
+  /** YYYY-MM-DD. */
+  readonly date: string;
+  /** Decimal string. */
+  readonly amount: string;
+  readonly evidenceId: string;
+}
+
+/** How many records of each period a result cites; the totals use every one. */
+export const CITED_PER_PERIOD = 3;
+
+/**
+ * Totals by calendar quarter, in decimal, with the first records of each quarter as its citations.
+ * A record with an unreadable date or amount is left out and counted, never guessed.
+ */
+export function quarterlyTotals(items: readonly DatedAmount[]): { readonly figures: readonly PeriodFigure[]; readonly skipped: number } {
+  const totals = new Map<string, { sum: InstanceType<typeof D>; ids: string[] }>();
+  let skipped = 0;
+  for (const item of items) {
+    const amount = parseDecimal(item.amount);
+    if (!amount || !/^\d{4}-\d{2}-\d{2}$/.test(item.date)) {
+      skipped += 1;
+      continue;
+    }
+    const period = quarterOf(item.date);
+    const entry = totals.get(period) ?? { sum: new D(0), ids: [] };
+    entry.sum = entry.sum.plus(amount);
+    if (entry.ids.length < CITED_PER_PERIOD) entry.ids.push(item.evidenceId);
+    totals.set(period, entry);
+  }
+  return {
+    figures: [...totals]
+      .sort(([a], [b]) => (a < b ? -1 : 1))
+      .map(([period, entry]) => ({ period, amount: entry.sum.toFixed(), evidenceIds: entry.ids })),
+    skipped,
+  };
+}
+
 /**
  * Two independent systems' figures by period: agreement in every period compared, within the stated
  * tolerance of the larger figure, raises them to level 5; a mismatch in any period is a −1 draft
  * citing both sides. The same provider, or the same credential, is never independent.
+ * `subject` names the figure compared ("Revenue"); without it the left system is named.
  */
-export function triangulate(left: TriangulationSide, right: TriangulationSide, tolerance: string = FORENSIC_THRESHOLDS.TRIANGULATION_TOLERANCE): TriangulationOutcome {
+export function triangulate(left: TriangulationSide, right: TriangulationSide, tolerance: string = FORENSIC_THRESHOLDS.TRIANGULATION_TOLERANCE, subject?: string): TriangulationOutcome {
   const tol = new D(tolerance);
   if (tol.lt(0) || tol.gt(1)) throw new Error('Tolerance must be between 0 and 1');
   const key = `triangulation:${left.system}:${right.system}`;
@@ -58,7 +98,7 @@ export function triangulate(left: TriangulationSide, right: TriangulationSide, t
     return {
       agrees: false,
       periods: shape(periods),
-      result: { ...base, outcome: 'NOT_AVAILABLE', direction: 0, period: null, title: `${left.system} and ${right.system} cannot be compared`, detail: !independent ? 'The two sides are not independent systems.' : 'They share no period.', figures: {}, evidenceIds: [] },
+      result: { ...base, outcome: 'NOT_AVAILABLE', direction: 0, period: null, title: `${subject ?? left.system} cannot be compared with ${right.system}`, detail: !independent ? 'The two sides are not independent systems.' : right.figures.length === 0 ? `There are no ${right.system} figures to compare.` : left.figures.length === 0 ? `There are no ${left.system} figures to compare.` : 'They share no period.', figures: {}, evidenceIds: [] },
     };
   const misses = periods.filter((p) => !p.within);
   const worst = [...periods].sort((x, y) => y.share.comparedTo(x.share))[0] as (typeof periods)[number];
@@ -67,7 +107,7 @@ export function triangulate(left: TriangulationSide, right: TriangulationSide, t
     return {
       agrees: true,
       periods: shape(periods),
-      result: { ...base, outcome: 'PASS', direction: 0, period: null, title: `${left.system} verified against ${right.system}: matches within ${worstPct}%`, detail: `${periods.length} period${periods.length === 1 ? '' : 's'} compared; the largest difference is ${worstPct}% (${worst.period}).`, figures: { periods: String(periods.length), largestDifferenceShare: worst.share.toDecimalPlaces(4).toFixed() }, evidenceIds: periods.flatMap((p) => p.evidenceIds).slice(0, 25) },
+      result: { ...base, outcome: 'PASS', direction: 0, period: null, title: `${subject ?? left.system} verified against ${right.system}: matches within ${worstPct}%`, detail: `${periods.length} period${periods.length === 1 ? '' : 's'} compared; the largest difference is ${worstPct}% (${worst.period}).`, figures: { periods: String(periods.length), largestDifferenceShare: worst.share.toDecimalPlaces(4).toFixed() }, evidenceIds: periods.flatMap((p) => p.evidenceIds).slice(0, 25) },
     };
   return {
     agrees: false,
@@ -77,7 +117,7 @@ export function triangulate(left: TriangulationSide, right: TriangulationSide, t
       outcome: 'FLAG',
       direction: -1,
       period: misses.map((m) => m.period).join(', '),
-      title: `${left.system} doesn't match ${right.system}`,
+      title: subject ? `${subject} in ${left.system} doesn't match ${right.system}` : `${left.system} doesn't match ${right.system}`,
       detail: `In ${misses.length} of ${periods.length} periods the two systems differ by more than ${new D(tolerance).times(100).toFixed()}% (largest ${worstPct}% in ${worst.period}: ${worst.left} against ${worst.right}). Ask the seller to reconcile them.`,
       figures: { periods: String(periods.length), mismatched: String(misses.length), largestDifferenceShare: worst.share.toDecimalPlaces(4).toFixed() },
       evidenceIds: misses.flatMap((m) => m.evidenceIds).slice(0, 25),

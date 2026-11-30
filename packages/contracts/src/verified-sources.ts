@@ -143,7 +143,8 @@ export interface VerifiedSourceDisclosureView {
   /** For the seller: the release log. Empty for anyone else. */
   readonly releases: readonly DisclosureReleaseView[];
   readonly revoked: { readonly on: string; readonly label: string } | null;
-  readonly trust: { readonly level: 4; readonly label: string; readonly triangulated: readonly string[] };
+  /** Level 5 while the newest ledger ↔ Stripe triangulation passed and nothing it compared has changed since (T-200c); otherwise 4. */
+  readonly trust: { readonly level: 4 | 5; readonly label: string; readonly triangulated: readonly string[] };
   /**
    * What the figures below are: invoiced revenue from a ledger, or closed-won deals from a CRM (T-200g),
    * by the year of the invoice or of the close.

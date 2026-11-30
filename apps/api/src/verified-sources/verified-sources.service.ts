@@ -11,6 +11,9 @@ import {
   FORENSICS_VERSION,
   closedWonTriangulation,
   ledgerForensics,
+  quarterlyTotals,
+  triangulate,
+  type DatedAmount,
   type ForensicResult,
   type LedgerCompany,
   type LedgerTransaction,
@@ -18,6 +21,7 @@ import {
 import {
   CRM_DEAL_EVIDENCE,
   FORENSIC_RESULT_EVIDENCE_TYPE,
+  INVOICE_LINE_EVIDENCE_TYPE,
   HUBSPOT_FIXTURE_PORTALS,
   HUBSPOT_FIXTURE_VERSION,
   HUBSPOT_PROVIDER,
@@ -39,6 +43,7 @@ import {
   QuickBooksFixtureTransport,
   QuickBooksLiveTransport,
   QuickBooksOAuthError,
+  STRIPE_PROVIDER,
   LEDGER_HISTORY_EVIDENCE,
   NETSUITE_FIXTURE_ACCOUNTS,
   NETSUITE_FIXTURE_VERSION,
@@ -80,6 +85,8 @@ import type {
   VerifiedSourceView,
 } from '@pactlab/contracts';
 import {
+  ACTIVE_EVIDENCE,
+  BILLING_UPLOAD_PROVIDER,
   appendAuditEvent,
   executeSyncRun,
   sha256Hex,
@@ -177,6 +184,13 @@ const SIGNALS = {
   DUPLICATE_DOCUMENT_NUMBERS: 'duplicate-numbers',
   TRIANGULATION: 'triangulation-mismatch',
 } as const satisfies Record<ForensicResult['check'], string>;
+
+/** Where a pact's Stripe invoice lines come from: a Stripe export imported to the pact, or the Stripe connector. */
+const STRIPE_SOURCE_SYSTEMS = [`${BILLING_UPLOAD_PROVIDER}:${STRIPE_PROVIDER}`, STRIPE_PROVIDER];
+/** Invoice lines that were never billed: left out of revenue on the Stripe side, as a voided invoice is on the ledger's. */
+const UNBILLED_STATUSES = new Set(['void', 'draft']);
+const MAX_STRIPE_LINES = 100_000;
+const STRIPE_SYSTEM = 'Stripe';
 
 const refused = (code: string, message: string) =>
   new UnprocessableEntityException({ code, message });
@@ -748,13 +762,8 @@ export class VerifiedSourcesService {
             (existing) => assignPseudonyms(existing, ranked.map(([k, c]) => ({ key: k, size: c.size.toFixed() }))),
           )
         : new Map<string, string>();
-      const checks = seller
-        ? []
-        : await tx.forensicResult.findMany({
-            where: { dealId, connectionId, checkName: 'TRIANGULATION', outcome: 'PASS' },
-            orderBy: { runAt: 'desc' },
-            take: 5,
-          });
+      // Level 5 is derived from the current triangulation, never stored: a later mismatch or newer data takes it away.
+      const triangulated = seller ? null : await this.currentTriangulation(tx, dealId, connectionId);
       // The seller previewing a bid sees what that bid sees; otherwise its own data in full.
       const asCounterparty = !seller || bid !== null;
       let unmasked = 0;
@@ -814,7 +823,9 @@ export class VerifiedSourcesService {
               label: `Connection revoked on ${connection.revokedAt.toISOString().slice(0, 10)}; data pulled before then`,
             }
           : null,
-        trust: { level: 4, label: trustBadgeLabel(4), triangulated: checks.map((c) => c.title) },
+        trust: triangulated
+          ? { level: 5, label: trustBadgeLabel(5, triangulated), triangulated: [triangulated] }
+          : { level: 4, label: trustBadgeLabel(4), triangulated: [] },
         measure: crm ? 'CLOSED_WON' : 'INVOICED_REVENUE',
         revenueByYear: [...byYear]
           .filter(([year]) => year)
@@ -854,7 +865,12 @@ export class VerifiedSourcesService {
       });
       if (!deal) throw new NotFoundException();
       const connection = await this.verifiedConnection(tx, dealId, connectionId);
-      return { deal, connection, records: await verifiedSources.records(tx, dealId, connectionId) };
+      return {
+        deal,
+        connection,
+        records: await verifiedSources.records(tx, dealId, connectionId),
+        stripe: await this.stripeInvoiceLines(tx, dealId),
+      };
     });
     const provider = input.connection.provider;
     if (isCrm(provider)) return this.runClosedWon(tenant, dealId, connectionId, provider, input.records, requestId);
@@ -891,17 +907,27 @@ export class VerifiedSourcesService {
     const pullIds = [
       ...new Set(input.records.map((r) => r.providerPullId).filter((id): id is string => !!id)),
     ];
-    const results = ledgerForensics({
-      company,
-      transactions,
-      target: { names: [input.deal.targetName], taxIdLast4: null },
-      pulledAt: this.now(),
-      // Xero's invoice history and NetSuite's system notes are edit trails; QuickBooks offers none Pactlab has verified (ADR 0078 §8).
-      auditLogAvailable:
-        provider === QUICKBOOKS_PROVIDER
-          ? QUICKBOOKS_AUDIT_LOG_AVAILABLE
-          : input.records.some((r) => r.evidenceType === LEDGER_HISTORY_EVIDENCE),
-    }).map((result) => ({ ...result, detail: inProvidersWords(provider, result.detail) }));
+    const ledgerCurrency = mostCommon(
+      input.records.flatMap((r) =>
+        r.evidenceType === LEDGER_TRANSACTION_EVIDENCE && r.canonical.kind === 'INVOICE' && r.canonical.currency
+          ? [r.canonical.currency.toUpperCase()]
+          : [],
+      ),
+    );
+    const results = [
+      ...ledgerForensics({
+        company,
+        transactions,
+        target: { names: [input.deal.targetName], taxIdLast4: null },
+        pulledAt: this.now(),
+        // Xero's invoice history and NetSuite's system notes are edit trails; QuickBooks offers none Pactlab has verified (ADR 0078 §8).
+        auditLogAvailable:
+          provider === QUICKBOOKS_PROVIDER
+            ? QUICKBOOKS_AUDIT_LOG_AVAILABLE
+            : input.records.some((r) => r.evidenceType === LEDGER_HISTORY_EVIDENCE),
+      }).map((result) => ({ ...result, detail: inProvidersWords(provider, result.detail) })),
+      this.revenueTriangulation(connectionId, ledger.label, transactions, input.stripe, ledgerCurrency),
+    ];
 
     return this.draftAndStore(tenant, dealId, connectionId, { checks: ledger.label, readFrom: ledger.label }, results, pullIds, () => [], requestId);
   }
@@ -1004,7 +1030,11 @@ export class VerifiedSourcesService {
         {
           domain: 'FINANCIAL',
           title: result.title.slice(0, 160),
-          description: `${result.detail} Read from ${labels.readFrom} server to server (level 4: pulled from the system of record). A deterministic check (${FORENSICS_VERSION}); what it means is for a person to decide.`,
+          description: `${result.detail} ${
+            result.check === 'TRIANGULATION' && result.title.includes(STRIPE_SYSTEM)
+              ? `Ledger invoices read from ${labels.readFrom} server to server (level 4), against the pact's Stripe invoice lines, by calendar quarter.`
+              : `Read from ${labels.readFrom} server to server (level 4: pulled from the system of record).`
+          } A deterministic check (${FORENSICS_VERSION}); what it means is for a person to decide.`,
           severity: result.direction === -1 ? 'HIGH' : 'MEDIUM',
           confidence: 'HIGH',
           origin: 'HEURISTIC',
@@ -1302,6 +1332,7 @@ export class VerifiedSourcesService {
         thresholds: JSON.stringify(result.thresholds),
         source_connection_id: sourceConnectionId,
         source_trust_level: '4',
+        compared_with: result.check === 'TRIANGULATION' ? STRIPE_PROVIDER : null,
         provider_pull_ids: pullIds.slice(0, 50).join(','),
       };
       return {
@@ -1364,13 +1395,106 @@ export class VerifiedSourcesService {
               fromEvidenceId: from,
               toEvidenceId: to,
               edgeType: 'DERIVED_FROM' as const,
-              reason: `Forensic check ${result.check} over the verified pull`,
+              reason:
+                result.check === 'TRIANGULATION'
+                  ? 'Ledger ↔ Stripe triangulation: a record of a mismatched quarter'
+                  : `Forensic check ${result.check} over the verified pull`,
             })),
           skipDuplicates: true,
         });
       }
       return ids;
     });
+  }
+
+  /** The pact's Stripe invoice lines, newest version of each, active imports only: the independent side of revenue. */
+  private async stripeInvoiceLines(tx: Parameters<Parameters<typeof withTenant>[2]>[0], dealId: string) {
+    const rows = await tx.evidenceItem.findMany({
+      where: {
+        dealId,
+        evidenceType: INVOICE_LINE_EVIDENCE_TYPE,
+        sourceSystem: { in: STRIPE_SOURCE_SYSTEMS },
+        ...ACTIVE_EVIDENCE,
+      },
+      select: { id: true, connectionId: true, sourceRecordId: true, canonical: true },
+      orderBy: { id: 'asc' },
+      take: MAX_STRIPE_LINES + 1,
+    });
+    if (rows.length > MAX_STRIPE_LINES)
+      throw refused('TOO_MANY_STRIPE_LINES', `More than ${MAX_STRIPE_LINES} Stripe invoice lines on this pact; triangulation cannot run on them yet.`);
+    const latest = new Map<string, (typeof rows)[number]>();
+    for (const row of rows) latest.set(`${row.connectionId}|${row.sourceRecordId}`, row);
+    const lines = [...latest.values()].map((row) => {
+      const canonical = (row.canonical ?? {}) as Record<string, string | null | undefined>;
+      return {
+        evidenceId: row.id,
+        connectionId: row.connectionId,
+        date: (canonical['created'] ?? canonical['period_start'] ?? '').slice(0, 10),
+        amount: canonical['amount'] ?? '',
+        currency: canonical['currency']?.toUpperCase() ?? null,
+        status: canonical['invoice_status']?.toLowerCase() ?? null,
+      };
+    });
+    return { lines, sourceKey: [...new Set(lines.map((l) => l.connectionId))].sort().join(',') };
+  }
+
+  /**
+   * Ledger invoice revenue against the pact's Stripe invoice lines, by calendar quarter (ADR 0078 §3d):
+   * a pass is level 5 on the disclosure view; a mismatch is a cited −1 draft. Only lines in the ledger's
+   * currency are compared; lines Stripe never billed (void, draft) are left out, as voided invoices are.
+   */
+  private revenueTriangulation(
+    connectionId: string,
+    ledgerSystem: string,
+    transactions: readonly LedgerTransaction[],
+    stripe: { readonly lines: readonly { evidenceId: string; date: string; amount: string; currency: string | null; status: string | null }[]; readonly sourceKey: string },
+    ledgerCurrency: string | null,
+  ): ForensicResult {
+    const ledger = quarterlyTotals(
+      transactions
+        .filter((t) => t.kind === 'INVOICE' && !t.voided)
+        .map((t): DatedAmount => ({ date: t.txnDate, amount: t.amount, evidenceId: t.evidenceId })),
+    );
+    const billed = stripe.lines.filter((l) => !l.status || !UNBILLED_STATUSES.has(l.status));
+    const comparable = billed.filter((l) => ledgerCurrency !== null && l.currency === ledgerCurrency);
+    const other = billed.length - comparable.length;
+    const right = quarterlyTotals(comparable.map((l): DatedAmount => ({ date: l.date, amount: l.amount, evidenceId: l.evidenceId })));
+    const outcome = triangulate(
+      { system: ledgerSystem, sourceKey: connectionId, figures: ledger.figures },
+      { system: STRIPE_SYSTEM, sourceKey: stripe.sourceKey || 'none', figures: right.figures },
+      undefined,
+      'Revenue',
+    );
+    const notes = [
+      other > 0 ? `${other} Stripe line${other === 1 ? '' : 's'} in another currency than the ledger's ${ledgerCurrency ?? '(unknown)'} were left out.` : '',
+      right.skipped > 0 ? `${right.skipped} Stripe line${right.skipped === 1 ? '' : 's'} without a readable date or amount were left out.` : '',
+    ].filter(Boolean);
+    return notes.length ? { ...outcome.result, detail: `${outcome.result.detail} ${notes.join(' ')}` } : outcome.result;
+  }
+
+  /**
+   * The basis of level 5 for a verified ledger: the newest triangulation, when it passed and nothing it
+   * compared has changed since (a newer pull, newer Stripe lines, or a Stripe import withdrawn or restored). Null otherwise.
+   */
+  private async currentTriangulation(tx: Parameters<Parameters<typeof withTenant>[2]>[0], dealId: string, connectionId: string): Promise<string | null> {
+    const latest = await tx.forensicResult.findFirst({
+      where: { dealId, connectionId, checkName: 'TRIANGULATION' },
+      orderBy: [{ runAt: 'desc' }, { id: 'desc' }],
+      select: { outcome: true, title: true, runAt: true },
+    });
+    if (!latest || latest.outcome !== 'PASS') return null;
+    const stripeLine = { evidenceType: INVOICE_LINE_EVIDENCE_TYPE, sourceSystem: { in: STRIPE_SOURCE_SYSTEMS } };
+    const [newerPull, newerLines, withdrawnOrRestored] = await Promise.all([
+      tx.syncRun.count({ where: { dealId, connectionId, status: 'SUCCEEDED', completedAt: { gt: latest.runAt } } }),
+      // void-ok: staleness only; any Stripe line written after the run, withdrawn since or not, means the comparison is out of date.
+      tx.evidenceItem.count({
+        where: { dealId, ...stripeLine, createdAt: { gt: latest.runAt } },
+      }),
+      tx.evidenceVoid.count({
+        where: { dealId, evidenceItem: stripeLine, OR: [{ voidedAt: { gt: latest.runAt } }, { restoredAt: { gt: latest.runAt } }] },
+      }),
+    ]);
+    return newerPull + newerLines + withdrawnOrRestored === 0 ? latest.title : null;
   }
 
   private async requireSellerParty(
@@ -1586,4 +1710,13 @@ export class VerifiedSourcesService {
       };
     });
   }
+}
+
+/** The most frequent value, or null when there is none; ties keep the first seen. */
+function mostCommon(values: readonly string[]): string | null {
+  const counts = new Map<string, number>();
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+  let best: string | null = null;
+  for (const [value, count] of counts) if (best === null || count > (counts.get(best) ?? 0)) best = value;
+  return best;
 }

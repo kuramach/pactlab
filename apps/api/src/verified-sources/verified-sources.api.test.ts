@@ -8,12 +8,19 @@ import {
   type TestDatabase,
 } from '@pactlab/db/testing';
 import { createLogger } from '@pactlab/observability';
+import { newId, type TenantContext } from '@pactlab/domain';
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type CryptoKey } from 'jose';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { quickBooksFixtureStripeExport, type QuickBooksFixtureCompany } from '@pactlab/connectors';
 import { createApp } from '../app';
 import { JwtIdentityVerifier } from '../auth/identity';
+import { FileSystemObjectStore } from '../documents/storage-adapters';
 import { InMemoryObjectStore } from '../documents/testing';
 import { SignatureMalwareScanner } from '../documents/upload-policy';
+import { VerifiedSourcesService } from './verified-sources.service';
 
 const ISSUER = 'https://pactlab-test.example/';
 const AUDIENCE = 'https://api.pactlab.test';
@@ -23,7 +30,7 @@ type Disclosure = {
   stage: string;
   viewer: string;
   revoked: { label: string } | null;
-  trust: { level: number; label: string };
+  trust: { level: number; label: string; triangulated: string[] };
   revenueByYear: { year: string; amount: string }[];
   concentration: { largest: string; top5: string };
   customers: { key: string; label: string; name: string | null; share: string }[];
@@ -59,6 +66,7 @@ describe('verified source extraction: the ledger (T-200)', { timeout: 240_000 },
   const tokens: Record<string, string> = {};
   const ids: Record<string, string> = {};
   let sourceId = '';
+  let storeDir = '';
 
   const token = (subject: string, org: string) =>
     new SignJWT({ org_id: org })
@@ -99,6 +107,7 @@ describe('verified source extraction: the ledger (T-200)', { timeout: 240_000 },
         `UPDATE deals SET target_name = 'Northwind Analytics, Inc. (synthetic)' WHERE id = $1`,
         [tenant.dealId],
       );
+    storeDir = await mkdtemp(join(tmpdir(), 'pactlab-verified-'));
     const pair = await generateKeyPair('RS256');
     key = pair.privateKey;
     const jwk = { ...(await exportJWK(pair.publicKey)), kid: 'test', alg: 'RS256' };
@@ -112,6 +121,7 @@ describe('verified source extraction: the ledger (T-200)', { timeout: 240_000 },
       logger: createLogger('api-test', { level: 'silent' }),
       signing: { fixture: true, docusign: null },
       foresightAutoBaseline: false,
+      uploads: { objectStore: new FileSystemObjectStore(storeDir), malwareScanner: new SignatureMalwareScanner() },
       documents: {
         objectStore: new InMemoryObjectStore(),
         malwareScanner: new SignatureMalwareScanner(),
@@ -140,7 +150,26 @@ describe('verified source extraction: the ledger (T-200)', { timeout: 240_000 },
   afterAll(async () => {
     await app?.close();
     await db?.stop();
+    if (storeDir) await rm(storeDir, { recursive: true, force: true });
   });
+
+  /** The company's Stripe twin, imported to the pact as a Stripe billing export through the import API. */
+  async function importStripe(who: string, company: QuickBooksFixtureCompany, dealId: string) {
+    const uploaded = await app.inject({
+      method: 'POST',
+      url: `/v1/deals/${dealId}/uploads?system=stripe&fileName=stripe-invoice-lines.csv`,
+      headers: { authorization: `Bearer ${tokens[who]!}`, 'content-type': 'text/csv' },
+      payload: quickBooksFixtureStripeExport(company),
+    });
+    expect(uploaded.statusCode, uploaded.body).toBe(201);
+    const body = uploaded.json() as { id: string; suggestedMapping: Body };
+    const imported = await call(who, 'POST', `/v1/deals/${dealId}/uploads/${body.id}/import`, {
+      mapping: body.suggestedMapping,
+    });
+    expect(imported.status, imported.text).toBe(200);
+    expect(imported.body['syncRun']).toMatchObject({ status: 'SUCCEEDED' });
+    return body.id;
+  }
 
   it('only the seller connects; the pull is server-side, level 4, with provenance per response', async () => {
     expect(
@@ -288,7 +317,8 @@ describe('verified source extraction: the ledger (T-200)', { timeout: 240_000 },
     ).toBe(404);
   });
 
-  it('forensics on the cooked books raise the account-history, number-pattern and identity drafts, once', async () => {
+  it('forensics on the cooked books raise the account-history, number-pattern, identity and triangulation drafts, once', async () => {
+    await importStripe('lead', 'northwind-cooked', a.dealId);
     expect(
       (await call('seller', 'POST', deal(`/verified-sources/${sourceId}/forensics`))).status,
     ).toBe(403);
@@ -304,11 +334,26 @@ describe('verified source extraction: the ledger (T-200)', { timeout: 240_000 },
       'ROUND_AMOUNTS',
       'SMOOTH_SERIES',
       'DUPLICATE_DOCUMENT_NUMBERS',
+      'TRIANGULATION',
     ])
       expect(flagged, check).toContain(check);
     expect(results.find((r) => r.check === 'EDIT_ACTIVITY')?.outcome).toBe('NOT_AVAILABLE');
     const drafted = run.body['drafted'] as number;
-    expect(drafted).toBeGreaterThanOrEqual(7);
+    expect(drafted).toBeGreaterThanOrEqual(8);
+    // The mismatch is a −1 draft citing both sides: its evidence derives from ledger and Stripe records.
+    const mismatch = await db.owner.query<{ title: string; direction: number; status: string; evidence_item_id: string }>(
+      `SELECT f.title, f.direction, f.status, l.evidence_item_id FROM findings f JOIN finding_evidence_links l ON l.finding_id = f.id WHERE f.deal_id = $1 AND f.fingerprint LIKE 'forensics:%:triangulation:%'`,
+      [a.dealId],
+    );
+    expect(mismatch.rows).toHaveLength(1);
+    expect(mismatch.rows[0]).toMatchObject({ title: "Revenue in QuickBooks Online doesn't match Stripe", direction: -1, status: 'DRAFT' });
+    const sides = await db.owner.query<{ source_system: string }>(
+      `SELECT DISTINCT e.source_system FROM evidence_edges g JOIN evidence_items e ON e.id = g.to_evidence_id WHERE g.from_evidence_id = $1 AND g.edge_type = 'DERIVED_FROM' ORDER BY 1`,
+      [mismatch.rows[0]?.evidence_item_id],
+    );
+    expect(sides.rows.map((r) => r.source_system)).toEqual(['billing_upload:stripe', 'quickbooks']);
+    // A mismatch never raises the ledger to level 5.
+    expect((await disclosure('lead')).trust.level).toBe(4);
     const findings = await db.owner.query<{ title: string; status: string; evidence_item_id: string }>(
       `SELECT f.title, f.status, l.evidence_item_id FROM findings f JOIN finding_evidence_links l ON l.finding_id = f.id WHERE f.deal_id = $1 AND f.fingerprint LIKE 'forensics:%'`,
       [a.dealId],
@@ -344,6 +389,64 @@ describe('verified source extraction: the ledger (T-200)', { timeout: 240_000 },
       .map((r) => r.check);
     expect(flagged).toEqual([]);
     expect(run.body['drafted']).toBe(0);
+    // With no Stripe lines yet, the comparison says so and the ledger stays level 4.
+    const cleanId = (connected.body as unknown as Source).id;
+    const view = async () => {
+      const response = await call('cleanLead', 'GET', deal(`/verified-sources/${cleanId}/disclosure`, clean.dealId));
+      expect(response.status, response.text).toBe(200);
+      return response.body as unknown as Disclosure;
+    };
+    expect((run.body['results'] as { check: string; outcome: string; detail: string }[]).find((r) => r.check === 'TRIANGULATION')).toMatchObject({
+      outcome: 'NOT_AVAILABLE',
+      detail: 'There are no Stripe figures to compare.',
+    });
+    expect((await view()).trust.level).toBe(4);
+    // Its Stripe twin agrees within tolerance in every quarter: level 5, stating its basis.
+    const stripeUpload = await importStripe('cleanLead', 'northwind-clean', clean.dealId);
+    const again = await call('cleanLead', 'POST', deal(`/verified-sources/${cleanId}/forensics`, clean.dealId));
+    expect(again.status, again.text).toBe(201);
+    const results = again.body['results'] as { check: string; outcome: string; title: string }[];
+    expect(results.filter((r) => r.outcome === 'FLAG')).toEqual([]);
+    expect(results.find((r) => r.check === 'TRIANGULATION')).toMatchObject({ outcome: 'PASS' });
+    expect(again.body['drafted']).toBe(0);
+    const trusted = await view();
+    expect(trusted.trust.level).toBe(5);
+    expect(trusted.trust.label).toMatch(/^Triangulated: Revenue verified against Stripe: matches within \d+\.\d%$/);
+    expect(trusted.trust.triangulated).toHaveLength(1);
+    // The seller's own view is its data in full, with no buyer-side results.
+    const sellerView = await call('cleanSeller', 'GET', deal(`/verified-sources/${cleanId}/disclosure`, clean.dealId));
+    expect((sellerView.body as unknown as Disclosure).trust.level).toBe(4);
+    // A newer pull takes level 5 away until forensics run again.
+    expect((await call('cleanSeller', 'POST', deal(`/verified-sources/${cleanId}/pull`, clean.dealId))).status).toBe(201);
+    expect((await view()).trust.level).toBe(4);
+    // So does withdrawing the Stripe import the pass compared against.
+    expect((await call('cleanLead', 'POST', deal(`/verified-sources/${cleanId}/forensics`, clean.dealId))).status).toBe(201);
+    expect((await view()).trust.level).toBe(5);
+    const withdrawn = await call('cleanLead', 'POST', deal(`/uploads/${stripeUpload}/withdraw`, clean.dealId), {
+      reason: 'Wrong Stripe account exported (synthetic)',
+    });
+    expect(withdrawn.status, withdrawn.text).toBeLessThan(300);
+    expect((await view()).trust.level).toBe(4);
+  });
+
+  // T-200n reproduces: a pact guest (ADR 0014: a deal membership, never an organization one) is the seller's
+  // contributor on a real pact, but the sync engine's job context requires an organization membership, so the
+  // guest's pull is refused. Marked `fails` until T-200n lets a guest's own pull run; then drop `.fails`.
+  it.fails('a pact guest seller (no organization membership) connects and the pull runs', async () => {
+    const guest = await createSyntheticTenant(db.owner, 'Guested');
+    const userId = newId();
+    const subject = `pactlab|guest-${userId.slice(-8)}`;
+    await db.owner.query(`INSERT INTO users (id, auth0_subject, display_name) VALUES ($1, $2, 'Guest seller (synthetic)')`, [userId, subject]);
+    await db.owner.query(
+      `INSERT INTO deal_memberships (id, organization_id, deal_id, user_id, role) VALUES ($1, $2, $3, $4, 'TARGET_CONTRIBUTOR')`,
+      [newId(), guest.organizationId, guest.dealId, userId],
+    );
+    // A guest's context, as `resolvePrincipal` returns it for a Pactlab email-code session.
+    const context = { organizationId: guest.organizationId, userId, organizationRole: 'GUEST', dealIds: [guest.dealId] } as unknown as TenantContext;
+    const connected = await app
+      .get(VerifiedSourcesService, { strict: false })
+      .connect(context, guest.dealId, { mode: 'FIXTURE', company: 'northwind-clean', via: 'PACT' }, 'guest-seller-connect');
+    expect(connected.lastPull?.status).toBe('SUCCEEDED');
   });
 
   it('revoking stops pulls and labels the existing data', async () => {
