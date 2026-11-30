@@ -49,6 +49,10 @@ function SourceCell({ comparable, providerLabel }: { comparable: ComparableView;
   );
 }
 
+/** Examples of a format, not copy: a currency code and a link. */
+const CURRENCY_EXAMPLE = 'USD';
+const URL_EXAMPLE = 'https://…';
+
 /**
  * The firm's comparables: precedent transactions and public peers entered
  * with a source, its own approved deals, a data provider (later) and a
@@ -255,13 +259,13 @@ export default async function ComparablesPage({ searchParams }: { searchParams: 
                   <label className="flex items-center gap-2 self-end pb-2 text-sm font-medium">
                     <input type="checkbox" name="arrBasis" /> {c.form.revenueNot} <Glossed text={c.form.arr} />
                   </label>
-                  <Field label={c.form.currency} name="currency" required placeholder="USD" />
+                  <Field label={c.form.currency} name="currency" required placeholder={CURRENCY_EXAMPLE} />
                   <Field label={c.form.growth} name="arrGrowth" placeholder="25" />
                   <Field label={c.form.nrr} name="nrr" placeholder="105" />
                   <Field label={c.form.grr} name="grr" placeholder="90" />
                   <Field label={c.form.region} name="region" placeholder={c.form.regionPlaceholder} />
                   <Field label={c.form.source} name="sourceCitation" required placeholder={c.form.sourcePlaceholder} />
-                  <Field label={c.form.sourceLink} name="sourceUrl" type="url" placeholder="https://…" />
+                  <Field label={c.form.sourceLink} name="sourceUrl" type="url" placeholder={URL_EXAMPLE} />
                   <div className="flex items-end">
                     <Button type="submit">{c.form.submit}</Button>
                   </div>

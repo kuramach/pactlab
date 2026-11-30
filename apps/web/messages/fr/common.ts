@@ -60,4 +60,5 @@ export const common: Localized<typeof source> = {
     item: 'retiré le {date} : « {reason} »',
   },
   evidence: { documentPage: 'document p. {page}', record: 'élément de preuve', open: 'ouvrir l’élément de preuve' },
+  fileDrop: { replace: 'cliquez ou déposez pour remplacer', choose: 'Choisir un fichier', drop: 'ou glissez-déposez-le ici' },
 };

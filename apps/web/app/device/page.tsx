@@ -4,10 +4,15 @@ import { CheckCircle2, TerminalSquare } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { AuthFrame } from '../_components/auth-frame';
 import { authApi, nativeSessionToken } from '../../lib/native-session';
+import { getI18n } from '../../lib/i18n/server';
 import { getSessionContext } from '../../lib/session';
+import { Slots } from '../(app)/deals/_lib/slots';
 import { decideDevice } from './actions';
 
 export const dynamic = 'force-dynamic';
+
+/** The shape of a device code as a field's placeholder: a format, not copy. */
+const CODE_EXAMPLE = 'BCDF-GHJK';
 
 /**
  * Sign in a script (T-128, RFC 8628 device authorization): the script shows a code and this
@@ -16,6 +21,8 @@ export const dynamic = 'force-dynamic';
  */
 export default async function DevicePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const query = await searchParams;
+  const t = await getI18n();
+  const c = t.m.auth.device;
   const code = typeof query['code'] === 'string' ? query['code'].slice(0, 32) : '';
   const done = query['done'];
   const here = code ? `/device?${new URLSearchParams({ code })}` : '/device';
@@ -28,12 +35,12 @@ export default async function DevicePage({ searchParams }: { searchParams: Promi
         <Card className="w-full shadow-xl shadow-navy/10">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <CheckCircle2 className="h-5 w-5 text-indigo-ink" aria-hidden /> {done === 'approved' ? 'Script signed in' : 'Sign-in declined'}
+              <CheckCircle2 className="h-5 w-5 text-indigo-ink" aria-hidden /> {done === 'approved' ? c.approvedTitle : c.declinedTitle}
             </CardTitle>
             <CardDescription>
               {done === 'approved'
-                ? 'You can close this page and go back to your script: it picks up its access in a few seconds. Remove it any time in Settings → Connected apps.'
-                : 'The script gets no access. You can close this page.'}
+                ? c.approvedDescription
+                : c.declinedDescription}
             </CardDescription>
           </CardHeader>
         </Card>
@@ -47,17 +54,17 @@ export default async function DevicePage({ searchParams }: { searchParams: Promi
         <Card className="w-full shadow-xl shadow-navy/10">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <TerminalSquare className="h-5 w-5 text-indigo-ink" aria-hidden /> Sign in a script
+              <TerminalSquare className="h-5 w-5 text-indigo-ink" aria-hidden /> {c.title}
             </CardTitle>
-            <CardDescription>Enter the code your script or terminal is showing. Only do this for a script you started yourself.</CardDescription>
+            <CardDescription>{c.enterDescription}</CardDescription>
           </CardHeader>
           <CardContent>
             <form method="get" className="flex flex-wrap items-end gap-2 text-sm">
               <label className="flex flex-col gap-1 font-medium">
-                Code
-                <input name="code" required maxLength={16} autoComplete="off" autoCapitalize="characters" placeholder="BCDF-GHJK" className="rounded-md border border-border bg-background px-3 py-2 font-mono uppercase tracking-widest" />
+                {c.code}
+                <input name="code" required maxLength={16} autoComplete="off" autoCapitalize="characters" placeholder={CODE_EXAMPLE} className="rounded-md border border-border bg-background px-3 py-2 font-mono uppercase tracking-widest" />
               </label>
-              <Button type="submit">Continue</Button>
+              <Button type="submit">{c.continue}</Button>
             </form>
           </CardContent>
         </Card>
@@ -68,10 +75,10 @@ export default async function DevicePage({ searchParams }: { searchParams: Promi
   const token = await nativeSessionToken();
   let view: DeviceCheckView;
   if (!token) {
-    view = { kind: 'error', message: 'Signing in scripts is available for organizations that sign in with Pactlab (email code or passkey).' };
+    view = { kind: 'error', message: c.notAvailable };
   } else {
     const checked = await authApi('/v1/oauth/device/check', { userCode: code }, token);
-    view = checked.status === 200 ? (checked.data as DeviceCheckView) : { kind: 'error', message: 'This code could not be checked. Start the sign-in again from your script.' };
+    view = checked.status === 200 ? (checked.data as DeviceCheckView) : { kind: 'error', message: c.checkFailed };
   }
   if (view.kind === 'choose-organization') redirect(`/select-organization?${new URLSearchParams({ returnTo: here })}`);
 
@@ -80,32 +87,38 @@ export default async function DevicePage({ searchParams }: { searchParams: Promi
       <Card className="w-full shadow-xl shadow-navy/10">
         {view.kind === 'error' ? (
           <CardHeader>
-            <CardTitle>Can’t sign in this script</CardTitle>
+            <CardTitle>{c.errorTitle}</CardTitle>
             <CardDescription>{view.message}</CardDescription>
             <a href="/device" className="text-sm font-medium text-indigo-ink underline">
-              Enter another code
+              {c.enterAnother}
             </a>
           </CardHeader>
         ) : (
           <>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <TerminalSquare className="h-5 w-5 text-indigo-ink" aria-hidden /> Let {view.client.name} use the Pactlab API?
+                <TerminalSquare className="h-5 w-5 text-indigo-ink" aria-hidden /> {t.fill(c.letUse, { client: view.client.name })}
               </CardTitle>
               <CardDescription>
-                {view.client.verified ? view.client.name : `A script calling itself “${view.client.name}”`} wants to use Pactlab for{' '}
-                <strong>{session.organization?.name ?? 'your organization'}</strong> as {session.displayName}. Check the code matches what your script shows:{' '}
-                <code className="font-mono text-base font-semibold tracking-widest text-foreground">{view.userCode}</code>
+                <Slots
+                  text={c.wants}
+                  slots={{
+                    client: view.client.verified ? view.client.name : t.fill(c.unverified, { client: view.client.name }),
+                    organization: <strong>{session.organization?.name ?? c.yourOrganization}</strong>,
+                    name: session.displayName,
+                    code: <code className="font-mono text-base font-semibold tracking-widest text-foreground">{view.userCode}</code>,
+                  }}
+                />
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-5 text-sm">
               {query['failed'] ? (
                 <p role="alert" className="rounded-md border border-border bg-muted px-3 py-2">
-                  That didn’t go through. Start the sign-in again from your script.
+                  {c.failed}
                 </p>
               ) : null}
               <div className="flex flex-col gap-2">
-                <p className="font-semibold">It will be able to:</p>
+                <p className="font-semibold">{c.willBeAbleTo}</p>
                 <ul className="flex flex-col gap-2">
                   {view.scopes.map((entry) => (
                     <li key={entry.scope} className="flex gap-2">
@@ -117,17 +130,16 @@ export default async function DevicePage({ searchParams }: { searchParams: Promi
                   ))}
                 </ul>
                 <p className="text-muted-foreground">
-                  It sees only the pacts you can see, with your role’s limits, and acts as you: every change is in your organization’s audit log under your name. Remove it any
-                  time in Settings → Connected apps.
+                  {c.limits}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <form action={decideDevice.bind(null, view.userCode, true)}>
-                  <Button type="submit">Approve</Button>
+                  <Button type="submit">{c.approve}</Button>
                 </form>
                 <form action={decideDevice.bind(null, view.userCode, false)}>
                   <Button type="submit" variant="outline">
-                    Deny
+                    {c.deny}
                   </Button>
                 </form>
               </div>

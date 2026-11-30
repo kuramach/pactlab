@@ -1,17 +1,13 @@
 import { CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { getI18n } from '../../../lib/i18n/server';
 import { publicListing } from '../_lib/api';
 import { ListingPage, RequestForm } from '../_lib/listing-page';
 import { teaserTitle } from '../_lib/teaser';
 import { requestAccess } from './actions';
 
 export const dynamic = 'force-dynamic';
-
-const ERRORS: Record<string, string> = {
-  details: 'Fill in your name, firm, a valid email address and why you are interested, and agree to the note below the form.',
-  unavailable: 'We couldn’t send the confirmation email just now, so your request was not sent. Please try again in a few minutes.',
-};
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const listing = await publicListing((await params).slug);
@@ -36,15 +32,16 @@ export default async function PublicListingPage({ params, searchParams }: { para
   const query = await searchParams;
   const listing = await publicListing(slug);
   if (!listing) notFound();
+  const c = (await getI18n()).m.publicListing;
   return (
-    <ListingPage listing={listing} imageHref={(id) => `/listings/${slug}/media/${id}`}>
+    <ListingPage c={c} listing={listing} imageHref={(id) => `/listings/${slug}/media/${id}`}>
       {query.sent ? (
         <CardHeader>
-          <CardTitle>Check your email</CardTitle>
-          <CardDescription>We sent a link to confirm your address. Your request reaches the seller once you confirm it. The seller reviews every request; if they approve, you get an invitation to sign the NDA and see more.</CardDescription>
+          <CardTitle>{c.sent.title}</CardTitle>
+          <CardDescription>{c.sent.description}</CardDescription>
         </CardHeader>
       ) : (
-        <RequestForm action={requestAccess.bind(null, slug)} {...(query.error && ERRORS[query.error] ? { error: ERRORS[query.error] } : {})} />
+        <RequestForm c={c.form} intents={c.intents} action={requestAccess.bind(null, slug)} {...(query.error && Object.hasOwn(c.errors, query.error) ? { error: c.errors[query.error as keyof typeof c.errors] } : {})} />
       )}
     </ListingPage>
   );

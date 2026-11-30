@@ -32,4 +32,5 @@ export const shell: Localized<typeof source> = {
   noOrganization: 'Aucune organisation active',
   bugsSubmitted: 'Bogues signalés',
   signOut: 'Se déconnecter',
+  nonProduction: 'Environnement hors production :',
 };

@@ -58,6 +58,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <AppShell
       environmentLabel={env.NEXT_PUBLIC_APP_ENV === 'production' ? undefined : env.NEXT_PUBLIC_APP_ENV}
+      environmentNote={t.m.shell.nonProduction}
       sidebar={<Sidebar copy={t.m.shell} sections={sections} organizationName={session.kind === 'signed-in' ? (session.organization?.name ?? null) : null} brand={brand} />}
       topbar={<Topbar copy={t.m.shell} session={session} sections={sections} brand={brand} unread={unread?.kind === 'ok' ? unread.data.count : null} />}
     >

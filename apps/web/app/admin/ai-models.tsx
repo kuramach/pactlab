@@ -262,7 +262,7 @@ export async function AiModels({ organizationId, organizationQuery }: { organiza
         </CardHeader>
         <CardContent>
           {routing.kind === 'ok' && routing.data.routing ? (
-            <RoutingFlow view={routing.data.routing} choices={routing.data.choices} editable save={setPlatformRoute} rolesClearable={false} />
+            <RoutingFlow view={routing.data.routing} choices={routing.data.choices} editable save={setPlatformRoute} rolesClearable={false} copy={t.m.aiRouting} />
           ) : routing.kind === 'ok' ? (
             <p className="text-sm text-muted-foreground">{c.aiOffRoute}</p>
           ) : (
