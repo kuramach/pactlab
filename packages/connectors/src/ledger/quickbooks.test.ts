@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LEDGER_COMPANY_EVIDENCE, normalizeCompanyInfo, normalizeQueryPage, pullQuickBooks, QUICKBOOKS_REVOKE_URL, sha256 } from './quickbooks';
-import { QuickBooksFixtureTransport } from './quickbooks.fixture';
+import { QuickBooksFixtureTransport, quickBooksFixtureStripeExport, STRIPE_TWIN_COLUMNS, type QuickBooksFixtureCompany } from './quickbooks.fixture';
 import { QuickBooksLiveTransport, revokeQuickBooksToken } from './quickbooks.live';
 
 const now = () => new Date('2026-11-29T12:00:00Z');
@@ -32,6 +32,50 @@ describe('the fixture pull', () => {
   it('pages past a thousand records', async () => {
     const pull = await pullQuickBooks(new QuickBooksFixtureTransport('northwind-clean', { now }));
     expect(pull.responses.filter((r) => r.endpoint.includes('Invoice')).length).toBeGreaterThan(1);
+  });
+});
+
+describe('the Stripe twin (T-200c)', () => {
+  const quarter = (date: string) => `${date.slice(0, 4)}-Q${Math.floor((Number(date.slice(5, 7)) - 1) / 3) + 1}`;
+  /** Ledger and Stripe revenue by quarter, in cents. */
+  async function byQuarter(company: QuickBooksFixtureCompany) {
+    const pull = await pullQuickBooks(new QuickBooksFixtureTransport(company, { now }));
+    const ledger = new Map<string, number>();
+    for (const record of pull.records)
+      if (record.canonical['kind'] === 'INVOICE') {
+        const key = quarter(record.canonical['txn_date'] ?? '');
+        ledger.set(key, (ledger.get(key) ?? 0) + Math.round(Number(record.canonical['amount']) * 100));
+      }
+    const [header, ...lines] = quickBooksFixtureStripeExport(company).trim().split('\n');
+    const columns = (header ?? '').split(',');
+    const stripe = new Map<string, number>();
+    for (const line of lines) {
+      const cells = line.split(',');
+      const key = quarter(cells[columns.indexOf('created')] ?? '');
+      stripe.set(key, (stripe.get(key) ?? 0) + Number(cells[columns.indexOf('amount')]));
+    }
+    return { header, ledger, stripe };
+  }
+  const share = (a: number, b: number) => Math.abs(a - b) / Math.max(a, b);
+
+  it('is a Stripe Sigma export: the columns the stripe template reads, amounts in cents', async () => {
+    const { header } = await byQuarter('northwind-clean');
+    expect(header).toBe(STRIPE_TWIN_COLUMNS.join(','));
+    expect(quickBooksFixtureStripeExport('northwind-clean')).not.toMatch(/@|\btok_|sk_/);
+  });
+  it('matches the clean ledger within 2% every quarter, and not exactly', async () => {
+    const { ledger, stripe } = await byQuarter('northwind-clean');
+    expect([...stripe.keys()]).toEqual([...ledger.keys()]);
+    const shares = [...ledger].map(([q, cents]) => share(cents, stripe.get(q) ?? 0));
+    expect(Math.max(...shares)).toBeLessThan(0.02);
+    expect(Math.max(...shares)).toBeGreaterThan(0);
+  });
+  it('falls short of the cooked ledger before 2026 and matches it after', async () => {
+    const { ledger, stripe } = await byQuarter('northwind-cooked');
+    for (const [q, cents] of ledger) {
+      if (q < '2026') expect(share(cents, stripe.get(q) ?? 0), q).toBeGreaterThan(0.2);
+      else expect(share(cents, stripe.get(q) ?? 0), q).toBe(0);
+    }
   });
 });
 
