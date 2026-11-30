@@ -2187,6 +2187,8 @@ model OrganizationFlags {
   mcpEnabled     Boolean  @default(false) @map("mcp_enabled")
   /// API access for members (T-128), on unless an organization admin turns it off.
   apiEnabled     Boolean  @default(true) @map("api_enabled")
+  /// The most bank accounts one pact may connect through Plaid (T-200d); null is the default, 5.
+  bankAccountCap Int?     @map("bank_account_cap") @db.SmallInt
   updatedBy      String?  @map("updated_by") @db.Uuid
   updatedAt      DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
 

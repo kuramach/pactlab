@@ -3,6 +3,7 @@ import { HUBSPOT_PROVIDER } from './crm/hubspot';
 import { SALESFORCE_PROVIDER } from './crm/salesforce';
 import { GITHUB_PROVIDER } from './github/types';
 import { JIRA_PROVIDER } from './jira/types';
+import { PLAID_PROVIDER } from './bank/plaid';
 import { NETSUITE_PROVIDER } from './ledger/netsuite';
 import { QUICKBOOKS_PROVIDER } from './ledger/quickbooks';
 import { XERO_PROVIDER } from './ledger/xero';
@@ -39,6 +40,8 @@ export const CONNECTOR_PROVIDERS = [
   NETSUITE_PROVIDER,
   SALESFORCE_PROVIDER,
   HUBSPOT_PROVIDER,
+  // The bank feed (verified sources, T-200d).
+  PLAID_PROVIDER,
   // Server-side data with no button: their names in source lists follow the brand table.
   'rentcast',
   'google-maps',

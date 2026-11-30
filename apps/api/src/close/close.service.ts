@@ -12,6 +12,7 @@ import { SigningService } from '../signing/signing.service';
 import { loiSatisfied } from './loi-gate';
 import { closingConfirmation } from '../confirmation/confirmation-state';
 import { closingFinancing } from '../financing/financing-state';
+import { PactEndHooks } from '../deals/pact-end';
 import { PRISMA } from '../tokens';
 import type { ClosingItemBody, DisputeBody, EsignBody, PaidBody, SignatoryBody } from './close.schemas';
 import { CLOSE_DEPENDENCIES, type CloseDependencies } from './close.dependencies';
@@ -85,6 +86,7 @@ export class CloseService {
     @Inject(DOCUMENT_OBJECT_STORE) private readonly documents: DocumentObjectStore,
     @Inject(SigningService) private readonly signing: SigningService,
     @Optional() @Inject(PhasesService) private readonly phases: PhasesService | null,
+    @Optional() @Inject(PactEndHooks) private readonly pactEnd?: PactEndHooks,
   ) {}
 
   private audit(tx: TransactionClient, tenant: TenantContext, dealId: string, action: string, targetType: string, targetId: string, requestId: string, notify?: PactEventInput) {
@@ -468,6 +470,8 @@ export class CloseService {
     });
     // Closing opens Post-Close: its registers come from diligence output, by reference.
     if (this.phases) await this.phases.generatePostClose(tenant, dealId, requestId);
+    // A closed pact needs no bank feed: it is removed at Plaid so its monthly billing stops (T-200d).
+    await this.pactEnd?.run(tenant, dealId, 'CLOSED', requestId);
     return this.view(tenant, dealId, requestId);
   }
 

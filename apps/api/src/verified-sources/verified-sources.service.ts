@@ -4,23 +4,44 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
   UnprocessableEntityException,
+  type OnModuleInit,
 } from '@nestjs/common';
 import {
   D,
   FORENSICS_VERSION,
+  bankDeposits,
+  bankTriangulations,
   closedWonTriangulation,
   dealEditChecks,
   type CrmDealHistoryEntry,
   ledgerForensics,
   quarterlyTotals,
   triangulate,
+  type BankTransaction,
   type DatedAmount,
   type ForensicResult,
+  type TriangulationOutcome,
   type LedgerCompany,
   type LedgerTransaction,
 } from '@pactlab/calculations';
 import {
+  BANK_ACCOUNT_EVIDENCE,
+  BANK_TRANSACTION_EVIDENCE,
+  PLAID_FIXTURE_VERSION,
+  PLAID_HISTORY_DAYS,
+  PLAID_LIVE_VERSION,
+  PLAID_PROVIDER,
+  PlaidError,
+  PlaidFixtureTransport,
+  PlaidLiveTransport,
+  bankAccountKeyer,
+  isPlaidFixtureBank,
+  parsePlaidCredential,
+  plaidFixtureAccountCount,
+  plaidSource,
+  type PlaidClient,
   CRM_DEAL_EVIDENCE,
   CRM_DEAL_HISTORY_EVIDENCE,
   CrmError,
@@ -90,6 +111,12 @@ import {
   xeroSource,
 } from '@pactlab/connectors';
 import type {
+  BankLinkStart,
+  CompleteBankLinkBody,
+  ConnectBankBody,
+  StartBankLinkBody,
+  TriangulationRun,
+  TriangulationView,
   ConnectHubSpotBody,
   CrmCallbackBody,
   CrmConsentResult,
@@ -125,6 +152,7 @@ import {
   verifiedSources,
   withTenant,
   type PrismaClient,
+  type VerifiedRecord,
 } from '@pactlab/db';
 import {
   assignPseudonyms,
@@ -144,6 +172,7 @@ import {
   type TenantContext,
 } from '@pactlab/domain';
 import { DealAccess } from '../deals/deal-access';
+import { PactEndHooks, type PactEndReason } from '../deals/pact-end';
 import type { EmailSender } from '../email-login/email-sender';
 import type { DocumentObjectStore } from '../documents/documents.repository';
 import { FindingsService } from '../findings/findings.service';
@@ -199,6 +228,14 @@ export interface VerifiedSourceDependencies {
   readonly hubSpot?: LiveCrm<HubSpotOAuth> | null;
   /** Live Salesforce consent (T-200l): Pactlab's connected app, as for HubSpot. Absent, only the synthetic orgs connect. */
   readonly salesforce?: LiveCrm<SalesforceOAuth> | null;
+  /**
+   * The bank feed through Plaid (T-200d): Pactlab's Plaid client and the credential store each Item's access
+   * token lives in. Absent, only the synthetic banks connect. Turned on only with Kumar's cost approval recorded.
+   */
+  readonly plaid?: {
+    readonly client: PlaidClient;
+    readonly secrets: SecretStore;
+  } | null;
 }
 
 /** A CRM's live consent: the OAuth client, the credential store, the state secret and the web origin. */
@@ -262,6 +299,32 @@ const STRIPE_SOURCE_SYSTEMS = [`${BILLING_UPLOAD_PROVIDER}:${STRIPE_PROVIDER}`, 
 const UNBILLED_STATUSES = new Set(['void', 'draft']);
 const MAX_STRIPE_LINES = 100_000;
 const STRIPE_SYSTEM = 'Stripe';
+/** The bank feed's two comparisons (T-200d), by key. */
+const LEDGER_BANK_KEY = 'triangulation:ledger-bank';
+const STRIPE_BANK_KEY = 'triangulation:stripe-bank';
+const BANK_KEYS = new Set([LEDGER_BANK_KEY, STRIPE_BANK_KEY]);
+const BANK_LABEL = 'the bank feed (Plaid)';
+/** What kind of source a verified connection is. */
+const kindOf = (provider: string): 'LEDGER' | 'CRM' | 'BANK' => (provider === PLAID_PROVIDER ? 'BANK' : isCrm(provider) ? 'CRM' : 'LEDGER');
+
+/** Evidence is versioned: the newest row of each record (UUIDv7 ids grow with time). */
+function latestVersions<T extends { readonly id: string; readonly sourceRecordId: string }>(rows: readonly T[]): T[] {
+  const latest = new Map<string, T>();
+  for (const row of rows) {
+    const seen = latest.get(row.sourceRecordId);
+    if (!seen || seen.id < row.id) latest.set(row.sourceRecordId, row);
+  }
+  return [...latest.values()];
+}
+
+/** A bank feed's posted transactions as the comparisons read them. */
+function bankTransactionsOf(records: readonly VerifiedRecord[]): BankTransaction[] {
+  return records.flatMap((r) => {
+    const c = r.canonical;
+    if (r.evidenceType !== BANK_TRANSACTION_EVIDENCE || !c.date || !c.amount || (c.direction !== 'IN' && c.direction !== 'OUT')) return [];
+    return [{ evidenceId: r.id, accountKey: c.account_key ?? '', direction: c.direction, amount: c.amount, date: c.date, counterparty: c.counterparty ?? null }];
+  });
+}
 
 const refused = (code: string, message: string) =>
   new UnprocessableEntityException({ code, message });
@@ -330,7 +393,7 @@ const isSellerParty = (role: DealRole, initiatedBy: string) =>
  * - The buyer's view grows with the stage (teaser, NDA, LOI) and the seller's releases, enforced here.
  */
 @Injectable()
-export class VerifiedSourcesService {
+export class VerifiedSourcesService implements OnModuleInit {
   private readonly now: () => Date;
 
   constructor(
@@ -338,8 +401,201 @@ export class VerifiedSourcesService {
     @Inject(DealAccess) private readonly access: DealAccess,
     @Inject(FindingsService) private readonly findings: FindingsService,
     @Inject(VERIFIED_SOURCE_DEPENDENCIES) private readonly deps: VerifiedSourceDependencies,
+    @Optional() @Inject(PactEndHooks) private readonly pactEnd?: PactEndHooks,
   ) {
     this.now = deps.now ?? (() => new Date());
+  }
+
+
+  /** A pact that closes, is withdrawn or deleted stops its bank feeds at Plaid (Kumar's guard, 2026-11-29). */
+  onModuleInit(): void {
+    this.pactEnd?.register((tenant, dealId, reason, requestId) => this.disconnectBankFeeds(tenant, dealId, reason, requestId));
+  }
+
+  // ---------------------------------------------------------------- the bank feed (T-200d)
+
+  /** A synthetic bank (fixture): connected and pulled at once, within the pact's cap on bank accounts. */
+  async connectBank(tenant: TenantContext, dealId: string, body: ConnectBankBody, requestId: string): Promise<VerifiedSourceView> {
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
+    if (!isPlaidFixtureBank(body.bank)) throw refused('UNKNOWN_FIXTURE', 'Not a synthetic bank.');
+    const transport = new PlaidFixtureTransport(body.bank, { now: this.now });
+    const accounts = plaidFixtureAccountCount(body.bank);
+    const connection = await withTenant(this.prisma, tenant, async (tx) => {
+      const existing = (await verifiedSources.list(tx, dealId)).find((row) => row.provider === PLAID_PROVIDER && row.externalAccountRef === transport.itemRef && row.revokedAt === null);
+      if (existing) return existing;
+      await this.requireUnderCap(tx, tenant, dealId, accounts, requestId);
+      const created = await verifiedSources.create(tx, {
+        organizationId: tenant.organizationId,
+        dealId,
+        provider: PLAID_PROVIDER,
+        displayName: 'Bank feed through Plaid (verified source)',
+        mode: 'FIXTURE',
+        credentialRef: null,
+        config: { bank: body.bank, accounts: String(accounts) },
+        externalAccountRef: transport.itemRef,
+        connectedVia: body.via,
+        rinseBindingId: null,
+        createdBy: tenant.userId,
+      });
+      await appendAuditEvent(tx, { organizationId: tenant.organizationId, dealId, actorUserId: tenant.userId, action: 'verified_source.connected', targetType: 'connection', targetId: `${created.id} · plaid · ${accounts} account(s)`, outcome: 'SUCCEEDED', requestId });
+      return created;
+    });
+    await this.runPull(tenant, dealId, connection.id, requestId);
+    return this.viewOne(tenant, dealId, connection.id);
+  }
+
+  /** The seller's own bank: Plaid's Link token for the seller's browser (Transactions and Identity, never Auth). */
+  async startBankLink(tenant: TenantContext, dealId: string, body: StartBankLinkBody, requestId: string): Promise<BankLinkStart> {
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
+    const plaid = this.requirePlaid();
+    // A pact already at its cap is told before the seller signs in at their bank, never after.
+    await withTenant(this.prisma, tenant, (tx) => this.requireUnderCap(tx, tenant, dealId, 1, requestId));
+    let started: { linkToken: string; expiration: string | null };
+    try {
+      started = await plaid.client.createLinkToken({ clientUserId: tenant.userId, language: 'en', days: PLAID_HISTORY_DAYS });
+    } catch {
+      throw refused('PLAID_UNAVAILABLE', 'Plaid could not be reached. Nothing changed; try again in a minute.');
+    }
+    await withTenant(this.prisma, tenant, (tx) =>
+      appendAuditEvent(tx, { organizationId: tenant.organizationId, dealId, actorUserId: tenant.userId, action: 'verified_source.connect_started', targetType: 'deal', targetId: `${dealId} · plaid · ${body.via}`, outcome: 'SUCCEEDED', requestId }),
+    );
+    return { linkToken: started.linkToken, expiresAt: started.expiration };
+  }
+
+  /**
+   * The seller finished Link in their browser: the public token is exchanged server side, the accounts are
+   * counted against the pact's cap (over it, the Item is removed at Plaid at once and nothing is kept), the
+   * access token goes only to the credential store, and the first pull runs.
+   */
+  async completeBankLink(tenant: TenantContext, dealId: string, body: CompleteBankLinkBody, requestId: string): Promise<VerifiedSourceView> {
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connected', requestId);
+    const plaid = this.requirePlaid();
+    let item: { accessToken: string; itemId: string };
+    try {
+      item = await plaid.client.exchangePublicToken(body.publicToken);
+    } catch {
+      throw refused('PLAID_UNAVAILABLE', 'Plaid did not accept this bank sign-in. Connect the bank again.');
+    }
+    let accounts: number;
+    try {
+      const identity = await plaid.client.identity(item.accessToken);
+      accounts = ((JSON.parse(identity.body) as { accounts?: unknown[] }).accounts ?? []).length;
+    } catch {
+      const removed = await plaid.client.removeItem(item.accessToken);
+      await this.auditRemoval(tenant, dealId, item.itemId, 'failed', removed, requestId);
+      throw refused('PLAID_UNAVAILABLE', 'Plaid could not list the bank accounts. Nothing was kept; connect the bank again.');
+    }
+    try {
+      await withTenant(this.prisma, tenant, (tx) => this.requireUnderCap(tx, tenant, dealId, accounts, requestId));
+    } catch (error) {
+      // Over the cap: the Item is removed at Plaid straight away, so nothing keeps billing.
+      const removed = await plaid.client.removeItem(item.accessToken);
+      await this.auditRemoval(tenant, dealId, item.itemId, 'over the cap', removed, requestId);
+      throw error;
+    }
+    const connectionId = newId();
+    const credentialRef = `secretref:${tenant.organizationId}/${dealId}/verified-source/${connectionId}`;
+    await plaid.secrets.put(credentialRef, JSON.stringify(item));
+    try {
+      await withTenant(this.prisma, tenant, async (tx) => {
+        await verifiedSources.create(tx, {
+          id: connectionId,
+          organizationId: tenant.organizationId,
+          dealId,
+          provider: PLAID_PROVIDER,
+          displayName: 'Bank feed through Plaid (verified source)',
+          mode: 'LIVE',
+          credentialRef,
+          config: { environment: plaid.client.environment, accounts: String(accounts) },
+          externalAccountRef: item.itemId,
+          connectedVia: body.via,
+          rinseBindingId: null,
+          createdBy: tenant.userId,
+        });
+        await appendAuditEvent(tx, { organizationId: tenant.organizationId, dealId, actorUserId: tenant.userId, action: 'verified_source.connected', targetType: 'connection', targetId: `${connectionId} · plaid · ${accounts} account(s)`, outcome: 'SUCCEEDED', requestId });
+      });
+    } catch (error) {
+      // handled: the Item is removed at Plaid and the token destroyed, so nothing usable or billable is left; the error reaches the seller's page.
+      await plaid.client.removeItem(item.accessToken).catch(() => false);
+      // handled: the token was just written; a store that cannot delete it leaves an unused secret, never a live connection.
+      await destroySecret(plaid.secrets, credentialRef).catch(() => undefined);
+      throw error;
+    }
+    try {
+      await this.runPull(tenant, dealId, connectionId, requestId);
+    } catch {
+      // handled: the connection exists and the pull's failure is on its sync run, shown on the Sources page with Pull again.
+    }
+    return this.viewOne(tenant, dealId, connectionId);
+  }
+
+  /** Every bank feed of a pact that ended: removed at Plaid, its token destroyed, the connection revoked. Data pulled before stays. */
+  async disconnectBankFeeds(tenant: TenantContext, dealId: string, reason: PactEndReason, requestId: string): Promise<void> {
+    const feeds = await withTenant(this.prisma, tenant, async (tx) => (await verifiedSources.list(tx, dealId)).filter((row) => row.provider === PLAID_PROVIDER && row.revokedAt === null));
+    for (const feed of feeds) {
+      const plaid = await this.removeAtPlaid(feed);
+      await withTenant(this.prisma, tenant, async (tx) => {
+        await verifiedSources.revoke(tx, feed.id, tenant.userId);
+        await appendAuditEvent(tx, {
+          organizationId: tenant.organizationId,
+          dealId,
+          actorUserId: tenant.userId,
+          action: 'verified_source.revoked',
+          targetType: 'connection',
+          targetId: `${feed.id} · pact ${reason.toLowerCase()}${plaid ? ` · removed at Plaid: ${plaid}` : ''}`,
+          outcome: plaid === 'not confirmed' ? 'FAILED' : 'SUCCEEDED',
+          requestId,
+        });
+      });
+    }
+  }
+
+  /**
+   * The buyer side compares the bank with the ledger and with Stripe (ADR 0078 §3d), by complete quarter.
+   * Each result is stored on every bank feed (the ledger ↔ bank one also on the ledger), so each reads
+   * level 5 while its newest comparison passed; a mismatch is a cited −1 draft.
+   */
+  async runTriangulation(tenant: TenantContext, dealId: string, requestId: string): Promise<TriangulationRun> {
+    const role = await this.access.require(tenant, dealId, 'DEAL_WRITE', { action: 'triangulation.run', requestId });
+    if (isCounterpartyRole(role)) throw new ForbiddenException();
+    const input = await withTenant(this.prisma, tenant, async (tx) => {
+      const sources = await verifiedSources.list(tx, dealId);
+      const banks = sources.filter((row) => row.provider === PLAID_PROVIDER);
+      const ledgers = sources.filter((row) => row.provider in LEDGERS);
+      const ledger = [...ledgers].reverse().find((row) => row.revokedAt === null) ?? ledgers[ledgers.length - 1] ?? null;
+      const bankRecords = (await Promise.all(banks.map((b) => verifiedSources.records(tx, dealId, b.id)))).flat();
+      const ledgerRecords = ledger ? await verifiedSources.records(tx, dealId, ledger.id) : [];
+      return { banks, ledger, bankRecords: latestVersions(bankRecords), ledgerRecords: latestVersions(ledgerRecords), stripe: await this.stripeInvoiceLines(tx, dealId) };
+    });
+    const [firstBank] = input.banks;
+    if (!firstBank) throw refused('NO_BANK_FEED', "Connect the seller's bank first: there is nothing to compare with.");
+    const ledgerLabel = input.ledger ? ledgerOf(input.ledger.provider).label : null;
+    const stripeLines = input.stripe.lines.flatMap((l) => (l.amount && l.date && (!l.status || !UNBILLED_STATUSES.has(l.status)) ? [{ evidenceId: l.evidenceId, amount: l.amount, date: l.date }] : []));
+    const outcome = bankTriangulations({
+      ledger: input.ledger && ledgerLabel ? { system: ledgerLabel, sourceKey: `${input.ledger.provider}:${input.ledger.id}`, transactions: this.ledgerTransactions(input.ledgerRecords, this.pactKey(dealId, input.ledger.id)) } : null,
+      bank: { system: 'Plaid', sourceKey: PLAID_PROVIDER, transactions: bankTransactionsOf(input.bankRecords) },
+      stripe: stripeLines.length ? { system: STRIPE_SYSTEM, sourceKey: input.stripe.sourceKey || STRIPE_PROVIDER, lines: stripeLines } : null,
+    });
+    const outcomes = [outcome.ledgerBank, outcome.stripeBank].filter((o): o is TriangulationOutcome => o !== null);
+    const results = outcomes.map((o) => o.result);
+    const otherBanks = input.banks.slice(1).map((b) => b.id);
+    const ledgerId = input.ledger?.id ?? null;
+    const pullIds = [...new Set([...input.bankRecords, ...input.ledgerRecords].map((r) => r.providerPullId).filter((id): id is string => !!id))];
+    const recorded = await this.draftAndStore(
+      tenant,
+      dealId,
+      firstBank.id,
+      { checks: ledgerLabel ? `${ledgerLabel} and ${BANK_LABEL}` : BANK_LABEL, readFrom: ledgerLabel ? `${ledgerLabel} and ${BANK_LABEL}` : BANK_LABEL },
+      results,
+      pullIds,
+      (result) => [...otherBanks, ...(result.key === LEDGER_BANK_KEY && ledgerId ? [ledgerId] : [])],
+      requestId,
+    );
+    return {
+      results: outcomes.map(({ result: r, periods }): TriangulationView => ({ key: r.key, outcome: r.outcome, title: r.title, detail: r.detail, period: r.period, periods })),
+      drafted: recorded.drafted,
+      existing: recorded.existing,
+    };
   }
 
   // ---------------------------------------------------------------- the seller's party
@@ -818,6 +1074,11 @@ export class VerifiedSourcesService {
       if (connection.revokedAt) return;
       // A live grant is revoked at the provider and its stored credential destroyed; a fixture holds none.
       let atProvider: string | null = null;
+      // A bank feed's Item is removed at Plaid (its monthly billing stops) and its token destroyed.
+      if (connection.provider === PLAID_PROVIDER) {
+        const removed = await this.removeAtPlaid(connection);
+        if (removed) atProvider = `removed at Plaid: ${removed}`;
+      }
       if (connection.provider === QUICKBOOKS_PROVIDER && connection.mode === 'LIVE' && connection.credentialRef && this.deps.live) {
         const live = this.deps.live;
         const token = await storedQuickBooksRefreshToken(live.secrets, connection.credentialRef);
@@ -976,9 +1237,11 @@ export class VerifiedSourcesService {
       action: 'verified_source.listed',
       requestId,
     });
-    const { ids, initiatedBy } = await withTenant(this.prisma, tenant, async (tx) => ({
+    const { ids, initiatedBy, cap, inUse } = await withTenant(this.prisma, tenant, async (tx) => ({
       ids: (await verifiedSources.list(tx, dealId)).map((row) => row.id),
       initiatedBy: (await tx.deal.findFirst({ where: { id: dealId }, select: { initiatedBy: true } }))?.initiatedBy ?? 'BUYER',
+      cap: await verifiedSources.bankAccountCap(tx, tenant.organizationId),
+      inUse: await this.bankAccountsInUse(tx, dealId),
     }));
     return {
       items: await Promise.all(ids.map((id) => this.viewOne(tenant, dealId, id))),
@@ -987,6 +1250,10 @@ export class VerifiedSourcesService {
       hubSpotLiveConsent: this.deps.hubSpot != null,
       salesforceLiveConsent: this.deps.salesforce != null,
       canManage: isSellerParty(role, initiatedBy),
+      bankLink: this.deps.plaid != null,
+      bankAccountCap: cap,
+      bankAccountsConnected: inUse,
+      canTriangulate: !isCounterpartyRole(role) && permissionsForDealRole(role).has('DEAL_WRITE'),
     };
   }
 
@@ -1080,6 +1347,8 @@ export class VerifiedSourcesService {
       const triangulated = seller ? null : await this.currentTriangulation(tx, dealId, connectionId);
       // The seller previewing a bid sees what that bid sees; otherwise its own data in full.
       const asCounterparty = !seller || bid !== null;
+      const kind = kindOf(connection.provider);
+      const bankView = kind === 'BANK' ? this.bankView(records, stage, asCounterparty) : null;
       let unmasked = 0;
       let cleanTeamNamed = 0;
       const customers = showDetail
@@ -1137,10 +1406,12 @@ export class VerifiedSourcesService {
               label: `Connection revoked on ${connection.revokedAt.toISOString().slice(0, 10)}; data pulled before then`,
             }
           : null,
+        kind,
         trust: triangulated
-          ? { level: 5, label: trustBadgeLabel(5, triangulated), triangulated: [triangulated] }
+          ? { level: 5, label: trustBadgeLabel(5, triangulated[0]), triangulated }
           : { level: 4, label: trustBadgeLabel(4), triangulated: [] },
         measure: crm ? 'CLOSED_WON' : 'INVOICED_REVENUE',
+        bank: bankView,
         revenueByYear: [...byYear]
           .filter(([year]) => year)
           .sort(([a], [b]) => (a < b ? -1 : 1))
@@ -1187,6 +1458,9 @@ export class VerifiedSourcesService {
       };
     });
     const provider = input.connection.provider;
+    // A bank feed is compared with the ledger and Stripe (runTriangulation), not checked with the ledger's own forensics.
+    if (provider === PLAID_PROVIDER)
+      throw refused('NOT_A_LEDGER', 'Ledger checks run on a connected ledger; compare the bank feed with Compare instead.');
     if (isCrm(provider)) return this.runClosedWon(tenant, dealId, connectionId, provider, input.records, requestId);
     const ledger = ledgerOf(provider);
     const key = this.pactKey(dealId, connectionId);
@@ -1200,24 +1474,7 @@ export class VerifiedSourcesService {
       taxIdLast4: companyRow.canonical.tax_id_last4 ?? null,
       evidenceId: companyRow.id,
     };
-    const transactions: LedgerTransaction[] = input.records.flatMap((r) => {
-      const txnDate = r.canonical.txn_date;
-      const amount = r.canonical.amount;
-      if (r.evidenceType !== LEDGER_TRANSACTION_EVIDENCE || !txnDate || !amount) return [];
-      return [
-        {
-          evidenceId: r.id,
-          kind: (r.canonical.kind as LedgerTransaction['kind']) ?? 'INVOICE',
-          recordId: r.sourceRecordId,
-          docNumber: r.canonical.doc_number ?? null,
-          customerKey: r.canonical.customer_ref ? key(r.canonical.customer_ref) : null,
-          txnDate,
-          createdAt: r.canonical.created_at ?? null,
-          amount,
-          voided: r.canonical.voided === 'true',
-        },
-      ];
-    });
+    const transactions = this.ledgerTransactions(input.records, key);
     const pullIds = [
       ...new Set(input.records.map((r) => r.providerPullId).filter((id): id is string => !!id)),
     ];
@@ -1247,6 +1504,28 @@ export class VerifiedSourcesService {
   }
 
   // ---------------------------------------------------------------- internals
+
+  /** A verified ledger's transactions as the forensics read them, customers by their opaque per-pact key. */
+  private ledgerTransactions(records: readonly VerifiedRecord[], key: (recordId: string) => string): LedgerTransaction[] {
+    return records.flatMap((r) => {
+      const txnDate = r.canonical.txn_date;
+      const amount = r.canonical.amount;
+      if (r.evidenceType !== LEDGER_TRANSACTION_EVIDENCE || !txnDate || !amount) return [];
+      return [
+        {
+          evidenceId: r.id,
+          kind: (r.canonical.kind as LedgerTransaction['kind']) ?? 'INVOICE',
+          recordId: r.sourceRecordId,
+          docNumber: r.canonical.doc_number ?? null,
+          customerKey: r.canonical.customer_ref ? key(r.canonical.customer_ref) : null,
+          txnDate,
+          createdAt: r.canonical.created_at ?? null,
+          amount,
+          voided: r.canonical.voided === 'true',
+        },
+      ];
+    });
+  }
 
   /**
    * A CRM's checks (T-200g, ADR 0078 §3d): new customers' closed-won by quarter against their first invoices
@@ -1365,9 +1644,13 @@ export class VerifiedSourcesService {
           domain: 'FINANCIAL',
           title: result.title.slice(0, 160),
           description: `${result.detail} ${
-            result.check === 'TRIANGULATION' && result.title.includes(STRIPE_SYSTEM)
-              ? `Ledger invoices read from ${labels.readFrom} server to server (level 4), against the pact's Stripe invoice lines, by calendar quarter.`
-              : `Read from ${result.key.startsWith('deal-edits:') ? labels.checks : labels.readFrom} server to server (level 4: pulled from the system of record).`
+            result.key === LEDGER_BANK_KEY
+              ? `Ledger invoices and bank deposits read from ${labels.readFrom} server to server (level 4), by complete calendar quarter, leaving out transfers between the company's own accounts.`
+              : result.key === STRIPE_BANK_KEY
+                ? `Bank deposits read from ${BANK_LABEL} server to server (level 4), against the pact's Stripe invoice lines, by complete calendar quarter, allowing for Stripe's fees.`
+                : result.check === 'TRIANGULATION' && result.title.includes(STRIPE_SYSTEM)
+                  ? `Ledger invoices read from ${labels.readFrom} server to server (level 4), against the pact's Stripe invoice lines, by calendar quarter.`
+                  : `Read from ${result.key.startsWith('deal-edits:') ? labels.checks : labels.readFrom} server to server (level 4: pulled from the system of record).`
           } A deterministic check (${result.version}); what it means is for a person to decide.`,
           severity: result.direction === -1 ? 'HIGH' : 'MEDIUM',
           confidence: 'HIGH',
@@ -1441,7 +1724,7 @@ export class VerifiedSourcesService {
         organizationId: tenant.organizationId,
         dealId,
         actorUserId: tenant.userId,
-        action: 'forensics.run',
+        action: results.length > 0 && results.every((r) => BANK_KEYS.has(r.key)) ? 'triangulation.run' : 'forensics.run',
         targetType: 'connection',
         targetId: `${connectionId} · ${flags.length} flagged`,
         outcome: 'SUCCEEDED',
@@ -1468,14 +1751,20 @@ export class VerifiedSourcesService {
         organizationId: tenant.organizationId,
         dealId,
         connectionId,
-        connectorVersion: found.mode !== 'LIVE' ? sourceOf(found.provider).fixtureVersion : LIVE_VERSIONS[found.provider] ?? QUICKBOOKS_LIVE_VERSION,
+        connectorVersion:
+          found.provider === PLAID_PROVIDER
+            ? found.mode === 'LIVE' ? PLAID_LIVE_VERSION : PLAID_FIXTURE_VERSION
+            : found.mode !== 'LIVE' ? sourceOf(found.provider).fixtureVersion : LIVE_VERSIONS[found.provider] ?? QUICKBOOKS_LIVE_VERSION,
         idempotencyKey: `verified-pull:${requestId}`,
         requestedBy: tenant.userId,
         correlationId: requestId,
       });
       return { connection: found, runId: requested.run.id };
     });
-    const source = this.sourceFor(connection);
+    const source =
+      connection.provider === PLAID_PROVIDER
+        ? plaidSource(this.bankTransportFor(connection), { accountKey: this.bankAccountKey(dealId, connection.id), now: this.now })
+        : this.sourceFor(connection);
     await executeSyncRun(
       this.prisma,
       {
@@ -1576,6 +1865,77 @@ export class VerifiedSourcesService {
       now: this.now,
       ...(live.fetch ? { fetch: live.fetch } : {}),
     }));
+  }
+
+  /** A synthetic bank, or the seller's bank through the access token in the credential store (read at pull time). */
+  private bankTransportFor(connection: { id: string; mode: string; config: unknown; credentialRef: string | null; externalAccountRef: string | null }) {
+    if (connection.mode === 'FIXTURE') {
+      const bank = (connection.config as { bank?: unknown } | null)?.bank;
+      if (!isPlaidFixtureBank(bank)) throw refused('UNKNOWN_FIXTURE', 'Not a synthetic bank.');
+      return new PlaidFixtureTransport(bank, { now: this.now });
+    }
+    const plaid = this.requirePlaid();
+    const ref = connection.credentialRef;
+    if (!ref || !connection.externalAccountRef) throw refused('CONSENT_REQUIRED', 'The seller needs to connect the bank again.');
+    return new PlaidLiveTransport(plaid.client, connection.externalAccountRef, async () => {
+      const credential = parsePlaidCredential(await plaid.secrets.get(ref));
+      if (!credential) throw new PlaidError('UNAUTHORIZED', 'The bank connection needs the seller to connect again');
+      return credential.accessToken;
+    });
+  }
+
+  /** Accounts are stored by an HMAC of Plaid's id under a per-pact, per-connection key, beside the bank's mask. */
+  private bankAccountKey(dealId: string, connectionId: string) {
+    return bankAccountKeyer(this.deps.keySecret, `${dealId}:${connectionId}`);
+  }
+
+  private requirePlaid() {
+    const plaid = this.deps.plaid;
+    if (!plaid) throw refused('BANK_LINK_NOT_CONFIGURED', 'Connecting a bank through Plaid is not set up for this environment yet.');
+    return plaid;
+  }
+
+  /** Bank accounts already connected on the pact (revoked feeds no longer bill, so they do not count). */
+  private async bankAccountsInUse(tx: Parameters<Parameters<typeof withTenant>[2]>[0], dealId: string): Promise<number> {
+    return (await verifiedSources.list(tx, dealId))
+      .filter((row) => row.provider === PLAID_PROVIDER && row.revokedAt === null)
+      .reduce((sum, row) => sum + (Number((row.config as { accounts?: unknown } | null)?.accounts) || 0), 0);
+  }
+
+  /** Refuses, plainly and audited, a connection that would take the pact past its cap on bank accounts. */
+  private async requireUnderCap(tx: Parameters<Parameters<typeof withTenant>[2]>[0], tenant: TenantContext, dealId: string, adding: number, requestId: string): Promise<void> {
+    const cap = await verifiedSources.bankAccountCap(tx, tenant.organizationId);
+    const inUse = await this.bankAccountsInUse(tx, dealId);
+    if (inUse + adding <= cap) return;
+    await appendAuditEvent(tx, { organizationId: tenant.organizationId, dealId, actorUserId: tenant.userId, action: 'verified_source.connect_refused', targetType: 'deal', targetId: `${dealId} · bank accounts ${inUse} + ${adding} over the cap of ${cap}`, outcome: 'DENIED', requestId });
+    throw refused(
+      'BANK_ACCOUNT_CAP',
+      inUse >= cap
+        ? `This pact already has ${inUse} bank account${inUse === 1 ? '' : 's'} connected, its limit of ${cap}. Revoke a bank you no longer need first, or ask Pactlab to raise the limit.`
+        : `This bank has ${adding} account${adding === 1 ? '' : 's'}; with the ${inUse} already connected that is more than this pact's limit of ${cap}. Nothing was kept. Revoke a bank you no longer need first, or ask Pactlab to raise the limit.`,
+    );
+  }
+
+  /** Removes a live Item at Plaid and destroys its token. Null for a synthetic bank (nothing at Plaid). */
+  private async removeAtPlaid(connection: { mode: string; credentialRef: string | null }): Promise<'confirmed' | 'not confirmed' | null> {
+    if (connection.mode !== 'LIVE' || !connection.credentialRef) return null;
+    const plaid = this.deps.plaid;
+    if (!plaid) return 'not confirmed';
+    let removed: boolean;
+    try {
+      const credential = parsePlaidCredential(await plaid.secrets.get(connection.credentialRef));
+      removed = credential ? await plaid.client.removeItem(credential.accessToken) : false;
+    } catch {
+      removed = false;
+    }
+    await destroySecret(plaid.secrets, connection.credentialRef);
+    return removed ? 'confirmed' : 'not confirmed';
+  }
+
+  private async auditRemoval(tenant: TenantContext, dealId: string, itemId: string, why: string, removed: boolean, requestId: string) {
+    await withTenant(this.prisma, tenant, (tx) =>
+      appendAuditEvent(tx, { organizationId: tenant.organizationId, dealId, actorUserId: tenant.userId, action: 'verified_source.connect_refused', targetType: 'deal', targetId: `${dealId} · plaid item ${itemId.slice(0, 12)} · ${why} · removed at Plaid: ${removed ? 'confirmed' : 'not confirmed'}`, outcome: 'DENIED', requestId }),
+    );
   }
 
   private requireLive() {
@@ -1730,7 +2090,7 @@ export class VerifiedSourcesService {
         thresholds: JSON.stringify(result.thresholds),
         source_connection_id: sourceConnectionId,
         source_trust_level: '4',
-        compared_with: result.check === 'TRIANGULATION' ? STRIPE_PROVIDER : null,
+        compared_with: result.key === LEDGER_BANK_KEY || result.key === STRIPE_BANK_KEY ? PLAID_PROVIDER : result.check === 'TRIANGULATION' ? STRIPE_PROVIDER : null,
         provider_pull_ids: pullIds.slice(0, 50).join(','),
       };
       return {
@@ -1794,7 +2154,11 @@ export class VerifiedSourcesService {
               toEvidenceId: to,
               edgeType: 'DERIVED_FROM' as const,
               reason:
-                result.check === 'TRIANGULATION'
+                result.key === LEDGER_BANK_KEY
+                  ? 'Ledger ↔ bank triangulation: a record of a mismatched quarter'
+                  : result.key === STRIPE_BANK_KEY
+                    ? 'Stripe ↔ bank triangulation: a record of a mismatched quarter'
+                    : result.check === 'TRIANGULATION'
                   ? 'Ledger ↔ Stripe triangulation: a record of a mismatched quarter'
                   : `Forensic check ${result.check} over the verified pull`,
             })),
@@ -1874,13 +2238,18 @@ export class VerifiedSourcesService {
    * The basis of level 5 for a verified ledger: the newest triangulation, when it passed and nothing it
    * compared has changed since (a newer pull, newer Stripe lines, or a Stripe import withdrawn or restored). Null otherwise.
    */
-  private async currentTriangulation(tx: Parameters<Parameters<typeof withTenant>[2]>[0], dealId: string, connectionId: string): Promise<string | null> {
-    const latest = await tx.forensicResult.findFirst({
+  private async currentTriangulation(tx: Parameters<Parameters<typeof withTenant>[2]>[0], dealId: string, connectionId: string): Promise<readonly string[] | null> {
+    // bounded: the newest comparisons on this source; one run stores at most a few (ledger ↔ bank, Stripe ↔ bank).
+    const newest = await tx.forensicResult.findMany({
       where: { dealId, connectionId, checkName: 'TRIANGULATION' },
       orderBy: [{ runAt: 'desc' }, { id: 'desc' }],
       select: { outcome: true, title: true, runAt: true },
+      take: 10,
     });
-    if (!latest || latest.outcome !== 'PASS') return null;
+    const latest = newest[0];
+    // Every comparison of the newest run must have passed: one run can compare a bank with the ledger and with Stripe.
+    const run = newest.filter((row) => latest && row.runAt.getTime() === latest.runAt.getTime());
+    if (!latest || run.some((row) => row.outcome !== 'PASS')) return null;
     const stripeLine = { evidenceType: INVOICE_LINE_EVIDENCE_TYPE, sourceSystem: { in: STRIPE_SOURCE_SYSTEMS } };
     const [newerPull, newerLines, withdrawnOrRestored] = await Promise.all([
       tx.syncRun.count({ where: { dealId, connectionId, status: 'SUCCEEDED', completedAt: { gt: latest.runAt } } }),
@@ -1892,7 +2261,7 @@ export class VerifiedSourcesService {
         where: { dealId, evidenceItem: stripeLine, OR: [{ voidedAt: { gt: latest.runAt } }, { restoredAt: { gt: latest.runAt } }] },
       }),
     ]);
-    return newerPull + newerLines + withdrawnOrRestored === 0 ? latest.title : null;
+    return newerPull + newerLines + withdrawnOrRestored === 0 ? run.map((row) => row.title) : null;
   }
 
   private async requireSellerParty(
@@ -2054,6 +2423,31 @@ export class VerifiedSourcesService {
     return row?.member === true;
   }
 
+  /**
+   * A bank feed at a stage: deposits by year at every stage (money in, less transfers between the
+   * company's own accounts); accounts as a count at the teaser, then by name and the bank's mask only.
+   * Never an account or routing number: Pactlab never receives one (no Auth).
+   */
+  private bankView(records: readonly VerifiedRecord[], stage: DisclosureStage, asCounterparty: boolean) {
+    const latest = latestVersions(records);
+    const accounts = latest.filter((r) => r.evidenceType === BANK_ACCOUNT_EVIDENCE);
+    const transactions: BankTransaction[] = latest.flatMap((r) => {
+      const c = r.canonical;
+      if (r.evidenceType !== BANK_TRANSACTION_EVIDENCE || !c.date || !c.amount || (c.direction !== 'IN' && c.direction !== 'OUT')) return [];
+      return [{ evidenceId: r.id, accountKey: c.account_key ?? '', direction: c.direction, amount: c.amount, date: c.date, counterparty: c.counterparty ?? null }];
+    });
+    const byYear = new Map<string, InstanceType<typeof D>>();
+    for (const deposit of bankDeposits(transactions)) byYear.set(deposit.date.slice(0, 4), (byYear.get(deposit.date.slice(0, 4)) ?? new D(0)).plus(deposit.amount));
+    const showAccounts = !asCounterparty || stage !== 'TEASER';
+    return {
+      accountCount: accounts.length,
+      accounts: showAccounts
+        ? accounts.map((a) => ({ label: `${a.canonical.name ?? 'Account'}${a.canonical.mask ? ` ••${a.canonical.mask}` : ''}`, type: a.canonical.subtype ?? a.canonical.type ?? null }))
+        : [],
+      depositsByYear: [...byYear].sort(([a], [b]) => (a < b ? -1 : 1)).map(([year, amount]) => ({ year, amount: amount.toFixed() })),
+    };
+  }
+
   /** Opaque per-pact customer keys: an HMAC the provider's own ids cannot be read back from. */
   private pactKey(dealId: string, connectionId: string): (recordId: string) => string {
     const key = createHmac('sha256', this.deps.keySecret)
@@ -2079,6 +2473,7 @@ export class VerifiedSourcesService {
       return {
         id: connection.id,
         provider: connection.provider,
+        kind: kindOf(connection.provider),
         displayName: connection.displayName,
         mode: connection.mode,
         connectedVia: (connection.connectedVia ?? 'PACT') as 'RINSE' | 'PACT',
