@@ -43,7 +43,15 @@ export type ForensicCheck =
   | 'ROUND_AMOUNTS'
   | 'SMOOTH_SERIES'
   | 'DUPLICATE_DOCUMENT_NUMBERS'
-  | 'TRIANGULATION';
+  | 'TRIANGULATION'
+  // Multifamily, over a property-management pull (T-201).
+  | 'PROPERTY_ADDED_LATE'
+  | 'LEASE_BACKDATING'
+  | 'OCCUPIED_NO_PAYMENTS'
+  | 'RENT_BUMP_CLUSTER'
+  | 'CONCESSION_MISMATCH'
+  | 'RENT_ROLL_VS_T12'
+  | 'OCCUPANCY_VS_HISTORY';
 
 export type ForensicOutcome = 'PASS' | 'FLAG' | 'NOT_AVAILABLE';
 

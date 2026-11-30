@@ -1,3 +1,4 @@
+import { buildiumFixtureCollectedByMonth } from '../property-management/buildium.fixture';
 import { QuickBooksError, QUICKBOOKS_PAGE_SIZE, type QuickBooksEntity, type QuickBooksTransport, type RawResponse } from './quickbooks';
 
 export const QUICKBOOKS_FIXTURE_VERSION = 'quickbooks-fixture-1';
@@ -17,6 +18,9 @@ export const QUICKBOOKS_FIXTURE_VERSION = 'quickbooks-fixture-1';
 export const QUICKBOOKS_FIXTURE_COMPANIES = {
   'northwind-clean': { realmId: '9130350000000001', target: 'Northwind Analytics (synthetic)' },
   'northwind-cooked': { realmId: '9130350000000002', target: 'Northwind Analytics (synthetic)' },
+  // T-201: the owner's own books for Briarwood Commons, kept apart from its property-management system. Its monthly
+  // deposits are the rent the clean Buildium account collects (within 0.5%), so the two systems triangulate.
+  'briarwood-books': { realmId: '9130350000000003', target: 'Briarwood Commons (synthetic)' },
 } as const;
 export type QuickBooksFixtureCompany = keyof typeof QUICKBOOKS_FIXTURE_COMPANIES;
 
@@ -111,15 +115,29 @@ function payments(invoices: readonly FixtureRow[]): FixtureRow[] {
 
 const COMPANY_INFO = {
   'northwind-clean': { CompanyName: 'Northwind Analytics (synthetic)', LegalName: 'Northwind Analytics, Inc. (synthetic)', CompanyStartDate: '2019-03-04', EmployerId: '00-0006789', Country: 'US', MetaData: { CreateTime: '2019-03-04T15:00:00Z', LastUpdatedTime: '2026-01-10T09:00:00Z' } },
+  'briarwood-books': { CompanyName: 'Briarwood Commons (synthetic)', LegalName: 'Briarwood Commons LLC (synthetic)', CompanyStartDate: '2019-04-02', EmployerId: '00-0004242', Country: 'US', MetaData: { CreateTime: '2019-04-02T15:00:00Z', LastUpdatedTime: '2026-11-01T09:00:00Z' } },
   'northwind-cooked': { CompanyName: 'Northwind Analytics (synthetic)', LegalName: 'Bluefin Trading LLC (synthetic)', CompanyStartDate: '2026-09-14', EmployerId: '00-0001111', Country: 'US', MetaData: { CreateTime: '2026-09-14T15:00:00Z', LastUpdatedTime: '2026-10-01T09:00:00Z' } },
 } as const satisfies Record<QuickBooksFixtureCompany, object>;
+
+function briarwoodDeposits(): FixtureRow[] {
+  return [...buildiumFixtureCollectedByMonth('briarwood-clean')].map(([month, amount], i) => {
+    const date = `${month}-06`;
+    const created = `${date}T16:00:00.000Z`;
+    // A small, deterministic difference: bank fees and timing at month ends, well inside the 2% tolerance.
+    const total = Math.round(amount * (1 - (i % 4) * 0.001) * 100) / 100;
+    return { Id: String(80_000 + i), DocNumber: `DEP-${i + 1}`, TxnDate: date, TotalAmt: total, CustomerRef: { value: '1', name: 'Rent deposits (synthetic)' }, CurrencyRef: { value: 'USD' }, MetaData: { CreateTime: created, LastUpdatedTime: created } };
+  });
+}
 
 const cache = new Map<QuickBooksFixtureCompany, Record<QuickBooksEntity, FixtureRow[]>>();
 function dataOf(company: QuickBooksFixtureCompany): Record<QuickBooksEntity, FixtureRow[]> {
   let data = cache.get(company);
   if (!data) {
-    const invoices = company === 'northwind-clean' ? cleanInvoices() : cookedInvoices();
-    data = { Invoice: invoices, Payment: payments(invoices), Deposit: [] };
+    if (company === 'briarwood-books') data = { Invoice: [], Payment: [], Deposit: briarwoodDeposits() };
+    else {
+      const invoices = company === 'northwind-clean' ? cleanInvoices() : cookedInvoices();
+      data = { Invoice: invoices, Payment: payments(invoices), Deposit: [] };
+    }
     cache.set(company, data);
   }
   return data;

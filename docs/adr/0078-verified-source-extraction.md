@@ -227,3 +227,39 @@ Each slice is its own PR, green before the next.
   2. Pseudonym letters are assigned by size from the current pull rather than from a stored `pseudonym_maps` table, so a later pull can reorder them; the stored map is in T-200b.
   3. Stages are per pact on buyer-led pacts. Seller-led sales (per-bid stages and forensics) refuse with `SELLER_LED_NOT_YET` until T-200b.
   4. The connection's live OAuth consent (Intuit sign-in, callback, refresh token in the secret store), the Rinse button and the web badge (a new UI pattern awaiting approval) are T-200b. Stripe ↔ ledger triangulation wiring is T-200c.
+
+## Addendum: property-management connectors for multifamily (T-201, 2026-11-29)
+Builds on slice 1 and reuses all of it: consent by the seller's party, the server-to-server pull, provenance per response, the trust ladder, seller-restricted evidence read only through the verification function, forensics as cited drafts, and staged disclosure. Nothing is duplicated.
+
+### What each platform offers (checked 2026-11-29)
+| Platform | Access | Plans | Authentication | Endpoints, rate limits, terms | Source |
+|---|---|---|---|---|---|
+| **Buildium** | Open API, customer self-service API keys | Premium ("Get everything in Growth plus Open API"); Essential and Growth do not list it | **Not verified**: header names, whether a key can be read-only per area | **Not verified**: the developer portal and its OpenAPI file (developer.buildium.com) are over the 10 MB fetch limit and direct downloads are blocked in the build environment; no API terms page found | buildium.com/pricing, buildium.com/features/open-api |
+| **AppFolio** | API for approved partners only (AppFolio Stack): "Our API enables our network of trusted software partners…"; application, security questionnaire, terms of service, then marketplace listing | Partner agreement | Not published | Resources listed by name (properties, units, tenants with `LeaseStartDate`/`LeaseEndDate`/`MoveInOn`, tenant ledgers, recurring charges, delinquent charges, GL accounts and details, bank accounts); no paths, auth or limits published | appfolio.com/stack/partners, appfolio.com/stack/partners/api |
+| **Yardi** | Interface partnership program (vendor) | — | **Not verified**: yardi.com refused automated reads (403) | — | — |
+| **RealPage** | RealPage Exchange App Partner Program: "secure, standardized APIs across all RealPage products"; vendors apply through developer.realpage.com | — | Not read | Not read | realpage.com/exchange |
+| **Entrata** | Developer portal exists | — | **Not verified**: developer.entrata.com renders only in a browser | — | developer.entrata.com |
+
+Buildium is "A RealPage Company" (buildium.com footer).
+
+### Decisions
+1. **Buildium is a verified source** (`provider = 'buildium'`), the seller's party connecting it as for QuickBooks. Its records map onto the multifamily import targets' own evidence types (`multifamily.unit` for the rent roll, `multifamily.t12_month` for the books, `multifamily.delinquency`), so the multifamily calculator reads them unchanged, plus `pm.property`, `pm.lease`, `pm.ledger_entry` and `pm.bank_deposit` for the forensics. No parallel model.
+2. **Live Buildium waits on its API reference.** Because the endpoints, key headers, read-only permissions, paging and rate limits could not be read, no live adapter is written (CLAUDE.md: never invent provider APIs). A live connect answers 422 `LIVE_NOT_VERIFIED`. The synthetic accounts (`briarwood-clean`, `briarwood-planted`) serve Pactlab's own exchange shape (`pactlab-pm-fixture-1`), not an imitation of Buildium's wire format; the live adapter will map Buildium's verified responses onto the same normalized records. Storing the seller's key as a revocable credential reference arrives with the live adapter (T-201b).
+3. **Tenant data is people data (rule 7).** Normalization builds each record from an allowlist: a tenant keeps an opaque reference and a display name, nothing else; contact and payment details in a response are never read. A property-management pull records each response's hash, request id and endpoint but **does not retain the body** (a narrowing of decision 3 for tenant data): `bodyRetained` is false on every response.
+4. **Forensics** (`forensics-1`, `packages/calculations/src/forensics/property.ts`), drafts only, cited through the buyer-only result evidence with lineage to the restricted records, never naming a tenant or a unit number:
+
+   | Check | Flags (−1) | Constants |
+   |---|---|---|
+   | `PROPERTY_ADDED_LATE` | a property added within 90 days of the pull holding leases that started more than 30 days before it was added | `PROPERTY_RECENT_DAYS` 90, `LEASES_BEFORE_PROPERTY_DAYS` 30 |
+   | `LEASE_BACKDATING` | 5 or more leases entered inside 14 days, each more than 60 days after its start | `BACKDATE_DAYS` 60, `BACKDATE_BATCH_MIN` 5, `BACKDATE_WINDOW_DAYS` 14 |
+   | `OCCUPIED_NO_PAYMENTS` | an occupied unit on a lease at least 60 days old with no payment in the last 3 calendar months | `NO_PAYMENT_MONTHS` 3, `NO_PAYMENT_MIN_LEASE_DAYS` 60 |
+   | `RENT_BUMP_CLUSTER` | rent rises in the last 90 days on 20% or more of active leases and at least twice the average 90-day window of the year before | `RENT_BUMP_*` |
+   | `CONCESSION_MISMATCH` | always `NOT_AVAILABLE` until the multifamily lease files are read (T-201d) | — |
+5. **Cross-checks.** Rent collected by month (the tenant ledger) against the deposits of an **independent** verified source on the pact (the owner's QuickBooks books now; the bank feed once T-200d lands), through `triangulate`: agreement shows level 5 on the property disclosure, a mismatch is a −1 draft. The rent roll's monthly in-place rent against the latest month of the imported T-12 (`RENT_ROLL_VS_T12`, 2%) and occupancy against the imported occupancy history (`OCCUPANCY_VS_HISTORY`, 3 points) pass or draft; an upload is not an independent system, so they never raise the level. Deposits as Buildium records them are the same system as its ledger and never confirm it. System leases against the signed lease files wait on the lease reading (T-201d).
+6. **Staged disclosure** (`GET …/verified-sources/:id/property-disclosure`): aggregates and the trust badge at the teaser; after the NDA every unit as a stable pseudonym ("Unit A-12", "Tenant 47") with its rent, type, concession and lease dates; after the LOI, unit numbers and tenant names only where the seller released them (releases keyed by the same per-pact unit keys). Every buyer read is audited, unmasked reads as `disclosure.unmasked_read`.
+7. **Exports first** for AppFolio, Yardi, RealPage and Entrata (and Buildium accounts without the Premium plan): the standard rent-roll, ledger, GL and delinquency exports go through the import pipeline and are saved as deterministic formats (ADR 0042), level 2 as uploads, 3 when carried in by Rinse. A platform's own layout ships as a recognised format only once checked against a sanitized sample export (ADR 0004 decision 3); none has been yet (T-201c).
+
+### Consequences
+- **Migration** `20270211000000_property_management_forensics` widens `forensic_results_check_check` (expand only). Rollback in its header.
+- Tests: `packages/connectors/src/property-management/property-management.test.ts`, `packages/calculations/src/forensics/property.test.ts`, `apps/api/src/verified-sources/property-management.api.test.ts`.
+- Follow-ups: T-201b (live Buildium, once its reference is read), T-201c (recognised export formats from sample exports, and the AppFolio export demo set), T-201d (multifamily lease files: system terms and concessions against the signed leases), T-201e (AppFolio partner API, after approval).

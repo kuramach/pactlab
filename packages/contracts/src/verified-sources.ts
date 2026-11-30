@@ -59,3 +59,57 @@ export interface VerifiedSourceDisclosureView {
   readonly customers: readonly { readonly key: string; readonly label: string; readonly name: string | null; readonly share: string; readonly revenue: string }[];
   readonly customersShown: number;
 }
+
+/**
+ * Property-management systems (T-201, ADR 0078 addendum): the seller connects Buildium (the synthetic
+ * accounts now; a read-only API key once the live adapter is verified) and Pactlab pulls server to server.
+ */
+export const connectPropertyManagementBodySchema = z.strictObject({
+  mode: z.enum(['FIXTURE', 'LIVE']).default('FIXTURE'),
+  account: z.string().min(1).max(60),
+  via: z.enum(['RINSE', 'PACT']).default('PACT'),
+});
+export type ConnectPropertyManagementBody = z.infer<typeof connectPropertyManagementBodySchema>;
+
+/** A unit as the buyer may see it at its stage: always pseudonymised; real numbers and tenant names only once released after the LOI. */
+export interface PropertyDisclosureUnit {
+  /** Opaque per-pact key; the seller releases by it. */
+  readonly key: string;
+  /** "Unit A-12": a stable pseudonym, never the unit number. */
+  readonly label: string;
+  /** "Tenant 47", or null for a vacant unit. */
+  readonly tenantLabel: string | null;
+  /** The unit number and tenant's display name: null unless released (or the viewer is the seller). Contact details are never kept. */
+  readonly unit: string | null;
+  readonly tenant: string | null;
+  readonly status: 'occupied' | 'vacant';
+  readonly type: string | null;
+  readonly rent: string;
+  readonly marketRent: string | null;
+  readonly concession: string;
+  readonly leaseStart: string | null;
+  readonly leaseEnd: string | null;
+}
+
+export interface PropertyDisclosureView {
+  readonly connectionId: string;
+  readonly stage: DisclosureStage;
+  readonly viewer: 'SELLER' | 'BUYER';
+  readonly revoked: { readonly on: string; readonly label: string } | null;
+  /** Level 4 as pulled; 5 once rent collected agrees with an independent books or bank source. */
+  readonly trust: { readonly level: 4 | 5; readonly label: string; readonly triangulated: readonly string[] };
+  /** Aggregates every stage shows. Money as decimal strings, monthly. */
+  readonly summary: {
+    readonly properties: number;
+    readonly units: number;
+    readonly occupied: number;
+    readonly occupancy: string;
+    readonly monthlyRent: string;
+    readonly averageRent: string;
+    readonly concessionsMonthly: string;
+    readonly delinquentUnits: number;
+    readonly delinquentBalance: string;
+  };
+  readonly units: readonly PropertyDisclosureUnit[];
+  readonly unitsShown: number;
+}

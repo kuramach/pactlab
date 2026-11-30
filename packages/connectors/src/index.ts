@@ -21,3 +21,4 @@ export * from './property';
 export * from './billing';
 export * from './payouts';
 export * from './ledger';
+export * from './property-management';

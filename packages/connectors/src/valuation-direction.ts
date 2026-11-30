@@ -3,6 +3,7 @@ import { CODE_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE, ISSUE_LINK_EVIDENCE_TYPE, PULL
 import { DELIVERY_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE, JIRA_ISSUE_EVIDENCE_TYPE, JIRA_SPRINT_EVIDENCE_TYPE } from './jira/evidence';
 import { DEPENDENCY_ALERT_EVIDENCE_TYPE } from './mcp/evidence-types';
 import { LEDGER_COMPANY_EVIDENCE, LEDGER_TRANSACTION_EVIDENCE } from './ledger/quickbooks';
+import { PM_BANK_DEPOSIT_EVIDENCE, PM_LEASE_EVIDENCE, PM_LEDGER_ENTRY_EVIDENCE, PM_PROPERTY_EVIDENCE } from './property-management/records';
 import { INVOICE_LINE_EVIDENCE_TYPE } from './stripe/invoice-line';
 
 /** A forensic check over a verified pull (T-200): the buyer-side evidence its draft cites. */
@@ -109,6 +110,28 @@ export const DRIVER_TREND_SIGNAL = 'driver-trend';
 export const CONFIRMATION_FIGURE_EVIDENCE_TYPE = 'confirmation.figure';
 export const CONFIRMATION_INCONSISTENT_SIGNAL = 'inconsistent';
 export const CONFIRMATION_FOOTING_SIGNAL = 'footing-failed';
+/** Multifamily forensics over a property-management pull (T-201, ADR 0078 addendum). */
+const PM_PROPERTY_ADDED_LATE: DirectionRule = { signal: 'property-added-late', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' };
+const PM_LEASE_BACKDATING: DirectionRule = { signal: 'lease-backdating', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' };
+const PM_OCCUPIED_NO_PAYMENTS: DirectionRule = { signal: 'occupied-no-payments', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' };
+const PM_RENT_BUMP_CLUSTER: DirectionRule = { signal: 'rent-bump-cluster', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' };
+const PM_CONCESSION_MISMATCH: DirectionRule = {
+  signal: 'concession-mismatch',
+  findingDomain: 'FINANCIAL',
+  defaultDirection: 0,
+  channel: 'INFORMATIONAL',
+  rationale: 'Needs the signed lease files read against the system; until that reading exists the check is never drafted.',
+};
+const PM_FORENSIC_RULES: readonly DirectionRule[] = [
+  PM_PROPERTY_ADDED_LATE,
+  PM_LEASE_BACKDATING,
+  PM_OCCUPIED_NO_PAYMENTS,
+  PM_RENT_BUMP_CLUSTER,
+  PM_CONCESSION_MISMATCH,
+  // The system's rent roll against the T-12 and its occupancy against the five-year history (cross-checks).
+  { signal: 'rent-roll-vs-t12', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+  { signal: 'occupancy-vs-history', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+];
 const driverTrend = (findingDomain: DirectionRule['findingDomain']): DirectionRule => ({ signal: DRIVER_TREND_SIGNAL, findingDomain, defaultDirection: -1, channel: 'ASSUMPTION' });
 
 /**
@@ -161,6 +184,20 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
     },
     // Two independent systems by period: a mismatch beyond tolerance is a drag; agreement raises the figure to level 5, never the price.
     { signal: 'triangulation-mismatch', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    // Multifamily forensics over a property-management pull (T-201): drafts a person decides, never a conclusion of fraud.
+    ...PM_FORENSIC_RULES,
+  ],
+  [PM_PROPERTY_EVIDENCE]: [PM_PROPERTY_ADDED_LATE],
+  [PM_LEASE_EVIDENCE]: [PM_LEASE_BACKDATING, PM_RENT_BUMP_CLUSTER, PM_CONCESSION_MISMATCH],
+  [PM_LEDGER_ENTRY_EVIDENCE]: [PM_OCCUPIED_NO_PAYMENTS, { signal: 'triangulation-mismatch', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' }],
+  [PM_BANK_DEPOSIT_EVIDENCE]: [
+    {
+      signal: 'same-system-deposits',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'Deposits as the property-management system records them are the same system as its ledger; only an independent bank or books source can confirm rent collected.',
+    },
   ],
   [REPOSITORY_HEAD_EVIDENCE_TYPE]: [
     { signal: 'ghost-commit', findingDomain: 'CODE_PROVENANCE', defaultDirection: -1, channel: 'PRICED_TERM' },
@@ -727,6 +764,10 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
 export const ADAPTER_EVIDENCE_TYPES = [
   LEDGER_COMPANY_EVIDENCE,
   LEDGER_TRANSACTION_EVIDENCE,
+  PM_PROPERTY_EVIDENCE,
+  PM_LEASE_EVIDENCE,
+  PM_LEDGER_ENTRY_EVIDENCE,
+  PM_BANK_DEPOSIT_EVIDENCE,
   FORENSIC_RESULT_EVIDENCE_TYPE,
   REPOSITORY_HEAD_EVIDENCE_TYPE,
   CODE_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE,

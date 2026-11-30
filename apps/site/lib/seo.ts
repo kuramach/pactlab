@@ -37,6 +37,7 @@ export const SITE_ROUTES: readonly string[] = [
   ...PUBLISHED_INDUSTRIES.map((industry) => `/industries/${industry.slug}`),
   '/how-it-works',
   '/rinse',
+  '/connectors',
   '/guides',
   ...GUIDES.map((guide) => `/guides/${guide.slug}`),
   '/case-studies',

@@ -9,12 +9,31 @@ import {
 import {
   D,
   FORENSICS_VERSION,
+  depositsByMonth,
   ledgerForensics,
+  occupancyVsHistoryCheck,
+  propertyForensics,
+  rentCollectedByMonth,
+  rentRollVsT12Check,
+  triangulate,
+  type PmLease,
+  type PmLedgerEntry,
+  type PmUnit,
   type ForensicResult,
   type LedgerCompany,
   type LedgerTransaction,
 } from '@pactlab/calculations';
 import {
+  BUILDIUM_FIXTURE_ACCOUNTS,
+  BUILDIUM_PROVIDER,
+  BuildiumFixtureTransport,
+  PM_DELINQUENCY_EVIDENCE,
+  PM_LEASE_EVIDENCE,
+  PM_LEDGER_ENTRY_EVIDENCE,
+  PM_PROPERTY_EVIDENCE,
+  PM_RENT_ROLL_EVIDENCE,
+  isBuildiumFixtureAccount,
+  propertyManagementSource,
   FORENSIC_RESULT_EVIDENCE_TYPE,
   LEDGER_COMPANY_EVIDENCE,
   LEDGER_TRANSACTION_EVIDENCE,
@@ -27,13 +46,17 @@ import {
   quickBooksSource,
 } from '@pactlab/connectors';
 import type {
+  ConnectPropertyManagementBody,
   ConnectQuickBooksBody,
+  PropertyDisclosureUnit,
+  PropertyDisclosureView,
   DisclosureReleaseBody,
   RecordNdaBody,
   VerifiedSourceDisclosureView,
   VerifiedSourceView,
 } from '@pactlab/contracts';
 import {
+  ACTIVE_EVIDENCE,
   appendAuditEvent,
   executeSyncRun,
   sha256Hex,
@@ -78,6 +101,13 @@ export const VERIFIED_CHECKS_PROVIDER = 'verified-checks';
 const CHECKS_VERSION = 'verified-checks-1';
 const MAX_CUSTOMERS_SHOWN = 25;
 const MAX_EDGES_PER_RESULT = 25;
+const MAX_UNITS_SHOWN = 500;
+/** How each verified-source provider is named in drafts and on the checks connection. */
+const PROVIDER_LABELS: Readonly<Record<string, string>> = { [QUICKBOOKS_PROVIDER]: 'QuickBooks Online', [BUILDIUM_PROVIDER]: 'Buildium' };
+const providerLabel = (provider: string) => PROVIDER_LABELS[provider] ?? provider;
+/** The imported pack evidence the property cross-checks compare against (read buyer-side, never restricted). */
+const T12_EVIDENCE = 'multifamily.t12_month';
+const OCCUPANCY_EVIDENCE = 'property.occupancy_period';
 
 /** The signal a forensic check drafts under, in `VALUATION_DIRECTION_MAP`. */
 const SIGNALS = {
@@ -90,6 +120,13 @@ const SIGNALS = {
   SMOOTH_SERIES: 'smooth-series',
   DUPLICATE_DOCUMENT_NUMBERS: 'duplicate-numbers',
   TRIANGULATION: 'triangulation-mismatch',
+  PROPERTY_ADDED_LATE: 'property-added-late',
+  LEASE_BACKDATING: 'lease-backdating',
+  OCCUPIED_NO_PAYMENTS: 'occupied-no-payments',
+  RENT_BUMP_CLUSTER: 'rent-bump-cluster',
+  CONCESSION_MISMATCH: 'concession-mismatch',
+  RENT_ROLL_VS_T12: 'rent-roll-vs-t12',
+  OCCUPANCY_VS_HISTORY: 'occupancy-vs-history',
 } as const satisfies Record<ForensicResult['check'], string>;
 
 const refused = (code: string, message: string) =>
@@ -148,25 +185,85 @@ export class VerifiedSourcesService {
       );
     if (!isQuickBooksFixtureCompany(body.company))
       throw refused('UNKNOWN_FIXTURE', 'Not a synthetic QuickBooks company.');
-    const realmId = QUICKBOOKS_FIXTURE_COMPANIES[body.company].realmId;
+    return this.connectFixture(
+      tenant,
+      dealId,
+      {
+        provider: QUICKBOOKS_PROVIDER,
+        accountRef: QUICKBOOKS_FIXTURE_COMPANIES[body.company].realmId,
+        config: { company: body.company },
+        via: body.via,
+      },
+      requestId,
+    );
+  }
+
+  /**
+   * A property-management system (T-201): the seller connects Buildium and Pactlab pulls the rent roll,
+   * leases, tenant ledgers, deposits and books server to server, at level 4. Buildium's API reference
+   * could not be verified from the build environment, so only the synthetic accounts connect for now.
+   */
+  async connectPropertyManagement(
+    tenant: TenantContext,
+    dealId: string,
+    body: ConnectPropertyManagementBody,
+    requestId: string,
+  ): Promise<VerifiedSourceView> {
+    const { initiatedBy } = await this.requireSellerParty(
+      tenant,
+      dealId,
+      'verified_source.connect_started',
+      requestId,
+    );
+    if (initiatedBy === 'SELLER')
+      throw refused(
+        'SELLER_LED_NOT_YET',
+        'Verified sources reach bidders per bid in a later release; on a seller-led sale, share documents for now.',
+      );
+    if (body.mode !== 'FIXTURE')
+      throw refused(
+        'LIVE_NOT_VERIFIED',
+        "Connecting a live Buildium account waits on verifying Buildium's API reference; until then, export the rent roll and ledgers and import them.",
+      );
+    if (!isBuildiumFixtureAccount(body.account))
+      throw refused('UNKNOWN_FIXTURE', 'Not a synthetic Buildium account.');
+    return this.connectFixture(
+      tenant,
+      dealId,
+      {
+        provider: BUILDIUM_PROVIDER,
+        accountRef: BUILDIUM_FIXTURE_ACCOUNTS[body.account].accountRef,
+        config: { account: body.account },
+        via: body.via,
+      },
+      requestId,
+    );
+  }
+
+  private async connectFixture(
+    tenant: TenantContext,
+    dealId: string,
+    input: { provider: string; accountRef: string; config: Record<string, string>; via: 'RINSE' | 'PACT' },
+    requestId: string,
+  ): Promise<VerifiedSourceView> {
     const connection = await withTenant(this.prisma, tenant, async (tx) => {
       const existing = (await verifiedSources.list(tx, dealId)).find(
         (row) =>
-          row.provider === QUICKBOOKS_PROVIDER &&
-          row.externalAccountRef === realmId &&
+          row.provider === input.provider &&
+          row.externalAccountRef === input.accountRef &&
           row.revokedAt === null,
       );
       if (existing) return existing;
       const created = await verifiedSources.create(tx, {
         organizationId: tenant.organizationId,
         dealId,
-        provider: QUICKBOOKS_PROVIDER,
-        displayName: 'QuickBooks Online (verified source)',
+        provider: input.provider,
+        displayName: `${providerLabel(input.provider)} (verified source)`,
         mode: 'FIXTURE',
         credentialRef: null,
-        config: { company: body.company },
-        externalAccountRef: realmId,
-        connectedVia: body.via,
+        config: input.config,
+        externalAccountRef: input.accountRef,
+        connectedVia: input.via,
         rinseBindingId: null,
         createdBy: tenant.userId,
       });
@@ -365,6 +462,8 @@ export class VerifiedSourcesService {
       });
       if (!deal) throw new NotFoundException();
       const connection = await this.verifiedConnection(tx, dealId, connectionId);
+      if (connection.provider !== QUICKBOOKS_PROVIDER)
+        throw refused('NOT_A_LEDGER', 'This source is a property-management system: read its property disclosure.');
       const seller = isSellerParty(role, deal.initiatedBy);
       if (!seller && deal.initiatedBy === 'SELLER') throw new ForbiddenException();
       const stage = await this.stageOf(tx, dealId);
@@ -489,49 +588,19 @@ export class VerifiedSourcesService {
       return { deal, connection, records: await verifiedSources.records(tx, dealId, connectionId) };
     });
     const key = this.pactKey(dealId, connectionId);
-    const companyRow = input.records.find((r) => r.evidenceType === LEDGER_COMPANY_EVIDENCE);
-    if (!companyRow)
-      throw refused('NOTHING_PULLED', 'Nothing has been pulled from this source yet.');
-    const company: LedgerCompany = {
-      companyName: companyRow.canonical.company_name ?? null,
-      legalName: companyRow.canonical.legal_name ?? null,
-      createdOn: companyRow.canonical.created_on ?? null,
-      taxIdLast4: companyRow.canonical.tax_id_last4 ?? null,
-      evidenceId: companyRow.id,
-    };
-    const transactions: LedgerTransaction[] = input.records.flatMap((r) => {
-      const txnDate = r.canonical.txn_date;
-      const amount = r.canonical.amount;
-      if (r.evidenceType !== LEDGER_TRANSACTION_EVIDENCE || !txnDate || !amount) return [];
-      return [
-        {
-          evidenceId: r.id,
-          kind: (r.canonical.kind as LedgerTransaction['kind']) ?? 'INVOICE',
-          recordId: r.sourceRecordId,
-          docNumber: r.canonical.doc_number ?? null,
-          customerKey: r.canonical.customer_ref ? key(r.canonical.customer_ref) : null,
-          txnDate,
-          createdAt: r.canonical.created_at ?? null,
-          amount,
-          voided: r.canonical.voided === 'true',
-        },
-      ];
-    });
     const pullIds = [
       ...new Set(input.records.map((r) => r.providerPullId).filter((id): id is string => !!id)),
     ];
-    const results = ledgerForensics({
-      company,
-      transactions,
-      target: { names: [input.deal.targetName], taxIdLast4: null },
-      pulledAt: this.now(),
-      auditLogAvailable: QUICKBOOKS_AUDIT_LOG_AVAILABLE,
-    });
+    const sourceProvider = input.connection.provider;
+    const results =
+      sourceProvider === BUILDIUM_PROVIDER
+        ? await this.propertyResults(tenant, dealId, connectionId, input.records)
+        : this.ledgerResults(input.records, input.deal.targetName, key);
 
     // Each FLAG becomes a buyer-side evidence item a finding can cite, with lineage to the restricted records.
     const flags = results.filter((r) => r.outcome === 'FLAG');
     const evidenceIds = flags.length
-      ? await this.recordResultEvidence(tenant, dealId, connectionId, flags, pullIds, requestId)
+      ? await this.recordResultEvidence(tenant, dealId, connectionId, flags, pullIds, requestId, sourceProvider)
       : new Map<string, string>();
     const proposals: ProposedFinding[] = flags.flatMap((result) => {
       const evidenceItemId = evidenceIds.get(result.key);
@@ -543,7 +612,7 @@ export class VerifiedSourcesService {
         {
           domain: 'FINANCIAL',
           title: result.title.slice(0, 160),
-          description: `${result.detail} Read from QuickBooks Online server to server (level 4: pulled from the system of record). A deterministic check (${FORENSICS_VERSION}); what it means is for a person to decide.`,
+          description: `${result.detail} Read from ${providerLabel(sourceProvider)} server to server (level 4: pulled from the system of record). A deterministic check (${FORENSICS_VERSION}); what it means is for a person to decide.`,
           severity: result.direction === -1 ? 'HIGH' : 'MEDIUM',
           confidence: 'HIGH',
           origin: 'HEURISTIC',
@@ -625,7 +694,241 @@ export class VerifiedSourcesService {
     return { results, drafted: recorded.created.length, existing: recorded.existing };
   }
 
+
+  /** Multifamily forensics and cross-checks over a property-management pull (T-201). */
+  private async propertyResults(
+    tenant: TenantContext,
+    dealId: string,
+    connectionId: string,
+    records: Awaited<ReturnType<typeof verifiedSources.records>>,
+  ): Promise<ForensicResult[]> {
+    const of = (type: string) => records.filter((r) => r.evidenceType === type);
+    const properties = of(PM_PROPERTY_EVIDENCE).map((r) => ({ evidenceId: r.id, ref: r.canonical.property_ref ?? '', createdAt: r.canonical.created_at ?? null }));
+    if (properties.length === 0) throw refused('NOTHING_PULLED', 'Nothing has been pulled from this source yet.');
+    const leases: PmLease[] = of(PM_LEASE_EVIDENCE).flatMap((r) =>
+      r.canonical.start && r.canonical.rent && r.canonical.lease_ref
+        ? [{ evidenceId: r.id, leaseRef: r.canonical.lease_ref, unitRef: r.canonical.unit_ref ?? null, propertyRef: r.canonical.property_ref ?? null, status: r.canonical.status ?? null, start: r.canonical.start, createdAt: r.canonical.created_at ?? null, rent: r.canonical.rent, previousRent: r.canonical.previous_rent ?? null, rentChangedOn: r.canonical.rent_changed_on ?? null }]
+        : [],
+    );
+    const units: PmUnit[] = of(PM_RENT_ROLL_EVIDENCE).map((r) => ({ evidenceId: r.id, unitRef: r.canonical.unit_ref ?? r.sourceRecordId, status: r.canonical.status === 'occupied' ? 'occupied' : 'vacant', leaseRef: r.canonical.lease_ref ?? null, inPlaceRent: r.canonical.in_place_rent ?? '0' }));
+    const ledger: PmLedgerEntry[] = of(PM_LEDGER_ENTRY_EVIDENCE).flatMap((r) =>
+      r.canonical.date && r.canonical.amount ? [{ evidenceId: r.id, leaseRef: r.canonical.lease_ref ?? null, unitRef: r.canonical.unit_ref ?? null, kind: r.canonical.kind ?? '', date: r.canonical.date, amount: r.canonical.amount }] : [],
+    );
+    const results = propertyForensics({ properties, leases, units, ledger, pulledAt: this.now() });
+    const imported = await withTenant(this.prisma, tenant, async (tx) => {
+      // The seller's imported T-12 and occupancy history (buyer-visible imports, never this restricted source).
+      const rows = await tx.evidenceItem.findMany({
+        where: { dealId, evidenceType: { in: [T12_EVIDENCE, OCCUPANCY_EVIDENCE] }, connectionId: { not: connectionId }, ...ACTIVE_EVIDENCE },
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, evidenceType: true, sourceRecordId: true, canonical: true },
+        take: 1000,
+      });
+      // Independent books on the pact: another verified source, a different provider and credential.
+      const books = (await verifiedSources.list(tx, dealId)).filter((c) => c.id !== connectionId && c.provider === QUICKBOOKS_PROVIDER && c.revokedAt === null);
+      const deposits: { evidenceId: string; date: string; amount: string; bookId: string }[] = [];
+      for (const book of books)
+        for (const r of await verifiedSources.records(tx, dealId, book.id))
+          if (r.evidenceType === LEDGER_TRANSACTION_EVIDENCE && r.canonical.kind === 'DEPOSIT' && r.canonical.txn_date && r.canonical.amount)
+            deposits.push({ evidenceId: r.id, date: r.canonical.txn_date, amount: r.canonical.amount, bookId: book.id });
+      return { rows, books, deposits };
+    });
+    const seen = new Set<string>();
+    const latest = imported.rows.filter((r) => !seen.has(`${r.evidenceType}|${r.sourceRecordId}`) && seen.add(`${r.evidenceType}|${r.sourceRecordId}`));
+    const canonical = (r: (typeof latest)[number]) => (r.canonical ?? {}) as Record<string, string | null>;
+    const t12 = latest.filter((r) => r.evidenceType === T12_EVIDENCE).flatMap((r) => {
+      const c = canonical(r);
+      return c.month && c.rental_income ? [{ evidenceId: r.id, month: c.month, rentalIncome: c.rental_income }] : [];
+    });
+    const history = latest.filter((r) => r.evidenceType === OCCUPANCY_EVIDENCE).flatMap((r) => {
+      const c = canonical(r);
+      return c.period && c.units && c.occupied_units && (c.unit_type ?? 'All').toLowerCase() === 'all' ? [{ evidenceId: r.id, period: c.period, units: c.units, occupiedUnits: c.occupied_units }] : [];
+    });
+    results.push(rentRollVsT12Check(units, t12), occupancyVsHistoryCheck(units, history));
+    const book = imported.books[0];
+    if (book) {
+      // Rent collected against the owner's books, month by month, over the months both hold in full.
+      const deposits = depositsByMonth(imported.deposits.filter((d) => d.bookId === book.id));
+      const collected = rentCollectedByMonth(ledger);
+      const pullMonth = this.now().toISOString().slice(0, 7);
+      const months = new Set(deposits.map((d) => d.period));
+      const outcome = triangulate(
+        { system: BUILDIUM_PROVIDER, sourceKey: connectionId, figures: collected.filter((f) => months.has(f.period) && f.period < pullMonth) },
+        { system: QUICKBOOKS_PROVIDER, sourceKey: book.id, figures: deposits.filter((f) => f.period < pullMonth) },
+      );
+      results.push({ ...outcome.result, title: outcome.agrees ? outcome.result.title.replace(`${BUILDIUM_PROVIDER} verified against ${QUICKBOOKS_PROVIDER}`, 'Rent collected verified against the books') : outcome.result.title.replace(`${BUILDIUM_PROVIDER} doesn't match ${QUICKBOOKS_PROVIDER}`, "Rent collected doesn't match the books' deposits") });
+    }
+    return results;
+  }
+
+  /**
+   * What this caller may see of a property-management source, at its stage (T-201). The seller's party sees
+   * its own rent roll in full. The buyer sees aggregates and the trust badge at the teaser; pseudonymised
+   * units ("Unit A-12, tenant 47") with rents, occupancy and concessions after the NDA; unit numbers and
+   * tenant names only where the seller released them after the LOI. Tenant contact and payment details are
+   * never kept, so never shown. Every buyer read is audited, and every read with names as unmasked.
+   */
+  async propertyDisclosure(
+    tenant: TenantContext,
+    dealId: string,
+    connectionId: string,
+    requestId: string,
+  ): Promise<PropertyDisclosureView> {
+    const role = await this.access.require(
+      tenant,
+      dealId,
+      (r) => r !== 'INVESTOR' && r !== 'BIDDER' && permissionsForDealRole(r).has('DEAL_READ'),
+      { action: 'disclosure.viewed', requestId },
+    );
+    return withTenant(this.prisma, tenant, async (tx) => {
+      const deal = await tx.deal.findFirst({ where: { id: dealId }, select: { initiatedBy: true } });
+      if (!deal) throw new NotFoundException();
+      const connection = await this.verifiedConnection(tx, dealId, connectionId);
+      if (connection.provider !== BUILDIUM_PROVIDER)
+        throw refused('NOT_A_PROPERTY_SYSTEM', 'This source is a ledger: read its disclosure.');
+      const seller = isSellerParty(role, deal.initiatedBy);
+      if (!seller && deal.initiatedBy === 'SELLER') throw new ForbiddenException();
+      const stage = await this.stageOf(tx, dealId);
+      const releases = await this.releasesOf(tx, dealId, connectionId);
+      const records = await verifiedSources.records(tx, dealId, connectionId);
+      const key = this.pactKey(dealId, connectionId);
+      const rentRoll = records.filter((r) => r.evidenceType === PM_RENT_ROLL_EVIDENCE);
+      const leases = new Map(records.filter((r) => r.evidenceType === PM_LEASE_EVIDENCE).map((r) => [r.canonical.lease_ref ?? '', r.canonical]));
+      const delinquent = records.filter((r) => r.evidenceType === PM_DELINQUENCY_EVIDENCE);
+      const occupied = rentRoll.filter((r) => r.canonical.status === 'occupied');
+      const money = (value: string | null | undefined) => new D(value && /^-?\d+(\.\d+)?$/.test(value) ? value : '0');
+      const monthly = occupied.reduce((sum, r) => sum.plus(money(r.canonical.in_place_rent)), new D(0));
+      const concessions = occupied.reduce((sum, r) => sum.plus(money(leases.get(r.canonical.lease_ref ?? '')?.concession_monthly)), new D(0));
+      const arrears = delinquent.reduce((sum, r) => sum.plus(money(r.canonical.balance_due)), new D(0));
+      // Stable pseudonyms: buildings lettered and units numbered in the order of their per-pact keys, tenants likewise.
+      const unitKey = (r: (typeof rentRoll)[number]) => key(r.canonical.unit_ref ?? r.sourceRecordId);
+      const buildings = [...new Set(rentRoll.map((r) => r.canonical.building ?? ''))].sort((a, b) => (key(`building:${a}`) < key(`building:${b}`) ? -1 : 1));
+      const letter = new Map(buildings.map((b, i) => [b, String.fromCharCode(65 + (i % 26)) + (i >= 26 ? String(Math.floor(i / 26)) : '')]));
+      const ordered = [...rentRoll].sort((a, b) => (unitKey(a) < unitKey(b) ? -1 : 1));
+      const numberInBuilding = new Map<string, number>();
+      const unitLabel = new Map<string, string>();
+      for (const r of ordered) {
+        const b = r.canonical.building ?? '';
+        const n = (numberInBuilding.get(b) ?? 0) + 1;
+        numberInBuilding.set(b, n);
+        unitLabel.set(unitKey(r), `Unit ${letter.get(b)}-${n}`);
+      }
+      const tenantNumber = new Map(ordered.filter((r) => r.canonical.status === 'occupied').map((r, i) => [unitKey(r), i + 1]));
+      const showDetail = seller || stage !== 'TEASER';
+      let unmasked = 0;
+      const units: PropertyDisclosureUnit[] = showDetail
+        ? ordered.slice(0, MAX_UNITS_SHOWN).map((r) => {
+            const k = unitKey(r);
+            const lease = leases.get(r.canonical.lease_ref ?? '');
+            const named = seller || isNameReleased(stage, k, releases);
+            if (named && !seller) unmasked += 1;
+            const tenantNo = tenantNumber.get(k);
+            return {
+              key: k,
+              label: unitLabel.get(k) ?? 'Unit',
+              tenantLabel: tenantNo ? `Tenant ${tenantNo}` : null,
+              unit: named ? (r.canonical.unit ?? null) : null,
+              tenant: named && lease ? (lease.tenant_name ?? null) : null,
+              status: r.canonical.status === 'occupied' ? 'occupied' : 'vacant',
+              type: r.canonical.type ?? null,
+              rent: money(r.canonical.in_place_rent).toFixed(2),
+              marketRent: r.canonical.market_rent ?? null,
+              concession: money(lease?.concession_monthly).toFixed(2),
+              leaseStart: r.canonical.lease_start ?? null,
+              leaseEnd: r.canonical.lease_end ?? null,
+            };
+          })
+        : [];
+      // The latest outcome of each cross-check; level 5 only while rent collected agrees with an independent source.
+      const checks = seller
+        ? []
+        : await tx.forensicResult.findMany({
+            where: { dealId, connectionId, checkName: { in: ['TRIANGULATION', 'RENT_ROLL_VS_T12', 'OCCUPANCY_VS_HISTORY'] } },
+            orderBy: { runAt: 'desc' },
+            take: 30,
+          });
+      const latestCheck = new Map<string, (typeof checks)[number]>();
+      for (const c of checks) if (!latestCheck.has(c.checkName)) latestCheck.set(c.checkName, c);
+      const passed = [...latestCheck.values()].filter((c) => c.outcome === 'PASS');
+      const level: 4 | 5 = latestCheck.get('TRIANGULATION')?.outcome === 'PASS' ? 5 : 4;
+      if (!seller)
+        await appendAuditEvent(tx, {
+          organizationId: tenant.organizationId,
+          dealId,
+          actorUserId: tenant.userId,
+          action: unmasked > 0 ? 'disclosure.unmasked_read' : 'disclosure.viewed',
+          targetType: 'connection',
+          targetId: `${connectionId} · ${stage}${unmasked > 0 ? ` · ${unmasked} named` : ''}`,
+          outcome: 'SUCCEEDED',
+          requestId,
+        });
+      const revokedOn = connection.revokedAt?.toISOString().slice(0, 10) ?? null;
+      return {
+        connectionId,
+        stage,
+        viewer: seller ? 'SELLER' : 'BUYER',
+        revoked: revokedOn ? { on: revokedOn, label: `Connection revoked on ${revokedOn}; data pulled before then` } : null,
+        trust: { level, label: trustBadgeLabel(level), triangulated: passed.map((c) => c.title) },
+        summary: {
+          properties: records.filter((r) => r.evidenceType === PM_PROPERTY_EVIDENCE).length,
+          units: rentRoll.length,
+          occupied: occupied.length,
+          occupancy: rentRoll.length ? new D(occupied.length).dividedBy(rentRoll.length).toDecimalPlaces(4, D.ROUND_HALF_EVEN).toFixed() : '0',
+          monthlyRent: monthly.toFixed(2),
+          averageRent: occupied.length ? monthly.dividedBy(occupied.length).toDecimalPlaces(2, D.ROUND_HALF_EVEN).toFixed(2) : '0.00',
+          concessionsMonthly: concessions.toFixed(2),
+          delinquentUnits: delinquent.length,
+          delinquentBalance: arrears.toFixed(2),
+        },
+        units,
+        unitsShown: units.length,
+      };
+    });
+  }
+
   // ---------------------------------------------------------------- internals
+
+  private ledgerResults(
+    records: Awaited<ReturnType<typeof verifiedSources.records>>,
+    targetName: string,
+    key: (recordId: string) => string,
+  ): ForensicResult[] {
+    const input = { records, deal: { targetName } };
+    const companyRow = input.records.find((r) => r.evidenceType === LEDGER_COMPANY_EVIDENCE);
+    if (!companyRow)
+      throw refused('NOTHING_PULLED', 'Nothing has been pulled from this source yet.');
+    const company: LedgerCompany = {
+      companyName: companyRow.canonical.company_name ?? null,
+      legalName: companyRow.canonical.legal_name ?? null,
+      createdOn: companyRow.canonical.created_on ?? null,
+      taxIdLast4: companyRow.canonical.tax_id_last4 ?? null,
+      evidenceId: companyRow.id,
+    };
+    const transactions: LedgerTransaction[] = input.records.flatMap((r) => {
+      const txnDate = r.canonical.txn_date;
+      const amount = r.canonical.amount;
+      if (r.evidenceType !== LEDGER_TRANSACTION_EVIDENCE || !txnDate || !amount) return [];
+      return [
+        {
+          evidenceId: r.id,
+          kind: (r.canonical.kind as LedgerTransaction['kind']) ?? 'INVOICE',
+          recordId: r.sourceRecordId,
+          docNumber: r.canonical.doc_number ?? null,
+          customerKey: r.canonical.customer_ref ? key(r.canonical.customer_ref) : null,
+          txnDate,
+          createdAt: r.canonical.created_at ?? null,
+          amount,
+          voided: r.canonical.voided === 'true',
+        },
+      ];
+    });
+    return ledgerForensics({
+      company,
+      transactions,
+      target: { names: [input.deal.targetName], taxIdLast4: null },
+      pulledAt: this.now(),
+      auditLogAvailable: QUICKBOOKS_AUDIT_LOG_AVAILABLE,
+    });
+  }
 
   private async runPull(
     tenant: TenantContext,
@@ -644,20 +947,16 @@ export class VerifiedSourcesService {
         organizationId: tenant.organizationId,
         dealId,
         connectionId,
-        connectorVersion: 'quickbooks-fixture-1',
+        connectorVersion: this.sourceFor(found).version,
         idempotencyKey: `verified-pull:${requestId}`,
         requestedBy: tenant.userId,
         correlationId: requestId,
       });
       return { connection: found, runId: requested.run.id };
     });
-    const company = (connection.config as { company?: unknown } | null)?.company;
-    if (connection.mode !== 'FIXTURE' || !isQuickBooksFixtureCompany(company))
-      throw refused(
-        'LIVE_CONSENT_NOT_CONFIGURED',
-        'QuickBooks sign-in is not set up for this environment yet.',
-      );
-    const transport = new QuickBooksFixtureTransport(company, { now: this.now });
+    const source = this.sourceFor(connection);
+    // Tenant data is people data (rule 7): a property-management pull keeps each response's hash, never its body.
+    const retain = connection.provider === QUICKBOOKS_PROVIDER;
     await executeSyncRun(
       this.prisma,
       {
@@ -666,11 +965,13 @@ export class VerifiedSourcesService {
         requestedBy: tenant.userId,
         syncRunId: runId,
       },
-      quickBooksSource(transport),
+      source,
       {
         notifySuccess: false,
         timeoutMs: 120_000,
-        retainResponses: (responses) => this.retain(tenant, dealId, connectionId, runId, responses),
+        ...(retain
+          ? { retainResponses: (responses: readonly ProviderResponse[]) => this.retain(tenant, dealId, connectionId, runId, responses) }
+          : {}),
       },
     );
     await withTenant(this.prisma, tenant, (tx) =>
@@ -685,6 +986,16 @@ export class VerifiedSourcesService {
         requestId,
       }),
     );
+  }
+
+  /** The source a verified connection pulls through. Only synthetic accounts are reachable until the live consent flows land. */
+  private sourceFor(connection: { provider: string; mode: string; config: unknown }) {
+    const config = (connection.config ?? {}) as { company?: unknown; account?: unknown };
+    if (connection.mode === 'FIXTURE' && connection.provider === QUICKBOOKS_PROVIDER && isQuickBooksFixtureCompany(config.company))
+      return quickBooksSource(new QuickBooksFixtureTransport(config.company, { now: this.now }));
+    if (connection.mode === 'FIXTURE' && connection.provider === BUILDIUM_PROVIDER && isBuildiumFixtureAccount(config.account))
+      return propertyManagementSource(new BuildiumFixtureTransport(config.account, { now: this.now }));
+    throw refused('LIVE_CONSENT_NOT_CONFIGURED', `${providerLabel(connection.provider)} sign-in is not set up for this environment yet.`);
   }
 
   /** The exact bodies, encrypted at rest under the pact's prefix. A store that cannot keep them leaves the key empty, shown on the provenance. */
@@ -720,6 +1031,7 @@ export class VerifiedSourcesService {
     flags: readonly ForensicResult[],
     pullIds: readonly string[],
     requestId: string,
+    sourceProvider: string = QUICKBOOKS_PROVIDER,
   ): Promise<Map<string, string>> {
     const { checksConnectionId, runId } = await withTenant(this.prisma, tenant, async (tx) => {
       const found = await tx.connection.findFirst({
@@ -737,7 +1049,7 @@ export class VerifiedSourcesService {
             organizationId: tenant.organizationId,
             dealId,
             provider: VERIFIED_CHECKS_PROVIDER,
-            displayName: 'Forensic checks on QuickBooks Online (verified source)',
+            displayName: `Forensic checks on ${providerLabel(sourceProvider)} (verified source)`,
             mode: 'LIVE',
             credentialRef: null,
             config: { sourceConnectionId },
