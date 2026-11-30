@@ -30,7 +30,7 @@ import { FixtureMalwareQuarantine, QuarantineMalwareScanner, S3MalwareQuarantine
 import { SecretsManagerSecretStore } from './connections/secrets-manager-store';
 import { stripeKeys } from './billing/stripe-keys';
 import { marketingSettings } from './leads/marketing-config';
-import { quickBooksLive } from './verified-sources/live-config';
+import { quickBooksLive, xeroLive } from './verified-sources/live-config';
 import { FixtureMacroForecastProvider, ImfMacroForecastProvider } from '@pactlab/connectors';
 
 // Deployed tasks get database credentials as separate secret fields; build the URL from them.
@@ -265,7 +265,11 @@ const app = await createApp(
     },
     webFetcher,
     // Verified sources (T-200b): live QuickBooks consent once Pactlab's Intuit client is set and a credential store exists.
-    verifiedSources: { live: quickBooksLive(process.env, { secrets: 'secrets' in providers ? providers.secrets : undefined, webOrigin: config.APP_WEB_ORIGIN, stateSecret: config.AUTH_TOKEN_SECRET }) },
+    // Live Xero consent (T-200j) the same way, once Pactlab's Xero app is set.
+    verifiedSources: {
+      live: quickBooksLive(process.env, { secrets: 'secrets' in providers ? providers.secrets : undefined, webOrigin: config.APP_WEB_ORIGIN, stateSecret: config.AUTH_TOKEN_SECRET }),
+      xero: xeroLive(config, { secrets: 'secrets' in providers ? providers.secrets : undefined, webOrigin: config.APP_WEB_ORIGIN, stateSecret: config.AUTH_TOKEN_SECRET }),
+    },
     emailLogin: {
       tokenSecret: config.AUTH_TOKEN_SECRET,
       webauthn: relyingParty(config.APP_WEB_ORIGIN, config.WEBAUTHN_RP_ID),

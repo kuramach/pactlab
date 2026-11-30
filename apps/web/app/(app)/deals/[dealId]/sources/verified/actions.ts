@@ -1,6 +1,6 @@
 'use server';
 
-import type { QuickBooksConsentStart } from '@pactlab/contracts';
+import type { QuickBooksConsentStart, XeroConsentStart } from '@pactlab/contracts';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { apiSend, type SendResult } from '../../../_lib/api';
@@ -18,6 +18,7 @@ function outcomeOf(result: SendResult<unknown>, ok: string): string {
   if (result.kind === 'invalid' || result.kind === 'unavailable') {
     if (result.code === 'LIVE_CONSENT_NOT_CONFIGURED') return 'notConfigured';
     if (result.code === 'QUICKBOOKS_UNAVAILABLE') return 'unavailable';
+    if (result.code === 'XERO_UNAVAILABLE') return 'xeroUnavailable';
     if (result.code === 'BID_REQUIRED') return 'bidRequired';
     if (result.code === 'CONSENT_REQUIRED') return 'consentRequired';
     if (result.code === 'EMAIL_NOT_CONFIGURED') return 'emailNotConfigured';
@@ -33,6 +34,14 @@ function guard(dealId: string, ...ids: (string | undefined)[]): void {
 export async function startQuickBooks(dealId: string): Promise<void> {
   guard(dealId);
   const result = await apiSend<QuickBooksConsentStart>('POST', `${path(dealId)}/quickbooks/start`, { via: 'PACT' });
+  if (result.kind === 'ok') redirect(result.data.authorizeUrl);
+  redirect(`${base(dealId)}?outcome=${outcomeOf(result, 'error')}`);
+}
+
+/** The seller's sign-in at Xero (T-200j): Xero's own page, back to the registered callback. */
+export async function startXero(dealId: string): Promise<void> {
+  guard(dealId);
+  const result = await apiSend<XeroConsentStart>('POST', `${path(dealId)}/xero/start`, { via: 'PACT' });
   if (result.kind === 'ok') redirect(result.data.authorizeUrl);
   redirect(`${base(dealId)}?outcome=${outcomeOf(result, 'error')}`);
 }

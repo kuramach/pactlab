@@ -199,3 +199,15 @@ export function xeroAccessToken(client: XeroOAuth, secrets: SecretStore, credent
     }
   };
 }
+
+/** The token set a verified connection (or a pending organisation choice) holds, or null when it is gone or unreadable. */
+export async function storedXeroTokens(secrets: SecretStore, credentialRef: string): Promise<XeroTokens | null> {
+  try {
+    const stored = JSON.parse(await secrets.get(credentialRef)) as Partial<XeroTokens>;
+    return typeof stored.accessToken === 'string' && typeof stored.refreshToken === 'string' && stored.refreshToken && typeof stored.expiresAt === 'number'
+      ? { accessToken: stored.accessToken, refreshToken: stored.refreshToken, expiresAt: stored.expiresAt }
+      : null;
+  } catch {
+    return null;
+  }
+}

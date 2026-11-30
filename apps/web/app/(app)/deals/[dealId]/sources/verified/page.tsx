@@ -11,7 +11,7 @@ import { ApiState } from '../../../_lib/states';
 import { keepParams, pageApiQuery, pagerLinks, readPage } from '../../../../../_components/pager';
 import { CleanTeamCard } from './clean-team-card';
 import { ConfirmationsCard } from './confirmations-card';
-import { connectSynthetic, pullSource, recordNda, releaseNames, revokeSource, startQuickBooks, withdrawRelease } from './actions';
+import { connectSynthetic, pullSource, recordNda, releaseNames, revokeSource, startQuickBooks, startXero, withdrawRelease } from './actions';
 
 // Per-user data: never prerender.
 export const dynamic = 'force-dynamic';
@@ -33,7 +33,7 @@ export default async function VerifiedSourcesPage({ params, searchParams }: { pa
   const outcome = read('outcome');
   const listed = await apiGet<VerifiedSourcesList>(`/v1/deals/${dealId}/verified-sources`);
   if (listed.kind !== 'ok') return <ApiState result={listed} t={t} />;
-  const { items, liveConsent, canManage } = listed.data;
+  const { items, liveConsent, xeroConsent, canManage } = listed.data;
   const chosen = items.find((s) => s.id === read('source')) ?? items[0];
   const bid = read('bid');
   const position = readPage(search);
@@ -55,7 +55,7 @@ export default async function VerifiedSourcesPage({ params, searchParams }: { pa
       </div>
       <OutcomeBanner outcome={outcome} messages={c.outcomes} t={t} />
 
-      {canManage ? <Connect dealId={dealId} live={liveConsent} t={t} /> : null}
+      {canManage ? <Connect dealId={dealId} live={liveConsent} xero={xeroConsent} t={t} /> : null}
 
       {items.length === 0 ? (
         <EmptyState title={c.empty.title} description={canManage ? c.empty.description : `${c.empty.description} ${c.connect.sellerOnly}`} />
@@ -73,7 +73,7 @@ export default async function VerifiedSourcesPage({ params, searchParams }: { pa
   );
 }
 
-function Connect({ dealId, live, t }: { dealId: string; live: boolean; t: I18n }) {
+function Connect({ dealId, live, xero, t }: { dealId: string; live: boolean; xero: boolean; t: I18n }) {
   const c = t.m.verifiedSources.connect;
   return (
     <Card>
@@ -88,6 +88,14 @@ function Connect({ dealId, live, t }: { dealId: string; live: boolean; t: I18n }
           </form>
         ) : (
           <p className="text-muted-foreground">{c.notConfigured}</p>
+        )}
+        {xero ? (
+          <form action={startXero.bind(null, dealId)} className="flex flex-col gap-2">
+            <span className="text-muted-foreground">{c.xeroHelp}</span>
+            <Button type="submit" className="self-start">{c.xero}</Button>
+          </form>
+        ) : (
+          <p className="text-muted-foreground">{c.xeroNotConfigured}</p>
         )}
         <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
           <span className="font-medium">{c.syntheticTitle}</span>

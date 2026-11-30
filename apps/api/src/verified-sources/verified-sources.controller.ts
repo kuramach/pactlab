@@ -9,6 +9,11 @@ import {
   disclosureReleaseBodySchema,
   quickBooksCallbackBodySchema,
   startQuickBooksConsentBodySchema,
+  cancelXeroChoiceBodySchema,
+  chooseXeroOrganisationBodySchema,
+  startXeroConsentBodySchema,
+  xeroCallbackBodySchema,
+  xeroChoiceQuerySchema,
   recordNdaBodySchema,
   verifiedSourceConnectionParamsSchema,
   verifiedSourceParamsSchema,
@@ -22,6 +27,11 @@ import {
   type QuickBooksCallbackBody,
   type RecordNdaBody,
   type StartQuickBooksConsentBody,
+  type CancelXeroChoiceBody,
+  type ChooseXeroOrganisationBody,
+  type StartXeroConsentBody,
+  type XeroCallbackBody,
+  type XeroChoiceQuery,
 } from '@pactlab/contracts';
 import type { TenantContext } from '@pactlab/domain';
 import { Tenant } from '../auth/tenant.decorator';
@@ -57,7 +67,7 @@ export class VerifiedSourcesController {
     return this.service.connect(tenant, params.dealId, body, requestId);
   }
 
-  /** A synthetic Xero organisation (T-200e); live Xero consent is T-200j. */
+  /** A synthetic Xero organisation (T-200e); a live one through `xero/start` (T-200j). */
   @Post('xero')
   @HttpCode(201)
   connectXero(
@@ -114,6 +124,17 @@ export class VerifiedSourcesController {
     @Body(new ZodValidationPipe(startQuickBooksConsentBodySchema)) body: StartQuickBooksConsentBody,
   ) {
     return this.service.startConsent(tenant, params.dealId, body, requestId);
+  }
+
+  /** The seller's consent at Xero (T-200j): returns Xero's sign-in page, as for QuickBooks. */
+  @Post('xero/start')
+  startXero(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(startXeroConsentBodySchema)) body: StartXeroConsentBody,
+  ) {
+    return this.service.startXeroConsent(tenant, params.dealId, body, requestId);
   }
 
   @Post('nda')
@@ -191,5 +212,51 @@ export class VerifiedSourceSignInsController {
     @Body(new ZodValidationPipe(quickBooksCallbackBodySchema)) body: QuickBooksCallbackBody,
   ) {
     return this.service.completeConsent(tenant, body, requestId);
+  }
+}
+
+/**
+ * Xero's one registered callback (T-200j): the web app relays `code` and `state` here server-side, under the
+ * seller's own session. When the grant reaches several organisations the seller picks one through `choices`
+ * and `choose`, or leaves with `cancel`; the signed choice names the pact.
+ */
+@Controller('v1/verified-source-sign-ins/xero')
+export class XeroSignInsController {
+  constructor(@Inject(VerifiedSourcesService) private readonly service: VerifiedSourcesService) {}
+
+  @Post('callback')
+  callback(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Body(new ZodValidationPipe(xeroCallbackBodySchema)) body: XeroCallbackBody,
+  ) {
+    return this.service.completeXeroConsent(tenant, body, requestId);
+  }
+
+  @Get('choices')
+  choices(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Query(new ZodValidationPipe(xeroChoiceQuerySchema)) query: XeroChoiceQuery,
+  ) {
+    return this.service.xeroOrganisationChoice(tenant, query, requestId);
+  }
+
+  @Post('choose')
+  choose(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Body(new ZodValidationPipe(chooseXeroOrganisationBodySchema)) body: ChooseXeroOrganisationBody,
+  ) {
+    return this.service.chooseXeroOrganisation(tenant, body, requestId);
+  }
+
+  @Post('cancel')
+  cancel(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Body(new ZodValidationPipe(cancelXeroChoiceBodySchema)) body: CancelXeroChoiceBody,
+  ) {
+    return this.service.cancelXeroChoice(tenant, body, requestId);
   }
 }

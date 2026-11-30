@@ -177,6 +177,12 @@ export const apiEnvSchema = baseEnvSchema.extend({
   GOOGLE_OAUTH_CLIENT_SECRET: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
   MICROSOFT_OAUTH_CLIENT_ID: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
   MICROSOFT_OAUTH_CLIENT_SECRET: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
+  /**
+   * Pactlab's Xero app (T-200j, ADR 0078 §2): sellers sign in to their own Xero organisation with it and grant
+   * read-only access to one organisation. Both or neither (`unset` is off); the runbook registers it.
+   */
+  XERO_CLIENT_ID: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
+  XERO_CLIENT_SECRET: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
   /** Google's file picker (Google Drive sources choose files with it): a browser API key and the Cloud project number. */
   GOOGLE_PICKER_API_KEY: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
   GOOGLE_PROJECT_NUMBER: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
@@ -307,6 +313,7 @@ export const apiEnvSchema = baseEnvSchema.extend({
   .superRefine(allOrNone(['CREDENTIAL_STORE', 'CREDENTIAL_STORE_PREFIX', 'CREDENTIAL_STORE_KMS_KEY_ID']))
   .superRefine(allOrNone(['GOOGLE_OAUTH_CLIENT_ID', 'GOOGLE_OAUTH_CLIENT_SECRET']))
   .superRefine(allOrNone(['MICROSOFT_OAUTH_CLIENT_ID', 'MICROSOFT_OAUTH_CLIENT_SECRET']))
+  .superRefine(allOrNone(['XERO_CLIENT_ID', 'XERO_CLIENT_SECRET']))
   .superRefine(allOrNone(['GOOGLE_PICKER_API_KEY', 'GOOGLE_PROJECT_NUMBER']))
   .superRefine((value, context) => {
     if (value.AI_PROVIDER === 'fixture' && value.APP_ENV !== 'local' && value.APP_ENV !== 'test') {

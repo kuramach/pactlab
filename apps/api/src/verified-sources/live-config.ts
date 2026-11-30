@@ -1,4 +1,4 @@
-import { QuickBooksOAuth, type SecretStore } from '@pactlab/connectors';
+import { QuickBooksOAuth, XeroOAuth, type SecretStore } from '@pactlab/connectors';
 import type { VerifiedSourceDependencies } from './verified-sources.service';
 
 /**
@@ -29,6 +29,26 @@ export function quickBooksLive(
   return {
     quickBooks: new QuickBooksOAuth({ clientId, clientSecret, environment, ...(context.fetch ? { fetch: context.fetch } : {}) }),
     minorVersion,
+    secrets: context.secrets,
+    stateSecret: context.stateSecret,
+    webOrigin: context.webOrigin,
+  };
+}
+
+/**
+ * Live Xero consent (T-200j). Pactlab's Xero app client id and secret are validated by `packages/config`
+ * (`XERO_CLIENT_ID` / `XERO_CLIENT_SECRET`, both or neither; `unset` is off). Without a credential store it
+ * stays off, as QuickBooks does.
+ */
+export function xeroLive(
+  config: { readonly XERO_CLIENT_ID?: string | undefined; readonly XERO_CLIENT_SECRET?: string | undefined },
+  context: { readonly secrets: SecretStore | undefined; readonly webOrigin: string; readonly stateSecret: string; readonly fetch?: typeof fetch },
+): VerifiedSourceDependencies['xero'] {
+  const clientId = config.XERO_CLIENT_ID;
+  const clientSecret = config.XERO_CLIENT_SECRET;
+  if (!clientId || !clientSecret || !context.secrets) return null;
+  return {
+    oauth: new XeroOAuth({ clientId, clientSecret, ...(context.fetch ? { fetch: context.fetch } : {}) }),
     secrets: context.secrets,
     stateSecret: context.stateSecret,
     webOrigin: context.webOrigin,
