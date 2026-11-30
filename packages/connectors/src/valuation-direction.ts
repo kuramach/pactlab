@@ -139,7 +139,7 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
       rationale: 'A first-digit screen is a question for the seller, never proof; pricing tiers and fixed fees can produce it honestly.',
     },
   ],
-  // An invoice's edit trail (Xero `/History`, T-200e): read and kept, but no edit check is defined over it yet.
+  // An invoice's edit trail (Xero `/History`, T-200e; NetSuite system notes, T-200f): read and kept, but no edit check is defined over it yet.
   [LEDGER_HISTORY_EVIDENCE]: [
     {
       signal: 'edit-activity',
@@ -168,7 +168,7 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
       findingDomain: 'FINANCIAL',
       defaultDirection: 0,
       channel: 'INFORMATIONAL',
-      rationale: 'Read only where the provider offers an audit log: QuickBooks exposes none Pactlab has verified; Xero history is read but no edit check is defined yet, so it is never drafted.',
+      rationale: 'Read only where the provider offers an audit log: QuickBooks exposes none Pactlab has verified; Xero history and NetSuite system notes are read but no edit check is defined yet, so it is never drafted.',
     },
     // Two independent systems by period: a mismatch beyond tolerance is a drag; agreement raises the figure to level 5, never the price.
     { signal: 'triangulation-mismatch', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },

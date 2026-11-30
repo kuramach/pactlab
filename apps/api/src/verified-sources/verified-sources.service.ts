@@ -26,6 +26,10 @@ import {
   QuickBooksLiveTransport,
   QuickBooksOAuthError,
   LEDGER_HISTORY_EVIDENCE,
+  NETSUITE_FIXTURE_ACCOUNTS,
+  NETSUITE_FIXTURE_VERSION,
+  NETSUITE_PROVIDER,
+  NetSuiteFixtureTransport,
   XERO_FIXTURE_ORGANISATIONS,
   XERO_FIXTURE_VERSION,
   XERO_PROVIDER,
@@ -37,11 +41,14 @@ import {
   type QuickBooksOAuth,
   type SecretStore,
   isQuickBooksFixtureCompany,
+  isNetSuiteFixtureAccount,
   isXeroFixtureOrganisation,
+  netSuiteSource,
   quickBooksSource,
   xeroSource,
 } from '@pactlab/connectors';
 import type {
+  ConnectNetSuiteBody,
   ConnectQuickBooksBody,
   ConnectXeroBody,
   DisclosureCounterparty,
@@ -153,12 +160,13 @@ const refused = (code: string, message: string) =>
   new UnprocessableEntityException({ code, message });
 
 /**
- * The ledgers a seller can connect, on the same seams (T-200e): one shared normalization into
+ * The ledgers a seller can connect, on the same seams (T-200e, T-200f): one shared normalization into
  * `ledger.company` and `ledger.transaction`, so the forensics run unchanged.
  */
 const LEDGERS = {
   [QUICKBOOKS_PROVIDER]: { label: 'QuickBooks Online', displayName: 'QuickBooks Online (verified source)', fixtureVersion: 'quickbooks-fixture-1' },
   [XERO_PROVIDER]: { label: 'Xero', displayName: 'Xero (verified source)', fixtureVersion: XERO_FIXTURE_VERSION },
+  [NETSUITE_PROVIDER]: { label: 'NetSuite', displayName: 'NetSuite (verified source)', fixtureVersion: NETSUITE_FIXTURE_VERSION },
 } as const;
 type LedgerProvider = keyof typeof LEDGERS;
 const ledgerOf = (provider: string) => {
@@ -170,8 +178,14 @@ const ledgerOf = (provider: string) => {
  * The forensics engine (`forensics-1`, packages/calculations) words a few results for QuickBooks; on another
  * ledger the provider's own name is put in, so a draft never names a system it was not read from (T-200j).
  */
-const inProvidersWords = (provider: string, text: string) =>
-  provider === XERO_PROVIDER ? text.replaceAll('QuickBooks company', 'Xero organisation').replaceAll('QuickBooks', 'Xero') : text;
+const PROVIDERS_WORDS: Readonly<Record<string, readonly [company: string, system: string]>> = {
+  [XERO_PROVIDER]: ['Xero organisation', 'Xero'],
+  [NETSUITE_PROVIDER]: ['NetSuite account', 'NetSuite'],
+};
+const inProvidersWords = (provider: string, text: string) => {
+  const words = PROVIDERS_WORDS[provider];
+  return words ? text.replaceAll('QuickBooks company', words[0]).replaceAll('QuickBooks', words[1]) : text;
+};
 
 /** The seller's party: its contributors when the buyer holds the pact, its own side when the seller does. */
 const isSellerParty = (role: DealRole, initiatedBy: string) =>
@@ -233,6 +247,22 @@ export class VerifiedSourcesService {
     if (!isXeroFixtureOrganisation(body.organisation))
       throw refused('UNKNOWN_FIXTURE', 'Not a synthetic Xero organisation.');
     return this.connectFixture(tenant, dealId, XERO_PROVIDER, body.organisation, XERO_FIXTURE_ORGANISATIONS[body.organisation].tenantId, body.via, requestId);
+  }
+
+  /**
+   * A synthetic NetSuite account (T-200f). Live NetSuite consent (the integration record, the seller's
+   * role, the registered callback) is T-200k; until then only the fixture connects.
+   */
+  async connectNetSuite(
+    tenant: TenantContext,
+    dealId: string,
+    body: ConnectNetSuiteBody,
+    requestId: string,
+  ): Promise<VerifiedSourceView> {
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
+    if (!isNetSuiteFixtureAccount(body.account))
+      throw refused('UNKNOWN_FIXTURE', 'Not a synthetic NetSuite account.');
+    return this.connectFixture(tenant, dealId, NETSUITE_PROVIDER, body.account, NETSUITE_FIXTURE_ACCOUNTS[body.account].accountId, body.via, requestId);
   }
 
   /** One synthetic ledger as a fixture connection (no credential), then its first pull. */
@@ -772,7 +802,7 @@ export class VerifiedSourcesService {
       transactions,
       target: { names: [input.deal.targetName], taxIdLast4: null },
       pulledAt: this.now(),
-      // Xero's invoice history is an edit trail; QuickBooks offers none Pactlab has verified (ADR 0078 §8).
+      // Xero's invoice history and NetSuite's system notes are edit trails; QuickBooks offers none Pactlab has verified (ADR 0078 §8).
       auditLogAvailable:
         provider === QUICKBOOKS_PROVIDER
           ? QUICKBOOKS_AUDIT_LOG_AVAILABLE
@@ -939,6 +969,11 @@ export class VerifiedSourcesService {
       if (connection.mode !== 'FIXTURE' || !isXeroFixtureOrganisation(company))
         throw refused('UNKNOWN_FIXTURE', 'Not a synthetic Xero organisation.');
       return xeroSource(new XeroFixtureTransport(company, { now: this.now }));
+    }
+    if (connection.provider === NETSUITE_PROVIDER) {
+      if (connection.mode !== 'FIXTURE' || !isNetSuiteFixtureAccount(company))
+        throw refused('UNKNOWN_FIXTURE', 'Not a synthetic NetSuite account.');
+      return netSuiteSource(new NetSuiteFixtureTransport(company, { now: this.now }));
     }
     if (connection.mode === 'FIXTURE') {
       if (!isQuickBooksFixtureCompany(company)) throw refused('UNKNOWN_FIXTURE', 'Not a synthetic QuickBooks company.');
