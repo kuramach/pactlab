@@ -363,7 +363,7 @@ Builds on slice 1 and reuses all of it: consent by the seller's party, the serve
 ### What each platform offers (checked 2026-11-29)
 | Platform | Access | Plans | Authentication | Endpoints, rate limits, terms | Source |
 |---|---|---|---|---|---|
-| **Buildium** | Open API, customer self-service API keys | Premium ("Get everything in Growth plus Open API"); Essential and Growth do not list it | **Not verified**: header names, whether a key can be read-only per area | **Not verified**: the developer portal and its OpenAPI file (developer.buildium.com) are over the 10 MB fetch limit and direct downloads are blocked in the build environment; no API terms page found | buildium.com/pricing, buildium.com/features/open-api |
+| **Buildium** | Open API, customer self-service API keys | Premium (verified twice: buildium.com/pricing, and the OpenAPI document's "you must have a Premium Subscription") | **Verified (T-201b):** `x-buildium-client-id` and `x-buildium-client-secret` headers on every request; a key is created under Settings → Developer Tools → Create API Key, scoped by checkbox to areas of data, and "you can restrict a key to particular Buildium entities or to read-only access (GET resources only)"; 401 "The API key couldn't be authorized", 403 "The supplied credentials don't have permissions" | **Verified (T-201b):** server `https://api.buildium.com`; lists page by `offset` (zero-based) and `limit` (1–1000, default 50) with `X-Total-Count`; each operation names its View permission. **Not stated:** rate limits, a 429 response, a request id header, a sandbox host on the official document (the mirror's README names `apisandbox.buildium.com`; not used) | the OpenAPI document via LeadSimple/buildium `bin/swagger.json`, read 2026-12-01; buildium.com/pricing, buildium.com/features/open-api |
 | **AppFolio** | API for approved partners only (AppFolio Stack): "Our API enables our network of trusted software partners…"; application, security questionnaire, terms of service, then marketplace listing | Partner agreement | Not published | Resources listed by name (properties, units, tenants with `LeaseStartDate`/`LeaseEndDate`/`MoveInOn`, tenant ledgers, recurring charges, delinquent charges, GL accounts and details, bank accounts); no paths, auth or limits published | appfolio.com/stack/partners, appfolio.com/stack/partners/api |
 | **Yardi** | Interface partnership program (vendor) | — | **Not verified**: yardi.com refused automated reads (403) | — | — |
 | **RealPage** | RealPage Exchange App Partner Program: "secure, standardized APIs across all RealPage products"; vendors apply through developer.realpage.com | — | Not read | Not read | realpage.com/exchange |
@@ -373,7 +373,7 @@ Buildium is "A RealPage Company" (buildium.com footer).
 
 ### Decisions
 1. **Buildium is a verified source** (`provider = 'buildium'`), the seller's party connecting it as for QuickBooks. Its records map onto the multifamily import targets' own evidence types (`multifamily.unit` for the rent roll, `multifamily.t12_month` for the books, `multifamily.delinquency`), so the multifamily calculator reads them unchanged, plus `pm.property`, `pm.lease`, `pm.ledger_entry` and `pm.bank_deposit` for the forensics. No parallel model.
-2. **Live Buildium waits on its API reference.** Because the endpoints, key headers, read-only permissions, paging and rate limits could not be read, no live adapter is written (CLAUDE.md: never invent provider APIs). A live connect answers 422 `LIVE_NOT_VERIFIED`. The synthetic accounts (`briarwood-clean`, `briarwood-planted`) serve Pactlab's own exchange shape (`pactlab-pm-fixture-1`), not an imitation of Buildium's wire format; the live adapter will map Buildium's verified responses onto the same normalized records. Storing the seller's key as a revocable credential reference arrives with the live adapter (T-201b).
+2. **Live Buildium (T-201b).** First written as "live waits on its API reference" (`LIVE_NOT_VERIFIED`); the reference is now read (§8 above, and the T-201b section below) and the live adapter maps Buildium's verified responses onto the same normalized records as the synthetic accounts (`pactlab-pm-fixture-1`). The seller's read-only key is stored as a revocable credential reference.
 3. **Tenant data is people data (rule 7).** Normalization builds each record from an allowlist: a tenant keeps an opaque reference and a display name, nothing else; contact and payment details in a response are never read. A property-management pull records each response's hash, request id and endpoint but **does not retain the body** (a narrowing of decision 3 for tenant data): `bodyRetained` is false on every response.
 4. **Forensics** (`forensics-1`, `packages/calculations/src/forensics/property.ts`), drafts only, cited through the buyer-only result evidence with lineage to the restricted records, never naming a tenant or a unit number:
 
@@ -391,4 +391,61 @@ Buildium is "A RealPage Company" (buildium.com footer).
 ### Consequences
 - **Migration** `20270217000000_property_management_forensics` widens `forensic_results_check_check` (expand only). Rollback in its header.
 - Tests: `packages/connectors/src/property-management/property-management.test.ts`, `packages/calculations/src/forensics/property.test.ts`, `apps/api/src/verified-sources/property-management.api.test.ts`.
-- Follow-ups: T-201b (live Buildium, once its reference is read), T-201c (recognised export formats from sample exports, and the AppFolio export demo set), T-201d (multifamily lease files: system terms and concessions against the signed leases), T-201e (AppFolio partner API, after approval).
+- Follow-ups: T-201b (live Buildium, built: see below), T-201c (recognised export formats from sample exports, and the AppFolio export demo set), T-201d (multifamily lease files: system terms and concessions against the signed leases), T-201e (AppFolio partner API, after approval).
+
+## As built (T-201b, 2026-12-01): live Buildium with a read-only API key
+
+**Verified first** (official document, through a public mirror of Buildium's SDK generator input): the OpenAPI document
+"Open API, powered by Buildium" (OpenAPI 3.0.0, version v1) as LeadSimple/buildium publishes it at `bin/swagger.json`
+(repository description: "SDK automatically generated for the Buildium OpenAPI"; commit `a1759ccf8f`, 2024-12-16;
+file SHA-256 `cea106c2413ed11f5626d8a068c6c7f0323fa1f218d02897461fa64be64b3ea1`), read 2026-12-01. developer.buildium.com
+could not be fetched from the build environment. Every path and field below was read from that document; nothing else
+was relied on.
+
+| Fact | What the document states | Used as |
+|---|---|---|
+| Access | "To take advantage of the Buildium Open API you must have a **Premium Subscription**"; an administrator turns it on under Settings → Application settings → Api settings | runbook step 1 |
+| Keys | Settings → **Developer Tools** → **Create API Key**; name, then checkboxes for the data the key may reach; the secret is shown once | the form's guide |
+| Read-only | "You can restrict a key to particular Buildium entities or to read-only access (GET resources only)" | the runbook asks for View only; the adapter is GET-only anyway |
+| Authentication | `securitySchemes`: `x-buildium-client-id`, `x-buildium-client-secret` (apiKey, header) | `BuildiumClient` headers |
+| Base URL | `servers: [{ url: https://api.buildium.com }]`, paths under `/v1/` | the only host the adapter reaches |
+| Account | `GET /v1/administration/account` → `AccountInfoMessage` (`Id`, `CompanyName`; permission Administration › Account Information › View) | the cheap check and the connection's account reference |
+| Rental properties | `GET /v1/rentals` → `RentalMessage` (`Id`, `Name`, `NumberUnits`, …; **no created date**) | `pm.property`; the "added late" check reads as not available |
+| Units | `GET /v1/rentals/units` → `RentalUnitMessage` (`UnitNumber`, `BuildingName`, `MarketRent`, `UnitBedrooms`, `UnitSize`, `IsUnitOccupied`) | the rent roll (`multifamily.unit`) |
+| Leases | `GET /v1/leases` (`leasestatuses` Active, Past, Future) → `LeaseMessage` (`LeaseFromDate`, `LeaseToDate`, `LeaseStatus`, `AccountDetails.Rent`, `CurrentTenants`, `CreatedDateTime`) | `pm.lease` and the rent roll's in-place rent; **no concession field** (concessions stay T-201d's) |
+| Rent history | `GET /v1/leases/{leaseId}/rent` → `LeaseRentMessage` (`StartDate`, `TotalAmount`) | previous rent and the change date (rent-bump check) |
+| Tenants | `CurrentTenants[]` → `TenantMessage`: only `Id`, `FirstName`, `LastName` are read; `Email`, `PhoneNumbers`, `Address`, `DateOfBirth`, `TaxId`, `EmergencyContact` are never read (rule 7) | tenant reference and display name |
+| Lease transactions (tenant ledgers) | `GET /v1/leases/{leaseId}/transactions` (`transactiondatefrom`, `transactiondateto`) → `LeaseTransactionMessage` (`Date`, `TransactionTypeEnum`, `TotalAmount`; **no entry-created time**) | `pm.ledger_entry` (Charge, Payment, ReversePayment) |
+| Delinquency | `GET /v1/leases/outstandingbalances` → aged buckets 0–30, 31–60, 61–90, over 90, `TotalBalance` | `multifamily.delinquency`; days past due is the start of the oldest bucket with a balance |
+| General ledger and GL accounts | `GET /v1/glaccounts` (`Type` Income, Expense, …); `GET /v1/generalledger` (required `accountingbasis`, `glaccountids` repeated, `startdate`, `enddate`; `entitytype=Rental`, `entityid`) → `GeneralLedgerMessage.TotalAmount` per account | the books by month (`multifamily.t12_month`); **the sign of a total is not stated**, so each account's total is read as its magnitude (confirm on Kumar's first real pull) |
+| Bank accounts and deposits | `GET /v1/bankaccounts`; `GET /v1/bankaccounts/{id}/deposits` (required `startdate`, `enddate`) → `BankAccountDepositMessage` (`EntryDate`, `TotalAmount`); `AccountNumber`, `RoutingNumber` and `AccountNumberUnmasked` are never read | `pm.bank_deposit` |
+| Paging | `offset` zero-based, `limit` 1–1000 (default 50); `X-Total-Count` header on every list | `limit=1000` to the end, at most 3,000 requests a pull; a partial read says so |
+| Rate limits, 429, request id | **Not stated** in the document | 429 and 503 are still retried with backoff (Retry-After, else 1, 2, 4 s, at most a minute); the request id is recorded as null |
+| Sandbox or developer account | **Not stated** in the document (only the mirror's README names `apisandbox.buildium.com`) | not used; the adapter reaches `api.buildium.com` only |
+
+**Decisions**
+1. **`BuildiumClient`** (`packages/connectors/src/property-management/buildium.live.ts`, `buildium-live-1`): GET only,
+   to `api.buildium.com`, on a closed list of eleven paths and their query names (anything else refused before a
+   request), `redirect: 'manual'`, a 30-second timeout, the key only in the two headers (never in a URL, endpoint,
+   message or log). Each response is recorded per T-200 (endpoint, time, status, bytes, SHA-256); its body is never
+   retained, as T-201 decided for tenant data.
+2. **Connecting** is the seller's party only: `POST …/verified-sources/buildium` with `{ mode: 'LIVE', clientId,
+   clientSecret }`. The key is checked at once with two cheap reads (the account and one rental, reading
+   `X-Total-Count`): "Connected to <account>: N properties". A 401 (`BUILDIUM_KEY_REFUSED`) or 403
+   (`BUILDIUM_KEY_FORBIDDEN`) answers in plain words and stores nothing. The key goes to the credential store under
+   `secretref:<org>/<deal>/verified-source/<connection>` and nowhere else; the first pull runs at once.
+3. **Revoking** destroys the stored key (Buildium documents no revocation endpoint; the seller deletes the key in
+   Buildium, as the runbook says) and labels the pulled data, as T-200.
+4. **The switch:** `BUILDIUM_LIVE` (`packages/config`, `on`/`off`, default off), set per environment by
+   `service.buildiumLive` in the CDK config: on in live only. Synthetic accounts connect everywhere.
+
+**Deviations, for Kumar's review**
+- **The pull runs in the API process, not the worker.** T-200i's worker move was not built either (the worker has no
+  credential store); a pull is a replay-safe sync run either way, and "Pull again" adds nothing when nothing changed.
+- **No browser (e2e) journey:** `apps/e2e` is outside T-201b's `Touches:`. The form is covered by a web render test, and
+  the connect journey by an API test against the recorded synthetic responses (`recordedBuildiumFetch`).
+- **`.env.example`** (repository root) is outside `Touches:`; `BUILDIUM_LIVE` is documented in `packages/config` and
+  the runbook instead.
+- **Rinse** connects Buildium through the pact's Sources page only; a Rinse form for the key needs the preparer path
+  T-200i built for OAuth (follow-up).
+

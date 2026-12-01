@@ -83,6 +83,8 @@ export const prodConfig: EnvironmentConfig = {
     companySso: 'auth0',
     // A new organization waits for an operator's approval.
     signupRequiresApproval: true,
+    // Live Buildium (T-201b): on for Kumar's test with a real Premium-plan account (Kumar, 2026-12-01).
+    buildiumLive: true,
     // Emailed on every sign-up waiting for approval, so nobody waits unnoticed (Kumar, 2026-11-05).
     operatorEmail: 'kumar@pactlab.ai',
     // Start new before stopping old, 30-second health checks; CloudFormation moves the worker.

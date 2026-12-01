@@ -172,6 +172,11 @@ export interface ServiceConfig {
    * Omitted: both off (Kumar, 2026-11-29: built, not started).
    */
   readonly marketing?: { readonly enabled: boolean; readonly postalAddress?: string };
+  /**
+   * Live Buildium (T-201b, docs/runbooks/verified-sources.md): a seller may connect its own Buildium account with a
+   * read-only API key (`BUILDIUM_LIVE`). Omitted: off; synthetic Buildium accounts connect either way.
+   */
+  readonly buildiumLive?: boolean;
 }
 
 export interface EnvironmentSiteConfig {

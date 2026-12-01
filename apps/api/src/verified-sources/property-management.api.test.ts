@@ -131,7 +131,7 @@ describe('property-management connectors: Buildium (T-201)', { timeout: 300_000 
   it('only the seller connects; the pull is server-side, level 4, with provenance and no tenant contact details', async () => {
     expect((await call('lead', 'POST', deal('planted', '/verified-sources/buildium'), { account: 'briarwood-planted' })).status).toBe(403);
     expect((await call('other', 'POST', deal('planted', '/verified-sources/buildium'), { account: 'briarwood-planted' })).status).toBe(404);
-    expect((await call('seller', 'POST', deal('planted', '/verified-sources/buildium'), { mode: 'LIVE', account: 'briarwood-planted' })).body['code']).toBe('LIVE_NOT_VERIFIED');
+    expect((await call('seller', 'POST', deal('planted', '/verified-sources/buildium'), { mode: 'LIVE', clientId: 'synthetic-id', clientSecret: 'synthetic-secret' })).body['code']).toBe('LIVE_CONSENT_NOT_CONFIGURED');
     expect((await call('seller', 'POST', deal('planted', '/verified-sources/buildium'), { account: 'somebody-real' })).body['code']).toBe('UNKNOWN_FIXTURE');
     const connected = await call('seller', 'POST', deal('planted', '/verified-sources/buildium'), { account: 'briarwood-planted', via: 'RINSE' });
     expect(connected.status, connected.text).toBe(201);
