@@ -1102,6 +1102,17 @@ export interface PactCard {
  */
 export const industryArt = (slug: string) => `/illustrations/${slug}.webp`;
 
+/** The same industry as a small flat icon (T-214d, item 12): the index and lists use it, a few kilobytes each. */
+export const industryIcon = (slug: string) => `/illustrations/${slug}.svg`;
+
+/**
+ * Real product screens on synthetic data (T-214d, item 12), cropped from the T-213 captures and never retouched.
+ * An industry with no capture yet shows none: illustrations do not stand in for the product (T-214d2 captures the rest).
+ */
+export const INDUSTRY_SCREENS: Readonly<Record<string, { readonly src: string; readonly width: number; readonly height: number }>> = {
+  hotels: { src: '/product/hotel-metrics.webp', width: 790, height: 235 },
+};
+
 const industryName = (slug: string) => INDUSTRIES.find((industry) => industry.slug === slug)?.name ?? slug;
 const packCard = (slug: string, line: string): PactCard => ({
   id: slug,
