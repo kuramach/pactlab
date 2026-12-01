@@ -27,6 +27,7 @@ export const ui: Catalog['ui'] = {
     rinse: 'Pactlab Rinse',
     connectors: 'Konnektoren',
     compare: 'Im Vergleich mit Bewertungssoftware',
+    compareExcel: 'Im Vergleich mit Excel und Copilot',
     api: 'API',
     legal: 'Rechtliches',
     trust: 'Sicherheit und Vertrauen (Englisch)',

@@ -363,4 +363,59 @@ export const COMPARISONS: readonly Comparison[] = [
       'Use valuation software to model a deal from agreed financials. Use Pactlab to establish which financials the evidence supports, what risks it shows, and how those findings change the price — with a person signing off each step.',
     sources: [{ href: 'https://moneysoft.com/valuation-and-acquisition-analysis-software/', label: 'MoneySoft: DealSense product page' }],
   },
+  {
+    slug: 'excel-and-copilot',
+    title: 'Pactlab compared with Excel and Copilot',
+    description: 'How Pactlab differs from a deal team’s Excel workbook with Microsoft Copilot: evidence tested against the seller’s claims, cited findings and deterministic valuation.',
+    intro:
+      'Most deal teams model in Excel, and many now use Copilot inside it. Pactlab does not replace the workbook. It works earlier: it reads the evidence, tests what the seller claims, and prices the accepted findings into scenarios, so the numbers a team models on have been checked first.',
+    them: 'Excel + Copilot',
+    rows: [
+      {
+        topic: 'Starting point',
+        them: 'Numbers are keyed or pasted into the workbook; Copilot in Excel works with the workbook, building and editing it, generating formulas and analysing its data.',
+        pactlab: 'Evidence read from the source systems and documents; every figure traces to a document and page or a verified pull.',
+      },
+      {
+        topic: 'Checking the claims',
+        them: 'The model uses the inputs it is given; nothing in the workbook tests the seller’s numbers against what management said.',
+        pactlab: 'A claims register records each management claim as confirmed, contradicted or unverified, with the source of both sides.',
+      },
+      {
+        topic: 'The AI',
+        them: 'Copilot creates charts, PivotTables and formulas and identifies insights; Microsoft says you stay in control of what it changes. It can ground answers in web results with citations.',
+        pactlab: 'AI drafts findings that a named reviewer must accept; a finding without a resolvable citation to the deal’s own evidence cannot be accepted. ARR and valuation are deterministic code, never model output.',
+      },
+      {
+        topic: 'Errors and versions',
+        them: 'Formula errors, broken links and files named final_v7.xlsx are the team’s to catch; an audit trail is whatever the team keeps.',
+        pactlab: 'Versioned assumptions, one record per pact and an audit trail of who decided what.',
+      },
+      {
+        topic: 'Confidentiality',
+        them: 'The workbook goes wherever it is emailed.',
+        pactlab: 'Per-pact roles, with buyer and seller confidential layers enforced on the server.',
+      },
+      {
+        topic: 'Output',
+        them: 'A number, a chart or a model in a workbook.',
+        pactlab: 'Findings, the claims register, valuation scenarios, proposed deal terms and a closing checklist.',
+      },
+      {
+        topic: 'The honest row',
+        them: 'Excel is already on every analyst’s desk and is endlessly flexible; Copilot is available where your Microsoft 365 subscription and organisation settings include it, so many firms already have the seats.',
+        pactlab: 'Pactlab is another tool to adopt. Its case is that it makes the workbook trustworthy, not that it replaces it.',
+      },
+      {
+        topic: 'Better together',
+        them: 'The team models the way it always has.',
+        pactlab: 'Pactlab reads spreadsheets as evidence through guided imports, and prices accepted findings into scenarios, so the team works from tested inputs rather than the seller’s raw claims keyed in by hand.',
+      },
+    ],
+    conclusion:
+      'Keep Excel and Copilot for modelling. Add Pactlab to establish which numbers the evidence supports, what the seller’s claims survive, and what each accepted finding does to the price — with a person signing off each step.',
+    sources: [
+      { href: 'https://support.microsoft.com/en-us/office/get-started-with-copilot-in-excel-d7110502-0334-4b4f-a175-a73abdfc118a', label: 'Microsoft: Get started with Copilot in Excel' },
+    ],
+  },
 ];
