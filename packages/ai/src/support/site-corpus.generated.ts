@@ -260,6 +260,14 @@ export const SITE_CORPUS: readonly HelpArticle[] = [
     "locale": "en"
   },
   {
+    "id": "guide:compare-datasite",
+    "kind": "GUIDE",
+    "title": "Pactlab compared with Datasite",
+    "url": "https://pactlab.ai/compare/datasite/",
+    "text": "Datasite is a virtual data room: the place a deal team shares and reviews documents, with AI to help with the questions. Pactlab sits a step further along: it reads the source records themselves, tests them, records what it finds, and carries the accepted findings into the valuation and proposed terms. The two answer different questions, and a deal can keep its room and add Pactlab as the judgment layer.\nStarting point: Source records read and tested directly: billing exports, code repositories, issue trackers, documents and verified source systems.\nWhat the AI does: Findings drafted from the evidence, each with a citation, accepted or rejected by a named reviewer, and carried into valuation and proposed deal terms.\nValuation: Versioned scenarios with accepted findings linked to the purchase-price bridge.\nVerification: A trust ladder: pulls from the system of record, triangulation across independent systems, and forensics on the source itself.\nSides: Per-pact roles, with a confidential layer for the buyer and another for the seller in the same platform.\nPrice: Per deal, published.\nScale and proof: Newer and smaller: it has not run thousands of transactions, and it does not claim Datasite’s certification record. If you need a room with that track record and round-the-clock human support, Datasite is the stronger choice.\nUse a data room to share documents with the other side and run the question-and-answer process, at a scale Datasite has proven. Use Pactlab to test what those documents claim against the source records, decide which findings stand, and see how they change the price — with a person signing off each step. Many teams will want both.",
+    "locale": "en"
+  },
+  {
     "id": "industry:software-saas",
     "kind": "INDUSTRY",
     "title": "Software and SaaS in Pactlab",

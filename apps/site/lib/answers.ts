@@ -363,4 +363,28 @@ export const COMPARISONS: readonly Comparison[] = [
       'Use valuation software to model a deal from agreed financials. Use Pactlab to establish which financials the evidence supports, what risks it shows, and how those findings change the price — with a person signing off each step.',
     sources: [{ href: 'https://moneysoft.com/valuation-and-acquisition-analysis-software/', label: 'MoneySoft: DealSense product page' }],
   },
+  {
+    slug: 'datasite',
+    title: 'Pactlab compared with Datasite',
+    description: 'How Pactlab differs from Datasite, the virtual data room many larger deals run on: source records tested directly, findings with citations, and valuation in the same platform.',
+    intro: 'Datasite is a virtual data room: the place a deal team shares and reviews documents, with AI to help with the questions. Pactlab sits a step further along: it reads the source records themselves, tests them, records what it finds, and carries the accepted findings into the valuation and proposed terms. The two answer different questions, and a deal can keep its room and add Pactlab as the judgment layer.',
+    them: 'Datasite',
+    rows: [
+      { topic: 'Starting point', them: 'A room of documents the deal team uploads and organises.', pactlab: 'Source records read and tested directly: billing exports, code repositories, issue trackers, documents and verified source systems.' },
+      { topic: 'What the AI does', them: 'Q&A drafting, document navigation, semantic search, summaries and redaction inside the room, with answers linked to the document they draw from and reviewed by the deal team before they go to buyers.', pactlab: 'Findings drafted from the evidence, each with a citation, accepted or rejected by a named reviewer, and carried into valuation and proposed deal terms.' },
+      { topic: 'Valuation', them: 'Not described on its product pages.', pactlab: 'Versioned scenarios with accepted findings linked to the purchase-price bridge.' },
+      { topic: 'Verification', them: 'Seller documents are taken as uploaded; its pages describe checks on AI answers, not on the documents.', pactlab: 'A trust ladder: pulls from the system of record, triangulation across independent systems, and forensics on the source itself.' },
+      { topic: 'Sides', them: 'Workspaces for sell-side and buy-side teams, with permissions set in the room.', pactlab: 'Per-pact roles, with a confidential layer for the buyer and another for the seller in the same platform.' },
+      { topic: 'Price', them: 'Customised and quoted for each transaction.', pactlab: 'Per deal, published.' },
+      { topic: 'Scale and proof', them: 'Claims more than 16,000 new transactions a year, ISO/IEC security certifications and an independent audit attestation, and a support team available 24/7/365. Pactlab does not match that record.', pactlab: 'Newer and smaller: it has not run thousands of transactions, and it does not claim Datasite’s certification record. If you need a room with that track record and round-the-clock human support, Datasite is the stronger choice.' },
+    ],
+    conclusion: 'Use a data room to share documents with the other side and run the question-and-answer process, at a scale Datasite has proven. Use Pactlab to test what those documents claim against the source records, decide which findings stand, and see how they change the price — with a person signing off each step. Many teams will want both.',
+    sources: [
+      { href: 'https://www.datasite.com/en/products/diligence', label: 'Datasite: Diligence product page' },
+      { href: 'https://www.datasite.com/en/products/acquire', label: 'Datasite: Acquire product page' },
+      { href: 'https://www.datasite.com/en/resources/ai-at-datasite', label: 'Datasite: AI at Datasite' },
+      { href: 'https://www.datasite.com/en/company/about', label: 'Datasite: About' },
+      { href: 'https://www.datasite.com/en/company/datasite-assist', label: 'Datasite: Assist support' },
+    ],
+  },
 ];

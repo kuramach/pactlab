@@ -22,4 +22,27 @@ export const comparisons: Catalog['comparisons'] = {
     conclusion: 'Utilisez un logiciel d’évaluation pour modéliser un deal à partir de comptes convenus. Utilisez Pactlab pour établir quels comptes les preuves justifient, quels risques elles révèlent et comment ces constats modifient le prix, avec une personne qui valide chaque étape.',
     sources: [{ label: 'MoneySoft : page produit DealSense (en anglais)' }],
   },
+  'datasite': {
+    title: 'Pactlab comparé à Datasite',
+    description: 'En quoi Pactlab diffère de Datasite, la salle de données virtuelle sur laquelle reposent de nombreux deals plus importants : sources testées directement, constats avec citations et évaluation dans la même plateforme.',
+    intro: 'Datasite est une salle de données virtuelle : l’endroit où une équipe de deal partage et examine des documents, avec une IA pour aider sur les questions. Pactlab intervient une étape plus loin : il lit les données sources elles-mêmes, les teste, consigne ce qu’il trouve et répercute les constats acceptés dans l’évaluation et les conditions proposées. Les deux répondent à des questions différentes, et un deal peut garder sa salle et ajouter Pactlab comme couche de jugement.',
+    them: 'Datasite',
+    rows: [
+      { topic: 'Point de départ', them: 'Une salle de documents que l’équipe de deal charge et organise.', pactlab: 'Données sources lues et testées directement : exports de facturation, dépôts de code, outils de suivi de tickets, documents et systèmes sources vérifiés.' },
+      { topic: 'Ce que fait l’IA', them: 'Rédaction de Q&R, navigation dans les documents, recherche sémantique, synthèses et caviardage dans la salle ; les réponses renvoient au document dont elles proviennent et sont revues par l’équipe avant d’aller aux acquéreurs.', pactlab: 'Constats rédigés à partir des preuves, chacun avec une citation, acceptés ou rejetés par un relecteur nommé, puis repris dans l’évaluation et les conditions de deal proposées.' },
+      { topic: 'Évaluation', them: 'Non décrite sur ses pages produit.', pactlab: 'Scénarios versionnés, avec les constats acceptés reliés au pont du prix d’acquisition.' },
+      { topic: 'Vérification', them: 'Les documents du vendeur sont pris tels que chargés ; ses pages décrivent des contrôles sur les réponses de l’IA, pas sur les documents.', pactlab: 'Une échelle de confiance : extractions du système de référence, triangulation entre systèmes indépendants et analyse forensique de la source elle-même.' },
+      { topic: 'Côtés', them: 'Espaces de travail pour les équipes vendeur et acquéreur, avec des autorisations définies dans la salle.', pactlab: 'Rôles par pact, avec une couche confidentielle pour l’acquéreur et une pour le vendeur dans la même plateforme.' },
+      { topic: 'Prix', them: 'Personnalisé et chiffré pour chaque transaction.', pactlab: 'Par deal, publié.' },
+      { topic: 'Échelle et références', them: 'Annonce plus de 16 000 nouvelles transactions par an, des certifications de sécurité ISO/IEC et une attestation d’audit indépendante, et une équipe de support disponible 24 h/24, 7 j/7. Pactlab n’égale pas ce parcours.', pactlab: 'Plus récent et plus petit : il n’a pas mené des milliers de transactions et ne revendique pas le parcours de certification de Datasite. Si vous avez besoin d’une salle avec ce parcours et d’un support humain permanent, Datasite est le meilleur choix.' },
+    ],
+    conclusion: 'Utilisez une salle de données pour partager des documents avec l’autre partie et mener le processus de questions-réponses, à une échelle que Datasite a prouvée. Utilisez Pactlab pour confronter ce que disent ces documents aux données sources, décider quels constats tiennent et voir comment ils changent le prix — avec une personne qui valide chaque étape. Beaucoup d’équipes voudront les deux.',
+    sources: [
+      { label: 'Datasite : page produit Diligence (en anglais)' },
+      { label: 'Datasite : page produit Acquire (en anglais)' },
+      { label: 'Datasite : l’IA chez Datasite (en anglais)' },
+      { label: 'Datasite : à propos (en anglais)' },
+      { label: 'Datasite : support Assist (en anglais)' },
+    ],
+  },
 };
