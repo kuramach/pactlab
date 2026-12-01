@@ -1,4 +1,5 @@
 export * from './evidence';
+export * from './connectors';
 export * from './findings';
 export * from './ids';
 export * from './imports';

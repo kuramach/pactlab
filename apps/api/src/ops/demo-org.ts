@@ -36,6 +36,7 @@ import { CloseService } from '../close/close.service';
 import { CriticalsService } from '../criticals/criticals.service';
 import { DEFAULT_LOI_FIELDS } from '../close/loi-content';
 import { demoBuildVersion } from './demo-coverage';
+import type { EmailSender } from '../email-login/email-sender';
 import { buildVerifiedSourcePact, VERIFIED_DEMO_PACTS } from './demo-verified';
 import { LoiService } from '../close/loi.service';
 import { PropertyProfileService } from '../property-profile/property-profile.service';
@@ -875,7 +876,7 @@ export async function runDemoOrg(
 }
 
 /** What a deployed demo run needs: the app wired for demos, the owner session and the packs to build. Shared with demo-pool.ts. */
-export async function openDemoRuntime(): Promise<{ app: App; owner: pg.Client; prisma: PrismaClient; types: CompanyType[]; environment: string; close: () => Promise<void> }> {
+export async function openDemoRuntime(options: { emailSender?: EmailSender } = {}): Promise<{ app: App; owner: pg.Client; prisma: PrismaClient; types: CompanyType[]; environment: string; close: () => Promise<void> }> {
   applyDatabaseUrls();
   const config = loadConfig(apiEnvSchema);
   const ownerUrl = process.env['DATABASE_MIGRATION_URL'];
@@ -908,6 +909,8 @@ export async function openDemoRuntime(): Promise<{ app: App; owner: pg.Client; p
     packPreview: true,
     property: new FixturePropertyProvider(),
     signing: { fixture: false, docusign: null },
+    // The showcase (T-202) passes a capturing sender: confirmation requests are kept in memory, never delivered.
+    ...(options.emailSender ? { emailLogin: { tokenSecret: config.AUTH_TOKEN_SECRET, emailSender: options.emailSender } } : {}),
   });
   return {
     app,

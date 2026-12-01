@@ -106,6 +106,17 @@ export const en = {
       { title: 'Defensible terms', body: 'Escrows, indemnities and price adjustments tied to what diligence found.' },
     ],
   },
+  seeItConnected: {
+    title: 'See it connected',
+    body: 'A demo organization where every connector Pactlab ships is connected to a synthetic company: the ledger, the bank, payments, the CRM, code, delivery and the data room, each pulled through the same path a live connection takes.',
+    points: [
+      'The same revenue figure at every trust level, from typed by the seller to triangulated across the ledger, Stripe and the bank.',
+      'A second set of books that claims the same numbers and is not genuine: each defect the forensic checks find is a cited draft for a person to review.',
+      'Staged disclosure: aggregates first, pseudonyms after the NDA, and names only where the seller releases them.',
+    ],
+    note: 'Synthetic data only. No demo connection reaches a real provider.',
+    action: 'Request a demo',
+  },
   rinse: {
     metaTitle: 'Pactlab Rinse: rinse your deal documents clean',
     metaDescription: 'A free desktop app that converts, checks and completes your deal documents on your own computer, so you upload one finished folder.',

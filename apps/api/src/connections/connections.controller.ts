@@ -11,7 +11,8 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
-import { dealParamsSchema } from '@pactlab/contracts';
+import { dealParamsSchema, pageQuerySchema, type PageQuery } from '@pactlab/contracts';
+import { ConnectionsOverviewService } from './connections-overview.service';
 import type { TenantContext } from '@pactlab/domain';
 import { Tenant } from '../auth/tenant.decorator';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
@@ -260,5 +261,16 @@ export class SyntheticSourcesController {
   @Get()
   list() {
     return this.service.syntheticSources();
+  }
+}
+
+/** Every source on every pact the caller analyses (T-202), a page at a time. */
+@Controller('v1/connections-overview')
+export class ConnectionsOverviewController {
+  constructor(@Inject(ConnectionsOverviewService) private readonly service: ConnectionsOverviewService) {}
+
+  @Get()
+  overview(@Tenant() tenant: TenantContext, @Query(new ZodValidationPipe(pageQuerySchema)) query: PageQuery) {
+    return this.service.overview(tenant, query);
   }
 }

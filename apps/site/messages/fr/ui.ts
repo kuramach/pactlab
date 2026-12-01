@@ -103,6 +103,17 @@ export const ui: Catalog['ui'] = {
       { title: 'Des conditions défendables', body: 'Séquestres, garanties d’indemnisation et ajustements de prix liés à ce que la due diligence a trouvé.' },
     ],
   },
+  seeItConnected: {
+    title: 'Voir tout connecté',
+    body: 'Une organisation de démonstration où chaque connecteur livré par Pactlab est relié à une entreprise synthétique : le grand livre, la banque, les paiements, le CRM, le code, la livraison et la data room, chacun lu par le même chemin qu’une vraie connexion.',
+    points: [
+      'Le même chiffre d’affaires à chaque niveau de confiance, de la saisie du vendeur à la triangulation entre le grand livre, Stripe et la banque.',
+      'Une seconde comptabilité qui affiche les mêmes chiffres sans être authentique : chaque anomalie trouvée par les contrôles forensiques est un projet cité, qu’une personne examine.',
+      'Divulgation par étapes : des agrégats d’abord, des pseudonymes après l’accord de confidentialité, des noms seulement là où le vendeur les libère.',
+    ],
+    note: 'Données synthétiques uniquement. Aucune connexion de démonstration n’atteint un vrai fournisseur.',
+    action: 'Demander une démo',
+  },
   rinse: {
     metaTitle: 'Pactlab Rinse : nettoyez vos documents de transaction',
     metaDescription: 'Une application de bureau gratuite qui convertit, vérifie et complète vos documents de transaction sur votre propre ordinateur, pour que vous déposiez un dossier fini.',

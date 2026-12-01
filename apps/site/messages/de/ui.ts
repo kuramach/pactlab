@@ -103,6 +103,17 @@ export const ui: Catalog['ui'] = {
       { title: 'Belastbare Konditionen', body: 'Treuhandeinbehalte, Freistellungen und Kaufpreisanpassungen, verknüpft mit dem, was die Due Diligence gefunden hat.' },
     ],
   },
+  seeItConnected: {
+    title: 'Verbunden erleben',
+    body: 'Eine Demo-Organisation, in der jeder Konnektor, den Pactlab ausliefert, mit einem synthetischen Unternehmen verbunden ist: Hauptbuch, Bank, Zahlungen, CRM, Code, Lieferung und Datenraum, jeweils über denselben Weg abgerufen wie eine echte Verbindung.',
+    points: [
+      'Dieselbe Umsatzzahl auf jeder Vertrauensstufe, vom Verkäufer eingetippt bis trianguliert über Hauptbuch, Stripe und Bank.',
+      'Eine zweite Buchhaltung mit denselben Zahlen, die nicht echt ist: Jeder Mangel, den die forensischen Prüfungen finden, ist ein belegter Entwurf, über den ein Mensch entscheidet.',
+      'Gestufte Offenlegung: zuerst Summen, nach der Vertraulichkeitsvereinbarung Pseudonyme, Namen nur, wo der Verkäufer sie freigibt.',
+    ],
+    note: 'Nur synthetische Daten. Keine Demo-Verbindung erreicht einen echten Anbieter.',
+    action: 'Eine Demo anfragen',
+  },
   rinse: {
     metaTitle: 'Pactlab Rinse: Deal-Unterlagen sauber aufbereiten',
     metaDescription: 'Eine kostenlose Desktop-App, die Ihre Deal-Unterlagen auf Ihrem eigenen Rechner umwandelt, prüft und vervollständigt, sodass Sie einen fertigen Ordner hochladen.',

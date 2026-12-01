@@ -239,6 +239,12 @@ export const operatorOps = {
     return { pilotMode: row?.pilot_mode === true, liveConnectors: row ? row.live_connectors !== false : true };
   },
 
+  /** Whether the caller's organization is fixture-only (a demo organization, T-202): no connection may go live. */
+  async organizationFixtureOnly(sql: SqlExecutor, organizationId: string, userId: string): Promise<boolean> {
+    const [row] = await callOps<{ fixture_only: boolean }>(sql, 'SELECT app_organization_fixture_only($1::uuid, $2::uuid) AS fixture_only', [organizationId, userId]);
+    return row?.fixture_only === true;
+  },
+
   /** Platform usage totals (Usage & health). */
   async usageTotals(sql: SqlExecutor, actor: string): Promise<{ organizations: number; aiTokens: { input: number; output: number } }> {
     const [row] = await callOps<Record<string, unknown>>(sql, 'SELECT * FROM app_ops_usage_totals($1::uuid)', [actor]);

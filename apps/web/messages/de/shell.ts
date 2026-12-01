@@ -9,6 +9,7 @@ export const shell: Localized<typeof source> = {
     deals: 'Meine Deals',
     start: 'Pact starten',
     comparables: 'Vergleichswerte',
+    connections: 'Verbindungen',
     reports: 'Berichte',
     audit: 'Prüfprotokoll',
     controls: 'Pilot-Kontrollen',

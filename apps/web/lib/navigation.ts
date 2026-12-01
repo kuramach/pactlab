@@ -1,6 +1,6 @@
 import type { Permission } from '@pactlab/domain';
 
-export type NavIcon = 'home' | 'deals' | 'start' | 'comparables' | 'reports' | 'audit' | 'controls' | 'settings' | 'admin' | 'api' | 'claude';
+export type NavIcon = 'home' | 'deals' | 'start' | 'comparables' | 'connections' | 'reports' | 'audit' | 'controls' | 'settings' | 'admin' | 'api' | 'claude';
 
 export interface NavItem {
   readonly href: string;
@@ -34,6 +34,8 @@ export const NAV_SECTIONS: readonly NavSection[] = [
       { href: '/pacts/new', icon: 'start', membersOnly: true },
       // The firm's comparables; the API refuses target contributors.
       { href: '/comparables', icon: 'comparables', membersOnly: true },
+      // Every source on every pact the caller analyses, with its trust level and last sync (T-202).
+      { href: '/connections', icon: 'connections', membersOnly: true },
       // Executive and pact reports as versioned PDFs (T-110).
       { href: '/reports', icon: 'reports' },
     ],
