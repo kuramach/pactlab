@@ -377,7 +377,7 @@ export const COMPARISONS: readonly Comparison[] = [
   {
     slug: 'datasite',
     title: 'Pactlab compared with Datasite',
-    description: 'How Pactlab differs from Datasite, the virtual data room many larger deals run on: source records tested directly, findings with citations, and valuation in the same platform.',
+    description: 'How Pactlab differs from Datasite, the data room many larger deals use: source records tested directly, cited findings, and valuation in one platform.',
     intro: 'Datasite is a virtual data room: the place a deal team shares and reviews documents, with AI to help with the questions. Pactlab sits a step further along: it reads the source records themselves, tests them, records what it finds, and carries the accepted findings into the valuation and proposed terms. The two answer different questions, and a deal can keep its room and add Pactlab as the judgment layer.',
     them: 'Datasite',
     rows: [

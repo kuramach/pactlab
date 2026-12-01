@@ -24,7 +24,7 @@ export const comparisons: Catalog['comparisons'] = {
   },
   'datasite': {
     title: 'Pactlab comparé à Datasite',
-    description: 'En quoi Pactlab diffère de Datasite, la salle de données virtuelle sur laquelle reposent de nombreux deals plus importants : sources testées directement, constats avec citations et évaluation dans la même plateforme.',
+    description: 'Pactlab face à Datasite, la salle de données de nombreux grands deals : sources testées directement, constats cités, évaluation sur une seule plateforme.',
     intro: 'Datasite est une salle de données virtuelle : l’endroit où une équipe de deal partage et examine des documents, avec une IA pour aider sur les questions. Pactlab intervient une étape plus loin : il lit les données sources elles-mêmes, les teste, consigne ce qu’il trouve et répercute les constats acceptés dans l’évaluation et les conditions proposées. Les deux répondent à des questions différentes, et un deal peut garder sa salle et ajouter Pactlab comme couche de jugement.',
     them: 'Datasite',
     rows: [
