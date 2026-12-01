@@ -94,13 +94,27 @@ test('a missing page offers the five main pages @smoke', async ({ page }) => {
 
 test('Pricing quotes the price book, not a typed price @smoke', async ({ page }) => {
   await page.goto('/pricing/');
-  await expect(page.getByText('$5,000', { exact: true })).toBeVisible();
-  await expect(page.getByText('A $100M deal: $32,500 in all')).toBeVisible();
-  await expect(page.getByText('$2,500', { exact: true })).toHaveCount(1); // the SSO add-on's setup fee only
+  const plans = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'One deal' }) });
+  await expect(plans.getByText('$5,000', { exact: true })).toBeVisible();
+  const table = page.getByRole('table');
+  await expect(table.getByRole('row', { name: /\$100M .*\$32,500/ })).toBeVisible();
+  await expect(page.getByText('$2,500', { exact: true })).toHaveCount(0);
   const offers = await page.evaluate(() =>
     [...document.querySelectorAll('script[type="application/ld+json"]')].map((script) => JSON.parse(script.textContent ?? '{}')).find((data) => data['@type'] === 'OfferCatalog'),
   );
   expect(offers.itemListElement.find((offer: { name: string }) => offer.name === 'Pact (US)')).toMatchObject({ price: '5000', priceCurrency: 'USD' });
+});
+
+test('Pricing switches market: the UK book in pounds, kept in the address @regression', async ({ page }) => {
+  await page.goto('/pricing/');
+  await page.getByRole('radio', { name: /^UK/ }).check({ force: true });
+  await expect(page).toHaveURL(/[?&]market=GB/);
+  const plans = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'One deal' }) });
+  await expect(plans.getByText('£4,000', { exact: true })).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Team' }) }).getByText('Subscriptions are priced in US dollars.')).toBeVisible();
+  await expect(page.getByRole('table').getByRole('row', { name: /£260M and above/ })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('radio', { name: /^UK/ })).toBeChecked();
 });
 
 test.describe('the speed budget, in the lab, on a phone @regression', () => {

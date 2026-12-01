@@ -1,0 +1,192 @@
+{
+  "capturedWith": "apps/site/review (T-214)",
+  "viewports": {
+    "desktop": {
+      "width": 1440,
+      "height": 900
+    },
+    "phone": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  "pages": [
+    {
+      "path": "/pricing/",
+      "locale": "en",
+      "files": [
+        "en/pricing.desktop.jpg",
+        "en/pricing.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Pricing · Pactlab",
+        "description": "One deal is $5,000 plus a small share of its size, capped. Your whole team, and everyone you invite from the other side, is included.",
+        "canonical": "https://pactlab.ai/pricing/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [],
+        "structuredData": [
+          "OfferCatalog",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "Priced per deal. Unlimited users."
+        ],
+        "sections": [
+          "What one deal costs",
+          "Questions",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 365,
+        "ctas": [
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Talk to us",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Talk to us",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 32,
+        "height": 3240,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Pricing · Pactlab",
+        "description": "One deal is $5,000 plus a small share of its size, capped. Your whole team, and everyone you invite from the other side, is included.",
+        "canonical": "https://pactlab.ai/pricing/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [],
+        "structuredData": [
+          "OfferCatalog",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "Priced per deal. Unlimited users."
+        ],
+        "sections": [
+          "What one deal costs",
+          "Questions",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 339,
+        "ctas": [
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Talk to us",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Talk to us",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 5729,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    }
+  ],
+  "chrome": []
+}
