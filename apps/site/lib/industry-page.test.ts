@@ -1,0 +1,81 @@
+import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { IndustriesPage, IndustryPage } from '../views/industries';
+import { INDUSTRY_SCREENS } from './content';
+import { LOCALES } from './i18n/locales';
+import { PUBLISHED_INDUSTRIES } from './industry-stories';
+import { TRY_PACKS } from './try';
+
+const industryHtml = (locale: (typeof LOCALES)[number], slug: string) => renderToStaticMarkup(createElement(IndustryPage, { locale, slug }));
+
+/** The words a visitor reads without opening anything: scripts and the collapsed answers left out. */
+function visibleWords(html: string): number {
+  const text = html
+    .replace(/<script[\s\S]*?<\/script>/g, ' ')
+    .replace(/(<\/summary>)[\s\S]*?(<\/details>)/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z#0-9]+;/g, ' ');
+  return text.split(/\s+/).filter((word) => /\w/.test(word)).length;
+}
+
+describe('industry pages (T-214d, item 8)', () => {
+  it('have five sections under the hero, in every language', () => {
+    for (const locale of LOCALES) {
+      for (const industry of PUBLISHED_INDUSTRIES) {
+        const html = industryHtml(locale, industry.slug);
+        expect(html.match(/<h1[\s>]/g), `${locale} ${industry.slug}`).toHaveLength(1);
+        expect(html.match(/<h2[\s>]/g), `${locale} ${industry.slug}`).toHaveLength(5);
+      }
+    }
+  });
+
+  it('are about 450 words in English, not 762–1,089', () => {
+    for (const industry of PUBLISHED_INDUSTRIES) {
+      const count = visibleWords(industryHtml('en', industry.slug));
+      expect(count, industry.slug).toBeGreaterThan(200);
+      expect(count, industry.slug).toBeLessThanOrEqual(520);
+    }
+  });
+
+  it('keep the FAQ structured data and link to the sample deal', () => {
+    const html = industryHtml('en', 'multifamily');
+    expect(html).toContain('"@type":"FAQPage"');
+    expect(html).toContain('href="/try/multifamily"');
+  });
+
+  it('show a real product screen only where a capture exists, never an illustration in the hero', () => {
+    for (const industry of PUBLISHED_INDUSTRIES) {
+      const html = industryHtml('en', industry.slug);
+      expect(html, industry.slug).not.toContain('/illustrations/');
+      const screen = INDUSTRY_SCREENS[industry.slug];
+      if (screen) {
+        const bytes = readFileSync(new URL(`../public${screen.src}`, import.meta.url));
+        expect(bytes.subarray(8, 12).toString('latin1')).toBe('WEBP');
+        expect(bytes.length).toBeLessThan(60_000);
+        expect(html).toContain(screen.src);
+      }
+    }
+  });
+});
+
+describe('the industries index (T-214d, item 12)', () => {
+  it('lists every industry with a small icon, under 0.5 MB of images in all', () => {
+    const html = renderToStaticMarkup(createElement(IndustriesPage, { locale: 'en' }));
+    const sources = [...html.matchAll(/<img[^>]*src="([^"]+)"/g)].map((match) => match[1]!);
+    expect(sources).toHaveLength(PUBLISHED_INDUSTRIES.length);
+    const bytes = sources.reduce((sum, src) => sum + readFileSync(new URL(`../public${src}`, import.meta.url)).length, 0);
+    expect(bytes).toBeLessThan(500_000);
+    expect(sources.every((src) => src.endsWith('.svg'))).toBe(true);
+  });
+});
+
+describe('try pages (T-214d, item 15)', () => {
+  it('open the sample deal from one button above the downloads', () => {
+    const page = readFileSync(new URL('../app/(en)/try/[slug]/page.tsx', import.meta.url), 'utf8');
+    expect(page.indexOf('Open the sample deal')).toBeGreaterThan(-1);
+    expect(page.indexOf('Open the sample deal')).toBeLessThan(page.indexOf('title="The files"'));
+    expect(TRY_PACKS.every((pack) => pack.folderUrl.startsWith('https://github.com/'))).toBe(true);
+  });
+});

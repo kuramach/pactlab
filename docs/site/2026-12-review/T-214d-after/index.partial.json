@@ -1,0 +1,2486 @@
+{
+  "capturedWith": "apps/site/review (T-214)",
+  "viewports": {
+    "desktop": {
+      "width": 1440,
+      "height": 900
+    },
+    "phone": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  "pages": [
+    {
+      "path": "/de/industries/",
+      "locale": "de",
+      "files": [
+        "de/industries.desktop.jpg",
+        "de/industries.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Branchen · Pactlab",
+        "description": "Ein Due-Diligence-Kreislauf mit Prüfungen für jede Branche: Software, Fintech, Gesundheit, Immobilien, Hotels, Dienstleistungen, Pharma und mehr.",
+        "canonical": "https://pactlab.ai/de/industries/",
+        "robots": "noindex, nofollow",
+        "lang": "de",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "Organization"
+        ],
+        "h1": [
+          "Für Ihre Branche gebaut"
+        ],
+        "sections": [
+          "Alle Branchen",
+          "Pilotprojekte an laufenden Deals, in jeder unserer Branchen"
+        ],
+        "words": 268,
+        "ctas": [
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Registrieren",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Software und SaaSWissen Sie, dass der ARR echt ist, bevor Sie ein Multiple darauf zahlen.",
+            "href": "/de/industries/software-saas/"
+          },
+          {
+            "text": "FintechPrüfen Sie Volumen und Lizenzen, bevor Sie dafür bezahlen.",
+            "href": "/de/industries/fintech/"
+          },
+          {
+            "text": "Gesundheitsdienstleistungen und HealthtechPrüfen Sie Einnahmen und Zulassungen, bevor Sie die Praxis kaufen.",
+            "href": "/de/industries/healthcare/"
+          },
+          {
+            "text": "Telekommunikation und MedienAbonnementgeschäfte werden nach Angaben bepreist. Prüfen Sie sie an der Abrechnung.",
+            "href": "/de/industries/telecom-media/"
+          },
+          {
+            "text": "IT- und professionelle DienstleistungenDienstleister werden nach den Menschen bepreist, von denen die Honorare abhängen.",
+            "href": "/de/industries/professional-services/"
+          },
+          {
+            "text": "Pharma und BiotechPharmadeals werden nach Angaben bepreist. Prüfen Sie sie an den Einreichungen.",
+            "href": "/de/industries/pharma-biotech/"
+          },
+          {
+            "text": "E-Commerce und DTCMarken werden nach Lifetime Value bepreist. Berechnen Sie ihn auf Deckungsbeitragsbasis neu.",
+            "href": "/de/industries/ecommerce-dtc/"
+          },
+          {
+            "text": "MehrfamilienhäuserZahlen Sie für die Mieterliste, nicht für das Angebotsmemorandum.",
+            "href": "/de/industries/multifamily/"
+          },
+          {
+            "text": "GewerbeimmobilienEin Gebäude ist so viel wert wie die Mietverträge darin.",
+            "href": "/de/industries/commercial-property/"
+          },
+          {
+            "text": "Hotels und GastgewerbeEin Hotel lebt von seiner Marke und seinem Wettbewerbsumfeld.",
+            "href": "/de/industries/hotels/"
+          },
+          {
+            "text": "Kleine PraxenIn einer kleinen Praxis liegt das Risiko bei einem Inhaber, einem Zuweiser und einem Mietvertrag.",
+            "href": "/de/industries/small-clinics/"
+          },
+          {
+            "text": "KrankenhäuserEin Krankenhaus, das sind seine Kostenberichte, seine Kostenträgerverträge, sein ärztliches Personal und seine Anlagen.",
+            "href": "/de/industries/hospitals/"
+          },
+          {
+            "text": "Venture RaiseGehen Sie in die Due Diligence und wissen Sie, was der Investor finden wird.",
+            "href": "/de/industries/venture-raise/"
+          },
+          {
+            "text": "MusikrechteKaufen Sie die Tantiemen, die Sie belegen können.",
+            "href": "/de/industries/music-rights/"
+          },
+          {
+            "text": "Energieerzeugung und -rechteBepreisen Sie die Verbindlichkeiten, bevor Sie sie erben.",
+            "href": "/de/industries/energy-generation/"
+          },
+          {
+            "text": "Start-up-Beteiligungs-SPVBündeln Sie das Geld in einer Runde, deren Zahlen aufgehen.",
+            "href": "/de/industries/startup-spv/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Registrieren",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Was ein Pilot umfasst →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 34,
+          "bytes": 102206,
+          "withoutAlt": 0
+        },
+        "lcp": 56,
+        "height": 2616,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Branchen · Pactlab",
+        "description": "Ein Due-Diligence-Kreislauf mit Prüfungen für jede Branche: Software, Fintech, Gesundheit, Immobilien, Hotels, Dienstleistungen, Pharma und mehr.",
+        "canonical": "https://pactlab.ai/de/industries/",
+        "robots": "noindex, nofollow",
+        "lang": "de",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "Organization"
+        ],
+        "h1": [
+          "Für Ihre Branche gebaut"
+        ],
+        "sections": [
+          "Alle Branchen",
+          "Pilotprojekte an laufenden Deals, in jeder unserer Branchen"
+        ],
+        "words": 268,
+        "ctas": [
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Registrieren",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Software und SaaSWissen Sie, dass der ARR echt ist, bevor Sie ein Multiple darauf zahlen.",
+            "href": "/de/industries/software-saas/"
+          },
+          {
+            "text": "FintechPrüfen Sie Volumen und Lizenzen, bevor Sie dafür bezahlen.",
+            "href": "/de/industries/fintech/"
+          },
+          {
+            "text": "Gesundheitsdienstleistungen und HealthtechPrüfen Sie Einnahmen und Zulassungen, bevor Sie die Praxis kaufen.",
+            "href": "/de/industries/healthcare/"
+          },
+          {
+            "text": "Telekommunikation und MedienAbonnementgeschäfte werden nach Angaben bepreist. Prüfen Sie sie an der Abrechnung.",
+            "href": "/de/industries/telecom-media/"
+          },
+          {
+            "text": "IT- und professionelle DienstleistungenDienstleister werden nach den Menschen bepreist, von denen die Honorare abhängen.",
+            "href": "/de/industries/professional-services/"
+          },
+          {
+            "text": "Pharma und BiotechPharmadeals werden nach Angaben bepreist. Prüfen Sie sie an den Einreichungen.",
+            "href": "/de/industries/pharma-biotech/"
+          },
+          {
+            "text": "E-Commerce und DTCMarken werden nach Lifetime Value bepreist. Berechnen Sie ihn auf Deckungsbeitragsbasis neu.",
+            "href": "/de/industries/ecommerce-dtc/"
+          },
+          {
+            "text": "MehrfamilienhäuserZahlen Sie für die Mieterliste, nicht für das Angebotsmemorandum.",
+            "href": "/de/industries/multifamily/"
+          },
+          {
+            "text": "GewerbeimmobilienEin Gebäude ist so viel wert wie die Mietverträge darin.",
+            "href": "/de/industries/commercial-property/"
+          },
+          {
+            "text": "Hotels und GastgewerbeEin Hotel lebt von seiner Marke und seinem Wettbewerbsumfeld.",
+            "href": "/de/industries/hotels/"
+          },
+          {
+            "text": "Kleine PraxenIn einer kleinen Praxis liegt das Risiko bei einem Inhaber, einem Zuweiser und einem Mietvertrag.",
+            "href": "/de/industries/small-clinics/"
+          },
+          {
+            "text": "KrankenhäuserEin Krankenhaus, das sind seine Kostenberichte, seine Kostenträgerverträge, sein ärztliches Personal und seine Anlagen.",
+            "href": "/de/industries/hospitals/"
+          },
+          {
+            "text": "Venture RaiseGehen Sie in die Due Diligence und wissen Sie, was der Investor finden wird.",
+            "href": "/de/industries/venture-raise/"
+          },
+          {
+            "text": "MusikrechteKaufen Sie die Tantiemen, die Sie belegen können.",
+            "href": "/de/industries/music-rights/"
+          },
+          {
+            "text": "Energieerzeugung und -rechteBepreisen Sie die Verbindlichkeiten, bevor Sie sie erben.",
+            "href": "/de/industries/energy-generation/"
+          },
+          {
+            "text": "Start-up-Beteiligungs-SPVBündeln Sie das Geld in einer Runde, deren Zahlen aufgehen.",
+            "href": "/de/industries/startup-spv/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Registrieren",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Was ein Pilot umfasst →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 34,
+          "bytes": 79894,
+          "withoutAlt": 0
+        },
+        "lcp": 16,
+        "height": 5082,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/de/industries/hotels/",
+      "locale": "de",
+      "files": [
+        "de/industries--hotels.desktop.jpg",
+        "de/industries--hotels.phone.jpg"
+      ],
+      "desktop": {
+        "title": "M&A-Due-Diligence: Hotels und Gastgewerbe · Pactlab",
+        "description": "Ein Betrieb auf einer Immobilie: die Marke, die Investitionen, die sie verlangt, und die Leistung gegenüber dem Wettbewerbsumfeld.",
+        "canonical": "https://pactlab.ai/de/industries/hotels/",
+        "robots": "noindex, nofollow",
+        "lang": "de",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "Ein Hotel lebt von seiner Marke und seinem Wettbewerbsumfeld."
+        ],
+        "sections": [
+          "Was Pactlab prüft",
+          "Eine Beispiel-Feststellung",
+          "Wie es in den Preis eingeht",
+          "Fragen, die Käufer stellen",
+          "Pilotprojekte an laufenden Deals, in jeder unserer Branchen"
+        ],
+        "words": 373,
+        "ctas": [
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Registrieren",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Startseite",
+            "href": "/de/"
+          },
+          {
+            "text": "Branchen",
+            "href": "/de/industries/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Den Beispiel-Deal ausprobieren (Englisch) →",
+            "href": "/try/hotels/"
+          },
+          {
+            "text": "Alle Branchen →",
+            "href": "/de/industries/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Registrieren",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Was ein Pilot umfasst →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 19,
+          "bytes": 49620,
+          "withoutAlt": 0
+        },
+        "lcp": 28,
+        "height": 4191,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "M&A-Due-Diligence: Hotels und Gastgewerbe · Pactlab",
+        "description": "Ein Betrieb auf einer Immobilie: die Marke, die Investitionen, die sie verlangt, und die Leistung gegenüber dem Wettbewerbsumfeld.",
+        "canonical": "https://pactlab.ai/de/industries/hotels/",
+        "robots": "noindex, nofollow",
+        "lang": "de",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "Ein Hotel lebt von seiner Marke und seinem Wettbewerbsumfeld."
+        ],
+        "sections": [
+          "Was Pactlab prüft",
+          "Eine Beispiel-Feststellung",
+          "Wie es in den Preis eingeht",
+          "Fragen, die Käufer stellen",
+          "Pilotprojekte an laufenden Deals, in jeder unserer Branchen"
+        ],
+        "words": 373,
+        "ctas": [
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Registrieren",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Startseite",
+            "href": "/de/"
+          },
+          {
+            "text": "Branchen",
+            "href": "/de/industries/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Den Beispiel-Deal ausprobieren (Englisch) →",
+            "href": "/try/hotels/"
+          },
+          {
+            "text": "Alle Branchen →",
+            "href": "/de/industries/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Registrieren",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Was ein Pilot umfasst →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 19,
+          "bytes": 49620,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 6816,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/fr/industries/hotels/",
+      "locale": "fr",
+      "files": [
+        "fr/industries--hotels.desktop.jpg",
+        "fr/industries--hotels.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Due diligence M&A : Hôtellerie · Pactlab",
+        "description": "Une exploitation sur un actif immobilier : l’enseigne, les travaux que la marque exige et la performance face au jeu concurrentiel.",
+        "canonical": "https://pactlab.ai/fr/industries/hotels/",
+        "robots": "noindex, nofollow",
+        "lang": "fr",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "Un hôtel vit de son enseigne et de son jeu concurrentiel."
+        ],
+        "sections": [
+          "Ce que Pactlab contrôle",
+          "Un exemple de constat",
+          "Comment il atteint le prix",
+          "Les questions des acquéreurs",
+          "Des pilotes sur des deals en cours, dans tous nos secteurs"
+        ],
+        "words": 450,
+        "ctas": [
+          {
+            "text": "Demander un pilote",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Demander un pilote",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "S’inscrire",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Accueil",
+            "href": "/fr/"
+          },
+          {
+            "text": "Secteurs",
+            "href": "/fr/industries/"
+          },
+          {
+            "text": "Demander un pilote",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Essayer le deal d’exemple (en anglais) →",
+            "href": "/try/hotels/"
+          },
+          {
+            "text": "Tous les secteurs →",
+            "href": "/fr/industries/"
+          },
+          {
+            "text": "Demander un pilote",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "S’inscrire",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Ce que comprend un pilote →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 19,
+          "bytes": 49620,
+          "withoutAlt": 0
+        },
+        "lcp": 24,
+        "height": 4134,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Due diligence M&A : Hôtellerie · Pactlab",
+        "description": "Une exploitation sur un actif immobilier : l’enseigne, les travaux que la marque exige et la performance face au jeu concurrentiel.",
+        "canonical": "https://pactlab.ai/fr/industries/hotels/",
+        "robots": "noindex, nofollow",
+        "lang": "fr",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "Un hôtel vit de son enseigne et de son jeu concurrentiel."
+        ],
+        "sections": [
+          "Ce que Pactlab contrôle",
+          "Un exemple de constat",
+          "Comment il atteint le prix",
+          "Les questions des acquéreurs",
+          "Des pilotes sur des deals en cours, dans tous nos secteurs"
+        ],
+        "words": 450,
+        "ctas": [
+          {
+            "text": "Demander un pilote",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Demander un pilote",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "S’inscrire",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Accueil",
+            "href": "/fr/"
+          },
+          {
+            "text": "Secteurs",
+            "href": "/fr/industries/"
+          },
+          {
+            "text": "Demander un pilote",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Essayer le deal d’exemple (en anglais) →",
+            "href": "/try/hotels/"
+          },
+          {
+            "text": "Tous les secteurs →",
+            "href": "/fr/industries/"
+          },
+          {
+            "text": "Demander un pilote",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "S’inscrire",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Ce que comprend un pilote →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 19,
+          "bytes": 49620,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 6847,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/industries/",
+      "locale": "en",
+      "files": [
+        "en/industries.desktop.jpg",
+        "en/industries.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Industries · Pactlab",
+        "description": "One diligence loop, with checks written for each industry: software, fintech, healthcare, real estate, hotels, services, media, pharma and more.",
+        "canonical": "https://pactlab.ai/industries/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "Organization"
+        ],
+        "h1": [
+          "Built for your industry"
+        ],
+        "sections": [
+          "Every industry",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 272,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Software and SaaSKnow the ARR is real before you pay a multiple on it.",
+            "href": "/industries/software-saas/"
+          },
+          {
+            "text": "FintechTest the volume and the licences before you pay for them.",
+            "href": "/industries/fintech/"
+          },
+          {
+            "text": "Healthcare services and healthtechTest the collections and the credentials before you buy the practice.",
+            "href": "/industries/healthcare/"
+          },
+          {
+            "text": "Telecom and mediaSubscriber businesses are priced on claims. Check them against the billing.",
+            "href": "/industries/telecom-media/"
+          },
+          {
+            "text": "IT and professional servicesServices firms are priced on the people the fees depend on.",
+            "href": "/industries/professional-services/"
+          },
+          {
+            "text": "Pharma and biotechPharma deals are priced on claims. Check them against the filings.",
+            "href": "/industries/pharma-biotech/"
+          },
+          {
+            "text": "E-commerce and DTCBrands are priced on lifetime value. Recompute it on contribution.",
+            "href": "/industries/ecommerce-dtc/"
+          },
+          {
+            "text": "MultifamilyPay for the rent roll, not the offering memorandum.",
+            "href": "/industries/multifamily/"
+          },
+          {
+            "text": "Commercial propertyA building is worth the leases inside it.",
+            "href": "/industries/commercial-property/"
+          },
+          {
+            "text": "Hotels and hospitalityA hotel trades on its flag and its competitive set.",
+            "href": "/industries/hotels/"
+          },
+          {
+            "text": "Small clinicsIn a small clinic, the risk sits with one owner, one referrer and one lease.",
+            "href": "/industries/small-clinics/"
+          },
+          {
+            "text": "HospitalsA hospital is its cost reports, its payer contracts, its medical staff and its plant.",
+            "href": "/industries/hospitals/"
+          },
+          {
+            "text": "Venture RaiseWalk into diligence knowing what the investor will find.",
+            "href": "/industries/venture-raise/"
+          },
+          {
+            "text": "Music rightsBuy the royalties you can prove.",
+            "href": "/industries/music-rights/"
+          },
+          {
+            "text": "Energy generation & rightsPrice the liabilities before you inherit them.",
+            "href": "/industries/energy-generation/"
+          },
+          {
+            "text": "Startup equity SPVPool the money on a round that adds up.",
+            "href": "/industries/startup-spv/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 34,
+          "bytes": 102206,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 2488,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Industries · Pactlab",
+        "description": "One diligence loop, with checks written for each industry: software, fintech, healthcare, real estate, hotels, services, media, pharma and more.",
+        "canonical": "https://pactlab.ai/industries/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "Organization"
+        ],
+        "h1": [
+          "Built for your industry"
+        ],
+        "sections": [
+          "Every industry",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 272,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Software and SaaSKnow the ARR is real before you pay a multiple on it.",
+            "href": "/industries/software-saas/"
+          },
+          {
+            "text": "FintechTest the volume and the licences before you pay for them.",
+            "href": "/industries/fintech/"
+          },
+          {
+            "text": "Healthcare services and healthtechTest the collections and the credentials before you buy the practice.",
+            "href": "/industries/healthcare/"
+          },
+          {
+            "text": "Telecom and mediaSubscriber businesses are priced on claims. Check them against the billing.",
+            "href": "/industries/telecom-media/"
+          },
+          {
+            "text": "IT and professional servicesServices firms are priced on the people the fees depend on.",
+            "href": "/industries/professional-services/"
+          },
+          {
+            "text": "Pharma and biotechPharma deals are priced on claims. Check them against the filings.",
+            "href": "/industries/pharma-biotech/"
+          },
+          {
+            "text": "E-commerce and DTCBrands are priced on lifetime value. Recompute it on contribution.",
+            "href": "/industries/ecommerce-dtc/"
+          },
+          {
+            "text": "MultifamilyPay for the rent roll, not the offering memorandum.",
+            "href": "/industries/multifamily/"
+          },
+          {
+            "text": "Commercial propertyA building is worth the leases inside it.",
+            "href": "/industries/commercial-property/"
+          },
+          {
+            "text": "Hotels and hospitalityA hotel trades on its flag and its competitive set.",
+            "href": "/industries/hotels/"
+          },
+          {
+            "text": "Small clinicsIn a small clinic, the risk sits with one owner, one referrer and one lease.",
+            "href": "/industries/small-clinics/"
+          },
+          {
+            "text": "HospitalsA hospital is its cost reports, its payer contracts, its medical staff and its plant.",
+            "href": "/industries/hospitals/"
+          },
+          {
+            "text": "Venture RaiseWalk into diligence knowing what the investor will find.",
+            "href": "/industries/venture-raise/"
+          },
+          {
+            "text": "Music rightsBuy the royalties you can prove.",
+            "href": "/industries/music-rights/"
+          },
+          {
+            "text": "Energy generation & rightsPrice the liabilities before you inherit them.",
+            "href": "/industries/energy-generation/"
+          },
+          {
+            "text": "Startup equity SPVPool the money on a round that adds up.",
+            "href": "/industries/startup-spv/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 34,
+          "bytes": 79894,
+          "withoutAlt": 0
+        },
+        "lcp": 16,
+        "height": 4722,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/industries/hospitals/",
+      "locale": "en",
+      "files": [
+        "en/industries--hospitals.desktop.jpg",
+        "en/industries--hospitals.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Hospitals M&A diligence · Pactlab",
+        "description": "Hospital acquisitions, where the cost reports, the payer contracts, the medical staff and the plant decide what the earnings are worth.",
+        "canonical": "https://pactlab.ai/industries/hospitals/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "A hospital is its cost reports, its payer contracts, its medical staff and its plant."
+        ],
+        "sections": [
+          "What Pactlab checks",
+          "An example finding",
+          "How it reaches the price",
+          "Questions buyers ask",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 459,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Industries",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Try the sample deal →",
+            "href": "/try/hospitals/"
+          },
+          {
+            "text": "All industries →",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 24,
+        "height": 4072,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Hospitals M&A diligence · Pactlab",
+        "description": "Hospital acquisitions, where the cost reports, the payer contracts, the medical staff and the plant decide what the earnings are worth.",
+        "canonical": "https://pactlab.ai/industries/hospitals/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "A hospital is its cost reports, its payer contracts, its medical staff and its plant."
+        ],
+        "sections": [
+          "What Pactlab checks",
+          "An example finding",
+          "How it reaches the price",
+          "Questions buyers ask",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 459,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Industries",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Try the sample deal →",
+            "href": "/try/hospitals/"
+          },
+          {
+            "text": "All industries →",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 16,
+        "height": 6931,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/industries/hotels/",
+      "locale": "en",
+      "files": [
+        "en/industries--hotels.desktop.jpg",
+        "en/industries--hotels.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Hotels and hospitality M&A diligence · Pactlab",
+        "description": "An operating business on a property: the flag it trades under, the capex the brand demands and how it performs against its competitive set.",
+        "canonical": "https://pactlab.ai/industries/hotels/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "A hotel trades on its flag and its competitive set."
+        ],
+        "sections": [
+          "What Pactlab checks",
+          "An example finding",
+          "How it reaches the price",
+          "Questions buyers ask",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 401,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Industries",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Try the sample deal →",
+            "href": "/try/hotels/"
+          },
+          {
+            "text": "All industries →",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 19,
+          "bytes": 49620,
+          "withoutAlt": 0
+        },
+        "lcp": 24,
+        "height": 3990,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Hotels and hospitality M&A diligence · Pactlab",
+        "description": "An operating business on a property: the flag it trades under, the capex the brand demands and how it performs against its competitive set.",
+        "canonical": "https://pactlab.ai/industries/hotels/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "A hotel trades on its flag and its competitive set."
+        ],
+        "sections": [
+          "What Pactlab checks",
+          "An example finding",
+          "How it reaches the price",
+          "Questions buyers ask",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 401,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Industries",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Try the sample deal →",
+            "href": "/try/hotels/"
+          },
+          {
+            "text": "All industries →",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 19,
+          "bytes": 49620,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 6408,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/industries/multifamily/",
+      "locale": "en",
+      "files": [
+        "en/industries--multifamily.desktop.jpg",
+        "en/industries--multifamily.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Multifamily M&A diligence · Pactlab",
+        "description": "Apartment acquisitions where the rent roll, not the offering memorandum, sets the income you pay for.",
+        "canonical": "https://pactlab.ai/industries/multifamily/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "Pay for the rent roll, not the offering memorandum."
+        ],
+        "sections": [
+          "What Pactlab checks",
+          "An example finding",
+          "How it reaches the price",
+          "Questions buyers ask",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 354,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Industries",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Try the sample deal →",
+            "href": "/try/multifamily/"
+          },
+          {
+            "text": "How connectors work →",
+            "href": "/connectors/"
+          },
+          {
+            "text": "All industries →",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 24,
+        "height": 3886,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Multifamily M&A diligence · Pactlab",
+        "description": "Apartment acquisitions where the rent roll, not the offering memorandum, sets the income you pay for.",
+        "canonical": "https://pactlab.ai/industries/multifamily/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "Pay for the rent roll, not the offering memorandum."
+        ],
+        "sections": [
+          "What Pactlab checks",
+          "An example finding",
+          "How it reaches the price",
+          "Questions buyers ask",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 354,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Industries",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Try the sample deal →",
+            "href": "/try/multifamily/"
+          },
+          {
+            "text": "How connectors work →",
+            "href": "/connectors/"
+          },
+          {
+            "text": "All industries →",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 6068,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/industries/software-saas/",
+      "locale": "en",
+      "files": [
+        "en/industries--software-saas.desktop.jpg",
+        "en/industries--software-saas.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Software and SaaS M&A diligence · Pactlab",
+        "description": "The baseline: recurring revenue, code, delivery, contracts and valuation for software acquisitions.",
+        "canonical": "https://pactlab.ai/industries/software-saas/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "Know the ARR is real before you pay a multiple on it."
+        ],
+        "sections": [
+          "What Pactlab checks",
+          "An example finding",
+          "How it reaches the price",
+          "Questions buyers ask",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 336,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Industries",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Try the sample deal →",
+            "href": "/try/software-saas/"
+          },
+          {
+            "text": "All industries →",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 24,
+        "height": 3789,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Software and SaaS M&A diligence · Pactlab",
+        "description": "The baseline: recurring revenue, code, delivery, contracts and valuation for software acquisitions.",
+        "canonical": "https://pactlab.ai/industries/software-saas/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "Know the ARR is real before you pay a multiple on it."
+        ],
+        "sections": [
+          "What Pactlab checks",
+          "An example finding",
+          "How it reaches the price",
+          "Questions buyers ask",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 336,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Industries",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Try the sample deal →",
+            "href": "/try/software-saas/"
+          },
+          {
+            "text": "All industries →",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 5865,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/ja/industries/hotels/",
+      "locale": "ja",
+      "files": [
+        "ja/industries--hotels.desktop.jpg",
+        "ja/industries--hotels.phone.jpg"
+      ],
+      "desktop": {
+        "title": "ホテル・ホスピタリティ の M&A デューデリジェンス · Pactlab",
+        "description": "不動産の上で営む事業：掲げるブランド、ブランドが求める設備投資、そして競合セットに対する実績。",
+        "canonical": "https://pactlab.ai/ja/industries/hotels/",
+        "robots": "noindex, nofollow",
+        "lang": "ja",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "ホテルの価値は、ブランドと競合セットで決まる。"
+        ],
+        "sections": [
+          "Pactlab がチェックすること",
+          "指摘の例",
+          "価格への反映",
+          "買い手からの質問",
+          "対象のすべての業界で、進行中のディールのパイロット"
+        ],
+        "words": 579,
+        "ctas": [
+          {
+            "text": "パイロットを申し込む",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "パイロットを申し込む",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "新規登録",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "ホーム",
+            "href": "/ja/"
+          },
+          {
+            "text": "業界",
+            "href": "/ja/industries/"
+          },
+          {
+            "text": "パイロットを申し込む",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "サンプル案件を試す（英語）→",
+            "href": "/try/hotels/"
+          },
+          {
+            "text": "すべての業界 →",
+            "href": "/ja/industries/"
+          },
+          {
+            "text": "パイロットを申し込む",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "新規登録",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "パイロットの内容 →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 19,
+          "bytes": 49620,
+          "withoutAlt": 0
+        },
+        "lcp": 48,
+        "height": 3994,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "ホテル・ホスピタリティ の M&A デューデリジェンス · Pactlab",
+        "description": "不動産の上で営む事業：掲げるブランド、ブランドが求める設備投資、そして競合セットに対する実績。",
+        "canonical": "https://pactlab.ai/ja/industries/hotels/",
+        "robots": "noindex, nofollow",
+        "lang": "ja",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "ホテルの価値は、ブランドと競合セットで決まる。"
+        ],
+        "sections": [
+          "Pactlab がチェックすること",
+          "指摘の例",
+          "価格への反映",
+          "買い手からの質問",
+          "対象のすべての業界で、進行中のディールのパイロット"
+        ],
+        "words": 579,
+        "ctas": [
+          {
+            "text": "パイロットを申し込む",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "パイロットを申し込む",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "新規登録",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "ホーム",
+            "href": "/ja/"
+          },
+          {
+            "text": "業界",
+            "href": "/ja/industries/"
+          },
+          {
+            "text": "パイロットを申し込む",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "サンプル案件を試す（英語）→",
+            "href": "/try/hotels/"
+          },
+          {
+            "text": "すべての業界 →",
+            "href": "/ja/industries/"
+          },
+          {
+            "text": "パイロットを申し込む",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "新規登録",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "パイロットの内容 →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 19,
+          "bytes": 49620,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 6475,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/try/hotels/",
+      "locale": "en",
+      "files": [
+        "en/try--hotels.desktop.jpg",
+        "en/try--hotels.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Try the Hotels and hospitality pact · Pactlab",
+        "description": "Download a synthetic Hotels and hospitality data room and run it through Pactlab, step by step.",
+        "canonical": "https://pactlab.ai/try/hotels/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [],
+        "structuredData": [
+          "BreadcrumbList",
+          "Organization"
+        ],
+        "h1": [
+          "The Hotels and hospitality pact, on synthetic data"
+        ],
+        "sections": [
+          "The files",
+          "Step by step",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 558,
+        "ctas": [
+          {
+            "text": "Open the sample deal",
+            "href": "https://github.com/kuramach/pactlab-demo-data/tree/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD",
+            "aboveFold": true
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": true
+          },
+          {
+            "text": "Data room (zip)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/dataroom.zip",
+            "aboveFold": true
+          },
+          {
+            "text": "Invoice lines (invoice-lines.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/invoice-lines.csv",
+            "aboveFold": true
+          },
+          {
+            "text": "Operating history (operating-history.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/operating-history.csv",
+            "aboveFold": true
+          },
+          {
+            "text": "STR benchmark (str-benchmark.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/str-benchmark.csv",
+            "aboveFold": true
+          },
+          {
+            "text": "Franchise and management agreements (agreements-register.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/agreements-register.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Property improvement plan (PIP) items (pip-schedule.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/pip-schedule.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Capital expenditure budget (capex-budget.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/capex-budget.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Try it",
+            "href": "/try/"
+          },
+          {
+            "text": "Open the sample deal",
+            "href": "https://github.com/kuramach/pactlab-demo-data/tree/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Data room (zip)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/dataroom.zip"
+          },
+          {
+            "text": "Invoice lines (invoice-lines.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/invoice-lines.csv"
+          },
+          {
+            "text": "Operating history (operating-history.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/operating-history.csv"
+          },
+          {
+            "text": "STR benchmark (str-benchmark.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/str-benchmark.csv"
+          },
+          {
+            "text": "Franchise and management agreements (agreements-register.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/agreements-register.csv"
+          },
+          {
+            "text": "Property improvement plan (PIP) items (pip-schedule.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/pip-schedule.csv"
+          },
+          {
+            "text": "Capital expenditure budget (capex-budget.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/capex-budget.csv"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 24,
+        "height": 4052,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Try the Hotels and hospitality pact · Pactlab",
+        "description": "Download a synthetic Hotels and hospitality data room and run it through Pactlab, step by step.",
+        "canonical": "https://pactlab.ai/try/hotels/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [],
+        "structuredData": [
+          "BreadcrumbList",
+          "Organization"
+        ],
+        "h1": [
+          "The Hotels and hospitality pact, on synthetic data"
+        ],
+        "sections": [
+          "The files",
+          "Step by step",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 558,
+        "ctas": [
+          {
+            "text": "Open the sample deal",
+            "href": "https://github.com/kuramach/pactlab-demo-data/tree/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD",
+            "aboveFold": true
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": true
+          },
+          {
+            "text": "Data room (zip)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/dataroom.zip",
+            "aboveFold": false
+          },
+          {
+            "text": "Invoice lines (invoice-lines.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/invoice-lines.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Operating history (operating-history.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/operating-history.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "STR benchmark (str-benchmark.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/str-benchmark.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Franchise and management agreements (agreements-register.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/agreements-register.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Property improvement plan (PIP) items (pip-schedule.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/pip-schedule.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Capital expenditure budget (capex-budget.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/capex-budget.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Try it",
+            "href": "/try/"
+          },
+          {
+            "text": "Open the sample deal",
+            "href": "https://github.com/kuramach/pactlab-demo-data/tree/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Data room (zip)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/dataroom.zip"
+          },
+          {
+            "text": "Invoice lines (invoice-lines.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/invoice-lines.csv"
+          },
+          {
+            "text": "Operating history (operating-history.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/operating-history.csv"
+          },
+          {
+            "text": "STR benchmark (str-benchmark.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/str-benchmark.csv"
+          },
+          {
+            "text": "Franchise and management agreements (agreements-register.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/agreements-register.csv"
+          },
+          {
+            "text": "Property improvement plan (PIP) items (pip-schedule.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/pip-schedule.csv"
+          },
+          {
+            "text": "Capital expenditure budget (capex-budget.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/hotels/USD/capex-budget.csv"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 6737,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/try/multifamily/",
+      "locale": "en",
+      "files": [
+        "en/try--multifamily.desktop.jpg",
+        "en/try--multifamily.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Try the Multifamily pact · Pactlab",
+        "description": "Download a synthetic Multifamily data room and run it through Pactlab, step by step.",
+        "canonical": "https://pactlab.ai/try/multifamily/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [],
+        "structuredData": [
+          "BreadcrumbList",
+          "Organization"
+        ],
+        "h1": [
+          "The Multifamily pact, on synthetic data"
+        ],
+        "sections": [
+          "The files",
+          "Step by step",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 555,
+        "ctas": [
+          {
+            "text": "Open the sample deal",
+            "href": "https://github.com/kuramach/pactlab-demo-data/tree/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD",
+            "aboveFold": true
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": true
+          },
+          {
+            "text": "Data room (zip)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/dataroom.zip",
+            "aboveFold": true
+          },
+          {
+            "text": "Invoice lines (invoice-lines.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/invoice-lines.csv",
+            "aboveFold": true
+          },
+          {
+            "text": "Rent roll (rent-roll.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/rent-roll.csv",
+            "aboveFold": true
+          },
+          {
+            "text": "T-12 operating statement (t12.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/t12.csv",
+            "aboveFold": true
+          },
+          {
+            "text": "Delinquency report (delinquency.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/delinquency.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Unit inspections (unit-inspections.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/unit-inspections.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Occupancy and rent history (occupancy-history.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/occupancy-history.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Rent roll snapshots (rent-roll-history.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/rent-roll-history.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Try it",
+            "href": "/try/"
+          },
+          {
+            "text": "Open the sample deal",
+            "href": "https://github.com/kuramach/pactlab-demo-data/tree/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Data room (zip)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/dataroom.zip"
+          },
+          {
+            "text": "Invoice lines (invoice-lines.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/invoice-lines.csv"
+          },
+          {
+            "text": "Rent roll (rent-roll.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/rent-roll.csv"
+          },
+          {
+            "text": "T-12 operating statement (t12.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/t12.csv"
+          },
+          {
+            "text": "Delinquency report (delinquency.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/delinquency.csv"
+          },
+          {
+            "text": "Unit inspections (unit-inspections.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/unit-inspections.csv"
+          },
+          {
+            "text": "Occupancy and rent history (occupancy-history.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/occupancy-history.csv"
+          },
+          {
+            "text": "Rent roll snapshots (rent-roll-history.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/rent-roll-history.csv"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 24,
+        "height": 4072,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Try the Multifamily pact · Pactlab",
+        "description": "Download a synthetic Multifamily data room and run it through Pactlab, step by step.",
+        "canonical": "https://pactlab.ai/try/multifamily/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [],
+        "structuredData": [
+          "BreadcrumbList",
+          "Organization"
+        ],
+        "h1": [
+          "The Multifamily pact, on synthetic data"
+        ],
+        "sections": [
+          "The files",
+          "Step by step",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 555,
+        "ctas": [
+          {
+            "text": "Open the sample deal",
+            "href": "https://github.com/kuramach/pactlab-demo-data/tree/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD",
+            "aboveFold": true
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": true
+          },
+          {
+            "text": "Data room (zip)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/dataroom.zip",
+            "aboveFold": false
+          },
+          {
+            "text": "Invoice lines (invoice-lines.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/invoice-lines.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Rent roll (rent-roll.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/rent-roll.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "T-12 operating statement (t12.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/t12.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Delinquency report (delinquency.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/delinquency.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Unit inspections (unit-inspections.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/unit-inspections.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Occupancy and rent history (occupancy-history.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/occupancy-history.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Rent roll snapshots (rent-roll-history.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/rent-roll-history.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Try it",
+            "href": "/try/"
+          },
+          {
+            "text": "Open the sample deal",
+            "href": "https://github.com/kuramach/pactlab-demo-data/tree/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Data room (zip)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/dataroom.zip"
+          },
+          {
+            "text": "Invoice lines (invoice-lines.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/invoice-lines.csv"
+          },
+          {
+            "text": "Rent roll (rent-roll.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/rent-roll.csv"
+          },
+          {
+            "text": "T-12 operating statement (t12.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/t12.csv"
+          },
+          {
+            "text": "Delinquency report (delinquency.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/delinquency.csv"
+          },
+          {
+            "text": "Unit inspections (unit-inspections.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/unit-inspections.csv"
+          },
+          {
+            "text": "Occupancy and rent history (occupancy-history.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/occupancy-history.csv"
+          },
+          {
+            "text": "Rent roll snapshots (rent-roll-history.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/multifamily/USD/rent-roll-history.csv"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 6727,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    }
+  ],
+  "chrome": []
+}
