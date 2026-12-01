@@ -15,6 +15,8 @@ export interface FaqPage {
   readonly slug: string;
   readonly audience: string;
   readonly title: string;
+  /** The title search shows: within 50 characters, as " · Pactlab" follows it (T-214). */
+  readonly metaTitle: string;
   readonly description: string;
   readonly items: readonly QA[];
   /** Pages to read next, by site path. */
@@ -26,6 +28,7 @@ export const ALL_FAQS: readonly FaqPage[] = [
     slug: 'acquirers',
     audience: 'Acquirers',
     title: 'AI due diligence for acquirers: questions and answers',
+    metaTitle: 'AI due diligence for acquirers: FAQ',
     description: 'How AI-assisted diligence works on a software or SaaS acquisition, what Pactlab checks, and where a person still decides.',
     items: [
       {
@@ -67,6 +70,7 @@ export const ALL_FAQS: readonly FaqPage[] = [
     slug: 'founders',
     audience: 'Founders',
     title: 'Preparing for investor diligence: questions founders ask',
+    metaTitle: 'Preparing for investor diligence: FAQ',
     description: 'How a founder prepares for VC due diligence, what investors check in a seed round, and how Pactlab’s Venture Raise helps you see it first.',
     items: [
       {
@@ -99,6 +103,7 @@ export const ALL_FAQS: readonly FaqPage[] = [
     slug: 'advisors',
     audience: 'Deal advisors',
     title: 'Pactlab for deal advisors: questions and answers',
+    metaTitle: 'Pactlab for deal advisors: FAQ',
     description: 'How M&A advisors, bankers and diligence providers use Pactlab to evidence their work and keep every number traceable.',
     items: [
       {
@@ -140,6 +145,8 @@ export interface Guide {
   readonly slug: string;
   /** The question, as people ask it. */
   readonly title: string;
+  /** The title search shows: within 50 characters, as " · Pactlab" follows it (T-214). */
+  readonly metaTitle: string;
   readonly description: string;
   readonly intro: string;
   readonly sections: readonly GuideSection[];
@@ -151,7 +158,8 @@ export const ALL_GUIDES: readonly Guide[] = [
   {
     slug: 'saas-acquisition-due-diligence',
     title: 'How do you run due diligence on a SaaS acquisition?',
-    description: 'A practical checklist for SaaS acquisition due diligence: revenue, retention, contracts, code and valuation — and how to keep each finding tied to its evidence.',
+    metaTitle: 'SaaS acquisition due diligence: a checklist',
+    description: 'A practical checklist for SaaS acquisition due diligence: revenue, retention, contracts, code and valuation, each finding tied to its evidence.',
     intro:
       'SaaS diligence comes down to one question: does the evidence support the number you are about to pay? Work from the source records, not the summaries, and let every finding carry its citation into the price.',
     sections: [
@@ -207,7 +215,8 @@ export const ALL_GUIDES: readonly Guide[] = [
   {
     slug: 'technical-due-diligence-with-ai',
     title: 'How do you do technical due diligence on a software acquisition with AI?',
-    description: 'What technical due diligence covers — code ownership, licences, delivery health and key-person risk — and how AI can read the evidence while people make the calls.',
+    metaTitle: 'Technical due diligence with AI',
+    description: 'What technical due diligence covers, from code ownership and licences to key-person risk, and how AI reads the evidence while people decide.',
     intro:
       'Technical diligence asks whether the product can keep being built after the deal closes, by whom, and at what risk. AI is useful for reading large histories quickly; the judgments stay with people.',
     sections: [
@@ -247,6 +256,7 @@ export const ALL_GUIDES: readonly Guide[] = [
   {
     slug: 'prepare-for-vc-due-diligence',
     title: 'How should a founder prepare for VC due diligence?',
+    metaTitle: 'Preparing for VC due diligence',
     description: 'A founder’s checklist for investor due diligence: check ARR, runway, the cap table, SAFEs and IP against your own records before an investor does.',
     intro:
       'Investors test what your deck says against your records. Run the same test first, fix what you can, and explain what you cannot — before it becomes a negotiating point.',
@@ -318,7 +328,7 @@ export const COMPARISONS: readonly Comparison[] = [
   {
     slug: 'valuation-software',
     title: 'Pactlab compared with M&A valuation software',
-    description: 'How Pactlab differs from valuation and deal-modelling software such as MoneySoft DealSense: evidence-first diligence with findings that flow into the price.',
+    description: 'How Pactlab differs from valuation software such as MoneySoft DealSense: evidence-first diligence whose findings flow into the price.',
     intro:
       'Valuation software models a deal from the financial statements you enter. Pactlab starts earlier: it tests the evidence behind those statements, records what it finds, and carries the accepted findings into the valuation. The two answer different questions, and many teams use both.',
     them: 'MoneySoft DealSense',
@@ -366,7 +376,7 @@ export const COMPARISONS: readonly Comparison[] = [
   {
     slug: 'excel-and-copilot',
     title: 'Pactlab compared with Excel and Copilot',
-    description: 'How Pactlab differs from a deal team’s Excel workbook with Microsoft Copilot: evidence tested against the seller’s claims, cited findings and deterministic valuation.',
+    description: 'How Pactlab differs from Excel with Microsoft Copilot: evidence tested against the seller’s claims, cited findings, deterministic valuation.',
     intro:
       'Most deal teams model in Excel, and many now use Copilot inside it. Pactlab does not replace the workbook. It works earlier: it reads the evidence, tests what the seller claims, and prices the accepted findings into scenarios, so the numbers a team models on have been checked first.',
     them: 'Excel + Copilot',

@@ -6,6 +6,7 @@ import { PageHero, Section } from '../../../components/page-hero';
 import { siteConfig } from '../../../lib/config';
 import { site } from '../../../lib/i18n/catalog';
 import { PILOT, PLANS, PRICING } from '../../../lib/content';
+import { SSO_ADD_ON, usd } from '../../../lib/price-books';
 import { jsonLdScript, offerCatalogJsonLd, pageMetadata } from '../../../lib/seo';
 
 export const metadata: Metadata = pageMetadata({ title: 'Pricing', description: PRICING.body, path: '/pricing' });
@@ -68,11 +69,11 @@ export default function PricingPage() {
         <div className="flex flex-col gap-6 rounded-2xl border border-navy/10 bg-white p-6 md:flex-row md:gap-10">
           <dl className="flex flex-col gap-6 sm:flex-row md:flex-col">
             <div>
-              <dd className="text-4xl font-extrabold tracking-tight text-navy">{sso.setupPrice}</dd>
+              <dd className="text-4xl font-extrabold tracking-tight text-navy">{usd(SSO_ADD_ON.setup)}</dd>
               <dt className="text-sm text-slate-text">{sso.setupLabel}</dt>
             </div>
             <div>
-              <dd className="text-4xl font-extrabold tracking-tight text-navy">{sso.connectionPrice}</dd>
+              <dd className="text-4xl font-extrabold tracking-tight text-navy">{usd(SSO_ADD_ON.perConnectionYearly)}</dd>
               <dt className="text-sm text-slate-text">{sso.connectionLabel}</dt>
             </div>
           </dl>

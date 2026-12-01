@@ -63,7 +63,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
     outcome: { kind: 'BAD', label: 'Blocked in court' },
     line: 'Kroger / Albertsons (2022–2024): blocked by federal and state courts on the same day. The lesson: a remedy has to answer the overlap, and that can be tested before signing.',
     description:
-      'What Pactlab learns from the Kroger–Albertsons grocery merger — a $24.6 billion deal blocked in December 2024 over a divestiture package the court found insufficient — and the checks that protect future pacts from the same defects.',
+      'Why the $24.6 billion Kroger–Albertsons merger was blocked in December 2024, and the checks Pactlab runs so a divestiture package holds up.',
     lesson:
       'Every defect the courts relied on was in the data before the deal was blocked: overlap markets, a remedy smaller than the agreement allowed, weaker stores sold, a patchwork package, a buyer without the record, a pledge nobody could enforce. Pactlab turns each into a check that runs on every pact with overlapping footprints — from the Pre-screen onward — so the next team sees the defect while it can still change the package, the price or the decision.',
     deal: [

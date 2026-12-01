@@ -51,7 +51,7 @@ const findFaq = (locale: Locale, slug: string) => site(locale).faqs.find((page) 
 
 export function faqMetadata(locale: Locale, slug: string) {
   const page = findFaq(locale, slug);
-  return page ? pageMetadata({ title: page.title, description: page.description, path: `/faq/${page.slug}`, locale }) : {};
+  return page ? pageMetadata({ title: page.metaTitle, description: page.description, path: `/faq/${page.slug}`, locale }) : {};
 }
 
 export function FaqPage({ locale, slug }: { locale: Locale; slug: string }) {

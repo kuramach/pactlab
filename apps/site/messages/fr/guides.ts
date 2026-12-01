@@ -4,7 +4,8 @@ import type { Catalog } from '../../lib/i18n/catalog';
 export const guides: Catalog['guides'] = {
   'saas-acquisition-due-diligence': {
     title: 'Comment mener la due diligence d’une acquisition SaaS ?',
-    description: 'Une check-list pratique pour la due diligence d’une acquisition SaaS : revenus, rétention, contrats, code et évaluation, et comment garder chaque constat lié à ses preuves.',
+    metaTitle: 'Due diligence d’une acquisition SaaS',
+    description: 'Une check-list pour la due diligence d’une acquisition SaaS : revenus, rétention, contrats, code et évaluation, chaque constat lié à ses preuves.',
     intro: 'La due diligence SaaS se résume à une question : les preuves justifient-elles le chiffre que vous vous apprêtez à payer ? Travaillez à partir des données sources, pas des synthèses, et laissez chaque constat porter sa citation jusque dans le prix.',
     sections: [
       {
@@ -50,7 +51,8 @@ export const guides: Catalog['guides'] = {
   },
   'technical-due-diligence-with-ai': {
     title: 'Comment mener la due diligence technique d’une acquisition de logiciel avec l’IA ?',
-    description: 'Ce que couvre la due diligence technique (responsabilité du code, licences, santé de la livraison et risque lié aux personnes clés) et comment l’IA peut lire les preuves pendant que des personnes décident.',
+    metaTitle: 'Due diligence technique avec l’IA',
+    description: 'Ce que couvre la due diligence technique, du code aux personnes clés, et comment l’IA lit les preuves pendant que les personnes décident.',
     intro: 'La due diligence technique se demande si le produit pourra continuer d’être développé après le closing, par qui et avec quel risque. L’IA aide à lire rapidement de longs historiques ; les jugements restent aux personnes.',
     sections: [
       {
@@ -84,7 +86,8 @@ export const guides: Catalog['guides'] = {
   },
   'prepare-for-vc-due-diligence': {
     title: 'Comment un fondateur doit-il se préparer à la due diligence d’un fonds de capital-risque ?',
-    description: 'La check-list du fondateur pour la due diligence des investisseurs : confronter l’ARR, la piste de trésorerie, la table de capitalisation, les SAFE et la propriété intellectuelle à vos propres données avant qu’un investisseur ne le fasse.',
+    metaTitle: 'Se préparer à la due diligence VC',
+    description: 'La check-list du fondateur : confronter ARR, trésorerie, table de capitalisation, SAFE et propriété intellectuelle avant les investisseurs.',
     intro: 'Les investisseurs confrontent ce que dit votre présentation à vos données. Faites le même test en premier, corrigez ce que vous pouvez et expliquez ce que vous ne pouvez pas corriger, avant que cela ne devienne un point de négociation.',
     sections: [
       {

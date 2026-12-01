@@ -9,10 +9,13 @@ import { FEATURED_PACTS, heroSlides, INDUSTRIES, MAX_FEATURED_PACTS, PACT_CARDS,
 import { site } from '../lib/i18n/catalog';
 import { fill } from '../lib/i18n/localize';
 import { HTML_LANG, localeHref, type Locale } from '../lib/i18n/locales';
-import { isPublishedHref } from '../lib/industry-stories';
+import { isPublishedHref, PUBLISHED_INDUSTRIES } from '../lib/industry-stories';
 import { jsonLdScript, pageMetadata, softwareApplicationJsonLd } from '../lib/seo';
 
-export const homeMetadata = (locale: Locale) => pageMetadata({ description: site(locale).content.home.body, path: '/', locale });
+export const homeMetadata = (locale: Locale) => {
+  const { ui } = site(locale);
+  return { ...pageMetadata({ description: ui.home.metaDescription, path: '/', locale }), title: { absolute: ui.home.metaTitle } };
+};
 
 /** The top slider in one language (T-086): platform messages and the featured pacts, alternating. */
 function slides(locale: Locale) {
@@ -44,7 +47,8 @@ function slides(locale: Locale) {
     slides: heroSlides(pacts, platforms),
     allPacts: {
       href: href('/industries'),
-      label: published.length > featured.length ? fill(ui.home.allPacts, { count: published.length }) : ui.home.allPactsShort,
+      // Counted from the industry pages the link opens, so the number matches them (T-214 item 7).
+      label: PUBLISHED_INDUSTRIES.length > featured.length ? fill(ui.home.allPacts, { count: PUBLISHED_INDUSTRIES.length }) : ui.home.allPactsShort,
     },
   };
 }

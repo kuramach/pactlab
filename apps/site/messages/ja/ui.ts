@@ -3,6 +3,7 @@ import type { Catalog } from '../../lib/i18n/catalog';
 /** Japanese interface words (machine translation, T-171; native review: docs/runbooks/site-translations.md). です・ます調. */
 export const ui: Catalog['ui'] = {
   shell: {
+    askAbout: 'Pactlab について質問する',
     skip: '本文へスキップ',
     homeLabel: 'Pactlab ホーム',
     menu: 'メニュー',
@@ -42,8 +43,10 @@ export const ui: Catalog['ui'] = {
     country: '国',
   },
   home: {
-    allPacts: '全 {count} パクト',
-    allPactsShort: 'すべてのパクト',
+    metaTitle: 'Pactlab：買い手と売り手のためのデューデリジェンス',
+    metaDescription: '最初の検討からクロージングまで、デューデリジェンス、バリュエーション、条件、署名を一か所で。すべての数字は出典にたどれます。',
+    allPacts: '全 {count} 業種',
+    allPactsShort: 'すべての業種',
     valueTitle: '署名する前に、パクトを検証する。',
     valueBody:
       '{story} Pactlab は、売上、コード、デリバリーの履歴、契約、そしてそれらを支える人材を読み込み、見つけたものを価格に反映されたリスクと、チームが説明できるディール条件に変えます。',
@@ -248,6 +251,7 @@ export const ui: Catalog['ui'] = {
   },
   about: {
     metaTitle: '会社概要',
+    metaDescription: 'Pactlab がローマの「パクト」にちなんで名付けられた理由と、署名の前にディールをどう検証すべきかという創業者の考え。',
     eyebrow: 'Pactlab について',
     read: '読む →',
     storyMetaTitle: 'パクトの物語',
@@ -287,7 +291,7 @@ export const ui: Catalog['ui'] = {
     goWrong: 'こうしたディールがつまずく場所',
     questions: 'ディールを左右する問い',
     howRuns: 'Pactlab でのディールの進み方',
-    howRunsBody: 'ソフトウェア買収を例にした、判断ループの流れ（例示）。',
+    howRunsBody: 'この業界を例にした、判断ループの流れ（例示）。',
     howWouldRun: '{name} のディールの進み方',
     howWouldRunBody: 'パックの構築後を想定した、判断ループの流れ（例示）。',
     findsTitle: '見つかること、そしてそれがディールで何になるか',
@@ -361,9 +365,7 @@ export const ui: Catalog['ui'] = {
   pricingSso: {
     title: 'エンタープライズSSOアドオン',
     body: '料金は案件ごとではなく、組織ごとです。パクトごとの料金とは別になります。',
-    setupPrice: '$2,500',
     setupLabel: '初回セットアップ(1回限り・組織ごと)',
-    connectionPrice: '$3,600',
     connectionLabel: '年額・IDプロバイダー接続ごと',
     points: [
       '同じ企業で2つ目のIDプロバイダーを使う場合は、2つ目の接続になります。',

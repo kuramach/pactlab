@@ -8,6 +8,7 @@ import type {
   PriceBookHistoryView,
   PriceBookPreviewView,
   PriceBookVersionView,
+  PublicPriceBooks,
   PricingPromoRedemptionView,
   PricingPromoView,
   StoredPactQuoteView,
@@ -20,6 +21,7 @@ import {
   priceBookProblems,
   priceCheckout,
   PRICING_ENGINE_VERSION,
+  PRICING_MARKETS,
   quoteLines,
   quotePact,
   reshowQuote,
@@ -162,6 +164,31 @@ export class PactPricingService {
   // --- Organizations ----------------------------------------------------------------------------
 
   /** The version that prices a quote made now in this market (a market code, or a currency that names one market). */
+  /**
+   * Every market's live book, public (T-214 item 5): prices are published, and the marketing site reads them
+   * at build time so it never quotes a typed copy. Only the book's numbers: no ids, operators or history.
+   */
+  async publicBooks(): Promise<PublicPriceBooks> {
+    const books: PriceBook[] = [];
+    for (const market of PRICING_MARKETS) {
+      const live = await priceBooks.live(this.prisma, market);
+      if (!live?.effectiveFrom) continue;
+      books.push({
+        market: live.market,
+        currency: live.currency,
+        version: live.version,
+        effectiveFrom: live.effectiveFrom,
+        fixedFee: live.fixedFee,
+        baseIncludes: live.baseIncludes,
+        bands: live.bands,
+        variableCap: live.variableCap,
+        pilotFlat: live.pilotFlat,
+        rounding: live.rounding,
+      });
+    }
+    return { books };
+  }
+
   async liveBook(key: string): Promise<PriceBookVersionView> {
     const market = key.length === 2 ? key : marketOf({ currency: key });
     if (!isPricingMarket(market)) throw new NotFoundException({ code: 'NO_PRICE_BOOK' });

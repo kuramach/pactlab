@@ -5,7 +5,8 @@ export const faqs: Catalog['faqs'] = {
   acquirers: {
     audience: 'Acquéreurs',
     title: 'La due diligence assistée par l’IA pour les acquéreurs : questions et réponses',
-    description: 'Comment fonctionne la due diligence assistée par l’IA sur une acquisition de logiciel ou de SaaS, ce que contrôle Pactlab et où une personne décide toujours.',
+    metaTitle: 'Due diligence assistée par l’IA : FAQ',
+    description: 'Comment fonctionne la due diligence assistée par l’IA sur une acquisition de logiciel, ce que contrôle Pactlab et où une personne décide.',
     items: [
       { q: 'Comment fonctionne la due diligence assistée par l’IA sur une acquisition de logiciel ?', a: 'Pactlab lit directement les preuves : l’export de facturation, le dépôt de code et son historique, l’outil de suivi des tickets et les documents de la data room. Il reconstruit les revenus récurrents à partir des données de facturation, lit les responsabilités et l’exposition aux licences dans le dépôt, et extrait les clauses contractuelles avec des citations à la page près. L’IA rédige des constats à partir de ces preuves ; un réviseur désigné les accepte, les rejette ou demande des justificatifs. Les calculs comme l’ARR, la rétention et l’évaluation sont du code déterministe, pas une production de modèle.' },
       { q: 'Que contrôle Pactlab qu’une data room ne contrôle pas ?', a: 'Une data room stocke des documents. Pactlab teste ce qu’ils affirment. Il compare ce que déclare la direction (ARR, churn, piste de trésorerie, effectifs) à ce que montrent les données de facturation, le dépôt et les contrats, et consigne chaque comparaison dans un registre des affirmations comme confirmée, contredite ou non vérifiée, avec la source des deux côtés.' },
@@ -20,7 +21,8 @@ export const faqs: Catalog['faqs'] = {
   founders: {
     audience: 'Fondateurs',
     title: 'Se préparer à l’examen des investisseurs : les questions des fondateurs',
-    description: 'Comment un fondateur se prépare à la due diligence d’un fonds de capital-risque, ce que vérifient les investisseurs lors d’un tour d’amorçage, et comment Venture Raise de Pactlab vous aide à le voir en premier.',
+    metaTitle: 'Se préparer aux investisseurs : FAQ',
+    description: 'Comment un fondateur se prépare à la due diligence d’un fonds, ce que vérifient les investisseurs et comment Venture Raise le montre d’abord.',
     items: [
       { q: 'Comment me préparer à la due diligence d’un fonds de capital-risque ?', a: 'Confrontez vos propres affirmations à vos propres données avant qu’un investisseur ne le fasse. Les écarts habituels sont un ARR de présentation que la facturation ne justifie pas, une piste de trésorerie calculée sur un ancien burn, des SAFE qui se convertissent en une part plus grande de la société que prévu, et des travaux de prestataires sans cession de propriété intellectuelle. Venture Raise effectue ces contrôles sur votre export de facturation, votre table de capitalisation, vos comptes mensuels et vos documents, et présente chaque écart avec sa source.' },
       { q: 'Que vérifient les investisseurs lors d’un tour d’amorçage ?', a: 'En général : les revenus et leur qualité, le burn et la piste de trésorerie, la table de capitalisation et la conversion des SAFE et obligations en circulation, la propriété intellectuelle, le vesting et les options fiscales des fondateurs, les contrats clés et la composition du conseil après le tour. La check-list de préparation de Pactlab montre lesquels de ces points votre data room couvre déjà, pour un business angel comme pour un fonds de capital-risque.' },
@@ -33,7 +35,8 @@ export const faqs: Catalog['faqs'] = {
   advisors: {
     audience: 'Conseils en M&A',
     title: 'Pactlab pour les conseils en M&A : questions et réponses',
-    description: 'Comment les conseils en M&A, les banquiers et les prestataires de due diligence utilisent Pactlab pour étayer leur travail et garder chaque chiffre traçable.',
+    metaTitle: 'Pactlab pour les conseils M&A : FAQ',
+    description: 'Comment conseils en M&A, banquiers et prestataires de due diligence utilisent Pactlab pour étayer leur travail, chaque chiffre traçable.',
     items: [
       { q: 'Comment Pactlab s’intègre-t-il au processus de due diligence d’un conseil ?', a: 'Pactlab est l’espace de travail où les preuves, les constats et l’évaluation restent reliés. Vous chargez l’export de facturation, le dépôt de code, l’outil de suivi des tickets et les documents du client ou de la cible ; Pactlab rédige des constats avec leurs citations ; vous les revoyez ; les constats acceptés alimentent les scénarios d’évaluation et les conditions du deal proposées.' },
       { q: 'Chaque chiffre d’un rapport peut-il être retracé ?', a: 'Oui. Chaque chiffre renvoie à la preuve dont il provient (une ligne de facturation, un commit, une page de document) et chaque constat accepté consigne qui l’a accepté et quand.' },

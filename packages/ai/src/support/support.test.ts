@@ -39,7 +39,7 @@ describe('the product-help assistant (T-175)', () => {
   describe('grounding: a fixed question set answered from the corpus, with citations', () => {
     const cases: { question: string; surface: 'SITE' | 'APP'; page?: string; expect: string; steps?: boolean; phrase?: string }[] = [
       { question: 'How does valuation work?', surface: 'SITE', expect: 'product:valuation' },
-      { question: 'How much does one pact cost?', surface: 'SITE', expect: 'pricing:pact', phrase: '$2,500 per pact, one-time' },
+      { question: 'How much does one pact cost?', surface: 'SITE', expect: 'pricing:pact', phrase: '$5,000 per deal, plus up to 0.05% of deal value' },
       { question: 'Does Pactlab keep our source code?', surface: 'SITE', expect: 'product:technology' },
       { question: 'How do you run due diligence on a SaaS acquisition?', surface: 'SITE', expect: 'guide:saas-acquisition-due-diligence' },
       { question: 'How do I map a sheet?', surface: 'APP', page: `/deals/${DEAL}/sources/upload`, expect: 'app-help:map-an-import', steps: true },

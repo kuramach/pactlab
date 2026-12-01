@@ -5,6 +5,7 @@
  * (founder decision, 2026-10-22: all packs are released together).
  */
 import type { IconName } from './icons';
+import { bpsPercent, PLAN_PRICES, US_BOOK, usd, usQuote } from './price-books';
 
 export type { IconName };
 
@@ -306,8 +307,8 @@ export const MODEL_ROUTING = {
 } as const satisfies { eyebrow: string; title: string; body: string; providers: string; items: readonly Feature[]; howItWorks: { title: string; body: string } };
 
 export const PILOT = {
-  title: 'Pilots with acquirers of software companies',
-  body: 'We are working with a small number of design partners on live deals. If you buy or invest in companies in any of these sectors, talk to us.',
+  title: 'Pilots on live deals, in every industry we cover',
+  body: 'We are working with a small number of design partners on live deals. If you buy, sell or invest in companies in any of these sectors, talk to us.',
   includes: [
     { icon: 'Building', title: 'One live deal', body: 'Pactlab runs alongside your existing diligence on a real target.' },
     { icon: 'Layers', title: 'Your sources', body: 'Billing, code, delivery and documents connected for that deal.' },
@@ -491,7 +492,7 @@ export const INDUSTRIES: readonly Industry[] = [
       ],
       valuation: ['No change to the valuation methods', 'Recomputed churn and ARPU as scenario inputs', 'Renewal and counterparty exposures priced by the reviewer on the purchase-price bridge'],
     },
-    summary: 'Subscriber businesses priced on churn, ARPU and the agreements their content and distribution run on. Pactlab checks the claims against the billing exports and the dates against the closing.',
+    summary: 'Subscriber businesses priced on churn, ARPU and the agreements their content runs on, each claim checked against the billing exports.',
     dealShape: 'Acquisitions of connectivity, cable, streaming and regional media businesses.',
     questions: [
       'Do the billing exports support the subscribers, churn and ARPU in the deck?',
@@ -982,7 +983,7 @@ export const INDUSTRIES: readonly Industry[] = [
       findings: ['Remediation or coal-ash obligations in the evidence but missing from the liability schedule', 'An asset-retirement obligation booked well below the decommissioning estimate', 'Production falling faster than the reserve report assumes', 'Acreage not held by production expiring inside the hold', 'A division-order decimal the lease royalty chain does not support', 'A PPA ending inside the hold, leaving merchant exposure', 'A break in the chain of title, and required controls missing from the capex plan'],
       valuation: ['A reserve-based DCF for the interests, from the third-party report’s categories', '$/kW of capacity plus contract coverage for the plants', 'Unbooked remediation and the ARO shortfall priced as remediation costs and escrows; clean title and over-booked ARO recorded as confirmed value only'],
     },
-    summary: 'A buyer acquiring power plants, energy businesses and oil & gas interests: title, production, reserves and every environmental and retirement obligation traced to its evidence.',
+    summary: 'Power plants and oil & gas interests: title, production, reserves and every environmental and retirement obligation traced to its evidence.',
     dealShape: 'Funds, utilities, independent power producers and mineral buyers acquiring plants and oil & gas interests from utilities, IPPs, E&P companies and mineral owners.',
     questions: [
       'Is every environmental and retirement obligation on the seller’s schedule, at the right size?',
@@ -1340,8 +1341,8 @@ export const LOOP = {
 } as const;
 
 export const CLOSING = {
-  title: 'Pilots with acquirers of software companies',
-  body: 'We are working with a small number of design partners on live deals. If you buy or invest in companies in any of these sectors, talk to us.',
+  title: 'Pilots on live deals, in every industry we cover',
+  body: 'We are working with a small number of design partners on live deals. If you buy, sell or invest in companies in any of these sectors, talk to us.',
 };
 
 /** Words the brand never uses (`brand/BRAND.md`, Voice). */
@@ -1754,26 +1755,37 @@ export interface Plan {
   readonly audience: string;
   /** Display price; null means "talk to us". */
   readonly price: string | null;
+  /** The same price as a decimal in US dollars, for structured data; null with no price. */
+  readonly amount: string | null;
   readonly cadence: string;
   readonly alternatives: readonly string[];
   readonly includes: readonly string[];
   readonly highlighted?: boolean;
 }
 
-/** The launch price book (ADR 0025), in US dollars. Mirrors the app's billing plans. */
+const [firstBand] = US_BOOK.bands;
+/** One worked example, from the engine: what a $100M deal costs. */
+const WORKED = usQuote('100000000');
+
+/**
+ * The plans, in US dollars (ADR 0025). Nothing here is a typed price: a pact is the US price book
+ * (lib/price-books.ts, read from the app at build time) and the subscriptions are PLAN_PRICES, the billing
+ * plans the app sells. A test fails on any price typed into the site's copy.
+ */
 export const PLANS: readonly Plan[] = [
   {
     id: 'pact',
     icon: 'Target',
     name: 'Pact',
-    audience: 'One acquisition, start to close',
-    price: '$2,500',
-    cadence: 'per pact, one-time',
+    audience: 'One deal, start to close',
+    price: usd(US_BOOK.fixedFee),
+    amount: US_BOOK.fixedFee,
+    cadence: `per deal, plus up to ${bpsPercent(firstBand?.bps ?? '0')} of deal value on a declining scale, at most ${usd(US_BOOK.variableCap)} more`,
     alternatives: [],
     includes: [
+      `A ${WORKED.size} deal: ${WORKED.total} in all`,
       'Every module, from evidence to close',
       'Live for 12 months, then read-only for good',
-      'Reports, Sextant valuation and two-sided close',
       'Pactlab in your AI assistant',
       'Unlimited users; counterparty guests free',
     ],
@@ -1783,10 +1795,11 @@ export const PLANS: readonly Plan[] = [
     icon: 'Users',
     name: 'Team',
     audience: 'Buyers running deals every quarter',
-    price: '$1,500',
-    cadence: 'a month, billed yearly ($18,000)',
-    alternatives: ['$1,800 billed monthly'],
-    includes: ['10 pacts a year', 'Extra pacts $1,500 each', 'Executive report across every deal', 'Everything in Pact', 'Unlimited users; counterparty guests free'],
+    price: usd(PLAN_PRICES.teamMonthlyBilledYearly),
+    amount: PLAN_PRICES.teamYearly,
+    cadence: `a month, billed yearly (${usd(PLAN_PRICES.teamYearly)})`,
+    alternatives: [`${usd(PLAN_PRICES.teamMonthly)} billed monthly`],
+    includes: ['10 pacts a year', `Extra pacts ${usd(PLAN_PRICES.extraPact)} each`, 'Executive report across every deal', 'Everything in Pact', 'Unlimited users; counterparty guests free'],
     highlighted: true,
   },
   {
@@ -1794,9 +1807,10 @@ export const PLANS: readonly Plan[] = [
     icon: 'Rocket',
     name: 'Venture Raise',
     audience: 'Founders preparing a round',
-    price: '$99',
+    price: usd(PLAN_PRICES.ventureMonthly),
+    amount: PLAN_PRICES.ventureMonthly,
     cadence: 'a month',
-    alternatives: ['$990 a year', '$500 per round'],
+    alternatives: [`${usd(PLAN_PRICES.ventureYearly)} a year`, `${usd(PLAN_PRICES.ventureRound)} per round`],
     includes: ['The readiness screen is free', 'See what an investor will find, first', 'Cap table, SAFEs and investor views', 'Share a view with nothing confidential in it'],
   },
   {
@@ -1805,6 +1819,7 @@ export const PLANS: readonly Plan[] = [
     name: 'Firm and Enterprise',
     audience: 'Funds, corporate development and advisors',
     price: null,
+    amount: null,
     cadence: 'talk to us',
     alternatives: [],
     includes: ['Higher pact volumes', 'Company single sign-on, set up on request', 'Sell-side pacts for running a sale', 'Invoice billing and priority support', 'Confidential data in your AI assistant'],
@@ -1814,14 +1829,18 @@ export const PLANS: readonly Plan[] = [
 export const PRICING = {
   title: 'Priced per deal. Unlimited users.',
   body:
-    'A buyer already spends tens of thousands on a quality-of-earnings report and far more on third-party diligence. Pactlab is priced per pact, ' +
-    'with a subscription for teams that buy often. Everyone on your team, and everyone you invite from the other side, is included.',
+    `One deal is ${usd(US_BOOK.fixedFee)} plus a small share of its size, capped. ` +
+    'Your whole team, and everyone you invite from the other side, is included.',
   notes: [
     { icon: 'Users', title: 'Unlimited users', body: 'No seat counting. Bring the whole deal team, your advisors and the reviewers.' },
     { icon: 'Handshake', title: 'Guests are free', body: 'People you invite from the other side of the deal never need a plan.' },
     { icon: 'Lock', title: 'Your record stays yours', body: 'When a pact’s live period ends it becomes read-only, never deleted.' },
     { icon: 'Tag', title: 'Promo codes', body: 'Have a code from us? Enter it when you sign up for a discount or free pacts.' },
     { icon: 'Gift', title: 'Pilots', body: 'Design partners run a live deal free while their pilot agreement runs.' },
-    { icon: 'Receipt', title: 'Currency and tax', body: 'Prices are in US dollars before tax. UK and EU businesses account for VAT under the reverse charge.' },
+    {
+      icon: 'Receipt',
+      title: 'Currency and tax',
+      body: 'Prices shown are the US book, before tax. A deal in the UK, Germany, France, Japan, India, Canada or Australia is priced in its own market’s book and currency. UK and EU businesses account for VAT under the reverse charge.',
+    },
   ],
 } as const satisfies { title: string; body: string; notes: readonly Feature[] };

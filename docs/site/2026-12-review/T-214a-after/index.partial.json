@@ -1,0 +1,2987 @@
+{
+  "capturedWith": "apps/site/review (T-214)",
+  "viewports": {
+    "desktop": {
+      "width": 1440,
+      "height": 900
+    },
+    "phone": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  "pages": [
+    {
+      "path": "/",
+      "locale": "en",
+      "files": [
+        "en/home.desktop.jpg",
+        "en/home.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Pactlab: due diligence for buyers and sellers",
+        "description": "Run an acquisition from first look to close: diligence, valuation, terms and signing in one place, every number traced to its source.",
+        "canonical": "https://pactlab.ai/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "SoftwareApplication",
+          "Organization"
+        ],
+        "h1": [
+          "The machine does the diligence. You make the call."
+        ],
+        "sections": [
+          "Buying a software company? Diligence it end to end.",
+          "Every deal term in one view — including human capital.",
+          "The rent roll sets the price, not the offering memorandum.",
+          "Sextant: take your bearings before you commit.",
+          "Deal data held to the highest standard.",
+          "Ask about your deal from Claude.",
+          "Test the pact before you sign it.",
+          "Every great deal starts as a pact.",
+          "Diligence for every part of the deal",
+          "The right model for every document. You never have to choose.",
+          "The numbers are only half the story.",
+          "Watch it work",
+          "Claude assists. People decide.",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 956,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "AI rigor",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "360° view",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Sextant",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Security",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Ask Claude",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Technology",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Multifamily",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "See how it works",
+            "href": "/how-it-works/",
+            "aboveFold": false
+          },
+          {
+            "text": "Revenue and SaaS metricsRecurring revenue rebuilt from billing records and reconciled to what management reports.Explore →",
+            "href": "/product/revenue/",
+            "aboveFold": false
+          },
+          {
+            "text": "Technology and codeCommit history, ownership and licence exposure, read from the repository rather than the interview.Explore →",
+            "href": "/product/technology/",
+            "aboveFold": false
+          },
+          {
+            "text": "Delivery healthSprint and issue history that shows whether the roadmap is being delivered.Explore →",
+            "href": "/product/delivery/",
+            "aboveFold": false
+          },
+          {
+            "text": "Documents and contractsContract terms extracted with exact, page-level citations.Explore →",
+            "href": "/product/documents/",
+            "aboveFold": false
+          },
+          {
+            "text": "Findings and reviewOne place where every issue is drafted, evidenced, priced and decided.Explore →",
+            "href": "/product/findings/",
+            "aboveFold": false
+          },
+          {
+            "text": "Sextant: valuation and deal termsSextant turns accepted risks into scenarios and a purchase-price bridge, frozen when submitted and approved by a second person.Explore →",
+            "href": "/product/valuation/",
+            "aboveFold": false
+          },
+          {
+            "text": "Two-sided closeTerms proposed, countered and agreed by both sides in one place, signed through your own DocuSign, with funds confirmed.Explore →",
+            "href": "/product/close/",
+            "aboveFold": false
+          },
+          {
+            "text": "ReportsAn executive view across every deal, and the complete record of one pact as a PDF you can forward.Explore →",
+            "href": "/product/reports/",
+            "aboveFold": false
+          },
+          {
+            "text": "Pactlab in your AI assistantAsk Claude or another MCP-ready assistant about your pacts, with answers drawn from Pactlab and cited to the evidence.Explore →",
+            "href": "/product/assistant/",
+            "aboveFold": false
+          },
+          {
+            "text": "Follow a deal end to end",
+            "href": "/how-it-works/",
+            "aboveFold": false
+          },
+          {
+            "text": "Talk to us",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "See how it works →",
+            "href": "/how-it-works/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Run a technology pact →",
+            "href": "/product/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Explore the product →",
+            "href": "/product/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Run a multifamily pact →",
+            "href": "/industries/multifamily/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Meet Sextant →",
+            "href": "/product/valuation/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "How we protect deal data →",
+            "href": "/trust/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Connect your assistant →",
+            "href": "/product/assistant/"
+          },
+          {
+            "text": "All 16 industries →",
+            "href": "/industries/"
+          },
+          {
+            "text": "See how it works",
+            "href": "/how-it-works/"
+          },
+          {
+            "text": "Create your organization →",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Read the story of the pact →",
+            "href": "/about/story/"
+          },
+          {
+            "text": "All modules →",
+            "href": "/product/"
+          },
+          {
+            "text": "Revenue and SaaS metricsRecurring revenue rebuilt from billing records and reconciled to what management reports.Explore →",
+            "href": "/product/revenue/"
+          },
+          {
+            "text": "Technology and codeCommit history, ownership and licence exposure, read from the repository rather than the interview.Explore →",
+            "href": "/product/technology/"
+          },
+          {
+            "text": "Delivery healthSprint and issue history that shows whether the roadmap is being delivered.Explore →",
+            "href": "/product/delivery/"
+          },
+          {
+            "text": "Documents and contractsContract terms extracted with exact, page-level citations.Explore →",
+            "href": "/product/documents/"
+          },
+          {
+            "text": "Findings and reviewOne place where every issue is drafted, evidenced, priced and decided.Explore →",
+            "href": "/product/findings/"
+          },
+          {
+            "text": "Sextant: valuation and deal termsSextant turns accepted risks into scenarios and a purchase-price bridge, frozen when submitted and approved by a second person.Explore →",
+            "href": "/product/valuation/"
+          },
+          {
+            "text": "Two-sided closeTerms proposed, countered and agreed by both sides in one place, signed through your own DocuSign, with funds confirmed.Explore →",
+            "href": "/product/close/"
+          },
+          {
+            "text": "ReportsAn executive view across every deal, and the complete record of one pact as a PDF you can forward.Explore →",
+            "href": "/product/reports/"
+          },
+          {
+            "text": "Pactlab in your AI assistantAsk Claude or another MCP-ready assistant about your pacts, with answers drawn from Pactlab and cited to the evidence.Explore →",
+            "href": "/product/assistant/"
+          },
+          {
+            "text": "Follow a deal end to end",
+            "href": "/how-it-works/"
+          },
+          {
+            "text": "Read the founder’s vision →",
+            "href": "/about/vision/"
+          },
+          {
+            "text": "LinkedIn ↗",
+            "href": "https://www.linkedin.com/in/kuramach/"
+          },
+          {
+            "text": "Talk to us",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 38,
+          "bytes": 797825,
+          "withoutAlt": 0
+        },
+        "lcp": 100,
+        "height": 8017,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Pactlab: due diligence for buyers and sellers",
+        "description": "Run an acquisition from first look to close: diligence, valuation, terms and signing in one place, every number traced to its source.",
+        "canonical": "https://pactlab.ai/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "SoftwareApplication",
+          "Organization"
+        ],
+        "h1": [
+          "The machine does the diligence. You make the call."
+        ],
+        "sections": [
+          "Buying a software company? Diligence it end to end.",
+          "Every deal term in one view — including human capital.",
+          "The rent roll sets the price, not the offering memorandum.",
+          "Sextant: take your bearings before you commit.",
+          "Deal data held to the highest standard.",
+          "Ask about your deal from Claude.",
+          "Test the pact before you sign it.",
+          "Every great deal starts as a pact.",
+          "Diligence for every part of the deal",
+          "The right model for every document. You never have to choose.",
+          "The numbers are only half the story.",
+          "Watch it work",
+          "Claude assists. People decide.",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 956,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "AI rigor",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "360° view",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Sextant",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Security",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Ask Claude",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Technology",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Multifamily",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "See how it works",
+            "href": "/how-it-works/",
+            "aboveFold": false
+          },
+          {
+            "text": "Revenue and SaaS metricsRecurring revenue rebuilt from billing records and reconciled to what management reports.Explore →",
+            "href": "/product/revenue/",
+            "aboveFold": false
+          },
+          {
+            "text": "Technology and codeCommit history, ownership and licence exposure, read from the repository rather than the interview.Explore →",
+            "href": "/product/technology/",
+            "aboveFold": false
+          },
+          {
+            "text": "Delivery healthSprint and issue history that shows whether the roadmap is being delivered.Explore →",
+            "href": "/product/delivery/",
+            "aboveFold": false
+          },
+          {
+            "text": "Documents and contractsContract terms extracted with exact, page-level citations.Explore →",
+            "href": "/product/documents/",
+            "aboveFold": false
+          },
+          {
+            "text": "Findings and reviewOne place where every issue is drafted, evidenced, priced and decided.Explore →",
+            "href": "/product/findings/",
+            "aboveFold": false
+          },
+          {
+            "text": "Sextant: valuation and deal termsSextant turns accepted risks into scenarios and a purchase-price bridge, frozen when submitted and approved by a second person.Explore →",
+            "href": "/product/valuation/",
+            "aboveFold": false
+          },
+          {
+            "text": "Two-sided closeTerms proposed, countered and agreed by both sides in one place, signed through your own DocuSign, with funds confirmed.Explore →",
+            "href": "/product/close/",
+            "aboveFold": false
+          },
+          {
+            "text": "ReportsAn executive view across every deal, and the complete record of one pact as a PDF you can forward.Explore →",
+            "href": "/product/reports/",
+            "aboveFold": false
+          },
+          {
+            "text": "Pactlab in your AI assistantAsk Claude or another MCP-ready assistant about your pacts, with answers drawn from Pactlab and cited to the evidence.Explore →",
+            "href": "/product/assistant/",
+            "aboveFold": false
+          },
+          {
+            "text": "Follow a deal end to end",
+            "href": "/how-it-works/",
+            "aboveFold": false
+          },
+          {
+            "text": "Talk to us",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "See how it works →",
+            "href": "/how-it-works/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Run a technology pact →",
+            "href": "/product/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Explore the product →",
+            "href": "/product/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Run a multifamily pact →",
+            "href": "/industries/multifamily/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Meet Sextant →",
+            "href": "/product/valuation/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "How we protect deal data →",
+            "href": "/trust/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Connect your assistant →",
+            "href": "/product/assistant/"
+          },
+          {
+            "text": "All 16 industries →",
+            "href": "/industries/"
+          },
+          {
+            "text": "See how it works",
+            "href": "/how-it-works/"
+          },
+          {
+            "text": "Create your organization →",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Read the story of the pact →",
+            "href": "/about/story/"
+          },
+          {
+            "text": "All modules →",
+            "href": "/product/"
+          },
+          {
+            "text": "Revenue and SaaS metricsRecurring revenue rebuilt from billing records and reconciled to what management reports.Explore →",
+            "href": "/product/revenue/"
+          },
+          {
+            "text": "Technology and codeCommit history, ownership and licence exposure, read from the repository rather than the interview.Explore →",
+            "href": "/product/technology/"
+          },
+          {
+            "text": "Delivery healthSprint and issue history that shows whether the roadmap is being delivered.Explore →",
+            "href": "/product/delivery/"
+          },
+          {
+            "text": "Documents and contractsContract terms extracted with exact, page-level citations.Explore →",
+            "href": "/product/documents/"
+          },
+          {
+            "text": "Findings and reviewOne place where every issue is drafted, evidenced, priced and decided.Explore →",
+            "href": "/product/findings/"
+          },
+          {
+            "text": "Sextant: valuation and deal termsSextant turns accepted risks into scenarios and a purchase-price bridge, frozen when submitted and approved by a second person.Explore →",
+            "href": "/product/valuation/"
+          },
+          {
+            "text": "Two-sided closeTerms proposed, countered and agreed by both sides in one place, signed through your own DocuSign, with funds confirmed.Explore →",
+            "href": "/product/close/"
+          },
+          {
+            "text": "ReportsAn executive view across every deal, and the complete record of one pact as a PDF you can forward.Explore →",
+            "href": "/product/reports/"
+          },
+          {
+            "text": "Pactlab in your AI assistantAsk Claude or another MCP-ready assistant about your pacts, with answers drawn from Pactlab and cited to the evidence.Explore →",
+            "href": "/product/assistant/"
+          },
+          {
+            "text": "Follow a deal end to end",
+            "href": "/how-it-works/"
+          },
+          {
+            "text": "Read the founder’s vision →",
+            "href": "/about/vision/"
+          },
+          {
+            "text": "LinkedIn ↗",
+            "href": "https://www.linkedin.com/in/kuramach/"
+          },
+          {
+            "text": "Talk to us",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 38,
+          "bytes": 797825,
+          "withoutAlt": 0
+        },
+        "lcp": 32,
+        "height": 14375,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/api/",
+      "locale": "en",
+      "files": [
+        "en/api.desktop.jpg",
+        "en/api.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Pactlab API and MCP server for deal diligence · Pactlab",
+        "description": "The Pactlab REST API and MCP server: read pacts, evidence, findings and valuations with per-person OAuth, from your own systems or AI agents.",
+        "canonical": "https://pactlab.ai/api/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [],
+        "structuredData": [
+          "BreadcrumbList",
+          "Organization"
+        ],
+        "h1": [
+          "Does Pactlab have an API for findings and valuation? Yes: REST for your systems, MCP for your agents."
+        ],
+        "sections": [
+          "What the API is for",
+          "Resources",
+          "Authentication: each script signs in as a person",
+          "Pagination, errors, rate limits and versioning",
+          "MCP: the same pacts, for AI agents",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 1669,
+        "ctas": [
+          {
+            "text": "Get API access in the app",
+            "href": "https://app.pactlab.ai/developers/api",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Get API access in the app",
+            "href": "https://app.pactlab.ai/developers/api"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 10879,
+          "withoutAlt": 0
+        },
+        "lcp": 24,
+        "height": 9858,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Pactlab API and MCP server for deal diligence · Pactlab",
+        "description": "The Pactlab REST API and MCP server: read pacts, evidence, findings and valuations with per-person OAuth, from your own systems or AI agents.",
+        "canonical": "https://pactlab.ai/api/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [],
+        "structuredData": [
+          "BreadcrumbList",
+          "Organization"
+        ],
+        "h1": [
+          "Does Pactlab have an API for findings and valuation? Yes: REST for your systems, MCP for your agents."
+        ],
+        "sections": [
+          "What the API is for",
+          "Resources",
+          "Authentication: each script signs in as a person",
+          "Pagination, errors, rate limits and versioning",
+          "MCP: the same pacts, for AI agents",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 1669,
+        "ctas": [
+          {
+            "text": "Get API access in the app",
+            "href": "https://app.pactlab.ai/developers/api",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Get API access in the app",
+            "href": "https://app.pactlab.ai/developers/api"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 10879,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 15106,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/de/",
+      "locale": "de",
+      "files": [
+        "de/home.desktop.jpg",
+        "de/home.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Pactlab: Due Diligence für Käufer und Verkäufer",
+        "description": "Eine Übernahme vom ersten Blick bis zum Closing: Due Diligence, Bewertung, Konditionen und Unterzeichnung an einem Ort, jede Zahl belegt.",
+        "canonical": "https://pactlab.ai/de/",
+        "robots": "noindex, nofollow",
+        "lang": "de",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "SoftwareApplication",
+          "Organization"
+        ],
+        "h1": [
+          "Die Maschine macht die Due Diligence. Sie treffen die Entscheidung."
+        ],
+        "sections": [
+          "Sie kaufen ein Softwareunternehmen? Prüfen Sie es von Anfang bis Ende.",
+          "Alle Deal-Konditionen in einer Ansicht – einschließlich Humankapital.",
+          "Die Mieterliste bestimmt den Preis, nicht das Angebotsmemorandum.",
+          "Sextant: Bestimmen Sie Ihre Position, bevor Sie sich festlegen.",
+          "Deal-Daten nach höchstem Standard geschützt.",
+          "Fragen Sie Claude nach Ihrem Deal.",
+          "Prüfen Sie den Pakt, bevor Sie ihn unterschreiben.",
+          "Jeder große Deal beginnt als Pakt.",
+          "Due Diligence für jeden Teil des Deals",
+          "Das richtige Modell für jedes Dokument. Sie müssen nie wählen.",
+          "Die Zahlen erzählen nur die halbe Geschichte.",
+          "So arbeitet es",
+          "Claude unterstützt. Menschen entscheiden.",
+          "Pilotprojekte an laufenden Deals, in jeder unserer Branchen"
+        ],
+        "words": 974,
+        "ctas": [
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "KI-Gründlichkeit",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "360°-Blick",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Sextant",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Sicherheit",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Claude fragen",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Technologie",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Mehrfamilienhäuser",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "So funktioniert es",
+            "href": "/de/how-it-works/",
+            "aboveFold": false
+          },
+          {
+            "text": "Umsatz und SaaS-KennzahlenWiederkehrender Umsatz, aus Abrechnungsdaten neu aufgebaut und mit den Angaben des Managements abgestimmt.Ansehen →",
+            "href": "/product/revenue/",
+            "aboveFold": false
+          },
+          {
+            "text": "Technologie und CodeCommit-Historie, Verantwortlichkeiten und Lizenzrisiken, aus dem Repository gelesen statt aus dem Interview.Ansehen →",
+            "href": "/product/technology/",
+            "aboveFold": false
+          },
+          {
+            "text": "LieferfähigkeitSprint- und Ticket-Historie, die zeigt, ob die Roadmap geliefert wird.Ansehen →",
+            "href": "/product/delivery/",
+            "aboveFold": false
+          },
+          {
+            "text": "Dokumente und VerträgeVertragsbedingungen extrahiert, mit exakten Belegen auf Seitenebene.Ansehen →",
+            "href": "/product/documents/",
+            "aboveFold": false
+          },
+          {
+            "text": "Feststellungen und PrüfungEin Ort, an dem jedes Thema entworfen, belegt, bepreist und entschieden wird.Ansehen →",
+            "href": "/product/findings/",
+            "aboveFold": false
+          },
+          {
+            "text": "Sextant: Bewertung und Deal-KonditionenSextant macht aus akzeptierten Risiken Szenarien und eine Kaufpreisbrücke, eingefroren bei der Einreichung und von einer zweiten Person genehmigt.Ansehen →",
+            "href": "/product/valuation/",
+            "aboveFold": false
+          },
+          {
+            "text": "Zweiseitiges ClosingKonditionen, von beiden Seiten an einem Ort vorgeschlagen, gekontert und vereinbart, unterzeichnet über Ihr eigenes DocuSign, mit bestätigtem Zahlungseingang.Ansehen →",
+            "href": "/product/close/",
+            "aboveFold": false
+          },
+          {
+            "text": "BerichteEin Überblick für die Geschäftsleitung über alle Deals und die vollständige Akte eines Pakts als PDF zum Weiterleiten.Ansehen →",
+            "href": "/product/reports/",
+            "aboveFold": false
+          },
+          {
+            "text": "Pactlab in Ihrem KI-AssistentenFragen Sie Claude oder einen anderen MCP-fähigen Assistenten nach Ihren Pakten – mit Antworten aus Pactlab, belegt mit der Evidenz.Ansehen →",
+            "href": "/product/assistant/",
+            "aboveFold": false
+          },
+          {
+            "text": "Einen Deal von Anfang bis Ende verfolgen",
+            "href": "/de/how-it-works/",
+            "aboveFold": false
+          },
+          {
+            "text": "Kontakt",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "So funktioniert es →",
+            "href": "/de/how-it-works/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Einen Technologie-Pakt durchführen →",
+            "href": "/product/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Das Produkt entdecken (Englisch) →",
+            "href": "/product/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Einen Mehrfamilienhaus-Pakt durchführen →",
+            "href": "/de/industries/multifamily/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sextant kennenlernen (Englisch) →",
+            "href": "/product/valuation/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Wie wir Deal-Daten schützen (Englisch) →",
+            "href": "/trust/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Ihren Assistenten verbinden (Englisch) →",
+            "href": "/product/assistant/"
+          },
+          {
+            "text": "Alle 16 Branchen →",
+            "href": "/de/industries/"
+          },
+          {
+            "text": "So funktioniert es",
+            "href": "/de/how-it-works/"
+          },
+          {
+            "text": "Organisation anlegen →",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Die Geschichte des Pakts lesen →",
+            "href": "/de/about/story/"
+          },
+          {
+            "text": "Alle Module (Englisch) →",
+            "href": "/product/"
+          },
+          {
+            "text": "Umsatz und SaaS-KennzahlenWiederkehrender Umsatz, aus Abrechnungsdaten neu aufgebaut und mit den Angaben des Managements abgestimmt.Ansehen →",
+            "href": "/product/revenue/"
+          },
+          {
+            "text": "Technologie und CodeCommit-Historie, Verantwortlichkeiten und Lizenzrisiken, aus dem Repository gelesen statt aus dem Interview.Ansehen →",
+            "href": "/product/technology/"
+          },
+          {
+            "text": "LieferfähigkeitSprint- und Ticket-Historie, die zeigt, ob die Roadmap geliefert wird.Ansehen →",
+            "href": "/product/delivery/"
+          },
+          {
+            "text": "Dokumente und VerträgeVertragsbedingungen extrahiert, mit exakten Belegen auf Seitenebene.Ansehen →",
+            "href": "/product/documents/"
+          },
+          {
+            "text": "Feststellungen und PrüfungEin Ort, an dem jedes Thema entworfen, belegt, bepreist und entschieden wird.Ansehen →",
+            "href": "/product/findings/"
+          },
+          {
+            "text": "Sextant: Bewertung und Deal-KonditionenSextant macht aus akzeptierten Risiken Szenarien und eine Kaufpreisbrücke, eingefroren bei der Einreichung und von einer zweiten Person genehmigt.Ansehen →",
+            "href": "/product/valuation/"
+          },
+          {
+            "text": "Zweiseitiges ClosingKonditionen, von beiden Seiten an einem Ort vorgeschlagen, gekontert und vereinbart, unterzeichnet über Ihr eigenes DocuSign, mit bestätigtem Zahlungseingang.Ansehen →",
+            "href": "/product/close/"
+          },
+          {
+            "text": "BerichteEin Überblick für die Geschäftsleitung über alle Deals und die vollständige Akte eines Pakts als PDF zum Weiterleiten.Ansehen →",
+            "href": "/product/reports/"
+          },
+          {
+            "text": "Pactlab in Ihrem KI-AssistentenFragen Sie Claude oder einen anderen MCP-fähigen Assistenten nach Ihren Pakten – mit Antworten aus Pactlab, belegt mit der Evidenz.Ansehen →",
+            "href": "/product/assistant/"
+          },
+          {
+            "text": "Einen Deal von Anfang bis Ende verfolgen",
+            "href": "/de/how-it-works/"
+          },
+          {
+            "text": "Die Vision des Gründers lesen →",
+            "href": "/de/about/vision/"
+          },
+          {
+            "text": "LinkedIn ↗",
+            "href": "https://www.linkedin.com/in/kuramach/"
+          },
+          {
+            "text": "Kontakt",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Was ein Pilot umfasst →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 38,
+          "bytes": 797825,
+          "withoutAlt": 0
+        },
+        "lcp": 36,
+        "height": 8465,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Pactlab: Due Diligence für Käufer und Verkäufer",
+        "description": "Eine Übernahme vom ersten Blick bis zum Closing: Due Diligence, Bewertung, Konditionen und Unterzeichnung an einem Ort, jede Zahl belegt.",
+        "canonical": "https://pactlab.ai/de/",
+        "robots": "noindex, nofollow",
+        "lang": "de",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "SoftwareApplication",
+          "Organization"
+        ],
+        "h1": [
+          "Die Maschine macht die Due Diligence. Sie treffen die Entscheidung."
+        ],
+        "sections": [
+          "Sie kaufen ein Softwareunternehmen? Prüfen Sie es von Anfang bis Ende.",
+          "Alle Deal-Konditionen in einer Ansicht – einschließlich Humankapital.",
+          "Die Mieterliste bestimmt den Preis, nicht das Angebotsmemorandum.",
+          "Sextant: Bestimmen Sie Ihre Position, bevor Sie sich festlegen.",
+          "Deal-Daten nach höchstem Standard geschützt.",
+          "Fragen Sie Claude nach Ihrem Deal.",
+          "Prüfen Sie den Pakt, bevor Sie ihn unterschreiben.",
+          "Jeder große Deal beginnt als Pakt.",
+          "Due Diligence für jeden Teil des Deals",
+          "Das richtige Modell für jedes Dokument. Sie müssen nie wählen.",
+          "Die Zahlen erzählen nur die halbe Geschichte.",
+          "So arbeitet es",
+          "Claude unterstützt. Menschen entscheiden.",
+          "Pilotprojekte an laufenden Deals, in jeder unserer Branchen"
+        ],
+        "words": 974,
+        "ctas": [
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "KI-Gründlichkeit",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "360°-Blick",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Sextant",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Sicherheit",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Claude fragen",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Technologie",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Mehrfamilienhäuser",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "So funktioniert es",
+            "href": "/de/how-it-works/",
+            "aboveFold": false
+          },
+          {
+            "text": "Umsatz und SaaS-KennzahlenWiederkehrender Umsatz, aus Abrechnungsdaten neu aufgebaut und mit den Angaben des Managements abgestimmt.Ansehen →",
+            "href": "/product/revenue/",
+            "aboveFold": false
+          },
+          {
+            "text": "Technologie und CodeCommit-Historie, Verantwortlichkeiten und Lizenzrisiken, aus dem Repository gelesen statt aus dem Interview.Ansehen →",
+            "href": "/product/technology/",
+            "aboveFold": false
+          },
+          {
+            "text": "LieferfähigkeitSprint- und Ticket-Historie, die zeigt, ob die Roadmap geliefert wird.Ansehen →",
+            "href": "/product/delivery/",
+            "aboveFold": false
+          },
+          {
+            "text": "Dokumente und VerträgeVertragsbedingungen extrahiert, mit exakten Belegen auf Seitenebene.Ansehen →",
+            "href": "/product/documents/",
+            "aboveFold": false
+          },
+          {
+            "text": "Feststellungen und PrüfungEin Ort, an dem jedes Thema entworfen, belegt, bepreist und entschieden wird.Ansehen →",
+            "href": "/product/findings/",
+            "aboveFold": false
+          },
+          {
+            "text": "Sextant: Bewertung und Deal-KonditionenSextant macht aus akzeptierten Risiken Szenarien und eine Kaufpreisbrücke, eingefroren bei der Einreichung und von einer zweiten Person genehmigt.Ansehen →",
+            "href": "/product/valuation/",
+            "aboveFold": false
+          },
+          {
+            "text": "Zweiseitiges ClosingKonditionen, von beiden Seiten an einem Ort vorgeschlagen, gekontert und vereinbart, unterzeichnet über Ihr eigenes DocuSign, mit bestätigtem Zahlungseingang.Ansehen →",
+            "href": "/product/close/",
+            "aboveFold": false
+          },
+          {
+            "text": "BerichteEin Überblick für die Geschäftsleitung über alle Deals und die vollständige Akte eines Pakts als PDF zum Weiterleiten.Ansehen →",
+            "href": "/product/reports/",
+            "aboveFold": false
+          },
+          {
+            "text": "Pactlab in Ihrem KI-AssistentenFragen Sie Claude oder einen anderen MCP-fähigen Assistenten nach Ihren Pakten – mit Antworten aus Pactlab, belegt mit der Evidenz.Ansehen →",
+            "href": "/product/assistant/",
+            "aboveFold": false
+          },
+          {
+            "text": "Einen Deal von Anfang bis Ende verfolgen",
+            "href": "/de/how-it-works/",
+            "aboveFold": false
+          },
+          {
+            "text": "Kontakt",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "So funktioniert es →",
+            "href": "/de/how-it-works/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Einen Technologie-Pakt durchführen →",
+            "href": "/product/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Das Produkt entdecken (Englisch) →",
+            "href": "/product/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Einen Mehrfamilienhaus-Pakt durchführen →",
+            "href": "/de/industries/multifamily/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sextant kennenlernen (Englisch) →",
+            "href": "/product/valuation/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Wie wir Deal-Daten schützen (Englisch) →",
+            "href": "/trust/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Ihren Assistenten verbinden (Englisch) →",
+            "href": "/product/assistant/"
+          },
+          {
+            "text": "Alle 16 Branchen →",
+            "href": "/de/industries/"
+          },
+          {
+            "text": "So funktioniert es",
+            "href": "/de/how-it-works/"
+          },
+          {
+            "text": "Organisation anlegen →",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Die Geschichte des Pakts lesen →",
+            "href": "/de/about/story/"
+          },
+          {
+            "text": "Alle Module (Englisch) →",
+            "href": "/product/"
+          },
+          {
+            "text": "Umsatz und SaaS-KennzahlenWiederkehrender Umsatz, aus Abrechnungsdaten neu aufgebaut und mit den Angaben des Managements abgestimmt.Ansehen →",
+            "href": "/product/revenue/"
+          },
+          {
+            "text": "Technologie und CodeCommit-Historie, Verantwortlichkeiten und Lizenzrisiken, aus dem Repository gelesen statt aus dem Interview.Ansehen →",
+            "href": "/product/technology/"
+          },
+          {
+            "text": "LieferfähigkeitSprint- und Ticket-Historie, die zeigt, ob die Roadmap geliefert wird.Ansehen →",
+            "href": "/product/delivery/"
+          },
+          {
+            "text": "Dokumente und VerträgeVertragsbedingungen extrahiert, mit exakten Belegen auf Seitenebene.Ansehen →",
+            "href": "/product/documents/"
+          },
+          {
+            "text": "Feststellungen und PrüfungEin Ort, an dem jedes Thema entworfen, belegt, bepreist und entschieden wird.Ansehen →",
+            "href": "/product/findings/"
+          },
+          {
+            "text": "Sextant: Bewertung und Deal-KonditionenSextant macht aus akzeptierten Risiken Szenarien und eine Kaufpreisbrücke, eingefroren bei der Einreichung und von einer zweiten Person genehmigt.Ansehen →",
+            "href": "/product/valuation/"
+          },
+          {
+            "text": "Zweiseitiges ClosingKonditionen, von beiden Seiten an einem Ort vorgeschlagen, gekontert und vereinbart, unterzeichnet über Ihr eigenes DocuSign, mit bestätigtem Zahlungseingang.Ansehen →",
+            "href": "/product/close/"
+          },
+          {
+            "text": "BerichteEin Überblick für die Geschäftsleitung über alle Deals und die vollständige Akte eines Pakts als PDF zum Weiterleiten.Ansehen →",
+            "href": "/product/reports/"
+          },
+          {
+            "text": "Pactlab in Ihrem KI-AssistentenFragen Sie Claude oder einen anderen MCP-fähigen Assistenten nach Ihren Pakten – mit Antworten aus Pactlab, belegt mit der Evidenz.Ansehen →",
+            "href": "/product/assistant/"
+          },
+          {
+            "text": "Einen Deal von Anfang bis Ende verfolgen",
+            "href": "/de/how-it-works/"
+          },
+          {
+            "text": "Die Vision des Gründers lesen →",
+            "href": "/de/about/vision/"
+          },
+          {
+            "text": "LinkedIn ↗",
+            "href": "https://www.linkedin.com/in/kuramach/"
+          },
+          {
+            "text": "Kontakt",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Was ein Pilot umfasst →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 38,
+          "bytes": 797825,
+          "withoutAlt": 0
+        },
+        "lcp": 36,
+        "height": 15623,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/de/industries/hotels/",
+      "locale": "de",
+      "files": [
+        "de/industries--hotels.desktop.jpg",
+        "de/industries--hotels.phone.jpg"
+      ],
+      "desktop": {
+        "title": "M&A-Due-Diligence: Hotels und Gastgewerbe · Pactlab",
+        "description": "Ein Betrieb auf einer Immobilie: die Marke, die Investitionen, die sie verlangt, und die Leistung gegenüber dem Wettbewerbsumfeld.",
+        "canonical": "https://pactlab.ai/de/industries/hotels/",
+        "robots": "noindex, nofollow",
+        "lang": "de",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "Ein Hotel lebt von seiner Marke und seinem Wettbewerbsumfeld."
+        ],
+        "sections": [
+          "Wo diese Deals scheitern",
+          "Die Fragen, die über den Deal entscheiden",
+          "So läuft ein Deal mit Pactlab",
+          "Was es findet – und was daraus im Deal wird",
+          "Was Pactlab abdeckt",
+          "Was das Branchenpaket ergänzt",
+          "Was Sie mitnehmen",
+          "Fragen, die Käufer stellen",
+          "Weitere Branchen",
+          "Pilotprojekte an laufenden Deals, in jeder unserer Branchen"
+        ],
+        "words": 852,
+        "ctas": [
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Registrieren",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": true
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Registrieren",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Startseite",
+            "href": "/de/"
+          },
+          {
+            "text": "Branchen",
+            "href": "/de/industries/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Registrieren",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Pactlab Rinse laden →",
+            "href": "/de/rinse/"
+          },
+          {
+            "text": "Software und SaaSIm Pilot verfügbar",
+            "href": "/de/industries/software-saas/"
+          },
+          {
+            "text": "FintechIm Pilot verfügbar",
+            "href": "/de/industries/fintech/"
+          },
+          {
+            "text": "Gesundheitsdienstleistungen und HealthtechIm Pilot verfügbar",
+            "href": "/de/industries/healthcare/"
+          },
+          {
+            "text": "Telekommunikation und MedienIm Pilot verfügbar",
+            "href": "/de/industries/telecom-media/"
+          },
+          {
+            "text": "IT- und professionelle DienstleistungenIm Pilot verfügbar",
+            "href": "/de/industries/professional-services/"
+          },
+          {
+            "text": "Pharma und BiotechIm Pilot verfügbar",
+            "href": "/de/industries/pharma-biotech/"
+          },
+          {
+            "text": "E-Commerce und DTCIm Pilot verfügbar",
+            "href": "/de/industries/ecommerce-dtc/"
+          },
+          {
+            "text": "MehrfamilienhäuserIm Pilot verfügbar",
+            "href": "/de/industries/multifamily/"
+          },
+          {
+            "text": "GewerbeimmobilienIm Pilot verfügbar",
+            "href": "/de/industries/commercial-property/"
+          },
+          {
+            "text": "Kleine PraxenIm Pilot verfügbar",
+            "href": "/de/industries/small-clinics/"
+          },
+          {
+            "text": "KrankenhäuserIm Pilot verfügbar",
+            "href": "/de/industries/hospitals/"
+          },
+          {
+            "text": "Venture RaiseIm Pilot verfügbar",
+            "href": "/de/industries/venture-raise/"
+          },
+          {
+            "text": "MusikrechteIm Pilot verfügbar",
+            "href": "/de/industries/music-rights/"
+          },
+          {
+            "text": "Energieerzeugung und -rechteIm Pilot verfügbar",
+            "href": "/de/industries/energy-generation/"
+          },
+          {
+            "text": "Start-up-Beteiligungs-SPVIm Pilot verfügbar",
+            "href": "/de/industries/startup-spv/"
+          },
+          {
+            "text": "Die Produktmodule ansehen (Englisch) →",
+            "href": "/product/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Registrieren",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Was ein Pilot umfasst →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 34,
+          "bytes": 277243,
+          "withoutAlt": 0
+        },
+        "lcp": 44,
+        "height": 8642,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "M&A-Due-Diligence: Hotels und Gastgewerbe · Pactlab",
+        "description": "Ein Betrieb auf einer Immobilie: die Marke, die Investitionen, die sie verlangt, und die Leistung gegenüber dem Wettbewerbsumfeld.",
+        "canonical": "https://pactlab.ai/de/industries/hotels/",
+        "robots": "noindex, nofollow",
+        "lang": "de",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "Ein Hotel lebt von seiner Marke und seinem Wettbewerbsumfeld."
+        ],
+        "sections": [
+          "Wo diese Deals scheitern",
+          "Die Fragen, die über den Deal entscheiden",
+          "So läuft ein Deal mit Pactlab",
+          "Was es findet – und was daraus im Deal wird",
+          "Was Pactlab abdeckt",
+          "Was das Branchenpaket ergänzt",
+          "Was Sie mitnehmen",
+          "Fragen, die Käufer stellen",
+          "Weitere Branchen",
+          "Pilotprojekte an laufenden Deals, in jeder unserer Branchen"
+        ],
+        "words": 852,
+        "ctas": [
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Registrieren",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": true
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Registrieren",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Startseite",
+            "href": "/de/"
+          },
+          {
+            "text": "Branchen",
+            "href": "/de/industries/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Registrieren",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Pactlab Rinse laden →",
+            "href": "/de/rinse/"
+          },
+          {
+            "text": "Software und SaaSIm Pilot verfügbar",
+            "href": "/de/industries/software-saas/"
+          },
+          {
+            "text": "FintechIm Pilot verfügbar",
+            "href": "/de/industries/fintech/"
+          },
+          {
+            "text": "Gesundheitsdienstleistungen und HealthtechIm Pilot verfügbar",
+            "href": "/de/industries/healthcare/"
+          },
+          {
+            "text": "Telekommunikation und MedienIm Pilot verfügbar",
+            "href": "/de/industries/telecom-media/"
+          },
+          {
+            "text": "IT- und professionelle DienstleistungenIm Pilot verfügbar",
+            "href": "/de/industries/professional-services/"
+          },
+          {
+            "text": "Pharma und BiotechIm Pilot verfügbar",
+            "href": "/de/industries/pharma-biotech/"
+          },
+          {
+            "text": "E-Commerce und DTCIm Pilot verfügbar",
+            "href": "/de/industries/ecommerce-dtc/"
+          },
+          {
+            "text": "MehrfamilienhäuserIm Pilot verfügbar",
+            "href": "/de/industries/multifamily/"
+          },
+          {
+            "text": "GewerbeimmobilienIm Pilot verfügbar",
+            "href": "/de/industries/commercial-property/"
+          },
+          {
+            "text": "Kleine PraxenIm Pilot verfügbar",
+            "href": "/de/industries/small-clinics/"
+          },
+          {
+            "text": "KrankenhäuserIm Pilot verfügbar",
+            "href": "/de/industries/hospitals/"
+          },
+          {
+            "text": "Venture RaiseIm Pilot verfügbar",
+            "href": "/de/industries/venture-raise/"
+          },
+          {
+            "text": "MusikrechteIm Pilot verfügbar",
+            "href": "/de/industries/music-rights/"
+          },
+          {
+            "text": "Energieerzeugung und -rechteIm Pilot verfügbar",
+            "href": "/de/industries/energy-generation/"
+          },
+          {
+            "text": "Start-up-Beteiligungs-SPVIm Pilot verfügbar",
+            "href": "/de/industries/startup-spv/"
+          },
+          {
+            "text": "Die Produktmodule ansehen (Englisch) →",
+            "href": "/product/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Registrieren",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Was ein Pilot umfasst →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 34,
+          "bytes": 277243,
+          "withoutAlt": 0
+        },
+        "lcp": 36,
+        "height": 16909,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/industries/hotels/",
+      "locale": "en",
+      "files": [
+        "en/industries--hotels.desktop.jpg",
+        "en/industries--hotels.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Hotels and hospitality M&A diligence · Pactlab",
+        "description": "An operating business on a property: the flag it trades under, the capex the brand demands and how it performs against its competitive set.",
+        "canonical": "https://pactlab.ai/industries/hotels/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "A hotel trades on its flag and its competitive set."
+        ],
+        "sections": [
+          "Where these deals go wrong",
+          "The questions that decide the deal",
+          "How a deal runs with Pactlab",
+          "What it finds — and what that becomes in the deal",
+          "What Pactlab covers",
+          "What the industry pack adds",
+          "What you walk away with",
+          "Questions buyers ask",
+          "Other industries",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 910,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Industries",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Get Pactlab Rinse →",
+            "href": "/rinse/"
+          },
+          {
+            "text": "Software and SaaSAvailable in pilot",
+            "href": "/industries/software-saas/"
+          },
+          {
+            "text": "FintechAvailable in pilot",
+            "href": "/industries/fintech/"
+          },
+          {
+            "text": "Healthcare services and healthtechAvailable in pilot",
+            "href": "/industries/healthcare/"
+          },
+          {
+            "text": "Telecom and mediaAvailable in pilot",
+            "href": "/industries/telecom-media/"
+          },
+          {
+            "text": "IT and professional servicesAvailable in pilot",
+            "href": "/industries/professional-services/"
+          },
+          {
+            "text": "Pharma and biotechAvailable in pilot",
+            "href": "/industries/pharma-biotech/"
+          },
+          {
+            "text": "E-commerce and DTCAvailable in pilot",
+            "href": "/industries/ecommerce-dtc/"
+          },
+          {
+            "text": "MultifamilyAvailable in pilot",
+            "href": "/industries/multifamily/"
+          },
+          {
+            "text": "Commercial propertyAvailable in pilot",
+            "href": "/industries/commercial-property/"
+          },
+          {
+            "text": "Small clinicsAvailable in pilot",
+            "href": "/industries/small-clinics/"
+          },
+          {
+            "text": "HospitalsAvailable in pilot",
+            "href": "/industries/hospitals/"
+          },
+          {
+            "text": "Venture RaiseAvailable in pilot",
+            "href": "/industries/venture-raise/"
+          },
+          {
+            "text": "Music rightsAvailable in pilot",
+            "href": "/industries/music-rights/"
+          },
+          {
+            "text": "Energy generation & rightsAvailable in pilot",
+            "href": "/industries/energy-generation/"
+          },
+          {
+            "text": "Startup equity SPVAvailable in pilot",
+            "href": "/industries/startup-spv/"
+          },
+          {
+            "text": "See the product modules →",
+            "href": "/product/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 34,
+          "bytes": 277243,
+          "withoutAlt": 0
+        },
+        "lcp": 40,
+        "height": 8401,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Hotels and hospitality M&A diligence · Pactlab",
+        "description": "An operating business on a property: the flag it trades under, the capex the brand demands and how it performs against its competitive set.",
+        "canonical": "https://pactlab.ai/industries/hotels/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "A hotel trades on its flag and its competitive set."
+        ],
+        "sections": [
+          "Where these deals go wrong",
+          "The questions that decide the deal",
+          "How a deal runs with Pactlab",
+          "What it finds — and what that becomes in the deal",
+          "What Pactlab covers",
+          "What the industry pack adds",
+          "What you walk away with",
+          "Questions buyers ask",
+          "Other industries",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 910,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Industries",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Get Pactlab Rinse →",
+            "href": "/rinse/"
+          },
+          {
+            "text": "Software and SaaSAvailable in pilot",
+            "href": "/industries/software-saas/"
+          },
+          {
+            "text": "FintechAvailable in pilot",
+            "href": "/industries/fintech/"
+          },
+          {
+            "text": "Healthcare services and healthtechAvailable in pilot",
+            "href": "/industries/healthcare/"
+          },
+          {
+            "text": "Telecom and mediaAvailable in pilot",
+            "href": "/industries/telecom-media/"
+          },
+          {
+            "text": "IT and professional servicesAvailable in pilot",
+            "href": "/industries/professional-services/"
+          },
+          {
+            "text": "Pharma and biotechAvailable in pilot",
+            "href": "/industries/pharma-biotech/"
+          },
+          {
+            "text": "E-commerce and DTCAvailable in pilot",
+            "href": "/industries/ecommerce-dtc/"
+          },
+          {
+            "text": "MultifamilyAvailable in pilot",
+            "href": "/industries/multifamily/"
+          },
+          {
+            "text": "Commercial propertyAvailable in pilot",
+            "href": "/industries/commercial-property/"
+          },
+          {
+            "text": "Small clinicsAvailable in pilot",
+            "href": "/industries/small-clinics/"
+          },
+          {
+            "text": "HospitalsAvailable in pilot",
+            "href": "/industries/hospitals/"
+          },
+          {
+            "text": "Venture RaiseAvailable in pilot",
+            "href": "/industries/venture-raise/"
+          },
+          {
+            "text": "Music rightsAvailable in pilot",
+            "href": "/industries/music-rights/"
+          },
+          {
+            "text": "Energy generation & rightsAvailable in pilot",
+            "href": "/industries/energy-generation/"
+          },
+          {
+            "text": "Startup equity SPVAvailable in pilot",
+            "href": "/industries/startup-spv/"
+          },
+          {
+            "text": "See the product modules →",
+            "href": "/product/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 34,
+          "bytes": 277243,
+          "withoutAlt": 0
+        },
+        "lcp": 36,
+        "height": 16013,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/industries/software-saas/",
+      "locale": "en",
+      "files": [
+        "en/industries--software-saas.desktop.jpg",
+        "en/industries--software-saas.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Software and SaaS M&A diligence · Pactlab",
+        "description": "The baseline: recurring revenue, code, delivery, contracts and valuation for software acquisitions.",
+        "canonical": "https://pactlab.ai/industries/software-saas/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "Know the ARR is real before you pay a multiple on it."
+        ],
+        "sections": [
+          "Where these deals go wrong",
+          "The questions that decide the deal",
+          "How a deal runs with Pactlab",
+          "What it finds — and what that becomes in the deal",
+          "What Pactlab covers",
+          "What the industry pack adds",
+          "What you walk away with",
+          "Questions buyers ask",
+          "Other industries",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 765,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Industries",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Get Pactlab Rinse →",
+            "href": "/rinse/"
+          },
+          {
+            "text": "FintechAvailable in pilot",
+            "href": "/industries/fintech/"
+          },
+          {
+            "text": "Healthcare services and healthtechAvailable in pilot",
+            "href": "/industries/healthcare/"
+          },
+          {
+            "text": "Telecom and mediaAvailable in pilot",
+            "href": "/industries/telecom-media/"
+          },
+          {
+            "text": "IT and professional servicesAvailable in pilot",
+            "href": "/industries/professional-services/"
+          },
+          {
+            "text": "Pharma and biotechAvailable in pilot",
+            "href": "/industries/pharma-biotech/"
+          },
+          {
+            "text": "E-commerce and DTCAvailable in pilot",
+            "href": "/industries/ecommerce-dtc/"
+          },
+          {
+            "text": "MultifamilyAvailable in pilot",
+            "href": "/industries/multifamily/"
+          },
+          {
+            "text": "Commercial propertyAvailable in pilot",
+            "href": "/industries/commercial-property/"
+          },
+          {
+            "text": "Hotels and hospitalityAvailable in pilot",
+            "href": "/industries/hotels/"
+          },
+          {
+            "text": "Small clinicsAvailable in pilot",
+            "href": "/industries/small-clinics/"
+          },
+          {
+            "text": "HospitalsAvailable in pilot",
+            "href": "/industries/hospitals/"
+          },
+          {
+            "text": "Venture RaiseAvailable in pilot",
+            "href": "/industries/venture-raise/"
+          },
+          {
+            "text": "Music rightsAvailable in pilot",
+            "href": "/industries/music-rights/"
+          },
+          {
+            "text": "Energy generation & rightsAvailable in pilot",
+            "href": "/industries/energy-generation/"
+          },
+          {
+            "text": "Startup equity SPVAvailable in pilot",
+            "href": "/industries/startup-spv/"
+          },
+          {
+            "text": "See the product modules →",
+            "href": "/product/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 34,
+          "bytes": 317283,
+          "withoutAlt": 0
+        },
+        "lcp": 40,
+        "height": 8032,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Software and SaaS M&A diligence · Pactlab",
+        "description": "The baseline: recurring revenue, code, delivery, contracts and valuation for software acquisitions.",
+        "canonical": "https://pactlab.ai/industries/software-saas/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "Know the ARR is real before you pay a multiple on it."
+        ],
+        "sections": [
+          "Where these deals go wrong",
+          "The questions that decide the deal",
+          "How a deal runs with Pactlab",
+          "What it finds — and what that becomes in the deal",
+          "What Pactlab covers",
+          "What the industry pack adds",
+          "What you walk away with",
+          "Questions buyers ask",
+          "Other industries",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 765,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Industries",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Get Pactlab Rinse →",
+            "href": "/rinse/"
+          },
+          {
+            "text": "FintechAvailable in pilot",
+            "href": "/industries/fintech/"
+          },
+          {
+            "text": "Healthcare services and healthtechAvailable in pilot",
+            "href": "/industries/healthcare/"
+          },
+          {
+            "text": "Telecom and mediaAvailable in pilot",
+            "href": "/industries/telecom-media/"
+          },
+          {
+            "text": "IT and professional servicesAvailable in pilot",
+            "href": "/industries/professional-services/"
+          },
+          {
+            "text": "Pharma and biotechAvailable in pilot",
+            "href": "/industries/pharma-biotech/"
+          },
+          {
+            "text": "E-commerce and DTCAvailable in pilot",
+            "href": "/industries/ecommerce-dtc/"
+          },
+          {
+            "text": "MultifamilyAvailable in pilot",
+            "href": "/industries/multifamily/"
+          },
+          {
+            "text": "Commercial propertyAvailable in pilot",
+            "href": "/industries/commercial-property/"
+          },
+          {
+            "text": "Hotels and hospitalityAvailable in pilot",
+            "href": "/industries/hotels/"
+          },
+          {
+            "text": "Small clinicsAvailable in pilot",
+            "href": "/industries/small-clinics/"
+          },
+          {
+            "text": "HospitalsAvailable in pilot",
+            "href": "/industries/hospitals/"
+          },
+          {
+            "text": "Venture RaiseAvailable in pilot",
+            "href": "/industries/venture-raise/"
+          },
+          {
+            "text": "Music rightsAvailable in pilot",
+            "href": "/industries/music-rights/"
+          },
+          {
+            "text": "Energy generation & rightsAvailable in pilot",
+            "href": "/industries/energy-generation/"
+          },
+          {
+            "text": "Startup equity SPVAvailable in pilot",
+            "href": "/industries/startup-spv/"
+          },
+          {
+            "text": "See the product modules →",
+            "href": "/product/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 34,
+          "bytes": 317283,
+          "withoutAlt": 0
+        },
+        "lcp": 36,
+        "height": 15305,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/pricing/",
+      "locale": "en",
+      "files": [
+        "en/pricing.desktop.jpg",
+        "en/pricing.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Pricing · Pactlab",
+        "description": "One deal is $5,000 plus a small share of its size, capped. Your whole team, and everyone you invite from the other side, is included.",
+        "canonical": "https://pactlab.ai/pricing/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [],
+        "structuredData": [
+          "OfferCatalog",
+          "Organization"
+        ],
+        "h1": [
+          "Priced per deal. Unlimited users."
+        ],
+        "sections": [
+          "Plans",
+          "Enterprise SSO add-on",
+          "What every plan includes",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 461,
+        "ctas": [
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Talk to us →",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Talk to us →",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 10879,
+          "withoutAlt": 0
+        },
+        "lcp": 24,
+        "height": 3419,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Pricing · Pactlab",
+        "description": "One deal is $5,000 plus a small share of its size, capped. Your whole team, and everyone you invite from the other side, is included.",
+        "canonical": "https://pactlab.ai/pricing/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [],
+        "structuredData": [
+          "OfferCatalog",
+          "Organization"
+        ],
+        "h1": [
+          "Priced per deal. Unlimited users."
+        ],
+        "sections": [
+          "Plans",
+          "Enterprise SSO add-on",
+          "What every plan includes",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 461,
+        "ctas": [
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Talk to us →",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Talk to us →",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 10879,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 6667,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/try/ecommerce-dtc/",
+      "locale": "en",
+      "files": [
+        "en/try--ecommerce-dtc.desktop.jpg",
+        "en/try--ecommerce-dtc.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Try the E-commerce and DTC pact · Pactlab",
+        "description": "Download a synthetic E-commerce and DTC data room and run it through Pactlab, step by step.",
+        "canonical": "https://pactlab.ai/try/ecommerce-dtc/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [],
+        "structuredData": [
+          "BreadcrumbList",
+          "Organization"
+        ],
+        "h1": [
+          "The E-commerce and DTC pact, on synthetic data"
+        ],
+        "sections": [
+          "The files",
+          "Step by step",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 526,
+        "ctas": [
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": true
+          },
+          {
+            "text": "Data room (zip)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/dataroom.zip",
+            "aboveFold": true
+          },
+          {
+            "text": "Invoice lines (invoice-lines.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/invoice-lines.csv",
+            "aboveFold": true
+          },
+          {
+            "text": "Orders by cohort (orders-by-cohort.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/orders-by-cohort.csv",
+            "aboveFold": true
+          },
+          {
+            "text": "Ad spend (ad-spend.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/ad-spend.csv",
+            "aboveFold": true
+          },
+          {
+            "text": "Orders by channel (channel-orders.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/channel-orders.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Stock report (inventory.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/inventory.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Try it",
+            "href": "/try/"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Data room (zip)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/dataroom.zip"
+          },
+          {
+            "text": "Invoice lines (invoice-lines.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/invoice-lines.csv"
+          },
+          {
+            "text": "Orders by cohort (orders-by-cohort.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/orders-by-cohort.csv"
+          },
+          {
+            "text": "Ad spend (ad-spend.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/ad-spend.csv"
+          },
+          {
+            "text": "Orders by channel (channel-orders.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/channel-orders.csv"
+          },
+          {
+            "text": "Stock report (inventory.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/inventory.csv"
+          },
+          {
+            "text": "Browse every file on GitHub →",
+            "href": "https://github.com/kuramach/pactlab-demo-data/tree/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 10879,
+          "withoutAlt": 0
+        },
+        "lcp": 24,
+        "height": 3952,
+        "horizontalOverflow": false,
+        "smallTargets": 2
+      },
+      "phone": {
+        "title": "Try the E-commerce and DTC pact · Pactlab",
+        "description": "Download a synthetic E-commerce and DTC data room and run it through Pactlab, step by step.",
+        "canonical": "https://pactlab.ai/try/ecommerce-dtc/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [],
+        "structuredData": [
+          "BreadcrumbList",
+          "Organization"
+        ],
+        "h1": [
+          "The E-commerce and DTC pact, on synthetic data"
+        ],
+        "sections": [
+          "The files",
+          "Step by step",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 526,
+        "ctas": [
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": true
+          },
+          {
+            "text": "Data room (zip)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/dataroom.zip",
+            "aboveFold": false
+          },
+          {
+            "text": "Invoice lines (invoice-lines.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/invoice-lines.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Orders by cohort (orders-by-cohort.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/orders-by-cohort.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Ad spend (ad-spend.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/ad-spend.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Orders by channel (channel-orders.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/channel-orders.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Stock report (inventory.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/inventory.csv",
+            "aboveFold": false
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Try it",
+            "href": "/try/"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Data room (zip)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/dataroom.zip"
+          },
+          {
+            "text": "Invoice lines (invoice-lines.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/invoice-lines.csv"
+          },
+          {
+            "text": "Orders by cohort (orders-by-cohort.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/orders-by-cohort.csv"
+          },
+          {
+            "text": "Ad spend (ad-spend.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/ad-spend.csv"
+          },
+          {
+            "text": "Orders by channel (channel-orders.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/channel-orders.csv"
+          },
+          {
+            "text": "Stock report (inventory.csv)",
+            "href": "https://raw.githubusercontent.com/kuramach/pactlab-demo-data/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD/inventory.csv"
+          },
+          {
+            "text": "Browse every file on GitHub →",
+            "href": "https://github.com/kuramach/pactlab-demo-data/tree/6314fab23cb2a05d018e5abe4977a831eed0379c/ecommerce-dtc/USD"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 10879,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 6477,
+        "horizontalOverflow": false,
+        "smallTargets": 2
+      }
+    },
+    {
+      "path": "/no-such-page/",
+      "locale": "en",
+      "files": [
+        "en/404.desktop.jpg",
+        "en/404.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Page not found · Pactlab",
+        "description": null,
+        "canonical": null,
+        "robots": "noindex",
+        "lang": "en",
+        "hreflang": [],
+        "structuredData": [],
+        "h1": [
+          "Page not found"
+        ],
+        "sections": [],
+        "words": 35,
+        "ctas": [
+          {
+            "text": "Pactlab home",
+            "href": "/",
+            "aboveFold": true
+          }
+        ],
+        "links": [
+          {
+            "text": "Product →",
+            "href": "/product/"
+          },
+          {
+            "text": "Industries →",
+            "href": "/industries/"
+          },
+          {
+            "text": "How it works →",
+            "href": "/how-it-works/"
+          },
+          {
+            "text": "Pricing →",
+            "href": "/pricing/"
+          },
+          {
+            "text": "Trust →",
+            "href": "/trust/"
+          },
+          {
+            "text": "Pactlab home",
+            "href": "/"
+          },
+          {
+            "text": "Deutsch",
+            "href": "/de/"
+          },
+          {
+            "text": "Français",
+            "href": "/fr/"
+          },
+          {
+            "text": "日本語",
+            "href": "/ja/"
+          }
+        ],
+        "images": {
+          "count": 1,
+          "bytes": 10879,
+          "withoutAlt": 0
+        },
+        "lcp": 16,
+        "height": 900,
+        "horizontalOverflow": false,
+        "smallTargets": 0
+      },
+      "phone": {
+        "title": "Page not found · Pactlab",
+        "description": null,
+        "canonical": null,
+        "robots": "noindex",
+        "lang": "en",
+        "hreflang": [],
+        "structuredData": [],
+        "h1": [
+          "Page not found"
+        ],
+        "sections": [],
+        "words": 35,
+        "ctas": [
+          {
+            "text": "Pactlab home",
+            "href": "/",
+            "aboveFold": true
+          }
+        ],
+        "links": [
+          {
+            "text": "Product →",
+            "href": "/product/"
+          },
+          {
+            "text": "Industries →",
+            "href": "/industries/"
+          },
+          {
+            "text": "How it works →",
+            "href": "/how-it-works/"
+          },
+          {
+            "text": "Pricing →",
+            "href": "/pricing/"
+          },
+          {
+            "text": "Trust →",
+            "href": "/trust/"
+          },
+          {
+            "text": "Pactlab home",
+            "href": "/"
+          },
+          {
+            "text": "Deutsch",
+            "href": "/de/"
+          },
+          {
+            "text": "Français",
+            "href": "/fr/"
+          },
+          {
+            "text": "日本語",
+            "href": "/ja/"
+          }
+        ],
+        "images": {
+          "count": 1,
+          "bytes": 10879,
+          "withoutAlt": 0
+        },
+        "lcp": 12,
+        "height": 844,
+        "horizontalOverflow": false,
+        "smallTargets": 0
+      }
+    }
+  ],
+  "chrome": [
+    {
+      "path": "/",
+      "locale": "en",
+      "files": [
+        "chrome/en.header.desktop.jpg",
+        "chrome/en.footer.desktop.jpg",
+        "chrome/en.header.phone.jpg",
+        "chrome/en.footer.phone.jpg",
+        "chrome/en.menu-open.phone.jpg"
+      ]
+    },
+    {
+      "path": "/de/",
+      "locale": "de",
+      "files": [
+        "chrome/de.header.desktop.jpg",
+        "chrome/de.footer.desktop.jpg",
+        "chrome/de.header.phone.jpg",
+        "chrome/de.footer.phone.jpg",
+        "chrome/de.menu-open.phone.jpg"
+      ]
+    }
+  ]
+}

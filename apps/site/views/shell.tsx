@@ -17,7 +17,7 @@ const manrope = Manrope({ subsets: ['latin', 'latin-ext'], display: 'swap', vari
 
 /** The site-wide defaults, in one language. */
 export function shellMetadata(locale: Locale): Metadata {
-  const { content } = site(locale);
+  const { content, ui } = site(locale);
   const home = absolute(locale === 'en' ? '/' : `/${locale}`);
   return {
     metadataBase: new URL('https://pactlab.ai'),
@@ -28,8 +28,8 @@ export function shellMetadata(locale: Locale): Metadata {
       ],
       apple: '/brand/apple-touch-icon.png',
     },
-    title: { default: `Pactlab — ${content.tagline} ${content.descriptor}`, template: '%s · Pactlab' },
-    description: content.home.body,
+    title: { default: ui.home.metaTitle, template: '%s · Pactlab' },
+    description: ui.home.metaDescription,
     openGraph: {
       title: `Pactlab — ${content.tagline}`,
       description: content.home.body,
@@ -111,7 +111,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
         />
         <main id="main">{children}</main>
         <SiteFooter locale={locale} />
-        {assistantUrl ? <HelpLauncher assistantUrl={assistantUrl} /> : null}
+        {assistantUrl ? <HelpLauncher assistantUrl={assistantUrl} label={ui.shell.askAbout} /> : null}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationJsonLd(locale)) }} />
         {analyticsToken ? <AnalyticsBeacon token={analyticsToken} /> : null}
       </body>

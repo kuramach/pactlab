@@ -77,7 +77,7 @@ export const industries: Catalog['industries'] = {
   },
   'telecom-media': {
     name: 'Telekommunikation und Medien',
-    summary: 'Abonnementgeschäfte, bepreist nach Churn, ARPU und den Verträgen, auf denen Inhalte und Distribution beruhen. Pactlab prüft die Angaben an den Abrechnungsexporten und die Daten gegen das Closing.',
+    summary: 'Abonnementgeschäfte, bepreist nach Churn, ARPU und den Verträgen für Inhalte, jede Angabe an den Abrechnungsexporten geprüft.',
     dealShape: 'Übernahmen von Konnektivitäts-, Kabel-, Streaming- und regionalen Medienunternehmen.',
     questions: [
       'Stützen die Abrechnungsexporte die Abonnenten, den Churn und den ARPU in der Präsentation?',
@@ -203,7 +203,7 @@ export const industries: Catalog['industries'] = {
   },
   'commercial-property': {
     name: 'Gewerbeimmobilien',
-    summary: 'Büro-, Einzelhandels- und Industrieobjekte, bei denen die Mietverträge, die Nebenkostenumlagen und die Dauer der Erträge bestimmen, was die Mieterliste wert ist.',
+    summary: 'Büro-, Einzelhandels- und Industrieobjekte: Mietverträge, Nebenkostenumlagen und Ertragsdauer bestimmen, was die Mieterliste wert ist.',
     dealShape: 'Ankäufe von Einzelobjekten und Portfolios durch Immobilienfonds und REITs.',
     questions: [
       'Stimmt die Mieterliste mit dem überein, was die Mietverträge fällig stellen?',
@@ -225,7 +225,7 @@ export const industries: Catalog['industries'] = {
   },
   hotels: {
     name: 'Hotels und Gastgewerbe',
-    summary: 'Ein Betrieb auf einer Immobilie: die Marke, unter der er läuft, die Investitionen, die die Marke verlangt, und seine Leistung gegenüber dem Wettbewerbsumfeld.',
+    summary: 'Ein Betrieb auf einer Immobilie: die Marke, die Investitionen, die sie verlangt, und die Leistung gegenüber dem Wettbewerbsumfeld.',
     dealShape: 'Ankäufe von Marken- und Privathotels durch Hospitality-Fonds, Eigentümer-Betreiber und REITs.',
     questions: [
       'Stützt der STR-Bericht den RevPAR-Index, den die Präsentation angibt?',
@@ -338,7 +338,7 @@ export const industries: Catalog['industries'] = {
   },
   'music-rights': {
     name: 'Musikrechte',
-    summary: 'Ein Käufer, der Musikverlags- oder Masterrechte erwirbt: Einnahmen, Rechtekette und Kündigungsfenster jedes Werks bis zu Abrechnungen und Registrierungen zurückverfolgt.',
+    summary: 'Musikverlags- oder Masterrechte: Einnahmen, Rechtekette und Kündigungsfenster jedes Werks bis zu Abrechnungen und Registrierungen.',
     dealShape: 'Fonds, Katalogkäufer und Labels, die Verlags- und Masterkataloge von Künstlern, Nachlässen, Verlagen oder früheren Fonds kaufen.',
     questions: [
       'Hält der Verkäufer die Rechte an den Werken, die das Geld verdienen?',
@@ -361,7 +361,7 @@ export const industries: Catalog['industries'] = {
   },
   'energy-generation': {
     name: 'Energieerzeugung und -rechte',
-    summary: 'Ein Käufer, der Kraftwerke, Energieunternehmen sowie Öl- und Gasbeteiligungen erwirbt: Eigentum, Förderung, Reserven und jede Umwelt- und Rückbauverpflichtung bis zu ihrer Evidenz zurückverfolgt.',
+    summary: 'Kraftwerke sowie Öl- und Gasbeteiligungen: Eigentum, Förderung, Reserven und jede Umwelt- und Rückbauverpflichtung mit ihrer Evidenz.',
     dealShape: 'Fonds, Versorger, unabhängige Stromerzeuger und Mineralrechtekäufer, die Anlagen sowie Öl- und Gasbeteiligungen von Versorgern, IPPs, E&P-Unternehmen und Mineralrechteinhabern erwerben.',
     questions: [
       'Steht jede Umwelt- und Rückbauverpflichtung in der Aufstellung des Verkäufers, in der richtigen Höhe?',
@@ -384,7 +384,7 @@ export const industries: Catalog['industries'] = {
   },
   'startup-spv': {
     name: 'Start-up-Beteiligungs-SPV',
-    summary: 'Ein Organisator, der Investoren für die Runde eines Start-ups in einem Vehikel bündelt: die Runde und die eigene Ökonomie des Vehikels, jeweils an ihren Dokumenten geprüft.',
+    summary: 'Ein Vehikel, das Investoren für die Runde eines Start-ups bündelt: die Runde und die Ökonomie des Vehikels, an ihren Dokumenten geprüft.',
     dealShape: 'Business Angels, Syndikatsführer und neue Manager, die ein Einzelunternehmens-SPV auflegen, das eine Position in einer Seed- oder Series-A-Runde übernimmt.',
     questions: [
       'Geht die Cap Table auf, sobald die SAFEs umgewandelt sind?',
@@ -406,7 +406,7 @@ export const industries: Catalog['industries'] = {
   },
   'law-firm': {
     name: 'Anwaltskanzleien',
-    summary: 'Eine Kanzlei, die eine PE-finanzierte Plattform über eine Managementgesellschaft kauft; die Evidenz beginnt mit der Frage, wer die Praxis überhaupt besitzen darf.',
+    summary: 'Eine Kanzlei, gekauft von einer PE-finanzierten Plattform: die Evidenz beginnt mit der Frage, wer die Praxis besitzen darf.',
     dealShape: 'Private-Equity-Plattformen, die über eine Management Services Organization neben einer von Anwälten gehaltenen Praxis in Kanzleien investieren und durch Zukäufe wachsen.',
     questions: [
       'Liegt jedes Anwaltshonorar, jeder Anwalt und jedes Mandantenkonto auf der Seite der Praxis, wo der Staat es verlangt?',

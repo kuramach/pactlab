@@ -49,7 +49,7 @@ const findGuide = (locale: Locale, slug: string) => site(locale).guides.find((gu
 
 export function guideMetadata(locale: Locale, slug: string) {
   const guide = findGuide(locale, slug);
-  return guide ? pageMetadata({ title: guide.title, description: guide.description, path: `/guides/${guide.slug}`, locale }) : {};
+  return guide ? pageMetadata({ title: guide.metaTitle, description: guide.description, path: `/guides/${guide.slug}`, locale }) : {};
 }
 
 export function GuidePage({ locale, slug }: { locale: Locale; slug: string }) {

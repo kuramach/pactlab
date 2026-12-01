@@ -5,8 +5,11 @@ import { ChatMark } from '@pactlab/ui/chat-mark';
 /**
  * "Ask about Pactlab" (T-175): opens the help chat in a small window served by the app, where it answers from
  * these pages. The site itself stays static and calls nothing; the chat keeps nothing beyond the conversation.
+ *
+ * A round icon button in the page's corner (T-214 item 17), in the reader's language, so it never sits over
+ * the text: the words show beside it only on screens wide enough (1600 px) for the margin to hold them.
  */
-export function HelpLauncher({ assistantUrl }: { assistantUrl: string }) {
+export function HelpLauncher({ assistantUrl, label }: { assistantUrl: string; label: string }) {
   const open = () => {
     const url = new URL(assistantUrl);
     url.searchParams.set('from', window.location.pathname);
@@ -19,11 +22,15 @@ export function HelpLauncher({ assistantUrl }: { assistantUrl: string }) {
     <button
       type="button"
       onClick={open}
-      className="fixed bottom-4 right-4 z-30 flex items-center gap-2 rounded-full bg-white py-2 pl-3 pr-4 text-sm font-semibold text-navy shadow-lg ring-1 ring-navy/20 hover:bg-white/90 focus:outline-none focus:ring-2 focus:ring-indigo"
+      aria-label={label}
+      title={label}
+      className="fixed bottom-3 right-3 z-30 flex h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-white p-2 text-sm font-semibold text-navy shadow-lg ring-1 ring-navy/20 hover:bg-white/90 focus:outline-none focus:ring-2 focus:ring-indigo min-[1600px]:pl-3 min-[1600px]:pr-4"
     >
       {/* Bottom-right button: the left-facing artwork looks into the page, toward the visitor (T-186). */}
       <ChatMark placement="right" className="h-8 w-8 shrink-0" />
-      Ask about Pactlab
+      <span aria-hidden="true" className="hidden min-[1600px]:inline">
+        {label}
+      </span>
     </button>
   );
 }

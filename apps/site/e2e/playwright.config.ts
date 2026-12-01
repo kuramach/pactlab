@@ -31,7 +31,8 @@ export default defineConfig({
     command: `sh -c "next build && node e2e/edge-server.ts ${PORT}"`,
     cwd: '..',
     url: `http://localhost:${PORT}/locales.json`,
-    env: { NEXT_PUBLIC_LOCALE_PREVIEW: 'true', NEXT_PUBLIC_CONTACT_EMAIL: 'pilots@example.test', NEXT_PUBLIC_SITE_INDEXING: 'none' },
+    // The app's address turns on the sign-in links and the chat button (T-214); nothing calls it.
+    env: { NEXT_PUBLIC_LOCALE_PREVIEW: 'true', NEXT_PUBLIC_CONTACT_EMAIL: 'pilots@example.test', NEXT_PUBLIC_SITE_INDEXING: 'none', NEXT_PUBLIC_APP_URL: 'https://app.example.test' },
     timeout: 300_000,
     reuseExistingServer: false,
   },
