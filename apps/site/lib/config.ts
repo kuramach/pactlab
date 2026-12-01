@@ -17,11 +17,6 @@ const schema = z.object({
    * Letters and digits only, since it is written into an HTML attribute.
    */
   NEXT_PUBLIC_CF_BEACON_TOKEN: z.string().regex(/^[A-Za-z0-9]{16,64}$/).optional(),
-  /**
-   * T-088, docs/runbooks/marketing.md. `on` publishes the three audience pages (/for/...): navigation,
-   * sitemap, llms.txt and indexing. Unset (the default): they build and open by direct URL, noindex.
-   */
-  SITE_MARKETING_PAGES: z.enum(['on', 'off']).default('off'),
   /** `on` opens the guide request form on those pages (the API's MARKETING_ENABLED must be on too). */
   MARKETING_ENABLED: z.enum(['on', 'off']).default('off'),
 });
@@ -31,7 +26,7 @@ export interface SiteConfig {
   loginUrl: string | null;
   /** The app's /signup: a new organization is created and picks its sign-in method. */
   signUpUrl: string | null;
-  /** mailto: link for pilot requests. */
+  /** mailto: link for demo requests (Book a demo). */
   contactHref: string | null;
   /** False on an environment's copy of the site: robots.txt disallows everything and pages carry noindex. */
   indexed: boolean;
@@ -41,8 +36,6 @@ export interface SiteConfig {
   analyticsToken: string | null;
   /** Where the reseller application form posts (T-093): the app's /partners/apply; null when the app's address is not set. */
   resellerApplyUrl: string | null;
-  /** T-088: the audience pages are published (in navigation, sitemap and llms.txt, and indexed). */
-  marketingPages: boolean;
   /** T-088: where the guide form posts (the app's /guides/request); null while marketing is off or the app's address is not set. */
   guideRequestUrl: string | null;
 }
@@ -54,7 +47,6 @@ export function siteConfig(source: Record<string, string | undefined> = process.
     NEXT_PUBLIC_CONTACT_EMAIL: blankToUndefined(source['NEXT_PUBLIC_CONTACT_EMAIL']),
     NEXT_PUBLIC_SITE_INDEXING: blankToUndefined(source['NEXT_PUBLIC_SITE_INDEXING']),
     NEXT_PUBLIC_CF_BEACON_TOKEN: blankToUndefined(source['NEXT_PUBLIC_CF_BEACON_TOKEN']),
-    SITE_MARKETING_PAGES: blankToUndefined(source['SITE_MARKETING_PAGES']),
     MARKETING_ENABLED: blankToUndefined(source['MARKETING_ENABLED']),
   });
   return {
@@ -67,7 +59,6 @@ export function siteConfig(source: Record<string, string | undefined> = process.
     assistantUrl: parsed.NEXT_PUBLIC_APP_URL ? new URL('/assistant', parsed.NEXT_PUBLIC_APP_URL).toString() : null,
     analyticsToken: parsed.NEXT_PUBLIC_CF_BEACON_TOKEN ?? null,
     resellerApplyUrl: parsed.NEXT_PUBLIC_APP_URL ? new URL('/partners/apply', parsed.NEXT_PUBLIC_APP_URL).toString() : null,
-    marketingPages: parsed.SITE_MARKETING_PAGES === 'on',
     guideRequestUrl: parsed.NEXT_PUBLIC_APP_URL && parsed.MARKETING_ENABLED === 'on' ? new URL('/guides/request', parsed.NEXT_PUBLIC_APP_URL).toString() : null,
   };
 }

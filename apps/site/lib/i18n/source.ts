@@ -8,7 +8,7 @@ import { en as enUi } from '../../messages/en/ui';
 /**
  * The English source of every page that exists in every language (ADR 0057).
  * Only what the translated pages show is here: the product-module pages,
- * pricing, trust, try, pilot and the legal pages stay in English.
+ * pricing, security, try, demo and the legal pages stay in English.
  */
 export const CONTENT_SOURCE = {
   tagline: content.TAGLINE,
@@ -31,7 +31,7 @@ export const CONTENT_SOURCE = {
   demos: content.DEMOS,
   carousel: content.CAROUSEL,
   nav: content.NAV,
-  aboutPages: content.ABOUT_PAGES,
+  resources: content.RESOURCES,
   /** Names and one-liners only: the module pages themselves are English. */
   modules: Object.fromEntries(content.MODULES.map((module) => [module.slug, { name: module.name, summary: module.summary }])) as Readonly<
     Record<string, { readonly name: string; readonly summary: string }>

@@ -1,5 +1,5 @@
 import { COMPARISONS, FAQS, GUIDES } from './answers';
-import { FLOW, INDUSTRIES, MODEL_ROUTING, MODULES, PLANS, PRICING, PRINCIPLES, SOURCES, TRUST } from './content';
+import { FLOW, INDUSTRIES, MODEL_ROUTING, MODULES, PLANS, PRICING, PRINCIPLES, SOURCES, SECURITY } from './content';
 import { RELEASED_INDUSTRY_SLUGS } from './industry-stories';
 import { absolute } from './seo';
 
@@ -31,7 +31,7 @@ export function siteSupportArticles(): SiteArticle[] {
     id: 'how-it-works:loop',
     kind: 'HOW_IT_WORKS',
     title: 'How Pactlab works: evidence in, defensible terms out',
-    url: absolute('/how-it-works'),
+    url: absolute('/product'),
     text: lines(
       'Pactlab connects the deal’s sources, drafts the findings, and leaves every decision to a named person — keeping the chain of evidence intact from first record to final term.',
       `${SOURCES.title}. ${SOURCES.body}`,
@@ -42,7 +42,7 @@ export function siteSupportArticles(): SiteArticle[] {
       features(PRINCIPLES.items),
     ),
   });
-  add({ id: 'how-it-works:model-routing', kind: 'HOW_IT_WORKS', title: MODEL_ROUTING.title, url: absolute('/how-it-works'), text: lines(MODEL_ROUTING.body, MODEL_ROUTING.providers, features(MODEL_ROUTING.items), MODEL_ROUTING.howItWorks.body) });
+  add({ id: 'how-it-works:model-routing', kind: 'HOW_IT_WORKS', title: MODEL_ROUTING.title, url: absolute('/product'), text: lines(MODEL_ROUTING.body, MODEL_ROUTING.providers, features(MODEL_ROUTING.items), MODEL_ROUTING.howItWorks.body) });
 
   for (const module of MODULES) {
     add({ id: `product:${module.slug}`, kind: 'PRODUCT', title: module.name, url: absolute(`/product/${module.slug}`), text: lines(module.summary, module.question, module.intro, features(module.features), `What you get: ${module.output}`) });
@@ -81,7 +81,7 @@ export function siteSupportArticles(): SiteArticle[] {
       text: lines(`${plan.name}: ${plan.audience}.`, plan.price ? `${plan.price} ${plan.cadence}.` : `Price: ${plan.cadence}.`, plan.alternatives.length ? `Also: ${plan.alternatives.join('; ')}.` : undefined, plan.includes),
     });
   }
-  add({ id: 'trust:overview', kind: 'TRUST', title: TRUST.title, url: absolute('/trust'), text: lines(TRUST.intro, features(TRUST.items)) });
+  add({ id: 'trust:overview', kind: 'TRUST', title: SECURITY.title, url: absolute('/security'), text: lines(SECURITY.intro, features(SECURITY.items)) });
   return articles;
 }
 

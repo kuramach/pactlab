@@ -44,6 +44,6 @@ export const faqs: Catalog['faqs'] = {
       { q: 'Quelles méthodes d’évaluation sont disponibles ?', a: 'Multiple d’ARR et flux de trésorerie actualisés pour le logiciel, plus les méthodes des packs là où le secteur l’exige : NOI et taux de capitalisation pour l’immobilier, EBITDA ajusté du mix payeurs pour les hôpitaux, et valorisation pré-money du tour pour les fondateurs qui lèvent des fonds. Chaque scénario enregistre ses hypothèses sous forme de version.' },
       { q: 'Pouvons-nous utiliser nos propres modèles de données ?', a: 'Les exports de facturation des systèmes courants se transposent par correspondance de colonnes dans le modèle standard de Pactlab, et chaque pack sectoriel publie un modèle CSV pour ses extraits, comme un état locatif ou un fichier de prêts.' },
     ],
-    related: [{ label: 'Comment ça marche' }, { label: 'Pactlab comparé aux logiciels d’évaluation' }, { label: 'Confiance et sécurité (en anglais)' }],
+    related: [{ label: 'Comment fonctionne Pactlab' }, { label: 'Pactlab comparé aux logiciels d’évaluation' }, { label: 'Sécurité (en anglais)' }],
   },
 };

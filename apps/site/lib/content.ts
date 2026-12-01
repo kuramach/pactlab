@@ -9,11 +9,12 @@ import { bpsPercent, PLAN_PRICES, US_BOOK, usd, usQuote } from './price-books';
 
 export type { IconName };
 
-export const TAGLINE = 'AI rigor. Human judgment.';
-/** Who it is for and what it is (T-120, Kumar 2026-11-11): audience, category and scope, everywhere the positioning appears. */
-export const DESCRIPTOR = 'The deal platform for private equity and corporate development';
+/** The one tagline (T-214 item 2): under the logo and in the home hero, nowhere else. */
+export const TAGLINE = 'Test the pact before you sign it.';
+/** The one positioning line (T-214 item 2): who it is for and what it is, everywhere the positioning appears. */
+export const DESCRIPTOR = 'Due diligence for buyers and sellers';
 export const POSITIONING =
-  'The deal platform for private equity and corporate development: manage and execute acquisitions end to end, with diligence, valuation, terms and closing in one place.';
+  'Due diligence for buyers and sellers: Pactlab checks a seller’s numbers against their own records, cites every finding, and turns what it finds into price and terms.';
 export const STORY = 'A pact is a promise. A lab is where promises get tested.';
 
 export interface Feature {
@@ -24,7 +25,7 @@ export interface Feature {
 
 export const HOME = {
   title: TAGLINE,
-  eyebrow: 'Deal management and execution for private equity and corporate development',
+  eyebrow: DESCRIPTOR,
   body: `${POSITIONING} Every number traces back to its source. Every conclusion is signed off by a person.`,
 };
 
@@ -253,7 +254,7 @@ export const PRINCIPLES = {
   ],
 } as const satisfies { title: string; body: string; items: readonly Feature[] };
 
-export const TRUST = {
+export const SECURITY = {
   title: 'Built for confidential deals',
   intro:
     'Diligence data is among the most sensitive a company holds. Pactlab enforces its controls in the database and on the server, not in the interface.',
@@ -316,6 +317,16 @@ export const PILOT = {
     { icon: 'Mail', title: 'Direct line', body: 'You work with the people building the product.' },
   ],
 } as const satisfies { title: string; body: string; includes: readonly Feature[] };
+
+/** Book a demo (T-214 items 1 and 2): the page behind the one primary button, at /demo (was /pilot). */
+export const DEMO = {
+  title: 'Book a demo',
+  headline: 'See your next deal in Pactlab.',
+  body: 'We show Pactlab on a synthetic deal in your industry, then talk about running it on a live one. Design partners run a live deal as a pilot.',
+  description: 'See Pactlab on a synthetic deal in your industry, and what a pilot on a live deal includes.',
+  includesTitle: 'What a pilot on a live deal includes',
+  includes: PILOT.includes,
+} as const;
 
 /* ------------------------------------------------------------------------ */
 /* Industries                                                                */
@@ -1296,23 +1307,31 @@ export function pactSlide(card: PactCard): Slide {
   };
 }
 
+/**
+ * The top bar (T-214 item 1, approved by Kumar 2026-12-01): five sections, then Log in and one Book a demo button.
+ * Product, Industries and Resources open menus; Resources has no page of its own, so its href is the menu's key only.
+ */
 export const NAV = [
   { href: '/product', label: 'Product' },
   { href: '/industries', label: 'Industries' },
-  { href: '/how-it-works', label: 'How it works' },
-  { href: '/case-studies', label: 'Case studies' },
-  { href: '/trust', label: 'Trust' },
   { href: '/pricing', label: 'Pricing' },
-  { href: '/try', label: 'Try it' },
-  { href: '/about', label: 'About' },
-  { href: '/pilot', label: 'Pilot' },
+  { href: '/security', label: 'Security' },
+  { href: '/resources', label: 'Resources' },
 ] as const;
 
-/** Pages under About. */
-export const ABOUT_PAGES = [
-  { href: '/about/story', label: 'The story of the pact', detail: 'Why a Roman handshake gave Pactlab its name.', icon: 'Handshake' },
-  { href: '/about/vision', label: 'Founder’s vision', detail: 'Price every asset. Protect every asset. Before, during and after the deal.', icon: 'Target' },
-  { href: '/trust', label: 'Security and trust', detail: 'How deal data is isolated, audited and protected on AWS.', icon: 'ShieldCheck' },
+/** The key of the Resources menu: a menu, not a page. */
+export const RESOURCES_MENU = '/resources';
+
+/** The Resources menu, and the Resources and Product groups of the footer. Every page here ships today. */
+export const RESOURCES = [
+  { href: '/try', label: 'Sample deals', detail: 'Open a synthetic deal and follow it from evidence to terms.', icon: 'Rocket' },
+  { href: '/case-studies', label: 'Case studies', detail: 'Real deals from the public record, every fact cited.', icon: 'History' },
+  { href: '/guides', label: 'Guides', detail: 'Checklists for the questions deal teams and founders ask.', icon: 'FileText' },
+  { href: '/faq', label: 'Questions and answers', detail: 'Answers for buyers, founders and advisors.', icon: 'MessagesSquare' },
+  { href: '/compare/valuation-software', label: 'Comparisons', detail: 'Pactlab beside valuation software, and beside Excel and Copilot.', icon: 'Scale' },
+  { href: '/connectors', label: 'Connectors', detail: 'Evidence pulled from the seller’s own systems.', icon: 'Plug' },
+  { href: '/api', label: 'API', detail: 'Your deals from your own tools and AI assistant.', icon: 'FileCode' },
+  { href: '/rinse', label: 'Pactlab Rinse', detail: 'A free desktop app that cleans deal documents before upload.', icon: 'FileCheck' },
 ] as const satisfies readonly { href: string; label: string; detail: string; icon: IconName }[];
 
 /** Words the brand never uses (`brand/BRAND.md`, Voice). */
@@ -1322,7 +1341,7 @@ export const BANNED_WORDS = ['revolutionary', 'game-changing', 'game changing', 
 export const PILLAR = 'AI diligence. Human instinct.';
 
 export const HERO = {
-  eyebrow: 'Deal management and execution for private equity and corporate development',
+  eyebrow: DESCRIPTOR,
   title: TAGLINE,
   body: `${POSITIONING} Every number traces back to its source. Every conclusion is signed off by a person.`,
 };
@@ -1545,7 +1564,7 @@ export const CAROUSEL: readonly Slide[] = [
     points: ['Every invoice, commit and clause read', 'Every claim cited to its source', 'Every decision signed by a person'],
     image: '/illustrations/slide-rigor.svg',
     imageAlt: 'Streams of evidence flowing into a reviewer’s approval check mark',
-    link: { href: '/how-it-works', label: 'See how it works' },
+    link: { href: '/product', label: 'See how it works' },
   },
   {
     id: 'deal-360',
@@ -1587,7 +1606,7 @@ export const CAROUSEL: readonly Slide[] = [
     points: ['Tenant isolation enforced in the database', 'Encrypted credentials and audited access', 'Source code never stored'],
     image: '/illustrations/slide-security.svg',
     imageAlt: 'A shield with a lock in front of a cloud',
-    link: { href: '/trust', label: 'How we protect deal data' },
+    link: { href: '/security', label: 'How we protect deal data' },
   },
   {
     id: 'assistant',
@@ -1623,7 +1642,7 @@ export function heroSlides(pacts: readonly Slide[], platforms: readonly Slide[] 
 /** Promotion bar above the header. */
 export const ANNOUNCEMENT = {
   text: 'Now onboarding design partners for live deals.',
-  link: { href: '/pilot', label: 'Request a pilot' },
+  link: { href: '/demo', label: 'Book a demo' },
 };
 
 /** The name: where "pact" comes from, and why a lab. */

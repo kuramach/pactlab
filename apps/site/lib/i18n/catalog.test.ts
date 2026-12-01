@@ -95,7 +95,10 @@ describe('locale routing (T-171)', () => {
     expect(localeHref('de', '/case-studies/kroger-albertsons')).toBe('/case-studies/kroger-albertsons');
     expect(localeHref('en', '/faq')).toBe('/faq');
     expect(localeHref('de', 'https://example.test/')).toBe('https://example.test/');
-    expect(isLocalizedPath('/about/vision/')).toBe(true);
+    expect(isLocalizedPath('/about/story/')).toBe(true);
+    // The Product page is translated (it absorbed How it works, T-214 item 6); its module pages stay English.
+    expect(localeHref('fr', '/product')).toBe('/fr/product');
+    expect(isLocalizedPath('/how-it-works')).toBe(false);
     expect(splitLocale('/ja/faq/')).toEqual({ locale: 'ja', path: '/faq' });
     expect(splitLocale('/de')).toEqual({ locale: 'de', path: '/' });
     expect(splitLocale('/faq/')).toEqual({ locale: 'en', path: '/faq' });

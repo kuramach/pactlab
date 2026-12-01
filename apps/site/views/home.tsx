@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { DemoButton, SampleLink } from '../components/cta';
 import { FeatureGrid } from '../components/features';
 import { Demos } from '../components/demos';
 import { HeroCarousel } from '../components/hero-carousel';
@@ -53,16 +54,6 @@ function slides(locale: Locale) {
   };
 }
 
-function PrimaryCta({ label }: { label: string }) {
-  const { contactHref } = siteConfig();
-  if (!contactHref) return null;
-  return (
-    <a href={contactHref} className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white transition-colors hover:bg-indigo hover:text-navy">
-      {label}
-    </a>
-  );
-}
-
 export function HomePage({ locale }: { locale: Locale }) {
   const { contactHref, signUpUrl } = siteConfig();
   const { content, ui, modules } = site(locale);
@@ -77,7 +68,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         slides={rotation}
         allPacts={allPacts}
         positioning={{ eyebrow: content.home.eyebrow, line: content.positioning }}
-        cta={contactHref ? { href: contactHref, label: ui.cta.requestPilot, countryLabel: ui.cta.country, language: HTML_LANG[locale] } : null}
+        cta={contactHref ? { href: contactHref, label: ui.cta.bookDemo, countryLabel: ui.cta.country, language: HTML_LANG[locale] } : null}
         words={ui.carousel}
       />
 
@@ -91,7 +82,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             </h2>
             <p className="text-lg leading-relaxed text-slate-text">{fill(words.valueBody, { story: content.story })}</p>
             <div className="flex flex-wrap items-center gap-4">
-              <Link href={href('/how-it-works')} className="inline-flex items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-navy hover:text-white">
+              <Link href={href('/product')} className="inline-flex items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-navy hover:text-white">
                 {words.seeHow}
               </Link>
               {signUpUrl ? (
@@ -184,7 +175,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             </h2>
             <p className="mt-3 text-lg text-white/80">{words.bandBody}</p>
           </div>
-          <Link href={href('/how-it-works')} className="inline-flex items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-white">
+          <Link href={href('/product')} className="inline-flex items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-white">
             {words.bandLink}
           </Link>
         </div>
@@ -234,7 +225,7 @@ export function HomePage({ locale }: { locale: Locale }) {
               {founder.name}, {founder.role}
             </p>
             <div className="flex flex-wrap gap-x-6 gap-y-2">
-              <Link href={href('/about/vision')} className="font-semibold text-indigo-ink underline-offset-4 hover:underline">
+              <Link href={href('/about')} className="font-semibold text-indigo-ink underline-offset-4 hover:underline">
                 {words.readVision}
               </Link>
               <a href={founder.linkedin} target="_blank" rel="noopener noreferrer" className="font-semibold text-indigo-ink underline-offset-4 hover:underline">
@@ -255,10 +246,8 @@ export function HomePage({ locale }: { locale: Locale }) {
             <p className="mt-3 text-lg text-slate-text">{closing.body}</p>
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <PrimaryCta label={ui.shell.talkToUs} />
-            <Link href={href('/pilot')} className="font-semibold text-indigo-ink underline-offset-4 hover:underline">
-              {ui.cta.pilotIncludes}
-            </Link>
+            <DemoButton locale={locale} className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white transition-colors hover:bg-indigo hover:text-navy" />
+            <SampleLink locale={locale} />
           </div>
         </div>
       </section>

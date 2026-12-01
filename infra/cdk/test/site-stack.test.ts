@@ -166,7 +166,16 @@ const LOCALES: EdgeLocales = {
   prefixes: ['de', 'fr', 'ja'],
   published: ['de', 'fr', 'ja'],
   countries: { DE: 'de', AT: 'de', CH: 'de', FR: 'fr', BE: 'fr', JP: 'ja', CA: 'en', AU: 'en' },
-  entryPaths: ['/', '/how-it-works', '/guides', '/faq', '/industries', '/about', '/case-studies'],
+  entryPaths: ['/', '/product', '/guides', '/faq', '/industries', '/about', '/case-studies'],
+  redirects: {
+    '/how-it-works': '/product/',
+    '/de/how-it-works': '/de/product/',
+    '/trust': '/security/',
+    '/de/trust': '/security/',
+    '/pilot': '/demo/',
+    '/about/vision': '/about/',
+    '/ja/about/vision': '/ja/about/',
+  },
 };
 
 type EdgeRequest = { uri: string; method: string; headers: Record<string, { value: string }>; cookies: Record<string, { value: string }>; querystring: Record<string, { value: string; multiValue?: { value: string }[] }> };
@@ -193,7 +202,7 @@ describe('site language routing at the edge (T-171)', () => {
     expect(redirectOf(route(request('/', { country: 'CH' })))).toEqual({ status: 302, location: '/de/' });
     expect(redirectOf(route(request('/faq/', { country: 'FR' })))).toEqual({ status: 302, location: '/fr/faq/' });
     expect(redirectOf(route(request('/industries', { country: 'BE' })))).toEqual({ status: 302, location: '/fr/industries/' });
-    expect(redirectOf(route(request('/how-it-works/', { country: 'JP' })))).toEqual({ status: 302, location: '/ja/how-it-works/' });
+    expect(redirectOf(route(request('/product/', { country: 'JP' })))).toEqual({ status: 302, location: '/ja/product/' });
   });
 
   it('keeps the query string', () => {
@@ -241,6 +250,25 @@ describe('site language routing at the edge (T-171)', () => {
     expect(respond({ ...returning, response: response() }).cookies).toEqual({});
     expect(respond({ ...request('/'), response: response() }).cookies).toEqual({});
     expect(respond({ ...request('/', { country: 'XX1' }), response: response() }).cookies).toEqual({});
+  });
+
+  it('answers a moved page with a permanent 301 in every language, query kept, before any language redirect', () => {
+    expect(redirectOf(route(request('/how-it-works')))).toEqual({ status: 301, location: '/product/' });
+    expect(redirectOf(route(request('/how-it-works/')))).toEqual({ status: 301, location: '/product/' });
+    expect(redirectOf(route(request('/de/how-it-works/')))).toEqual({ status: 301, location: '/de/product/' });
+    expect(redirectOf(route(request('/trust/', { country: 'DE' })))).toEqual({ status: 301, location: '/security/' });
+    expect(redirectOf(route(request('/de/trust')))).toEqual({ status: 301, location: '/security/' });
+    expect(redirectOf(route(request('/pilot/', { method: 'HEAD' })))).toEqual({ status: 301, location: '/demo/' });
+    expect(redirectOf(route(request('/ja/about/vision/')))).toEqual({ status: 301, location: '/ja/about/' });
+    expect(redirectOf(route(request('/how-it-works/', { query: { utm_source: { value: 'news' } } })))?.location).toBe('/product/?utm_source=news');
+    // The new address is served, not redirected again (no loop).
+    expect(redirectOf(route(request('/product/')))).toBeNull();
+    expect(redirectOf(route(request('/security/')))).toBeNull();
+    // A page below a moved one is not moved with it.
+    expect(redirectOf(route(request('/trust/extra/')))).toBeNull();
+    // An older build without the list moves nothing.
+    expect(redirectOf(viewerRequest(NO_LOCALES)(request('/how-it-works/')))).toBeNull();
+    expect(redirectOf(viewerRequest({ ...LOCALES, redirects: undefined } as unknown as EdgeLocales)(request('/trust/')))).toBeNull();
   });
 
   it('reads the language configuration from the static export, and routes nothing without it', () => {

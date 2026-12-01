@@ -57,7 +57,7 @@ test('a missing page offers the five main pages @smoke', async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
   const main = page.getByRole('navigation', { name: 'Main pages' });
-  for (const name of ['Product', 'Industries', 'How it works', 'Pricing', 'Trust']) await expect(main.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
+  for (const name of ['Product', 'Industries', 'Pricing', 'Security', 'Sample deals']) await expect(main.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
   await main.getByRole('link', { name: /^Pricing/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Priced per deal. Unlimited users.' })).toBeVisible();
 });
@@ -103,7 +103,7 @@ test.describe('colour contrast, by axe (WCAG 2 AA) @regression', () => {
   for (const viewport of [PHONE, { width: 1440, height: 900 }]) {
     test.describe(`at ${viewport.width} px`, () => {
       test.use({ viewport });
-      for (const path of ['/', '/pricing/', '/industries/', '/industries/hotels/', '/how-it-works/', '/api/', '/trust/', '/try/', '/de/', '/fr/faq/', '/ja/industries/software-saas/', '/no-such-page/']) {
+      for (const path of ['/', '/pricing/', '/industries/', '/industries/hotels/', '/product/', '/api/', '/security/', '/try/', '/de/', '/fr/faq/', '/ja/industries/software-saas/', '/no-such-page/']) {
         test(path, async ({ page }) => {
           await page.goto(path);
           // Contrast is read on what settles: a slide fading in (600 ms) blends its colours while it moves.
@@ -113,6 +113,44 @@ test.describe('colour contrast, by axe (WCAG 2 AA) @regression', () => {
           expect(failures).toEqual([]);
         });
       }
+    });
+  }
+});
+
+test.describe('navigation and moved pages (T-214b) @smoke', () => {
+  test('the top bar has five sections, Log in and one Book a demo button; Resources opens a menu', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const bar = page.getByRole('navigation', { name: 'Primary' });
+    for (const name of ['Pricing', 'Security']) await expect(bar.getByRole('link', { name, exact: true })).toBeVisible();
+    for (const name of ['Product', 'Industries', 'Resources']) await expect(bar.getByText(name, { exact: true }).first()).toBeVisible();
+    await expect(bar.getByRole('link', { name: 'Book a demo', exact: true })).toBeVisible();
+    await expect(bar.getByRole('link', { name: 'Sign up', exact: true })).toHaveCount(0);
+    await bar.getByText('Resources', { exact: true }).first().click();
+    await bar.getByRole('link', { name: /^Sample deals/ }).click();
+    await expect(page).toHaveURL('/try/');
+  });
+
+  test('the footer is in five groups', async ({ page }) => {
+    await page.goto('/');
+    const footer = page.getByRole('contentinfo');
+    for (const name of ['Product', 'Industries', 'Company', 'Resources', 'Legal']) await expect(footer.getByRole('navigation', { name, exact: true })).toBeVisible();
+  });
+
+  for (const { from, to, heading } of [
+    { from: '/how-it-works/', to: '/product/', heading: 'How Pactlab works' },
+    { from: '/trust/', to: '/security/', heading: 'Built for confidential deals' },
+    { from: '/pilot/', to: '/demo/', heading: 'See your next deal in Pactlab.' },
+    { from: '/about/vision/', to: '/about/', heading: 'An excellent business, at the right price. Then keep what you paid for.' },
+    { from: '/de/how-it-works/', to: '/de/product/', heading: 'So funktioniert Pactlab' },
+  ]) {
+    test(`${from} moves permanently to ${to}`, async ({ page }) => {
+      const response = await page.request.get(from, { maxRedirects: 0 });
+      expect(response.status()).toBe(301);
+      expect(response.headers()['location']).toBe(to);
+      await page.goto(from);
+      await expect(page).toHaveURL(to);
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
     });
   }
 });

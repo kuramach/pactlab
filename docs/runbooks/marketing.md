@@ -22,7 +22,6 @@ Everything is built and **switched off** (Kumar, 2026-11-29: "build it and not s
 | `MARKETING_POSTAL_ADDRESS` | API (`service.marketing.postalAddress`) | One line, 10–300 characters | Nurture email may be sent; it is printed in every one (CAN-SPAM) |
 | `SITE_ORIGIN` | API | URL; defaults to the site beside the app (`app.<host>` → `<host>`) | Where download and "Run a pact" links point |
 | `MARKETING_ENABLED` | Site build | `on` / `off` (default) | The form is shown (needs `NEXT_PUBLIC_APP_URL` too) |
-| `SITE_MARKETING_PAGES` | Site build | `on` / `off` (default) | The audience pages are published |
 
 An unknown value stops the API at startup (`apps/api/src/leads/marketing-config.ts`) and fails the site build (`apps/site/lib/config.ts`). Until `packages/config` lists the API's two, they are read directly, like `SUPPORT_TEAM_EMAIL`, and are not in `.env.example`; locally, put them in your `.env` by hand.
 
@@ -48,7 +47,7 @@ Do these in order; each step has its check. Stop at any step to keep the rest of
    *Check:* Admin → Leads shows *Guide requests: on* and *Nurture email: on*.
 5. **Show the form on the site.** The site workflow (`.github/workflows/site.yml`) passes repository variables into the build; add `MARKETING_ENABLED: ${{ vars.SITE_MARKETING_ENABLED }}` to its `env` (a one-line change, not yet made: it is outside T-088's paths), set the variable `SITE_MARKETING_ENABLED=on`, and run the site workflow.
    *Check:* on `/for/founders/`, ask for the guide with your own address: the confirmation arrives, **Confirm and download** gives the PDF and "Run a pact", and within 10 minutes the first nurture email arrives with the postal address, an unsubscribe link, and (in Gmail, "Unsubscribe" beside the sender) the one-click header. Unsubscribe; Admin → Leads counts one *Unsubscribed*.
-6. **Publish the pages:** as step 5, add `SITE_MARKETING_PAGES: ${{ vars.SITE_MARKETING_PAGES }}` to the workflow's `env`, set `SITE_MARKETING_PAGES=on`, run the site workflow.
+6. **The pages are already published** (T-214 item 22, 2026-12-01): `/for/…` are in the footer, the sitemap and `llms.txt`, and indexed. The `SITE_MARKETING_PAGES` switch is gone; until step 5 the guide section says the guide is not open yet.
    *Check:* the three pages are in `https://pactlab.ai/sitemap.xml` and `https://pactlab.ai/llms.txt`, listed in the footer, and no longer carry `noindex`.
 7. **Start the routine:** [docs/growth/ops.md](../growth/ops.md), week 1 of [docs/growth/calendar.md](../growth/calendar.md).
 

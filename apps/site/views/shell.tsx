@@ -5,9 +5,10 @@ import { HelpLauncher } from '../components/help-launcher';
 import { SiteFooter } from '../components/site-footer';
 import { SiteHeader, type Menus } from '../components/site-header';
 import { siteConfig } from '../lib/config';
-import { industryArt } from '../lib/content';
+import { DEMO_PATH } from '../components/cta';
+import { industryArt, RESOURCES_MENU } from '../lib/content';
 import { site } from '../lib/i18n/catalog';
-import { HTML_LANG, isPublishedLocale, OG_LOCALE, PUBLISHED_LOCALES, type Locale } from '../lib/i18n/locales';
+import { HTML_LANG, isPublishedLocale, localeHref, OG_LOCALE, PUBLISHED_LOCALES, type Locale } from '../lib/i18n/locales';
 import { absolute, jsonLdScript, organizationJsonLd } from '../lib/seo';
 import '../app/globals.css';
 
@@ -74,19 +75,17 @@ function menus(locale: Locale): Menus {
         image: industryArt(industry.slug),
       })),
     },
-    '/about': {
-      title: content.nav.find((item) => item.href === '/about')?.label ?? 'About',
-      items: content.aboutPages.map((page) => ({ href: page.href, label: page.label, detail: page.detail, icon: page.icon })),
+    [RESOURCES_MENU]: {
+      title: content.nav.find((item) => item.href === RESOURCES_MENU)?.label ?? ui.footer.resources,
+      items: content.resources.map((page) => ({ href: page.href, label: page.label, detail: page.detail, icon: page.icon })),
+      hub: false,
     },
   };
 }
 
 /** The document for one language: `<html lang>`, header with the language switcher, footer and organization JSON-LD. */
-/** The top bar keeps the main sections only; everything else (case studies, trust, pilot, about, try it…) is in the footer (Kumar, 2026-11-27). */
-const TOP_NAV: readonly string[] = ['/product', '/industries', '/how-it-works', '/pricing'];
-
 export function SiteShell({ locale, children }: { locale: Locale; children: ReactNode }) {
-  const { loginUrl, signUpUrl, contactHref, assistantUrl, analyticsToken } = siteConfig();
+  const { loginUrl, contactHref, assistantUrl, analyticsToken } = siteConfig();
   const { content, ui } = site(locale);
   return (
     <html lang={HTML_LANG[locale]} className={manrope.variable}>
@@ -99,11 +98,16 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
         </a>
         <SiteHeader
           loginUrl={loginUrl}
-          signUpUrl={signUpUrl}
-          contactHref={contactHref}
+          demo={{
+            href: contactHref ?? localeHref(locale, DEMO_PATH),
+            label: ui.cta.bookDemo,
+            email: contactHref !== null,
+            countryLabel: ui.cta.country,
+            language: HTML_LANG[locale],
+          }}
           locale={locale}
           words={ui.shell}
-          nav={content.nav.filter((item) => TOP_NAV.includes(item.href))}
+          nav={content.nav}
           menus={menus(locale)}
           announcement={content.announcement}
           tagline={content.tagline}

@@ -17,9 +17,9 @@ describe('home hero video (T-130)', () => {
   });
 
   it('keeps the live hero copy over the video, word for word', () => {
-    expect(ANNOUNCEMENT).toEqual({ text: 'Now onboarding design partners for live deals.', link: { href: '/pilot', label: 'Request a pilot' } });
-    expect(HOME.eyebrow).toBe('Deal management and execution for private equity and corporate development');
-    expect(POSITIONING).toBe('The deal platform for private equity and corporate development: manage and execute acquisitions end to end, with diligence, valuation, terms and closing in one place.');
-    expect(TAGLINE).toBe('AI rigor. Human judgment.');
+    expect(ANNOUNCEMENT).toEqual({ text: 'Now onboarding design partners for live deals.', link: { href: '/demo', label: 'Book a demo' } });
+    expect(HOME.eyebrow).toBe('Due diligence for buyers and sellers');
+    expect(POSITIONING).toBe('Due diligence for buyers and sellers: Pactlab checks a seller’s numbers against their own records, cites every finding, and turns what it finds into price and terms.');
+    expect(TAGLINE).toBe('Test the pact before you sign it.');
   });
 });

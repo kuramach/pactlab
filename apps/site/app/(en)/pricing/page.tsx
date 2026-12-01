@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { CtaBand, PilotButton, SignUpLink } from '../../../components/cta';
+import { CtaBand, DemoButton, SignUpLink } from '../../../components/cta';
 import { FeatureGrid } from '../../../components/features';
 import { Icon, IconTile } from '../../../components/icon';
 import { PageHero, Section } from '../../../components/page-hero';
@@ -20,7 +20,7 @@ export default function PricingPage() {
       <PageHero eyebrow="Pricing" title={PRICING.title} body={PRICING.body} icon="Receipt">
         <div className="flex flex-wrap gap-4">
           <SignUpLink tone="dark" />
-          <PilotButton />
+          <DemoButton />
         </div>
       </PageHero>
       <Section title="Plans">

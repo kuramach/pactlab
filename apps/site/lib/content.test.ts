@@ -21,19 +21,17 @@ function routeExists(href: string): boolean {
 }
 
 describe('brand voice', () => {
-  it('uses the chosen tagline and descriptor', () => {
-    expect(content.TAGLINE).toBe('AI rigor. Human judgment.');
-    expect(content.DESCRIPTOR).toBe('The deal platform for private equity and corporate development');
+  it('uses one tagline and one positioning line (T-214 item 2)', () => {
+    expect(content.TAGLINE).toBe('Test the pact before you sign it.');
+    expect(content.DESCRIPTOR).toBe('Due diligence for buyers and sellers');
   });
 
-  it('says who it is for and that it runs the whole deal, first, wherever it is positioned (T-120)', () => {
-    for (const copy of [content.HOME.eyebrow, content.HERO.eyebrow, content.POSITIONING]) {
-      expect(copy.toLowerCase()).toContain('private equity');
-      expect(copy.toLowerCase()).toContain('corporate development');
-    }
+  it('says who it is for and what it does, first, wherever it is positioned (T-120, T-214 item 2)', () => {
+    for (const copy of [content.HOME.eyebrow, content.HERO.eyebrow]) expect(copy).toBe(content.DESCRIPTOR);
+    expect(content.POSITIONING.startsWith(content.DESCRIPTOR)).toBe(true);
     for (const copy of [content.HOME.body, content.HERO.body]) {
       expect(copy.startsWith(content.POSITIONING)).toBe(true);
-      for (const stage of ['diligence', 'valuation', 'terms', 'closing']) expect(copy).toContain(stage);
+      for (const word of ['diligence', 'buyers', 'sellers', 'price', 'terms']) expect(copy).toContain(word);
     }
     expect(JSON.stringify([content.HOME, content.HERO])).not.toMatch(/software and saas acquisitions/i);
   });
@@ -115,7 +113,8 @@ describe('navigation', () => {
   it('every nav, module and industry link has a page', () => {
     const hrefs = [
       '/',
-      ...content.NAV.map((item) => item.href),
+      ...content.NAV.map((item) => item.href).filter((href) => href !== content.RESOURCES_MENU),
+      ...content.RESOURCES.map((item) => item.href),
       ...content.MODULES.map((module) => `/product/${module.slug}`),
       ...PUBLISHED_INDUSTRIES.map((industry) => `/industries/${industry.slug}`),
     ];
@@ -145,8 +144,8 @@ describe('navigation', () => {
 
 describe('siteConfig', () => {
   it('hides calls to action that are not configured', () => {
-    expect(siteConfig({})).toEqual({ loginUrl: null, signUpUrl: null, contactHref: null, indexed: true, assistantUrl: null, analyticsToken: null, resellerApplyUrl: null, marketingPages: false, guideRequestUrl: null });
-    expect(siteConfig({ NEXT_PUBLIC_APP_URL: ' ', NEXT_PUBLIC_CONTACT_EMAIL: '' })).toEqual({ loginUrl: null, signUpUrl: null, contactHref: null, indexed: true, assistantUrl: null, analyticsToken: null, resellerApplyUrl: null, marketingPages: false, guideRequestUrl: null });
+    expect(siteConfig({})).toEqual({ loginUrl: null, signUpUrl: null, contactHref: null, indexed: true, assistantUrl: null, analyticsToken: null, resellerApplyUrl: null, guideRequestUrl: null });
+    expect(siteConfig({ NEXT_PUBLIC_APP_URL: ' ', NEXT_PUBLIC_CONTACT_EMAIL: '' })).toEqual({ loginUrl: null, signUpUrl: null, contactHref: null, indexed: true, assistantUrl: null, analyticsToken: null, resellerApplyUrl: null, guideRequestUrl: null });
   });
 
   it('builds sign-in and mailto links when configured', () => {
@@ -158,16 +157,14 @@ describe('siteConfig', () => {
       assistantUrl: 'https://app.example.test/assistant',
       analyticsToken: null,
       resellerApplyUrl: 'https://app.example.test/partners/apply',
-      marketingPages: false,
       guideRequestUrl: null,
     });
   });
 
-  it('keeps the audience pages unpublished and the guide form closed until each switch is on (T-088)', () => {
-    expect(siteConfig({ SITE_MARKETING_PAGES: 'on' }).marketingPages).toBe(true);
+  it('keeps the guide form closed until marketing is switched on (T-088)', () => {
     expect(siteConfig({ MARKETING_ENABLED: 'on' }).guideRequestUrl).toBeNull();
     expect(siteConfig({ NEXT_PUBLIC_APP_URL: 'https://app.example.test', MARKETING_ENABLED: 'on' }).guideRequestUrl).toBe('https://app.example.test/guides/request');
-    expect(() => siteConfig({ SITE_MARKETING_PAGES: 'yes' })).toThrow();
+    expect(() => siteConfig({ MARKETING_ENABLED: 'yes' })).toThrow();
   });
 
   it('turns on Cloudflare Web Analytics only with a well-formed token (T-085)', () => {
@@ -331,7 +328,7 @@ describe('new features and pricing (2026-11-09)', () => {
     expect(content.MODULES.map((module) => module.slug)).toEqual(['revenue', 'technology', 'delivery', 'documents', 'findings', 'valuation', 'close', 'reports', 'assistant']);
     expect(content.CAROUSEL.map((slide) => slide.id)).toContain('assistant');
     expect(existsSync(join(APP, '../../public/illustrations/slide-assistant.svg'))).toBe(true);
-    expect(content.TRUST.items.map((item) => item.title)).toContain('Passkeys');
+    expect(content.SECURITY.items.map((item) => item.title)).toContain('Passkeys');
   });
 
   it('shows the price book (ADR 0025, T-177 addendum), with Firm and Enterprise on request', () => {
@@ -358,7 +355,7 @@ describe('try it with synthetic data (2026-11-13)', async () => {
       expect(trySteps(pack).length).toBeGreaterThanOrEqual(6);
       expect(routeExists(`/try/${pack.slug}`) || existsSync(join(APP, 'try', '[slug]', 'page.tsx'))).toBe(true);
     }
-    expect(content.NAV.map((item) => item.href)).toContain('/try');
+    expect(content.RESOURCES.map((item) => item.href)).toContain('/try');
   });
 });
 

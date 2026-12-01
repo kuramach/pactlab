@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import * as content from './content';
 import { describe, expect, it } from 'vitest';
 import { site } from './i18n/catalog';
 import { isLocalizedPath, LOCALES } from './i18n/locales';
@@ -28,6 +29,7 @@ describe('the connectors page', () => {
   it('is linked from the multifamily industry page and the footer', () => {
     const industries = readFileSync(join(import.meta.dirname, '../views/industries.tsx'), 'utf8');
     expect(industries).toMatch(/industry\.slug === 'multifamily'[\s\S]*href\('\/connectors'\)/);
-    expect(readFileSync(join(import.meta.dirname, '../components/site-footer.tsx'), 'utf8')).toContain("href('/connectors')");
+    expect(readFileSync(join(import.meta.dirname, '../components/site-footer.tsx'), 'utf8')).toMatch(/PRODUCT_RESOURCES = \[[^\]]*'\/connectors'/);
+    expect(content.RESOURCES.map((page) => page.href)).toContain('/connectors');
   });
 });

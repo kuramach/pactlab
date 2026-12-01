@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Breadcrumbs } from '../components/breadcrumbs';
-import { CtaBand, PilotButton, SignUpLink } from '../components/cta';
+import { CtaBand, DemoButton, SampleLink } from '../components/cta';
 import { FeatureGrid } from '../components/features';
 import { Icon, ModuleMark } from '../components/icon';
 import { PageHero, Section } from '../components/page-hero';
@@ -123,8 +123,8 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
               {planned ? <p className="max-w-md text-sm text-white/70">{content.plannedNote}</p> : null}
             </div>
             <div className="flex flex-wrap items-center gap-4">
-              <PilotButton locale={locale} label={planned ? ui.cta.designPartner : ui.cta.requestPilot} />
-              {planned ? null : <SignUpLink tone="dark" locale={locale} />}
+              <DemoButton locale={locale} {...(planned ? { label: ui.cta.designPartner } : {})} />
+              {planned ? null : <SampleLink tone="dark" locale={locale} />}
             </div>
           </div>
           <div className="rounded-3xl bg-white p-3 shadow-2xl shadow-black/30">
@@ -319,7 +319,7 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
         title={planned ? fill(words.buyingIn, { name: industry.name }) : content.pilot.title}
         body={planned ? words.designPartners : content.pilot.body}
         locale={locale}
-        {...(planned ? { label: ui.shell.talkToUs } : {})}
+        {...(planned ? { label: ui.cta.designPartner } : {})}
       />
     </>
   );
