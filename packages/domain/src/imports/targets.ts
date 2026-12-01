@@ -55,6 +55,13 @@ export const IMPORT_TARGETS = [
   'CLINICS_CODING_SUMMARY',
   'CLINICS_SERVICE_LINES',
   'CLINICS_REFERRALS',
+  'DENTAL_PRODUCTION',
+  'DENTAL_COLLECTIONS',
+  'DENTAL_PATIENT_BASE',
+  'DENTAL_ASSOCIATES',
+  'DENTAL_COMPLIANCE',
+  'STRUCTURE_REGISTER',
+  'STRUCTURE_OWNERSHIP_REGIME',
   'HOSPITALS_CENSUS',
   'HOSPITALS_PAYER_MIX',
   'HOSPITALS_COST_REPORT',
@@ -1301,6 +1308,185 @@ export const CLINICS_REFERRALS: TargetDefinition = {
   ],
 };
 
+/**
+ * The dental practice variant of small clinics (T-210): gross production by month, site and pseudonymous
+ * provider, with the provider's role — the owner dentist, associates and hygiene are split from it, and
+ * production per clinical day and per operatory recomputed. Never a name, a licence number or pay (rule 7).
+ */
+export const DENTAL_PRODUCTION: TargetDefinition = {
+  target: 'DENTAL_PRODUCTION',
+  label: 'Dental production by provider',
+  fileName: 'dental-production.csv',
+  people: 'PSEUDONYMOUS',
+  refusesPeopleColumns: true,
+  evidenceType: 'dental.production_month',
+  recordIdField: 'month',
+  recordIdFields: ['month', 'site', 'provider_ref'],
+  observedAtFields: [],
+  fields: [
+    { name: 'month', label: 'Month', kind: 'text', required: true, hint: 'YYYY-MM.' },
+    { name: 'site', label: 'Site', kind: 'text', required: true, hint: 'The practice location.' },
+    { name: 'provider_ref', label: 'Provider reference', kind: 'text', required: true, hint: 'A pseudonymous reference such as D-02 or H-05 — never a name or licence number.' },
+    { name: 'provider_role', label: 'Role', kind: 'code', required: true, hint: 'owner (a selling or owner dentist), associate (an employed or contracted dentist) or hygienist.' },
+    { name: 'gross_production', label: 'Gross production', kind: 'money', required: true, hint: `Procedures completed in the month at the practice’s full fee, before PPO write-offs and adjustments. ${IN_BASE_CURRENCY}` },
+    { name: 'clinical_days', label: 'Clinical days', kind: 'decimal', required: false, hint: 'Days the provider saw patients in the month (a count).' },
+  ],
+};
+
+/**
+ * Dental (T-210): production, adjustments and collections by month and payer — the PPO economics. The
+ * write-off rate (adjustments ÷ gross production), the collection ratio and the payer mix across PPO plans,
+ * fee-for-service and Medicaid are recomputed from it. Payers and plans, never patients.
+ */
+export const DENTAL_COLLECTIONS: TargetDefinition = {
+  target: 'DENTAL_COLLECTIONS',
+  label: 'Dental collections by payer',
+  fileName: 'dental-collections.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'dental.collections_month',
+  recordIdField: 'month',
+  recordIdFields: ['month', 'payer'],
+  observedAtFields: [],
+  fields: [
+    { name: 'month', label: 'Month', kind: 'text', required: true, hint: 'YYYY-MM.' },
+    { name: 'payer', label: 'Payer or plan', kind: 'text', required: true, hint: 'The PPO plan whose fee schedule applies, the Medicaid programme, or "Fee for service"; never a patient.' },
+    { name: 'payer_class', label: 'Payer class', kind: 'code', required: true, hint: 'ppo, fee_for_service, medicaid or other.' },
+    { name: 'gross_production', label: 'Gross production', kind: 'money', required: true, hint: `Production billed to this payer at the practice’s full fee. ${IN_BASE_CURRENCY}` },
+    { name: 'adjustments', label: 'Adjustments and write-offs', kind: 'money', required: true, hint: `Contractual write-offs to the plan’s fee schedule and other adjustments, as a positive amount. ${IN_BASE_CURRENCY}` },
+    { name: 'collected', label: 'Collected', kind: 'money', required: true, hint: `Cash collected from the payer and its patients in the month. ${IN_BASE_CURRENCY}` },
+  ],
+};
+
+/**
+ * Dental (T-210): the patient base by month and site, as the practice-management system reports it —
+ * active patients (seen within 18 months), new patients, hygiene recall and reappointment, and the
+ * operatories in use. Counts only; no patient detail.
+ */
+export const DENTAL_PATIENT_BASE: TargetDefinition = {
+  target: 'DENTAL_PATIENT_BASE',
+  label: 'Patient base and hygiene recall',
+  fileName: 'dental-patient-base.csv',
+  people: 'AGGREGATE',
+  refusesPeopleColumns: true,
+  evidenceType: 'dental.patient_month',
+  recordIdField: 'month',
+  recordIdFields: ['month', 'site'],
+  observedAtFields: [],
+  fields: [
+    { name: 'month', label: 'Month', kind: 'text', required: true, hint: 'YYYY-MM.' },
+    { name: 'site', label: 'Site', kind: 'text', required: true, hint: 'The practice location.' },
+    { name: 'active_patients', label: 'Active patients', kind: 'decimal', required: true, hint: 'Patients seen within the last 18 months, at month end (a count).' },
+    { name: 'new_patients', label: 'New patients', kind: 'decimal', required: false, hint: 'First visits in the month (a count).' },
+    { name: 'recall_due', label: 'Hygiene recalls due', kind: 'decimal', required: false, hint: 'Patients due a hygiene recall in the month (a count).' },
+    { name: 'recall_kept', label: 'Hygiene recalls kept', kind: 'decimal', required: false, hint: 'Of those, recalls seen in the month (a count).' },
+    { name: 'hygiene_visits', label: 'Hygiene visits', kind: 'decimal', required: false, hint: 'Hygiene appointments completed in the month (a count).' },
+    { name: 'reappointed', label: 'Reappointed', kind: 'decimal', required: false, hint: 'Of those, patients who left with their next hygiene appointment booked (a count).' },
+    { name: 'operatories', label: 'Operatories', kind: 'decimal', required: false, hint: 'Operatories (treatment rooms) in use at the site (a count).' },
+  ],
+};
+
+/**
+ * Dental (T-210): the associate register — each dentist and hygienist by pseudonymous reference, when they
+ * started, and what retains them (an employment agreement, equity, an earnout, a non-compete), with its end
+ * date. The instruments' pay terms are never part of it (rule 7).
+ */
+export const DENTAL_ASSOCIATES: TargetDefinition = {
+  target: 'DENTAL_ASSOCIATES',
+  label: 'Associate register',
+  fileName: 'dental-associates.csv',
+  people: 'PSEUDONYMOUS',
+  refusesPeopleColumns: true,
+  evidenceType: 'dental.associate',
+  recordIdField: 'provider_ref',
+  observedAtFields: [],
+  fields: [
+    { name: 'provider_ref', label: 'Provider reference', kind: 'text', required: true, hint: 'The production export’s pseudonymous reference such as D-02.' },
+    { name: 'provider_role', label: 'Role', kind: 'code', required: true, hint: 'owner, associate or hygienist.' },
+    { name: 'site', label: 'Site', kind: 'text', required: false, hint: 'The location they mostly work from.' },
+    { name: 'started_on', label: 'Started', kind: 'date', required: false, hint: 'When they joined the practice.' },
+    { name: 'retention_instrument', label: 'Retention instrument', kind: 'code', required: false, hint: 'none, employment_agreement, equity, earnout, non_compete or retention_agreement. Several: separate with a semicolon. Not the pay terms.' },
+    { name: 'instrument_ends_on', label: 'Instrument ends', kind: 'date', required: false, hint: 'When the retention instrument ends or can be terminated without cause; blank when it does not.' },
+  ],
+};
+
+/**
+ * Dental (T-210): each dentist's malpractice cover and state dental board standing, by pseudonymous
+ * reference, as the board's public lookup and the carrier's certificate record them. The board's action
+ * itself is read only as recorded (none, public action, pending), never assessed.
+ */
+export const DENTAL_COMPLIANCE: TargetDefinition = {
+  target: 'DENTAL_COMPLIANCE',
+  label: 'Malpractice cover and board standing',
+  fileName: 'dental-compliance.csv',
+  people: 'PSEUDONYMOUS',
+  refusesPeopleColumns: true,
+  evidenceType: 'dental.dentist_compliance',
+  recordIdField: 'provider_ref',
+  observedAtFields: [],
+  fields: [
+    { name: 'provider_ref', label: 'Provider reference', kind: 'text', required: true, hint: 'The production export’s pseudonymous reference such as D-02.' },
+    { name: 'state', label: 'State', kind: 'text', required: true, hint: 'The state whose dental board licenses them.' },
+    { name: 'malpractice_cover', label: 'Malpractice cover', kind: 'code', required: true, hint: 'yes or no, as the carrier’s certificate records it.' },
+    { name: 'malpractice_ends_on', label: 'Cover ends', kind: 'date', required: false, hint: 'The policy period’s end date on the certificate.' },
+    { name: 'board_actions', label: 'Board actions', kind: 'code', required: true, hint: 'none, public_action or pending, as the state dental board’s public lookup records it.' },
+    { name: 'board_checked_on', label: 'Board checked', kind: 'date', required: false, hint: 'When the board’s lookup was read.' },
+  ],
+};
+
+/**
+ * Two-entity structure evidence (T-210; written for any pack whose buyer cannot own the licensed practice —
+ * a DSO beside a dentist-owned practice, an MSO beside a lawyer-owned firm). One row per item: an asset, a
+ * contract, staff, a lease, a payer contract, an economic flow or the services agreement between the two
+ * entities, and which side holds it. What the law requires is never inferred: it is the ownership regime's
+ * register, as counsel states it.
+ */
+export const STRUCTURE_REGISTER: TargetDefinition = {
+  target: 'STRUCTURE_REGISTER',
+  label: 'Structure register (management and licensed entities)',
+  fileName: 'structure-register.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'structure.item',
+  recordIdField: 'item_ref',
+  observedAtFields: [],
+  fields: [
+    { name: 'item_ref', label: 'Item reference', kind: 'text', required: true, hint: 'The register’s own reference such as S-014.' },
+    { name: 'item', label: 'Item', kind: 'text', required: true, hint: 'What it is, e.g. "Patient records", "Lease, 12 Harbour Street", "Dental services agreement".' },
+    { name: 'kind', label: 'Kind', kind: 'code', required: true, hint: 'asset, contract, lease, payer_contract, clinical_staff, non_clinical_staff, patient_records, clinical_decisions, economics, ownership or services_agreement.' },
+    { name: 'held_by', label: 'Held by', kind: 'code', required: true, hint: 'management (the buyer-owned services company, a DSO or MSO) or licensed (the practice owned by licensed professionals).' },
+    { name: 'state', label: 'State', kind: 'text', required: true, hint: 'The state it sits in, as the ownership regime register names it.' },
+    { name: 'fee_basis', label: 'Fee basis', kind: 'code', required: false, hint: 'For the services agreement: fixed, cost_plus, percent_of_collections or percent_of_profit.' },
+    { name: 'term_ends_on', label: 'Term ends', kind: 'date', required: false, hint: 'For an agreement: when its term ends.' },
+    { name: 'notes', label: 'Notes', kind: 'text', required: false, hint: 'Where it is recorded, e.g. "Services agreement §4.2".' },
+  ],
+};
+
+/**
+ * Two-entity structure evidence (T-210): the ownership regime per state, as counsel's memo states it —
+ * whether lay ownership of the practice is permitted, which kinds of item must sit with the licensed entity,
+ * and whether fee splitting is restricted. Pactlab never decides what a state's law is; it reads this
+ * register, cites it, and asks for it when a state has none.
+ */
+export const STRUCTURE_OWNERSHIP_REGIME: TargetDefinition = {
+  target: 'STRUCTURE_OWNERSHIP_REGIME',
+  label: 'Ownership regime by state',
+  fileName: 'ownership-regime.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'structure.regime',
+  recordIdField: 'state',
+  observedAtFields: [],
+  fields: [
+    { name: 'state', label: 'State', kind: 'text', required: true, hint: 'As the structure register names it.' },
+    { name: 'regulator', label: 'Regulator', kind: 'text', required: true, hint: 'e.g. the state dental board, or the state bar.' },
+    { name: 'lay_ownership', label: 'Lay ownership', kind: 'code', required: true, hint: 'prohibited, restricted or permitted, as counsel states it.' },
+    { name: 'licensed_only', label: 'Must sit with the licensed entity', kind: 'text', required: false, hint: 'The kinds (as in the structure register) counsel says only the licensed entity may hold, separated by semicolons, e.g. "patient_records; clinical_decisions; clinical_staff".' },
+    { name: 'fee_splitting', label: 'Fee splitting', kind: 'code', required: false, hint: 'prohibited, restricted or permitted: whether a fee measured on the practice’s collections or profit is allowed, as counsel states it.' },
+    { name: 'source', label: 'Source', kind: 'text', required: true, hint: 'Counsel’s memo and section, e.g. "Regulatory memo §3.1". Pactlab never fills this in.' },
+  ],
+};
+
 /** Hospitals (T-069): admissions, patient days and average daily census by month and service line — aggregates. */
 export const HOSPITALS_CENSUS: TargetDefinition = {
   target: 'HOSPITALS_CENSUS',
@@ -1985,6 +2171,13 @@ export const IMPORT_TARGET_DEFINITIONS: Readonly<Record<ImportTarget, TargetDefi
   CLINICS_CODING_SUMMARY,
   CLINICS_SERVICE_LINES,
   CLINICS_REFERRALS,
+  DENTAL_PRODUCTION,
+  DENTAL_COLLECTIONS,
+  DENTAL_PATIENT_BASE,
+  DENTAL_ASSOCIATES,
+  DENTAL_COMPLIANCE,
+  STRUCTURE_REGISTER,
+  STRUCTURE_OWNERSHIP_REGIME,
   HOSPITALS_CENSUS,
   HOSPITALS_PAYER_MIX,
   HOSPITALS_COST_REPORT,

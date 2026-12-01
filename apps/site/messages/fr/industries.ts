@@ -254,6 +254,7 @@ export const industries: Catalog['industries'] = {
       'Un seul prescripteur envoie-t-il la plupart des patients ?',
       'Combien de temps le bail court-il après le closing, et peut-il être renouvelé ou cédé ?',
       'Des coûts comme les fournitures croissent-ils plus vite que les revenus au fil des années ?',
+      'Pour un cabinet dentaire, les encaissements suivent-ils la production, et un dentiste associé porte-t-il le cabinet ?',
     ],
     transfers: [
       { title: 'Les preuves santé, réutilisées', body: 'Encaissements, refus, mix payeurs, autorisations et contrats avec les payeurs, lus exactement comme dans le pack santé.' },
@@ -265,6 +266,7 @@ export const industries: Catalog['industries'] = {
       { title: 'Concentration des prescripteurs', body: 'Les consultations par prescripteur, recalculées à partir de l’export de l’agenda.' },
       { title: 'Le bail comme preuve', body: 'La durée restante après le closing, l’option de renouvellement et la cession en cas de vente, chacune citée à partir du bail.' },
       { title: 'Cinq ans d’historique', body: 'Les visites, la part des payeurs commerciaux et le taux de refus par année, à côté du compte de résultat, avec le nombre d’années sur lequel repose chaque chiffre ; une année manquante est demandée au vendeur.' },
+      { title: 'La variante cabinet dentaire', body: 'Pour un cabinet dentaire, activable par pact : la production brute du propriétaire, des dentistes associés et de l’hygiène, par jour clinique et par fauteuil ; les encaissements rapportés à la production, le taux d’ajustements et le mix payeurs entre plans PPO, paiement direct et Medicaid ; les patients actifs, le taux de rappel en hygiène et les nouveaux patients ; la part de chaque associé et ce qui le retient ; et la structure entre la DSO et le cabinet détenu par les dentistes, lue au regard des règles de chaque État telles que votre conseil les expose. Toutes les années côte à côte, chaque chiffre avec son année d’import.' },
     ],
   },
   hospitals: {

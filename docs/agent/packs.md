@@ -182,3 +182,19 @@ The source plan then adds **Industry data** (`pack_upload` connections) automati
 - **Model the structure as an import.** Where the deal depends on a line between two entities (an MSO beside a lawyer-owned practice), import which item sits on which side, and read each office's regime from its state as the pack records it; draft only items on the wrong side, and leave compliance to counsel.
 - **Cite every year a trend states.** Use `citeByYear` (law) rather than the first rows of a flattened list, so a trend finding cites rows from each year it names.
 
+## 12. A variant of a pack, and two-entity structure evidence (T-210, ADR 0082)
+
+- **A variant inside a pack is a module, not a company type.** The dental practice variant of small clinics is `DENTAL` in `PACK_MODULES`, offered on `SMALL_CLINICS` only: its imports, rules and document categories join the clinics pack's when a pact switches it on. The pack's calculator adds the variant's section and history drivers only when `input.packModules` includes it (`clinicsMetrics`).
+- **Rules ride with the parent's export.** The variant's rules are appended to `CLINICS_RULES`, so the API's rule registry finds them by id without a change of its own; the module's `findingRules` decide where they run.
+- **Two-entity structure evidence is shared** (`packs/structure.ts`): `STRUCTURE_REGISTER` (what the management company and the licensed entity each hold, per state, and the services agreement's fee basis) and `STRUCTURE_OWNERSHIP_REGIME` (each state's rules as counsel states them, with a required source). A pack whose buyer cannot own the practice (dental DSOs) lists `structure-across-the-line`, `structure-fee-basis` and `structure-evidence-gaps` by reference. Never encode a state's law in code: a state with no regime row is an ask. The law firm pack (§11) merged first with its own entity map and per-state regimes in `law/practice.ts`; moving it onto `packs/structure.ts` is T-210c — a third pack uses the shared register, not either pack's own.
+
+  | Constant | Value | Drafts when |
+  |---|---|---|
+  | `WRITE_OFF_CLIMB_POINTS` | 0.02 | adjustments ÷ gross production rises every year, 2 points or more |
+  | `RECALL_DECLINE_POINTS` | 0.03 | hygiene recalls kept ÷ due falls every year, 3 points or more |
+  | `ACTIVE_PATIENTS_DECLINE_SHARE` | 0.05 | active patients at December fall every year, 5% or more |
+  | `FEE_SCHEDULE_CONCENTRATION_SHARE` | 0.35 | one PPO plan carries 35% or more of trailing collections |
+  | `ASSOCIATE_SHARE_THRESHOLD`, `ASSOCIATE_INSTRUMENT_WINDOW_MONTHS` | 0.3, 12 | one associate produces 30% or more with no retention instrument running past twelve months |
+
+- **Trend citations cover every year** (`citeEveryYear` in `history.ts`): a trend over monthly rows shares its citations across the years it names.
+

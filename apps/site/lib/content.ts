@@ -794,8 +794,16 @@ export const INDUSTRIES: readonly Industry[] = [
         'Visits by referral source',
         'Patient volume, equipment schedule and coding summary',
         'The clinic lease, the memorandum and the P&L by year',
+        'For a dental practice: production by provider, collections by payer, the patient base and hygiene recall, the associate register, malpractice cover and board standing, and the DSO structure register with each state’s ownership rules as counsel states them',
       ],
-      findings: ['The selling owner as the only provider of a service line', 'One dominant referral source', 'A lease ending soon after closing with no renewal', 'Supplies and other costs outpacing revenue across years', 'Provider concentration, coding above policy and aged equipment'],
+      findings: [
+        'The selling owner as the only provider of a service line',
+        'One dominant referral source',
+        'A lease ending soon after closing with no renewal',
+        'Supplies and other costs outpacing revenue across years',
+        'Provider concentration, coding above policy and aged equipment',
+        'For a dental practice: write-offs rising every year as production outgrows collections, one associate carrying the practice with nothing retaining them, hygiene recall or active patients falling across the years, one PPO fee schedule the collections depend on, and items or fees on the wrong side of the DSO structure',
+      ],
       valuation: ['DCF, with owner and referral dependence as reviewer-priced haircuts', 'Relocation or renegotiation risk and equipment replacement on the purchase-price bridge'],
     },
     summary: 'Clinics of a few sites, where the risks concentrate: one owner-operator, one referral source, one lease.',
@@ -805,6 +813,7 @@ export const INDUSTRIES: readonly Industry[] = [
       'Does one referral source send most of the patients?',
       'How long does the lease run after closing, and can it be renewed or assigned?',
       'Are costs such as supplies growing faster than revenue across the years?',
+      'For a dental practice, do collections keep pace with production, and does one associate carry the practice?',
     ],
     transfers: [
       { icon: 'HeartPulse', title: 'The healthcare evidence, reused', body: 'Collections, denials, payer mix, credentials and payer contracts, read exactly as the healthcare pack reads them.' },
@@ -816,6 +825,7 @@ export const INDUSTRIES: readonly Industry[] = [
       { icon: 'Link2', title: 'Referral concentration', body: 'Visits by referral source recomputed from the schedule export.' },
       { icon: 'KeyRound', title: 'The lease as evidence', body: 'The term left after closing, the renewal option and assignment on a sale, each quoted from the lease.' },
       { icon: 'TrendingUp', title: 'Five years of history', body: 'Visits, the commercial share and the denial rate by year, beside the P&L, with how many years each figure rests on; a missing year is asked of the seller.' },
+      { icon: 'Layers', title: 'The dental practice variant', body: 'For a dental practice, switched on per pact: gross production by owner, associates and hygiene, per clinical day and per operatory; collections against production, the write-off rate and the payer mix across PPO plans, fee-for-service and Medicaid; active patients, hygiene recall and new patients; each associate’s share and what retains them; and the DSO and dentist-owned practice structure, read against each state’s rules as counsel states them. Every year side by side, each figure named by its import year.' },
     ],
   },
   {

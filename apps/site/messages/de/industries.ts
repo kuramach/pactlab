@@ -254,6 +254,7 @@ export const industries: Catalog['industries'] = {
       'Schickt ein einzelner Zuweiser die meisten Patienten?',
       'Wie lange läuft der Mietvertrag nach dem Closing, und lässt er sich verlängern oder übertragen?',
       'Wachsen Kosten wie Material über die Jahre schneller als der Umsatz?',
+      'Halten bei einer Zahnarztpraxis die Einnahmen mit dem Leistungsvolumen Schritt, und trägt ein angestellter Zahnarzt die Praxis?',
     ],
     transfers: [
       { title: 'Die Gesundheitsevidenz, wiederverwendet', body: 'Einnahmen, Ablehnungen, Kostenträgermix, Zulassungen und Kostenträgerverträge, genau so gelesen wie im Paket für Gesundheitsdienstleistungen.' },
@@ -265,6 +266,7 @@ export const industries: Catalog['industries'] = {
       { title: 'Zuweiserkonzentration', body: 'Besuche je Zuweiser, neu berechnet aus dem Terminexport.' },
       { title: 'Der Mietvertrag als Evidenz', body: 'Die Restlaufzeit nach dem Closing, die Verlängerungsoption und die Übertragung bei einem Verkauf, jeweils aus dem Mietvertrag zitiert.' },
       { title: 'Fünf Jahre Historie', body: 'Besuche, der Anteil privater Kostenträger und die Ablehnungsquote je Jahr neben der GuV, jeweils mit der Zahl der Jahre, auf denen eine Zahl beruht; ein fehlendes Jahr wird beim Verkäufer angefragt.' },
+      { title: 'Die Variante für Zahnarztpraxen', body: 'Für eine Zahnarztpraxis, je Pact einschaltbar: das Bruttoleistungsvolumen von Inhaber, angestellten Zahnärzten und Prophylaxe, je Behandlungstag und je Behandlungszimmer; die Einnahmen gegenüber dem Leistungsvolumen, die Abschreibungsquote und der Kostenträgermix über PPO-Tarife, Selbstzahler und Medicaid; aktive Patienten, Recall und Neupatienten; der Anteil jedes angestellten Zahnarztes und was ihn bindet; und die Struktur aus DSO und zahnärztlich geführter Praxis, gelesen gegen die Regeln jedes Bundesstaats, wie Ihre Rechtsberatung sie darlegt. Alle Jahre nebeneinander, jede Zahl mit ihrem Importjahr.' },
     ],
   },
   hospitals: {

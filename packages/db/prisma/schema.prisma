@@ -178,6 +178,13 @@ enum ImportTarget {
   CLINICS_CODING_SUMMARY
   CLINICS_SERVICE_LINES
   CLINICS_REFERRALS
+  DENTAL_PRODUCTION
+  DENTAL_COLLECTIONS
+  DENTAL_PATIENT_BASE
+  DENTAL_ASSOCIATES
+  DENTAL_COMPLIANCE
+  STRUCTURE_REGISTER
+  STRUCTURE_OWNERSHIP_REGIME
   HOSPITALS_CENSUS
   HOSPITALS_PAYER_MIX
   HOSPITALS_COST_REPORT
@@ -667,7 +674,7 @@ model Deal {
   historyStartYear     Int?            @map("history_start_year")
   /// T-174b: the language the pact's emails and documents are written in when the reader chose none; null follows the organization.
   workingLanguage      String?         @map("working_language")
-  /// T-199: optional pack modules switched on for this pact (`AI_PLATFORM` on a pharma pact); empty leaves the pack as it is. Audited.
+  /// T-199, T-210: optional pack modules switched on for this pact (`AI_PLATFORM` on a pharma pact, `DENTAL` on a small clinics pact); empty leaves the pack as it is. Audited.
   packModules          String[]        @default([]) @map("pack_modules")
   /// Set when the deal lead deletes the deal (status DELETED); one-way.
   deletedAt            DateTime?       @map("deleted_at") @db.Timestamptz(3)
