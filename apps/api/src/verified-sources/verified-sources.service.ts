@@ -12,6 +12,14 @@ import {
 import {
   D,
   FORENSICS_VERSION,
+  depositsByMonth,
+  occupancyVsHistoryCheck,
+  propertyForensics,
+  rentCollectedByMonth,
+  rentRollVsT12Check,
+  type PmLease,
+  type PmLedgerEntry,
+  type PmUnit,
   bankDeposits,
   bankTriangulations,
   closedWonTriangulation,
@@ -57,6 +65,17 @@ import {
   storedCrmRefreshToken,
   type HubSpotOAuth,
   type SalesforceOAuth,
+  BUILDIUM_FIXTURE_ACCOUNTS,
+  BUILDIUM_FIXTURE_VERSION,
+  BUILDIUM_PROVIDER,
+  BuildiumFixtureTransport,
+  PM_DELINQUENCY_EVIDENCE,
+  PM_LEASE_EVIDENCE,
+  PM_LEDGER_ENTRY_EVIDENCE,
+  PM_PROPERTY_EVIDENCE,
+  PM_RENT_ROLL_EVIDENCE,
+  isBuildiumFixtureAccount,
+  propertyManagementSource,
   FORENSIC_RESULT_EVIDENCE_TYPE,
   INVOICE_LINE_EVIDENCE_TYPE,
   HUBSPOT_FIXTURE_PORTALS,
@@ -124,7 +143,10 @@ import type {
   CrmConsentStart,
   StartCrmConsentBody,
   ConnectNetSuiteBody,
+  ConnectPropertyManagementBody,
   ConnectQuickBooksBody,
+  PropertyDisclosureUnit,
+  PropertyDisclosureView,
   ConnectSalesforceBody,
   ConnectXeroBody,
   DisclosureCounterparty,
@@ -289,6 +311,10 @@ const MAX_CUSTOMERS_SHOWN = 25;
 const MAX_EDGES_PER_RESULT = 25;
 const MAX_COUNTERPARTIES = 50;
 const MAX_RELEASES_SHOWN = 50;
+const MAX_UNITS_SHOWN = 500;
+/** The imported pack evidence the property cross-checks compare against (read buyer-side, never restricted). */
+const T12_EVIDENCE = 'multifamily.t12_month';
+const OCCUPANCY_EVIDENCE = 'property.occupancy_period';
 
 /** The signal a forensic check drafts under, in `VALUATION_DIRECTION_MAP`. */
 const SIGNALS = {
@@ -300,6 +326,13 @@ const SIGNALS = {
   ROUND_AMOUNTS: 'round-amounts',
   SMOOTH_SERIES: 'smooth-series',
   DUPLICATE_DOCUMENT_NUMBERS: 'duplicate-numbers',
+  PROPERTY_ADDED_LATE: 'property-added-late',
+  LEASE_BACKDATING: 'lease-backdating',
+  OCCUPIED_NO_PAYMENTS: 'occupied-no-payments',
+  RENT_BUMP_CLUSTER: 'rent-bump-cluster',
+  CONCESSION_MISMATCH: 'concession-mismatch',
+  RENT_ROLL_VS_T12: 'rent-roll-vs-t12',
+  OCCUPANCY_VS_HISTORY: 'occupancy-vs-history',
   TRIANGULATION: 'triangulation-mismatch',
 } as const satisfies Record<ForensicResult['check'], string>;
 
@@ -324,7 +357,8 @@ const STRIPE_BANK_KEY = 'triangulation:stripe-bank';
 const BANK_KEYS = new Set([LEDGER_BANK_KEY, STRIPE_BANK_KEY]);
 const BANK_LABEL = 'the bank feed (Plaid)';
 /** What kind of source a verified connection is. */
-const kindOf = (provider: string): 'LEDGER' | 'CRM' | 'BANK' => (provider === PLAID_PROVIDER ? 'BANK' : isCrm(provider) ? 'CRM' : 'LEDGER');
+const kindOf = (provider: string): 'LEDGER' | 'CRM' | 'BANK' | 'PROPERTY' =>
+  provider === PLAID_PROVIDER ? 'BANK' : isCrm(provider) ? 'CRM' : isPropertyManager(provider) ? 'PROPERTY' : 'LEDGER';
 
 /** Evidence is versioned: the newest row of each record (UUIDv7 ids grow with time). */
 function latestVersions<T extends { readonly id: string; readonly sourceRecordId: string }>(rows: readonly T[]): T[] {
@@ -380,8 +414,19 @@ const LIVE_VERSIONS: Readonly<Record<string, string>> = {
   [SALESFORCE_PROVIDER]: SALESFORCE_LIVE_VERSION,
 };
 const isCrm = (provider: string): provider is CrmProvider => provider in CRMS;
-/** Any verified source: a ledger or a CRM. */
-const sourceOf = (provider: string) => (isCrm(provider) ? CRMS[provider] : ledgerOf(provider));
+/**
+ * The property-management systems a seller can connect (T-201): one shared normalization onto the multifamily
+ * import targets' evidence types plus leases, tenant ledgers, deposits and properties, so the multifamily
+ * calculator reads them unchanged and the property forensics run over them.
+ */
+const PROPERTY_MANAGERS = {
+  [BUILDIUM_PROVIDER]: { label: 'Buildium', displayName: 'Buildium (verified source)', fixtureVersion: BUILDIUM_FIXTURE_VERSION },
+} as const;
+type PropertyManagerProvider = keyof typeof PROPERTY_MANAGERS;
+const isPropertyManager = (provider: string): provider is PropertyManagerProvider => provider in PROPERTY_MANAGERS;
+/** Any verified source: a ledger, a CRM or a property-management system. */
+const sourceOf = (provider: string) =>
+  isCrm(provider) ? CRMS[provider] : isPropertyManager(provider) ? PROPERTY_MANAGERS[provider] : ledgerOf(provider);
 /** Ledgers a closed-won comparison reads per run; a pact connects one or two. */
 const MAX_LEDGERS_COMPARED = 10;
 
@@ -692,11 +737,38 @@ export class VerifiedSourcesService implements OnModuleInit {
     return this.connectFixture(tenant, dealId, SALESFORCE_PROVIDER, body.org, SALESFORCE_FIXTURE_ORGS[body.org].orgId, body.via, requestId);
   }
 
-  /** One synthetic ledger or CRM as a fixture connection (no credential), then its first pull. */
+  /**
+   * A property-management system (T-201): the seller connects Buildium and Pactlab pulls the rent roll,
+   * leases, tenant ledgers, deposits and books server to server, at level 4. Buildium's API reference
+   * could not be verified from the build environment, so only the synthetic accounts connect for now.
+   */
+  async connectPropertyManagement(
+    tenant: TenantContext,
+    dealId: string,
+    body: ConnectPropertyManagementBody,
+    requestId: string,
+  ): Promise<VerifiedSourceView> {
+    const { initiatedBy } = await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
+    if (initiatedBy === 'SELLER')
+      throw refused(
+        'SELLER_LED_NOT_YET',
+        'Property-management sources reach bidders per bid in a later release; on a seller-led sale, share the exports for now.',
+      );
+    if (body.mode !== 'FIXTURE')
+      throw refused(
+        'LIVE_NOT_VERIFIED',
+        "Connecting a live Buildium account waits on verifying Buildium's API reference; until then, export the rent roll and ledgers and import them.",
+      );
+    if (!isBuildiumFixtureAccount(body.account))
+      throw refused('UNKNOWN_FIXTURE', 'Not a synthetic Buildium account.');
+    return this.connectFixture(tenant, dealId, BUILDIUM_PROVIDER, body.account, BUILDIUM_FIXTURE_ACCOUNTS[body.account].accountRef, body.via, requestId);
+  }
+
+  /** One synthetic ledger, CRM or property-management account as a fixture connection (no credential), then its first pull. */
   private async connectFixture(
     tenant: TenantContext,
     dealId: string,
-    provider: LedgerProvider | CrmProvider,
+    provider: LedgerProvider | CrmProvider | PropertyManagerProvider,
     company: string,
     accountRef: string,
     via: 'RINSE' | 'PACT',
@@ -1378,6 +1450,8 @@ export class VerifiedSourcesService implements OnModuleInit {
       });
       if (!deal) throw new NotFoundException();
       const connection = await this.verifiedConnection(tx, dealId, connectionId);
+      if (isPropertyManager(connection.provider))
+        throw refused('NOT_A_LEDGER', 'This source is a property-management system: read its property disclosure.');
       const sellerLed = deal.initiatedBy === 'SELLER';
       const seller = isSellerParty(role, deal.initiatedBy);
       // Whose view: a bidder sees its own bid's; the seller may preview a bid's; a buyer-led pact has one buyer.
@@ -1525,6 +1599,133 @@ export class VerifiedSourcesService implements OnModuleInit {
     });
   }
 
+  /**
+   * What this caller may see of a property-management source, at its stage (T-201). The seller's party sees
+   * its own rent roll in full. The buyer sees aggregates and the trust badge at the teaser; pseudonymised
+   * units ("Unit A-12, tenant 47") with rents, occupancy and concessions after the NDA; unit numbers and
+   * tenant names only where the seller released them after the LOI. Tenant contact and payment details are
+   * never kept, so never shown. Every buyer read is audited, and every read with names as unmasked.
+   */
+  async propertyDisclosure(
+    tenant: TenantContext,
+    dealId: string,
+    connectionId: string,
+    requestId: string,
+  ): Promise<PropertyDisclosureView> {
+    const role = await this.access.require(
+      tenant,
+      dealId,
+      (r) => r !== 'INVESTOR' && r !== 'BIDDER' && permissionsForDealRole(r).has('DEAL_READ'),
+      { action: 'disclosure.viewed', requestId },
+    );
+    return withTenant(this.prisma, tenant, async (tx) => {
+      const deal = await tx.deal.findFirst({ where: { id: dealId }, select: { initiatedBy: true } });
+      if (!deal) throw new NotFoundException();
+      const connection = await this.verifiedConnection(tx, dealId, connectionId);
+      if (!isPropertyManager(connection.provider))
+        throw refused('NOT_A_PROPERTY_SYSTEM', 'This source is a ledger: read its disclosure.');
+      const seller = isSellerParty(role, deal.initiatedBy);
+      if (!seller && deal.initiatedBy === 'SELLER') throw new ForbiddenException();
+      const stage = await this.stageOf(tx, dealId, null);
+      const releases = await this.releasesOf(tx, dealId, connectionId, null);
+      const records = await verifiedSources.records(tx, dealId, connectionId);
+      const key = this.pactKey(dealId, connectionId);
+      const rentRoll = records.filter((r) => r.evidenceType === PM_RENT_ROLL_EVIDENCE);
+      const leases = new Map(records.filter((r) => r.evidenceType === PM_LEASE_EVIDENCE).map((r) => [r.canonical.lease_ref ?? '', r.canonical]));
+      const delinquent = records.filter((r) => r.evidenceType === PM_DELINQUENCY_EVIDENCE);
+      const occupied = rentRoll.filter((r) => r.canonical.status === 'occupied');
+      const money = (value: string | null | undefined) => new D(value && /^-?\d+(\.\d+)?$/.test(value) ? value : '0');
+      const monthly = occupied.reduce((sum, r) => sum.plus(money(r.canonical.in_place_rent)), new D(0));
+      const concessions = occupied.reduce((sum, r) => sum.plus(money(leases.get(r.canonical.lease_ref ?? '')?.concession_monthly)), new D(0));
+      const arrears = delinquent.reduce((sum, r) => sum.plus(money(r.canonical.balance_due)), new D(0));
+      // Stable pseudonyms: buildings lettered and units numbered in the order of their per-pact keys, tenants likewise.
+      const unitKey = (r: (typeof rentRoll)[number]) => key(r.canonical.unit_ref ?? r.sourceRecordId);
+      const buildings = [...new Set(rentRoll.map((r) => r.canonical.building ?? ''))].sort((a, b) => (key(`building:${a}`) < key(`building:${b}`) ? -1 : 1));
+      const letter = new Map(buildings.map((b, i) => [b, String.fromCharCode(65 + (i % 26)) + (i >= 26 ? String(Math.floor(i / 26)) : '')]));
+      const ordered = [...rentRoll].sort((a, b) => (unitKey(a) < unitKey(b) ? -1 : 1));
+      const numberInBuilding = new Map<string, number>();
+      const unitLabel = new Map<string, string>();
+      for (const r of ordered) {
+        const b = r.canonical.building ?? '';
+        const n = (numberInBuilding.get(b) ?? 0) + 1;
+        numberInBuilding.set(b, n);
+        unitLabel.set(unitKey(r), `Unit ${letter.get(b)}-${n}`);
+      }
+      const tenantNumber = new Map(ordered.filter((r) => r.canonical.status === 'occupied').map((r, i) => [unitKey(r), i + 1]));
+      const showDetail = seller || stage !== 'TEASER';
+      let unmasked = 0;
+      const units: PropertyDisclosureUnit[] = showDetail
+        ? ordered.slice(0, MAX_UNITS_SHOWN).map((r) => {
+            const k = unitKey(r);
+            const lease = leases.get(r.canonical.lease_ref ?? '');
+            const named = seller || isNameReleased(stage, k, releases);
+            if (named && !seller) unmasked += 1;
+            const tenantNo = tenantNumber.get(k);
+            return {
+              key: k,
+              label: unitLabel.get(k) ?? 'Unit',
+              tenantLabel: tenantNo ? `Tenant ${tenantNo}` : null,
+              unit: named ? (r.canonical.unit ?? null) : null,
+              tenant: named && lease ? (lease.tenant_name ?? null) : null,
+              status: r.canonical.status === 'occupied' ? 'occupied' : 'vacant',
+              type: r.canonical.type ?? null,
+              rent: money(r.canonical.in_place_rent).toFixed(2),
+              marketRent: r.canonical.market_rent ?? null,
+              concession: money(lease?.concession_monthly).toFixed(2),
+              leaseStart: r.canonical.lease_start ?? null,
+              leaseEnd: r.canonical.lease_end ?? null,
+            };
+          })
+        : [];
+      // The latest outcome of each cross-check; level 5 only while rent collected agrees with an independent source.
+      const checks = seller
+        ? []
+        : await tx.forensicResult.findMany({
+            where: { dealId, connectionId, checkName: { in: ['TRIANGULATION', 'RENT_ROLL_VS_T12', 'OCCUPANCY_VS_HISTORY'] } },
+            orderBy: { runAt: 'desc' },
+            take: 30,
+          });
+      const latestCheck = new Map<string, (typeof checks)[number]>();
+      for (const c of checks) if (!latestCheck.has(c.checkName)) latestCheck.set(c.checkName, c);
+      const passed = [...latestCheck.values()].filter((c) => c.outcome === 'PASS');
+      const level: 4 | 5 = latestCheck.get('TRIANGULATION')?.outcome === 'PASS' ? 5 : 4;
+      if (!seller)
+        await appendAuditEvent(tx, {
+          organizationId: tenant.organizationId,
+          dealId,
+          actorUserId: tenant.userId,
+          action: unmasked > 0 ? 'disclosure.unmasked_read' : 'disclosure.viewed',
+          targetType: 'connection',
+          targetId: `${connectionId} · ${stage}${unmasked > 0 ? ` · ${unmasked} named` : ''}`,
+          outcome: 'SUCCEEDED',
+          requestId,
+        });
+      const revokedOn = connection.revokedAt?.toISOString().slice(0, 10) ?? null;
+      return {
+        connectionId,
+        stage,
+        viewer: seller ? 'SELLER' : 'BUYER',
+        revoked: revokedOn ? { on: revokedOn, label: `Connection revoked on ${revokedOn}; data pulled before then` } : null,
+        trust: { level, label: trustBadgeLabel(level), triangulated: passed.map((c) => c.title) },
+        summary: {
+          properties: records.filter((r) => r.evidenceType === PM_PROPERTY_EVIDENCE).length,
+          units: rentRoll.length,
+          occupied: occupied.length,
+          occupancy: rentRoll.length ? new D(occupied.length).dividedBy(rentRoll.length).toDecimalPlaces(4, D.ROUND_HALF_EVEN).toFixed() : '0',
+          monthlyRent: monthly.toFixed(2),
+          averageRent: occupied.length ? monthly.dividedBy(occupied.length).toDecimalPlaces(2, D.ROUND_HALF_EVEN).toFixed(2) : '0.00',
+          concessionsMonthly: concessions.toFixed(2),
+          delinquentUnits: delinquent.length,
+          delinquentBalance: arrears.toFixed(2),
+        },
+        units,
+        unitsShown: units.length,
+      };
+    });
+  }
+
+  // ---------------------------------------------------------------- internals
+
   // ---------------------------------------------------------------- the buyer side
 
   /** Runs the deterministic forensics over the full pulled data and drafts every FLAG, cited. */
@@ -1558,6 +1759,12 @@ export class VerifiedSourcesService implements OnModuleInit {
     if (provider === PLAID_PROVIDER)
       throw refused('NOT_A_LEDGER', 'Ledger checks run on a connected ledger; compare the bank feed with Compare instead.');
     if (isCrm(provider)) return this.runClosedWon(tenant, dealId, connectionId, provider, input.records, requestId);
+    if (isPropertyManager(provider)) {
+      const label = PROPERTY_MANAGERS[provider].label;
+      const results = await this.propertyResults(tenant, dealId, connectionId, input.records);
+      const pullIds = [...new Set(input.records.map((r) => r.providerPullId).filter((id): id is string => !!id))];
+      return this.draftAndStore(tenant, dealId, connectionId, { checks: label, readFrom: label }, results, pullIds, () => [], requestId);
+    }
     const ledger = ledgerOf(provider);
     const key = this.pactKey(dealId, connectionId);
     const companyRow = input.records.find((r) => r.evidenceType === LEDGER_COMPANY_EVIDENCE);
@@ -1598,6 +1805,80 @@ export class VerifiedSourcesService implements OnModuleInit {
 
     return this.draftAndStore(tenant, dealId, connectionId, { checks: ledger.label, readFrom: ledger.label }, results, pullIds, () => [], requestId);
   }
+
+  /** Multifamily forensics and cross-checks over a property-management pull (T-201). */
+  private async propertyResults(
+    tenant: TenantContext,
+    dealId: string,
+    connectionId: string,
+    records: readonly VerifiedRecord[],
+  ): Promise<ForensicResult[]> {
+    const of = (type: string) => records.filter((r) => r.evidenceType === type);
+    const properties = of(PM_PROPERTY_EVIDENCE).map((r) => ({ evidenceId: r.id, ref: r.canonical.property_ref ?? '', createdAt: r.canonical.created_at ?? null }));
+    if (properties.length === 0) throw refused('NOTHING_PULLED', 'Nothing has been pulled from this source yet.');
+    const leases: PmLease[] = of(PM_LEASE_EVIDENCE).flatMap((r) =>
+      r.canonical.start && r.canonical.rent && r.canonical.lease_ref
+        ? [{ evidenceId: r.id, leaseRef: r.canonical.lease_ref, unitRef: r.canonical.unit_ref ?? null, propertyRef: r.canonical.property_ref ?? null, status: r.canonical.status ?? null, start: r.canonical.start, createdAt: r.canonical.created_at ?? null, rent: r.canonical.rent, previousRent: r.canonical.previous_rent ?? null, rentChangedOn: r.canonical.rent_changed_on ?? null }]
+        : [],
+    );
+    const units: PmUnit[] = of(PM_RENT_ROLL_EVIDENCE).map((r) => ({ evidenceId: r.id, unitRef: r.canonical.unit_ref ?? r.sourceRecordId, status: r.canonical.status === 'occupied' ? 'occupied' : 'vacant', leaseRef: r.canonical.lease_ref ?? null, inPlaceRent: r.canonical.in_place_rent ?? '0' }));
+    const ledger: PmLedgerEntry[] = of(PM_LEDGER_ENTRY_EVIDENCE).flatMap((r) =>
+      r.canonical.date && r.canonical.amount ? [{ evidenceId: r.id, leaseRef: r.canonical.lease_ref ?? null, unitRef: r.canonical.unit_ref ?? null, kind: r.canonical.kind ?? '', date: r.canonical.date, amount: r.canonical.amount }] : [],
+    );
+    const results = propertyForensics({ properties, leases, units, ledger, pulledAt: this.now() });
+    const imported = await withTenant(this.prisma, tenant, async (tx) => {
+      // The seller's imported T-12 and occupancy history (buyer-visible imports, never this restricted source),
+      // newest first, one evidence type at a time so evidence_items_deal_type_created_idx serves the order.
+      const rows = [];
+      for (const evidenceType of [T12_EVIDENCE, OCCUPANCY_EVIDENCE])
+        rows.push(
+          ...(await tx.evidenceItem.findMany({
+            where: { dealId, evidenceType, connectionId: { not: connectionId }, ...ACTIVE_EVIDENCE },
+            orderBy: { createdAt: 'desc' },
+            select: { id: true, evidenceType: true, sourceRecordId: true, canonical: true },
+            take: 1000,
+          })),
+        );
+      // Independent books on the pact: another verified source, a different provider and credential.
+      const books = (await verifiedSources.list(tx, dealId)).filter((c) => c.id !== connectionId && c.provider in LEDGERS && c.revokedAt === null);
+      const deposits: { evidenceId: string; date: string; amount: string; bookId: string }[] = [];
+      for (const book of books)
+        for (const r of await verifiedSources.records(tx, dealId, book.id))
+          if (r.evidenceType === LEDGER_TRANSACTION_EVIDENCE && r.canonical.kind === 'DEPOSIT' && r.canonical.txn_date && r.canonical.amount)
+            deposits.push({ evidenceId: r.id, date: r.canonical.txn_date, amount: r.canonical.amount, bookId: book.id });
+      return { rows, books, deposits };
+    });
+    const seen = new Set<string>();
+    const latest = imported.rows.filter((r) => !seen.has(`${r.evidenceType}|${r.sourceRecordId}`) && seen.add(`${r.evidenceType}|${r.sourceRecordId}`));
+    const canonical = (r: (typeof latest)[number]) => (r.canonical ?? {}) as Record<string, string | null>;
+    const t12 = latest.filter((r) => r.evidenceType === T12_EVIDENCE).flatMap((r) => {
+      const c = canonical(r);
+      return c.month && c.rental_income ? [{ evidenceId: r.id, month: c.month, rentalIncome: c.rental_income }] : [];
+    });
+    const history = latest.filter((r) => r.evidenceType === OCCUPANCY_EVIDENCE).flatMap((r) => {
+      const c = canonical(r);
+      return c.period && c.units && c.occupied_units && (c.unit_type ?? 'All').toLowerCase() === 'all' ? [{ evidenceId: r.id, period: c.period, units: c.units, occupiedUnits: c.occupied_units }] : [];
+    });
+    results.push(rentRollVsT12Check(units, t12), occupancyVsHistoryCheck(units, history));
+    const book = imported.books[0];
+    if (book) {
+      // Rent collected against the owner's books, month by month, over the months both hold in full.
+      const deposits = depositsByMonth(imported.deposits.filter((d) => d.bookId === book.id));
+      const collected = rentCollectedByMonth(ledger);
+      const pullMonth = this.now().toISOString().slice(0, 7);
+      const months = new Set(deposits.map((d) => d.period));
+      const outcome = triangulate(
+        { system: PROPERTY_MANAGERS[BUILDIUM_PROVIDER].label, sourceKey: connectionId, figures: collected.filter((f) => months.has(f.period) && f.period < pullMonth) },
+        { system: 'the books', sourceKey: book.id, figures: deposits.filter((f) => f.period < pullMonth) },
+        undefined,
+        { subject: 'Rent collected', key: 'triangulation:rent-collected-books' },
+      );
+      results.push(outcome.result);
+    }
+    return results;
+  }
+
+  // ---------------------------------------------------------------- internals
 
   // ---------------------------------------------------------------- internals
 
@@ -1873,7 +2154,10 @@ export class VerifiedSourcesService implements OnModuleInit {
       {
         notifySuccess: false,
         timeoutMs: 120_000,
-        retainResponses: (responses) => this.retain(tenant, dealId, connectionId, runId, responses),
+        // Tenant data is people data (rule 7): a property-management pull keeps each response's hash, never its body.
+        ...(isPropertyManager(connection.provider)
+          ? {}
+          : { retainResponses: (responses: readonly ProviderResponse[]) => this.retain(tenant, dealId, connectionId, runId, responses) }),
       },
     );
     await withTenant(this.prisma, tenant, (tx) =>
@@ -1893,6 +2177,11 @@ export class VerifiedSourcesService implements OnModuleInit {
   /** The synthetic company a fixture names, or the live company through the seller's stored grant (refreshed at pull time). */
   private sourceFor(connection: { provider: string; mode: string; config: unknown; credentialRef: string | null; externalAccountRef: string | null }): EvidenceSource {
     const company = (connection.config as { company?: unknown } | null)?.company;
+    if (connection.provider === BUILDIUM_PROVIDER) {
+      if (connection.mode !== 'FIXTURE' || !isBuildiumFixtureAccount(company))
+        throw refused('LIVE_CONSENT_NOT_CONFIGURED', 'Buildium sign-in is not set up for this environment yet.');
+      return propertyManagementSource(new BuildiumFixtureTransport(company, { now: this.now }));
+    }
     if (connection.provider === HUBSPOT_PROVIDER) {
       if (connection.mode === 'FIXTURE') {
         if (!isHubSpotFixturePortal(company)) throw refused('UNKNOWN_FIXTURE', 'Not a synthetic HubSpot portal.');

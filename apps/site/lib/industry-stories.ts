@@ -523,6 +523,42 @@ export const INDUSTRY_STORIES: Readonly<Record<string, IndustryStory>> = {
       { q: 'Does clean title or an over-booked ARO raise the price?', a: 'No. Verified cushions are recorded as confirmed value, never as a price increase.' },
     ],
   },
+  'law-firm': {
+    headline: 'In most states the buyer cannot own the practice. Check the line the deal depends on.',
+    subhead:
+      'A PE platform buys a law firm through a management services organization that owns everything except the practice, beside a lawyer-owned professional entity. Pactlab reads the two-entity map, the fee export, the partner register, the conflicts check and the trust records you supply, and checks the economics against the line between the two — documents, rows and arithmetic, never a legal conclusion.',
+    illustrationAlt: 'Illustration of a scale of justice between two entities, a falling realization line and a ledger of trust account months.',
+    pains: [
+      { icon: 'Landmark', title: 'Practice economics on the wrong side of the line', body: 'Lawyers on the management company’s payroll in a state that keeps them with the practice.' },
+      { icon: 'Activity', title: 'Growth that hides a falling realization', body: 'Fees rise every year while each hour bills for less, and a single year shows nothing.' },
+      { icon: 'UserMinus', title: 'Rainmakers held by a non-compete', body: 'Two originators bring most of the work, and the covenant that is meant to keep them is largely unenforceable against lawyers.' },
+    ],
+    walkthrough: [
+      { step: 'Evidence', text: 'The office register, two-entity map, fees by client and originator, ageing, panel rates, partner register, conflicts check, trust reconciliations and the P&L by year arrive as imports; the management services agreement and malpractice policy are read with their source. Partners appear only by pseudonymous reference.' },
+      { step: 'Finding', text: 'Deterministic checks draft practice items on the MSO’s side by state, the MSA fee basis and termination, realization and collection by year, fee mix, carrier concentration and panel rates, origination and retention, open adverse conflicts, trust reconciliation gaps, tail cover and bar records, each cited to the rows or the page.' },
+      { step: 'Review', text: 'A named reviewer accepts, rejects or asks for support on every finding; whether a structure complies, a covenant holds or a conflict can be waived stays with counsel.' },
+      { step: 'Valuation', text: 'Valuation methods apply unchanged, with the latest year’s realization, carrier concentration and origination as scenario inputs.' },
+      { step: 'Deal terms', text: 'Structure cures and conflict resolution as closing conditions, retention through MSO equity, compensation commitments or earn-outs, and tail cover bought before closing.' },
+    ],
+    findings: [
+      { title: 'Revenue growing while realization falls, four years running', severity: 'High', evidence: 'Fees billed against the standard value of the time, year by year, every year’s rows cited', term: 'The latest year’s realization in the scenarios' },
+      { title: 'Two originators carry most of the work, both over 60, held by non-competes', severity: 'High', evidence: 'Origination from the fee export against the partner register', term: 'MSO equity, a compensation commitment or an earn-out tied to the book' },
+      { title: 'Trust account months not reconciled', severity: 'High', evidence: 'The three-way reconciliations, month by month', term: 'The missing reconciliations before signing' },
+      { title: 'Lawyers on the MSO’s payroll in a California office', severity: 'High', evidence: 'The two-entity map against the office register', term: 'Moved to the practice as a closing condition' },
+    ],
+    deliverables: [
+      { icon: 'Landmark', title: 'A two-entity map you can rely on', body: 'Every item on its side of the line, with the regime of each office’s state.' },
+      { icon: 'Activity', title: 'Revenue quality by year', body: 'Realization, collection, fee mix and carrier panels, each year’s figure cited to its rows.' },
+      { icon: 'ShieldCheck', title: 'Compliance records in one place', body: 'Conflicts, trust reconciliations, tail cover and bar standing, with what is missing shown as missing.' },
+    ],
+    faq: [
+      { q: 'Does Pactlab say whether the structure is lawful?', a: 'No. It reads which items sit with the management company and which with the practice, and the regime each office’s state sets as the pack records it — the standard prohibition, Arizona’s alternative business structures or Utah’s sandbox. Whether the structure complies, and how to cure it, is for counsel.' },
+      { q: 'Why is a non-compete not treated as retention?', a: 'Most states adopt a version of ABA Model Rule 5.6, which bars agreements restricting a lawyer’s right to practise after leaving, so covenants are largely unenforceable against lawyers. The pack reads what retains a rainmaker economically — MSO equity or a compensation commitment — and drafts a retention case that rests on a covenant alone as a finding.' },
+      { q: 'How is people data handled?', a: 'Partners and originators appear only by pseudonymous reference, with age, tenure and bar status from the register; never a name, bar number or pay, and nothing about them reaches a model.' },
+      { q: 'How do the findings reach the deal?', a: 'As scenario inputs and adjustments in the valuation, and as closing conditions, retention structures and indemnities in the terms, each linked to its finding and accepted by a person.' },
+    ],
+  },
+
   'startup-spv': {
     headline: 'Pool the money on a round that adds up.',
     subhead:

@@ -96,6 +96,8 @@ The source plan then adds **Industry data** (`pack_upload` connections) automati
   | Commercial property | `OCCUPANCY_EROSION_POINTS` (multifamily, by reference) | 0.03 | leased ÷ rentable sq ft falls every year, 3 points or more (T-184c) |
   | Hotels | `BRAND_FEE_OUTPACING_FACTOR`, `PIP_WINDOW_MONTHS`, `FRANCHISE_WINDOW_MONTHS` | 1.25, 12, 60 | brand fees ÷ rooms revenue rising every year to 1.25× (T-166); a PIP item due within 12 months of closing unfunded; a franchise ending within five years of closing |
   | Commercial property | `RECOVERY_SHORTFALL_SHARE`, `RECOVERY_TREND_MIN_YEARS` | 0.02, 3 | recoveries billed short of the leases' triple-net shares by 2% or more in every one of three consecutive years (T-165) |
+  | Law firm | `REALIZATION_DECLINE_POINTS`, `COLLECTION_DECLINE_POINTS` | 0.02, 0.03 | realization or collection falling every year across three or more years (T-209) |
+  | Law firm | `PANEL_CONCENTRATION_SHARE`, `ORIGINATION_TOP_TWO_SHARE`, `LAW_RAINMAKER_SHARE`, `SUCCESSION_AGE` | 0.25, 0.5, 0.15, 60 | one carrier panel at a quarter of fees; the top two originators at half; a rainmaker's retention read; succession in view (T-209) |
 
 - **Driver options (T-184b):** `numeratorWhere` / `denominatorWhere` (a field's value, or `contains`: a payer class's share, consumer channels, a product's billing lines), `numeratorLess` (net = gross − discounts − returns), `multiplier` (subscriber-months from opening + closing), `complement` (repeat orders = 1 − new ÷ orders), and `compute` for a driver no sum expresses (ARR and retention from recurring revenue; income from half-year statements). A pack may build its spec from its evidence (pharma: one driver per product the patent schedule names).
 - **Software:** the SaaS engine keeps 36 months, so ARR at each December, NRR, GRR and logo churn by year come from the month-by-month recurring revenue the pack's rules read (`software/history.ts`); `GET …/metrics/pack` returns them as the history beside the P&L, and Finances shows the years card.
@@ -174,4 +176,9 @@ The source plan then adds **Industry data** (`pack_upload` connections) automati
 - **Reuse by reference:** a module that needs code lists the `CODE` / `DELIVERY` sources; it never copies a connector or an analysis. Its rules may read the connector's evidence (`code.contributor_activity`).
 - **Metadata-only registers** set `metadataOnly: true`; `dataContentProblems` refuses data content before any model, store or row sees it.
 - **Demo data for a module** is a variant folder inside the pack's currency folders (`<pack>/<CUR>/<variant>`, `VARIANTS` in `generate.py`), so the pack's own files stay byte for byte as they were.
+
+## 11. A pack whose structure is the evidence (law firms, T-209)
+
+- **Model the structure as an import.** Where the deal depends on a line between two entities (an MSO beside a lawyer-owned practice), import which item sits on which side, and read each office's regime from its state as the pack records it; draft only items on the wrong side, and leave compliance to counsel.
+- **Cite every year a trend states.** Use `citeByYear` (law) rather than the first rows of a flattened list, so a trend finding cites rows from each year it names.
 
