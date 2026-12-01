@@ -202,6 +202,7 @@ import type { EmailSender } from '../email-login/email-sender';
 import type { DocumentObjectStore } from '../documents/documents.repository';
 import { FindingsService } from '../findings/findings.service';
 import { PRISMA } from '../tokens';
+import { assertNotFixtureOnly } from '../connections/fixture-only';
 
 export const VERIFIED_SOURCE_DEPENDENCIES = Symbol('VERIFIED_SOURCE_DEPENDENCIES');
 
@@ -510,6 +511,8 @@ export class VerifiedSourcesService implements OnModuleInit {
 
   /** The seller's own bank: Plaid's Link token for the seller's browser (Transactions and Identity, never Auth). */
   async startBankLink(tenant: TenantContext, dealId: string, body: StartBankLinkBody, requestId: string): Promise<BankLinkStart> {
+    // A demo organization never starts a live sign-in at a provider (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
     const plaid = this.requirePlaid();
     // A pact already at its cap is told before the seller signs in at their bank, never after.
@@ -532,6 +535,8 @@ export class VerifiedSourcesService implements OnModuleInit {
    * access token goes only to the credential store, and the first pull runs.
    */
   async completeBankLink(tenant: TenantContext, dealId: string, body: CompleteBankLinkBody, requestId: string): Promise<VerifiedSourceView> {
+    // A demo organization never starts a live sign-in at a provider (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     await this.requireSellerParty(tenant, dealId, 'verified_source.connected', requestId);
     const plaid = this.requirePlaid();
     let item: { accessToken: string; itemId: string };
@@ -818,6 +823,8 @@ export class VerifiedSourcesService implements OnModuleInit {
     body: StartQuickBooksConsentBody,
     requestId: string,
   ): Promise<QuickBooksConsentStart> {
+    // A demo organization never starts a live sign-in at a provider (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
     const live = this.requireLive();
     const expires = this.now().getTime() + STATE_TTL_MS;
@@ -853,6 +860,8 @@ export class VerifiedSourcesService implements OnModuleInit {
     body: QuickBooksCallbackBody,
     requestId: string,
   ): Promise<QuickBooksConsentResult> {
+    // A demo organization never starts a live sign-in at a provider (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     const live = this.requireLive();
     const state = this.readState(body.state, 'quickbooks', live.stateSecret);
     if (!state || state.b !== undefined || state.o !== tenant.organizationId || state.u !== tenant.userId)
@@ -891,6 +900,8 @@ export class VerifiedSourcesService implements OnModuleInit {
     body: StartNetSuiteConsentBody,
     requestId: string,
   ): Promise<NetSuiteConsentStart> {
+    // A demo organization never starts a live sign-in at a provider (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
     const live = this.requireNetSuite();
     const expires = this.now().getTime() + STATE_TTL_MS;
@@ -924,6 +935,8 @@ export class VerifiedSourcesService implements OnModuleInit {
     body: NetSuiteCallbackBody,
     requestId: string,
   ): Promise<NetSuiteConsentResult> {
+    // A demo organization never starts a live sign-in at a provider (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     const live = this.requireNetSuite();
     const state = this.readState(body.state, 'netsuite', live.stateSecret);
     const expired = () => refused('CONSENT_EXPIRED', 'This NetSuite sign-in expired or was started by someone else. Start it again from the pact.');
@@ -957,6 +970,8 @@ export class VerifiedSourcesService implements OnModuleInit {
    * person, pact and way in. HubSpot documents no PKCE for its authorization-code flow; the client secret stays server side.
    */
   async startHubSpotConsent(tenant: TenantContext, dealId: string, body: StartCrmConsentBody, requestId: string): Promise<CrmConsentStart> {
+    // A demo organization never starts a live sign-in at a provider (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
     const live = this.requireCrm(HUBSPOT_PROVIDER);
     const expires = this.now().getTime() + STATE_TTL_MS;
@@ -972,6 +987,8 @@ export class VerifiedSourcesService implements OnModuleInit {
    * the credential store; the first pull runs at once.
    */
   async completeHubSpotConsent(tenant: TenantContext, body: CrmCallbackBody, requestId: string): Promise<CrmConsentResult> {
+    // A demo organization never starts a live sign-in at a provider (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     const live = this.requireCrm(HUBSPOT_PROVIDER);
     const state = this.readState(body.state, 'hubspot', live.stateSecret);
     if (!state || state.o !== tenant.organizationId || state.u !== tenant.userId)
@@ -1005,6 +1022,8 @@ export class VerifiedSourcesService implements OnModuleInit {
    * PKCE `S256` challenge. The verifier is derived server side from the state's nonce, as NetSuite's is.
    */
   async startSalesforceConsent(tenant: TenantContext, dealId: string, body: StartCrmConsentBody, requestId: string): Promise<CrmConsentStart> {
+    // A demo organization never starts a live sign-in at a provider (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
     const live = this.requireCrm(SALESFORCE_PROVIDER);
     const expires = this.now().getTime() + STATE_TTL_MS;
@@ -1022,6 +1041,8 @@ export class VerifiedSourcesService implements OnModuleInit {
    * kept on the connection, the org id names its account, and the tokens go only to the credential store.
    */
   async completeSalesforceConsent(tenant: TenantContext, body: CrmCallbackBody, requestId: string): Promise<CrmConsentResult> {
+    // A demo organization never starts a live sign-in at a provider (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     const live = this.requireCrm(SALESFORCE_PROVIDER);
     const state = this.readState(body.state, 'salesforce', live.stateSecret);
     if (!state || !state.n || state.o !== tenant.organizationId || state.u !== tenant.userId)

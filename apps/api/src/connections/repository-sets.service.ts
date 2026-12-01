@@ -43,6 +43,7 @@ import { PRISMA } from '../tokens';
 import type { ConnectGitHubAccountCommand, CreateConnectionCommand, RepositoryListQuery } from './connections.schemas';
 import { PROVIDER_DEPENDENCIES, type ProviderDependencies } from './provider-dependencies';
 import { REPOSITORY_SYNC_QUEUE, type RepositorySyncQueue } from './repository-sync-queue';
+import { assertNotFixtureOnly } from './fixture-only';
 
 /** Buyers with DEAL_WRITE manage connections; target contributors may supply their own. */
 const canSupplyConnections = (role: DealRole) => permissionsForDealRole(role).has('DEAL_WRITE') || role === 'TARGET_CONTRIBUTOR';
@@ -95,6 +96,8 @@ export class RepositorySetsService {
   }
 
   private async requireLiveConnectors(tenant: TenantContext): Promise<void> {
+    // A demo organization is fixture-only, whatever its flags (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     const flags = await operatorOps.organizationFlags(prismaExecutor(this.prisma), tenant.organizationId, tenant.userId);
     if (!flags.liveConnectors) throw new ForbiddenException({ code: 'LIVE_CONNECTORS_OFF', message: 'Live connections are switched off for this organization' });
   }
