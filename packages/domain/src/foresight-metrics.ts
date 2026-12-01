@@ -73,6 +73,7 @@ const SECTOR: Readonly<Record<PackId, ForesightMetric>> = {
   ENERGY_GENERATION: sector('energy_price_change', 'Wholesale power and oil & gas price change', 'Merchant power and commodity prices set the revenue not under contract.', '0', '0.75'),
   STARTUP_SPV: sector('vc_funding_growth', 'Venture funding growth', 'How much capital investors deploy sets the next round, and so the vehicle’s exit paths.', '0', '0.25'),
   VENTURE_RAISE: sector('vc_funding_growth', 'Venture funding growth', 'How much capital investors deploy sets round sizes and prices.', '0', '0.25'),
+  LAW_FIRM: sector('legal_services_demand_growth', 'Legal services demand growth', 'Billable demand and the rates clients and carriers pay set fee revenue.', '3'),
 };
 
 /** The metrics a pact forecasts: macro first, then its sector's. */

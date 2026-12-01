@@ -123,6 +123,8 @@ const SOURCES_BY_TYPE: Readonly<Record<CompanyType, readonly SourceKind[]>> = {
   HOSPITALS: ['BILLING', 'DOCUMENTS'],
   PROFESSIONAL_SERVICES: ['BILLING', 'DELIVERY', 'DOCUMENTS'],
   PHARMA_BIOTECH: ['DOCUMENTS'],
+  // The practice's billing and its documents; its practice-management and trust records arrive as imports.
+  LAW_FIRM: ['BILLING', 'DOCUMENTS'],
   VENTURE_RAISE: ALL,
   OTHER: ['BILLING', 'DOCUMENTS'],
 };

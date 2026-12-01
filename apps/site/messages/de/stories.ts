@@ -585,4 +585,94 @@ export const stories: Catalog['stories'] = {
       { q: 'Wie werden regulatorisch bedingte Investitionen und aufgeschobene Arbeiten an den Anlagen behandelt?', a: 'Als bepreiste Feststellungen. Einmal akzeptiert, sind sie eine Sanierung in der Bewertung und ein Treuhandeinbehalt oder eine Kaufpreisanpassung in den Konditionen.' },
     ],
   },
+  'law-firm': {
+    headline: 'In den meisten Staaten darf der Käufer die Praxis nicht besitzen. Prüfen Sie die Linie, auf der der Deal beruht.',
+    subhead: 'Eine PE-Plattform kauft eine Kanzlei über eine Management Services Organization, der alles außer der Praxis gehört, neben einer von Anwälten gehaltenen Berufsgesellschaft. Pactlab liest die Zuordnung der beiden Gesellschaften, den Honorarexport, das Partnerregister, die Konfliktprüfung und die Treuhandunterlagen, die Sie liefern, und prüft die Erträge gegen die Linie zwischen beiden — Dokumente, Zeilen und Arithmetik, nie eine rechtliche Schlussfolgerung.',
+    illustrationAlt: 'Illustration einer Waage zwischen zwei Gesellschaften, einer fallenden Realisierungslinie und eines Kontobuchs mit Treuhandmonaten.',
+    pains: [
+      {
+        title: 'Praxiserträge auf der falschen Seite der Linie',
+        body: 'Anwälte auf der Gehaltsliste der Managementgesellschaft in einem Staat, der sie bei der Praxis hält.',
+      },
+      {
+        title: 'Wachstum, das eine fallende Realisierung verdeckt',
+        body: 'Die Honorare steigen jedes Jahr, während jede Stunde weniger einbringt, und ein einzelnes Jahr zeigt nichts.',
+      },
+      {
+        title: 'Akquisiteure, gehalten von einem Wettbewerbsverbot',
+        body: 'Zwei Akquisiteure bringen den Großteil der Arbeit, und die Klausel, die sie halten soll, ist gegenüber Anwälten weitgehend nicht durchsetzbar.',
+      },
+    ],
+    walkthrough: [
+      {
+        text: 'Standortregister, Zuordnung der beiden Gesellschaften, Honorare je Mandant und Akquisiteur, Altersstruktur, Panel-Sätze, Partnerregister, Konfliktprüfung, Treuhandabstimmungen und die GuV je Jahr kommen als Importe; der Management-Services-Vertrag und die Haftpflichtpolice werden mit ihrer Quelle gelesen. Partner erscheinen nur unter pseudonymer Kennung.',
+      },
+      {
+        text: 'Deterministische Prüfungen entwerfen Praxisposten auf der Seite der MSO je Staat, Vergütungsgrundlage und Kündigung des MSA, Realisierung und Einzug je Jahr, Honorarmix, Versichererkonzentration und Panel-Sätze, Akquisition und Bindung, offene gegnerische Konflikte, Lücken in der Treuhandabstimmung, Nachhaftungsdeckung und Kammerunterlagen, jeweils mit Beleg aus den Zeilen oder der Seite.',
+      },
+      {
+        text: 'Eine benannte prüfende Person akzeptiert, lehnt ab oder fordert Belege für jede Feststellung an; ob eine Struktur zulässig ist, eine Klausel hält oder ein Konflikt geheilt werden kann, bleibt beim Rechtsbeistand.',
+      },
+      {
+        text: 'Die Bewertungsmethoden gelten unverändert, mit der Realisierung des letzten Jahres, der Versichererkonzentration und der Akquisition als Szenarioeingaben.',
+      },
+      {
+        text: 'Strukturheilungen und Konfliktlösung als Closing-Bedingungen, Bindung über MSO-Beteiligung, Garantien oder Earn-outs, und Nachhaftungsdeckung vor dem Closing gekauft.',
+      },
+    ],
+    findings: [
+      {
+        title: 'Umsatz wächst, während die Realisierung fällt, vier Jahre in Folge',
+        evidence: 'Abgerechnete Honorare gegen den Standardwert der Zeit, Jahr für Jahr, mit den Zeilen jedes Jahres als Beleg',
+        term: 'Die Realisierung des letzten Jahres in den Szenarien',
+      },
+      {
+        title: 'Zwei Akquisiteure tragen den Großteil der Arbeit, beide über 60, gehalten von Wettbewerbsverboten',
+        evidence: 'Akquisition aus dem Honorarexport gegen das Partnerregister',
+        term: 'MSO-Beteiligung, eine Garantie oder ein an den Bestand gebundener Earn-out',
+      },
+      {
+        title: 'Nicht abgestimmte Treuhandmonate',
+        evidence: 'Die dreifachen Abstimmungen, Monat für Monat',
+        term: 'Die fehlenden Abstimmungen vor der Unterzeichnung',
+      },
+      {
+        title: 'Anwälte auf der Gehaltsliste der MSO an einem kalifornischen Standort',
+        evidence: 'Die Zuordnung der beiden Gesellschaften gegen das Standortregister',
+        term: 'Als Closing-Bedingung zur Praxis verlagert',
+      },
+    ],
+    deliverables: [
+      {
+        title: 'Eine verlässliche Zuordnung der beiden Gesellschaften',
+        body: 'Jeder Posten auf seiner Seite der Linie, mit der Regelung im Staat jedes Standorts.',
+      },
+      {
+        title: 'Umsatzqualität je Jahr',
+        body: 'Realisierung, Einzug, Honorarmix und Versicherer-Panels, die Zahl jedes Jahres mit ihren Zeilen belegt.',
+      },
+      {
+        title: 'Compliance-Unterlagen an einem Ort',
+        body: 'Konflikte, Treuhandabstimmungen, Nachhaftungsdeckung und Kammerstatus; was fehlt, wird als fehlend gezeigt.',
+      },
+    ],
+    faq: [
+      {
+        q: 'Sagt Pactlab, ob die Struktur rechtmäßig ist?',
+        a: 'Nein. Es liest, welche Posten bei der Managementgesellschaft und welche bei der Praxis liegen, und die Regelung, die der Staat jedes Standorts nach Erfassung des Pakets vorgibt — das allgemeine Verbot, Arizonas Alternative Business Structures oder Utahs Sandbox. Ob die Struktur zulässig ist und wie sie zu heilen ist, entscheidet der Rechtsbeistand.',
+      },
+      {
+        q: 'Warum gilt ein Wettbewerbsverbot nicht als Bindung?',
+        a: 'Die meisten Staaten übernehmen eine Fassung von ABA Model Rule 5.6, die Vereinbarungen verbietet, die das Recht eines Anwalts auf Berufsausübung nach dem Ausscheiden beschränken; Klauseln sind gegenüber Anwälten daher weitgehend nicht durchsetzbar. Das Paket liest, was einen Akquisiteur wirtschaftlich hält — MSO-Beteiligung oder eine Vergütungsgarantie — und entwirft eine Bindung, die allein auf einer Klausel beruht, als Feststellung.',
+      },
+      {
+        q: 'Wie werden personenbezogene Daten behandelt?',
+        a: 'Partner und Akquisiteure erscheinen nur unter pseudonymer Kennung, mit Alter, Zugehörigkeit und Kammerstatus aus dem Register; nie ein Name, eine Zulassungsnummer oder eine Vergütung, und nichts davon erreicht ein Modell.',
+      },
+      {
+        q: 'Wie gelangen die Feststellungen in den Deal?',
+        a: 'Als Szenarioeingaben und Anpassungen in der Bewertung und als Closing-Bedingungen, Bindungsstrukturen und Freistellungen in den Konditionen, jeweils mit ihrer Feststellung verknüpft und von einer Person akzeptiert.',
+      },
+    ],
+  },
 };

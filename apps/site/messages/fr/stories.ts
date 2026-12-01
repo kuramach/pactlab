@@ -585,4 +585,94 @@ export const stories: Catalog['stories'] = {
       { q: 'Comment sont traités les investissements réglementaires et les travaux reportés ?', a: 'Comme des constats chiffrés. Une fois acceptés, ils constituent une remédiation dans la valorisation et un séquestre ou un ajustement de prix dans les conditions.' },
     ],
   },
+  'law-firm': {
+    headline: 'Dans la plupart des États, l’acheteur ne peut pas détenir le cabinet. Contrôlez la ligne dont dépend l’opération.',
+    subhead: 'Une plateforme de capital-investissement rachète un cabinet via une management services organization qui détient tout sauf l’exercice, aux côtés d’une société d’exercice détenue par les avocats. Pactlab lit la répartition entre les deux entités, l’export des honoraires, le registre des associés, la vérification des conflits et les comptes de tiers que vous fournissez, et confronte les revenus à la ligne qui les sépare — documents, lignes et calcul, jamais une conclusion juridique.',
+    illustrationAlt: 'Illustration d’une balance entre deux entités, d’une courbe de réalisation en baisse et d’un registre des mois des comptes de tiers.',
+    pains: [
+      {
+        title: 'Des revenus du cabinet du mauvais côté de la ligne',
+        body: 'Des avocats salariés de la société de gestion dans un État qui les rattache au cabinet.',
+      },
+      {
+        title: 'Une croissance qui masque une réalisation en baisse',
+        body: 'Les honoraires augmentent chaque année tandis que chaque heure facture moins, et une seule année ne montre rien.',
+      },
+      {
+        title: 'Des apporteurs retenus par une clause de non-concurrence',
+        body: 'Deux apporteurs amènent l’essentiel du travail, et la clause censée les retenir est largement inopposable aux avocats.',
+      },
+    ],
+    walkthrough: [
+      {
+        text: 'Le registre des bureaux, la répartition entre les deux entités, les honoraires par client et apporteur, l’ancienneté des encours, les tarifs des panels, le registre des associés, la vérification des conflits, les rapprochements des comptes de tiers et le compte de résultat par année arrivent en imports ; la convention de services de gestion et la police d’assurance sont lues avec leur source. Les associés n’apparaissent que sous référence pseudonyme.',
+      },
+      {
+        text: 'Des contrôles déterministes rédigent les éléments du cabinet du côté de la MSO par État, la base et la résiliation de la convention, la réalisation et le recouvrement par année, la répartition des honoraires, la concentration des assureurs et les tarifs des panels, l’apport et la rétention, les conflits adverses ouverts, les lacunes de rapprochement, la garantie subséquente et les dossiers ordinaux, chacun cité aux lignes ou à la page.',
+      },
+      {
+        text: 'Un réviseur nommé accepte, rejette ou demande des justificatifs pour chaque constat ; savoir si une structure est conforme, si une clause tient ou si un conflit peut être levé relève du conseil.',
+      },
+      {
+        text: 'Les méthodes de valorisation s’appliquent sans changement, avec la réalisation de la dernière année, la concentration des assureurs et l’apport comme hypothèses de scénario.',
+      },
+      {
+        text: 'Corrections de structure et résolution des conflits comme conditions de clôture, rétention par des parts dans la MSO, des garanties ou des compléments de prix, et garantie subséquente souscrite avant la clôture.',
+      },
+    ],
+    findings: [
+      {
+        title: 'Chiffre d’affaires en hausse et réalisation en baisse, quatre années de suite',
+        evidence: 'Honoraires facturés face à la valeur standard du temps, année par année, les lignes de chaque année citées',
+        term: 'La réalisation de la dernière année dans les scénarios',
+      },
+      {
+        title: 'Deux apporteurs portent l’essentiel du travail, tous deux de plus de 60 ans, retenus par des clauses de non-concurrence',
+        evidence: 'L’apport tiré de l’export des honoraires face au registre des associés',
+        term: 'Des parts dans la MSO, une garantie ou un complément de prix lié au portefeuille',
+      },
+      {
+        title: 'Des mois de comptes de tiers non rapprochés',
+        evidence: 'Les rapprochements à trois sources, mois par mois',
+        term: 'Les rapprochements manquants avant la signature',
+      },
+      {
+        title: 'Des avocats salariés de la MSO dans un bureau californien',
+        evidence: 'La répartition entre les deux entités face au registre des bureaux',
+        term: 'Transférés au cabinet comme condition de clôture',
+      },
+    ],
+    deliverables: [
+      {
+        title: 'Une répartition fiable entre les deux entités',
+        body: 'Chaque élément de son côté de la ligne, avec le régime de l’État de chaque bureau.',
+      },
+      {
+        title: 'La qualité du chiffre d’affaires par année',
+        body: 'Réalisation, recouvrement, répartition des honoraires et panels d’assureurs, le chiffre de chaque année cité à ses lignes.',
+      },
+      {
+        title: 'Les dossiers de conformité au même endroit',
+        body: 'Conflits, rapprochements des comptes de tiers, garantie subséquente et situation ordinale, ce qui manque étant montré comme manquant.',
+      },
+    ],
+    faq: [
+      {
+        q: 'Pactlab dit-il si la structure est licite ?',
+        a: 'Non. Il lit quels éléments relèvent de la société de gestion et lesquels du cabinet, ainsi que le régime que fixe l’État de chaque bureau tel que le pack l’enregistre — l’interdiction de principe, les alternative business structures de l’Arizona ou le bac à sable de l’Utah. La conformité de la structure, et la manière de la corriger, relèvent du conseil.',
+      },
+      {
+        q: 'Pourquoi une clause de non-concurrence n’est-elle pas traitée comme une rétention ?',
+        a: 'La plupart des États adoptent une version de la règle 5.6 des ABA Model Rules, qui interdit les accords restreignant le droit d’un avocat d’exercer après son départ ; ces clauses sont donc largement inopposables aux avocats. Le pack lit ce qui retient économiquement un apporteur — des parts dans la MSO ou une garantie de rémunération — et rédige comme constat une rétention qui ne repose que sur une clause.',
+      },
+      {
+        q: 'Comment les données personnelles sont-elles traitées ?',
+        a: 'Associés et apporteurs n’apparaissent que sous référence pseudonyme, avec l’âge, l’ancienneté et la situation ordinale issus du registre ; jamais un nom, un numéro d’inscription ou une rémunération, et rien ne parvient à un modèle.',
+      },
+      {
+        q: 'Comment les constats arrivent-ils dans l’opération ?',
+        a: 'Comme hypothèses de scénario et ajustements dans la valorisation, et comme conditions de clôture, structures de rétention et garanties dans les conditions, chacun lié à son constat et accepté par une personne.',
+      },
+    ],
+  },
 };

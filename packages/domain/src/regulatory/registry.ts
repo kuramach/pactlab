@@ -94,6 +94,17 @@ export const REGULATORY_PROFILES: Readonly<Record<PackId, RegulatoryProfile>> = 
       { name: 'Investment-adviser regulators', scope: 'Whether the organizer advises the vehicle under an exemption (e.g. the venture capital fund adviser exemption)', theoryOfHarm: 'Not a merger authority: counsel confirms the organizer\'s status' },
     ],
   },
+  // A law practice (T-209): who may own a practice is a question for each state's highest court and bar, not a
+  // merger authority. The screen is a checklist of the regimes the offices sit under, never a legal view.
+  LAW_FIRM: {
+    depth: 'LIGHT',
+    authorities: [
+      { name: 'State supreme courts and bars', scope: 'Rules on who may own a law practice and share its fees (the state\'s version of ABA Model Rule 5.4), lawyer discipline and trust accounts', theoryOfHarm: 'Not a merger authority: the structure must keep the practice, its fees and its client money with lawyers where the state requires it' },
+      { name: 'Arizona Supreme Court', scope: 'Licensing of alternative business structures in which nonlawyers may hold an interest', theoryOfHarm: 'Not a merger authority: an Arizona office may sit inside a licensed structure' },
+      { name: 'Utah Supreme Court (regulatory sandbox)', scope: 'Authorization of nontraditional legal-services entities in the sandbox', theoryOfHarm: 'Not a merger authority: a Utah office may sit in an authorized sandbox entity' },
+      ...ANTITRUST,
+    ],
+  },
   // A seed round has no merger review: the light screen keeps the checklist and the covenant tracker only.
   VENTURE_RAISE: { depth: 'LIGHT', authorities: [{ name: 'Securities regulators', scope: 'Exempt-offering rules for the round', theoryOfHarm: 'Investor eligibility and disclosure' }] },
 };

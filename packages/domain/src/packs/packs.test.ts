@@ -10,10 +10,23 @@ import { PACK_IDS, PACKS, packFor } from './registry';
 describe('pack registry', () => {
   it('has one pack per company type except OTHER, each with unique slugs', () => {
     expect([...PACK_IDS].sort()).toEqual(COMPANY_TYPES.filter((type) => type !== 'OTHER').sort());
-    expect(PACK_IDS).toHaveLength(17);
+    expect(PACK_IDS).toHaveLength(18);
     const slugs = PACK_IDS.map((id) => PACKS[id].slug);
-    expect(new Set(slugs).size).toBe(17);
+    expect(new Set(slugs).size).toBe(18);
     for (const id of PACK_IDS) expect(PACKS[id].id).toBe(id);
+  });
+
+  it('the law firm pack maps both entities, revenue quality, rainmakers, conflicts and compliance (T-209)', () => {
+    const law = PACKS.LAW_FIRM;
+    expect(law.slug).toBe('law-firm');
+    expect(law.built).toBe(true);
+    expect(law.metricCalculator).toBe('law-practice');
+    expect(law.importTargets).toEqual(['BILLING_INVOICE_LINE', 'LAW_OFFICES', 'LAW_ENTITY_MAP', 'LAW_MATTER_BILLING', 'LAW_AGEING', 'LAW_PANEL_RATES', 'LAW_PARTNERS', 'LAW_CONFLICTS', 'LAW_TRUST_RECONCILIATIONS']);
+    expect(law.documentCategories).toEqual(['MANAGEMENT_SERVICES_AGREEMENT', 'MALPRACTICE_POLICY', 'BAR_STANDING_RECORD']);
+    for (const id of ['law-structure-leakage', 'law-realization-trend', 'law-rainmaker-retention', 'law-conflicts', 'law-trust-reconciliation', 'law-pnl-trend']) expect(law.findingRules).toContain(id);
+    // Partners and originators are pseudonymous; every law extract refuses people columns (rule 7).
+    for (const target of law.importTargets.filter((entry) => entry.startsWith('LAW_'))) expect(IMPORT_TARGET_DEFINITIONS[target].refusesPeopleColumns, target).toBe(true);
+    expect(IMPORT_TARGET_DEFINITIONS.LAW_PARTNERS.people).toBe('PSEUDONYMOUS');
   });
 
   it('Multifamily syndication reuses the Multifamily pack by reference and only adds the offering (T-106)', () => {

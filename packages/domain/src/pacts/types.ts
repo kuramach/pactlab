@@ -24,6 +24,7 @@ export const COMPANY_TYPES = [
   'MUSIC_RIGHTS',
   'ENERGY_GENERATION',
   'STARTUP_SPV',
+  'LAW_FIRM',
   'OTHER',
 ] as const;
 export type CompanyType = (typeof COMPANY_TYPES)[number];
@@ -51,6 +52,8 @@ export const COMPANY_TYPE_LABELS: Readonly<Record<CompanyType, string>> = {
   ENERGY_GENERATION: 'Energy generation & rights',
   // An organizer pools investors into one vehicle that takes one line in a startup's round (T-141).
   STARTUP_SPV: 'Startup equity SPV',
+  // A law practice bought by a PE-backed platform through a management services organization (T-209).
+  LAW_FIRM: 'Law firm',
   OTHER: 'Other',
 };
 

@@ -39,6 +39,7 @@ export const common: Localized<typeof source> = {
     MUSIC_RIGHTS: 'Droits musicaux',
     ENERGY_GENERATION: 'Production d’énergie et droits',
     STARTUP_SPV: 'SPV de participation en startup',
+    LAW_FIRM: 'Cabinet d’avocats',
     OTHER: 'Autre',
   },
   claims: {
