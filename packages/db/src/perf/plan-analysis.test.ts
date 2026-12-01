@@ -56,6 +56,33 @@ describe('tenant-only index conditions (T-204)', () => {
     };
     expect(analyzePlan(plan, none)).toEqual([]);
   });
+
+  it('reads a side check probed in a tenant subplan as the tenant\'s, and any other subplan as a real filter (T-204b)', () => {
+    const scan = (filter: string, functionName: string): PlanNode => ({
+      'Node Type': 'Index Scan',
+      'Relation Name': 'findings',
+      'Index Cond': "(organization_id = (current_setting('app.organization_id'::text, true))::uuid)",
+      Filter: filter,
+      Plans: [{ 'Node Type': 'Function Scan', 'Parent Relationship': 'SubPlan', 'Subplan Name': 'SubPlan 1', 'Function Name': functionName }],
+    });
+    expect(analyzePlan(scan('(ANY (deal_id = (hashed SubPlan 1).col1))', 'app_buyer_side_deals'), none)).toEqual([]);
+    expect(analyzePlan(scan('(ANY (deal_id = (hashed SubPlan 1).col1))', 'unnest'), none).map((flag) => flag.kind)).toEqual(['TENANT_ONLY_INDEX']);
+  });
+
+  it('reads the caller\'s pact list from a table-free initplan as the tenant\'s, and an initplan over a table as a real filter (T-204b)', () => {
+    const scan = (initPlan: PlanNode): PlanNode => ({
+      'Node Type': 'Index Scan',
+      'Relation Name': 'documents',
+      'Index Cond': "((organization_id = (current_setting('app.organization_id'::text, true))::uuid) AND (deal_id = ANY ((InitPlan 1).col1)))",
+      Filter: '(deal_id <> ALL ((InitPlan 2).col1))',
+      Plans: [
+        { 'Node Type': 'Result', 'Parent Relationship': 'InitPlan', 'Subplan Name': 'InitPlan 1' },
+        { ...initPlan, 'Parent Relationship': 'InitPlan', 'Subplan Name': 'InitPlan 2' },
+      ],
+    });
+    expect(analyzePlan(scan({ 'Node Type': 'Result' }), none)).toEqual([]);
+    expect(analyzePlan(scan({ 'Node Type': 'Index Scan', 'Relation Name': 'bids', 'Index Cond': '(id = $2)' }), none).map((flag) => flag.kind)).toEqual(['TENANT_ONLY_INDEX']);
+  });
 });
 
 describe('query capture (T-204)', () => {
