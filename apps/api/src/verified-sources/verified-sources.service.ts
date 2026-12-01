@@ -1827,13 +1827,18 @@ export class VerifiedSourcesService implements OnModuleInit {
     );
     const results = propertyForensics({ properties, leases, units, ledger, pulledAt: this.now() });
     const imported = await withTenant(this.prisma, tenant, async (tx) => {
-      // The seller's imported T-12 and occupancy history (buyer-visible imports, never this restricted source).
-      const rows = await tx.evidenceItem.findMany({
-        where: { dealId, evidenceType: { in: [T12_EVIDENCE, OCCUPANCY_EVIDENCE] }, connectionId: { not: connectionId }, ...ACTIVE_EVIDENCE },
-        orderBy: { createdAt: 'desc' },
-        select: { id: true, evidenceType: true, sourceRecordId: true, canonical: true },
-        take: 1000,
-      });
+      // The seller's imported T-12 and occupancy history (buyer-visible imports, never this restricted source),
+      // newest first, one evidence type at a time so evidence_items_deal_type_created_idx serves the order.
+      const rows = [];
+      for (const evidenceType of [T12_EVIDENCE, OCCUPANCY_EVIDENCE])
+        rows.push(
+          ...(await tx.evidenceItem.findMany({
+            where: { dealId, evidenceType, connectionId: { not: connectionId }, ...ACTIVE_EVIDENCE },
+            orderBy: { createdAt: 'desc' },
+            select: { id: true, evidenceType: true, sourceRecordId: true, canonical: true },
+            take: 1000,
+          })),
+        );
       // Independent books on the pact: another verified source, a different provider and credential.
       const books = (await verifiedSources.list(tx, dealId)).filter((c) => c.id !== connectionId && c.provider in LEDGERS && c.revokedAt === null);
       const deposits: { evidenceId: string; date: string; amount: string; bookId: string }[] = [];
