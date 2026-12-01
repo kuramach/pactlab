@@ -34,6 +34,8 @@ export interface PlanNode {
   Filter?: string;
   'Sort Key'?: string[];
   'Parent Relationship'?: string;
+  'Subplan Name'?: string;
+  'Function Name'?: string;
   Plans?: PlanNode[];
 }
 
@@ -91,10 +93,34 @@ function balanced(text: string): boolean {
 /** A row-level security predicate: reads the session's tenant settings. */
 const TENANT = /current_setting\(|app_[a-z_]+\(/;
 
-function tenantOnly(indexCond: string | undefined, filter: string | undefined): boolean {
+/**
+ * The subplans that read the caller's tenant (T-204b). Policies read the caller's pact list once per
+ * statement, `ANY ((SELECT app_current_deal_ids())::uuid[])`: an initplan over a bare Result (no table),
+ * printed as `(InitPlan N)`. And they test a side as `deal_id IN (SELECT … FROM app_<side>_deals())`: a hashed
+ * subplan over a function scan, printed as `(hashed SubPlan N)`.
+ */
+function tenantSubplans(root: PlanNode): Set<string> {
+  const names = new Set<string>();
+  for (const node of walk(root)) {
+    const name = node['Subplan Name'];
+    if (!name) continue;
+    const scan = lookThrough(node);
+    const sideSet = scan['Node Type'] === 'Function Scan' && /^app_/.test(scan['Function Name'] ?? '');
+    const sessionValue = name.startsWith('InitPlan') && [...walk(node)].every((part) => part['Node Type'] === 'Result');
+    if (sideSet || sessionValue) names.add(name);
+  }
+  return names;
+}
+
+/** Whether a condition is the tenant's: reads a tenant setting, calls a tenant function, or probes a tenant subplan. */
+function tenantPredicate(subplans: ReadonlySet<string>): (part: string) => boolean {
+  return (part) => TENANT.test(part) || [...part.matchAll(/(?:SubPlan|InitPlan) \d+/g)].some((match) => subplans.has(match[0]));
+}
+
+function tenantOnly(indexCond: string | undefined, filter: string | undefined, isTenant: (part: string) => boolean): boolean {
   if (!indexCond || !filter) return false;
-  if (!conjuncts(indexCond).every((part) => TENANT.test(part))) return false;
-  return conjuncts(filter).some((part) => !TENANT.test(part));
+  if (!conjuncts(indexCond).every(isTenant)) return false;
+  return conjuncts(filter).some((part) => !isTenant(part));
 }
 
 function lookThrough(node: PlanNode): PlanNode {
@@ -123,16 +149,17 @@ export function analyzePlan(root: PlanNode, allowed: ReadonlySet<string> | ((fla
     const key = `${flag.kind}:${flag.table}`;
     if (!flags.has(key)) flags.set(key, flag);
   };
+  const isTenant = tenantPredicate(tenantSubplans(root));
   for (const node of walk(root)) {
     if (node['Node Type'] === 'Seq Scan' && node['Relation Name']) {
       add({ kind: 'SEQ_SCAN', table: node['Relation Name'], detail: node.Filter ? `Filter: ${node.Filter}` : 'no filter' });
     }
-    if ((node['Node Type'] === 'Index Scan' || node['Node Type'] === 'Index Only Scan') && node['Relation Name'] && tenantOnly(node['Index Cond'], node.Filter)) {
+    if ((node['Node Type'] === 'Index Scan' || node['Node Type'] === 'Index Only Scan') && node['Relation Name'] && tenantOnly(node['Index Cond'], node.Filter, isTenant)) {
       add({ kind: 'TENANT_ONLY_INDEX', table: node['Relation Name'], detail: `${node['Index Name'] ?? 'index'} narrows to the tenant only; Filter: ${node.Filter}` });
     }
     if (node['Node Type'] === 'Bitmap Heap Scan' && node['Relation Name']) {
       const index = children(node).find((child) => child['Node Type'] === 'Bitmap Index Scan');
-      if (index && tenantOnly(index['Index Cond'], node.Filter)) {
+      if (index && tenantOnly(index['Index Cond'], node.Filter, isTenant)) {
         add({ kind: 'TENANT_ONLY_INDEX', table: node['Relation Name'], detail: `${index['Index Name'] ?? 'index'} narrows to the tenant only; Filter: ${node.Filter}` });
       }
     }

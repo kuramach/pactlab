@@ -53,7 +53,9 @@ UPDATE_INDEX_BASELINE=1 pnpm db:index-audit --capture /tmp/capture   # rewrite t
 
 In CI the capture is cached by the hash of the sources it comes from, so an unchanged tree plans in seconds and a changed one runs the suites once, beside the build.
 
-**Known limits.** RLS functions (`app_is_buyer_side()` and the like) and SECURITY DEFINER functions are not planned inside; statements built differently per call are captured as each shape the suites produced; enum comparisons under RLS never become index conditions (enum equality is not leakproof), which the audit reports as tenant-only.
+**Known limits.** SECURITY DEFINER functions (the side sets `app_buyer_side_deals()` and the like) are not planned inside; statements built differently per call are captured as each shape the suites produced; enum comparisons under RLS never become index conditions (enum equality is not leakproof), which the audit reports as tenant-only (an organization's comparables are allowlisted for it).
+
+**Policies ask once per statement (T-204b, ADR 0080).** A policy reads the caller's pact list as `ANY ((SELECT app_current_deal_ids())::uuid[])`, a side as `deal_id IN (SELECT s.deal_id FROM app_<side>_deals() AS s(deal_id))` and a membership check as `(SELECT app_is_org_member())`; never `app_is_buyer_side(deal_id)` or a bare `app_current_deal_ids()`, which run for every row (`packages/db/src/rls-side-sets.test.ts` fails on them). The audit counts these initplans and hashed subplans as tenant conditions.
 
 ## Layer 2: the large-data benchmark
 
@@ -109,5 +111,6 @@ New entries are filed under `PERF_BASELINE_FOLLOW_UP` (default `T-204c`). A run 
 
 ## Follow-ups
 
-- `T-204b`: the Layer 1 baseline entries and the RLS predicates evaluated per row.
-- `T-204c`: the Layer 2 baseline, rebaselined from the first full-scale nightly run.
+- `T-204b` (done): the RLS predicates evaluated per row (ADR 0080), and the Layer 1 entries for documents, comparables, the members console, `/v1/me` and the signing sweep.
+- `T-204c`: the Layer 2 baseline, rebaselined from the first full-scale nightly run; includes the statements T-204b made measurable (whole-pact reads into the application).
+- `T-204d` (to file): the two Layer 1 entries left, `evidence_voids` (withdrawal flags) and `evidence_edges` (lineage). The benchmark seeds no voids or edges, so their cost at volume is unmeasured; seed them, then rewrite each as a per-row lookup if the hashed subplan holds.
