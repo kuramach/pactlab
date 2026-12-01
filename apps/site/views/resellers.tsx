@@ -33,7 +33,7 @@ export function ResellersPage({ locale }: { locale: Locale }) {
   const region = new Intl.DisplayNames([locale], { type: 'region' });
   return (
     <>
-      <PageHero eyebrow={words.eyebrow} title={words.title} body={words.body} locale={locale} />
+      <PageHero eyebrow={words.eyebrow} title={words.title} body={words.body} locale={locale} action={false} />
       <Section title={words.whoTitle}>
         <FeatureGrid features={words.who.map((item, index) => ({ ...item, icon: WHO_ICONS[index] ?? 'Briefcase' }))} />
       </Section>
