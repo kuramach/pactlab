@@ -310,6 +310,8 @@ function preparerUserOf(sessionId: string | undefined, subject: string): string 
   const userId = subject.startsWith('pactlab|') ? subject.slice('pactlab|'.length) : '';
   if (!sessionId || !UUID.test(userId)) throw new UnauthorizedException();
   return userId;
+}
+
 /** Where a pact's Stripe invoice lines come from: a Stripe export imported to the pact, or the Stripe connector. */
 const STRIPE_SOURCE_SYSTEMS = [`${BILLING_UPLOAD_PROVIDER}:${STRIPE_PROVIDER}`, STRIPE_PROVIDER];
 /** Invoice lines that were never billed: left out of revenue on the Stripe side, as a voided invoice is on the ledger's. */
