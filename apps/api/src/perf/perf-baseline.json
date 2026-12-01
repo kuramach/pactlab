@@ -2,111 +2,43 @@
   "breaches": {
     "REQUEST_P95:GET /v1/audit-events": {
       "followUp": "T-204c",
-      "detail": "p95 15033 ms over 1 requests (budget 800 ms)"
-    },
-    "REQUEST_P95:GET /v1/deals/:dealId/balance-sheet-items": {
-      "followUp": "T-204c",
-      "detail": "p95 5278 ms over 1 requests (budget 300 ms)"
-    },
-    "REQUEST_P95:GET /v1/deals/:dealId/claims": {
-      "followUp": "T-204c",
-      "detail": "p95 577 ms over 6 requests (budget 300 ms)"
-    },
-    "REQUEST_P95:GET /v1/deals/:dealId/clean-team": {
-      "followUp": "T-204c",
-      "detail": "p95 311 ms over 6 requests (budget 300 ms)"
-    },
-    "REQUEST_P95:GET /v1/deals/:dealId/close": {
-      "followUp": "T-204c",
-      "detail": "p95 380 ms over 6 requests (budget 300 ms)"
+      "detail": "p95 1170 ms over 6 requests (budget 800 ms)"
     },
     "REQUEST_P95:GET /v1/deals/:dealId/connections": {
       "followUp": "T-204c",
-      "detail": "p95 15003 ms over 1 requests (budget 300 ms)"
+      "detail": "p95 3981 ms over 6 requests (budget 300 ms)"
     },
     "REQUEST_P95:GET /v1/deals/:dealId/criticals": {
       "followUp": "T-204c",
-      "detail": "p95 15028 ms over 1 requests (budget 300 ms)"
+      "detail": "p95 498 ms over 6 requests (budget 300 ms)"
     },
     "REQUEST_P95:GET /v1/deals/:dealId/document-requests": {
       "followUp": "T-204c",
-      "detail": "p95 3377 ms over 6 requests (budget 300 ms)"
-    },
-    "REQUEST_P95:GET /v1/deals/:dealId/document-requests ?q=": {
-      "followUp": "T-204c",
-      "detail": "p95 2695 ms over 1 requests (budget 800 ms)"
-    },
-    "REQUEST_P95:GET /v1/deals/:dealId/documents": {
-      "followUp": "T-204c",
-      "detail": "p95 3281 ms over 6 requests (budget 300 ms)"
-    },
-    "REQUEST_P95:GET /v1/deals/:dealId/documents ?q=": {
-      "followUp": "T-204c",
-      "detail": "p95 6407 ms over 1 requests (budget 800 ms)"
-    },
-    "REQUEST_P95:GET /v1/deals/:dealId/documents (next pages)": {
-      "followUp": "T-204c",
-      "detail": "p95 3302 ms over 3 requests (budget 300 ms)"
+      "detail": "p95 853 ms over 6 requests (budget 300 ms)"
     },
     "REQUEST_P95:GET /v1/deals/:dealId/evidence": {
       "followUp": "T-204c",
-      "detail": "p95 15053 ms over 1 requests (budget 300 ms)"
+      "detail": "p95 1401 ms over 6 requests (budget 300 ms)"
     },
-    "REQUEST_P95:GET /v1/deals/:dealId/ic": {
+    "REQUEST_P95:GET /v1/deals/:dealId/evidence (next pages)": {
       "followUp": "T-204c",
-      "detail": "p95 325 ms over 6 requests (budget 300 ms)"
+      "detail": "p95 1427 ms over 5 requests (budget 300 ms)"
     },
     "REQUEST_P95:GET /v1/deals/:dealId/intake": {
       "followUp": "T-204c",
-      "detail": "p95 17744 ms over 1 requests (budget 300 ms)"
-    },
-    "REQUEST_P95:GET /v1/deals/:dealId/members": {
-      "followUp": "T-204c",
-      "detail": "p95 309 ms over 6 requests (budget 300 ms)"
-    },
-    "REQUEST_P95:GET /v1/deals/:dealId/metrics/cohorts": {
-      "followUp": "T-204c",
-      "detail": "p95 15024 ms over 1 requests (budget 800 ms)"
+      "detail": "p95 1925 ms over 6 requests (budget 300 ms)"
     },
     "REQUEST_P95:GET /v1/deals/:dealId/metrics/pack": {
       "followUp": "T-204c",
-      "detail": "p95 15043 ms over 1 requests (budget 800 ms)"
-    },
-    "REQUEST_P95:GET /v1/deals/:dealId/metrics/summary": {
-      "followUp": "T-204c",
-      "detail": "p95 15039 ms over 1 requests (budget 800 ms)"
-    },
-    "REQUEST_P95:GET /v1/deals/:dealId/post-close": {
-      "followUp": "T-204c",
-      "detail": "p95 313 ms over 6 requests (budget 300 ms)"
-    },
-    "REQUEST_P95:GET /v1/deals/:dealId/screening": {
-      "followUp": "T-204c",
-      "detail": "p95 314 ms over 6 requests (budget 300 ms)"
-    },
-    "REQUEST_P95:GET /v1/notifications": {
-      "followUp": "T-204c",
-      "detail": "p95 3722 ms over 6 requests (budget 300 ms)"
-    },
-    "REQUEST_P95:GET /v1/notifications ?q=": {
-      "followUp": "T-204c",
-      "detail": "p95 3609 ms over 1 requests (budget 800 ms)"
-    },
-    "REQUEST_P95:GET /v1/notifications (next pages)": {
-      "followUp": "T-204c",
-      "detail": "p95 3637 ms over 3 requests (budget 300 ms)"
-    },
-    "REQUEST_P95:GET /v1/notifications/unread-count": {
-      "followUp": "T-204c",
-      "detail": "p95 930 ms over 6 requests (budget 300 ms)"
-    },
-    "REQUEST_P95:GET /v1/organization/members ?q=": {
-      "followUp": "T-204c",
-      "detail": "p95 3656 ms over 1 requests (budget 800 ms)"
+      "detail": "p95 1336 ms over 6 requests (budget 800 ms)"
     },
     "ROWS_RETURNED:25d8f89c9399edb1": {
       "followUp": "T-204c",
       "detail": "returned 500 rows to the application (budget 101) (packages/db/src/memberships.ts)"
+    },
+    "ROWS_RETURNED:2d2e981cdbc03209": {
+      "followUp": "T-204c",
+      "detail": "returned 200 rows to the application (budget 101) (apps/api/src/valuation/prisma-valuation.repository.ts)"
     },
     "ROWS_RETURNED:4a1ae742bbb8f535": {
       "followUp": "T-204c",
@@ -124,121 +56,73 @@
       "followUp": "T-204c",
       "detail": "returned 200 rows to the application (budget 101) (apps/api/src/comparables/comparables.service.ts)"
     },
+    "ROWS_RETURNED:95fed118786ecac6": {
+      "followUp": "T-204c",
+      "detail": "returned 50000 rows to the application (budget 101) (apps/api/src/documents/documents.service.ts)"
+    },
+    "ROWS_RETURNED:9cf8572055d23535": {
+      "followUp": "T-204c",
+      "detail": "returned 200001 rows to the application (budget 101) (apps/api/src/engineering/engineering.service.ts)"
+    },
     "ROWS_RETURNED:a8f728230fcd8850": {
       "followUp": "T-204c",
       "detail": "returned 2000 rows to the application (budget 101) (apps/api/src/auth/auth.guard.ts)"
     },
+    "ROWS_RETURNED:c6f80ac11acfd2af": {
+      "followUp": "T-204c",
+      "detail": "returned 1000000 rows to the application (budget 101) (packages/db/src/evidence.ts)"
+    },
     "ROWS_RETURNED:c74bb0f0902341ec": {
       "followUp": "T-204c",
-      "detail": "returned 200 rows to the application (budget 101) (apps/api/src/metrics/metrics.inputs.ts)"
+      "detail": "returned 20001 rows to the application (budget 101) (apps/api/src/metrics/metrics.inputs.ts)"
     },
     "ROWS_RETURNED:d0bc83944fdfe30b": {
       "followUp": "T-204c",
-      "detail": "returned 500 rows to the application (budget 101) (apps/api/src/phases/phases.service.ts)"
+      "detail": "returned 5000 rows to the application (budget 101) (apps/api/src/phases/phases.service.ts)"
     },
     "ROWS_RETURNED:de56b858c6ac4626": {
       "followUp": "T-204c",
-      "detail": "returned 5000 rows to the application (budget 101) (apps/api/src/documents/prisma-documents.repository.ts)"
-    },
-    "STATEMENT_P95:02dbfc99a238d469": {
-      "followUp": "T-204c",
-      "detail": "p95 270.9 ms over 6 calls (budget 50 ms) (apps/api/src/verified-sources/clean-team.service.ts)"
-    },
-    "STATEMENT_P95:18bd0d11dd44a62e": {
-      "followUp": "T-204c",
-      "detail": "p95 1824.9 ms over 1 calls (budget 50 ms) (apps/api/src/organization/organization.controller.ts)"
-    },
-    "STATEMENT_P95:462e27c405494811": {
-      "followUp": "T-204c",
-      "detail": "p95 1818.3 ms over 1 calls (budget 50 ms) (apps/api/src/organization/organization.controller.ts)"
-    },
-    "STATEMENT_P95:4a1ae742bbb8f535": {
-      "followUp": "T-204c",
-      "detail": "p95 673.0 ms over 10 calls (budget 50 ms) (apps/api/src/qoe/pnl-evidence.ts)"
-    },
-    "STATEMENT_P95:4b093fdb8125af1b": {
-      "followUp": "T-204c",
-      "detail": "p95 2614.0 ms over 1 calls (budget 50 ms) (packages/db/src/balance-sheet.ts)"
-    },
-    "STATEMENT_P95:685e8bebe56312a3": {
-      "followUp": "T-204c",
-      "detail": "p95 276.2 ms over 24 calls (budget 50 ms) (packages/db/src/memberships.ts)"
+      "detail": "returned 50000 rows to the application (budget 101) (apps/api/src/documents/prisma-documents.repository.ts)"
     },
     "STATEMENT_P95:6b8180aa1aa4718f": {
       "followUp": "T-204c",
-      "detail": "p95 15012.1 ms over 1 calls (budget 50 ms) (packages/db/src/audit.ts)"
-    },
-    "STATEMENT_P95:7bfc2f381e32b821": {
-      "followUp": "T-204c",
-      "detail": "p95 1831.0 ms over 7 calls (budget 50 ms) (packages/db/src/notifications.ts)"
-    },
-    "STATEMENT_P95:7c1804434867d579": {
-      "followUp": "T-204c",
-      "detail": "p95 264.6 ms over 8 calls (budget 50 ms) (apps/api/src/close/close.service.ts)"
-    },
-    "STATEMENT_P95:82da941dd2dedc5a": {
-      "followUp": "T-204c",
-      "detail": "p95 914.3 ms over 6 calls (budget 50 ms) (packages/db/src/notifications.ts)"
+      "detail": "p95 1123.5 ms over 4 calls (budget 50 ms) (packages/db/src/audit.ts)"
     },
     "STATEMENT_P95:8f7af25fdfc6899c": {
       "followUp": "T-204c",
-      "detail": "p95 15001.5 ms over 1 calls (budget 50 ms) (packages/db/src/evidence.ts)"
+      "detail": "p95 530.2 ms over 11 calls (budget 50 ms) (packages/db/src/evidence.ts)"
     },
     "STATEMENT_P95:95fed118786ecac6": {
       "followUp": "T-204c",
-      "detail": "p95 15000.7 ms over 1 calls (budget 50 ms) (apps/api/src/documents/documents.service.ts)"
+      "detail": "p95 1267.7 ms over 5 calls (budget 50 ms) (apps/api/src/documents/documents.service.ts)"
     },
     "STATEMENT_P95:9cf8572055d23535": {
       "followUp": "T-204c",
-      "detail": "p95 15000.7 ms over 17 calls (budget 50 ms) (apps/api/src/engineering/engineering.service.ts)"
+      "detail": "p95 801.2 ms over 21 calls (budget 50 ms) (apps/api/src/engineering/engineering.service.ts)"
     },
     "STATEMENT_P95:a4a07edf5e5085a5": {
       "followUp": "T-204c",
-      "detail": "p95 15001.1 ms over 1 calls (budget 50 ms) (apps/api/src/criticals/criticals.service.ts)"
-    },
-    "STATEMENT_P95:a71b62f5259bdeba": {
-      "followUp": "T-204c",
-      "detail": "p95 3158.6 ms over 1 calls (budget 50 ms) (apps/api/src/documents/prisma-documents.repository.ts)"
+      "detail": "p95 442.1 ms over 5 calls (budget 50 ms) (apps/api/src/criticals/criticals.service.ts)"
     },
     "STATEMENT_P95:aacdf344d6b206f0": {
       "followUp": "T-204c",
-      "detail": "p95 14982.1 ms over 1 calls (budget 50 ms) (apps/api/src/connections/connections.service.ts)"
+      "detail": "p95 3964.0 ms over 7 calls (budget 50 ms) (apps/api/src/connections/connections.service.ts)"
     },
-    "STATEMENT_P95:b48949a9ed50ee2a": {
+    "STATEMENT_P95:c6f80ac11acfd2af": {
       "followUp": "T-204c",
-      "detail": "p95 3216.9 ms over 1 calls (budget 50 ms) (apps/api/src/documents/prisma-documents.repository.ts)"
+      "detail": "p95 719.1 ms over 11 calls (budget 50 ms) (packages/db/src/evidence.ts)"
     },
     "STATEMENT_P95:c74bb0f0902341ec": {
       "followUp": "T-204c",
-      "detail": "p95 15001.0 ms over 4 calls (budget 50 ms) (apps/api/src/metrics/metrics.inputs.ts)"
+      "detail": "p95 704.9 ms over 12 calls (budget 50 ms) (apps/api/src/metrics/metrics.inputs.ts)"
     },
-    "STATEMENT_P95:caa48fe237b0c814": {
+    "STATEMENT_P95:dc8dafff9dfeb3d5": {
       "followUp": "T-204c",
-      "detail": "p95 1833.1 ms over 10 calls (budget 50 ms) (packages/db/src/notifications.ts)"
-    },
-    "STATEMENT_P95:d0bc83944fdfe30b": {
-      "followUp": "T-204c",
-      "detail": "p95 272.2 ms over 6 calls (budget 50 ms) (apps/api/src/phases/phases.service.ts)"
+      "detail": "p95 227.1 ms over 6 calls (budget 50 ms) (packages/db/src/evidence.ts)"
     },
     "STATEMENT_P95:de56b858c6ac4626": {
       "followUp": "T-204c",
-      "detail": "p95 3292.7 ms over 8 calls (budget 50 ms) (apps/api/src/documents/prisma-documents.repository.ts)"
-    },
-    "STATEMENT_P95:e8e6df84ffa7415e": {
-      "followUp": "T-204c",
-      "detail": "p95 1774.2 ms over 3 calls (budget 50 ms) (packages/db/src/notifications.ts)"
-    },
-    "STATEMENT_P95:ed2b44f9949f9926": {
-      "followUp": "T-204c",
-      "detail": "p95 272.6 ms over 5 calls (budget 50 ms) (apps/api/src/ic/ic.service.ts)"
-    },
-    "STATEMENT_P95:fbeab95cd04ddb44": {
-      "followUp": "T-204c",
-      "detail": "p95 3224.7 ms over 8 calls (budget 50 ms) (apps/api/src/documents/prisma-documents.repository.ts)"
-    },
-    "STATEMENT_P95:fdd028aab1d85df9": {
-      "followUp": "T-204c",
-      "detail": "p95 2637.3 ms over 1 calls (budget 50 ms) (packages/db/src/balance-sheet.ts)"
+      "detail": "p95 191.7 ms over 12 calls (budget 50 ms) (apps/api/src/documents/prisma-documents.repository.ts)"
     }
   }
 }

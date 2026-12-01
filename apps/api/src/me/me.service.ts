@@ -43,8 +43,10 @@ export class MeService {
             select: { id: true, name: true, slug: true, auth0OrganizationId: true, authMethod: true, defaultLocale: true },
           },
         },
-        orderBy: { organization: { name: 'asc' } },
       });
+      // By name, sorted here (T-204b): ordering by a joined column sorted every row of the join to return a handful.
+      const byName = new Intl.Collator('en-US');
+      memberships.sort((a, b) => byName.compare(a.organization.name, b.organization.name) || a.organization.id.localeCompare(b.organization.id));
 
       // Guest pacts are email-code sessions only (ADR 0014); Auth0 guests arrive with T-070.
       const guestPacts =
