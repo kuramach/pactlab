@@ -23,6 +23,8 @@ export const valuation: Localized<typeof source> = {
     run: 'Ausführen',
     rerun: 'Erneut ausführen',
     editAssumptions: 'Annahmen bearbeiten',
+    exportExcel: 'Nach Excel exportieren',
+    exportExcelTitle: 'Der letzte Lauf als Arbeitsmappe: Annahmen mit ihren Quellen, die akzeptierten Feststellungen und die Preisbrücke als aktive Formeln',
     submit: 'Zur Freigabe einreichen',
     runFirst: 'Führen Sie zuerst die aktuellen Annahmen aus',
     waiting: 'Wartet auf die Freigabe durch eine Deal-Leitung oder eine prüfende Person außer {name}.',

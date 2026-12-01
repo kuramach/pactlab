@@ -23,6 +23,8 @@ export const valuation: Localized<typeof source> = {
     run: 'Exécuter',
     rerun: 'Réexécuter',
     editAssumptions: 'Modifier les hypothèses',
+    exportExcel: 'Exporter vers Excel',
+    exportExcelTitle: 'Le dernier calcul en classeur : les hypothèses et leurs sources, les constats acceptés et le pont de prix en formules actives',
     submit: 'Soumettre pour approbation',
     runFirst: 'Exécutez d’abord les hypothèses actuelles',
     waiting: 'En attente de l’approbation d’un responsable du deal ou d’un réviseur autre que {name}.',
