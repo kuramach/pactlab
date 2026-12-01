@@ -1,5 +1,5 @@
 import type { ListingInterestView, ListingMediaView, ListingPropertyFact, ListingView, Page } from '@pactlab/contracts';
-import { Badge, Button, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle, FileDrop } from '@pactlab/ui';
 import { ArrowDown, ArrowUp, Eye, ExternalLink, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../../../_components/pager';
@@ -35,9 +35,8 @@ function MediaEditor({ dealId, media, t }: { dealId: string; media: readonly Lis
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 md:grid-cols-2">
         <form action={addImages.bind(null, dealId)} className="flex flex-col gap-2 rounded-xl border border-border p-3">
-          <Field label={c.addPictures} hint={c.addPicturesHint}>
-            <input type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple className="text-sm" />
-          </Field>
+          <span className="text-sm font-medium">{c.addPictures}</span>
+          <FileDrop name="images" accept="image/jpeg,image/png,image/webp" multiple compact formats={['JPEG', 'PNG', 'WebP']} hint={c.addPicturesHint} label={c.addPictures} copy={t.m.common.fileDrop} />
           <Field label={c.captionSingle}>
             <input name="caption" maxLength={200} className={inputClass} />
           </Field>

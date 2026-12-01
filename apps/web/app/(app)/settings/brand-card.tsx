@@ -1,6 +1,6 @@
 import type { BrandKitView } from '@pactlab/contracts';
 import { BRAND_FONT_LABELS, BRAND_FONTS, PACTLAB_BRAND } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, FileDrop } from '@pactlab/ui';
 import { CopyButton } from '../_lib/copy-button';
 import { BrandFetchWait } from './brand-refresh';
 import { apiGet } from '../deals/_lib/api';
@@ -142,10 +142,8 @@ export async function BrandCard({ outcome, since }: { outcome?: string | undefin
             ) : null}
 
             <form action={uploadBrandLogo} className="flex flex-col gap-2">
-              <label className="flex flex-col gap-1 font-medium">
-                {c.uploadLabel}
-                <input name="logo" type="file" accept="image/png,image/jpeg,image/svg+xml" className="text-sm" />
-              </label>
+              <span className="font-medium">{c.uploadLabel}</span>
+              <FileDrop name="logo" accept="image/png,image/jpeg,image/svg+xml" compact formats={['PNG', 'JPEG', 'SVG']} label={c.uploadLabel} copy={t.m.common.fileDrop} />
               <div>
                 <Button type="submit" size="sm" variant="outline">
                   {c.upload}

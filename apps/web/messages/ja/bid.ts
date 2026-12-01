@@ -99,6 +99,7 @@ export const bid: Localized<typeof source> = {
     reasonPlaceholder: '見送りの理由(任意、売り手のみ)',
     reasonAria: '見送りの理由',
     pass: 'このパクトを見送る',
+    passConfirm: { prompt: 'このパクトを見送りますか?', note: '見送った後はオファーできません。見送ったことと理由は売り手に表示されます。', confirm: '見送る', cancel: 'キャンセル' },
     selected: '売り手が御社のオファーを選定しました。',
     startLead: '御社独自のパクトでデューデリジェンスを行います。Pactlab は{your}組織内に、この売却に紐づく買い手主導のパクトを開始し、{name}を売り手として招待します。御社の分析は御社のチームのみに残り、売り手には共有したものだけが表示されます。',
     your: '御社の',

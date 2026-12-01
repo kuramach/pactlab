@@ -35,7 +35,7 @@ export const auth: Localized<typeof source> = {
     differentAddress: 'Utiliser une autre adresse ou demander un nouveau code',
     sso: 'Continuer avec Auth0 ou le SSO d’entreprise',
     or: 'ou',
-    stay: 'Rester connecté sur cet appareil ?',
+    stay: 'Faire confiance à cet appareil ?',
     stayHint: 'Seulement sur un ordinateur ou un téléphone de confiance. Votre organisation peut fixer une limite plus courte.',
     trust: {
       '8h': 'Non, 8 heures (ordinateur partagé ou public)',
@@ -51,6 +51,7 @@ export const auth: Localized<typeof source> = {
       button: 'Se connecter avec une clé d’accès',
       busy: 'Connexion en cours…',
       failed: 'Cette clé d’accès ne vous a pas connecté. Réessayez, ou utilisez un code par e-mail ci-dessous.',
+      trust: 'Appareil de confiance ? Restez connecté plus longtemps avec une clé d’accès',
     },
   },
   signup: {

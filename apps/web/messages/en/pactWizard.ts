@@ -42,7 +42,6 @@ export const pactWizard = {
     website: 'Website',
     kind: 'What kind of company is it?',
     preview: 'Preview',
-    fullPack: 'Full pack',
     packPlanned: 'Pack planned',
     modules: 'Optional module',
     aiPlatform: 'AI platform',
