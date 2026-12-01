@@ -402,4 +402,52 @@ export const industries: Catalog['industries'] = {
       { title: 'Eine veröffentlichte Investorenansicht', body: 'Eine eingefrorene Momentaufnahme dessen, was Sie teilen wollen; Side Letters und andere Investoren gelangen nie hinein.' },
     ],
   },
+  'law-firm': {
+    name: 'Anwaltskanzleien',
+    summary: 'Eine Kanzlei, die eine PE-finanzierte Plattform über eine Managementgesellschaft kauft; die Evidenz beginnt mit der Frage, wer die Praxis überhaupt besitzen darf.',
+    dealShape: 'Private-Equity-Plattformen, die über eine Management Services Organization neben einer von Anwälten gehaltenen Praxis in Kanzleien investieren und durch Zukäufe wachsen.',
+    questions: [
+      'Liegt jedes Anwaltshonorar, jeder Anwalt und jedes Mandantenkonto auf der Seite der Praxis, wo der Staat es verlangt?',
+      'Wächst der ausgewiesene Umsatz, während jede Arbeitsstunde weniger einbringt?',
+      'Wie viel der Arbeit bringen zwei Akquisiteure, und was hält sie außer einem Wettbewerbsverbot?',
+      'Vertritt das Zielunternehmen Mandate gegen bestehende Mandanten der Plattform?',
+      'Werden die Treuhandkonten jeden Monat abgestimmt, und gibt es Nachhaftungsdeckung für frühere Arbeit?',
+    ],
+    transfers: [
+      {
+        title: 'Konzentration',
+        body: 'Honorare je Mandant, je Versicherer-Panel und je akquirierendem Partner aus dem Honorarexport.',
+      },
+      {
+        title: 'Vertragsprüfung',
+        body: 'Der Management-Services-Vertrag und die Berufshaftpflichtpolice, seitengenau zitiert.',
+      },
+      {
+        title: 'Die GuV über alle Jahre',
+        body: 'Umsatz, Margen sowie Anwalts-, Personal-, Haftpflicht- und Raumkostenquoten Jahr für Jahr aus den importierten Abschlüssen.',
+      },
+    ],
+    adds: [
+      {
+        title: 'Die Zwei-Gesellschaften-Struktur',
+        body: 'Welche Vermögenswerte, Verträge, Mitarbeiter und Erträge bei der MSO und welche bei der Praxis liegen, gegen die Regelung im Staat jedes Standorts.',
+      },
+      {
+        title: 'Realisierung und Einzug je Jahr',
+        body: 'Aus dem Honorarexport neu berechnet, neben Honorarmix und Panel-Sätzen der Versicherer, mit den Zeilen jedes Jahres als Beleg.',
+      },
+      {
+        title: 'Akquisiteure und was sie hält',
+        body: 'Akquisition je Partner mit Alter und Zugehörigkeit, gelesen gegen MSO-Beteiligung und Garantien statt Wettbewerbsklauseln.',
+      },
+      {
+        title: 'Interessenkonflikte vor dem Closing',
+        body: 'Das Konfliktprüfungsprotokoll gegen die Mandanten der Plattform, mit jedem offenen gegnerischen Mandat als Entwurf.',
+      },
+      {
+        title: 'Treuhand-, Haftpflicht- und Kammerunterlagen',
+        body: 'Dreifache Treuhandabstimmungen Monat für Monat, Nachhaftung der Berufshaftpflichtpolice und der Kammerstatus je Partner.',
+      },
+    ],
+  },
 };

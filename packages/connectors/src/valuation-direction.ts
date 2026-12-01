@@ -95,6 +95,15 @@ export const SERVICES_TIMESHEET_MONTH_EVIDENCE_TYPE = 'services.timesheet_month'
 export const SERVICES_HEADCOUNT_MONTH_EVIDENCE_TYPE = 'services.headcount_month';
 export const SERVICES_BILLING_MONTH_EVIDENCE_TYPE = 'services.billing_month';
 export const SERVICES_AGEING_BAND_EVIDENCE_TYPE = 'services.ageing_band';
+/** Law firm (T-209): offices, the two-entity map, fees by client and originator, ageing, panel rates, partners, conflicts and trust reconciliations. */
+export const LAW_OFFICE_EVIDENCE_TYPE = 'law.office';
+export const LAW_ENTITY_ITEM_EVIDENCE_TYPE = 'law.entity_item';
+export const LAW_BILLING_MONTH_EVIDENCE_TYPE = 'law.billing_month';
+export const LAW_AGEING_BAND_EVIDENCE_TYPE = 'law.ageing_band';
+export const LAW_PANEL_RATE_EVIDENCE_TYPE = 'law.panel_rate';
+export const LAW_PARTNER_EVIDENCE_TYPE = 'law.partner';
+export const LAW_CONFLICT_HIT_EVIDENCE_TYPE = 'law.conflict_hit';
+export const LAW_TRUST_RECONCILIATION_EVIDENCE_TYPE = 'law.trust_reconciliation';
 /** Telecom and media (T-062, T-168): subscribers by month, subscriber movements, the rights register, counterparty revenue and capex by year. */
 export const TELECOM_SUBSCRIBERS_MONTH_EVIDENCE_TYPE = 'telecom.subscribers_month';
 export const TELECOM_SUBSCRIBER_MOVEMENT_EVIDENCE_TYPE = 'telecom.subscriber_movement';
@@ -757,6 +766,74 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
     },
   ],
   [SERVICES_AGEING_BAND_EVIDENCE_TYPE]: [{ signal: 'ageing-drift', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'PRICED_TERM' }],
+  // Law firm (T-209, ADR 0081): the two-entity structure, revenue quality, origination and retention, conflicts and
+  // compliance. Documents, rows and arithmetic only; never a legal conclusion on the structure or a covenant.
+  [LAW_ENTITY_ITEM_EVIDENCE_TYPE]: [
+    {
+      signal: 'structure-record',
+      findingDomain: 'LEGAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'Which side of the MSO line each item sits on, and each office\'s regime, is a record for counsel and the reviewer, not a defect.',
+    },
+    { signal: 'practice-on-mso-side', findingDomain: 'LEGAL', defaultDirection: -1, channel: 'PRICED_TERM' },
+    { signal: 'msa-fee-on-legal-fees', findingDomain: 'LEGAL', defaultDirection: -1, channel: 'PRICED_TERM' },
+    { signal: 'msa-terminable', findingDomain: 'LEGAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+  ],
+  [LAW_OFFICE_EVIDENCE_TYPE]: [
+    {
+      signal: 'structure-record',
+      findingDomain: 'LEGAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'The ownership regime each office\'s state sets is a record for counsel; leaks across the line are drafted on their own.',
+    },
+  ],
+  [LAW_BILLING_MONTH_EVIDENCE_TYPE]: [
+    { signal: 'realization-falling', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    driverTrend('FINANCIAL'),
+    {
+      signal: 'fee-mix',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'The hourly, contingency, flat and subscription split is a record for the scenarios; its risk read is stated, not priced.',
+    },
+    { signal: 'panel-concentration', findingDomain: 'COMMERCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'origination-concentration', findingDomain: 'PEOPLE', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'retention-rests-on-covenant', findingDomain: 'PEOPLE', defaultDirection: -1, channel: 'PRICED_TERM' },
+  ],
+  [LAW_AGEING_BAND_EVIDENCE_TYPE]: [{ signal: 'ageing-drift', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'PRICED_TERM' }],
+  [LAW_PANEL_RATE_EVIDENCE_TYPE]: [
+    { signal: 'panel-rate-cut', findingDomain: 'COMMERCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    {
+      signal: 'panel-rate-flat',
+      findingDomain: 'COMMERCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A carrier rate held flat is a watch item for the growth assumption; the reviewer decides whether to haircut it.',
+    },
+  ],
+  [LAW_PARTNER_EVIDENCE_TYPE]: [
+    {
+      signal: 'bar-record',
+      findingDomain: 'REGULATORY',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'Public discipline or an inactive status is put to the seller and counsel; it moves value only when they say it does.',
+    },
+    { signal: 'bar-suspended', findingDomain: 'REGULATORY', defaultDirection: -1, channel: 'PRICED_TERM' },
+  ],
+  [LAW_CONFLICT_HIT_EVIDENCE_TYPE]: [{ signal: 'unresolved-adverse-matter', findingDomain: 'LEGAL', defaultDirection: -1, channel: 'PRICED_TERM' }],
+  [LAW_TRUST_RECONCILIATION_EVIDENCE_TYPE]: [
+    {
+      signal: 'reconciliation-gap',
+      findingDomain: 'REGULATORY',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A trust reconciliation gap is a noted gap the seller closes before signing, not a clean pass and not a price; a shortfall it uncovers is priced on its own.',
+    },
+  ],
   // Telecom and media (T-062, T-168, ADR 0056): subscribers, churn and ARPU recomputed from the billing exports, agreement
   // end dates read against the expected closing, revenue by counterparty, content cost and capex against ARPU by year.
   // Documents, dates and arithmetic only; never a content or market judgment.
@@ -783,6 +860,14 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
   [MUSIC_ROYALTY_LINE_EVIDENCE_TYPE]: [driverTrend('FINANCIAL')],
   [ENERGY_PRODUCTION_EVIDENCE_TYPE]: [driverTrend('OPERATIONAL')],
   [DOCUMENT_FINDING_EVIDENCE_TYPE]: [
+    // A law firm's claims-made malpractice policy with no tail on file, or ending near the closing (T-209).
+    {
+      signal: 'malpractice-tail-missing',
+      findingDomain: 'REGULATORY',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'Tail coverage is bought or confirmed as a closing condition; its premium is a cost the reviewer adds if the seller will not.',
+    },
     // Compute credits or a committed rate ending inside the hold (T-199): a cost step-up the reviewer prices in the scenarios.
     { signal: 'compute-ending-in-hold', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
     // A product one manufacturer makes, with no second source described (T-163).
@@ -898,6 +983,14 @@ export const ADAPTER_EVIDENCE_TYPES = [
   TELECOM_AGREEMENT_EVIDENCE_TYPE,
   TELECOM_REVENUE_MONTH_EVIDENCE_TYPE,
   TELECOM_CAPEX_YEAR_EVIDENCE_TYPE,
+  LAW_OFFICE_EVIDENCE_TYPE,
+  LAW_ENTITY_ITEM_EVIDENCE_TYPE,
+  LAW_BILLING_MONTH_EVIDENCE_TYPE,
+  LAW_AGEING_BAND_EVIDENCE_TYPE,
+  LAW_PANEL_RATE_EVIDENCE_TYPE,
+  LAW_PARTNER_EVIDENCE_TYPE,
+  LAW_CONFLICT_HIT_EVIDENCE_TYPE,
+  LAW_TRUST_RECONCILIATION_EVIDENCE_TYPE,
 ] as const;
 
 /** The default direction for one signal, or null when the map does not know it. */

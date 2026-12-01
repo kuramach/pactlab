@@ -1025,6 +1025,54 @@ export const INDUSTRIES: readonly Industry[] = [
       { icon: 'EyeOff', title: 'A published investor view', body: 'A frozen snapshot of what you choose to share; side letters and other investors never enter it.' },
     ],
   },
+  {
+    slug: 'law-firm',
+    icon: 'Scale',
+    name: 'Law firms',
+    status: 'AVAILABLE',
+    order: 17,
+    pack: {
+      cluster: 'services',
+      evidence: [
+        'The two-entity map: what sits with the management services organization (MSO) and what with the lawyer-owned practice',
+        'The office register, read for the ownership regime of each office’s state',
+        'Fees by month, client, fee arrangement and originating partner, by pseudonymous reference',
+        'WIP and receivables ageing, carrier panel rates and the partner register',
+        'The conflicts-check record against the platform’s clients, and the trust account reconciliations',
+        'The management services agreement, the malpractice policy and the P&L by year',
+      ],
+      findings: [
+        'Legal fees, lawyers or client money on the MSO’s side where the state keeps them with lawyers',
+        'An MSA fee set as a share of legal fees, or an MSA the practice can end on short notice',
+        'Revenue growing while realization falls year on year',
+        'The top originators carrying most of the work, and retention that rests on a non-compete',
+        'An open matter adverse to a platform client',
+        'A trust account month not reconciled three ways, a claims-made policy with no tail, public discipline on record',
+      ],
+      valuation: ['No change to the valuation methods', 'Realization, carrier concentration and origination as scenario inputs', 'Structure cures, conflict resolution and retention structures as closing conditions and terms'],
+    },
+    summary: 'A law practice bought by a PE-backed platform through a management company, where the evidence starts with who may own the practice at all.',
+    dealShape: 'Private equity platforms investing in law firms through a management services organization beside a lawyer-owned practice, then growing by acquisition.',
+    questions: [
+      'Does every legal fee, lawyer and client account sit on the practice’s side where the state requires it?',
+      'Is reported revenue growing while each hour of work bills for less?',
+      'How much of the work two originators bring, and what retains them beyond a non-compete?',
+      'Does the target act against any of the platform’s existing clients?',
+      'Are the trust accounts reconciled every month, and is there tail cover for past work?',
+    ],
+    transfers: [
+      { icon: 'ChartPie', title: 'Concentration', body: 'Fees by client, by carrier panel and by originating partner, from the fee export.' },
+      { icon: 'FileText', title: 'Contract review', body: 'The management services agreement and the malpractice policy, quoted to the page.' },
+      { icon: 'TrendingUp', title: 'The P&L across every year', body: 'Revenue, margins and the attorney, staff, malpractice and occupancy ratios, year by year, from the imported statements.' },
+    ],
+    adds: [
+      { icon: 'Landmark', title: 'The two-entity structure', body: 'Which assets, contracts, staff and economics sit with the MSO and which with the practice, against the regime of each office’s state.' },
+      { icon: 'Activity', title: 'Realization and collection by year', body: 'Recomputed from the fee export, beside fee mix and carrier panel rates, with every year’s rows cited.' },
+      { icon: 'UserRound', title: 'Rainmakers and what retains them', body: 'Origination by partner, with age and tenure, read against MSO equity and compensation commitments rather than covenants.' },
+      { icon: 'ScanSearch', title: 'Conflicts before close', body: 'The conflicts-check record against the platform’s clients, with every open adverse matter drafted.' },
+      { icon: 'ShieldCheck', title: 'Trust, malpractice and bar records', body: 'Three-way trust reconciliations month by month, tail cover on the malpractice policy and bar standing by partner.' },
+    ],
+  },
 ];
 
 export interface PactCard {
@@ -1080,6 +1128,7 @@ export const PACT_CARDS: readonly PactCard[] = [
   packCard('music-rights', 'Trace each work’s income, title and termination windows before you buy the catalog.'),
   packCard('energy-generation', 'Check title, reserves and every environmental liability before you buy the assets.'),
   packCard('startup-spv', 'Check the round and your own vehicle before you pool the money.'),
+  packCard('law-firm', 'Check the two-entity structure, realization and who brings the work.'),
   packCard('venture-raise', 'You are the one being diligenced. See what the investor will find, first.'),
 ];
 

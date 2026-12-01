@@ -44,6 +44,7 @@ export const common = {
     MUSIC_RIGHTS: 'Music rights',
     ENERGY_GENERATION: 'Energy generation & rights',
     STARTUP_SPV: 'Startup equity SPV',
+    LAW_FIRM: 'Law firm',
     OTHER: 'Other',
   } satisfies Record<CompanyType, string>,
   /** What the seller said, against what the evidence shows (T-094 B7). */
