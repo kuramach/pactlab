@@ -105,7 +105,7 @@ Codes arrive in the kumar@pactlab.ai inbox. Notification email to demo organizat
 
 ### Safety
 
-- **Fixture mode is enforced server-side** (`apps/api/src/connections/fixture-only.ts`, migration `20270216000000_demo_fixture_only`): a demo organization reads "live connectors off" whatever its flags, and creating or switching a connection to live, a live document source, or any live sign-in (QuickBooks, NetSuite, HubSpot, Salesforce, Plaid Link, Google Drive, OneDrive) answers 422 `DEMO_FIXTURE_ONLY`. This holds for the main demo and the shared pool too.
+- **Fixture mode is enforced server-side** (`apps/api/src/connections/fixture-only.ts`, migration `20270217000000_demo_fixture_only`): a demo organization reads "live connectors off" whatever its flags, and creating or switching a connection to live, a live document source, or any live sign-in (QuickBooks, NetSuite, HubSpot, Salesforce, Plaid Link, Google Drive, OneDrive) answers 422 `DEMO_FIXTURE_ONLY`. This holds for the main demo and the shared pool too.
 - **No network call:** `demo-showcase.api.test.ts` replaces `fetch` with one that fails, builds the showcase, presses "Sync now" on every connection, and checks it was never called.
 - **No email:** the bank confirmation goes to `confirmations@bank.example` through a sender that keeps the message in memory and never delivers it; the synthetic bank answers with that link.
 - **Re-runnable:** pacts are matched by name; a re-run adds nothing; "Sync now" (Pull again) re-runs the fixture pull and adds nothing.
