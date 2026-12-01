@@ -1,140 +1,20 @@
 {
   "statements": {
-    "1d0a33c3a8bda1e8": {
-      "flags": [
-        "TENANT_ONLY_INDEX:comparables"
-      ],
-      "followUp": "T-204b",
-      "callSite": "packages/db/src/comparables.ts",
-      "sql": "SELECT \"public\".\"comparables\".\"id\", \"public\".\"comparables\".\"organization_id\", \"public\".\"comparables\".\"kind\"::text, \"public\".\"comparables\".\"origin\"::text, \"public\".\"comparables\".\"name\", \"public\".\"comparables\".\"target_name\", \"public\".\"compara"
-    },
-    "28404e4287713c2b": {
-      "flags": [
-        "SORT_BEFORE_LIMIT:organizations"
-      ],
-      "followUp": "T-204b",
-      "callSite": "apps/api/src/me/me.service.ts",
-      "sql": "SELECT \"public\".\"organization_memberships\".\"id\", \"public\".\"organization_memberships\".\"role\"::text, \"public\".\"organization_memberships\".\"organization_id\" FROM \"public\".\"organization_memberships\" LEFT JOIN \"public\".\"organizations\" AS \"orderby"
-    },
-    "462e27c405494811": {
-      "flags": [
-        "SORT_BEFORE_LIMIT:users"
-      ],
-      "followUp": "T-204b",
-      "callSite": "apps/api/src/organization/organization.controller.ts",
-      "sql": "SELECT \"public\".\"organization_memberships\".\"id\", \"public\".\"organization_memberships\".\"created_at\", \"public\".\"organization_memberships\".\"user_id\", \"public\".\"organization_memberships\".\"role\"::text FROM \"public\".\"organization_memberships\" LEFT"
-    },
-    "487f2e32ee1fb5aa": {
-      "flags": [
-        "TENANT_ONLY_INDEX:comparables"
-      ],
-      "followUp": "T-204b",
-      "callSite": "packages/db/src/comparables.ts",
-      "sql": "SELECT \"public\".\"comparables\".\"id\", \"public\".\"comparables\".\"organization_id\", \"public\".\"comparables\".\"kind\"::text, \"public\".\"comparables\".\"origin\"::text, \"public\".\"comparables\".\"name\", \"public\".\"comparables\".\"target_name\", \"public\".\"compara"
-    },
     "4d61630159abf596": {
       "flags": [
         "TENANT_ONLY_INDEX:evidence_voids"
       ],
-      "followUp": "T-204b",
+      "followUp": "T-204d",
       "callSite": "packages/db/src/withdrawal.ts",
       "sql": "SELECT DISTINCT l.finding_id::text AS finding_id, u.id::text AS upload_id, u.file_name, u.withdrawn_at, u.withdrawal_reason AS reason FROM finding_evidence_links l JOIN evidence_voids v ON v.evidence_item_id = l.evidence_item_id AND v.voide"
-    },
-    "53abcced54da059d": {
-      "flags": [
-        "SORT_BEFORE_LIMIT:documents"
-      ],
-      "followUp": "T-204b",
-      "callSite": "apps/api/src/confirmation/confirmation.service.ts",
-      "sql": "SELECT \"public\".\"documents\".\"id\", \"public\".\"documents\".\"file_name\", \"public\".\"documents\".\"sha256\", \"public\".\"documents\".\"content_type\", \"public\".\"documents\".\"size_bytes\", \"public\".\"documents\".\"object_key\" FROM \"public\".\"documents\" WHERE (\"p"
-    },
-    "86806db03785129d": {
-      "flags": [
-        "TENANT_ONLY_INDEX:comparables"
-      ],
-      "followUp": "T-204b",
-      "callSite": "packages/db/src/comparables.ts",
-      "sql": "SELECT COUNT(*) AS \"_count$_all\" FROM (SELECT \"public\".\"comparables\".\"id\" FROM \"public\".\"comparables\" WHERE \"public\".\"comparables\".\"status\" = CAST($1::text AS \"public\".\"comparable_status\") OFFSET $2) AS \"sub\""
-    },
-    "a71b62f5259bdeba": {
-      "flags": [
-        "SORT_BEFORE_LIMIT:documents"
-      ],
-      "followUp": "T-204b",
-      "callSite": "apps/api/src/documents/prisma-documents.repository.ts",
-      "sql": "SELECT \"public\".\"documents\".\"id\", \"public\".\"documents\".\"organization_id\", \"public\".\"documents\".\"deal_id\", \"public\".\"documents\".\"file_name\", \"public\".\"documents\".\"content_type\", \"public\".\"documents\".\"size_bytes\", \"public\".\"documents\".\"sha256"
     },
     "c0efa03b0223542b": {
       "flags": [
         "TENANT_ONLY_INDEX:evidence_edges"
       ],
-      "followUp": "T-204b",
+      "followUp": "T-204d",
       "callSite": "packages/db/src/evidence.ts",
       "sql": "WITH RECURSIVE outgoing AS ( SELECT e.to_evidence_id AS evidence_id, e.edge_type, 1 AS depth FROM evidence_edges e WHERE e.from_evidence_id = $1::uuid UNION SELECT e.to_evidence_id, e.edge_type, o.depth + 1 FROM evidence_edges e JOIN outgoi"
-    },
-    "cbee108545810540": {
-      "flags": [
-        "SORT_BEFORE_LIMIT:documents"
-      ],
-      "followUp": "T-204b",
-      "callSite": "apps/api/src/documents/prisma-documents.repository.ts",
-      "sql": "SELECT \"public\".\"documents\".\"id\", \"public\".\"documents\".\"organization_id\", \"public\".\"documents\".\"deal_id\", \"public\".\"documents\".\"file_name\", \"public\".\"documents\".\"content_type\", \"public\".\"documents\".\"size_bytes\", \"public\".\"documents\".\"sha256"
-    },
-    "ddc6d08068ac2ba4": {
-      "flags": [
-        "SORT_BEFORE_LIMIT:documents"
-      ],
-      "followUp": "T-204b",
-      "callSite": "apps/api/src/documents/prisma-documents.repository.ts",
-      "sql": "SELECT \"public\".\"documents\".\"id\", \"public\".\"documents\".\"organization_id\", \"public\".\"documents\".\"deal_id\", \"public\".\"documents\".\"file_name\", \"public\".\"documents\".\"content_type\", \"public\".\"documents\".\"size_bytes\", \"public\".\"documents\".\"sha256"
-    },
-    "de56b858c6ac4626": {
-      "flags": [
-        "SORT_BEFORE_LIMIT:documents"
-      ],
-      "followUp": "T-204b",
-      "callSite": "apps/api/src/documents/prisma-documents.repository.ts",
-      "sql": "SELECT \"public\".\"documents\".\"id\", \"public\".\"documents\".\"organization_id\", \"public\".\"documents\".\"deal_id\", \"public\".\"documents\".\"file_name\", \"public\".\"documents\".\"content_type\", \"public\".\"documents\".\"size_bytes\", \"public\".\"documents\".\"sha256"
-    },
-    "e850c0da3afef02f": {
-      "flags": [
-        "SEQ_SCAN:signing_artifacts"
-      ],
-      "followUp": "T-204b",
-      "callSite": "apps/api/src/signing/signing.service.ts",
-      "sql": "SELECT \"public\".\"signature_envelopes\".\"id\", \"public\".\"signature_envelopes\".\"organization_id\", \"public\".\"signature_envelopes\".\"deal_id\", \"public\".\"signature_envelopes\".\"provider\", \"public\".\"signature_envelopes\".\"provider_envelope_id\", \"publi"
-    },
-    "e88fe3a79969e18c": {
-      "flags": [
-        "SORT_BEFORE_LIMIT:documents"
-      ],
-      "followUp": "T-204b",
-      "callSite": "apps/api/src/documents/prisma-documents.repository.ts",
-      "sql": "SELECT \"public\".\"documents\".\"id\", \"public\".\"documents\".\"organization_id\", \"public\".\"documents\".\"deal_id\", \"public\".\"documents\".\"file_name\", \"public\".\"documents\".\"content_type\", \"public\".\"documents\".\"size_bytes\", \"public\".\"documents\".\"sha256"
-    },
-    "ec29ca3859ea66ca": {
-      "flags": [
-        "TENANT_ONLY_INDEX:comparables"
-      ],
-      "followUp": "T-204b",
-      "callSite": "packages/db/src/comparables.ts",
-      "sql": "SELECT \"public\".\"comparables\".\"id\", \"public\".\"comparables\".\"organization_id\", \"public\".\"comparables\".\"kind\"::text, \"public\".\"comparables\".\"origin\"::text, \"public\".\"comparables\".\"name\", \"public\".\"comparables\".\"target_name\", \"public\".\"compara"
-    },
-    "f7a4b1f77950ac85": {
-      "flags": [
-        "SORT_BEFORE_LIMIT:documents"
-      ],
-      "followUp": "T-204b",
-      "callSite": "apps/api/src/confirmation/confirmation.service.ts",
-      "sql": "SELECT \"public\".\"documents\".\"id\", \"public\".\"documents\".\"file_name\" FROM \"public\".\"documents\" WHERE (\"public\".\"documents\".\"deal_id\" = $1 AND \"public\".\"documents\".\"status\" = CAST($2::text AS \"public\".\"document_status\")) ORDER BY \"public\".\"doc"
-    },
-    "f9960f278f585655": {
-      "flags": [
-        "SORT_BEFORE_LIMIT:documents"
-      ],
-      "followUp": "T-204b",
-      "callSite": "apps/api/src/documents/prisma-documents.repository.ts",
-      "sql": "SELECT \"public\".\"documents\".\"id\", \"public\".\"documents\".\"organization_id\", \"public\".\"documents\".\"deal_id\", \"public\".\"documents\".\"file_name\", \"public\".\"documents\".\"content_type\", \"public\".\"documents\".\"size_bytes\", \"public\".\"documents\".\"sha256"
     }
   }
 }

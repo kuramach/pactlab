@@ -389,6 +389,6 @@ Buildium is "A RealPage Company" (buildium.com footer).
 7. **Exports first** for AppFolio, Yardi, RealPage and Entrata (and Buildium accounts without the Premium plan): the standard rent-roll, ledger, GL and delinquency exports go through the import pipeline and are saved as deterministic formats (ADR 0042), level 2 as uploads, 3 when carried in by Rinse. A platform's own layout ships as a recognised format only once checked against a sanitized sample export (ADR 0004 decision 3); none has been yet (T-201c).
 
 ### Consequences
-- **Migration** `20270216000000_property_management_forensics` widens `forensic_results_check_check` (expand only). Rollback in its header.
+- **Migration** `20270217000000_property_management_forensics` widens `forensic_results_check_check` (expand only). Rollback in its header.
 - Tests: `packages/connectors/src/property-management/property-management.test.ts`, `packages/calculations/src/forensics/property.test.ts`, `apps/api/src/verified-sources/property-management.api.test.ts`.
 - Follow-ups: T-201b (live Buildium, once its reference is read), T-201c (recognised export formats from sample exports, and the AppFolio export demo set), T-201d (multifamily lease files: system terms and concessions against the signed leases), T-201e (AppFolio partner API, after approval).

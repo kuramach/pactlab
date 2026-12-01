@@ -213,10 +213,20 @@ export class SigningService {
     const stale = new Date(Date.now() - this.deps.pollIntervalMs);
     const work = await withTenant(this.prisma, tenant, async (tx) => {
       // bounded: one pact's own envelopes (a few: one per letter or terms version sent)
-      const envelopes = await tx.signatureEnvelope.findMany({
-        where: { dealId, OR: [{ status: { in: [...OPEN_ENVELOPE_STATUSES] }, OR: [{ checkedAt: null }, { checkedAt: { lt: stale } }] }, { status: 'COMPLETED', artifacts: { none: {} } }] },
+      const candidates = await tx.signatureEnvelope.findMany({
+        where: { dealId, OR: [{ status: { in: [...OPEN_ENVELOPE_STATUSES] }, OR: [{ checkedAt: null }, { checkedAt: { lt: stale } }] }, { status: 'COMPLETED' }] },
         select: { id: true, organizationId: true, dealId: true, provider: true, providerEnvelopeId: true, status: true, loiId: true },
       });
+      // Completed envelopes whose signed files are not stored yet. Asked by envelope (T-204b): Prisma's
+      // `artifacts: { none: {} }` read every artifact row the tenant can see to find the few that are missing.
+      const completed = candidates.filter((envelope) => envelope.status === 'COMPLETED').map((envelope) => envelope.id);
+      const collected = new Set(
+        completed.length === 0
+          ? []
+          : // bounded: the artifacts of one pact's completed envelopes (a signed file and a certificate each)
+            (await tx.signingArtifact.findMany({ where: { dealId, envelopeId: { in: completed } }, select: { envelopeId: true } })).map((row) => row.envelopeId),
+      );
+      const envelopes = candidates.filter((envelope) => envelope.status !== 'COMPLETED' || !collected.has(envelope.id));
       const providers = new Map<string, SigningProvider | null>();
       for (const envelope of envelopes) providers.set(envelope.id, await this.forEnvelope(tx, envelope));
       return { envelopes, providers };
