@@ -1,28 +1,9 @@
-/** The pact home (T-172 pilot surface): the pipeline, the asking price against Sextant, sources, parties and areas. */
+/** The pact home (T-172 pilot surface): the asking price against Sextant, sources, parties and areas. */
 export const home = {
   outcomes: {
     'ok-stage': 'Pipeline stage updated.',
     'stage-forbidden': 'Your role cannot move this pact along its pipeline.',
     'stage-error': 'The stage could not be changed. Try again.',
-  },
-  pipeline: {
-    title: 'Pipeline',
-    steps: {
-      documents: 'Documents in',
-      review: 'Drafts reviewed',
-      findings: 'Findings accepted',
-      valuation: 'Valuation current',
-    },
-    noDocuments: 'No documents yet',
-    documents: { one: '{count} document; AI extraction starts on upload', other: '{count} documents; AI extraction starts on upload' },
-    drafts: { one: '{count} AI draft waiting for a person', other: '{count} AI drafts waiting for a person' },
-    nothingWaiting: 'Nothing waiting',
-    afterDocuments: 'After documents',
-    accepted: '{count} accepted',
-    noScenario: 'No scenario yet',
-    stale: { one: '{count} scenario needs a re-run after new findings', other: '{count} scenarios need a re-run after new findings' },
-    current: { one: '{count} scenario up to date', other: '{count} scenarios up to date' },
-    states: { done: 'Done', waiting: 'Needs you', next: 'Next' },
   },
   financing: { bidders: 'Bidders’ financing', buyer: 'Buyer financing', open: 'Open' },
   asking: {

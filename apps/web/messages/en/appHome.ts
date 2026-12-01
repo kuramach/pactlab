@@ -29,6 +29,12 @@ export const appHome = {
   noDealsDescription: 'Start a Pact: describe the buyer and seller, and Pactlab switches on the sources to collect.',
   asking: 'Asking',
   noAskingPrice: 'No asking price',
+  /** What needs you today (T-213c): each active pact's next step, by the pact header's rules. */
+  needsYou: 'Needs you today',
+  needsYouCount: { one: '{count} thing needs you today.', other: '{count} things need you today.' },
+  nothingNeedsYou: 'Nothing needs you today. Your pacts are up to date.',
+  acrossPacts: 'Across your pacts',
+  noDealsGuest: 'Pacts you are invited to appear here.',
   how: 'How Pactlab works',
   howDescription: 'Every result stays traceable to source evidence and a reviewer decision.',
   loop: {

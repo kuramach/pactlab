@@ -32,6 +32,11 @@ export const appHome: Localized<typeof source> = {
   noDealsDescription: 'パクトを開始しましょう。買い手と売り手を入力すると、Pactlab が収集するソースを有効にします。',
   asking: '希望価格',
   noAskingPrice: '希望価格なし',
+  needsYou: '今日の対応事項',
+  needsYouCount: { one: '今日対応が必要なことが {count} 件あります。', other: '今日対応が必要なことが {count} 件あります。' },
+  nothingNeedsYou: '今日対応が必要なことはありません。Pact はすべて最新です。',
+  acrossPacts: 'すべての Pact',
+  noDealsGuest: '招待された Pact がここに表示されます。',
   how: 'Pactlab のしくみ',
   howDescription: 'すべての結果は、ソースのエビデンスとレビュー担当者の判断までたどれます。',
   loop: {

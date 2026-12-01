@@ -157,3 +157,24 @@ describe('StepPanel on a phone (T-213a)', () => {
     expect(html).toMatch(/data-step-panel-actions/);
   });
 });
+
+describe('NextStep and Visibility (T-213c)', () => {
+  it('draws one step with one button', async () => {
+    const { NextStep } = await import('./index');
+    const html = renderToStaticMarkup(<NextStep label="Next step" title="Review 3 findings" detail="Drafts wait for a person." action={{ href: '/deals/x/findings', label: 'Review' }} />);
+    expect(html).toContain('aria-label="Next step"');
+    expect(html).toContain('Review 3 findings');
+    expect(html.match(/<a /g)?.length).toBe(1);
+    expect(html).toContain('href="/deals/x/findings"');
+  });
+
+  it('says who can see, with a lock on a confidential tab', async () => {
+    const { Visibility } = await import('./index');
+    const open = renderToStaticMarkup(<Visibility link={{ href: '/team', label: 'Who sees what' }}>Visible to your team (2).</Visibility>);
+    expect(open).toContain('Visible to your team (2).');
+    expect(open).toContain('href="/team"');
+    expect(open).not.toContain('<rect');
+    const locked = renderToStaticMarkup(<Visibility confidential tone="light">Only your team sees this tab.</Visibility>);
+    expect(locked).toContain('<rect');
+  });
+});
