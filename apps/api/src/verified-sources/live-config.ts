@@ -1,5 +1,5 @@
 import type { ApiEnv } from '@pactlab/config';
-import { HubSpotOAuth, NetSuiteOAuth, QuickBooksOAuth, SalesforceOAuth, type SecretStore } from '@pactlab/connectors';
+import { HubSpotOAuth, NetSuiteOAuth, QuickBooksOAuth, SalesforceOAuth, XeroOAuth, type SecretStore } from '@pactlab/connectors';
 import type { VerifiedSourceDependencies } from './verified-sources.service';
 
 /** The validated settings live QuickBooks consent reads (packages/config, T-200i). */
@@ -82,4 +82,31 @@ export function salesforceLive(
     webOrigin: context.webOrigin,
     ...fetcher,
   };
+}
+
+/**
+ * Live Xero consent (T-200j). Pactlab's Xero app client id and secret are validated by `packages/config`
+ * (`XERO_CLIENT_ID` / `XERO_CLIENT_SECRET`, both or neither; `unset` is off). Without a credential store it
+ * stays off, as QuickBooks does.
+ */
+export function xeroLive(
+  config: { readonly XERO_CLIENT_ID?: string | undefined; readonly XERO_CLIENT_SECRET?: string | undefined },
+  context: LiveContext,
+): VerifiedSourceDependencies['xero'] {
+  const clientId = config.XERO_CLIENT_ID;
+  const clientSecret = config.XERO_CLIENT_SECRET;
+  if (!clientId || !clientSecret || !context.secrets) return null;
+  return { oauth: new XeroOAuth({ clientId, clientSecret, ...(context.fetch ? { fetch: context.fetch } : {}) }), secrets: context.secrets, stateSecret: context.stateSecret, webOrigin: context.webOrigin };
+}
+
+/**
+ * Live Buildium (T-201b): on only where `BUILDIUM_LIVE=on` (packages/config; off by default, on in live for
+ * Kumar's test) and a credential store exists, since the seller's read-only API key has nowhere else to go.
+ */
+export function buildiumLive(
+  config: { readonly BUILDIUM_LIVE?: boolean | undefined },
+  context: { readonly secrets: SecretStore | undefined; readonly fetch?: typeof fetch },
+): VerifiedSourceDependencies['buildium'] {
+  if (!config.BUILDIUM_LIVE || !context.secrets) return null;
+  return { secrets: context.secrets, ...(context.fetch ? { fetch: context.fetch } : {}) };
 }

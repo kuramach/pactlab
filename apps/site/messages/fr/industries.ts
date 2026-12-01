@@ -254,6 +254,7 @@ export const industries: Catalog['industries'] = {
       'Un seul prescripteur envoie-t-il la plupart des patients ?',
       'Combien de temps le bail court-il après le closing, et peut-il être renouvelé ou cédé ?',
       'Des coûts comme les fournitures croissent-ils plus vite que les revenus au fil des années ?',
+      'Pour un cabinet dentaire, les encaissements suivent-ils la production, et un dentiste associé porte-t-il le cabinet ?',
     ],
     transfers: [
       { title: 'Les preuves santé, réutilisées', body: 'Encaissements, refus, mix payeurs, autorisations et contrats avec les payeurs, lus exactement comme dans le pack santé.' },
@@ -265,6 +266,7 @@ export const industries: Catalog['industries'] = {
       { title: 'Concentration des prescripteurs', body: 'Les consultations par prescripteur, recalculées à partir de l’export de l’agenda.' },
       { title: 'Le bail comme preuve', body: 'La durée restante après le closing, l’option de renouvellement et la cession en cas de vente, chacune citée à partir du bail.' },
       { title: 'Cinq ans d’historique', body: 'Les visites, la part des payeurs commerciaux et le taux de refus par année, à côté du compte de résultat, avec le nombre d’années sur lequel repose chaque chiffre ; une année manquante est demandée au vendeur.' },
+      { title: 'La variante cabinet dentaire', body: 'Pour un cabinet dentaire, activable par pact : la production brute du propriétaire, des dentistes associés et de l’hygiène, par jour clinique et par fauteuil ; les encaissements rapportés à la production, le taux d’ajustements et le mix payeurs entre plans PPO, paiement direct et Medicaid ; les patients actifs, le taux de rappel en hygiène et les nouveaux patients ; la part de chaque associé et ce qui le retient ; et la structure entre la DSO et le cabinet détenu par les dentistes, lue au regard des règles de chaque État telles que votre conseil les expose. Toutes les années côte à côte, chaque chiffre avec son année d’import.' },
     ],
   },
   hospitals: {
@@ -400,6 +402,54 @@ export const industries: Catalog['industries'] = {
       { title: 'Économie du véhicule', body: 'Charge de frais et carried recalculés à partir du contrat de société et contrôlés face au résumé.' },
       { title: 'Places des investisseurs', body: 'Chaque investisseur à sa propre place, avec l’accréditation suivie auprès d’un spécialiste ; jamais montrés les uns aux autres.' },
       { title: 'Une vue investisseur publiée', body: 'Un instantané figé de ce que vous choisissez de partager ; les side letters et les autres investisseurs n’y entrent jamais.' },
+    ],
+  },
+  'law-firm': {
+    name: 'Cabinets d’avocats',
+    summary: 'Un cabinet racheté par une plateforme adossée au capital-investissement via une société de gestion, où la preuve commence par la question de savoir qui peut détenir le cabinet.',
+    dealShape: 'Des plateformes de capital-investissement qui investissent dans des cabinets via une management services organization aux côtés d’une structure détenue par les avocats, puis croissent par acquisitions.',
+    questions: [
+      'Chaque honoraire, chaque avocat et chaque compte client est-il du côté du cabinet là où l’État l’exige ?',
+      'Le chiffre d’affaires publié progresse-t-il alors que chaque heure de travail facture moins ?',
+      'Quelle part du travail deux apporteurs d’affaires amènent-ils, et qu’est-ce qui les retient au-delà d’une clause de non-concurrence ?',
+      'La cible agit-elle contre des clients existants de la plateforme ?',
+      'Les comptes de tiers sont-ils rapprochés chaque mois, et existe-t-il une garantie subséquente pour le travail passé ?',
+    ],
+    transfers: [
+      {
+        title: 'Concentration',
+        body: 'Honoraires par client, par panel d’assureur et par associé apporteur, à partir de l’export des honoraires.',
+      },
+      {
+        title: 'Revue des contrats',
+        body: 'La convention de services de gestion et la police de responsabilité civile professionnelle, citées à la page.',
+      },
+      {
+        title: 'Le compte de résultat sur toutes les années',
+        body: 'Chiffre d’affaires, marges et ratios avocats, personnel, assurance et locaux, année par année, à partir des états importés.',
+      },
+    ],
+    adds: [
+      {
+        title: 'La structure à deux entités',
+        body: 'Quels actifs, contrats, effectifs et revenus relèvent de la MSO et lesquels du cabinet, au regard du régime de l’État de chaque bureau.',
+      },
+      {
+        title: 'Réalisation et recouvrement par année',
+        body: 'Recalculés à partir de l’export des honoraires, avec la répartition des honoraires et les tarifs des panels d’assureurs, les lignes de chaque année citées.',
+      },
+      {
+        title: 'Les apporteurs et ce qui les retient',
+        body: 'L’apport par associé, avec l’âge et l’ancienneté, lu au regard des parts dans la MSO et des garanties plutôt que des clauses.',
+      },
+      {
+        title: 'Les conflits avant la clôture',
+        body: 'Le registre de vérification des conflits face aux clients de la plateforme, chaque dossier adverse ouvert étant rédigé.',
+      },
+      {
+        title: 'Comptes de tiers, assurance et ordre',
+        body: 'Rapprochements à trois sources mois par mois, garantie subséquente de la police et situation ordinale de chaque associé.',
+      },
     ],
   },
 };

@@ -45,4 +45,22 @@ export const comparisons: Catalog['comparisons'] = {
       { label: 'Datasite : support Assist (en anglais)' },
     ],
   },
+  'excel-and-copilot': {
+    title: 'Pactlab comparé à Excel et Copilot',
+    description: 'Ce qui distingue Pactlab du classeur Excel d’une équipe de transaction avec Microsoft Copilot : preuves vérifiées face aux déclarations du vendeur, constats cités et valorisation déterministe.',
+    intro: 'La plupart des équipes de transaction modélisent dans Excel, et beaucoup utilisent désormais Copilot. Pactlab ne remplace pas le classeur. Il intervient plus tôt : il lit les preuves, vérifie les déclarations du vendeur et intègre les constats acceptés dans des scénarios de prix, de sorte que les chiffres sur lesquels l’équipe modélise ont déjà été contrôlés.',
+    them: 'Excel + Copilot',
+    rows: [
+      { topic: 'Point de départ', them: 'Les chiffres sont saisis ou collés dans le classeur ; Copilot dans Excel travaille avec le classeur, le construit et le modifie, génère des formules et analyse ses données.', pactlab: 'Des preuves lues dans les systèmes sources et les documents ; chaque chiffre renvoie à un document et une page ou à une extraction vérifiée.' },
+      { topic: 'Vérifier les déclarations', them: 'Le modèle utilise les données qu’on lui donne ; rien dans le classeur ne confronte les chiffres du vendeur aux déclarations de la direction.', pactlab: 'Un registre des déclarations consigne chaque déclaration de la direction comme confirmée, contredite ou non vérifiée, avec la source des deux côtés.' },
+      { topic: 'L’IA', them: 'Copilot crée des graphiques, des tableaux croisés dynamiques et des formules et dégage des analyses ; selon Microsoft, vous gardez le contrôle de ce qu’il modifie. Il peut fonder ses réponses sur des résultats web avec citations.', pactlab: 'L’IA rédige des constats qu’un relecteur nommé doit accepter ; un constat sans citation vérifiable dans les preuves du dossier ne peut pas être accepté. L’ARR et la valorisation sont du code déterministe, jamais une sortie de modèle.' },
+      { topic: 'Erreurs et versions', them: 'Erreurs de formule, liens rompus et fichiers nommés final_v7.xlsx : c’est à l’équipe de les repérer ; la piste d’audit est ce que l’équipe tient à jour.', pactlab: 'Hypothèses versionnées, un seul dossier par pact et une piste d’audit de qui a décidé quoi.' },
+      { topic: 'Confidentialité', them: 'Le classeur va partout où on l’envoie par e-mail.', pactlab: 'Des rôles par pact, avec des couches confidentielles acheteur et vendeur appliquées côté serveur.' },
+      { topic: 'Résultat', them: 'Un chiffre, un graphique ou un modèle dans un classeur.', pactlab: 'Constats, registre des déclarations, scénarios de valorisation, conditions de transaction proposées et liste de contrôle de clôture.' },
+      { topic: 'La ligne honnête', them: 'Excel est déjà sur le bureau de chaque analyste et d’une grande souplesse ; Copilot est disponible là où votre abonnement Microsoft 365 et les paramètres de votre organisation l’incluent, beaucoup d’entreprises ont donc déjà les licences.', pactlab: 'Pactlab est un outil de plus à adopter. Son argument : rendre le classeur fiable, pas le remplacer.' },
+      { topic: 'Mieux ensemble', them: 'L’équipe modélise comme d’habitude.', pactlab: 'Pactlab lit les tableurs comme preuves via des imports guidés et intègre les constats acceptés dans des scénarios, de sorte que l’équipe travaille sur des données vérifiées plutôt que sur les déclarations brutes du vendeur saisies à la main.' },
+    ],
+    conclusion: 'Gardez Excel et Copilot pour modéliser. Ajoutez Pactlab pour établir quels chiffres les preuves étayent, ce que les déclarations du vendeur supportent et ce que chaque constat accepté change au prix — avec une personne qui valide chaque étape.',
+    sources: [{ label: 'Microsoft : Prise en main de Copilot dans Excel (en anglais)' }],
+  },
 };

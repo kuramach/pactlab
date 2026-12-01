@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SecretStore } from '@pactlab/connectors';
-import { hubSpotLive, netSuiteLive, quickBooksLive, salesforceLive, type QuickBooksSettings } from './live-config';
+import { hubSpotLive, netSuiteLive, quickBooksLive, salesforceLive, xeroLive, type QuickBooksSettings } from './live-config';
 
 const secrets: SecretStore = { put: async () => undefined, get: async () => '' };
 const context = { secrets, webOrigin: 'https://app.example', stateSecret: 's' };
@@ -37,5 +37,14 @@ describe('live HubSpot and Salesforce consent configuration (T-200l)', () => {
     expect(salesforceLive({ SALESFORCE_CLIENT_SECRET: 's' }, context)).toBeNull();
     expect(salesforceLive({ SALESFORCE_CLIENT_ID: 'id', SALESFORCE_CLIENT_SECRET: 's' }, context)?.oauth.environment).toBe('production');
     expect(salesforceLive({ SALESFORCE_CLIENT_ID: 'id', SALESFORCE_CLIENT_SECRET: 's', SALESFORCE_LOGIN: 'sandbox' }, context)?.oauth.environment).toBe('sandbox');
+  });
+});
+
+describe('live Xero consent configuration (T-200j)', () => {
+  it('is off without both values or without a credential store, and on with them', () => {
+    expect(xeroLive({}, context)).toBeNull();
+    expect(xeroLive({ XERO_CLIENT_ID: 'id' }, context)).toBeNull();
+    expect(xeroLive({ XERO_CLIENT_ID: 'id', XERO_CLIENT_SECRET: 's' }, { ...context, secrets: undefined })).toBeNull();
+    expect(xeroLive({ XERO_CLIENT_ID: 'id', XERO_CLIENT_SECRET: 's' }, context)?.webOrigin).toBe('https://app.example');
   });
 });

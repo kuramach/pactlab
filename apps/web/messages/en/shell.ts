@@ -7,6 +7,7 @@ export const shell = {
     deals: 'My deals',
     start: 'Start a Pact',
     comparables: 'Comparables',
+    connections: 'Connections',
     reports: 'Reports',
     audit: 'Audit log',
     controls: 'Pilot controls',

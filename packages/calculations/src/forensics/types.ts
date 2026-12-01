@@ -19,6 +19,15 @@ export interface LedgerCompany {
   readonly evidenceId: string;
 }
 
+/**
+ * How a ledger names itself in a result's words (T-200j): the system ("Xero") and its company file
+ * ("Xero organisation"). Words only: no figure, threshold or outcome depends on them.
+ */
+export interface LedgerProviderWords {
+  readonly system: string;
+  readonly company: string;
+}
+
 export interface LedgerTransaction {
   readonly evidenceId: string;
   readonly kind: 'INVOICE' | 'PAYMENT' | 'DEPOSIT';
@@ -45,7 +54,15 @@ export type ForensicCheck =
   | 'ROUND_AMOUNTS'
   | 'SMOOTH_SERIES'
   | 'DUPLICATE_DOCUMENT_NUMBERS'
-  | 'TRIANGULATION';
+  | 'TRIANGULATION'
+  // Multifamily, over a property-management pull (T-201).
+  | 'PROPERTY_ADDED_LATE'
+  | 'LEASE_BACKDATING'
+  | 'OCCUPIED_NO_PAYMENTS'
+  | 'RENT_BUMP_CLUSTER'
+  | 'CONCESSION_MISMATCH'
+  | 'RENT_ROLL_VS_T12'
+  | 'OCCUPANCY_VS_HISTORY';
 
 export type ForensicOutcome = 'PASS' | 'FLAG' | 'NOT_AVAILABLE';
 

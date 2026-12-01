@@ -10,7 +10,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:e2e": "playwright test --config e2e/playwright.config.ts",
-    "magnets": "tsx scripts/magnets.ts"
+    "magnets": "tsx scripts/magnets.ts",
+    "site:review": "playwright test --config review/playwright.config.ts"
   },
   "dependencies": {
     "lucide-react": "1.52.0",

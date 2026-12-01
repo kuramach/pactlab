@@ -117,8 +117,23 @@ export type TelecomCategory = (typeof TELECOM_CATEGORIES)[number];
  */
 export const HOSPITALS_CATEGORIES = ['COST_REPORT', 'PROPERTY_CONDITION_REPORT', 'QUALITY_REPORT'] as const;
 export type HospitalsCategory = (typeof HOSPITALS_CATEGORIES)[number];
+/**
+ * A law firm (T-209) is diligenced on the documents the two-entity structure rests on — the management services
+ * agreement between the MSO and the practice (fee basis, term, termination) — and on its compliance evidence:
+ * the professional liability (malpractice) policy and its tail, and certificates of bar standing. Absence is
+ * shown as absence.
+ */
+export const LAW_CATEGORIES = ['MANAGEMENT_SERVICES_AGREEMENT', 'MALPRACTICE_POLICY', 'BAR_STANDING_RECORD'] as const;
+export type LawCategory = (typeof LAW_CATEGORIES)[number];
+/**
+ * A dental practice (T-210) sold into a DSO is diligenced on its two-entity structure — the services agreement
+ * between the DSO and the dentist-owned practice, and counsel's memo on each state's ownership rules — and on
+ * each dentist's malpractice certificate and state dental board lookup. Absence is shown as absence.
+ */
+export const DENTAL_CATEGORIES = ['SERVICES_AGREEMENT', 'OWNERSHIP_MEMO', 'MALPRACTICE_CERTIFICATE', 'BOARD_LOOKUP'] as const;
+export type DentalCategory = (typeof DENTAL_CATEGORIES)[number];
 /** Every category a pack may add on top of the common ones. */
-export type PackDocumentCategory = OfferingCategory | MusicCategory | EnergyCategory | SpvCategory | FintechCategory | HealthcareCategory | PharmaCategory | EcommerceCategory | ServicesCategory | TelecomCategory | HospitalsCategory;
+export type PackDocumentCategory = OfferingCategory | MusicCategory | EnergyCategory | SpvCategory | FintechCategory | HealthcareCategory | PharmaCategory | EcommerceCategory | ServicesCategory | TelecomCategory | HospitalsCategory | LawCategory | DentalCategory;
 
 export type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number] | PackDocumentCategory;
 
@@ -390,6 +405,28 @@ const DOCUMENT_DEFINITIONS: Readonly<Record<DocumentCategory, CategoryDefinition
     route: { kind: 'FILE' },
     people: false,
   },
+  // Law firm documents (T-209): kept and listed; the pack's structure and compliance checks read them.
+  MANAGEMENT_SERVICES_AGREEMENT: {
+    id: 'MANAGEMENT_SERVICES_AGREEMENT',
+    label: 'Management services agreement',
+    description: 'The agreement between the management services organization (MSO) and the lawyer-owned practice: the services, the fee and how it is set, the term and how either side may end it.',
+    route: { kind: 'FILE' },
+    people: false,
+  },
+  MALPRACTICE_POLICY: {
+    id: 'MALPRACTICE_POLICY',
+    label: 'Professional liability (malpractice) policy',
+    description: 'The firm\'s lawyers professional liability policy or declarations: limits, the policy period, claims-made or occurrence, and any extended reporting period (tail).',
+    route: { kind: 'FILE' },
+    people: false,
+  },
+  BAR_STANDING_RECORD: {
+    id: 'BAR_STANDING_RECORD',
+    label: 'Bar standing record',
+    description: 'Certificates of good standing or a bar\'s public discipline record for the firm\'s partners, by pseudonymous reference.',
+    route: { kind: 'FILE' },
+    people: false,
+  },
   // Professional services documents (T-167): kept and listed; the Practice page and the pack's checks read them.
   COVENANT_REGISTER: {
     id: 'COVENANT_REGISTER',
@@ -497,6 +534,35 @@ const DOCUMENT_DEFINITIONS: Readonly<Record<DocumentCategory, CategoryDefinition
     id: 'QUALITY_REPORT',
     label: 'Quality reporting',
     description: 'A published quality report or rating extract for the hospital, such as a star-rating report or a safety-grade report, with its measures and date.',
+    route: { kind: 'FILE' },
+    people: false,
+  },
+  // Dental documents (T-210): kept and listed; the dental and structure checks read the registers beside them.
+  SERVICES_AGREEMENT: {
+    id: 'SERVICES_AGREEMENT',
+    label: 'Services agreement between the entities',
+    description: 'The management or administrative services agreement between a services company (a DSO or MSO) and the practice owned by licensed professionals: the services, the fee and its basis, the term and termination.',
+    route: { kind: 'FILE' },
+    people: false,
+  },
+  OWNERSHIP_MEMO: {
+    id: 'OWNERSHIP_MEMO',
+    label: 'Ownership rules memo',
+    description: 'Counsel\'s memo on each state\'s rules for who may own the practice, what only the licensed entity may hold, and fee splitting.',
+    route: { kind: 'FILE' },
+    people: false,
+  },
+  MALPRACTICE_CERTIFICATE: {
+    id: 'MALPRACTICE_CERTIFICATE',
+    label: 'Malpractice insurance certificate',
+    description: 'A professional liability (malpractice) certificate of insurance for a dentist or the practice, with the carrier and the policy period.',
+    route: { kind: 'FILE' },
+    people: false,
+  },
+  BOARD_LOOKUP: {
+    id: 'BOARD_LOOKUP',
+    label: 'Dental board lookup',
+    description: 'A state dental board\'s public licence lookup for a dentist or hygienist: licence status, expiry and any public board action.',
     route: { kind: 'FILE' },
     people: false,
   },

@@ -274,6 +274,7 @@ export const content: Catalog['content'] = {
     'music-rights': { name: 'Musikrechte', line: 'Einnahmen, Rechtekette und Kündigungsfenster jedes Werks nachverfolgen, bevor Sie den Katalog kaufen.' },
     'energy-generation': { name: 'Energieerzeugung und -rechte', line: 'Eigentumsrechte, Reserven und jede Umweltverbindlichkeit prüfen, bevor Sie die Anlagen kaufen.' },
     'startup-spv': { name: 'Start-up-Beteiligungs-SPV', line: 'Die Finanzierungsrunde und Ihr eigenes Vehikel prüfen, bevor Sie das Geld bündeln.' },
+    'law-firm': { name: 'Anwaltskanzleien', line: 'Die Zwei-Gesellschaften-Struktur, die Realisierung und wer die Mandate bringt, prüfen.' },
     'venture-raise': { name: 'Venture Raise', line: 'Sie sind derjenige, der geprüft wird. Sehen Sie zuerst, was der Investor finden wird.' },
   },
   pactSlides: {

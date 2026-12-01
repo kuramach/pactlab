@@ -194,6 +194,12 @@ export const apiEnvSchema = baseEnvSchema.extend({
   SALESFORCE_CLIENT_ID: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
   SALESFORCE_CLIENT_SECRET: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
   SALESFORCE_LOGIN: z.preprocess(unsetValue, z.enum(['production', 'sandbox']).optional()),
+  /**
+   * Pactlab's Xero app (T-200j, ADR 0078 §2): sellers sign in to their own Xero organisation with it and grant
+   * read-only access to one organisation. Both or neither (`unset` is off); the runbook registers it.
+   */
+  XERO_CLIENT_ID: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
+  XERO_CLIENT_SECRET: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
   /** Google's file picker (Google Drive sources choose files with it): a browser API key and the Cloud project number. */
   GOOGLE_PICKER_API_KEY: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
   GOOGLE_PROJECT_NUMBER: unsetIfBlank(z.string().min(1).optional()).transform((value) => (value === 'unset' ? undefined : value)),
@@ -211,6 +217,11 @@ export const apiEnvSchema = baseEnvSchema.extend({
   QUICKBOOKS_ENVIRONMENT: z.preprocess(unsetValue, z.enum(['sandbox', 'production']).default('sandbox')),
   /** The QuickBooks API minor version every request names; digits only. */
   QUICKBOOKS_MINOR_VERSION: unsetIfBlank(z.string().regex(/^\d{1,4}$/, 'digits').default('75')),
+  /**
+   * Live Buildium (T-201b, ADR 0078 addendum): `on` lets a seller connect its own Buildium account with a read-only
+   * API key, kept in the credential store. Off by default; synthetic Buildium accounts connect either way.
+   */
+  BUILDIUM_LIVE: z.preprocess(unsetValue, z.enum(['on', 'off']).default('off')).transform((value) => value === 'on'),
   /** Stripe (T-087): a test (sk_test_) or live key and the webhook signing secret. Unset: the fixture outside production. */
   STRIPE_SECRET_KEY: unsetIfBlank(nonEmpty.optional()),
   STRIPE_WEBHOOK_SECRET: unsetIfBlank(nonEmpty.optional()),
@@ -334,6 +345,7 @@ export const apiEnvSchema = baseEnvSchema.extend({
   .superRefine(allOrNone(['CREDENTIAL_STORE', 'CREDENTIAL_STORE_PREFIX', 'CREDENTIAL_STORE_KMS_KEY_ID']))
   .superRefine(allOrNone(['GOOGLE_OAUTH_CLIENT_ID', 'GOOGLE_OAUTH_CLIENT_SECRET']))
   .superRefine(allOrNone(['MICROSOFT_OAUTH_CLIENT_ID', 'MICROSOFT_OAUTH_CLIENT_SECRET']))
+  .superRefine(allOrNone(['XERO_CLIENT_ID', 'XERO_CLIENT_SECRET']))
   .superRefine(allOrNone(['GOOGLE_PICKER_API_KEY', 'GOOGLE_PROJECT_NUMBER']))
   .superRefine(allOrNone(['QUICKBOOKS_CLIENT_ID', 'QUICKBOOKS_CLIENT_SECRET']))
   .superRefine(allOrNone(['NETSUITE_CLIENT_ID', 'NETSUITE_CLIENT_SECRET']))

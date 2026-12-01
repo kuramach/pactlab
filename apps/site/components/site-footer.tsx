@@ -25,8 +25,10 @@ export function SiteFooter({ locale = 'en' }: { locale?: Locale }) {
         { href: href('/guides'), label: words.guides },
         { href: href('/faq'), label: words.faq },
         { href: href('/rinse'), label: words.rinse },
+        { href: href('/connectors'), label: words.connectors },
         { href: href('/compare/valuation-software'), label: words.compare },
         { href: href('/compare/datasite'), label: words.compareDatasite },
+        { href: href('/compare/excel-and-copilot'), label: words.compareExcel },
         { href: '/api', label: words.api },
         // The audience pages (T-088), English only, once published.
         ...(marketingPages && locale === 'en' ? SEGMENT_PAGES.map((page) => ({ href: `/for/${page.slug}`, label: page.eyebrow })) : []),

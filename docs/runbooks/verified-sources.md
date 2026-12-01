@@ -1,4 +1,4 @@
-# Verified sources: QuickBooks Online, Xero, NetSuite, HubSpot and Salesforce; Stripe triangulation; independent confirmations and the clean team (T-200, T-200b, T-200c, T-200e, T-200f, T-200g, T-200h, T-200k, T-200l, ADR 0078)
+# Verified sources: QuickBooks Online, Xero, NetSuite, HubSpot, Salesforce and Buildium; Stripe triangulation; independent confirmations and the clean team (T-200, T-200b, T-200c, T-200e, T-200f, T-200g, T-200h, T-200j, T-200k, T-200l, T-201b, ADR 0078)
 
 The seller grants read access to its QuickBooks company; Pactlab pulls it server to server.
 
@@ -25,6 +25,46 @@ Locally, set `QUICKBOOKS_CLIENT_ID`, `QUICKBOOKS_CLIENT_SECRET` (and optionally 
 - **Synthetic companies** (any environment, no Intuit app needed): `northwind-clean` and `northwind-cooked`, from the same page or `POST /v1/deals/:dealId/verified-sources/quickbooks` with `{ "company": "northwind-cooked" }`. They run the same normalization, provenance and forensics as a live pull.
 - **What lands:** every record is level 4, `SELLER_RESTRICTED`, and names the Intuit response it came from (endpoint, time, `intuit_tid`, SHA-256). The buyer reads it only through the staged disclosure view.
 - **Pull again** when the seller's books have moved on; a new pull makes level 5 stale until forensics run again.
+
+## Test with a real Buildium account (T-201b)
+For Kumar, step by step. Live Buildium is on in **live** only (`buildiumLive: true` in `infra/cdk/config/prod.ts`,
+`BUILDIUM_LIVE=on`); everywhere else only the synthetic Briarwood accounts connect. Locally, set `BUILDIUM_LIVE=on` in
+`.env` (the API also needs its local credential store, `LOCAL_SECRETS_DIR` and `LOCAL_SECRETS_KEY`).
+
+1. **Check the plan is Premium.** Buildium offers its Open API on the Premium plan only. In Buildium, Settings →
+   Application settings → Api settings must show **Open API** switched on (an administrator turns it on and saves).
+2. **Create a read-only key.** Settings → **Developer Tools** → **Create API Key**. Name it `Pactlab`, then tick
+   **View** only for: Administration (Account Information); Rentals (Rental properties and units, Leases, Lease
+   transactions, Outstanding Balances); Accounting (Bank Accounts, BankAccount, General Ledger Accounts, General Ledger
+   Transactions). Buildium lets a key be restricted to read-only access (GET only). Copy the **client ID** and the
+   **secret**: Buildium shows the secret once.
+3. **Create a multifamily pact** in live: Start a pact, seller type **Multifamily**. Invite yourself (another address)
+   as the seller contributor, or use the seller account you already have on the pact: only the seller's party connects.
+4. **Connect Buildium.** As the seller, open the pact → Sources → **Verified sources** → **Connect Buildium**. Paste the
+   client ID and the secret (the secret field is masked) and press **Check and connect**. Expect "Connected to
+   <your Buildium company>: N properties". A wrong key says so in plain words and nothing is kept; a key missing a
+   permission names what to tick. The first pull runs at once (a few minutes for a large portfolio; at most 3,000
+   requests a pull, and a partial read says so on the source).
+5. **What to check:**
+   - **The rent roll at level 4:** the Buildium source shows trust level 4, connected live, and its provenance lists
+     each Buildium endpoint (`/v1/rentals/units`, `/v1/leases`, …) with a SHA-256 and "body not retained".
+   - **The cross-checks:** as the deal lead, run the checks (`POST …/verified-sources/:id/forensics`, or connect the
+     owner's QuickBooks too for rent collected against the books). "Property added late" reads as not available
+     (Buildium states no date a property was added) and "concessions" waits on the lease files (T-201d); the others run.
+     Compare one month of the books with Buildium's own income statement: Pactlab reads each GL account's total as its
+     magnitude (Buildium's document does not state the sign); tell the team if a month disagrees.
+   - **Tenants pseudonymised for the buyer:** as the deal lead, the property disclosure shows aggregates before the
+     NDA, "Unit A-12 / Tenant 47" after it, and real units and names only once you, the seller, release them after the
+     LOI.
+   - **No contact details:** no tenant email, phone, address, date of birth or tax id, and no bank account number,
+     appears anywhere in the pact.
+6. **Revoke.** As the seller, **Revoke** on the Buildium source. Pactlab deletes the stored key at once and labels what
+   it pulled ("revoked on <date>"). Then delete the key in Buildium too (Developer Tools → the key → Delete): Buildium
+   has no revocation call Pactlab can make.
+
+If a pull fails: a 401 means the key was deleted or rotated in Buildium (connect again with a new key); a 403 means a
+permission was unticked; "Buildium asked Pactlab to slow down" means try again in a few minutes (Pactlab already backed
+off and retried).
 
 ## Re-running forensics
 - **Who:** the buyer side with `DEAL_WRITE` (deal lead, analyst): `POST /v1/deals/:dealId/verified-sources/:connectionId/forensics` (the web page has no button for it yet). Audited as `forensics.run`.
@@ -87,8 +127,12 @@ Edit activity is *not available* (no audit log in QuickBooks Online's API), as o
 ## Revoking
 The seller's **Revoke access** revokes the grant at Intuit, destroys the stored credential and stops further pulls. The audit entry (`verified_source.revoked`) records whether Intuit confirmed the revocation; if it did not, the credential is still destroyed, and the seller can also disconnect Pactlab from their Intuit account's connected apps.
 
-## Xero (T-200e)
-- Only the synthetic organisations connect today (`kestrel-clean`, `kestrel-cooked`, `POST /v1/deals/:dealId/verified-sources/xero`). Live Xero consent is T-200j.
+## Xero (T-200e, T-200j)
+- **Turning live Xero on:** first check Xero's current app-partner terms and any cost (Kumar). Create Pactlab's app in Xero's developer portal (one per environment) as a web app with the redirect URI `https://<app host>/settings/verified-sources/xero/callback` exactly. Set `XERO_CLIENT_ID` and `XERO_CLIENT_SECRET` on the API task (both or neither; `unset` is off; a half-set pair stops startup). The credential store must be configured as for QuickBooks. Check: Sources → Verified sources, as a seller contributor, shows **Connect Xero**.
+- **Live:** **Connect Xero**, the seller signs in at Xero and approves read-only access. If the sign-in reaches one organisation it connects at once; if several, Pactlab asks which one to read (`/settings/verified-sources/xero/choose`) and reads only that one. A practice (an accounting firm's tenant) is never offered. "Reaches no organisation" means the seller chose none at Xero.
+- **Revoking** a live Xero source revokes the seller's refresh token at Xero. Xero then removes **all** of that Xero user's connections to Pactlab's app, so another pact connected by the same Xero user must connect again. The audit entry records whether Xero confirmed it.
+- Synthetic organisations, any environment: `kestrel-clean`, `kestrel-cooked` (`POST /v1/deals/:dealId/verified-sources/xero`).
+- Edit activity reads "the audit log was read but no check is defined for it yet" on Xero: the history is read, but Xero's change vocabulary is not verified, so no edit check runs on it.
 - Posting lag reads NOT_AVAILABLE on every Xero source: Xero states no record-created time on invoices. That is expected, not a failure.
 - Each pull reads invoice history for the 50 most recently changed invoices and records an issue naming how many it read. If Xero rate-limits the history read, the pull still succeeds with fewer; **Pull again** later reads the same invoices.
 

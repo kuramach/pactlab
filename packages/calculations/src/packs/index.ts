@@ -19,5 +19,7 @@ export * from './music';
 export * from './energy';
 export * from './spv';
 export * from './software';
+export * from './law';
 export * from './pnl-trend';
 export * from './history';
+export * from './structure';

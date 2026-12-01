@@ -21,13 +21,17 @@ import {
   type VersionedCommandBody,
 } from './valuation.schemas';
 import { ValuationService } from './valuation.service';
+import { ValuationExportService } from './export/valuation-export.service';
 
 type ScenarioParams = { dealId: string; scenarioId: string };
 type SubmissionParams = ScenarioParams & { submissionId: string };
 
 @Controller('v1/deals/:dealId/valuation/scenarios')
 export class ValuationController {
-  constructor(@Inject(ValuationService) private readonly service: ValuationService) {}
+  constructor(
+    @Inject(ValuationService) private readonly service: ValuationService,
+    @Inject(ValuationExportService) private readonly exports: ValuationExportService,
+  ) {}
 
   @ApiAccess({ tag: 'Valuation', summary: 'List valuation scenarios', description: 'The pact’s valuation scenarios (buyer side only).' })
   @Get()
@@ -57,6 +61,23 @@ export class ValuationController {
     @Param(new ZodValidationPipe(scenarioParamsSchema)) params: ScenarioParams,
   ) {
     return this.service.get(tenant, params.dealId, params.scenarioId, requestId);
+  }
+
+  /** The latest stored run as an Excel workbook (T-208): four sheets, the bridge as live formulas. Audited. */
+  @Get(':scenarioId/export.xlsx')
+  async exportXlsx(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(scenarioParamsSchema)) params: ScenarioParams,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    const file = await this.exports.exportXlsx(tenant, params.dealId, params.scenarioId, requestId);
+    void reply
+      .header('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+      .header('content-disposition', `attachment; filename="${file.fileName}"`)
+      .header('x-content-type-options', 'nosniff')
+      .header('cache-control', 'no-store');
+    return Buffer.from(file.bytes);
   }
 
   @Put(':scenarioId/assumptions')

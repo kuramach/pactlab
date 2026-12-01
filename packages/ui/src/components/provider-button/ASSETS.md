@@ -18,7 +18,7 @@ Every logo and button here belongs to its owner. Pactlab uses them only to show 
 | Docusign | Logos need a Brand Asset Licence Request | The name |
 | NetSuite | Oracle logos need Oracle's written authorization | The name |
 | Salesforce | Logos only from official files under a partner agreement | The name |
-| BoldSign, RentCast, IMF | Guidelines not confirmed | The name |
+| BoldSign, Buildium, RentCast, IMF | Guidelines not confirmed | The name |
 
 ## Official button images to store (follow-up)
 

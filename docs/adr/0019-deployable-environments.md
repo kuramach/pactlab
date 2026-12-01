@@ -274,3 +274,9 @@ Kumar chose **Amazon GuardDuty Malware Protection for S3** (a paid AWS service, 
 3. **`s3:ListBucket`** on the plan's role isn't narrowed by `s3:prefix`, because GuardDuty uses it to check bucket ownership; object-level actions are narrowed instead. Confirm on the first deploy that the plan is Active (runbook).
 
 Prices and the one-time checklist: `docs/runbooks/malware-scanning.md`.
+
+## Addendum (2026-11-30, T-202): demo organizations are fixture-only, server-side
+
+- **Every `created_via = 'DEMO'` organization** (the main demo, the shared pool and the connector showcase) is fixture-only. `app_organization_flags` reads live connectors off for it whatever its flags row says, and `app_organization_fixture_only(org, user)` (SECURITY DEFINER, `pactlab_ops`, answering only members and guests of that organization) backs `assertNotFixtureOnly` in the API. Creating or switching a connection to live, a live document source, a GitHub account read live, and every live sign-in (QuickBooks, NetSuite, HubSpot, Salesforce, Plaid Link, Google Drive, OneDrive) answer 422 `DEMO_FIXTURE_ONLY`. The answer comes from the database, never the request.
+- **Second demo organization:** "Pactlab Connector Showcase" (`pactlab-showcase`), built by `src/ops/demo-showcase.ts` on the seed task, synthetic only (runbook: `docs/runbooks/demo-org.md`).
+- **Rollback:** the migration's header (drop the new function, restore the old flags body).

@@ -98,7 +98,7 @@ export const startPactSchema = z
     linkedSale: z.strictObject({ organizationId: z.uuid(), dealId: z.uuid() }).nullable().default(null),
     /** The buyer's deal-making style (T-105; mirrors `BUYER_PERSONAS` in `@pactlab/calculations`); null follows the organization default. Buyer-led pacts only. */
     persona: z.enum(['QUALITY_COMPOUNDER', 'VALUE_INVESTOR', 'GRAVE_DANCER']).nullable().default(null),
-    /** Optional pack modules (T-199): the AI-platform module on a pharma and biotech pact. Only the seller's pack's. */
+    /** Optional pack modules (T-199, T-210): the AI-platform module on a pharma and biotech pact, the dental practice variant on a small clinics pact. Only the seller's pack's. */
     packModules: z.array(z.enum(PACK_MODULE_IDS)).max(PACK_MODULE_IDS.length).default([]),
   })
   .superRefine((pact, ctx) => {

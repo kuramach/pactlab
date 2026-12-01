@@ -2,6 +2,7 @@ import { CtaBand } from '../components/cta';
 import { FeatureGrid } from '../components/features';
 import { Flow } from '../components/flow';
 import { PageHero, Section } from '../components/page-hero';
+import { SeeItConnected } from '../components/see-it-connected';
 import { site } from '../lib/i18n/catalog';
 import type { Locale } from '../lib/i18n/locales';
 import { pageMetadata } from '../lib/seo';
@@ -34,6 +35,7 @@ export function HowItWorksPage({ locale }: { locale: Locale }) {
       <Section title={words.leave}>
         <FeatureGrid features={outputs} columns={2} />
       </Section>
+      <SeeItConnected locale={locale} />
       <CtaBand title={content.pilot.title} body={content.pilot.body} locale={locale} />
     </>
   );

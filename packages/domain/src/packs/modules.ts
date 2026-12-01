@@ -9,7 +9,7 @@ import { packFor, type PackDefinition, type PackId } from './registry';
  * Off, the pack is exactly its registry entry; on, the module's imports, rules and sources join it, by
  * reference — a module never copies another pack's analyses, it lists them.
  */
-export const PACK_MODULE_IDS = ['AI_PLATFORM'] as const;
+export const PACK_MODULE_IDS = ['AI_PLATFORM', 'DENTAL'] as const;
 export type PackModuleId = (typeof PACK_MODULE_IDS)[number];
 
 /** Source kinds a module adds to the pact's source plan (`sourcesFor`). */
@@ -51,6 +51,32 @@ export const PACK_MODULES: Readonly<Record<PackModuleId, PackModuleDefinition>> 
       'pharma-platform-partner-concentration',
     ],
     sources: ['CODE', 'DELIVERY'],
+  },
+  // A dental practice in a small clinics pact (T-210): the practice type selects it. The clinics pack's imports,
+  // P&L trend and history run as they are; the variant adds what a dental practice is diligenced on — production
+  // by provider, PPO economics, the patient base and hygiene recall, associates and what retains them, the
+  // two-entity DSO structure, and each dentist's malpractice cover and board standing.
+  DENTAL: {
+    id: 'DENTAL',
+    label: 'Dental practice',
+    description:
+      'The practice is a dental practice, often sold into a DSO: read production by provider, PPO write-offs and fee schedules, active patients and hygiene recall, associate retention, the DSO and dentist-owned practice structure, malpractice cover and board standing.',
+    packs: ['SMALL_CLINICS'],
+    // The ownership regime first: the structure register is read against it.
+    importTargets: ['DENTAL_PRODUCTION', 'DENTAL_COLLECTIONS', 'DENTAL_PATIENT_BASE', 'DENTAL_ASSOCIATES', 'DENTAL_COMPLIANCE', 'STRUCTURE_OWNERSHIP_REGIME', 'STRUCTURE_REGISTER'],
+    findingRules: [
+      'dental-writeoff-trend',
+      'dental-fee-schedule-concentration',
+      'dental-associate-concentration',
+      'dental-recall-trend',
+      'dental-active-patients-trend',
+      'dental-compliance',
+      'structure-across-the-line',
+      'structure-fee-basis',
+      'structure-evidence-gaps',
+    ],
+    sources: [],
+    documentCategories: ['SERVICES_AGREEMENT', 'OWNERSHIP_MEMO', 'MALPRACTICE_CERTIFICATE', 'BOARD_LOOKUP'],
   },
 };
 
