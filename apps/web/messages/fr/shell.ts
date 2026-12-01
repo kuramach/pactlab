@@ -22,6 +22,7 @@ export const shell: Localized<typeof source> = {
   home: 'Accueil Pactlab',
   brandHome: 'Accueil {name}',
   organization: 'Organisation',
+  guestOf: 'Invité de {organization}',
   switchOrganization: 'Changer d’organisation',
   notifications: 'Notifications',
   notificationsUnread: 'Notifications, {count} non lues',

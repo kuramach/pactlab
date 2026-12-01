@@ -20,7 +20,9 @@ pnpm --filter @pactlab/e2e test:e2e --ui        # watch and debug
 ```
 
 Needs Python 3 (for the demo data). Ports and database credentials can be
-overridden with the `E2E_*` variables in `.env.example`. CI runs the suite in
+overridden with the `E2E_*` variables in `.env.example`. To run two worktrees side by side on one
+Postgres, also give each its own `E2E_DATABASE_NAME` (default `pactlab_e2e`),
+`E2E_API_PORT`, `E2E_WEB_PORT` and `E2E_REDIS_URL` database. CI runs the suite in
 the `e2e` job and uploads traces and screenshots when it fails.
 
 Tests that take more than a few seconds are tagged `@slow` (`{ tag: '@slow' }`). They

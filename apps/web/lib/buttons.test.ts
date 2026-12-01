@@ -14,6 +14,8 @@ const ALLOWED: Readonly<Record<string, number>> = {
   // The help chat's round launcher, beside What's new (T-175).
   'app/(app)/_lib/help-chat-launcher.tsx': 1,
   'app/(app)/_lib/feature-cards/tray.tsx': 1,
+  // On a phone, the one "?" button that holds help, What's new and the bug reporter (T-213a).
+  'app/(app)/_lib/help-menu.tsx': 1,
   'app/(app)/_lib/topbar.tsx': 1,
   'app/(app)/deals/[dealId]/documents/review-queue.tsx': 1,
   'app/(app)/deals/[dealId]/valuation/balance-sheet-form.tsx': 1,

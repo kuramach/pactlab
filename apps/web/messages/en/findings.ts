@@ -84,8 +84,8 @@ export const findings = {
       allSources: 'All sources',
       documentReview: 'Document review',
       pricing: 'Pricing',
-      needsPricing: 'Needs pricing',
-      needsPricingCount: 'Needs pricing ({count})',
+      needsPricing: 'Needs a price',
+      needsPricingCount: 'Needs a price ({count})',
       apply: 'Apply',
     },
     empty: { title: 'No findings', description: 'No findings match these filters. Run a repository scan to draft technology findings.' },
@@ -96,7 +96,17 @@ export const findings = {
     progressCategories: { DRAFT: 'Draft', IN_REVIEW: 'In review', ACCEPTED: 'Accepted', REJECTED: 'Rejected' },
     progressSeries: 'Findings',
     columns: { finding: 'Finding', severity: 'Severity', status: 'Status', evidence: 'Evidence', pricedRisk: 'Priced risk' },
-    meta: '{origin} · confidence {confidence}',
+    meta: '{origin} · {confidence} confidence · {effect}',
+    /** Who drafted it, in plain words (T-213a). */
+    originsPlain: { SCANNER: 'Scanner', HEURISTIC: 'Pactlab check', AI: 'AI draft', HUMAN: 'Added by a person' } satisfies Record<FindingOrigin, string>,
+    /** What accepting it does to the price, in plain words: the direction, never a new meaning. */
+    effects: { '-1': 'lowers the price if accepted', '0': 'does not move the price', '1': 'confirms value, never raises the price', undecided: 'effect on the price not decided' },
+    /** The records behind a finding, as a count with one link to them (T-213a). */
+    evidenceCount: {
+      records: { one: '{count} record', other: '{count} records' },
+      pages: { one: '{count} document page', other: '{count} document pages' },
+      open: 'Open the evidence behind “{title}”',
+    },
     fromDocumentReview: 'From document review',
     needsPricingTitle: 'A drag needs a price before it can be accepted',
     needsEvidence: 'Needs evidence',

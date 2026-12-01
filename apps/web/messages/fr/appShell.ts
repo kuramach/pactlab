@@ -16,6 +16,7 @@ export const appShell: Localized<typeof source> = {
     updatedBody: 'Cette page a été ouverte sur une version antérieure : cette action n’a pas pu s’exécuter. Rien n’a été enregistré. Actualisez, puis réessayez.',
     refresh: 'Actualiser',
   },
+  helpMenu: { button: 'Aide et retours', help: 'Demander comment fonctionne Pactlab', whatsNew: 'Nouveautés', bug: 'Signaler un bug' },
   bugReporter: {
     button: 'Signaler un bogue',
     buttonLogged: 'Signaler un bogue (une erreur vient d’être consignée)',

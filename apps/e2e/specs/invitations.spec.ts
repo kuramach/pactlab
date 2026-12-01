@@ -50,7 +50,9 @@ test('a seller invited by email joins one pact as a guest, from their own accoun
   await guest.getByLabel('6-digit code').fill(await latestCode(seller, signup));
   await guest.getByRole('button', { name: 'Create account and join' }).click();
   await expect(guest).toHaveURL(new RegExp(`/deals/${dealId}$`));
-  await expect(guest.getByText('(guest)').first()).toBeVisible();
+  // The guest's own organization is shown as theirs; the host only as the one they are a guest of (T-213a).
+  await expect(guest.getByRole('link', { name: /Loopwise \(synthetic\)/ }).first()).toBeVisible();
+  await expect(guest.getByText(/^Guest of /).first()).toBeVisible();
 
   // Seller side: no buyer-only valuation, and no other deals of the inviting organization.
   await guest.goto(`/deals/${dealId}/valuation`);

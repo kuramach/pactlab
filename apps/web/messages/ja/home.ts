@@ -7,12 +7,6 @@ export const home: Localized<typeof source> = {
     'stage-forbidden': 'あなたのロールでは、このパクトをパイプライン上で進められません。',
     'stage-error': 'ステージを変更できませんでした。もう一度お試しください。',
   },
-  stage: {
-    form: 'パイプラインのステージ',
-    label: 'パイプラインのステージ',
-    phase: 'フェーズ:{phase} · スクリーニング → デューデリジェンス前、デューデリジェンスから署名済み → デューデリジェンス、クローズ済み → クロージング後',
-    move: '移動',
-  },
   pipeline: {
     title: 'パイプライン',
     steps: {

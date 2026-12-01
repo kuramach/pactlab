@@ -95,7 +95,8 @@ export default async function FindingPage({
               <SellerClaims claims={linkedClaims} t={t} />
             </CardContent>
           </Card>
-          <Card>
+          {/* The register links here: every record behind the finding, one click from the list (T-213a). */}
+          <Card id="evidence" className="scroll-mt-4">
             <CardHeader>
               <CardTitle className="text-base">{page.evidence}</CardTitle>
             </CardHeader>

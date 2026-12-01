@@ -16,6 +16,7 @@ export const appShell: Localized<typeof source> = {
     updatedBody: 'このページは以前のバージョンで開かれたため、この操作を実行できませんでした。何も保存されていません。再読み込みしてから、もう一度お試しください。',
     refresh: '再読み込み',
   },
+  helpMenu: { button: 'ヘルプとフィードバック', help: 'Pactlab の使い方を質問する', whatsNew: '新着情報', bug: 'バグを報告' },
   bugReporter: {
     button: '不具合を報告',
     buttonLogged: '不具合を報告(エラーが記録されました)',

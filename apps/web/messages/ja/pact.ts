@@ -14,7 +14,14 @@ export const pact: Localized<typeof source> = {
     acquiring: '買収中',
   },
   report: 'レポート',
-  phaseTitle: 'パクトのフェーズ',
+  stageTrack: {
+    label: 'ステージ',
+    phase: 'フェーズ:{phase}',
+    prompt: 'このパクトを「{stage}」に移しますか?',
+    move: '移す',
+    cancel: 'キャンセル',
+    closing: 'クローズするとクロージング後が開き、デューデリジェンスから登録簿が作成されます。条件を Pactlab で合意した場合は、クロージングタブからクローズします。',
+  },
   archived: 'アーカイブ済み',
   tabs: {
     label: 'ディールのセクション',

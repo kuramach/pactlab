@@ -14,7 +14,14 @@ export const pact: Localized<typeof source> = {
     acquiring: 'übernimmt',
   },
   report: 'Bericht',
-  phaseTitle: 'Phase des Pacts',
+  stageTrack: {
+    label: 'Phase',
+    phase: 'Abschnitt: {phase}',
+    prompt: 'Diesen Pact nach „{stage}“ verschieben?',
+    move: 'Verschieben',
+    cancel: 'Abbrechen',
+    closing: 'Der Abschluss öffnet „Nach dem Closing“ und erstellt dessen Register aus der Due Diligence. Wurden die Bedingungen in Pactlab vereinbart, wird der Pact im Tab „Closing“ abgeschlossen.',
+  },
   archived: 'Archiviert',
   tabs: {
     label: 'Deal-Bereiche',

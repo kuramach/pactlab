@@ -7,12 +7,6 @@ export const home: Localized<typeof source> = {
     'stage-forbidden': 'Mit Ihrer Rolle können Sie diesen Pact nicht in der Pipeline weiterbewegen.',
     'stage-error': 'Die Phase konnte nicht geändert werden. Versuchen Sie es erneut.',
   },
-  stage: {
-    form: 'Pipeline-Phase',
-    label: 'Pipeline-Phase',
-    phase: 'Phase: {phase} · Screening → Vorprüfung, Due Diligence bis Unterzeichnet → Due Diligence, Abgeschlossen → Nach dem Closing',
-    move: 'Verschieben',
-  },
   pipeline: {
     title: 'Pipeline',
     steps: {

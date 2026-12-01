@@ -7,12 +7,6 @@ export const home: Localized<typeof source> = {
     'stage-forbidden': 'Votre rôle ne permet pas de faire avancer ce pacte dans le pipeline.',
     'stage-error': 'L’étape n’a pas pu être modifiée. Réessayez.',
   },
-  stage: {
-    form: 'Étape du pipeline',
-    label: 'Étape du pipeline',
-    phase: 'Phase : {phase} · Présélection → Pré-diligence, Due diligence à Signé → Due diligence, Clôturé → Post-closing',
-    move: 'Déplacer',
-  },
   pipeline: {
     title: 'Pipeline',
     steps: {

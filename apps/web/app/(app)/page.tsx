@@ -3,7 +3,7 @@ import { BrandPrompt } from './_lib/brand-prompt';
 import { HomeFeatureCards } from './_lib/feature-cards/home-cards';
 import { Activity, ArrowRight, Briefcase, Building2, Compass, Plus, Scale, Search } from 'lucide-react';
 import Link from 'next/link';
-import { getSessionContext } from '../../lib/session';
+import { getSessionContext, shownOrganization } from '../../lib/session';
 import { BarChart, CHART_COLORS, DonutChart } from './_lib/charts';
 import { apiGet, dealsApi, type DealListItem } from './deals/_lib/api';
 import { partyLabel } from './deals/_lib/labels';
@@ -72,7 +72,7 @@ export default async function HomePage() {
     <div className="flex flex-col gap-8">
       <PageHeader
         tone="navy"
-        eyebrow={session.organization?.name}
+        eyebrow={shownOrganization(session).name ?? undefined}
         title={firstName ? t.fill(c.welcomeBackName, { name: firstName }) : c.welcomeBack}
         description={c.tagline2}
         actions={
