@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="250" viewBox="0 0 900 250" font-family="Manrope, system-ui, sans-serif">
+  <title>Mock A2 (after): the pact header with one next step, who can see it, and one stage</title>
+  <rect width="900" height="250" fill="#f7f9fc"/>
+  <rect x="20" y="20" width="860" height="210" rx="16" fill="#081127"/>
+  <text x="48" y="60" font-size="12" fill="#a5adc7">Home / Pacts / Project Beacon</text>
+  <text x="48" y="98" font-size="28" font-weight="800" fill="#fff">Project Beacon</text>
+  <text x="48" y="124" font-size="14" fill="#d6daea">Charlie Advisory buying Beacon Software · Private acquisition · USD</text>
+  <!-- one stage track instead of three badges, a select and a pipeline card -->
+  <g font-size="11" fill="#fff">
+    <rect x="48" y="146" width="96" height="22" rx="11" fill="#6978ff"/><text x="96" y="161" text-anchor="middle" fill="#081127" font-weight="700">Screening</text>
+    <rect x="150" y="146" width="96" height="22" rx="11" fill="none" stroke="#3b4566"/><text x="198" y="161" text-anchor="middle">Diligence</text>
+    <rect x="252" y="146" width="96" height="22" rx="11" fill="none" stroke="#3b4566"/><text x="300" y="161" text-anchor="middle">Negotiation</text>
+    <rect x="354" y="146" width="96" height="22" rx="11" fill="none" stroke="#3b4566"/><text x="402" y="161" text-anchor="middle">Signed</text>
+    <rect x="456" y="146" width="96" height="22" rx="11" fill="none" stroke="#3b4566"/><text x="504" y="161" text-anchor="middle">Closed</text>
+  </g>
+  <!-- who can see this -->
+  <g transform="translate(48 186)"><circle cx="8" cy="8" r="8" fill="#14b8a6"/>
+    <text x="24" y="13" font-size="12" fill="#d6daea">Visible to your team (2). The seller sees only Documents and shared requests. <tspan fill="#9fa8ff" text-decoration="underline">Who sees what</tspan></text></g>
+  <!-- one next step -->
+  <rect x="640" y="56" width="216" height="92" rx="12" fill="#121c3d" stroke="#3b4566"/>
+  <text x="656" y="80" font-size="11" fill="#a5adc7" letter-spacing="1">NEXT STEP</text>
+  <text x="656" y="102" font-size="14" font-weight="700" fill="#fff">Ask the seller for billing</text>
+  <rect x="656" y="114" width="120" height="26" rx="7" fill="#6978ff"/>
+  <text x="716" y="131" text-anchor="middle" font-size="12" font-weight="700" fill="#081127">Send request</text>
+</svg>

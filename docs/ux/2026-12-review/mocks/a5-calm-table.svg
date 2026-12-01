@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="230" viewBox="0 0 900 230" font-family="Manrope, system-ui, sans-serif">
+  <title>Mock A5 (after): one shared data table: sticky header, right-aligned tabular figures, zebra-free rows with hairlines</title>
+  <rect width="900" height="230" fill="#fff"/>
+  <rect x="20" y="16" width="860" height="34" fill="#f7f9fc"/>
+  <g font-size="11" font-weight="700" fill="#4b5568" letter-spacing="0.5"><text x="36" y="38">YEAR</text><text x="420" y="38" text-anchor="end">REVENUE</text><text x="600" y="38" text-anchor="end">OCCUPANCY</text><text x="760" y="38" text-anchor="end">ADR</text><text x="864" y="38" text-anchor="end">SOURCE</text></g>
+  <g font-size="13" fill="#081127" style="font-variant-numeric: tabular-nums">
+    <text x="36" y="80">FY2023</text><text x="420" y="80" text-anchor="end">USD 18,240,100</text><text x="600" y="80" text-anchor="end">78.4%</text><text x="760" y="80" text-anchor="end">USD 212.40</text><text x="864" y="80" text-anchor="end" fill="#4a58e8">12 rows</text>
+    <line x1="20" y1="94" x2="880" y2="94" stroke="#eef1f7"/>
+    <text x="36" y="122">FY2024</text><text x="420" y="122" text-anchor="end">USD 18,910,050</text><text x="600" y="122" text-anchor="end">76.1%</text><text x="760" y="122" text-anchor="end">USD 221.10</text><text x="864" y="122" text-anchor="end" fill="#4a58e8">12 rows</text>
+    <line x1="20" y1="136" x2="880" y2="136" stroke="#eef1f7"/>
+    <text x="36" y="164">FY2025</text><text x="420" y="164" text-anchor="end">USD 19,002,300</text><text x="600" y="164" text-anchor="end">73.8%</text><text x="760" y="164" text-anchor="end">USD 229.80</text><text x="864" y="164" text-anchor="end" fill="#4a58e8">12 rows</text>
+    <line x1="20" y1="178" x2="880" y2="178" stroke="#eef1f7"/>
+  </g>
+  <text x="36" y="206" font-size="11" fill="#4b5568">Illustrative figures. Every figure opens its rows in one click.</text>
+</svg>
