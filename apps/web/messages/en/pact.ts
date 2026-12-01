@@ -12,7 +12,15 @@ export const pact = {
     acquiring: 'acquiring',
   },
   report: 'Report',
-  phaseTitle: 'Phase of the pact',
+  /** One stage track in the pact header (T-213a): the deal lead moves it from there, after a confirmation. */
+  stageTrack: {
+    label: 'Stage',
+    phase: '{phase} phase',
+    prompt: 'Move this pact to {stage}?',
+    move: 'Move',
+    cancel: 'Cancel',
+    closing: 'Closing opens Post-Close and builds its registers from diligence. If terms were agreed in Pactlab, the pact closes from the Closing tab.',
+  },
   archived: 'Archived',
   tabs: {
     label: 'Deal sections',

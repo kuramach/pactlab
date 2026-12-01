@@ -100,5 +100,22 @@ export function directionText(direction: Direction | null, t: I18n = EN): string
   return t.m.findings.directions[String(direction) as '-1' | '0' | '1'].word;
 }
 
+/** What accepting a finding does to the price, in plain words (T-213a). The direction itself is unchanged. */
+export function directionEffect(direction: Direction | null, t: I18n = EN): string {
+  const effects = t.m.findings.list.effects;
+  return direction === null ? effects.undecided : effects[String(direction) as '-1' | '0' | '1'];
+}
+
+/** The records behind a finding, counted (T-213a): evidence records and document pages, never listed one by one. */
+export function evidenceCounts(links: readonly { evidenceItemId: string | null; documentCitation: unknown }[]): { records: number; pages: number } {
+  let records = 0;
+  let pages = 0;
+  for (const link of links) {
+    if (link.documentCitation) pages += 1;
+    else if (link.evidenceItemId) records += 1;
+  }
+  return { records, pages };
+}
+
 /** Plain-language reasons the API refuses an acceptance (422 rule codes). */
 export const RULE_MESSAGES: Readonly<Record<string, string>> = EN.m.findings.rules;

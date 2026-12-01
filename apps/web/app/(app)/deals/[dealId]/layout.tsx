@@ -1,5 +1,5 @@
-import type { CompanyType } from '@pactlab/domain';
-import { Badge, Button, PageHeader } from '@pactlab/ui';
+import { DEAL_STAGES, type CompanyType } from '@pactlab/domain';
+import { Badge, Button, PageHeader, StageTrack } from '@pactlab/ui';
 import { FileText } from 'lucide-react';
 import { generateReport } from '../../reports/actions';
 import { notFound } from 'next/navigation';
@@ -14,7 +14,8 @@ import { getI18n } from '../../../../lib/i18n/server';
 import { ApiState } from '../_lib/states';
 import { TeamButton } from '../_lib/team-button';
 import { LivePeriodBanner } from '../_lib/live-period-banner';
-import { dealViewer } from '../_lib/viewer';
+import { can, dealViewer } from '../_lib/viewer';
+import { moveStage } from './stage-actions';
 
 /**
  * Deal workspace: who is buying whom, the deal type and stage, and tabs for
@@ -118,11 +119,20 @@ export default async function DealLayout({ children, params }: { children: React
           meta={
             <>
               <Badge className="border-white/20 bg-white/10 text-white">{(t.m.common.dealTypes as Record<string, string>)[deal.data.transactionType] ?? deal.data.transactionType}</Badge>
-              <Badge className="border-teal/40 bg-teal/20 text-white" title={words.phaseTitle}>
-                {t.m.common.phases[deal.data.phase]}
-              </Badge>
-              <Badge className="border-indigo/40 bg-indigo/20 text-white">{(t.m.common.stages as Record<string, string>)[deal.data.stage] ?? deal.data.stage}</Badge>
               {deal.data.status === 'ARCHIVED' ? <Badge className="border-white/20 bg-white/10 text-white">{words.archived}</Badge> : null}
+              {/* One stage track, the only place the stage shows (T-213a); whoever may draft moves it from here, after a confirmation. */}
+              <StageTrack
+                className="w-full"
+                label={words.stageTrack.label}
+                title={t.fill(words.stageTrack.phase, { phase: t.m.common.phases[deal.data.phase] })}
+                stages={DEAL_STAGES.map((stage) => ({ key: stage, label: t.m.common.stages[stage] }))}
+                current={deal.data.stage}
+                move={
+                  can.draft(viewer.role)
+                    ? { action: moveStage.bind(null, dealId), prompt: words.stageTrack.prompt, confirm: words.stageTrack.move, cancel: words.stageTrack.cancel, notes: { CLOSED: words.stageTrack.closing } }
+                    : undefined
+                }
+              />
             </>
           }
         />

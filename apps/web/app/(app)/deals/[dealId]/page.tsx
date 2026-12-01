@@ -1,8 +1,6 @@
 import type { FinancingView } from '@pactlab/contracts';
 import { redirect } from 'next/navigation';
-import { DEAL_STAGES } from '@pactlab/domain';
-import { moveStage } from './stage-actions';
-import { Badge, buttonVariants, Card, CardContent, CardHeader, CardTitle, Glossed, IconTile, Section, Stat, type Accent, Button } from '@pactlab/ui';
+import { Badge, buttonVariants, Card, CardContent, CardHeader, CardTitle, Glossed, IconTile, Section, Stat, type Accent } from '@pactlab/ui';
 import {
   AlertTriangle,
   ArrowRight,
@@ -69,7 +67,7 @@ export default async function DealOverviewPage({
   if (role === 'BIDDER') redirect(`/deals/${dealId}/bid`);
   // An investor in a pooled vehicle (T-141) sees their own seat and the published investor view only.
   if (role === 'INVESTOR') redirect(`/deals/${dealId}/spv`);
-  const [plan, sources, parties, asking, scenarios, viewer, accepted, deal, documentList, documentFindings, financing] = await Promise.all([
+  const [plan, sources, parties, asking, scenarios, viewer, accepted, documentList, documentFindings, financing] = await Promise.all([
     dealsApi.sourcePlan(dealId),
     dealsApi.sources(dealId),
     dealsApi.parties(dealId),
@@ -78,7 +76,6 @@ export default async function DealOverviewPage({
     dealViewer(dealId),
     // Accepted findings are each reviewed by a person, so the set stays small: read every page (T-126).
     apiGetAll<Finding>(`/v1/deals/${dealId}/findings?status=ACCEPTED`),
-    dealsApi.get(dealId),
     // Counts only: one row each, and the totals (T-126).
     apiGet<{ total: number }>(`/v1/deals/${dealId}/documents?limit=1`),
     apiGet<{ total: number }>(`/v1/deals/${dealId}/document-findings?status=DRAFT&limit=1`),
@@ -124,23 +121,6 @@ export default async function DealOverviewPage({
         messages={{ ...BENCHMARK_OUTCOMES, ...ANCHOR_OUTCOMES, ...words.outcomes }}
         t={t}
       />
-      {deal.kind === 'ok' && can.draft(viewer.role) ? (
-        <form action={moveStage.bind(null, dealId)} className="flex flex-wrap items-end gap-3 text-sm" aria-label={words.stage.form}>
-          <label className="flex flex-col gap-1 font-medium">
-            {words.stage.label} <span className="text-xs font-normal text-muted-foreground">{t.fill(words.stage.phase, { phase: t.m.common.phases[deal.data.phase] })}</span>
-            <select name="stage" defaultValue={deal.data.stage} className="rounded-md border border-border bg-background px-2 py-1">
-              {DEAL_STAGES.map((stage) => (
-                <option key={stage} value={stage}>
-                  {t.m.common.stages[stage]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Button variant="outline" size="sm" type="submit">
-            {words.stage.move}
-          </Button>
-        </form>
-      ) : null}
       <PipelineCard steps={pipeline} t={t} />
       {packMetrics.kind === 'ok' ? <PropertyMetricsCard dealId={dealId} report={packMetrics.data} canAsk={can.draft(viewer.role) && hasSeller} requested={requested} marketRents={marketRents} /> : null}
       {/* Certainty of close (T-117): how the buyer funds the deal, as attested; the seller's first question. */}

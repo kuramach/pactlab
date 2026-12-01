@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { ChatMark, chatMarkFacing, AiBadge, AiMark, AppShell, Badge, Breadcrumbs, Button, cn, EmptyState, FileDrop, Glossed, HumanBadge, HumanMark, TabNav, Term } from './index';
+import { ChatMark, chatMarkFacing, AiBadge, AiMark, AppShell, Badge, Breadcrumbs, Button, cn, EmptyState, FileDrop, Glossed, HumanBadge, HumanMark, StageTrack, StepPanel, TabNav, Term } from './index';
 
 describe('ui', () => {
   it('chat icon: one drawing, mirrored by placement (T-186)', () => {
@@ -121,5 +121,39 @@ describe('section accents', () => {
     const accented = renderToStaticMarkup(<Card section="billing">x</Card>);
     expect(accented).toContain(`--section-accent:${SECTION_ACCENTS[accentFor('billing')]}`);
     expect(renderToStaticMarkup(<Card>x</Card>)).not.toContain('--section-accent');
+  });
+});
+
+describe('StageTrack (T-213a)', () => {
+  const stages = [
+    { key: 'SCREENING', label: 'Screening' },
+    { key: 'DILIGENCE', label: 'Diligence' },
+    { key: 'CLOSED', label: 'Closed' },
+  ];
+
+  it('marks only the current stage, and is read only without a move', () => {
+    const html = renderToStaticMarkup(<StageTrack label="Stage" stages={stages} current="DILIGENCE" />);
+    expect(html).toContain('aria-label="Stage"');
+    expect(html.match(/aria-current="step"/g)).toHaveLength(1);
+    expect(html).toMatch(/aria-current="step"[^>]*>(?:<[^>]+>)*Diligence/);
+    expect(html).not.toContain('<button');
+  });
+
+  it('offers every other stage as a button when the person may move it; nothing moves until they confirm', () => {
+    const html = renderToStaticMarkup(
+      <StageTrack label="Stage" stages={stages} current="DILIGENCE" move={{ action: () => undefined, prompt: 'Move this pact to {stage}?', confirm: 'Move', cancel: 'Cancel' }} />,
+    );
+    expect(html.match(/<button/g)).toHaveLength(2);
+    // The confirmation only appears after a click.
+    expect(html).not.toContain('Move this pact to');
+    expect(html).not.toContain('<form');
+  });
+});
+
+describe('StepPanel on a phone (T-213a)', () => {
+  it('puts the controls in their own row under the text below 640 px', () => {
+    const html = renderToStaticMarkup(<StepPanel label="Tour" icon={null} title="Title" actions={<button type="button">Next</button>} />);
+    expect(html).toContain('flex-col gap-3 sm:flex-row');
+    expect(html).toMatch(/data-step-panel-actions/);
   });
 });

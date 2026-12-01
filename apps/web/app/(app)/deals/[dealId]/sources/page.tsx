@@ -140,11 +140,7 @@ function SourcePlan({ plan, dealId, t }: { plan: SourcePlanResponse; dealId: str
                       <Link href={`/deals/${dealId}/sources/${API_ROUTES[source.kind]}`} className={buttonVariants({ size: 'sm' })}>
                         <Slots text={c.connectApi} slots={{ provider: source.providerLabel, api: <Term term="API" /> }} />
                       </Link>
-                    ) : (
-                      <Button size="sm" disabled title={c.nextApi}>
-                        <Slots text={c.connectApi} slots={{ provider: source.providerLabel, api: <Term term="API" /> }} />
-                      </Button>
-                    )}
+                    ) : null}
                     {source.upload && upload?.availability === 'AVAILABLE' ? (
                       <Link
                         href={source.kind === 'INDUSTRY' ? '#industry-data' : source.upload.format === 'CSV' ? `/deals/${dealId}/sources/upload` : `/deals/${dealId}/documents`}
@@ -152,10 +148,6 @@ function SourcePlan({ plan, dealId, t }: { plan: SourcePlanResponse; dealId: str
                       >
                         {source.upload.label}
                       </Link>
-                    ) : source.upload ? (
-                      <Button size="sm" variant="outline" disabled title={c.nextUpload}>
-                        {source.upload.label}
-                      </Button>
                     ) : null}
                   </div>
                   {source.kind === 'BILLING' ? (
@@ -177,6 +169,8 @@ function SourcePlan({ plan, dealId, t }: { plan: SourcePlanResponse; dealId: str
                       <Glossed text={c.apiOnly} />
                     </p>
                   )}
+                  {/* Not built yet: said in words, never a button that does nothing (T-213a). */}
+                  {source.upload && upload?.availability !== 'AVAILABLE' ? <p className="text-xs text-muted-foreground">{t.fill(c.uploadComingSoon, { upload: source.upload.label })}</p> : null}
                   {api?.availability === 'NEXT' ? (
                     <p className="text-xs text-muted-foreground">
                       <Glossed text={t.fill(c.comingNext, { provider: source.providerLabel })} />

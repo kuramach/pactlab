@@ -4,6 +4,7 @@ import { fill } from '@pactlab/ui';
 import { Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { markFeatureCardsRead } from './actions';
+import { OPEN_WHATS_NEW_EVENT } from '../corner-events';
 import { FeatureCardStepper, type FeatureCardCopy } from './carousel';
 import type { FeatureCardView } from './types';
 
@@ -13,7 +14,7 @@ export function badgeCount(cards: readonly FeatureCardView[], opened: boolean): 
 }
 
 /**
- * The "What's new" icon, fixed immediately left of the bug icon (which does not move). It holds the
+ * The "What's new" icon, fixed immediately left of the bug icon (which does not move); on a phone, inside the "?" menu. It holds the
  * cards dismissed from the home and those waiting behind it; opening it marks them read.
  */
 export function FeatureCardTray({ cards, copy }: { cards: readonly FeatureCardView[]; copy: FeatureCardCopy }) {
@@ -39,16 +40,27 @@ export function FeatureCardTray({ cards, copy }: { cards: readonly FeatureCardVi
   const unreadKey = cards.filter((card) => card.unread).map((card) => `${card.id}@${card.version}`).join(',');
   useEffect(() => setOpened(false), [unreadKey]);
 
-  if (cards.length === 0) return null;
-
-  const toggle = () => {
-    const next = !open;
+  const show = (next: boolean) => {
     setOpen(next);
     if (next && !opened) {
       setOpened(true);
       if (cards.some((card) => card.unread)) void markFeatureCardsRead();
     }
   };
+  const toggle = () => show(!open);
+
+  // On a phone the "?" menu opens it (T-213a).
+  useEffect(() => {
+    const openFromMenu = () => {
+      setOpen(true);
+      setOpened(true);
+      if (cards.some((card) => card.unread)) void markFeatureCardsRead();
+    };
+    window.addEventListener(OPEN_WHATS_NEW_EVENT, openFromMenu);
+    return () => window.removeEventListener(OPEN_WHATS_NEW_EVENT, openFromMenu);
+  }, [cards]);
+
+  if (cards.length === 0) return null;
 
   return (
     <div ref={root}>
@@ -59,7 +71,7 @@ export function FeatureCardTray({ cards, copy }: { cards: readonly FeatureCardVi
         aria-controls="feature-card-list"
         title={copy.title}
         onClick={toggle}
-        className="fixed bottom-4 right-[4.5rem] z-30 flex h-11 w-11 items-center justify-center rounded-full bg-navy text-white shadow-lg ring-1 ring-white/20 hover:bg-navy/90 focus:outline-none focus:ring-2 focus:ring-indigo"
+        className="fixed bottom-4 right-[4.5rem] z-30 hidden h-11 sm:flex w-11 items-center justify-center rounded-full bg-navy text-white shadow-lg ring-1 ring-white/20 hover:bg-navy/90 focus:outline-none focus:ring-2 focus:ring-indigo"
       >
         <Sparkles aria-hidden className="h-5 w-5" />
         {count > 0 ? (

@@ -16,6 +16,7 @@ export const appShell: Localized<typeof source> = {
     updatedBody: 'Diese Seite wurde mit einer früheren Version geöffnet, deshalb konnte die Aktion nicht ausgeführt werden. Nichts wurde gespeichert. Laden Sie neu und versuchen Sie es noch einmal.',
     refresh: 'Neu laden',
   },
+  helpMenu: { button: 'Hilfe und Feedback', help: 'Fragen, wie Pactlab funktioniert', whatsNew: 'Neuigkeiten', bug: 'Fehler melden' },
   bugReporter: {
     button: 'Fehler melden',
     buttonLogged: 'Fehler melden (ein Fehler wurde gerade protokolliert)',

@@ -5,12 +5,6 @@ export const home = {
     'stage-forbidden': 'Your role cannot move this pact along its pipeline.',
     'stage-error': 'The stage could not be changed. Try again.',
   },
-  stage: {
-    form: 'Pipeline stage',
-    label: 'Pipeline stage',
-    phase: 'Phase: {phase} · Screening → Pre-Diligence, Diligence to Signed → Diligence, Closed → Post-Close',
-    move: 'Move',
-  },
   pipeline: {
     title: 'Pipeline',
     steps: {

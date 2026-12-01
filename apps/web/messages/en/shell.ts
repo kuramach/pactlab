@@ -20,6 +20,8 @@ export const shell = {
   home: 'Pactlab home',
   brandHome: '{name} home',
   organization: 'Organization',
+  /** A guest's line under their own organization (T-213a): whose pact they are on. */
+  guestOf: 'Guest of {organization}',
   switchOrganization: 'Switch organization',
   notifications: 'Notifications',
   notificationsUnread: 'Notifications, {count} unread',

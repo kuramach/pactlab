@@ -115,7 +115,7 @@ export function BugReporter({ appVersion, environment, copy }: { appVersion: str
           setLogged(null);
           void open(detail);
         }}
-        className="fixed bottom-4 right-4 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-navy text-white shadow-lg ring-1 ring-white/20 hover:bg-navy/90 focus:outline-none focus:ring-2 focus:ring-indigo"
+        className="fixed bottom-4 right-4 z-30 hidden h-11 sm:flex w-11 items-center justify-center rounded-full bg-navy text-white shadow-lg ring-1 ring-white/20 hover:bg-navy/90 focus:outline-none focus:ring-2 focus:ring-indigo"
       >
         <Bug aria-hidden className="h-5 w-5" />
         {logged ? <span aria-hidden data-testid="bug-logged-dot" className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-amber ring-2 ring-background" /> : null}
