@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { defaultPromptRegistry, ScriptedModelTransport, TransportClaudeGateway } from '@pactlab/ai';
+import { resolvePrincipal } from '@pactlab/db';
 import { seedSynthetic } from '@pactlab/db/seed';
 import { startTestDatabase, type TestDatabase } from '@pactlab/db/testing';
 import { createLogger } from '@pactlab/observability';
@@ -9,7 +10,9 @@ import { createApp } from '../app';
 import { DisabledIdentityVerifier } from '../auth/identity';
 import { InMemoryObjectStore } from '../documents/testing';
 import { SignatureMalwareScanner } from '../documents/upload-policy';
-import { CASE_1_NAME, demoModelResponse, seedDemo } from './seed';
+import ExcelJS from 'exceljs';
+import { ValuationExportService } from '../valuation/export/valuation-export.service';
+import { CASE_1_NAME, DEMO_HOLDERS, demoModelResponse, seedDemo } from './seed';
 
 type Row = Record<string, unknown>;
 const CHARLIE = '01900000-0000-7000-8000-00000000c001';
@@ -85,6 +88,27 @@ describe('synthetic decision-loop seed', () => {
       { name: 'Upside — ARR multiple', status: 'DRAFT', case: 'UPSIDE', runs: 1 },
       { name: 'Upside — ARR multiple, risk-adjusted', status: 'DRAFT', case: 'UPSIDE', runs: 1 },
     ]);
+  });
+
+  it('exports a demo scenario to Excel with its cited balance-sheet items (T-208)', async () => {
+    const holder = DEMO_HOLDERS.find((entry) => entry.label === 'Charlie')!;
+    const lead = (await resolvePrincipal(db.prisma, holder.lead))!;
+    const [scenario] = await rows(
+      `SELECT s.id, s.deal_id FROM valuation_scenarios s WHERE s.organization_id = $1 AND s.name = 'Base case — ARR multiple, risk-adjusted'`,
+      [CHARLIE],
+    );
+    const file = await app.get(ValuationExportService, { strict: false }).exportXlsx(lead, String(scenario!['deal_id']), String(scenario!['id']), 'demo-export');
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(Buffer.from(file.bytes) as never);
+    expect(workbook.worksheets.map((sheet) => sheet.name)).toEqual(['Summary', 'Assumptions', 'Findings', 'Bridge']);
+    const assumptions = workbook.getWorksheet('Assumptions')!;
+    const items: string[] = [];
+    assumptions.eachRow((row) => {
+      if (row.getCell(1).value === 'Balance-sheet item') items.push(String(row.getCell(5).value));
+    });
+    // Each cited item names its document page.
+    expect(items.length).toBeGreaterThan(0);
+    for (const source of items) expect(source).toMatch(/, p\. \d+$/);
   });
 
   it('loads Case 1 (T-092) as a demo pact with its regulatory draft findings', async () => {

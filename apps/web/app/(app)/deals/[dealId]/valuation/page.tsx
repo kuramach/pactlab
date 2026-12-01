@@ -381,6 +381,11 @@ function ScenarioCard({
         ) : null}
         <Badge variant={statusVariant(scenario.status)}>{scenario.status.toLowerCase()}</Badge>
         <Badge variant={fresh.variant}>{fresh.label}</Badge>
+        {latestRun ? (
+          <a href={`/deals/${dealId}/valuation/${scenario.id}/export.xlsx`} download className={buttonVariants({ variant: 'outline', size: 'sm' })} title={t.m.valuation.page.exportExcelTitle}>
+            {t.m.valuation.page.exportExcel}
+          </a>
+        ) : null}
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
         <div className="text-muted-foreground">

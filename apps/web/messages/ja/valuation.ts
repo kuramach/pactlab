@@ -23,6 +23,8 @@ export const valuation: Localized<typeof source> = {
     run: '実行',
     rerun: '再実行',
     editAssumptions: '前提を編集',
+    exportExcel: 'Excelに書き出す',
+    exportExcelTitle: '最新の計算結果をワークブックに：出典付きの前提、承認済みの指摘事項、計算式で動く価格ブリッジ',
     submit: '承認のために提出',
     runFirst: '先に現在の前提を実行してください',
     waiting: '{name}以外のディールリードまたはレビュー担当者による承認を待っています。',
