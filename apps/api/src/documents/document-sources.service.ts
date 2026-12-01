@@ -44,6 +44,7 @@ import { ArchiveError, unpackArchiveFiles } from './archive';
 import type { ImportRinsedArchiveBody } from './documents.schemas';
 import { rinseIntakeReason, type RinseSyncSummary } from './rinse-injection';
 import { RinseProvenanceService, type RinseInjection } from './rinse-provenance.service';
+import { assertNotFixtureOnly } from '../connections/fixture-only';
 
 /** Buyers who may add documents read them from a source; sources are buyer-side configuration. */
 const canManage = (role: DealRole) => {
@@ -180,6 +181,8 @@ export class DocumentSourcesService {
   async connect(tenant: TenantContext, dealId: string, body: ConnectDocumentSourceBody, requestId: string) {
     await this.access.require(tenant, dealId, canManage, { action: 'document_source.connected', requestId });
     if (body.mode === 'FIXTURE' && !this.providers.allowFixtureConnections) throw new ForbiddenException({ code: 'FIXTURES_OFF' });
+    // A demo organization reads synthetic rooms only (T-202).
+    if (body.mode === 'LIVE') await assertNotFixtureOnly(this.prisma, tenant);
     if (body.mode === 'FIXTURE' && !this.providers.fixtureRooms[body.folder]) throw new UnprocessableEntityException({ code: 'SOURCE_NOT_FOUND' });
     if (body.mode === 'LIVE' && body.provider === 'vdr') throw new UnprocessableEntityException({ code: 'SOURCE_NOT_CONFIGURED' });
     // Google Drive files are chosen in each person's picker (`startSignIn`), never read through an organization sign-in.
@@ -226,6 +229,7 @@ export class DocumentSourcesService {
    * provider's registered callback, then `completeSignIn`. The folder and name travel in the signed state.
    */
   async startSignIn(tenant: TenantContext, dealId: string, body: DocumentSignInBody, requestId: string): Promise<{ url: string }> {
+    await assertNotFixtureOnly(this.prisma, tenant);
     await this.access.require(tenant, dealId, canSupply, { action: 'document_source.sign_in_started', requestId });
     if (body.provider === 'google-drive' && !this.providers.googlePicker) throw new ServiceUnavailableException({ code: 'SOURCE_NOT_CONFIGURED' });
     return this.accounts.signInUrl(tenant, body.provider, { k: 'pact', d: dealId, f: body.provider === 'google-drive' ? '' : (body.folder ?? ''), n: body.displayName });

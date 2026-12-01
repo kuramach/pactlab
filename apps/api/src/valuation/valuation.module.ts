@@ -6,6 +6,7 @@ import { FINDINGS_REPOSITORY, type FindingsRepository } from '../findings/findin
 import { ValuationBasisController, ValuationController } from './valuation.controller';
 import { VALUATION_REPOSITORY, type ValuationRepository } from './valuation.repository';
 import { ValuationService } from './valuation.service';
+import { ValuationExportService } from './export/valuation-export.service';
 
 /**
  * Valuation scenarios as deal sub-resources. Repositories are supplied by
@@ -24,6 +25,7 @@ export class ValuationModule {
       controllers: [ValuationController, ValuationBasisController, PricingController, ProposedTermsController],
       providers: [
         ValuationService,
+        ValuationExportService,
         PricingService,
         DealAccess,
         { provide: PRICING_DEPENDENCIES, useValue: deps.pricing },
