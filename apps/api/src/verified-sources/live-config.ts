@@ -83,3 +83,15 @@ export function salesforceLive(
     ...fetcher,
   };
 }
+
+/**
+ * Live Buildium (T-201b): on only where `BUILDIUM_LIVE=on` (packages/config; off by default, on in live for
+ * Kumar's test) and a credential store exists, since the seller's read-only API key has nowhere else to go.
+ */
+export function buildiumLive(
+  config: { readonly BUILDIUM_LIVE?: boolean | undefined },
+  context: { readonly secrets: SecretStore | undefined; readonly fetch?: typeof fetch },
+): VerifiedSourceDependencies['buildium'] {
+  if (!config.BUILDIUM_LIVE || !context.secrets) return null;
+  return { secrets: context.secrets, ...(context.fetch ? { fetch: context.fetch } : {}) };
+}

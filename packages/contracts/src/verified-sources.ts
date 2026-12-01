@@ -205,6 +205,8 @@ export interface VerifiedSourcesList {
   readonly hubSpotLiveConsent: boolean;
   /** Whether this environment can take a live Salesforce sign-in (Pactlab's connected app set and a credential store; T-200l). */
   readonly salesforceLiveConsent: boolean;
+  /** Whether this environment takes a live Buildium API key (switched on per environment and a credential store; T-201b). */
+  readonly buildiumLive: boolean;
   /** Whether the caller may connect, pull, revoke and release (the seller's party). */
   readonly canManage: boolean;
   /** Whether this environment can take a live bank connection through Plaid Link. */
@@ -275,14 +277,24 @@ export interface VerifiedSourceDisclosureView {
 }
 
 /**
- * Property-management systems (T-201, ADR 0078 addendum): the seller connects Buildium (the synthetic
- * accounts now; a read-only API key once the live adapter is verified) and Pactlab pulls server to server.
+ * Property-management systems (T-201, T-201b, ADR 0078 addendum): the seller connects Buildium, a synthetic
+ * account (`FIXTURE`) or its own account with a read-only API key (`LIVE`: the client ID and secret, checked at
+ * once, kept only in the credential store and never returned), and Pactlab pulls server to server.
  */
-export const connectPropertyManagementBodySchema = z.strictObject({
-  mode: z.enum(['FIXTURE', 'LIVE']).default('FIXTURE'),
-  account: z.string().min(1).max(60),
-  via: z.enum(['RINSE', 'PACT']).default('PACT'),
-});
+const buildiumKeyPart = z.string().trim().regex(/^[\x21-\x7e]{4,200}$/, 'Paste the value exactly as Buildium shows it.');
+export const connectPropertyManagementBodySchema = z.union([
+  z.strictObject({
+    mode: z.literal('FIXTURE').default('FIXTURE'),
+    account: z.string().min(1).max(60),
+    via: z.enum(['RINSE', 'PACT']).default('PACT'),
+  }),
+  z.strictObject({
+    mode: z.literal('LIVE'),
+    clientId: buildiumKeyPart,
+    clientSecret: buildiumKeyPart,
+    via: z.enum(['RINSE', 'PACT']).default('PACT'),
+  }),
+]);
 export type ConnectPropertyManagementBody = z.infer<typeof connectPropertyManagementBodySchema>;
 
 /** A unit as the buyer may see it at its stage: always pseudonymised; real numbers and tenant names only once released after the LOI. */

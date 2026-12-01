@@ -37,6 +37,11 @@ describe('loadConfig', () => {
 
   it('takes NetSuite\'s integration record as a pair, `unset` counting as not set (T-200k)', () => {
     expect(loadConfig(apiEnvSchema, { ...validApi, NETSUITE_CLIENT_ID: 'unset', NETSUITE_CLIENT_SECRET: 'unset' }).NETSUITE_CLIENT_ID).toBeUndefined();
+    // Live Buildium (T-201b): off unless switched on per environment.
+    expect(loadConfig(apiEnvSchema, validApi).BUILDIUM_LIVE).toBe(false);
+    expect(loadConfig(apiEnvSchema, { ...validApi, BUILDIUM_LIVE: 'on' }).BUILDIUM_LIVE).toBe(true);
+    expect(loadConfig(apiEnvSchema, { ...validApi, BUILDIUM_LIVE: 'unset' }).BUILDIUM_LIVE).toBe(false);
+    expect(() => loadConfig(apiEnvSchema, { ...validApi, BUILDIUM_LIVE: 'yes' })).toThrow(/BUILDIUM_LIVE/);
     expect(() => loadConfig(apiEnvSchema, { ...validApi, NETSUITE_CLIENT_ID: 'id' })).toThrow(/NETSUITE_CLIENT_SECRET/);
     expect(loadConfig(apiEnvSchema, { ...validApi, NETSUITE_CLIENT_ID: 'id', NETSUITE_CLIENT_SECRET: 's' }).NETSUITE_CLIENT_SECRET).toBe('s');
   });

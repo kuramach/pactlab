@@ -76,6 +76,12 @@ import {
   PM_RENT_ROLL_EVIDENCE,
   isBuildiumFixtureAccount,
   propertyManagementSource,
+  BUILDIUM_LIVE_VERSION,
+  BUILDIUM_MESSAGES,
+  PropertyManagementError,
+  buildiumLiveSource,
+  checkBuildiumKey,
+  isBuildiumKey,
   FORENSIC_RESULT_EVIDENCE_TYPE,
   INVOICE_LINE_EVIDENCE_TYPE,
   HUBSPOT_FIXTURE_PORTALS,
@@ -255,6 +261,16 @@ export interface VerifiedSourceDependencies {
   /** Live Salesforce consent (T-200l): Pactlab's connected app, as for HubSpot. Absent, only the synthetic orgs connect. */
   readonly salesforce?: LiveCrm<SalesforceOAuth> | null;
   /**
+   * Live Buildium (T-201b): switched on per environment (`BUILDIUM_LIVE`), with the credential store the seller's
+   * read-only API key lives in. Absent, only the synthetic Buildium accounts connect.
+   */
+  readonly buildium?: {
+    readonly secrets: SecretStore;
+    /** The HTTP client for Buildium reads (tests replay through it; never a live call in CI). */
+    readonly fetch?: typeof fetch;
+    readonly sleep?: (ms: number) => Promise<void>;
+  } | null;
+  /**
    * The bank feed through Plaid (T-200d): Pactlab's Plaid client and the credential store each Item's access
    * token lives in. Absent, only the synthetic banks connect. Turned on only with Kumar's cost approval recorded.
    */
@@ -413,6 +429,7 @@ const LIVE_VERSIONS: Readonly<Record<string, string>> = {
   [NETSUITE_PROVIDER]: NETSUITE_LIVE_VERSION,
   [HUBSPOT_PROVIDER]: HUBSPOT_LIVE_VERSION,
   [SALESFORCE_PROVIDER]: SALESFORCE_LIVE_VERSION,
+  [BUILDIUM_PROVIDER]: BUILDIUM_LIVE_VERSION,
 };
 const isCrm = (provider: string): provider is CrmProvider => provider in CRMS;
 /**
@@ -759,14 +776,46 @@ export class VerifiedSourcesService implements OnModuleInit {
         'SELLER_LED_NOT_YET',
         'Property-management sources reach bidders per bid in a later release; on a seller-led sale, share the exports for now.',
       );
-    if (body.mode !== 'FIXTURE')
-      throw refused(
-        'LIVE_NOT_VERIFIED',
-        "Connecting a live Buildium account waits on verifying Buildium's API reference; until then, export the rent roll and ledgers and import them.",
-      );
+    if (body.mode === 'LIVE') return this.connectLiveBuildium(tenant, dealId, body, requestId);
     if (!isBuildiumFixtureAccount(body.account))
       throw refused('UNKNOWN_FIXTURE', 'Not a synthetic Buildium account.');
     return this.connectFixture(tenant, dealId, BUILDIUM_PROVIDER, body.account, BUILDIUM_FIXTURE_ACCOUNTS[body.account].accountRef, body.via, requestId);
+  }
+
+  /**
+   * A seller's own Buildium account (T-201b): the client ID and secret are checked at once with one cheap read
+   * (the account and one rental), then kept only in the credential store under the connection's reference, never
+   * returned, logged or audited. A 401 or 403 says plainly what to fix and stores nothing. The first pull runs at once.
+   */
+  private async connectLiveBuildium(
+    tenant: TenantContext,
+    dealId: string,
+    body: { readonly clientId: string; readonly clientSecret: string; readonly via: 'RINSE' | 'PACT' },
+    requestId: string,
+  ): Promise<VerifiedSourceView & { readonly checked: { readonly accountName: string | null; readonly properties: number | null } }> {
+    const live = this.deps.buildium;
+    if (!live) throw refused('LIVE_CONSENT_NOT_CONFIGURED', 'Connecting a live Buildium account is not switched on in this environment.');
+    const key = { clientId: body.clientId, clientSecret: body.clientSecret };
+    if (!isBuildiumKey(key)) throw refused('BUILDIUM_KEY_REFUSED', BUILDIUM_MESSAGES.UNAUTHORIZED);
+    await this.auditConnectStarted(tenant, dealId, BUILDIUM_PROVIDER, body.via, requestId);
+    let check;
+    try {
+      check = await checkBuildiumKey({ key, now: this.now, ...(live.fetch ? { fetch: live.fetch } : {}), ...(live.sleep ? { sleep: live.sleep } : {}) });
+    } catch (error) {
+      if (error instanceof PropertyManagementError && error.code === 'UNAUTHORIZED') throw refused('BUILDIUM_KEY_REFUSED', BUILDIUM_MESSAGES.UNAUTHORIZED);
+      if (error instanceof PropertyManagementError && error.code === 'FORBIDDEN') throw refused('BUILDIUM_KEY_FORBIDDEN', BUILDIUM_MESSAGES.FORBIDDEN);
+      throw refused('BUILDIUM_UNAVAILABLE', BUILDIUM_MESSAGES.UNAVAILABLE);
+    }
+    const connectionId = await this.keepLiveGrant(tenant, dealId, {
+      provider: BUILDIUM_PROVIDER,
+      displayName: check.companyName ? `Buildium · ${check.companyName.slice(0, 80)} (verified source)` : PROPERTY_MANAGERS[BUILDIUM_PROVIDER].displayName,
+      accountRef: check.accountId,
+      config: {},
+      via: body.via,
+      grant: JSON.stringify(key),
+      secrets: live.secrets,
+    }, requestId);
+    return { ...(await this.viewOne(tenant, dealId, connectionId)), checked: { accountName: check.companyName, properties: check.properties } };
   }
 
   /** One synthetic ledger, CRM or property-management account as a fixture connection (no credential), then its first pull. */
@@ -1280,6 +1329,11 @@ export class VerifiedSourcesService implements OnModuleInit {
         atProvider = `revoked at NetSuite: ${token && (await live.oauth.revoke(connection.externalAccountRef, token)) ? 'confirmed' : 'not confirmed'}`;
         await destroySecret(live.secrets, connection.credentialRef);
       }
+      // Buildium keys have no revocation endpoint: the stored key is destroyed; the seller deletes the key in Buildium.
+      if (connection.provider === BUILDIUM_PROVIDER && connection.mode === 'LIVE' && connection.credentialRef && this.deps.buildium) {
+        await destroySecret(this.deps.buildium.secrets, connection.credentialRef);
+        atProvider = 'key deleted from Pactlab; delete it in Buildium too';
+      }
       if (isCrm(connection.provider) && connection.mode === 'LIVE' && connection.credentialRef) {
         const live = connection.provider === HUBSPOT_PROVIDER ? this.deps.hubSpot : this.deps.salesforce;
         if (live) {
@@ -1438,6 +1492,7 @@ export class VerifiedSourcesService implements OnModuleInit {
       netSuiteLiveConsent: this.deps.netSuite != null,
       hubSpotLiveConsent: this.deps.hubSpot != null,
       salesforceLiveConsent: this.deps.salesforce != null,
+      buildiumLive: this.deps.buildium != null,
       canManage: isSellerParty(role, initiatedBy),
       bankLink: this.deps.plaid != null,
       bankAccountCap: cap,
@@ -2199,9 +2254,31 @@ export class VerifiedSourcesService implements OnModuleInit {
   private sourceFor(connection: { provider: string; mode: string; config: unknown; credentialRef: string | null; externalAccountRef: string | null }): EvidenceSource {
     const company = (connection.config as { company?: unknown } | null)?.company;
     if (connection.provider === BUILDIUM_PROVIDER) {
-      if (connection.mode !== 'FIXTURE' || !isBuildiumFixtureAccount(company))
-        throw refused('LIVE_CONSENT_NOT_CONFIGURED', 'Buildium sign-in is not set up for this environment yet.');
-      return propertyManagementSource(new BuildiumFixtureTransport(company, { now: this.now }));
+      if (connection.mode === 'FIXTURE') {
+        if (!isBuildiumFixtureAccount(company)) throw refused('UNKNOWN_FIXTURE', 'Not a synthetic Buildium account.');
+        return propertyManagementSource(new BuildiumFixtureTransport(company, { now: this.now }));
+      }
+      const live = this.deps.buildium;
+      if (!live) throw refused('LIVE_CONSENT_NOT_CONFIGURED', 'Connecting a live Buildium account is not switched on in this environment.');
+      if (!connection.credentialRef || !connection.externalAccountRef) throw refused('CONSENT_REQUIRED', 'The seller needs to connect Buildium again.');
+      const credentialRef = connection.credentialRef;
+      const accountId = connection.externalAccountRef;
+      const options = { now: this.now, ...(live.fetch ? { fetch: live.fetch } : {}), ...(live.sleep ? { sleep: live.sleep } : {}) };
+      // The key is read from the credential store only when the pull runs, and never leaves this source.
+      return {
+        provider: BUILDIUM_PROVIDER,
+        version: BUILDIUM_LIVE_VERSION,
+        pull: async () => {
+          let key: unknown;
+          try {
+            key = JSON.parse(await live.secrets.get(credentialRef));
+          } catch {
+            key = null;
+          }
+          if (!isBuildiumKey(key)) throw new PropertyManagementError('UNAUTHORIZED', 'The seller needs to connect Buildium again.');
+          return buildiumLiveSource({ ...options, key }, accountId).pull();
+        },
+      };
     }
     if (connection.provider === HUBSPOT_PROVIDER) {
       if (connection.mode === 'FIXTURE') {

@@ -5,7 +5,7 @@ How a multifamily seller's property-management system reaches a pact (T-201, ADR
 ## What works today
 | System | How | Trust level | State |
 |---|---|---|---|
-| Buildium | The seller's party connects it (`POST /v1/deals/:dealId/verified-sources/buildium`); Pactlab pulls server to server | 4 (5 once rent collected agrees with the owner's books) | Synthetic accounts only (`briarwood-clean`, `briarwood-planted`). A live connect answers `LIVE_NOT_VERIFIED` until Buildium's API reference is read (T-201b). |
+| Buildium | The seller's party connects it (`POST /v1/deals/:dealId/verified-sources/buildium`); Pactlab pulls server to server | 4 (5 once rent collected agrees with the owner's books) | Synthetic accounts (`briarwood-clean`, `briarwood-planted`) everywhere; a real account with a read-only API key where `BUILDIUM_LIVE` is on (live only, T-201b): see verified-sources.md, "Test with a real Buildium account". |
 | AppFolio, Yardi, RealPage, Entrata, and Buildium without Premium | Standard report exports imported on Sources: rent roll, tenant ledger, GL (as the T-12) and delinquency. A person confirms the structure once; the format is saved and reused with no AI (ADR 0042). | 2 uploaded, 3 when carried in by Rinse | Works through the ordinary import. Recognised formats per platform wait on sanitized sample exports (T-201c). |
 
 ## Connecting a synthetic Buildium account

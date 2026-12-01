@@ -530,6 +530,8 @@ export class PactlabCompute extends Construct {
       ...(service.operatorEmail ? { OPERATOR_EMAIL: service.operatorEmail } : {}),
       // Marketing (T-088): off unless the environment's config says otherwise; nurture also needs the postal address.
       MARKETING_ENABLED: service.marketing?.enabled ? 'on' : 'off',
+      // Live Buildium (T-201b): a seller's read-only API key, kept in the credential store; off unless the config says so.
+      BUILDIUM_LIVE: service.buildiumLive ? 'on' : 'off',
       ...(service.marketing?.postalAddress ? { MARKETING_POSTAL_ADDRESS: service.marketing.postalAddress } : {}),
       ...(config.site ? { SITE_ORIGIN: `https://${config.site.domain}` } : {}),
       ...(costRoleArn ? { COST_EXPLORER_ROLE_ARN: costRoleArn } : {}),

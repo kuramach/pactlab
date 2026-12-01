@@ -37,7 +37,7 @@ export const PM_DROPPED_FIELDS = ['email', 'phone', 'mobile', 'address', 'date_o
 export class PropertyManagementError extends Error {
   override readonly name = 'PropertyManagementError';
   constructor(
-    readonly code: 'UNAUTHORIZED' | 'RATE_LIMITED' | 'UNAVAILABLE' | 'MALFORMED' | 'NOT_ALLOWED',
+    readonly code: 'UNAUTHORIZED' | 'FORBIDDEN' | 'RATE_LIMITED' | 'UNAVAILABLE' | 'MALFORMED' | 'NOT_ALLOWED',
     message: string,
   ) {
     super(message);

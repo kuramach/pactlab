@@ -43,6 +43,10 @@ describe('environment configs', () => {
   it('keeps pilot guardrails on and LIVE connectors off in production', () => {
     expect(prodConfig.featureFlags).toEqual({ pilotMode: true, liveConnectors: false });
   });
+
+  it('switches live Buildium on in live only (T-201b)', () => {
+    for (const name of ENVIRONMENT_NAMES) expect(ENVIRONMENTS[name].service?.buildiumLive === true).toBe(name === 'prod');
+  });
 });
 
 describe.each(['stage', 'prod'] as const)('%s stack', (name) => {
