@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" font-family="Manrope, system-ui, sans-serif">
+  <title>Mock A1 (after): an empty state that says what to do next, with the flask</title>
+  <rect width="720" height="300" fill="#f7f9fc"/>
+  <rect x="20" y="20" width="680" height="260" rx="12" fill="#fff" stroke="#e3e8f2"/>
+  <!-- the flask, empty: the pact has nothing in it yet -->
+  <g transform="translate(330 48)" fill="none" stroke="#081127" stroke-width="3" stroke-linejoin="round">
+    <path d="M18 0h24M24 0v26L4 66a8 8 0 0 0 7 12h38a8 8 0 0 0 7-12L36 26V0"/>
+    <path d="M12 58h36" stroke="#6978ff" stroke-dasharray="4 4"/>
+  </g>
+  <text x="360" y="160" text-anchor="middle" font-size="18" font-weight="700" fill="#081127">No findings yet</text>
+  <text x="360" y="186" text-anchor="middle" font-size="13" fill="#4b5568">Findings appear once evidence is in. Start with the seller’s billing export or documents.</text>
+  <rect x="262" y="206" width="112" height="34" rx="8" fill="#6978ff"/>
+  <text x="318" y="228" text-anchor="middle" font-size="13" font-weight="700" fill="#081127">Add evidence</text>
+  <rect x="384" y="206" width="76" height="34" rx="8" fill="#fff" stroke="#e3e8f2"/>
+  <text x="422" y="228" text-anchor="middle" font-size="13" fill="#081127">Learn how</text>
+</svg>

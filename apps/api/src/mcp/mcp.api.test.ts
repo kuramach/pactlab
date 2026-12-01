@@ -132,7 +132,8 @@ describe('MCP server with Pactlab OAuth', () => {
     await db.owner.query(`INSERT INTO organization_flags (organization_id, mcp_enabled) VALUES ($1, true) ON CONFLICT (organization_id) DO UPDATE SET mcp_enabled = true`, [CHARLIE]);
     await app.listen({ port: 0, host: '127.0.0.1' });
     base = `http://127.0.0.1:${(app.getHttpServer().address() as AddressInfo).port}`;
-  }, 240_000);
+  // Seeds the whole demo (every pack), which grows with each pack; on a busy CI runner it passed 240 s (2026-12-01).
+  }, process.env['CI'] ? 600_000 : 240_000);
 
   afterAll(async () => {
     for (const client of clients) await client.close().catch(() => undefined);

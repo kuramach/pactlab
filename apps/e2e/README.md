@@ -58,4 +58,8 @@ Locally: `pnpm test:e2e` is the main suite; `pnpm --filter @pactlab/e2e exec pla
 - **Burn-in:** a new or fixed spec runs `pnpm --filter @pactlab/e2e test:e2e:burn-in specs/<file>` (20 repeats, no retries) and passes every time before it joins the gate.
 
 Every spec starts its own Pact through the wizard, so specs never share state.
+
+## Version skew (T-205b)
+
+`specs/version-skew.spec.ts` copies `apps/web` to `apps/e2e/.skew/web` (git-ignored, removed after the run), builds it twice with different `NEXT_DEPLOYMENT_ID`s and serves A, then B, on :3401 (`E2E_SKEW_WEB_PORT`), so the suite's own web server is never rebuilt. The copy talks to the API through a proxy on :4401 (`E2E_SKEW_API_PORT`) that reports the release a test sets on `/health`. Adds about two web builds to a run.
 Add a spec for every bug a manual test finds before fixing it.

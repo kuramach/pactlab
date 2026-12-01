@@ -621,6 +621,7 @@ model OrganizationMembership {
 
   @@unique([organizationId, userId])
   @@index([userId])
+  @@index([organizationId, createdAt, id], map: "organization_memberships_created_idx")
   @@map("organization_memberships")
 }
 
@@ -1371,6 +1372,7 @@ model Document {
   @@unique([objectKey])
   @@index([organizationId, dealId, sha256])
   @@index([organizationId, dealId, intakeState], map: "documents_intake_state_idx")
+  @@index([organizationId, dealId, createdAt, id], map: "documents_deal_created_idx")
   @@index([organizationId, dealId, sourceId, sourceExternalId], map: "documents_source_idx")
   @@map("documents")
 }
