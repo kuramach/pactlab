@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Crumb } from '../lib/seo';
 import { Breadcrumbs } from './breadcrumbs';
+import { PilotButton } from './cta';
 import type { IconName } from '../lib/content';
 import type { Locale } from '../lib/i18n/locales';
 import { Icon } from './icon';
@@ -13,6 +14,7 @@ export function PageHero({
   icon,
   crumbs,
   children,
+  action = children === undefined || children === null,
   locale = 'en',
 }: {
   eyebrow: string;
@@ -22,6 +24,11 @@ export function PageHero({
   /** Breadcrumb trail ending with this page; omitted on top-level pages. */
   crumbs?: readonly Crumb[];
   children?: ReactNode;
+  /**
+   * The page's main action above the fold (T-214c, item 10): the pilot request. On by default for a
+   * hero with no action of its own; a page whose children carry one leaves it off.
+   */
+  action?: boolean;
   locale?: Locale;
 }) {
   return (
@@ -35,6 +42,11 @@ export function PageHero({
         <h1 className="max-w-3xl text-4xl font-extrabold leading-tight tracking-tight md:text-5xl">{title}</h1>
         <p className="max-w-2xl text-lg leading-relaxed text-white/80">{body}</p>
         {children}
+        {action ? (
+          <div className="flex flex-wrap items-center gap-4">
+            <PilotButton locale={locale} />
+          </div>
+        ) : null}
       </div>
     </section>
   );

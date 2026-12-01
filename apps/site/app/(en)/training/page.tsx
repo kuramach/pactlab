@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function TrainingPage() {
   return (
     <>
-      <PageHero eyebrow="Academy" title={TRAINING_PAGE.title} body={TRAINING_PAGE.description}>
+      <PageHero eyebrow="Academy" title={TRAINING_PAGE.title} body={TRAINING_PAGE.description} action>
         <p className="max-w-2xl text-sm text-white/70">{TRAINING_PAGE.syntheticNote}</p>
       </PageHero>
       {TRACKS.map(({ track, title, body }, index) => (
