@@ -253,20 +253,47 @@ export const PRINCIPLES = {
   ],
 } as const satisfies { title: string; body: string; items: readonly Feature[] };
 
+/**
+ * The security page (T-214 item 13, review C-6): one facts table a security reviewer can copy. Each row states only
+ * what runs on live today (ADRs 0019, 0034, 0080 and 0001, T-103, T-112, the privacy policy); nothing certified, nothing
+ * planned. A row that stops being true leaves the table in the same change.
+ */
 export const TRUST = {
-  title: 'Built for confidential deals',
-  intro:
-    'Diligence data is among the most sensitive a company holds. Pactlab enforces its controls in the database and on the server, not in the interface.',
-  items: [
-    { icon: 'Lock', title: 'Tenant isolation in the database', body: 'Row-level security scopes every query to one organization and the deals a person belongs to.' },
-    { icon: 'EyeOff', title: 'Target boundary', body: 'People from the company being acquired see only what the buyer chooses to share.' },
-    { icon: 'Scissors', title: 'No source code retained', body: 'Repositories are scanned in short-lived workspaces that are destroyed afterwards.' },
-    { icon: 'FingerprintPattern', title: 'Tamper-evident audit trail', body: 'Sensitive reads, decisions and exports are recorded in a hash-chained, append-only log.' },
-    { icon: 'KeyRound', title: 'Your sign-in, your choice', body: 'Each organization signs in through its identity provider or with one-time email codes.' },
-    { icon: 'ScanFace', title: 'Passkeys', body: 'Sign in with Face ID, Touch ID, Windows Hello or a security key. Nothing to type, and nothing a phishing page can reuse.' },
-    { icon: 'Users', title: 'People data protected', body: 'Aggregate by default; named and compensation data gated, audited and kept away from models.' },
+  title: 'Your deal data stays yours.',
+  intro: 'Each firm’s data is walled off in the database itself, every sensitive action is recorded, and AI never decides.',
+  factsTitle: 'The facts',
+  factsBody: 'What runs today, one row each. Copy it into your security questionnaire.',
+  columns: ['Area', 'What Pactlab does'],
+  copyLabel: 'Copy the table',
+  copiedLabel: 'Copied',
+  facts: [
+    { label: 'Where it runs', value: 'Amazon Web Services, in the United States (US East, Ohio). Live runs in its own AWS account, apart from every test environment.' },
+    { label: 'Encryption', value: 'HTTPS only in transit. At rest, the database, documents and backups are encrypted with AWS KMS keys; sign-ins to connected sources are kept in a separate encrypted store.' },
+    { label: 'Tenant isolation', value: 'Enforced in the database (PostgreSQL row-level security): every query is limited to one firm and the deals a person belongs to. A company being acquired sees only what the buyer shares.' },
+    { label: 'Audit trail', value: 'Sensitive reads, decisions and exports are recorded in an append-only, hash-chained log.' },
+    { label: 'AI providers', value: 'Claude on Amazon Bedrock, inside Pactlab’s AWS account. Another provider is used only where enabled, under terms that forbid training on or keeping your content.' },
+    { label: 'What AI may do', value: 'Read, compare and draft. It never accepts a finding or sets a price: a named person does, and every finding cites the page or rows it rests on.' },
+    { label: 'People data', value: 'Aggregates by default. Named and pay data are gated, and every read of pay is recorded; HR, pay and performance data never reach a model.' },
+    { label: 'Sign-in', value: 'One-time email codes and passkeys; company single sign-on on request. Sensitive actions ask for a recent sign-in, and ending a session takes effect at once.' },
+    { label: 'Uploads', value: 'Every upload is held apart and scanned for malware (Amazon GuardDuty) before anyone can open it.' },
+    { label: 'Source code', value: 'Repositories are scanned in short-lived workspaces that are destroyed afterwards. Code is never kept.' },
+    { label: 'Backups', value: 'Automated database backups, kept for 35 days.' },
+    {
+      label: 'Service providers',
+      value: 'Amazon Web Services (hosting, storage, email, AI), Stripe (billing) and BoldSign (signatures).',
+      link: { href: '/privacy', label: 'The full list' },
+    },
   ],
-} as const satisfies { title: string; intro: string; items: readonly Feature[] };
+} as const satisfies {
+  title: string;
+  intro: string;
+  factsTitle: string;
+  factsBody: string;
+  columns: readonly [string, string];
+  copyLabel: string;
+  copiedLabel: string;
+  facts: readonly { label: string; value: string; link?: { href: string; label: string } }[];
+};
 
 export const SOURCES = {
   title: 'Reads the systems the deal depends on',

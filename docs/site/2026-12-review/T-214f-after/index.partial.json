@@ -1,0 +1,1254 @@
+{
+  "capturedWith": "apps/site/review (T-214)",
+  "viewports": {
+    "desktop": {
+      "width": 1440,
+      "height": 900
+    },
+    "phone": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  "pages": [
+    {
+      "path": "/",
+      "locale": "en",
+      "files": [
+        "en/home.desktop.jpg",
+        "en/home.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Pactlab: due diligence for buyers and sellers",
+        "description": "Run an acquisition from first look to close: diligence, valuation, terms and signing in one place, every number traced to its source.",
+        "canonical": "https://pactlab.ai/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "SoftwareApplication",
+          "Organization"
+        ],
+        "h1": [
+          "Test the pact before you sign it."
+        ],
+        "sections": [
+          "Pactlab in four facts",
+          "Who it’s for",
+          "From documents to price, in four steps",
+          "Built for your industry",
+          "See your next deal in Pactlab."
+        ],
+        "words": 285,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Private equityScreen out the deals that won’t survive diligence, and price what it finds.For private equity →",
+            "href": "/for/pe-firms/",
+            "aboveFold": false
+          },
+          {
+            "text": "Corporate developmentOne record from the first screen to after close.For corporate development →",
+            "href": "/for/corp-dev/",
+            "aboveFold": false
+          },
+          {
+            "text": "Founders raisingSee what an investor will find before they do.For founders →",
+            "href": "/for/founders/",
+            "aboveFold": false
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Try a sample deal →",
+            "href": "/try/"
+          },
+          {
+            "text": "16industries, each with its own checks →",
+            "href": "/industries/"
+          },
+          {
+            "text": "Everyfinding cites the page or row it rests on →",
+            "href": "/how-it-works/"
+          },
+          {
+            "text": "0findings accepted without a person →",
+            "href": "/trust/"
+          },
+          {
+            "text": "Case studyWhy Kroger–Albertsons failed, and the checks that catch it →",
+            "href": "/case-studies/kroger-albertsons/"
+          },
+          {
+            "text": "Private equityScreen out the deals that won’t survive diligence, and price what it finds.For private equity →",
+            "href": "/for/pe-firms/"
+          },
+          {
+            "text": "Corporate developmentOne record from the first screen to after close.For corporate development →",
+            "href": "/for/corp-dev/"
+          },
+          {
+            "text": "Founders raisingSee what an investor will find before they do.For founders →",
+            "href": "/for/founders/"
+          },
+          {
+            "text": "Selling a business? Clean up your documents before a buyer sees them, with Pactlab Rinse →",
+            "href": "/rinse/"
+          },
+          {
+            "text": "See how it works →",
+            "href": "/how-it-works/"
+          },
+          {
+            "text": "Software and SaaS",
+            "href": "/industries/software-saas/"
+          },
+          {
+            "text": "Fintech",
+            "href": "/industries/fintech/"
+          },
+          {
+            "text": "Healthcare services and healthtech",
+            "href": "/industries/healthcare/"
+          },
+          {
+            "text": "Telecom and media",
+            "href": "/industries/telecom-media/"
+          },
+          {
+            "text": "IT and professional services",
+            "href": "/industries/professional-services/"
+          },
+          {
+            "text": "Pharma and biotech",
+            "href": "/industries/pharma-biotech/"
+          },
+          {
+            "text": "E-commerce and DTC",
+            "href": "/industries/ecommerce-dtc/"
+          },
+          {
+            "text": "Multifamily",
+            "href": "/industries/multifamily/"
+          },
+          {
+            "text": "Commercial property",
+            "href": "/industries/commercial-property/"
+          },
+          {
+            "text": "Hotels and hospitality",
+            "href": "/industries/hotels/"
+          },
+          {
+            "text": "Small clinics",
+            "href": "/industries/small-clinics/"
+          },
+          {
+            "text": "Hospitals",
+            "href": "/industries/hospitals/"
+          },
+          {
+            "text": "Venture Raise",
+            "href": "/industries/venture-raise/"
+          },
+          {
+            "text": "Music rights",
+            "href": "/industries/music-rights/"
+          },
+          {
+            "text": "Energy generation & rights",
+            "href": "/industries/energy-generation/"
+          },
+          {
+            "text": "Startup equity SPV",
+            "href": "/industries/startup-spv/"
+          },
+          {
+            "text": "All 16 industries →",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Try a sample deal →",
+            "href": "/try/"
+          }
+        ],
+        "images": {
+          "count": 19,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 64,
+        "height": 3321,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Pactlab: due diligence for buyers and sellers",
+        "description": "Run an acquisition from first look to close: diligence, valuation, terms and signing in one place, every number traced to its source.",
+        "canonical": "https://pactlab.ai/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "SoftwareApplication",
+          "Organization"
+        ],
+        "h1": [
+          "Test the pact before you sign it."
+        ],
+        "sections": [
+          "Pactlab in four facts",
+          "Who it’s for",
+          "From documents to price, in four steps",
+          "Built for your industry",
+          "See your next deal in Pactlab."
+        ],
+        "words": 285,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Private equityScreen out the deals that won’t survive diligence, and price what it finds.For private equity →",
+            "href": "/for/pe-firms/",
+            "aboveFold": false
+          },
+          {
+            "text": "Corporate developmentOne record from the first screen to after close.For corporate development →",
+            "href": "/for/corp-dev/",
+            "aboveFold": false
+          },
+          {
+            "text": "Founders raisingSee what an investor will find before they do.For founders →",
+            "href": "/for/founders/",
+            "aboveFold": false
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Try a sample deal →",
+            "href": "/try/"
+          },
+          {
+            "text": "16industries, each with its own checks →",
+            "href": "/industries/"
+          },
+          {
+            "text": "Everyfinding cites the page or row it rests on →",
+            "href": "/how-it-works/"
+          },
+          {
+            "text": "0findings accepted without a person →",
+            "href": "/trust/"
+          },
+          {
+            "text": "Case studyWhy Kroger–Albertsons failed, and the checks that catch it →",
+            "href": "/case-studies/kroger-albertsons/"
+          },
+          {
+            "text": "Private equityScreen out the deals that won’t survive diligence, and price what it finds.For private equity →",
+            "href": "/for/pe-firms/"
+          },
+          {
+            "text": "Corporate developmentOne record from the first screen to after close.For corporate development →",
+            "href": "/for/corp-dev/"
+          },
+          {
+            "text": "Founders raisingSee what an investor will find before they do.For founders →",
+            "href": "/for/founders/"
+          },
+          {
+            "text": "Selling a business? Clean up your documents before a buyer sees them, with Pactlab Rinse →",
+            "href": "/rinse/"
+          },
+          {
+            "text": "See how it works →",
+            "href": "/how-it-works/"
+          },
+          {
+            "text": "Software and SaaS",
+            "href": "/industries/software-saas/"
+          },
+          {
+            "text": "Fintech",
+            "href": "/industries/fintech/"
+          },
+          {
+            "text": "Healthcare services and healthtech",
+            "href": "/industries/healthcare/"
+          },
+          {
+            "text": "Telecom and media",
+            "href": "/industries/telecom-media/"
+          },
+          {
+            "text": "IT and professional services",
+            "href": "/industries/professional-services/"
+          },
+          {
+            "text": "Pharma and biotech",
+            "href": "/industries/pharma-biotech/"
+          },
+          {
+            "text": "E-commerce and DTC",
+            "href": "/industries/ecommerce-dtc/"
+          },
+          {
+            "text": "Multifamily",
+            "href": "/industries/multifamily/"
+          },
+          {
+            "text": "Commercial property",
+            "href": "/industries/commercial-property/"
+          },
+          {
+            "text": "Hotels and hospitality",
+            "href": "/industries/hotels/"
+          },
+          {
+            "text": "Small clinics",
+            "href": "/industries/small-clinics/"
+          },
+          {
+            "text": "Hospitals",
+            "href": "/industries/hospitals/"
+          },
+          {
+            "text": "Venture Raise",
+            "href": "/industries/venture-raise/"
+          },
+          {
+            "text": "Music rights",
+            "href": "/industries/music-rights/"
+          },
+          {
+            "text": "Energy generation & rights",
+            "href": "/industries/energy-generation/"
+          },
+          {
+            "text": "Startup equity SPV",
+            "href": "/industries/startup-spv/"
+          },
+          {
+            "text": "All 16 industries →",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Try a sample deal →",
+            "href": "/try/"
+          }
+        ],
+        "images": {
+          "count": 19,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 6258,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/de/industries/multifamily/",
+      "locale": "de",
+      "files": [
+        "de/industries--multifamily.desktop.jpg",
+        "de/industries--multifamily.phone.jpg"
+      ],
+      "desktop": {
+        "title": "M&A-Due-Diligence: Mehrfamilienhäuser · Pactlab",
+        "description": "Wohnungsankäufe, bei denen die Mieterliste und nicht das Angebotsmemorandum die Erträge bestimmt, für die Sie bezahlen.",
+        "canonical": "https://pactlab.ai/de/industries/multifamily/",
+        "robots": "noindex, nofollow",
+        "lang": "de",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "Zahlen Sie für die Mieterliste, nicht für das Angebotsmemorandum."
+        ],
+        "sections": [
+          "Was Pactlab prüft",
+          "Eine Beispiel-Feststellung",
+          "Wie es in den Preis eingeht",
+          "Fragen, die Käufer stellen",
+          "Pilotprojekte an laufenden Deals, in jeder unserer Branchen"
+        ],
+        "words": 338,
+        "ctas": [
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Registrieren",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Startseite",
+            "href": "/de/"
+          },
+          {
+            "text": "Branchen",
+            "href": "/de/industries/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Den Beispiel-Deal ausprobieren (Englisch) →",
+            "href": "/try/multifamily/"
+          },
+          {
+            "text": "So funktionieren Konnektoren →",
+            "href": "/de/connectors/"
+          },
+          {
+            "text": "Alle Branchen →",
+            "href": "/de/industries/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Registrieren",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Was ein Pilot umfasst →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 24,
+        "height": 4050,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "M&A-Due-Diligence: Mehrfamilienhäuser · Pactlab",
+        "description": "Wohnungsankäufe, bei denen die Mieterliste und nicht das Angebotsmemorandum die Erträge bestimmt, für die Sie bezahlen.",
+        "canonical": "https://pactlab.ai/de/industries/multifamily/",
+        "robots": "noindex, nofollow",
+        "lang": "de",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "Zahlen Sie für die Mieterliste, nicht für das Angebotsmemorandum."
+        ],
+        "sections": [
+          "Was Pactlab prüft",
+          "Eine Beispiel-Feststellung",
+          "Wie es in den Preis eingeht",
+          "Fragen, die Käufer stellen",
+          "Pilotprojekte an laufenden Deals, in jeder unserer Branchen"
+        ],
+        "words": 338,
+        "ctas": [
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Registrieren",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Startseite",
+            "href": "/de/"
+          },
+          {
+            "text": "Branchen",
+            "href": "/de/industries/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Den Beispiel-Deal ausprobieren (Englisch) →",
+            "href": "/try/multifamily/"
+          },
+          {
+            "text": "So funktionieren Konnektoren →",
+            "href": "/de/connectors/"
+          },
+          {
+            "text": "Alle Branchen →",
+            "href": "/de/industries/"
+          },
+          {
+            "text": "Pilot anfragen",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Registrieren",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "Was ein Pilot umfasst →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 6621,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/industries/multifamily/",
+      "locale": "en",
+      "files": [
+        "en/industries--multifamily.desktop.jpg",
+        "en/industries--multifamily.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Multifamily M&A diligence · Pactlab",
+        "description": "Apartment acquisitions where the rent roll, not the offering memorandum, sets the income you pay for.",
+        "canonical": "https://pactlab.ai/industries/multifamily/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "Pay for the rent roll, not the offering memorandum."
+        ],
+        "sections": [
+          "What Pactlab checks",
+          "An example finding",
+          "How it reaches the price",
+          "Questions buyers ask",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 354,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Industries",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Try the sample deal →",
+            "href": "/try/multifamily/"
+          },
+          {
+            "text": "How connectors work →",
+            "href": "/connectors/"
+          },
+          {
+            "text": "All industries →",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 24,
+        "height": 3886,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Multifamily M&A diligence · Pactlab",
+        "description": "Apartment acquisitions where the rent roll, not the offering memorandum, sets the income you pay for.",
+        "canonical": "https://pactlab.ai/industries/multifamily/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "FAQPage",
+          "Organization"
+        ],
+        "h1": [
+          "Pay for the rent roll, not the offering memorandum."
+        ],
+        "sections": [
+          "What Pactlab checks",
+          "An example finding",
+          "How it reaches the price",
+          "Questions buyers ask",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 354,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Industries",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Try the sample deal →",
+            "href": "/try/multifamily/"
+          },
+          {
+            "text": "How connectors work →",
+            "href": "/connectors/"
+          },
+          {
+            "text": "All industries →",
+            "href": "/industries/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 6068,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/ja/rinse/",
+      "locale": "ja",
+      "files": [
+        "ja/rinse.desktop.jpg",
+        "ja/rinse.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Pactlab Rinse：取引書類をきれいに整える · Pactlab",
+        "description": "取引書類をお使いのパソコン上で変換・検証・補完する無料のデスクトップアプリ。完成したフォルダを1つアップロードするだけです。",
+        "canonical": "https://pactlab.ai/ja/rinse/",
+        "robots": "noindex, nofollow",
+        "lang": "ja",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "Organization"
+        ],
+        "h1": [
+          "取引書類は、データルームに入る前にきれいに。"
+        ],
+        "sections": [
+          "仕組み",
+          "できること",
+          "Pactlab Rinse をダウンロード",
+          "プライバシー：何がいつ送られるか",
+          "必要なもの",
+          "よくある質問",
+          "対象のすべての業界で、進行中のディールのパイロット"
+        ],
+        "words": 807,
+        "ctas": [
+          {
+            "text": "Pactlab Rinse をダウンロード",
+            "href": "#download",
+            "aboveFold": true
+          },
+          {
+            "text": "パイロットを申し込む",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "新規登録",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Pactlab Rinse をダウンロード",
+            "href": "#download"
+          },
+          {
+            "text": "パイロットを申し込む",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "新規登録",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "パイロットの内容 →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 48,
+        "height": 4915,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Pactlab Rinse：取引書類をきれいに整える · Pactlab",
+        "description": "取引書類をお使いのパソコン上で変換・検証・補完する無料のデスクトップアプリ。完成したフォルダを1つアップロードするだけです。",
+        "canonical": "https://pactlab.ai/ja/rinse/",
+        "robots": "noindex, nofollow",
+        "lang": "ja",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "Organization"
+        ],
+        "h1": [
+          "取引書類は、データルームに入る前にきれいに。"
+        ],
+        "sections": [
+          "仕組み",
+          "できること",
+          "Pactlab Rinse をダウンロード",
+          "プライバシー：何がいつ送られるか",
+          "必要なもの",
+          "よくある質問",
+          "対象のすべての業界で、進行中のディールのパイロット"
+        ],
+        "words": 807,
+        "ctas": [
+          {
+            "text": "Pactlab Rinse をダウンロード",
+            "href": "#download",
+            "aboveFold": true
+          },
+          {
+            "text": "パイロットを申し込む",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "新規登録",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Pactlab Rinse をダウンロード",
+            "href": "#download"
+          },
+          {
+            "text": "パイロットを申し込む",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "新規登録",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "パイロットの内容 →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 8080,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/rinse/",
+      "locale": "en",
+      "files": [
+        "en/rinse.desktop.jpg",
+        "en/rinse.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Pactlab Rinse: rinse your deal documents clean · Pactlab",
+        "description": "A free desktop app that converts, checks and completes your deal documents on your own computer, so you upload one finished folder.",
+        "canonical": "https://pactlab.ai/rinse/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "Organization"
+        ],
+        "h1": [
+          "Rinse your deal documents clean before they go in the room."
+        ],
+        "sections": [
+          "How it works",
+          "What you get",
+          "Download Pactlab Rinse",
+          "Privacy: what is sent, and when",
+          "What you need",
+          "Questions",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 550,
+        "ctas": [
+          {
+            "text": "Download Pactlab Rinse",
+            "href": "#download",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Download Pactlab Rinse",
+            "href": "#download"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 4783,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Pactlab Rinse: rinse your deal documents clean · Pactlab",
+        "description": "A free desktop app that converts, checks and completes your deal documents on your own computer, so you upload one finished folder.",
+        "canonical": "https://pactlab.ai/rinse/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "Organization"
+        ],
+        "h1": [
+          "Rinse your deal documents clean before they go in the room."
+        ],
+        "sections": [
+          "How it works",
+          "What you get",
+          "Download Pactlab Rinse",
+          "Privacy: what is sent, and when",
+          "What you need",
+          "Questions",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 550,
+        "ctas": [
+          {
+            "text": "Download Pactlab Rinse",
+            "href": "#download",
+            "aboveFold": true
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Download Pactlab Rinse",
+            "href": "#download"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 16,
+        "height": 7708,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/trust/",
+      "locale": "en",
+      "files": [
+        "en/trust.desktop.jpg",
+        "en/trust.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Security · Pactlab",
+        "description": "Each firm’s data is walled off in the database itself, every sensitive action is recorded, and AI never decides.",
+        "canonical": "https://pactlab.ai/trust/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [],
+        "structuredData": [
+          "Organization"
+        ],
+        "h1": [
+          "Your deal data stays yours."
+        ],
+        "sections": [
+          "The facts",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 369,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Copy the table",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "The full list",
+            "href": "/privacy/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 2936,
+        "horizontalOverflow": false,
+        "smallTargets": 2
+      },
+      "phone": {
+        "title": "Security · Pactlab",
+        "description": "Each firm’s data is walled off in the database itself, every sensitive action is recorded, and AI never decides.",
+        "canonical": "https://pactlab.ai/trust/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [],
+        "structuredData": [
+          "Organization"
+        ],
+        "h1": [
+          "Your deal data stays yours."
+        ],
+        "sections": [
+          "The facts",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 369,
+        "ctas": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": true
+          },
+          {
+            "text": "Copy the table",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "aboveFold": false
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "The full list",
+            "href": "/privacy/"
+          },
+          {
+            "text": "Request a pilot",
+            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+          },
+          {
+            "text": "Sign up",
+            "href": "https://app.pactlab.ai/signup"
+          },
+          {
+            "text": "What a pilot includes →",
+            "href": "/pilot/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 16,
+        "height": 5647,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    }
+  ],
+  "chrome": []
+}

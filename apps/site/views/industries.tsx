@@ -3,6 +3,7 @@ import { Breadcrumbs } from '../components/breadcrumbs';
 import { CtaBand, PilotButton } from '../components/cta';
 import { Icon } from '../components/icon';
 import { PageHero, Section } from '../components/page-hero';
+import { ExampleFinding, FactTable, Questions } from '../components/sections';
 import { INDUSTRY_SCREENS, industryArt, industryIcon } from '../lib/content';
 import { site } from '../lib/i18n/catalog';
 import { fill } from '../lib/i18n/localize';
@@ -136,30 +137,10 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
       </section>
 
       <Section title={words.checksTitle} body={industry.dealShape}>
-        <div className="overflow-x-auto rounded-2xl border border-navy/10">
-          <table className="w-full text-left">
-            <thead className="bg-navy text-white">
-              <tr>
-                <th scope="col" className="px-5 py-3 font-bold">
-                  {words.checkColumn}
-                </th>
-                <th scope="col" className="px-5 py-3 font-bold">
-                  {words.doesColumn}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {checks.map((check) => (
-                <tr key={check.title} className="border-t border-navy/10 align-top even:bg-mist">
-                  <th scope="row" className="w-1/3 px-5 py-4 font-semibold">
-                    {check.title}
-                  </th>
-                  <td className="px-5 py-4 text-slate-text">{check.body}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <FactTable
+          columns={[words.checkColumn, words.doesColumn]}
+          rows={checks.map((check) => ({ label: check.title, value: check.body }))}
+        />
         <p className="mt-4 text-sm text-slate-text">{words.checksNote}</p>
         {industry.slug === 'multifamily' ? (
           <p className="mt-3 text-sm text-slate-text">
@@ -173,27 +154,13 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
 
       {example ? (
         <Section title={words.exampleTitle} body={words.exampleBody} tone="navy">
-          <article className="flex max-w-3xl flex-col gap-4 rounded-2xl bg-white p-6 text-navy md:p-8">
-            <div className="flex items-center justify-between gap-3">
-              <span className={`rounded-full px-3 py-1 text-xs font-bold ${example.severity === 'High' ? 'bg-navy text-white' : 'bg-indigo/15 text-indigo-ink'}`}>
-                {words.severityLabel[example.severity]}
-              </span>
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-text">{words.example}</span>
-            </div>
-            <h3 className="text-xl font-bold leading-snug">{example.title}</h3>
-            <dl className="grid gap-3 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-6">
-              <dt className="flex items-center gap-2 font-semibold">
-                <Icon name="Link2" className="h-4 w-4 text-indigo-ink" />
-                {words.restsOn}
-              </dt>
-              <dd className="text-slate-text">{example.evidence}</dd>
-              <dt className="flex items-center gap-2 font-semibold">
-                <Icon name="Handshake" className="h-4 w-4 text-indigo-ink" />
-                {words.becomes}
-              </dt>
-              <dd className="text-slate-text">{example.term}</dd>
-            </dl>
-          </article>
+          <ExampleFinding
+            title={example.title}
+            evidence={example.evidence}
+            term={example.term}
+            high={example.severity === 'High'}
+            words={{ label: words.example, severity: words.severityLabel[example.severity], restsOn: words.restsOn, becomes: words.becomes }}
+          />
         </Section>
       ) : null}
 
@@ -201,19 +168,7 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqPageJsonLd(story.faq)) }} />
       <Section title={words.buyersAsk}>
-        <div className="flex max-w-3xl flex-col divide-y divide-navy/10 rounded-2xl border border-navy/10">
-          {story.faq.map((item) => (
-            <details key={item.q} className="group p-5 [&_summary::-webkit-details-marker]:hidden">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold">
-                {item.q}
-                <span aria-hidden className="text-indigo-ink transition-transform group-open:rotate-45">
-                  +
-                </span>
-              </summary>
-              <p className="mt-3 leading-relaxed text-slate-text">{item.a}</p>
-            </details>
-          ))}
-        </div>
+        <Questions items={story.faq} />
         <Link href={href('/industries')} className="mt-8 inline-flex min-h-11 items-center font-semibold text-indigo-ink underline-offset-4 hover:underline">
           {words.allIndustries}
         </Link>
