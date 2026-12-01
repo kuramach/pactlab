@@ -113,6 +113,7 @@ const LABELS: Readonly<Record<string, string>> = {
   MUSIC_RIGHTS: 'Music rights',
   ENERGY_GENERATION: 'Energy generation & rights',
   STARTUP_SPV: 'Startup equity SPV',
+  LAW_FIRM: 'Law firm',
 };
 export const pactName = (type: CompanyType, closed = false) => `${LABELS[type] ?? type} demo${closed ? ', closed' : ''} (synthetic)`;
 /** A raise or an SPV has no buyer terms or close, so it gets one pact; every other pack gets a second, closed one for Post-Close. */

@@ -261,6 +261,7 @@ export const content: Catalog['content'] = {
     'music-rights': { name: '音楽著作権', line: 'カタログを買う前に、各作品の収入、権利の連鎖、終了期間をたどる。' },
     'energy-generation': { name: '発電・エネルギー権益', line: '資産を買う前に、権原、埋蔵量、すべての環境負債を確認。' },
     'startup-spv': { name: 'スタートアップ投資 SPV', line: '資金をまとめる前に、ラウンドと自らのビークルを確認。' },
+    'law-firm': { name: '法律事務所', line: '二法人構造、回収率、案件を持ち込む人を確認。' },
     'venture-raise': { name: 'Venture Raise', line: '精査されるのはあなたです。投資家が見つけるものを、先に見る。' },
   },
   pactSlides: {

@@ -12,6 +12,7 @@ import { HOTELS_METRICS_CALCULATOR } from './hotels/metrics';
 import { PHARMA_METRICS_CALCULATOR } from './pharma/metrics';
 import { ECOMMERCE_METRICS_CALCULATOR } from './ecommerce/metrics';
 import { SERVICES_METRICS_CALCULATOR } from './services/metrics';
+import { LAW_METRICS_CALCULATOR } from './law/metrics';
 import { TELECOM_METRICS_CALCULATOR } from './telecom/metrics';
 import { SPV_METRICS_CALCULATOR } from './spv/metrics';
 
@@ -52,4 +53,5 @@ export const METRIC_CALCULATORS: Readonly<Record<string, MetricCalculator<never,
   [HOSPITALS_METRICS_CALCULATOR.id]: HOSPITALS_METRICS_CALCULATOR as MetricCalculator<never, unknown>,
   [CRE_METRICS_CALCULATOR.id]: CRE_METRICS_CALCULATOR as MetricCalculator<never, unknown>,
   [HOTELS_METRICS_CALCULATOR.id]: HOTELS_METRICS_CALCULATOR as MetricCalculator<never, unknown>,
+  [LAW_METRICS_CALCULATOR.id]: LAW_METRICS_CALCULATOR as MetricCalculator<never, unknown>,
 };

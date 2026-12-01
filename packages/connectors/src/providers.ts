@@ -8,6 +8,7 @@ import { NETSUITE_PROVIDER } from './ledger/netsuite';
 import { QUICKBOOKS_PROVIDER } from './ledger/quickbooks';
 import { XERO_PROVIDER } from './ledger/xero';
 import { STRIPE_PROVIDER } from './stripe/invoice-line';
+import { BUILDIUM_PROVIDER } from './property-management/buildium.fixture';
 
 /**
  * Every third-party provider Pactlab connects to (T-203): the brand registry. Each id has a row in `PROVIDER_BRANDS`
@@ -42,6 +43,8 @@ export const CONNECTOR_PROVIDERS = [
   HUBSPOT_PROVIDER,
   // The bank feed (verified sources, T-200d).
   PLAID_PROVIDER,
+  // Property management (verified sources, T-201).
+  BUILDIUM_PROVIDER,
   // Server-side data with no button: their names in source lists follow the brand table.
   'rentcast',
   'google-maps',
