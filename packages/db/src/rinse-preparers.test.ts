@@ -117,4 +117,37 @@ describe('rinse preparers', () => {
     expect(await rinsePreparers.recordRun(db.prisma, session, binding, run('document.classify'))).toBe(false);
     expect(await rinsePreparers.bindings(db.prisma, session)).toEqual([]);
   });
+
+  it('connects QuickBooks on the bound pact from Rinse, only for the preparer\'s own live binding (T-200i)', async () => {
+    const token = await invite('books@harbour.example');
+    await rinsePreparers.begin(db.prisma, { tokenHash: token, email: 'books@harbour.example', displayName: 'Books', codeHash: hash('777777'), ipHash: hash('ip7') });
+    const created = await rinsePreparers.verify(db.prisma, { email: 'books@harbour.example', codeHash: hash('777777') });
+    const userId = created?.userId ?? '';
+    const bindingId = created?.binding?.bindingId ?? '';
+    const connect = (over: Partial<{ userId: string; bindingId: string; realmId: string }> = {}) =>
+      rinsePreparers.connectVerifiedSource(db.prisma, { userId, bindingId, connectionId: newId(), realmId: '9130354', environment: 'sandbox', requestId: 'req-1', ...over });
+
+    // Someone else's binding, an unknown one, or a malformed company id: nothing.
+    expect(await connect({ userId: b.userId })).toBeNull();
+    expect(await connect({ bindingId: newId() })).toBeNull();
+    expect(await connect({ realmId: '91; DROP' })).toBeNull();
+
+    const first = await connect();
+    expect(first).toMatchObject({ organizationId: a.organizationId, dealId: a.dealId, created: true });
+    expect(first?.credentialRef).toBe(`secretref:${a.organizationId}/${a.dealId}/verified-source/${first?.connectionId}`);
+    const [row] = await db.owner.query<Record<string, string>>(
+      `SELECT origin, connected_via, rinse_binding_id::text, mode::text, evidence_visibility::text, external_account_ref, created_by::text FROM connections WHERE id = $1`,
+      [first?.connectionId],
+    ).then((r) => r.rows);
+    expect(row).toEqual({ origin: 'VERIFIED_SOURCE', connected_via: 'RINSE', rinse_binding_id: bindingId, mode: 'LIVE', evidence_visibility: 'SELLER_RESTRICTED', external_account_ref: '9130354', created_by: userId });
+    const [audit] = await db.owner.query<{ actor_user_id: string; request_id: string }>(`SELECT actor_user_id::text, request_id FROM audit_events WHERE action = 'verified_source.connected' AND target_id = $1`, [first?.connectionId]).then((r) => r.rows);
+    expect(audit).toEqual({ actor_user_id: userId, request_id: 'req-1' });
+    // The same company again is the same source; the seller's party sees it on the pact, the preparer still reads nothing of it.
+    expect(await connect()).toMatchObject({ connectionId: first?.connectionId, created: false });
+    expect(await inTenant(seller, (tx) => tx.connection.count({ where: { id: first?.connectionId ?? '' } }))).toBe(1);
+
+    // A revoked binding connects nothing more.
+    await inTenant(a.context, (tx) => tx.rinsePreparerBinding.update({ where: { id: bindingId }, data: { revokedAt: new Date(), revokedBy: a.userId } }));
+    expect(await connect({ realmId: '42' })).toBeNull();
+  });
 });

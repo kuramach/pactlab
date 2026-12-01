@@ -222,6 +222,17 @@ export const operatorOps = {
     await callOps(sql, 'SELECT app_ops_set_mcp($1::uuid, $2::uuid, $3)::text AS done', [actor, organizationId, enabled]);
   },
 
+  /** Bank accounts one pact may connect through Plaid (T-200d): the operator's setting, else 5. */
+  async bankAccountCap(sql: SqlExecutor, actor: string, organizationId: string): Promise<number> {
+    const [row] = await callOps<{ cap: number }>(sql, 'SELECT app_ops_bank_account_cap($1::uuid, $2::uuid) AS cap', [actor, organizationId]);
+    return Number(row?.cap ?? 5);
+  },
+
+  /** Audited (org.bank_account_cap_set); 1–25. */
+  async setBankAccountCap(sql: SqlExecutor, actor: string, organizationId: string, cap: number): Promise<void> {
+    await callOps(sql, 'SELECT app_ops_set_bank_account_cap($1::uuid, $2::uuid, $3::int)::text AS done', [actor, organizationId, cap]);
+  },
+
   /** The flags of the caller's own organization; defaults when none were set. */
   async organizationFlags(sql: SqlExecutor, organizationId: string, userId: string): Promise<{ pilotMode: boolean; liveConnectors: boolean }> {
     const [row] = await callOps<{ pilot_mode: boolean; live_connectors: boolean }>(sql, 'SELECT * FROM app_organization_flags($1::uuid, $2::uuid)', [organizationId, userId]);

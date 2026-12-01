@@ -1,10 +1,18 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query } from '@nestjs/common';
 import {
+  completeBankLinkBodySchema,
+  connectBankBodySchema,
+  startBankLinkBodySchema,
+  type CompleteBankLinkBody,
+  type ConnectBankBody,
+  type StartBankLinkBody,
   connectHubSpotBodySchema,
   connectNetSuiteBodySchema,
   connectQuickBooksBodySchema,
   connectSalesforceBodySchema,
   connectXeroBodySchema,
+  crmCallbackBodySchema,
+  startCrmConsentBodySchema,
   disclosureQuerySchema,
   disclosureReleaseBodySchema,
   netSuiteCallbackBodySchema,
@@ -16,6 +24,7 @@ import {
   startXeroConsentBodySchema,
   xeroCallbackBodySchema,
   xeroChoiceQuerySchema,
+  startRinseQuickBooksConsentBodySchema,
   recordNdaBodySchema,
   verifiedSourceConnectionParamsSchema,
   verifiedSourceParamsSchema,
@@ -24,6 +33,8 @@ import {
   type ConnectQuickBooksBody,
   type ConnectSalesforceBody,
   type ConnectXeroBody,
+  type CrmCallbackBody,
+  type StartCrmConsentBody,
   type DisclosureQuery,
   type DisclosureReleaseBody,
   type NetSuiteCallbackBody,
@@ -36,8 +47,11 @@ import {
   type StartXeroConsentBody,
   type XeroCallbackBody,
   type XeroChoiceQuery,
+  type StartRinseQuickBooksConsentBody,
 } from '@pactlab/contracts';
 import type { TenantContext } from '@pactlab/domain';
+import { AllowUnscoped, NoDemo, Public, type Principal } from '../auth/auth.guard';
+import { CurrentPrincipal } from '../auth/principal.decorator';
 import { Tenant } from '../auth/tenant.decorator';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { RequestId } from '../deals/request-id.decorator';
@@ -95,7 +109,7 @@ export class VerifiedSourcesController {
     return this.service.connectNetSuite(tenant, params.dealId, body, requestId);
   }
 
-  /** A synthetic HubSpot portal (T-200g); live CRM consent is T-200l. */
+  /** A synthetic HubSpot portal (T-200g); a live portal connects through `hubspot/start` (T-200l). */
   @Post('hubspot')
   @HttpCode(201)
   connectHubSpot(
@@ -107,7 +121,7 @@ export class VerifiedSourcesController {
     return this.service.connectHubSpot(tenant, params.dealId, body, requestId);
   }
 
-  /** A synthetic Salesforce org (T-200g); live CRM consent is T-200l. */
+  /** A synthetic Salesforce org (T-200g); a live org connects through `salesforce/start` (T-200l). */
   @Post('salesforce')
   @HttpCode(201)
   connectSalesforce(
@@ -150,6 +164,73 @@ export class VerifiedSourcesController {
     @Body(new ZodValidationPipe(startXeroConsentBodySchema)) body: StartXeroConsentBody,
   ) {
     return this.service.startXeroConsent(tenant, params.dealId, body, requestId);
+  }
+
+  /** The seller's consent at HubSpot (T-200l): returns HubSpot's sign-in page. */
+  @Post('hubspot/start')
+  startHubSpot(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(startCrmConsentBodySchema)) body: StartCrmConsentBody,
+  ) {
+    return this.service.startHubSpotConsent(tenant, params.dealId, body, requestId);
+  }
+
+  /** The seller's consent at Salesforce (T-200l): returns Salesforce's sign-in page, with a PKCE challenge. */
+  @Post('salesforce/start')
+  startSalesforce(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(startCrmConsentBodySchema)) body: StartCrmConsentBody,
+  ) {
+    return this.service.startSalesforceConsent(tenant, params.dealId, body, requestId);
+  }
+
+  /** A synthetic bank (fixture mode): connected and pulled at once. */
+  @Post('bank')
+  @HttpCode(201)
+  connectBank(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(connectBankBodySchema)) body: ConnectBankBody,
+  ) {
+    return this.service.connectBank(tenant, params.dealId, body, requestId);
+  }
+
+  /** The seller's own bank: Plaid's Link token for the seller's browser. */
+  @Post('bank/start')
+  startBank(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(startBankLinkBodySchema)) body: StartBankLinkBody,
+  ) {
+    return this.service.startBankLink(tenant, params.dealId, body, requestId);
+  }
+
+  /** Link finished in the seller's browser: its public token, exchanged server side. */
+  @Post('bank/complete')
+  @HttpCode(201)
+  completeBank(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(completeBankLinkBodySchema)) body: CompleteBankLinkBody,
+  ) {
+    return this.service.completeBankLink(tenant, params.dealId, body, requestId);
+  }
+
+  /** The buyer side compares the bank with the ledger and with Stripe, by quarter. */
+  @Post('triangulate')
+  triangulate(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+  ) {
+    return this.service.runTriangulation(tenant, params.dealId, requestId);
   }
 
   @Post('nda')
@@ -238,6 +319,51 @@ export class VerifiedSourceSignInsController {
     @Body(new ZodValidationPipe(netSuiteCallbackBodySchema)) body: NetSuiteCallbackBody,
   ) {
     return this.service.completeNetSuiteConsent(tenant, body, requestId);
+  }
+
+  /** HubSpot (T-200l): `code` and `state`. */
+  @Post('hubspot/callback')
+  hubSpotCallback(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Body(new ZodValidationPipe(crmCallbackBodySchema)) body: CrmCallbackBody,
+  ) {
+    return this.service.completeHubSpotConsent(tenant, body, requestId);
+  }
+
+  /** Salesforce (T-200l): `code` and `state`. */
+  @Post('salesforce/callback')
+  salesforceCallback(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Body(new ZodValidationPipe(crmCallbackBodySchema)) body: CrmCallbackBody,
+  ) {
+    return this.service.completeSalesforceConsent(tenant, body, requestId);
+  }
+}
+
+/**
+ * Pactlab Rinse (T-200i, ADR 0078 §2): a bound preparer connects the seller's QuickBooks from the desktop.
+ * Start runs under the preparer's own session (they hold no membership in the pact's organization); the
+ * callback is relayed by the Rinse callback page, signed out: the signed state is its authentication.
+ */
+@Controller('v1/rinse/verified-sources/quickbooks')
+export class RinseVerifiedSourcesController {
+  constructor(@Inject(VerifiedSourcesService) private readonly service: VerifiedSourcesService) {}
+
+  @AllowUnscoped()
+  @NoDemo()
+  @Post('start')
+  @HttpCode(200)
+  start(@CurrentPrincipal() principal: Principal, @Body(new ZodValidationPipe(startRinseQuickBooksConsentBodySchema)) body: StartRinseQuickBooksConsentBody) {
+    return this.service.startRinseConsent(principal.sessionId, principal.subject, body.bindingId);
+  }
+
+  @Public()
+  @Post('callback')
+  @HttpCode(200)
+  callback(@RequestId() requestId: string, @Body(new ZodValidationPipe(quickBooksCallbackBodySchema)) body: QuickBooksCallbackBody) {
+    return this.service.completeRinseConsent(body, requestId);
   }
 }
 

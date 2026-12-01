@@ -39,7 +39,7 @@ if [ "$PREVIOUS" != none ] && [ "$PREVIOUS" != "$TAG" ]; then
       [ -e "$WORK/new/static/$FILE" ] && continue               # the new build's own file wins
       [ -e "$WORK/prev/static/$FILE" ] || continue
       [ -e "$WORK/ctx/carried/$FILE" ] && continue
-      mkdir -p "$WORK/ctx/carried/$(dirname "$FILE")"
+      mkdir -p "$WORK/ctx/carried/$(dirname -- "$FILE")"   # -- : Next.js build ids can start with "-"
       cp "$WORK/prev/static/$FILE" "$WORK/ctx/carried/$FILE"
       CARRIED=$((CARRIED + 1))
     done < "$WORK/prev/releases/$LIST"

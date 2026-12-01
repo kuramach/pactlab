@@ -81,3 +81,22 @@ export class HubSpotLiveTransport implements HubSpotTransport {
     return { endpoint: `${url.pathname}${url.search}`, httpStatus: response.status, requestId: null, body: text, pulledAt };
   }
 }
+
+/**
+ * The portal a new HubSpot grant is for (T-200l), from the account details (scope `oauth`), so the connection
+ * names its account before the first pull. The token travels only in the header; the body is never kept.
+ */
+export async function hubSpotPortalId(accessToken: string, fetcher: typeof fetch = fetch): Promise<string> {
+  let response: Response;
+  try {
+    response = await fetcher(new URL(`https://${HUBSPOT_API_HOST}/account-info/v3/details`), { method: 'GET', redirect: 'manual', headers: { Accept: 'application/json', Authorization: `Bearer ${accessToken}` } });
+  } catch {
+    throw new CrmError('UNAVAILABLE', 'HubSpot could not be reached');
+  }
+  const refused = refusalOf('HubSpot', response.status);
+  if (refused) throw refused;
+  const parsed = (await response.json().catch(() => ({}))) as { portalId?: unknown };
+  const portalId = typeof parsed.portalId === 'number' || typeof parsed.portalId === 'string' ? String(parsed.portalId) : '';
+  if (!PORTAL.test(portalId)) throw new CrmError('MALFORMED', 'portalId missing from the account details');
+  return portalId;
+}

@@ -27,6 +27,11 @@ export const FORENSIC_THRESHOLDS = {
   SMOOTH_CV_MIN: 0.05,
   /** Triangulation. */
   TRIANGULATION_TOLERANCE: '0.02',
+  /**
+   * Stripe ↔ bank (T-200d): Stripe pays out net of its processing fees, so the bank may receive up to this
+   * much less than Stripe billed before a quarter counts as a mismatch; never more than Stripe billed.
+   */
+  PROCESSOR_FEE_ALLOWANCE: '0.035',
 } as const;
 
 const T = FORENSIC_THRESHOLDS;

@@ -1,14 +1,23 @@
-# Verified sources: QuickBooks Online, Xero, NetSuite, HubSpot and Salesforce; Stripe triangulation; independent confirmations and the clean team (T-200, T-200b, T-200c, T-200e, T-200f, T-200g, T-200h, T-200j, ADR 0078)
+# Verified sources: QuickBooks Online, Xero, NetSuite, HubSpot and Salesforce; Stripe triangulation; independent confirmations and the clean team (T-200, T-200b, T-200c, T-200e, T-200f, T-200g, T-200h, T-200j, T-200k, T-200l, ADR 0078)
 
 The seller grants read access to its QuickBooks company; Pactlab pulls it server to server.
 
 ## Turning live consent on in an environment
-1. In the Intuit Developer portal, create Pactlab's app (Kumar; one per environment, sandbox keys for dev and stage, production keys for live once Intuit's app review passes). Add the redirect URI `https://<app host>/settings/verified-sources/quickbooks/callback` exactly. Scope: `com.intuit.quickbooks.accounting` (Intuit offers no read-only accounting scope; Pactlab calls GET endpoints only).
-2. Put the client id and secret in the environment's Secrets Manager values and set them on the API task as `QUICKBOOKS_CLIENT_ID` and `QUICKBOOKS_CLIENT_SECRET`; set `QUICKBOOKS_ENVIRONMENT=production` on live (default `sandbox`). `unset` counts as not set. A half-set pair stops the API at startup, by design.
+1. In the Intuit Developer portal, create Pactlab's app (Kumar; one per environment, sandbox keys for dev and stage, production keys for live once Intuit's app review passes). Add **both** redirect URIs exactly:
+   - `https://<app host>/settings/verified-sources/quickbooks/callback` (the seller connects from the pact, signed in);
+   - `https://<app host>/rinse/quickbooks/callback` (a preparer connects from Pactlab Rinse, T-200i; this page is signed out, because the preparer's browser holds no Pactlab session).
+   Scope: `com.intuit.quickbooks.accounting` (Intuit offers no read-only accounting scope; Pactlab calls GET endpoints only).
+2. Deploy the environment once (it creates `pactlab/<env>/verified-sources/quickbooks`, every field `unset`), then run `scripts/verified-source-key.sh <env>` and paste the client id and secret (typed hidden, sent on stdin). It stores `production` for live and `sandbox` elsewhere (`scripts/verified-source-key.sh stage production` to override) and restarts the API. `scripts/verified-source-key.sh <env> off` turns live consent off again; grants already made stay. A half-set pair stops the API at startup, by design (`packages/config`).
 3. The API also needs its credential store (Secrets Manager, `CREDENTIAL_STORE=secretsmanager`; locally the encrypted store). Without one, live consent stays off and the page says so.
-4. Check: Sources → Verified sources, as a seller contributor, shows **Connect QuickBooks**.
+4. Check: Sources → Verified sources, as a seller contributor, shows **Connect QuickBooks**; in Pactlab Rinse, a signed-in preparer with a pact chosen sees **Connect QuickBooks** on the set-up screen.
 
-Not yet automated (T-200i): a `scripts/verified-source-key.sh` helper and the CDK secrets.
+Locally, set `QUICKBOOKS_CLIENT_ID`, `QUICKBOOKS_CLIENT_SECRET` (and optionally `QUICKBOOKS_ENVIRONMENT`, `QUICKBOOKS_MINOR_VERSION`) in `.env`.
+
+## Connecting from Pactlab Rinse (T-200i)
+- The preparer chooses the pact on Rinse's set-up screen and presses **Connect QuickBooks**; Intuit's page opens in the system browser (Rinse opens only `https://appcenter.intuit.com`).
+- After approval the browser lands on `/rinse/quickbooks/callback`, which says it is connected. The source is created on the bound pact by `app_rinse_verified_source_connect` (owned by `pactlab_auth`): only for the preparer's own live binding, while they hold a live session, audited `verified_source.connected` with the preparer as actor. The same company again replaces the stored grant on the same source.
+- **No pull runs from Rinse.** The preparer is not on the pact; the first pull is the seller's party's **Pull again** on Sources → Verified sources (shown as connected via Rinse). Running it as a system actor is open for Kumar (T-200i).
+- A sign-in begun before the deal team revoked the binding finishes nothing, and its grant is revoked at Intuit; the page says to start again.
 
 ## Connecting
 - **Who:** the seller's party only — the seller's contributor on a buyer-led pact, the seller's own side on a sale. The buyer cannot connect (403).
@@ -104,14 +113,20 @@ The seller's **Revoke access** revokes the grant at Intuit, destroys the stored 
 - Revoking calls NetSuite's revoke endpoint with the stored refresh token and destroys the credential; the audit event says whether NetSuite confirmed it. If it says "not confirmed", ask the seller's NetSuite administrator to revoke Pactlab's authorization in NetSuite (the exact menu is to be confirmed in the sandbox).
 - A query refused with HTTP 400 after a NetSuite release usually means a column was renamed; check `NETSUITE_QUERIES` in `packages/connectors/src/ledger/netsuite.ts` against the Records Catalog.
 
-## CRMs: HubSpot and Salesforce (T-200g)
-- Only the synthetic accounts connect today: HubSpot `wren-clean`, `wren-cooked` (`POST /v1/deals/:dealId/verified-sources/hubspot`, body `{ "portal": … }`) and Salesforce `finch-clean`, `finch-cooked` (`…/salesforce`, body `{ "org": … }`). They pair with the QuickBooks company `northwind-clean`. Live consent is T-200l.
+## CRMs: HubSpot and Salesforce (T-200g, T-200l)
+- The synthetic accounts connect with HubSpot `wren-clean`, `wren-cooked` (`POST /v1/deals/:dealId/verified-sources/hubspot`, body `{ "portal": … }`) and Salesforce `finch-clean`, `finch-cooked` (`…/salesforce`, body `{ "org": … }`). They pair with the QuickBooks company `northwind-clean`.
+- Live consent (T-200l) is built but **off until the Salesforce sandbox confirmations in ADR 0078 (slice 4b) are done and Kumar has checked each provider's partner terms and any cost**. To turn one on in an environment:
+  1. Kumar registers Pactlab's app: a HubSpot public app with scopes `oauth`, `crm.objects.deals.read`, `crm.objects.companies.read` and the redirect URL `https://<app host>/settings/verified-sources/hubspot/callback`; or a Salesforce connected (external client) app with scopes `api` and `refresh_token`, PKCE required, and the callback URL `https://<app host>/settings/verified-sources/salesforce/callback`. Exactly those URLs.
+  2. Set `HUBSPOT_CLIENT_ID` / `HUBSPOT_CLIENT_SECRET`, or `SALESFORCE_CLIENT_ID` / `SALESFORCE_CLIENT_SECRET` (and `SALESFORCE_LOGIN=sandbox` to sign in at test.salesforce.com) on the API. `unset` counts as not set; a half-set pair stops the API at startup, by design. A credential store must be configured.
+  3. "Connect HubSpot" / "Connect Salesforce" then show on the pact's Verified sources page for the seller's party.
+- A Salesforce connection keeps its org's own host (`instance_url`) and login environment; a grant made against the other environment answers "Connect Salesforce again". A refused refresh on either CRM fails the sync run and answers `CONSENT_REQUIRED` ("Connect HubSpot again"); the seller signs in again from the same page.
+- Revoking calls the provider's revoke endpoint with the stored refresh token (HubSpot: `POST https://api.hubapi.com/oauth/2026-03/token/revoke`; Salesforce: `/services/oauth2/revoke` on its login host) and destroys the credential; the audit event says whether the provider confirmed it. HubSpot's issued access tokens last up to 30 minutes after that; Salesforce's behaviour is to confirm in the sandbox. If it says "not confirmed", ask the seller's admin to remove Pactlab's app in HubSpot (Connected apps) or Salesforce (Connected Apps OAuth Usage).
 - **Run checks** on a CRM compares new customers' closed-won by quarter with their first invoices in every verified ledger on the pact (the invoice may fall in the won quarter or the next). With no ledger connected the result is NOT_AVAILABLE; connect the ledger and run checks again.
 - A mismatch is a draft for a person to decide, citing the deals and invoices. Common honest causes to rule out before reading it as inflated bookings: customers billed monthly (the first invoice is a fraction of the deal), account names in the CRM that differ from the customer names in the ledger beyond case, punctuation and legal suffixes, and deals won in a different currency (those read NOT_AVAILABLE, never compared).
 - The two most recent quarters are not compared until the quarter after each has ended, so a fresh win is never a mismatch for want of an invoice.
 - Salesforce has **no read-only scope**: ask the seller for a dedicated integration user whose profile can read Opportunity and Account only. HubSpot asks for `crm.objects.deals.read`, `crm.objects.companies.read` and `oauth`, which are read-only.
 - If a live Salesforce pull fails with HTTP 400 after a release, a field in `SALESFORCE_OPPORTUNITY_QUERY` (`packages/connectors/src/crm/salesforce.ts`) was renamed or is not visible to the integration user's profile; check it with `sobjects/Opportunity/describe`.
-- HubSpot's deal history is kept as each earlier amount, close date and stage, with when and how it was set (`CRM_UI`, `IMPORT`, `API`, …), never who. No check reads it yet.
+- HubSpot's deal history is kept as each earlier amount, close date and stage, with when and how it was set (`CRM_UI`, `IMPORT`, `API`, …), never who. **Run checks** reads it with the deal-edit check (`deal-edits-1`, T-200l): won deals whose close date was moved earlier more than 30 days after the new date (flagged at 3 deals), whose amount was raised by more than 5% over 7 days after the win (3 deals), and won deals created more than 60 days after their close, 5 or more inside 14 days. Each is a question for the seller (direction 0), never a price drag. Honest causes: a migration from another CRM (bulk entry; ask for its record), amended orders (raised amounts), and corrected close dates. On Salesforce only the bulk-entry part runs; the history parts say NOT_AVAILABLE until `OpportunityFieldHistory` is confirmed.
 
 ## Independent confirmations and the clean team (T-200h)
 - **Sending needs email.** Without the environment's email sender, a consented request cannot be sent (503 `EMAIL_NOT_CONFIGURED`, and the card says so). The form lives on the web origin at `/confirm/<token>`.
@@ -120,3 +135,27 @@ The seller's **Revoke access** revokes the grant at Intuit, destroys the stored 
 - **The address** is the buyer's to source (a bank's published confirmation address, a call to the customer's finance team) and is recorded with where it was found. The seller never sees it; never ask the seller for it.
 - **Clean team.** A member reads clean-team releases only once both the seller and the buyer's deal lead approved them, and only at the LOI stage. If a member says they see nothing: check the card shows them Active, the release is not withdrawn, and the pact is at LOI. Ending a membership closes access on the next read. Every read of clean-team names is in the audit log as `clean_team.read`.
 - Both run on buyer-led pacts only for now; a sale answers `SELLER_LED_NOT_YET`.
+
+# The bank feed: Plaid (T-200d)
+
+The seller connects its business bank through Plaid Link (Transactions and Identity, never Auth: Pactlab never receives an account or routing number). Pactlab pulls up to 730 days of posted transactions server to server; every response is recorded with Plaid's `request_id` and its SHA-256. Accounts are stored by the bank's mask and an HMAC of Plaid's account id, never the id itself; owners' phones, emails and addresses are dropped.
+
+Plaid is paid per connection (Kumar's approval, 2026-11-29: Pay as you go, about $2–6 per pact). Two guards keep it bounded:
+- **Auto-disconnect:** closing the pact (Close tab, or stage CLOSED), withdrawing it (status ARCHIVED, or a no-go at screening), deleting it, or the seller revoking the connection removes the Item at Plaid (`/item/remove`) and destroys its access token. Each removal is a `verified_source.revoked` audit entry saying `removed at Plaid: confirmed` or `not confirmed`.
+- **Spend cap:** a pact connects at most 5 bank accounts by default. An operator changes it per organization (1–25): `PUT /v1/admin/organizations/<org id>/bank-account-cap` with `{"cap": n}` (audited `org.bank_account_cap_set`; `GET` the same path reads it). A Link that would go past the cap is refused before the seller signs in, or, if the bank turns out to hold more accounts than allowed, its Item is removed at Plaid straight away and nothing is kept (`verified_source.connect_refused`).
+
+## Turning the bank feed on in an environment
+1. Plaid grants access (Kumar's checklist, T-198 step D). Sandbox keys work straight away for dev, qa and stage; live needs Production access.
+2. `scripts/channel-key.sh <env> plaid` (hidden input): the client ID and the secret (Production on live). It writes `pactlab/<env>/messaging/plaid` (`clientId`, `secret`; `unset` is off) and restarts the API, which reads them as `PLAID_CLIENT_ID` and `PLAID_SECRET`. `PLAID_ENVIRONMENT` is `production` on live and `sandbox` elsewhere (CDK). A half-set pair stops the API at startup.
+3. The API needs its credential store, as for QuickBooks. Without one, live bank links stay off.
+4. Check: Sources → Verified sources, as a seller contributor, shows **Connect a bank**. To turn it off: `scripts/channel-key.sh <env> plaid off`.
+
+## Comparing with the bank
+The buyer side's **Compare now** compares, by complete calendar quarter inside the span both sides cover:
+- the verified ledger's revenue (QuickBooks, Xero or NetSuite invoices) against every bank deposit except transfers between the company's own accounts;
+- Stripe's billed revenue against the deposits the bank names as Stripe's, allowing up to 3.5% below for Stripe's fees.
+Agreement within 2% in every quarter shows the ledger and the bank feed as **level 5** ("Triangulated: …") while it is the latest result; a mismatch drafts a −1 finding citing both sides for a person to decide. Revenue booked on invoices and cash arriving in the bank can differ honestly by timing at quarter edges; the finding says to ask the seller to reconcile.
+
+## When a bank pull fails
+- `UNAUTHORIZED`: the seller must sign in at their bank again (Plaid `ITEM_LOGIN_REQUIRED`). Ask them to revoke and connect again.
+- "Plaid is still gathering the transactions": the first pull right after Link can come before Plaid has the history; **Pull again** in a few minutes.

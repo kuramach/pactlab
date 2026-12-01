@@ -1,22 +1,30 @@
+import { createHash, randomBytes } from 'node:crypto';
+import type { SecretStore } from '../credentials';
 import { CrmError, CrmOAuthError, type CrmTokens } from './common';
 import { HUBSPOT_SCOPES } from './hubspot';
 import { SALESFORCE_SCOPES } from './salesforce';
 
 /**
- * The seller's consent to a CRM (T-200g, ADR 0078 §2, §8). Live consent in the API (start, the registered
- * callback, configuration) is T-200l; these clients are what it will call.
+ * The seller's consent to a CRM (T-200g, ADR 0078 §2, §8), called by live consent in the API (T-200l: start,
+ * the registered callback, configuration, revoke).
  *
  * Salesforce, from its OpenID discovery documents (`login.salesforce.com` and `test.salesforce.com`
  * `/.well-known/openid-configuration`, read 2026-11-30): `/services/oauth2/authorize`, `/services/oauth2/token`,
  * `/services/oauth2/revoke`, grants `authorization_code` and `refresh_token`, PKCE `S256`. The token response
  * carries `instance_url` and `id` (`…/id/<orgId>/<userId>`) and no stated lifetime; a refresh may or may not
- * return a new refresh token (jsforce). Client credentials in the form body: to confirm in T-200l.
+ * return a new refresh token (jsforce). Client credentials in the form body, and what revoking a refresh token
+ * does to its access tokens: still to confirm in a Salesforce sandbox (ADR 0078 §8); live stays off until then.
  *
  * HubSpot, from developers.hubspot.com (read 2026-11-30): consent at `https://app.hubspot.com/oauth/authorize`
  * with a space-separated `scope`; v1 `POST https://api.hubapi.com/oauth/v1/token` is deprecated on 16 February
- * 2027, so the replacements are used: `POST /oauth/2026-03/token` (same form body) and `POST
- * /oauth/2026-03/token/revoke` (refresh token in a URL-encoded body). The migration guide gives paths only;
- * the host is the v1 host, to confirm in T-200l. Lifetime from `expires_in`.
+ * 2027, so the replacements are used. **Confirmed (T-200l)** in HubSpot's 2026-03 OpenAPI reference
+ * (`api-reference/2026-03/authentication/oauth-tokens/refresh-oauth-token` and `revoke-token`): server
+ * `https://api.hubapi.com`; `POST /oauth/2026-03/token`, form body with `grant_type`, `code`, `redirect_uri`,
+ * `refresh_token`, `client_id`, `client_secret`; the response's `access_token`, `refresh_token`, `expires_in`
+ * (seconds), optional `hub_id`; `POST /oauth/2026-03/token/revoke` ("Deletes/Revokes provided Refresh Token"),
+ * form body `token`, `token_type_hint`, `client_id`, `client_secret` (none marked required, so all are sent),
+ * 200 with no body. (The guide's examples write `api.hubspot.com`; the spec's server is used.) What revoking does
+ * to issued access tokens is not stated; they last `expires_in` (1800 s in the guide's example).
  */
 export const SALESFORCE_LOGIN_HOSTS = { production: 'login.salesforce.com', sandbox: 'test.salesforce.com' } as const;
 export type SalesforceEnvironment = keyof typeof SALESFORCE_LOGIN_HOSTS;
@@ -29,6 +37,22 @@ interface ClientConfig {
   readonly clientSecret: string;
   readonly fetch?: typeof fetch;
   readonly now?: () => number;
+}
+
+/** A PKCE pair for a Salesforce sign-in: the verifier stays server side; the challenge goes to Salesforce. A given verifier (43 to 128 URL-safe characters) is kept. */
+export function salesforcePkce(verifier: string = randomBytes(48).toString('base64url')): { verifier: string; challenge: string } {
+  if (!/^[A-Za-z0-9._~-]{43,128}$/.test(verifier)) throw new CrmError('NOT_ALLOWED', 'A PKCE verifier is 43 to 128 URL-safe characters');
+  return { verifier, challenge: createHash('sha256').update(verifier).digest('base64url') };
+}
+
+/** The stored refresh token of a CRM connection, for revoking at the provider; null when nothing usable is stored. */
+export async function storedCrmRefreshToken(secrets: SecretStore, credentialRef: string): Promise<string | null> {
+  try {
+    const stored = JSON.parse(await secrets.get(credentialRef)) as Partial<CrmTokens>;
+    return typeof stored.refreshToken === 'string' && stored.refreshToken ? stored.refreshToken : null;
+  } catch {
+    return null;
+  }
 }
 
 type TokenJson = { access_token?: unknown; refresh_token?: unknown; expires_in?: unknown; instance_url?: unknown; id?: unknown; error?: unknown };
@@ -116,10 +140,10 @@ export class HubSpotOAuth {
     return this.token({ grant_type: 'refresh_token', refresh_token: refreshToken }, refreshToken);
   }
 
-  /** True when HubSpot confirmed it. Deleting the refresh token leaves issued access tokens to expire. */
+  /** True when HubSpot confirmed it. Issued access tokens are left to expire (HubSpot states nothing else). */
   async revoke(refreshToken: string): Promise<boolean> {
     try {
-      return (await postForm(this.fetcher, HUBSPOT_REVOKE_URL, { token: refreshToken, client_id: this.config.clientId, client_secret: this.config.clientSecret })).status === 200;
+      return (await postForm(this.fetcher, HUBSPOT_REVOKE_URL, { token: refreshToken, token_type_hint: 'refresh_token', client_id: this.config.clientId, client_secret: this.config.clientSecret })).status === 200;
     } catch {
       return false;
     }

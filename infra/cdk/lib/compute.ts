@@ -242,6 +242,19 @@ export class PactlabCompute extends Construct {
     const teamsBot = messagingSecret('MessagingTeams', 'teams', 'Teams bot app id, password and token tenant', ['appId', 'appPassword', 'tokenTenant']);
     const lineChannels = messagingSecret('MessagingLine', 'line', 'LINE Messaging API and LINE Login channels', ['channelAccessToken', 'channelSecret', 'loginChannelId', 'loginChannelSecret', 'basicId']);
     const mapsKey = messagingSecret('MessagingMaps', 'maps', 'Google Maps Platform key for property photos', ['apiKey']);
+    // Verified sources (T-200b, T-200i, ADR 0078): Pactlab's Intuit app for live QuickBooks consent, one JSON secret,
+    // each field `unset` (live consent off; only the synthetic companies connect) until scripts/verified-source-key.sh
+    // sets it. Only the API reads it; the seller's own grants live under credentials/, never here.
+    const quickBooksApp = new secretsmanager.Secret(this, 'VerifiedSourceQuickBooks', {
+      secretName: `pactlab/${config.name}/verified-sources/quickbooks`,
+      description: `Pactlab ${config.name}: Intuit app client id and secret for verified QuickBooks sources (unset: off)`,
+      encryptionKey: dataKey,
+      secretStringValue: SecretValue.unsafePlainText(JSON.stringify({ clientId: 'unset', clientSecret: 'unset', environment: 'unset' })),
+      removalPolicy: statefulRemoval,
+    });
+    // The bank feed (T-200d): Pactlab's Plaid client id and secret, `unset` until Plaid grants access and Kumar runs
+    // scripts/channel-key.sh <env> plaid. Plaid is paid per connection (Kumar's approval, 2026-11-29). Only the API reads it.
+    const plaidKeys = messagingSecret('MessagingPlaid', 'plaid', 'Plaid client id and secret for the bank feed', ['clientId', 'secret']);
     // Stripe (T-087, T-087b): the secret key and the webhook signing secret, one JSON secret, each field `unset` (billing
     // falls back as with no keys) until set (docs/runbooks/billing.md). Read by the API and the nightly reconcile task only.
     const stripeKeys = new secretsmanager.Secret(this, 'BillingStripe', {
@@ -403,6 +416,9 @@ export class PactlabCompute extends Construct {
           GOOGLE_PICKER_API_KEY: ecs.Secret.fromSecretsManager(googlePickerKey),
           GOOGLE_PROJECT_NUMBER: ecs.Secret.fromSecretsManager(googleProjectNumber),
           RENTCAST_API_KEY: ecs.Secret.fromSecretsManager(rentcastKey),
+          QUICKBOOKS_CLIENT_ID: ecs.Secret.fromSecretsManager(quickBooksApp, 'clientId'),
+          QUICKBOOKS_CLIENT_SECRET: ecs.Secret.fromSecretsManager(quickBooksApp, 'clientSecret'),
+          QUICKBOOKS_ENVIRONMENT: ecs.Secret.fromSecretsManager(quickBooksApp, 'environment'),
           VAPID_PUBLIC_KEY: ecs.Secret.fromSecretsManager(vapidKeys, 'publicKey'),
           VAPID_PRIVATE_KEY: ecs.Secret.fromSecretsManager(vapidKeys, 'privateKey'),
           VAPID_SUBJECT: ecs.Secret.fromSecretsManager(vapidKeys, 'subject'),
@@ -421,6 +437,8 @@ export class PactlabCompute extends Construct {
           LINE_LOGIN_CHANNEL_SECRET: ecs.Secret.fromSecretsManager(lineChannels, 'loginChannelSecret'),
           LINE_BASIC_ID: ecs.Secret.fromSecretsManager(lineChannels, 'basicId'),
           GOOGLE_MAPS_API_KEY: ecs.Secret.fromSecretsManager(mapsKey, 'apiKey'),
+          PLAID_CLIENT_ID: ecs.Secret.fromSecretsManager(plaidKeys, 'clientId'),
+          PLAID_SECRET: ecs.Secret.fromSecretsManager(plaidKeys, 'secret'),
           ...stripeSecrets,
         },
         stripeSecrets,
@@ -507,6 +525,8 @@ export class PactlabCompute extends Construct {
       EMAIL_FROM: service.email.from,
       SIGNUP_REQUIRES_APPROVAL: String(service.signupRequiresApproval),
       SIGNING_PROVIDER: service.signing.providers.join(','),
+      // Plaid's production host on live; its sandbox everywhere else (sandbox keys, synthetic institutions).
+      PLAID_ENVIRONMENT: config.name === 'prod' ? 'production' : 'sandbox',
       ...(service.operatorEmail ? { OPERATOR_EMAIL: service.operatorEmail } : {}),
       // Marketing (T-088): off unless the environment's config says otherwise; nurture also needs the postal address.
       MARKETING_ENABLED: service.marketing?.enabled ? 'on' : 'off',

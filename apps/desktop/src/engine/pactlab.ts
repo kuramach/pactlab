@@ -1,7 +1,10 @@
 import { chmod, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import type { PrepInvitePreview, PreparerBindingView, PreparerSession, RinseClassifyResult, RinseVisionResult } from '@pactlab/contracts';
+import type { PrepInvitePreview, PreparerBindingView, PreparerSession, QuickBooksConsentStart, RinseClassifyResult, RinseVisionResult } from '@pactlab/contracts';
 import type { AiJob, Classification, RinseAiClient } from './ai-queue';
+
+/** Intuit's consent page, the only address the QuickBooks step opens (Intuit's OpenID discovery, read 2026-11-29). */
+export const INTUIT_CONSENT_HOST = 'appcenter.intuit.com';
 
 /**
  * The desktop's Pactlab sign-in and AI rinse jobs (T-178b, ADR 0059). The preparer signs in from a prep
@@ -92,6 +95,23 @@ export class PactlabApi {
   async verifySignIn(input: { token: string; email: string; code: string; device: string }): Promise<CachedSession> {
     const session = await this.call<PreparerSession>('POST', '/v1/rinse/sign-in/verify', { ...input, trust: '30d' });
     return { origin: this.origin, email: input.email.trim().toLowerCase(), token: session.token, expiresAt: session.expiresAt, bindings: session.bindings };
+  }
+
+  /**
+   * The seller's consent at Intuit for one bound pact (T-200i, ADR 0078 §2): Intuit's page, opened in the
+   * system browser. The grant goes server to server; this app never sees a QuickBooks token. Only Intuit's own
+   * consent page is accepted, so a wrong answer can never open another address.
+   */
+  async startQuickBooks(token: string, bindingId: string): Promise<{ authorizeUrl: string; expiresAt: string }> {
+    const started = await this.call<QuickBooksConsentStart>('POST', '/v1/rinse/verified-sources/quickbooks/start', { bindingId }, token);
+    let url: URL;
+    try {
+      url = new URL(started.authorizeUrl);
+    } catch {
+      throw new PactlabApiError(502, 'QUICKBOOKS_WRONG_HOST');
+    }
+    if (url.protocol !== 'https:' || url.hostname !== INTUIT_CONSENT_HOST || url.port !== '' || url.username !== '') throw new PactlabApiError(502, 'QUICKBOOKS_WRONG_HOST');
+    return { authorizeUrl: url.toString(), expiresAt: started.expiresAt };
   }
 
   async bindings(token: string): Promise<PreparerBindingView[]> {

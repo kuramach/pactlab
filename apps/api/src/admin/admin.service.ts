@@ -221,6 +221,17 @@ export class AdminService {
     });
   }
 
+  bankAccountCap(tenant: TenantContext, organizationId: string) {
+    return this.asOperator(async () => ({ cap: await operatorOps.bankAccountCap(this.sql, tenant.userId, organizationId) }));
+  }
+
+  setBankAccountCap(tenant: TenantContext, organizationId: string, cap: number) {
+    return this.asOperator(async () => {
+      await operatorOps.setBankAccountCap(this.sql, tenant.userId, organizationId, cap);
+      return { cap };
+    });
+  }
+
   /** Platform totals for Usage & health. */
   usage(tenant: TenantContext) {
     return this.asOperator(() => operatorOps.usageTotals(this.sql, tenant.userId));
