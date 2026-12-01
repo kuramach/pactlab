@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { CtaBand } from '../../../components/cta';
 import { Icon, ModuleMark } from '../../../components/icon';
 import { PageHero, Section } from '../../../components/page-hero';
+import { SeeItConnected } from '../../../components/see-it-connected';
 import { MODULES, PILOT } from '../../../lib/content';
 import { pageMetadata } from '../../../lib/seo';
 
@@ -46,6 +47,7 @@ export default function ProductPage() {
           </div>
         </Section>
       ))}
+      <SeeItConnected locale="en" tone="white" />
       <CtaBand title={PILOT.title} body={PILOT.body} />
     </>
   );

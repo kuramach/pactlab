@@ -9,6 +9,7 @@ export const shell: Localized<typeof source> = {
     deals: '自分の案件',
     start: 'パクトを開始',
     comparables: '類似事例',
+    connections: '接続',
     reports: 'レポート',
     audit: '監査ログ',
     controls: 'パイロット設定',

@@ -90,6 +90,8 @@ describe('dev: the running application (ADR 0019)', () => {
     expect(environment['SIGNUP_REQUIRES_APPROVAL']).toBe('false');
     // Marketing (T-088): built but off, no postal address; download links point at the environment's own site.
     expect(environment['MARKETING_ENABLED']).toBe('off');
+    // Live Buildium (T-201b): off outside live.
+    expect(environment['BUILDIUM_LIVE']).toBe('off');
     expect(environment).not.toHaveProperty('MARKETING_POSTAL_ADDRESS');
     expect(environment['SITE_ORIGIN']).toBe('https://dev.pactlab.ai');
     expect(Object.keys(environment).some((name) => /PASSWORD|SECRET/.test(name))).toBe(false);

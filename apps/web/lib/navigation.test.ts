@@ -7,8 +7,8 @@ const icons = (permissions: Parameters<typeof visibleSections>[0]) =>
 
 describe('main menu', () => {
   it('always offers Home and My deals', () => {
-    expect(icons(new Set())).toEqual(['home', 'deals', 'start', 'comparables', 'reports', 'api', 'claude']);
-    expect(icons(permissionsForDealRole('TARGET_CONTRIBUTOR'))).toEqual(['home', 'deals', 'start', 'comparables', 'reports', 'api', 'claude']);
+    expect(icons(new Set())).toEqual(['home', 'deals', 'start', 'comparables', 'connections', 'reports', 'api', 'claude']);
+    expect(icons(permissionsForDealRole('TARGET_CONTRIBUTOR'))).toEqual(['home', 'deals', 'start', 'comparables', 'connections', 'reports', 'api', 'claude']);
   });
 
   it('shows organization pages to administrators only', () => {
@@ -17,6 +17,7 @@ describe('main menu', () => {
       'deals',
       'start',
       'comparables',
+      'connections',
       'reports',
       'audit',
       'controls',
@@ -30,6 +31,12 @@ describe('main menu', () => {
     const member = permissionsForOrganizationRole('MEMBER');
     expect(visibleSections(member).find((section) => section.id === 'developers')?.items.map((item) => item.href)).toEqual(['/developers/api', '/developers/mcp']);
     expect(visibleSections(member, undefined, true).some((section) => section.id === 'developers')).toBe(false);
+  });
+
+  it('offers Connections to members, not to guests (T-202)', () => {
+    const member = permissionsForOrganizationRole('MEMBER');
+    expect(visibleSections(member).flatMap((section) => section.items.map((item) => item.href))).toContain('/connections');
+    expect(visibleSections(member, undefined, true).flatMap((section) => section.items.map((item) => item.href))).not.toContain('/connections');
   });
 
   it('shows the admin console to platform operators only', () => {

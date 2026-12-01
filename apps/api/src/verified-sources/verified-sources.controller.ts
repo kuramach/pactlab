@@ -1,5 +1,6 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query } from '@nestjs/common';
 import {
+  connectPropertyManagementBodySchema,
   completeBankLinkBodySchema,
   connectBankBodySchema,
   startBankLinkBodySchema,
@@ -23,6 +24,7 @@ import {
   recordNdaBodySchema,
   verifiedSourceConnectionParamsSchema,
   verifiedSourceParamsSchema,
+  type ConnectPropertyManagementBody,
   type ConnectHubSpotBody,
   type ConnectNetSuiteBody,
   type ConnectQuickBooksBody,
@@ -73,6 +75,18 @@ export class VerifiedSourcesController {
     @Body(new ZodValidationPipe(connectQuickBooksBodySchema)) body: ConnectQuickBooksBody,
   ) {
     return this.service.connect(tenant, params.dealId, body, requestId);
+  }
+
+  /** A property-management system (T-201): Buildium's synthetic accounts until the live adapter is verified. */
+  @Post('buildium')
+  @HttpCode(201)
+  connectBuildium(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceParamsSchema)) params: DealParams,
+    @Body(new ZodValidationPipe(connectPropertyManagementBodySchema)) body: ConnectPropertyManagementBody,
+  ) {
+    return this.service.connectPropertyManagement(tenant, params.dealId, body, requestId);
   }
 
   /** A synthetic Xero organisation (T-200e); live Xero consent is T-200j. */
@@ -258,6 +272,15 @@ export class VerifiedSourcesController {
     @Query(new ZodValidationPipe(disclosureQuerySchema)) query: DisclosureQuery,
   ) {
     return this.service.disclosure(tenant, params.dealId, params.connectionId, query, requestId);
+  }
+
+  @Get(':connectionId/property-disclosure')
+  propertyDisclosure(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(verifiedSourceConnectionParamsSchema)) params: ConnectionParams,
+  ) {
+    return this.service.propertyDisclosure(tenant, params.dealId, params.connectionId, requestId);
   }
 
   @Post(':connectionId/releases')

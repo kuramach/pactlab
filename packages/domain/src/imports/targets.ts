@@ -78,6 +78,14 @@ export const IMPORT_TARGETS = [
   'ENERGY_LEASES',
   'ENERGY_PRODUCTION',
   'ENERGY_LIABILITIES',
+  'LAW_OFFICES',
+  'LAW_ENTITY_MAP',
+  'LAW_MATTER_BILLING',
+  'LAW_AGEING',
+  'LAW_PANEL_RATES',
+  'LAW_PARTNERS',
+  'LAW_CONFLICTS',
+  'LAW_TRUST_RECONCILIATIONS',
   'REGULATORY_FOOTPRINT',
   'REMEDY_PACKAGE',
   'FINANCIAL_PNL',
@@ -1895,6 +1903,192 @@ export const REMEDY_PACKAGE: TargetDefinition = {
   ],
 };
 
+/**
+ * Law firm (T-209): the firm's offices and the state each is in. The ownership regime is read from the state
+ * (standard prohibition, Arizona's alternative business structures, Utah's regulatory sandbox); lawyers are a count.
+ */
+export const LAW_OFFICES: TargetDefinition = {
+  target: 'LAW_OFFICES',
+  label: 'Office register',
+  fileName: 'office-register.csv',
+  people: 'AGGREGATE',
+  refusesPeopleColumns: true,
+  evidenceType: 'law.office',
+  recordIdField: 'office',
+  observedAtFields: [],
+  fields: [
+    { name: 'office', label: 'Office', kind: 'text', required: true, hint: 'The office, e.g. Phoenix.' },
+    { name: 'state', label: 'State', kind: 'code', required: true, hint: 'The US state or district code, e.g. AZ, CA, DC.' },
+    { name: 'lawyers', label: 'Lawyers', kind: 'decimal', required: true, hint: 'Lawyers practising from the office (a count).' },
+    { name: 'annual_fees', label: 'Annual fees', kind: 'money', required: false, hint: `Fees billed from the office in the latest year. ${IN_BASE_CURRENCY}` },
+  ],
+};
+
+/**
+ * Law firm (T-209): the two-entity map. In most states only lawyers may own a practice, so a platform deal runs
+ * through a management services organization (MSO) that owns everything except the practice, beside a
+ * lawyer-owned professional entity (PC). One row per item — fee revenue, staff by role, contracts, assets, bank
+ * accounts — and the entity it sits in. Staff are counts by role, never people.
+ */
+export const LAW_ENTITY_MAP: TargetDefinition = {
+  target: 'LAW_ENTITY_MAP',
+  label: 'Two-entity map (MSO and practice)',
+  fileName: 'entity-map.csv',
+  people: 'AGGREGATE',
+  refusesPeopleColumns: true,
+  evidenceType: 'law.entity_item',
+  recordIdField: 'item',
+  observedAtFields: [],
+  fields: [
+    { name: 'item', label: 'Item', kind: 'text', required: true, hint: 'What it is, e.g. "Legal fee revenue — Phoenix" or "Associate attorneys".' },
+    { name: 'kind', label: 'Kind', kind: 'code', required: true, hint: 'legal_fees, lawyer_staff, client_trust_account, client_files, nonlawyer_staff, lease, technology, vendor_contract, management_fee or other.' },
+    { name: 'entity', label: 'Entity', kind: 'code', required: true, hint: 'MSO (the management company) or PC (the lawyer-owned practice).' },
+    { name: 'office', label: 'Office', kind: 'text', required: false, hint: 'The office from the office register; blank means firm-wide.' },
+    { name: 'annual_amount', label: 'Annual amount', kind: 'money', required: false, hint: `Revenue or cost a year, where the item has one. ${IN_BASE_CURRENCY}` },
+    { name: 'headcount', label: 'Headcount', kind: 'decimal', required: false, hint: 'For staff rows: how many (a count, never names).' },
+  ],
+};
+
+/**
+ * Law firm (T-209): fees by month, client, fee arrangement and originating partner — the standard value of the
+ * time worked, the amounts billed and collected. Originators appear only by pseudonymous reference (e.g. O-01).
+ * `panel` marks work billed under an insurance carrier's panel arrangement. Realization, collection, fee mix,
+ * origination and carrier concentration are recomputed from these rows.
+ */
+export const LAW_MATTER_BILLING: TargetDefinition = {
+  target: 'LAW_MATTER_BILLING',
+  label: 'Fees by client and originator',
+  fileName: 'matter-billing.csv',
+  people: 'PSEUDONYMOUS',
+  refusesPeopleColumns: true,
+  evidenceType: 'law.billing_month',
+  recordIdField: 'month',
+  recordIdFields: ['month', 'client', 'fee_arrangement', 'originator'],
+  observedAtFields: [],
+  fields: [
+    { name: 'month', label: 'Month', kind: 'text', required: true, hint: 'YYYY-MM.' },
+    { name: 'client', label: 'Client', kind: 'text', required: true, hint: 'The client billed; for insurance defence, the carrier.' },
+    { name: 'fee_arrangement', label: 'Fee arrangement', kind: 'code', required: true, hint: 'hourly, contingency, flat or subscription.' },
+    { name: 'originator', label: 'Originating partner reference', kind: 'text', required: true, hint: 'A pseudonymous reference such as O-01 — never a name, email or pay.' },
+    { name: 'panel', label: 'Carrier panel', kind: 'code', required: false, hint: 'yes when billed under an insurance carrier\'s panel arrangement.' },
+    { name: 'standard_value', label: 'Standard value', kind: 'money', required: true, hint: `Time worked at the firm's standard rates (contingency matters: the time recorded). ${IN_BASE_CURRENCY}` },
+    { name: 'billed', label: 'Billed', kind: 'money', required: true, hint: `Fees invoiced. ${IN_BASE_CURRENCY}` },
+    { name: 'collected', label: 'Collected', kind: 'money', required: false, hint: `Cash received against those fees. ${IN_BASE_CURRENCY}` },
+  ],
+};
+
+/** Law firm (T-209): unbilled work in progress and receivables by age band, at each report date (usually each year end). */
+export const LAW_AGEING: TargetDefinition = {
+  target: 'LAW_AGEING',
+  label: 'WIP, unbilled and receivables ageing',
+  fileName: 'wip-ar-ageing.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'law.ageing_band',
+  recordIdField: 'as_of',
+  recordIdFields: ['as_of', 'ledger', 'band'],
+  observedAtFields: [],
+  fields: [
+    { name: 'as_of', label: 'Report date', kind: 'date', required: true, hint: 'YYYY-MM-DD.' },
+    { name: 'ledger', label: 'Ledger', kind: 'code', required: true, hint: 'wip (unbilled time and costs) or ar (billed receivables).' },
+    { name: 'band', label: 'Age band', kind: 'code', required: true, hint: '0-30, 31-60, 61-90, 91-180 or 181+ days.' },
+    { name: 'amount', label: 'Balance', kind: 'money', required: true, hint: IN_BASE_CURRENCY },
+  ],
+};
+
+/** Law firm (T-209): the hourly rates each insurance carrier's panel pays, by year and timekeeper level. */
+export const LAW_PANEL_RATES: TargetDefinition = {
+  target: 'LAW_PANEL_RATES',
+  label: 'Carrier panel rates',
+  fileName: 'panel-rates.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'law.panel_rate',
+  recordIdField: 'year',
+  recordIdFields: ['year', 'carrier', 'timekeeper'],
+  observedAtFields: [],
+  fields: [
+    { name: 'year', label: 'Year', kind: 'text', required: true, hint: 'YYYY.' },
+    { name: 'carrier', label: 'Carrier', kind: 'text', required: true, hint: 'The insurance carrier whose panel sets the rate.' },
+    { name: 'timekeeper', label: 'Timekeeper level', kind: 'code', required: true, hint: 'partner, associate or paralegal — a level, never a person.' },
+    { name: 'hourly_rate', label: 'Hourly rate', kind: 'money', required: true, hint: IN_BASE_CURRENCY },
+  ],
+};
+
+/**
+ * Law firm (T-209): the partner register, by pseudonymous reference — age and tenure, what binds each partner to
+ * the platform (MSO equity, a compensation guarantee's years, a non-compete), bar status and public discipline.
+ * Never a name, bar number or pay.
+ */
+export const LAW_PARTNERS: TargetDefinition = {
+  target: 'LAW_PARTNERS',
+  label: 'Partner register',
+  fileName: 'partner-register.csv',
+  people: 'PSEUDONYMOUS',
+  refusesPeopleColumns: true,
+  evidenceType: 'law.partner',
+  recordIdField: 'partner_ref',
+  observedAtFields: [],
+  fields: [
+    { name: 'partner_ref', label: 'Partner reference', kind: 'text', required: true, hint: 'The pseudonymous reference used in the billing export, e.g. O-01.' },
+    { name: 'age', label: 'Age', kind: 'decimal', required: false, hint: 'In whole years.' },
+    { name: 'tenure_years', label: 'Tenure (years)', kind: 'decimal', required: false, hint: 'Years at the firm.' },
+    { name: 'mso_equity', label: 'MSO equity', kind: 'code', required: false, hint: 'yes when the partner holds or is granted equity in the MSO.' },
+    { name: 'guarantee_years', label: 'Compensation guarantee (years)', kind: 'decimal', required: false, hint: 'Years of guaranteed compensation after closing; 0 for none. The amount is never a column.' },
+    { name: 'non_compete', label: 'Non-compete', kind: 'code', required: false, hint: 'yes when the partner has signed a non-compete or non-solicitation covenant.' },
+    { name: 'bar_status', label: 'Bar status', kind: 'code', required: false, hint: 'active, inactive or suspended, as the state bar records it.' },
+    { name: 'discipline', label: 'Public discipline', kind: 'text', required: false, hint: 'none, or the public discipline on record and its year.' },
+  ],
+};
+
+/**
+ * Law firm (T-209): the conflicts-check record — the target's clients screened against the platform's. One row
+ * per hit, with how it relates and how it was resolved. The record itself is the evidence.
+ */
+export const LAW_CONFLICTS: TargetDefinition = {
+  target: 'LAW_CONFLICTS',
+  label: 'Conflicts check',
+  fileName: 'conflicts-check.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'law.conflict_hit',
+  recordIdField: 'hit_id',
+  observedAtFields: ['checked_on'],
+  fields: [
+    { name: 'hit_id', label: 'Hit id', kind: 'text', required: true, hint: 'The conflicts system\'s reference for the hit.' },
+    { name: 'checked_on', label: 'Checked on', kind: 'date', required: true, hint: 'YYYY-MM-DD.' },
+    { name: 'target_client', label: 'Target client', kind: 'text', required: true, hint: 'The target firm\'s client (a business or carrier).' },
+    { name: 'platform_client', label: 'Platform client', kind: 'text', required: true, hint: 'The platform\'s existing client it matched.' },
+    { name: 'relation', label: 'Relation', kind: 'code', required: true, hint: 'adverse (the target acts against the platform client), same_party or related.' },
+    { name: 'matter_status', label: 'Matter status', kind: 'code', required: true, hint: 'open or closed.' },
+    { name: 'resolution', label: 'Resolution', kind: 'code', required: true, hint: 'cleared, waiver (informed consent on file) or unresolved.' },
+  ],
+};
+
+/**
+ * Law firm (T-209): client trust (IOLTA) account reconciliations by month — the bank balance, the trust book
+ * balance and the total of the client ledgers, and when the three-way reconciliation was done. No client is named.
+ */
+export const LAW_TRUST_RECONCILIATIONS: TargetDefinition = {
+  target: 'LAW_TRUST_RECONCILIATIONS',
+  label: 'Trust account reconciliations',
+  fileName: 'trust-reconciliations.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'law.trust_reconciliation',
+  recordIdField: 'month',
+  recordIdFields: ['month', 'account'],
+  observedAtFields: [],
+  fields: [
+    { name: 'month', label: 'Month', kind: 'text', required: true, hint: 'YYYY-MM.' },
+    { name: 'account', label: 'Trust account', kind: 'text', required: true, hint: 'The account\'s label, e.g. IOLTA-1 — never its number.' },
+    { name: 'bank_balance', label: 'Bank balance', kind: 'money', required: true, hint: `Month-end bank statement balance. ${IN_BASE_CURRENCY}` },
+    { name: 'book_balance', label: 'Trust book balance', kind: 'money', required: true, hint: `Month-end trust journal balance. ${IN_BASE_CURRENCY}` },
+    { name: 'client_ledgers', label: 'Client ledgers total', kind: 'money', required: true, hint: `Σ the individual client ledgers. ${IN_BASE_CURRENCY}` },
+    { name: 'reconciled_on', label: 'Reconciled on', kind: 'date', required: false, hint: 'When the three-way reconciliation was done; blank when it was not.' },
+  ],
+};
+
 /** Imports every pack offers when its regulatory screen runs at full depth (T-091). */
 /**
  * A profit and loss statement, line by line (Kumar, 2026-11-21): every pact can import one, whatever
@@ -2000,6 +2194,14 @@ export const IMPORT_TARGET_DEFINITIONS: Readonly<Record<ImportTarget, TargetDefi
   ENERGY_LEASES,
   ENERGY_PRODUCTION,
   ENERGY_LIABILITIES,
+  LAW_OFFICES,
+  LAW_ENTITY_MAP,
+  LAW_MATTER_BILLING,
+  LAW_AGEING,
+  LAW_PANEL_RATES,
+  LAW_PARTNERS,
+  LAW_CONFLICTS,
+  LAW_TRUST_RECONCILIATIONS,
   REGULATORY_FOOTPRINT,
   REMEDY_PACKAGE,
   FINANCIAL_PNL,

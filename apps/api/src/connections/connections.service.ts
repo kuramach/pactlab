@@ -45,6 +45,7 @@ import { GITHUB_FIXTURES, JIRA_FIXTURES } from '@pactlab/connectors';
 import { PROVIDER_DEPENDENCIES, type ProviderDependencies } from './provider-dependencies';
 import type { EvidenceSample } from './adapters/evidence-sample';
 import type { ConnectGitHubCommand, ConnectJiraCommand, ConnectMcpCommand, CreateConnectionCommand, SetLookbackCommand, SetModeCommand } from './connections.schemas';
+import { assertNotFixtureOnly } from './fixture-only';
 
 export interface ConnectionView {
   id: string;
@@ -159,6 +160,8 @@ export class ConnectionsService {
 
   /** Operators can switch live provider connections off per organization (T-072 flags). */
   private async requireLiveConnectors(tenant: TenantContext): Promise<void> {
+    // A demo organization is fixture-only, whatever its flags (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     const flags = await operatorOps.organizationFlags(prismaExecutor(this.prisma), tenant.organizationId, tenant.userId);
     if (!flags.liveConnectors) throw new ForbiddenException({ code: 'LIVE_CONNECTORS_OFF', message: 'Live connections are switched off for this organization' });
   }
@@ -635,6 +638,8 @@ export class ConnectionsService {
     });
     const connection = await this.load(tenant, dealId, connectionId);
     this.assertConnectionAccess(role, connection);
+    // A live connection in a demo organization never syncs (T-202); none can be made, this is belt and braces.
+    if (connection.mode === 'LIVE') await assertNotFixtureOnly(this.prisma, tenant);
     const adapter = resolveAdapter(connection, this.providers);
     if (!adapter || connection.status !== 'ACTIVE') throw new ConflictException();
 

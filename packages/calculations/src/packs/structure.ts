@@ -2,7 +2,7 @@ import { MAX_CITED, type PackRule, type PackRuleEvidence, type PackRuleProposal 
 
 /**
  * Two-entity structure evidence (T-210), for any pack whose buyer cannot own the licensed practice: a DSO beside
- * a dentist-owned practice, an MSO beside a lawyer-owned firm (T-209 reuses it). The structure register says
+ * a dentist-owned practice, an MSO beside a lawyer-owned firm (T-209 moves onto it in T-210c). The structure register says
  * which entity holds each asset, contract, staff group, economic flow and the services agreement between them;
  * the ownership regime register says, per state and as counsel states it, whether lay ownership is permitted,
  * what only the licensed entity may hold and whether fee splitting is restricted. Pactlab never decides what a
@@ -29,7 +29,7 @@ export interface StructureItem {
   readonly notes: string;
 }
 
-export interface OwnershipRegime {
+export interface StateOwnershipRegime {
   readonly id: string;
   readonly state: string;
   readonly regulator: string;
@@ -70,8 +70,8 @@ export function structureItems(evidence: readonly PackRuleEvidence[]): Structure
     .sort((a, b) => a.ref.localeCompare(b.ref));
 }
 
-export function ownershipRegimes(evidence: readonly PackRuleEvidence[]): Map<string, OwnershipRegime> {
-  const regimes = new Map<string, OwnershipRegime>();
+export function ownershipRegimes(evidence: readonly PackRuleEvidence[]): Map<string, StateOwnershipRegime> {
+  const regimes = new Map<string, StateOwnershipRegime>();
   for (const row of evidence.filter((entry) => entry.evidenceType === STRUCTURE_REGIME && text(entry, 'state'))) {
     regimes.set(stateKey(text(row, 'state')), {
       id: row.id,
@@ -95,8 +95,8 @@ export function structureSides(evidence: readonly PackRuleEvidence[]): { managem
   return { management: items.filter((item) => item.heldBy === 'MANAGEMENT'), licensed: items.filter((item) => item.heldBy === 'LICENSED'), unread: items.filter((item) => item.heldBy === null) };
 }
 
-const regimeWords = (regime: OwnershipRegime) => `${regime.regulator || 'the regulator'}; ${regime.source || 'no source given'}`;
-const reserved = (regime: OwnershipRegime, item: StructureItem) => regime.licensedOnly.includes(item.kind) || (item.kind === 'ownership' && regime.layOwnership === 'PROHIBITED');
+const regimeWords = (regime: StateOwnershipRegime) => `${regime.regulator || 'the regulator'}; ${regime.source || 'no source given'}`;
+const reserved = (regime: StateOwnershipRegime, item: StructureItem) => regime.licensedOnly.includes(item.kind) || (item.kind === 'ownership' && regime.layOwnership === 'PROHIBITED');
 
 /**
  * `structure-across-the-line`: an item the services company holds in a state whose regime, as counsel states it,
@@ -116,7 +116,7 @@ export const STRUCTURE_ACROSS_THE_LINE: PackRule = {
     });
     const states = [...new Set(crossed.map((item) => stateKey(item.state)))].sort();
     return states.map((key): PackRuleProposal => {
-      const regime = regimes.get(key) as OwnershipRegime;
+      const regime = regimes.get(key) as StateOwnershipRegime;
       const items = crossed.filter((item) => stateKey(item.state) === key);
       return {
         key: `${key}:${items.map((item) => item.ref).join(',')}`,

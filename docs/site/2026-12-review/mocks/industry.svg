@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1900" viewBox="0 0 1440 1900" font-family="Manrope, Inter, system-ui, sans-serif">
+  <title>Mock: proposed industry page, Multifamily (T-214)</title>
+  <rect width="1440" height="1900" fill="#fff"/>
+  <rect width="1440" height="72" fill="#fff"/><line x1="0" y1="72" x2="1440" y2="72" stroke="#081127" stroke-opacity="0.1"/>
+  <text x="120" y="45" font-size="22" font-weight="800" fill="#081127">pactlab</text>
+  <g font-size="15" font-weight="600" fill="#081127" fill-opacity="0.75"><text x="470" y="42">Product ▾</text><text x="575" y="42" fill="#4b55c8" fill-opacity="1">Industries ▾</text><text x="695" y="42">Pricing</text><text x="775" y="42">Security</text><text x="865" y="42">Resources ▾</text></g>
+  <rect x="1200" y="18" width="120" height="38" rx="8" fill="#081127"/><text x="1260" y="42" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">Book a demo</text>
+  <text x="120" y="110" font-size="13" fill="#64748b">Industries / Real estate / Multifamily</text>
+
+  <!-- Hero: one sentence of value, the three checks, two actions -->
+  <text x="120" y="190" font-size="48" font-weight="800" fill="#081127">Know the real NOI before</text>
+  <text x="120" y="248" font-size="48" font-weight="800" fill="#081127">you bid on the building.</text>
+  <text x="120" y="298" font-size="20" fill="#334155">Pactlab reads the rent roll, five years of operating statements and the leases,</text>
+  <text x="120" y="326" font-size="20" fill="#334155">and shows where the seller's NOI and occupancy don't match the records.</text>
+  <rect x="120" y="360" width="200" height="52" rx="10" fill="#081127"/><text x="220" y="393" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">Try the sample deal</text>
+  <text x="350" y="393" font-size="17" font-weight="700" fill="#4b55c8">Book a demo →</text>
+  <rect x="880" y="140" width="440" height="300" rx="16" fill="#f8faff" stroke="#081127" stroke-opacity="0.1"/>
+  <text x="904" y="180" font-size="14" font-weight="800" fill="#081127">Occupancy, FY2022–FY2026</text>
+  <polyline points="910,230 1010,240 1110,262 1210,290 1300,318" fill="none" stroke="#6978ff" stroke-width="4"/>
+  <g font-size="12" fill="#64748b"><text x="904" y="225">95%</text><text x="1270" y="340">88.5%</text></g>
+  <text x="904" y="380" font-size="13" fill="#081127">Draft finding: occupancy down 6.5 points in five years</text>
+  <text x="904" y="402" font-size="12" fill="#64748b">Cites 60 months of the occupancy export</text>
+  <text x="880" y="460" font-size="12" fill="#64748b">Real product chart from the synthetic demo (replaces the illustration)</text>
+
+  <!-- What we check: a short table instead of three card grids -->
+  <text x="120" y="540" font-size="30" font-weight="800" fill="#081127">What Pactlab checks</text>
+  <g font-size="15">
+    <rect x="120" y="566" width="1200" height="48" fill="#081127"/>
+    <g fill="#fff" font-weight="700"><text x="140" y="597">You import</text><text x="520" y="597">Pactlab checks</text><text x="960" y="597">If it fails</text></g>
+    <g fill="#081127">
+      <rect x="120" y="614" width="1200" height="56" fill="#f8faff"/>
+      <text x="140" y="648">Rent roll</text><text x="520" y="648">In-place rent against the leases and the market</text><text x="960" y="648">Loss to lease shown as upside, never price</text>
+      <text x="140" y="704">Five years of operating statements</text><text x="520" y="704">NOI trend, expenses outgrowing rent, one-off spikes</text><text x="960" y="704">Draft finding that lowers price</text>
+      <rect x="120" y="726" width="1200" height="56" fill="#f8faff"/>
+      <text x="140" y="760">Occupancy history</text><text x="520" y="760">Erosion and the low point by year</text><text x="960" y="760">Draft finding, cited to the months</text>
+      <text x="140" y="816">Delinquency and inspections</text><text x="520" y="816">Arrears by building; repairs against the capex plan</text><text x="960" y="816">Remediation priced at the estimate</text>
+    </g>
+  </g>
+  <text x="120" y="860" font-size="14" fill="#64748b">Every row a person accepts or rejects. Nothing is decided by the model.</text>
+
+  <!-- Example finding -->
+  <rect y="900" width="1440" height="380" fill="#081127"/>
+  <text x="120" y="970" font-size="30" font-weight="800" fill="#fff">An example finding</text>
+  <rect x="120" y="1000" width="760" height="230" rx="16" fill="#fff"/>
+  <text x="148" y="1044" font-size="18" font-weight="800" fill="#081127">Memorandum NOI is 7% above the T-12</text>
+  <text x="148" y="1078" font-size="15" fill="#334155">The offering memorandum states NOI of $2.84M. The trailing</text>
+  <text x="148" y="1102" font-size="15" fill="#334155">twelve months of operating statements sum to $2.65M.</text>
+  <g font-size="13" fill="#4b55c8" font-weight="700"><text x="148" y="1150">Memorandum, p. 4 ↗</text><text x="320" y="1150">Operating statement, 12 rows ↗</text></g>
+  <rect x="148" y="1172" width="150" height="34" rx="8" fill="#f8faff"/><text x="223" y="1194" font-size="13" font-weight="700" fill="#081127" text-anchor="middle">Value on the T-12</text>
+  <text x="940" y="1060" font-size="16" fill="#fff" fill-opacity="0.85">Each finding cites the page or the</text>
+  <text x="940" y="1086" font-size="16" fill="#fff" fill-opacity="0.85">rows it rests on. A reviewer opens</text>
+  <text x="940" y="1112" font-size="16" fill="#fff" fill-opacity="0.85">the source in one click.</text>
+
+  <!-- Valuation, one line -->
+  <text x="120" y="1360" font-size="30" font-weight="800" fill="#081127">Valued on NOI and a cap rate you set</text>
+  <text x="120" y="1400" font-size="18" fill="#334155">Accepted findings move the price through the purchase-price bridge. Upside is recorded, never added.</text>
+
+  <!-- FAQ, collapsed -->
+  <text x="120" y="1480" font-size="30" font-weight="800" fill="#081127">Questions</text>
+  <g font-size="16" fill="#081127">
+    <line x1="120" y1="1504" x2="1320" y2="1504" stroke="#081127" stroke-opacity="0.12"/><text x="120" y="1536">What if the seller has only two years of statements?</text><text x="1300" y="1536">+</text>
+    <line x1="120" y1="1556" x2="1320" y2="1556" stroke="#081127" stroke-opacity="0.12"/><text x="120" y="1588">Which property-management systems can it read?</text><text x="1300" y="1588">+</text>
+    <line x1="120" y1="1608" x2="1320" y2="1608" stroke="#081127" stroke-opacity="0.12"/><text x="120" y="1640">Do tenants' names leave the seller's control?</text><text x="1300" y="1640">+</text>
+  </g>
+  <rect y="1700" width="1440" height="200" fill="#f8faff"/>
+  <text x="720" y="1780" font-size="30" font-weight="800" fill="#081127" text-anchor="middle">Run the sample multifamily deal.</text>
+  <rect x="540" y="1810" width="200" height="52" rx="10" fill="#081127"/><text x="640" y="1843" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">Try the sample deal</text>
+  <text x="770" y="1843" font-size="17" font-weight="700" fill="#4b55c8">Book a demo →</text>
+</svg>

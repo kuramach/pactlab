@@ -404,4 +404,52 @@ export const industries: Catalog['industries'] = {
       { title: 'Une vue investisseur publiée', body: 'Un instantané figé de ce que vous choisissez de partager ; les side letters et les autres investisseurs n’y entrent jamais.' },
     ],
   },
+  'law-firm': {
+    name: 'Cabinets d’avocats',
+    summary: 'Un cabinet racheté par une plateforme adossée au capital-investissement via une société de gestion, où la preuve commence par la question de savoir qui peut détenir le cabinet.',
+    dealShape: 'Des plateformes de capital-investissement qui investissent dans des cabinets via une management services organization aux côtés d’une structure détenue par les avocats, puis croissent par acquisitions.',
+    questions: [
+      'Chaque honoraire, chaque avocat et chaque compte client est-il du côté du cabinet là où l’État l’exige ?',
+      'Le chiffre d’affaires publié progresse-t-il alors que chaque heure de travail facture moins ?',
+      'Quelle part du travail deux apporteurs d’affaires amènent-ils, et qu’est-ce qui les retient au-delà d’une clause de non-concurrence ?',
+      'La cible agit-elle contre des clients existants de la plateforme ?',
+      'Les comptes de tiers sont-ils rapprochés chaque mois, et existe-t-il une garantie subséquente pour le travail passé ?',
+    ],
+    transfers: [
+      {
+        title: 'Concentration',
+        body: 'Honoraires par client, par panel d’assureur et par associé apporteur, à partir de l’export des honoraires.',
+      },
+      {
+        title: 'Revue des contrats',
+        body: 'La convention de services de gestion et la police de responsabilité civile professionnelle, citées à la page.',
+      },
+      {
+        title: 'Le compte de résultat sur toutes les années',
+        body: 'Chiffre d’affaires, marges et ratios avocats, personnel, assurance et locaux, année par année, à partir des états importés.',
+      },
+    ],
+    adds: [
+      {
+        title: 'La structure à deux entités',
+        body: 'Quels actifs, contrats, effectifs et revenus relèvent de la MSO et lesquels du cabinet, au regard du régime de l’État de chaque bureau.',
+      },
+      {
+        title: 'Réalisation et recouvrement par année',
+        body: 'Recalculés à partir de l’export des honoraires, avec la répartition des honoraires et les tarifs des panels d’assureurs, les lignes de chaque année citées.',
+      },
+      {
+        title: 'Les apporteurs et ce qui les retient',
+        body: 'L’apport par associé, avec l’âge et l’ancienneté, lu au regard des parts dans la MSO et des garanties plutôt que des clauses.',
+      },
+      {
+        title: 'Les conflits avant la clôture',
+        body: 'Le registre de vérification des conflits face aux clients de la plateforme, chaque dossier adverse ouvert étant rédigé.',
+      },
+      {
+        title: 'Comptes de tiers, assurance et ordre',
+        body: 'Rapprochements à trois sources mois par mois, garantie subséquente de la police et situation ordinale de chaque associé.',
+      },
+    ],
+  },
 };

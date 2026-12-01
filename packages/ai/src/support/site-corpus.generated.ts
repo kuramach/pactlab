@@ -260,6 +260,14 @@ export const SITE_CORPUS: readonly HelpArticle[] = [
     "locale": "en"
   },
   {
+    "id": "guide:compare-excel-and-copilot",
+    "kind": "GUIDE",
+    "title": "Pactlab compared with Excel and Copilot",
+    "url": "https://pactlab.ai/compare/excel-and-copilot/",
+    "text": "Most deal teams model in Excel, and many now use Copilot inside it. Pactlab does not replace the workbook. It works earlier: it reads the evidence, tests what the seller claims, and prices the accepted findings into scenarios, so the numbers a team models on have been checked first.\nStarting point: Evidence read from the source systems and documents; every figure traces to a document and page or a verified pull.\nChecking the claims: A claims register records each management claim as confirmed, contradicted or unverified, with the source of both sides.\nThe AI: AI drafts findings that a named reviewer must accept; a finding without a resolvable citation to the deal’s own evidence cannot be accepted. ARR and valuation are deterministic code, never model output.\nErrors and versions: Versioned assumptions, one record per pact and an audit trail of who decided what.\nConfidentiality: Per-pact roles, with buyer and seller confidential layers enforced on the server.\nOutput: Findings, the claims register, valuation scenarios, proposed deal terms and a closing checklist.\nThe honest row: Pactlab is another tool to adopt. Its case is that it makes the workbook trustworthy, not that it replaces it.\nBetter together: Pactlab reads spreadsheets as evidence through guided imports, and prices accepted findings into scenarios, so the team works from tested inputs rather than the seller’s raw claims keyed in by hand.\nKeep Excel and Copilot for modelling. Add Pactlab to establish which numbers the evidence supports, what the seller’s claims survive, and what each accepted finding does to the price — with a person signing off each step.",
+    "locale": "en"
+  },
+  {
     "id": "industry:software-saas",
     "kind": "INDUSTRY",
     "title": "Software and SaaS in Pactlab",
