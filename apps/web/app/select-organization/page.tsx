@@ -10,6 +10,7 @@ import {
 } from '@pactlab/ui';
 import { redirect } from 'next/navigation';
 import { organizationLoginPath, organizationStep, safeReturnTo } from '../../lib/auth-flow';
+import { getI18n } from '../../lib/i18n/server';
 import { getMe } from '../../lib/session';
 import { signOut } from '../_actions/sign-out';
 import { chooseGuestPact, chooseOrganization } from './actions';
@@ -17,11 +18,11 @@ import { chooseGuestPact, chooseOrganization } from './actions';
 // Per-user data: never prerender.
 export const dynamic = 'force-dynamic';
 
-function SignOut() {
+function SignOut({ label }: { label: string }) {
   return (
     <form action={signOut}>
       <Button variant="link" size="sm" type="submit">
-        Sign out
+        {label}
       </Button>
     </form>
   );
@@ -39,20 +40,21 @@ export default async function SelectOrganizationPage({
   searchParams: Promise<{ returnTo?: string | string[] }>;
 }) {
   const returnTo = safeReturnTo((await searchParams).returnTo);
+  const t = await getI18n();
+  const c = t.m.auth.selectOrganization;
+  const signOutLabel = t.m.auth.signOut;
   const me = await getMe();
   if (me.kind !== 'ok') {
     return (
       <AuthFrame>
         <div className="flex flex-col items-center gap-4 text-center">
         <EmptyState
-          title={me.kind === 'signed-out' ? 'No Pactlab account' : 'Something went wrong'}
+          title={me.kind === 'signed-out' ? c.noAccountTitle : c.wrongTitle}
           description={
-            me.kind === 'signed-out'
-              ? 'You signed in, but no Pactlab account is linked to this identity.'
-              : 'Your organizations could not be loaded. Try again shortly.'
+            me.kind === 'signed-out' ? c.noAccountDescription : c.wrongDescription
           }
         />
-        <SignOut />
+        <SignOut label={signOutLabel} />
         </div>
       </AuthFrame>
     );
@@ -69,10 +71,10 @@ export default async function SelectOrganizationPage({
       <AuthFrame>
         <div className="flex flex-col items-center gap-4 text-center">
         <EmptyState
-          title="No organization membership"
-          description="Ask an organization administrator to invite you."
+          title={c.noMembershipTitle}
+          description={c.noMembershipDescription}
         />
-        <SignOut />
+        <SignOut label={signOutLabel} />
         </div>
       </AuthFrame>
     );
@@ -82,8 +84,8 @@ export default async function SelectOrganizationPage({
     <AuthFrame>
       <Card className="w-full shadow-xl shadow-navy/10">
         <CardHeader>
-          <CardTitle>Choose an organization</CardTitle>
-          <CardDescription>Signed in as {me.data.user.displayName}.</CardDescription>
+          <CardTitle>{c.title}</CardTitle>
+          <CardDescription>{t.fill(c.signedInAs, { name: me.data.user.displayName })}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           {choices.map((organization) => (
@@ -100,7 +102,7 @@ export default async function SelectOrganizationPage({
           ))}
           {guestPacts.length > 0 ? (
             <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3">
-              <p className="text-sm font-semibold">Pacts shared with you</p>
+              <p className="text-sm font-semibold">{c.sharedPacts}</p>
               {guestPacts.map((pact) => (
                 <form key={`${pact.organizationId}:${pact.dealId}`} action={chooseGuestPact}>
                   <input type="hidden" name="organizationId" value={pact.organizationId} />
@@ -113,7 +115,7 @@ export default async function SelectOrganizationPage({
               ))}
             </div>
           ) : null}
-          <SignOut />
+          <SignOut label={signOutLabel} />
         </CardContent>
       </Card>
     </AuthFrame>

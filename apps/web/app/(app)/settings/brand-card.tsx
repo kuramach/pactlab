@@ -38,6 +38,9 @@ const SOURCE_KEYS: Record<BrandKitView['source'], 'default' | 'extracted' | 'edi
 
 const inputClass = 'w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring';
 
+/** A link as a field's placeholder: a format, not copy. */
+const URL_EXAMPLE = 'https://example.com';
+
 function Swatch({ color, label, none }: { color: string | null; label: string; none: string }) {
   return (
     <span className="inline-flex items-center gap-2 text-sm">
@@ -99,7 +102,7 @@ export async function BrandCard({ outcome, since }: { outcome?: string | undefin
             <form action={saveBrandWebsite} className="flex flex-col gap-2">
               <label className="flex flex-col gap-1 font-medium">
                 {c.website}
-                <input name="websiteUrl" type="text" inputMode="url" defaultValue={kit.websiteUrl ?? ''} placeholder="https://example.com" className={inputClass} />
+                <input name="websiteUrl" type="text" inputMode="url" defaultValue={kit.websiteUrl ?? ''} placeholder={URL_EXAMPLE} className={inputClass} />
               </label>
               <div className="flex flex-wrap gap-2">
                 <Button type="submit" size="sm" variant="outline">

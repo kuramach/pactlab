@@ -8,10 +8,10 @@ export interface Crumb {
 }
 
 /** Where you are and how to get back: every crumb but the last is a link. */
-export function Breadcrumbs({ items, className, tone = 'light' }: { items: readonly Crumb[]; className?: string; tone?: 'light' | 'dark' }) {
+export function Breadcrumbs({ items, className, tone = 'light', label = 'Breadcrumb' }: { items: readonly Crumb[]; className?: string; tone?: 'light' | 'dark'; /** The navigation's accessible name; the host passes the reader's language. */ label?: string }) {
   const dark = tone === 'dark';
   return (
-    <nav aria-label="Breadcrumb" className={cn('text-sm', className)}>
+    <nav aria-label={label} className={cn('text-sm', className)}>
       <ol className={cn('flex flex-wrap items-center gap-1.5', dark ? 'text-white/60' : 'text-muted-foreground')}>
         {items.map((item, index) => {
           const last = index === items.length - 1;

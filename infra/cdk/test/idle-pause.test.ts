@@ -23,8 +23,11 @@ describe('only production runs all the time (ADR 0019)', () => {
 
   const template = platformStack(devConfig, { imageTag: 'abc1234' }).template;
 
+  // The only alarms are the deployment alarms (T-205); idleness is the 5-minute check, never an alarm.
+  const idleAlarms = (t: typeof template) => Object.values(t.findResources('AWS::CloudWatch::Alarm')).filter((a) => !/-(5xx-rate|p95-latency)$/.test(String((a as { Properties: { AlarmName?: string } }).Properties.AlarmName)));
+
   it('checks every 5 minutes for an hour without API requests, and keeps a paused database stopped daily', () => {
-    template.resourceCountIs('AWS::CloudWatch::Alarm', 0);
+    expect(idleAlarms(template)).toHaveLength(0);
     template.hasResourceProperties('AWS::Events::Rule', { ScheduleExpression: 'rate(5 minutes)', Targets: [Match.objectLike({ Input: JSON.stringify({ step: 'checkIdle' }) })] });
     template.hasResourceProperties('AWS::Events::Rule', { ScheduleExpression: 'rate(1 day)', Targets: [Match.objectLike({ Input: JSON.stringify({ step: 'keepStopped' }) })] });
     template.resourceCountIs('AWS::StepFunctions::StateMachine', 1);
@@ -60,7 +63,7 @@ describe('only production runs all the time (ADR 0019)', () => {
   it('has no pause in production', () => {
     const prod = platformStack({ ...ENVIRONMENTS.prod, service: devConfig.service }, { imageTag: 'abc1234' }).template;
     prod.resourceCountIs('AWS::StepFunctions::StateMachine', 0);
-    prod.resourceCountIs('AWS::CloudWatch::Alarm', 0);
+    expect(idleAlarms(prod)).toHaveLength(0);
   });
 });
 

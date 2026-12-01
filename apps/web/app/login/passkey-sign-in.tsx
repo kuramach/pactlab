@@ -6,14 +6,17 @@ import { Fingerprint } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { TRUST_FIELD_ID } from '../../lib/device-label';
+import type { Messages } from '../../lib/i18n';
 import { completePasskeySignIn, passkeySignInOptions } from './passkey-actions';
+
+export type PasskeySignInCopy = Messages['auth']['login']['passkey'];
 
 /**
  * "Sign in with a passkey" (T-108), plus the browser's passkey suggestions on the email
  * field (autofill). Face ID, Touch ID, Windows Hello, or a phone over the browser's QR code.
  * Shown only where the browser supports passkeys.
  */
-export function PasskeySignIn({ returnTo }: { returnTo: string }) {
+export function PasskeySignIn({ returnTo, copy }: { returnTo: string; copy: PasskeySignInCopy }) {
   const router = useRouter();
   const [supported, setSupported] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -66,11 +69,11 @@ export function PasskeySignIn({ returnTo }: { returnTo: string }) {
           void run(false);
         }}
       >
-        <Fingerprint className="h-4 w-4" aria-hidden /> {busy ? 'Signing in…' : 'Sign in with a passkey'}
+        <Fingerprint className="h-4 w-4" aria-hidden /> {busy ? copy.busy : copy.button}
       </Button>
       {failed ? (
         <p role="alert" className="text-sm text-muted-foreground">
-          That passkey didn’t sign you in. Try again, or use an email code below.
+          {copy.failed}
         </p>
       ) : null}
     </div>

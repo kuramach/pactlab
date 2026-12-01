@@ -7,6 +7,9 @@ import { disconnectApp } from './connected-apps-actions';
 
 const day = (iso: string) => iso.slice(0, 10);
 
+/** The path shown as a link's text: an address, not copy. */
+const DEVICE_PATH = '/device';
+
 /** Settings → Connected apps (T-084, T-128): AI apps over MCP, and scripts and apps over the API, that you let use your pacts. */
 export async function ConnectedAppsCard({ mcpAddress }: { mcpAddress: string }) {
   const result = await apiGet<{ apps: ConnectedAppView[] }>('/v1/me/connected-apps');
@@ -23,7 +26,7 @@ export async function ConnectedAppsCard({ mcpAddress }: { mcpAddress: string }) 
         <CardDescription>
           {c.description} {c.addApp} <code className="font-mono text-foreground">{mcpAddress}</code>. {c.scripts}{' '}
           <a href="/device" className="font-medium text-indigo-ink underline">
-            /device
+            {DEVICE_PATH}
           </a>
           .
         </CardDescription>

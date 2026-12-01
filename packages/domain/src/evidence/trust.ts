@@ -28,6 +28,12 @@ export type ConnectionOrigin = (typeof CONNECTION_ORIGINS)[number];
 /** Upload providers: a person handed Pactlab a file, so its rows are level 2. */
 const UPLOAD_PROVIDERS = new Set(['billing_upload', 'pack_upload', 'external-agent']);
 
+/**
+ * Answered directly by the counterparty (T-200h, ADR 0078 §3e): a bank or customer replies to the buyer on
+ * Pactlab's own form, bypassing the seller. With its recorded response it is level 4, as a system pull is.
+ */
+export const THIRD_PARTY_CONFIRMATION_PROVIDER = 'third-party-confirmation';
+
 /** What a record's level is computed from. */
 export type TrustSource =
   | { readonly kind: 'claim' }
@@ -46,6 +52,7 @@ export function trustLevelOf(source: TrustSource): Exclude<TrustLevel, 5> {
       return source.rinsed ? 3 : 2;
     case 'evidence':
       if (source.origin === 'VERIFIED_SOURCE' && source.providerPullId) return 4;
+      if (source.provider === THIRD_PARTY_CONFIRMATION_PROVIDER && source.providerPullId) return 4;
       if (source.rinsed) return 3;
       if (UPLOAD_PROVIDERS.has(source.provider)) return 2;
       // Any other connector (Stripe, GitHub…) without a recorded provider response is read as uploaded:

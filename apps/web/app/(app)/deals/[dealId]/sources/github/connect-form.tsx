@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button, buttonVariants } from '@pactlab/ui';
+import { Badge, Button, ProviderButton } from '@pactlab/ui';
 import { useActionState, useState } from 'react';
 import { sources } from '../../../../../../messages/en/sources';
 import { Slots } from '../../../_lib/slots';
@@ -78,9 +78,7 @@ export function ConnectGitHubForm({ dealId, installUrl, copy = sources.github.fo
               text={copy.askAdmin}
               slots={{
                 link: (
-                  <a href={installUrl} target="_blank" rel="noreferrer" className={buttonVariants({ size: 'sm', variant: 'outline' })}>
-                    {copy.installApp}
-                  </a>
+                  <ProviderButton href={installUrl} target="_blank" rel="noreferrer" size="sm" provider="github" action="open" label={copy.installApp} />
                 ),
               }}
             />
@@ -111,9 +109,7 @@ export function ConnectGitHubForm({ dealId, installUrl, copy = sources.github.fo
         </label>
       ) : null}
       <div>
-        <Button type="submit" disabled={pending}>
-          {pending ? copy.connecting : copy.connect}
-        </Button>
+        <ProviderButton type="submit" provider="github" action="connect" disabled={pending} label={pending ? copy.connecting : copy.connect} />
       </div>
     </form>
   );

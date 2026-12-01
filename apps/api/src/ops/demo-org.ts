@@ -10,8 +10,9 @@
  * terms countered and agreed, both sides signed off, and a closing checklist with the funds
  * confirmed — plus screening, the team, synthetic code and delivery sources, the balance sheet,
  * regulatory terms, claims, Sextant's ask, anchors and judgement (demo-enrich.ts), a second,
- * closed pact per pack for Post-Close, and one seller-led Multifamily pact with a published
- * teaser and three synthetic bidders. Reports at the end.
+ * closed pact per pack for Post-Close, one seller-led Multifamily pact with a published
+ * teaser and three synthetic bidders, and (with the software pack) the cooked-books and
+ * clean-books verified-source pacts (demo-verified.ts). Reports at the end.
  *
  * Synthetic only, and only ever this one organization. Model calls are scripted (no Bedrock).
  * Re-running adds only what is missing; `--reset` deletes the demo organization's pacts first.
@@ -35,6 +36,7 @@ import { CloseService } from '../close/close.service';
 import { CriticalsService } from '../criticals/criticals.service';
 import { DEFAULT_LOI_FIELDS } from '../close/loi-content';
 import { demoBuildVersion } from './demo-coverage';
+import { buildVerifiedSourcePact, VERIFIED_DEMO_PACTS } from './demo-verified';
 import { LoiService } from '../close/loi.service';
 import { PropertyProfileService } from '../property-profile/property-profile.service';
 import { IcService } from '../ic/ic.service';
@@ -843,6 +845,19 @@ export async function runDemoOrg(
         report.push(await buildKafkaPact(app, owner, buyer, spec));
       } catch (error) {
         report.push(`${KAFKA_PACT}: FAILED (${error instanceof Error ? error.message : 'unknown error'})`);
+      }
+    }
+  }
+  // The verified-source pacts (T-200c/T-200n): cooked books and their clean twin, with the software pack. Silent when present.
+  if (types.includes('SOFTWARE_SAAS')) {
+    for (const pact of VERIFIED_DEMO_PACTS) {
+      if (have.has(pact.name)) continue;
+      const buyer = await principal(spec.buyer.id);
+      if (!buyer) continue;
+      try {
+        report.push(await buildVerifiedSourcePact(app, buyer, pact, (dealId) => addPactPeople(owner, spec, dealId), () => principal(spec.seller.id)));
+      } catch (error) {
+        report.push(`${pact.name}: FAILED (${error instanceof Error ? error.message : 'unknown error'})`);
       }
     }
   }

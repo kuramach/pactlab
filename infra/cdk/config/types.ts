@@ -145,6 +145,11 @@ export interface ServiceConfig {
    */
   readonly rollout?: 'fast' | 'careful';
   /**
+   * Graceful drains (T-205): seconds the load balancer drains a stopped web or API task, and the task's
+   * `stopTimeout` after SIGTERM. Absent: 5 (fast) or 15 (careful). Live and stage: CAREFUL_DRAIN_SECONDS.
+   */
+  readonly drainSeconds?: number;
+  /**
    * Signing (T-136, ADR 0036): the adapters Pactlab signing may use (`SIGNING_PROVIDER`), in order of
    * preference. `boldsign` needs its key in Secrets Manager (scripts/signing-key.sh); until it is set,
    * the next listed adapter serves. `fixture` is never listed for live.

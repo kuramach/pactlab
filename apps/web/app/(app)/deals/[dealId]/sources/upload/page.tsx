@@ -57,7 +57,7 @@ export default async function BillingUploadPage({
               <input type="hidden" name="target" value={pack.target} />
               <div className="flex flex-col gap-2 text-sm font-medium">
                 <span>{c.chooseFile}</span>
-                <FileDrop name="file" accept={IMPORT_FILE_ACCEPT} required formats={['CSV', 'TSV', 'Excel']} hint={c.fileHint} />
+                <FileDrop name="file" accept={IMPORT_FILE_ACCEPT} required formats={['CSV', 'TSV', 'Excel']} hint={c.fileHint} copy={t.m.common.fileDrop} />
               </div>
               <GuidanceField copy={t.m.sources.guidanceField} />
               <p className="text-xs text-muted-foreground">
@@ -124,7 +124,7 @@ export default async function BillingUploadPage({
               </fieldset>
               <div className="flex flex-col gap-2 text-sm font-medium">
                 <span>{c.step2}</span>
-                <FileDrop name="file" accept={IMPORT_FILE_ACCEPT} required formats={['CSV', 'TSV', 'Excel']} hint={c.fileHint} />
+                <FileDrop name="file" accept={IMPORT_FILE_ACCEPT} required formats={['CSV', 'TSV', 'Excel']} hint={c.fileHint} copy={t.m.common.fileDrop} />
               </div>
               <GuidanceField copy={t.m.sources.guidanceField} />
               <p className="text-xs text-muted-foreground">

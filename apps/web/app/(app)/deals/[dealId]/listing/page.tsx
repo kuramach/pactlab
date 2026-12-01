@@ -364,7 +364,7 @@ export default async function ListingTab({ params, searchParams }: { params: Pro
             <CardTitle className="text-base">{c.teaser.previewTitle}</CardTitle>
             <CardDescription>{c.teaser.previewDescription}</CardDescription>
           </CardHeader>
-          <CardContent>{listing ? <Teaser listing={draft} imageHref={(id) => `/deals/${dealId}/listing/media/${id}`} /> : <p className="text-sm text-muted-foreground">{c.teaser.previewEmpty}</p>}</CardContent>
+          <CardContent>{listing ? <Teaser c={t.m.publicListing.teaser} listing={draft} imageHref={(id) => `/deals/${dealId}/listing/media/${id}`} /> : <p className="text-sm text-muted-foreground">{c.teaser.previewEmpty}</p>}</CardContent>
         </Card>
       </div>
 

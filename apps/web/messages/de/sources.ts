@@ -21,6 +21,8 @@ export const sources: Localized<typeof source> = {
     upload: '{label} hochladen',
     testing: 'Testen? {link} — erfundene Unternehmen zum Ausprobieren des Tabs Engineering; in der Produktion nicht verfügbar.',
     syntheticLink: 'Synthetische Code- und Jira-Daten verbinden',
+    verified: '{link}: Der Verkäufer verbindet sein Buchhaltungssystem und Pactlab liest es direkt, Phase für Phase.',
+    verifiedLink: 'Verifizierte Quellen',
     connectedTitle: 'Verbundene Quellen',
     emptyTitle: 'Noch keine Quellen verbunden',
     emptyDescription: 'Verbinden Sie die obigen Quellen, um mit dem Sammeln von Nachweisen zu beginnen.',

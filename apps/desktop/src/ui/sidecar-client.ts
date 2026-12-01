@@ -94,6 +94,9 @@ const MESSAGES: Readonly<Record<string, string>> = {
   PREP_INVITE_UNAVAILABLE: 'That invite link is not valid any more. Ask the deal team for a new one.',
   RINSE_AI_RATE_LIMITED: 'Pactlab is pacing AI steps for your account. They stay queued and run shortly.',
   NOT_RUNNING: 'The Rinse engine stopped. Close and reopen Pactlab Rinse.',
+  LIVE_CONSENT_NOT_CONFIGURED: 'Connecting QuickBooks is not set up on Pactlab yet. Ask the deal team; meanwhile, export the reports and add them as files.',
+  QUICKBOOKS_UNAVAILABLE: 'Intuit did not answer. Nothing changed; try again in a minute.',
+  QUICKBOOKS_WRONG_HOST: 'The QuickBooks step was stopped: it tried to open an address that is not Intuit’s.',
 };
 
 export function messageFor(error: unknown): string {

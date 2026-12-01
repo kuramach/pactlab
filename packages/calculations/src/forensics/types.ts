@@ -5,6 +5,8 @@
  */
 
 export const FORENSICS_VERSION = 'forensics-1';
+/** The CRM deal-edit check (T-200l): versioned on its own, so `forensics-1`'s results never change with it. */
+export const DEAL_EDITS_VERSION = 'deal-edits-1';
 
 /** The company record as the provider states it. A field the provider does not expose is null. */
 export interface LedgerCompany {
@@ -57,7 +59,7 @@ export type ForensicOutcome = 'PASS' | 'FLAG' | 'NOT_AVAILABLE';
 
 export interface ForensicResult {
   readonly check: ForensicCheck;
-  readonly version: typeof FORENSICS_VERSION;
+  readonly version: typeof FORENSICS_VERSION | typeof DEAL_EDITS_VERSION;
   readonly outcome: ForensicOutcome;
   /** The valuation direction a FLAG proposes: −1 a drag a person prices, 0 a question for the seller. */
   readonly direction: -1 | 0;

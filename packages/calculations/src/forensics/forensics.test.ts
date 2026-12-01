@@ -10,7 +10,7 @@ import {
   roundAmountsCheck,
   smoothSeriesCheck,
 } from './checks';
-import { quarterOf, triangulate } from './triangulation';
+import { CITED_PER_PERIOD, quarterlyTotals, quarterOf, triangulate } from './triangulation';
 import type { LedgerCompany, LedgerTransaction } from './types';
 
 /** Deterministic PRNG so golden values never move. */
@@ -130,5 +130,46 @@ describe('triangulation', () => {
   });
   it('names quarters', () => {
     expect(quarterOf('2025-11-30')).toBe('2025-Q4');
+  });
+  it('names the figure compared when given one', () => {
+    const pass = triangulate(side('QuickBooks Online', 'a', [['2025-Q1', '100000']]), side('Stripe', 'b', [['2025-Q1', '99000']]), undefined, 'Revenue');
+    expect(pass.result.title).toBe('Revenue verified against Stripe: matches within 1.0%');
+    const miss = triangulate(side('QuickBooks Online', 'a', [['2025-Q1', '100000']]), side('Stripe', 'b', [['2025-Q1', '75000']]), undefined, 'Revenue');
+    expect(miss.result.title).toBe("Revenue in QuickBooks Online doesn't match Stripe");
+  });
+  it('says when one side has nothing to compare', () => {
+    const r = triangulate(side('QuickBooks Online', 'a', [['2025-Q1', '1']]), side('Stripe', 'b', []), undefined, 'Revenue');
+    expect(r.result).toMatchObject({ outcome: 'NOT_AVAILABLE', detail: 'There are no Stripe figures to compare.' });
+  });
+  it('flags at the edge of tolerance only beyond it', () => {
+    expect(triangulate(side('A', 'a', [['2025-Q1', '100']]), side('B', 'b', [['2025-Q1', '98']])).agrees).toBe(true);
+    expect(triangulate(side('A', 'a', [['2025-Q1', '100']]), side('B', 'b', [['2025-Q1', '97.99']])).agrees).toBe(false);
+  });
+});
+
+describe('quarterly totals', () => {
+  it('sums in decimal by calendar quarter and cites the first records of each', () => {
+    const items = [
+      { date: '2025-01-05', amount: '0.10', evidenceId: 'a' },
+      { date: '2025-02-05', amount: '0.20', evidenceId: 'b' },
+      { date: '2025-03-31', amount: '0.30', evidenceId: 'c' },
+      { date: '2025-03-31', amount: '1', evidenceId: 'd' },
+      { date: '2025-04-01', amount: '5', evidenceId: 'e' },
+    ];
+    const { figures, skipped } = quarterlyTotals(items);
+    expect(skipped).toBe(0);
+    expect(figures).toEqual([
+      { period: '2025-Q1', amount: '1.6', evidenceIds: ['a', 'b', 'c'] },
+      { period: '2025-Q2', amount: '5', evidenceIds: ['e'] },
+    ]);
+    expect(figures[0]?.evidenceIds).toHaveLength(CITED_PER_PERIOD);
+  });
+  it('leaves out and counts what it cannot read', () => {
+    const { figures, skipped } = quarterlyTotals([
+      { date: '2025-13', amount: '1', evidenceId: 'a' },
+      { date: '2025-01-01', amount: 'n/a', evidenceId: 'b' },
+    ]);
+    expect(figures).toEqual([]);
+    expect(skipped).toBe(2);
   });
 });

@@ -22,6 +22,7 @@ import { PasskeyOffer } from './settings/passkeys-card';
 import { EmailBanner } from './_lib/email-banner';
 import { PastDueBanner } from './_lib/past-due-banner';
 import { AppErrorCopyProvider } from './_lib/error-copy';
+import { VersionBanner } from './_lib/version-banner';
 
 /** The active organization's brand kit (T-123); null for a guest, signed out, or on Pactlab's kit. */
 const activeBrand = cache(async () => {
@@ -48,7 +49,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   if (session.kind === 'signed-out' && session.ended) redirect(SESSION_ENDED_PATH);
   const t = await getI18n();
   const sections = visibleSections(session.permissions, undefined, session.kind === 'signed-in' && session.guest, session.kind === 'signed-in' && session.operator);
-  const version = releaseLabel(await currentRelease());
+  const release = await currentRelease();
+  const version = releaseLabel(release);
   const brand = await activeBrand();
   // What's new (T-155): the cards dismissed from the home, behind an icon beside the bug icon. Not for guests.
   const featureCards = session.kind === 'signed-in' && !session.guest ? await loadFeatureCards() : null;
@@ -58,6 +60,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <AppShell
       environmentLabel={env.NEXT_PUBLIC_APP_ENV === 'production' ? undefined : env.NEXT_PUBLIC_APP_ENV}
+      environmentNote={t.m.shell.nonProduction}
       sidebar={<Sidebar copy={t.m.shell} sections={sections} organizationName={session.kind === 'signed-in' ? (session.organization?.name ?? null) : null} brand={brand} />}
       topbar={<Topbar copy={t.m.shell} session={session} sections={sections} brand={brand} unread={unread?.kind === 'ok' ? unread.data.count : null} />}
     >
@@ -86,6 +89,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           <PastDueBanner />
         </Suspense>
       ) : null}
+      {/* Hot deploys (T-205): a new release while this tab is open shows a banner; nothing reloads by itself. */}
+      <VersionBanner loadedOn={release} apiOrigin={env.NEXT_PUBLIC_API_ORIGIN} copy={t.m.notices.newVersion} />
       <div data-app-root>
         <AppErrorCopyProvider copy={t.m.appShell.error}>{children}</AppErrorCopyProvider>
       </div>

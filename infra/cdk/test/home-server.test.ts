@@ -15,7 +15,8 @@ const runsOn = (text: string) => [...text.matchAll(/^\s+runs-on: (.+)$/gm)].map(
 const HOME_RUNNER = `\${{ fromJSON(vars.PACTLAB_CI_RUNNER || '"ubuntu-latest"') }}`;
 
 describe('CI on the home runners', () => {
-  const moved = ['ci.yml', 'e2e-full.yml', 'integration-live.yml'];
+  // perf.yml: the nightly large-data benchmark (T-204) runs on the home box too.
+  const moved = ['ci.yml', 'e2e-full.yml', 'integration-live.yml', 'perf.yml'];
 
   it('the heavy workflows run where PACTLAB_CI_RUNNER says, GitHub-hosted until it is set', () => {
     for (const name of moved) {

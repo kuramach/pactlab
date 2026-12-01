@@ -72,6 +72,18 @@ describe('the Rinse window (T-178e)', () => {
     expect(html).toContain('Signed in as Dana Whitlow (Harbour Lane Apartments LLC (synthetic))');
   });
 
+  it('offers Connect QuickBooks for the chosen pact, and says where to approve once Intuit\'s page is open (T-200i)', () => {
+    const offered = renderToStaticMarkup(<SetUpScreen session={session} busy={false} error={null} onOpen={() => undefined} onSignOut={() => undefined} onConnectQuickBooks={() => undefined} />);
+    expect(offered).toContain('Connect QuickBooks');
+    expect(offered).not.toContain('open in your browser');
+    const started = renderToStaticMarkup(<SetUpScreen session={session} busy={false} error={null} onOpen={() => undefined} onSignOut={() => undefined} onConnectQuickBooks={() => undefined} quickBooksStarted />);
+    expect(started).toContain('open in your browser');
+    // Not for a pact yet: nothing to connect to.
+    const unbound = renderToStaticMarkup(<SetUpScreen session={{ ...session, bindings: [] }} busy={false} error={null} onOpen={() => undefined} onSignOut={() => undefined} onConnectQuickBooks={() => undefined} />);
+    expect(unbound).not.toContain('Connect QuickBooks');
+    expect(messageFor(new SidecarFailure('QUICKBOOKS_WRONG_HOST'))).toContain('not Intuit');
+  });
+
   it('enters a document by hand from the form’s own fields, marked as a claim, and notes a gap with a reason', () => {
     const html = renderToStaticMarkup(<HandEntryPanel form="VACANCY_SCHEDULE" problems={[{ row: 1, field: 'units', problem: 'NOT_A_COUNT' }]} busy={false} onSave={() => undefined} onCancel={() => undefined} />);
     expect(html).toContain('Vacancy and occupancy schedule');

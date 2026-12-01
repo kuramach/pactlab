@@ -60,4 +60,5 @@ export const common: Localized<typeof source> = {
     item: '{date}に撤回:「{reason}」',
   },
   evidence: { documentPage: '文書 {page}ページ', record: 'エビデンス', open: 'エビデンスを開く' },
+  fileDrop: { replace: 'クリックまたはドロップして置き換え', choose: 'ファイルを選択', drop: 'またはここにドラッグ&ドロップ' },
 };

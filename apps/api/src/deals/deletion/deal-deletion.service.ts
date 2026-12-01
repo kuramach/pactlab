@@ -1,7 +1,8 @@
-import { Inject, Injectable, NotFoundException, ServiceUnavailableException, UnprocessableEntityException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Optional, ServiceUnavailableException, UnprocessableEntityException } from '@nestjs/common';
 import { appendAuditEvent, withTenant, type PrismaClient, reportVersions } from '@pactlab/db';
 import type { TenantContext } from '@pactlab/domain';
 import { DealAccess } from '../deal-access';
+import { PactEndHooks } from '../pact-end';
 import { PRISMA } from '../../tokens';
 
 export const DELETION_STORES = Symbol('DELETION_STORES');
@@ -25,6 +26,7 @@ export class DealDeletionService {
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(DealAccess) private readonly access: DealAccess,
     @Inject(DELETION_STORES) private readonly stores: DeletionStores,
+    @Optional() @Inject(PactEndHooks) private readonly pactEnd?: PactEndHooks,
   ) {}
 
   async delete(tenant: TenantContext, dealId: string, confirmName: string, requestId: string) {
@@ -45,6 +47,9 @@ export class DealDeletionService {
     if (!deal || deal.status === 'DELETED') throw new NotFoundException();
     // Typing the name guards against deleting the wrong deal.
     if (confirmName.trim() !== deal.name.trim()) throw new UnprocessableEntityException({ code: 'NAME_MISMATCH' });
+
+    // A deleted pact needs no bank feed: it is removed at Plaid while the lead still holds the pact (T-200d).
+    await this.pactEnd?.run(tenant, dealId, 'DELETED', requestId);
 
     const purge = documents.filter((document) => document.retentionClass !== 'LEGAL_HOLD');
     const kept = documents.length - purge.length;

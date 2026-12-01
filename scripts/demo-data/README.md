@@ -15,7 +15,12 @@ laid out as `<pack>/<CURRENCY>/files`.
 - Each pack function also writes the planted findings into that folder's
   README, with figures computed from the generated data — change the data and
   the README follows.
-- `build.sh` — runs the generator, then the FreshCo kit builder for PDFs.
+- `build.sh` — runs the generator, then the FreshCo kit builder for PDFs,
+  then `apps/api/src/ops/verified-demo-data.ts` for `verified-sources/northwind/`:
+  the Stripe twins of the synthetic QuickBooks companies, written by the same
+  fixture the demo pacts pull (`quickBooksFixtureStripeExport`), and a README
+  whose defect table is copied from `docs/runbooks/verified-sources.md`. Change
+  the fixture or that table and rebuild; never edit the published copy.
 
 To publish: copy the output over a clone of `pactlab-demo-data`, review the
 diff, and open a PR there. Everything must stay fictional: invented names,

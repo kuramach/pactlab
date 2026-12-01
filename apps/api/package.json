@@ -18,7 +18,8 @@
     "kit:build": "tsx src/ops/test-kit.ts",
     "ops:operator": "tsx --env-file-if-exists=../../.env src/ops/operator.ts",
     "migrate:deployed": "tsx src/ops/migrate.ts",
-    "seed:deployed": "tsx src/ops/seed-deployed.ts"
+    "seed:deployed": "tsx src/ops/seed-deployed.ts",
+    "perf:run": "tsx src/perf/perf-run.ts"
   },
   "dependencies": {
     "@aws-sdk/client-cost-explorer": "3.1149.0",

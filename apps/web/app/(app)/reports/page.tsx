@@ -13,6 +13,8 @@ export const dynamic = 'force-dynamic';
 
 const STATUS_VARIANT: Record<ReportVersionView['status'], 'calculation' | 'draft' | 'danger' | 'neutral'> = { GENERATING: 'draft', READY: 'calculation', FAILED: 'danger', PURGED: 'neutral' };
 const at = (iso: string) => `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
+/** The file format named on the download link: a format, not copy. */
+const PDF = 'PDF';
 
 /**
  * Reports (T-110): an executive report across your pacts, or the complete record of one pact,
@@ -130,7 +132,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                 {items.map((item) => (
                   <tr key={item.id}>
                     <td className="px-4 py-2 font-medium">{item.scope === 'EXECUTIVE' ? c.executive : t.fill(c.pactReportOf, { name: item.dealName ?? c.aPact })}</td>
-                    <td className="px-4 py-2 font-mono">v{item.version}</td>
+                    <td className="px-4 py-2 font-mono">{`v${item.version}`}</td>
                     <td className="px-4 py-2 text-xs">{at(item.dataAsOf)}</td>
                     <td className="px-4 py-2 text-xs">{item.generatedByName ?? '—'}</td>
                     <td className="px-4 py-2">
@@ -139,7 +141,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                     <td className="px-4 py-2">
                       {item.status === 'READY' ? (
                         <a href={`/reports/${item.id}/pdf`} className="inline-flex items-center gap-1 text-sm font-medium text-indigo-ink underline" aria-label={t.fill(c.download, { report: t.inText(item.scope === 'EXECUTIVE' ? c.executive : c.pact), version: item.version })}>
-                          <Download aria-hidden className="h-4 w-4" /> PDF
+                          <Download aria-hidden className="h-4 w-4" /> {PDF}
                         </a>
                       ) : item.status === 'FAILED' && (item.scope === 'EXECUTIVE' || item.scope === 'PACT') ? (
                         <form action={generateReport.bind(null, item.scope, item.dealId)}>
