@@ -30,7 +30,7 @@ import { FixtureMalwareQuarantine, QuarantineMalwareScanner, S3MalwareQuarantine
 import { SecretsManagerSecretStore } from './connections/secrets-manager-store';
 import { stripeKeys } from './billing/stripe-keys';
 import { marketingSettings } from './leads/marketing-config';
-import { hubSpotLive, netSuiteLive, quickBooksLive, salesforceLive, xeroLive } from './verified-sources/live-config';
+import { buildiumLive, hubSpotLive, netSuiteLive, quickBooksLive, salesforceLive, xeroLive } from './verified-sources/live-config';
 import { plaidLive } from './verified-sources/plaid-config';
 import { FixtureMacroForecastProvider, ImfMacroForecastProvider } from '@pactlab/connectors';
 
@@ -274,6 +274,8 @@ const app = await createApp(
       salesforce: salesforceLive(config, { secrets: 'secrets' in providers ? providers.secrets : undefined, webOrigin: config.APP_WEB_ORIGIN, stateSecret: config.AUTH_TOKEN_SECRET }),
       xero: xeroLive(config, { secrets: 'secrets' in providers ? providers.secrets : undefined, webOrigin: config.APP_WEB_ORIGIN, stateSecret: config.AUTH_TOKEN_SECRET }),
       plaid: plaidLive(process.env, { secrets: 'secrets' in providers ? providers.secrets : undefined }),
+      // Live Buildium (T-201b): a seller's read-only API key, where BUILDIUM_LIVE is on.
+      buildium: buildiumLive(config, { secrets: 'secrets' in providers ? providers.secrets : undefined }),
     },
     emailLogin: {
       tokenSecret: config.AUTH_TOKEN_SECRET,

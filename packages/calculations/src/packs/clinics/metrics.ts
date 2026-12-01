@@ -4,6 +4,8 @@ import { CLINICIAN_MONTH, CREDENTIAL, PAYER_CONTRACT, REMITTANCE } from '../heal
 import { healthcareMetrics } from '../healthcare/metrics';
 import type { PackMetric, PackMetricsInput, PackMetricsReport } from '../metrics-types';
 import { PNL_LINE } from '../pnl-trend';
+import { STRUCTURE_ITEM, STRUCTURE_REGIME } from '../structure';
+import { DENTAL_EVIDENCE, dentalHistory, dentalMetrics } from './dental';
 import { CLINICS_HISTORY } from './rules';
 import { CLINICS_PRACTICE_VERSION, REFERRAL_MONTH, referralMonths, referralWindow, SERVICE_LINE_MONTH, serviceLineMonths, serviceLineWindow } from './practice';
 
@@ -52,12 +54,17 @@ export function clinicsMetrics(input: PackMetricsInput): PackMetricsReport {
     },
   ];
   const healthcare = healthcareMetrics(input, CLINICS_HISTORY);
+  // The dental practice variant (T-210), only on a pact that switched it on: its figures, and its drivers beside the clinics history.
+  if ((input.packModules ?? []).includes('DENTAL')) {
+    const history = dentalHistory(input, CLINICS_HISTORY);
+    return { calculator: 'clinics-practice', version: CLINICS_PRACTICE_VERSION, currency: input.currency, metrics: [...healthcare.metrics, ...clinic, ...dentalMetrics(input, history)], history: history.table };
+  }
   return { calculator: 'clinics-practice', version: CLINICS_PRACTICE_VERSION, currency: input.currency, metrics: [...healthcare.metrics, ...clinic], ...(healthcare.history ? { history: healthcare.history } : {}) };
 }
 
 export const CLINICS_METRICS_CALCULATOR: MetricCalculator<PackMetricsInput, PackMetricsReport> = {
   id: 'clinics-practice',
   version: CLINICS_PRACTICE_VERSION,
-  evidenceTypes: [REMITTANCE, CLINICIAN_MONTH, CREDENTIAL, PAYER_CONTRACT, SERVICE_LINE_MONTH, REFERRAL_MONTH, PNL_LINE],
+  evidenceTypes: [REMITTANCE, CLINICIAN_MONTH, CREDENTIAL, PAYER_CONTRACT, SERVICE_LINE_MONTH, REFERRAL_MONTH, PNL_LINE, ...Object.values(DENTAL_EVIDENCE), STRUCTURE_ITEM, STRUCTURE_REGIME],
   compute: clinicsMetrics,
 };

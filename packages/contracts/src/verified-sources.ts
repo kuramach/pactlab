@@ -215,7 +215,7 @@ export interface VerifiedSourceView {
   readonly id: string;
   readonly provider: string;
   /** A ledger, a CRM (T-200g) or a bank feed (Plaid, T-200d). */
-  readonly kind: 'LEDGER' | 'CRM' | 'BANK';
+  readonly kind: 'LEDGER' | 'CRM' | 'BANK' | 'PROPERTY';
   readonly displayName: string;
   readonly mode: 'FIXTURE' | 'LIVE';
   readonly connectedVia: 'RINSE' | 'PACT';
@@ -248,6 +248,8 @@ export interface VerifiedSourcesList {
   readonly salesforceLiveConsent: boolean;
   /** Whether this environment can take a live Xero sign-in (T-200j: Pactlab's Xero app set and a credential store). */
   readonly xeroConsent: boolean;
+  /** Whether this environment takes a live Buildium API key (switched on per environment and a credential store; T-201b). */
+  readonly buildiumLive: boolean;
   /** Whether the caller may connect, pull, revoke and release (the seller's party). */
   readonly canManage: boolean;
   /** Whether this environment can take a live bank connection through Plaid Link. */
@@ -290,7 +292,7 @@ export interface VerifiedSourceDisclosureView {
   readonly releases: readonly DisclosureReleaseView[];
   readonly revoked: { readonly on: string; readonly label: string } | null;
   /** A ledger, a CRM (T-200g) or a bank feed (T-200d). */
-  readonly kind: 'LEDGER' | 'CRM' | 'BANK';
+  readonly kind: 'LEDGER' | 'CRM' | 'BANK' | 'PROPERTY';
   /** Level 5 while the newest comparison with an independent system passed and nothing it compared has changed since; otherwise 4. */
   readonly trust: { readonly level: 4 | 5; readonly label: string; readonly triangulated: readonly string[] };
   /**
@@ -315,6 +317,70 @@ export interface VerifiedSourceDisclosureView {
   /** Whether the caller reads as an active clean-team member (T-200h). */
   readonly cleanTeam: { readonly member: boolean };
   readonly customersShown: number;
+}
+
+/**
+ * Property-management systems (T-201, T-201b, ADR 0078 addendum): the seller connects Buildium, a synthetic
+ * account (`FIXTURE`) or its own account with a read-only API key (`LIVE`: the client ID and secret, checked at
+ * once, kept only in the credential store and never returned), and Pactlab pulls server to server.
+ */
+const buildiumKeyPart = z.string().trim().regex(/^[\x21-\x7e]{4,200}$/, 'Paste the value exactly as Buildium shows it.');
+export const connectPropertyManagementBodySchema = z.union([
+  z.strictObject({
+    mode: z.literal('FIXTURE').default('FIXTURE'),
+    account: z.string().min(1).max(60),
+    via: z.enum(['RINSE', 'PACT']).default('PACT'),
+  }),
+  z.strictObject({
+    mode: z.literal('LIVE'),
+    clientId: buildiumKeyPart,
+    clientSecret: buildiumKeyPart,
+    via: z.enum(['RINSE', 'PACT']).default('PACT'),
+  }),
+]);
+export type ConnectPropertyManagementBody = z.infer<typeof connectPropertyManagementBodySchema>;
+
+/** A unit as the buyer may see it at its stage: always pseudonymised; real numbers and tenant names only once released after the LOI. */
+export interface PropertyDisclosureUnit {
+  /** Opaque per-pact key; the seller releases by it. */
+  readonly key: string;
+  /** "Unit A-12": a stable pseudonym, never the unit number. */
+  readonly label: string;
+  /** "Tenant 47", or null for a vacant unit. */
+  readonly tenantLabel: string | null;
+  /** The unit number and tenant's display name: null unless released (or the viewer is the seller). Contact details are never kept. */
+  readonly unit: string | null;
+  readonly tenant: string | null;
+  readonly status: 'occupied' | 'vacant';
+  readonly type: string | null;
+  readonly rent: string;
+  readonly marketRent: string | null;
+  readonly concession: string;
+  readonly leaseStart: string | null;
+  readonly leaseEnd: string | null;
+}
+
+export interface PropertyDisclosureView {
+  readonly connectionId: string;
+  readonly stage: DisclosureStage;
+  readonly viewer: 'SELLER' | 'BUYER';
+  readonly revoked: { readonly on: string; readonly label: string } | null;
+  /** Level 4 as pulled; 5 once rent collected agrees with an independent books or bank source. */
+  readonly trust: { readonly level: 4 | 5; readonly label: string; readonly triangulated: readonly string[] };
+  /** Aggregates every stage shows. Money as decimal strings, monthly. */
+  readonly summary: {
+    readonly properties: number;
+    readonly units: number;
+    readonly occupied: number;
+    readonly occupancy: string;
+    readonly monthlyRent: string;
+    readonly averageRent: string;
+    readonly concessionsMonthly: string;
+    readonly delinquentUnits: number;
+    readonly delinquentBalance: string;
+  };
+  readonly units: readonly PropertyDisclosureUnit[];
+  readonly unitsShown: number;
 }
 
 // ---------------------------------------------------------------- the clean team (T-200h, ADR 0078 §4)

@@ -368,3 +368,96 @@ Each slice is its own PR, green before the next.
 - **Deviation, for Kumar:** the first pull does **not** run from Rinse. A pull writes `SELLER_RESTRICTED` evidence and `provider_pulls`, whose RLS admits only the seller's party (`app_is_seller_party`); there is no system actor in the tenant model, and making one (or letting the preparer's binding count as the seller's party) is an authorization decision. Until it is made, the seller's party pulls with **Pull again**; the source shows "connected via Rinse". Not audited either: `verified_source.connect_started` from Rinse (no pact-side function admits it).
 - **Configuration.** `QUICKBOOKS_CLIENT_ID`, `QUICKBOOKS_CLIENT_SECRET` (both or neither, `unset` off), `QUICKBOOKS_ENVIRONMENT` (`sandbox` default) and `QUICKBOOKS_MINOR_VERSION` (default `75`) are in `apiEnvSchema` (`packages/config`) and `.env.example`; `live-config.ts` reads the validated config. CDK keeps them in one JSON secret, `pactlab/<env>/verified-sources/quickbooks` (fields `clientId`, `clientSecret`, `environment`, each `unset`), passed to the API task only; `scripts/verified-source-key.sh` sets it on stdin and restarts the API.
 - **Not in this slice:** pulls on the worker (`evidence.sync_run`): the worker has neither the credential store nor the Intuit client, and the pull's response retention lives in the API; moving `sourceFor`/`retain` into a shared package and granting the worker task the credentials prefix is its own change. The shared `TrustBadge` (awaits Kumar's approval in `docs/ui-patterns.md`) and forensic results for a sale's bidders (Kumar to decide) remain open.
+
+## Addendum: property-management connectors for multifamily (T-201, 2026-11-29)
+Builds on slice 1 and reuses all of it: consent by the seller's party, the server-to-server pull, provenance per response, the trust ladder, seller-restricted evidence read only through the verification function, forensics as cited drafts, and staged disclosure. Nothing is duplicated.
+
+### What each platform offers (checked 2026-11-29)
+| Platform | Access | Plans | Authentication | Endpoints, rate limits, terms | Source |
+|---|---|---|---|---|---|
+| **Buildium** | Open API, customer self-service API keys | Premium (verified twice: buildium.com/pricing, and the OpenAPI document's "you must have a Premium Subscription") | **Verified (T-201b):** `x-buildium-client-id` and `x-buildium-client-secret` headers on every request; a key is created under Settings → Developer Tools → Create API Key, scoped by checkbox to areas of data, and "you can restrict a key to particular Buildium entities or to read-only access (GET resources only)"; 401 "The API key couldn't be authorized", 403 "The supplied credentials don't have permissions" | **Verified (T-201b):** server `https://api.buildium.com`; lists page by `offset` (zero-based) and `limit` (1–1000, default 50) with `X-Total-Count`; each operation names its View permission. **Not stated:** rate limits, a 429 response, a request id header, a sandbox host on the official document (the mirror's README names `apisandbox.buildium.com`; not used) | the OpenAPI document via LeadSimple/buildium `bin/swagger.json`, read 2026-12-01; buildium.com/pricing, buildium.com/features/open-api |
+| **AppFolio** | API for approved partners only (AppFolio Stack): "Our API enables our network of trusted software partners…"; application, security questionnaire, terms of service, then marketplace listing | Partner agreement | Not published | Resources listed by name (properties, units, tenants with `LeaseStartDate`/`LeaseEndDate`/`MoveInOn`, tenant ledgers, recurring charges, delinquent charges, GL accounts and details, bank accounts); no paths, auth or limits published | appfolio.com/stack/partners, appfolio.com/stack/partners/api |
+| **Yardi** | Interface partnership program (vendor) | — | **Not verified**: yardi.com refused automated reads (403) | — | — |
+| **RealPage** | RealPage Exchange App Partner Program: "secure, standardized APIs across all RealPage products"; vendors apply through developer.realpage.com | — | Not read | Not read | realpage.com/exchange |
+| **Entrata** | Developer portal exists | — | **Not verified**: developer.entrata.com renders only in a browser | — | developer.entrata.com |
+
+Buildium is "A RealPage Company" (buildium.com footer).
+
+### Decisions
+1. **Buildium is a verified source** (`provider = 'buildium'`), the seller's party connecting it as for QuickBooks. Its records map onto the multifamily import targets' own evidence types (`multifamily.unit` for the rent roll, `multifamily.t12_month` for the books, `multifamily.delinquency`), so the multifamily calculator reads them unchanged, plus `pm.property`, `pm.lease`, `pm.ledger_entry` and `pm.bank_deposit` for the forensics. No parallel model.
+2. **Live Buildium (T-201b).** First written as "live waits on its API reference" (`LIVE_NOT_VERIFIED`); the reference is now read (§8 above, and the T-201b section below) and the live adapter maps Buildium's verified responses onto the same normalized records as the synthetic accounts (`pactlab-pm-fixture-1`). The seller's read-only key is stored as a revocable credential reference.
+3. **Tenant data is people data (rule 7).** Normalization builds each record from an allowlist: a tenant keeps an opaque reference and a display name, nothing else; contact and payment details in a response are never read. A property-management pull records each response's hash, request id and endpoint but **does not retain the body** (a narrowing of decision 3 for tenant data): `bodyRetained` is false on every response.
+4. **Forensics** (`forensics-1`, `packages/calculations/src/forensics/property.ts`), drafts only, cited through the buyer-only result evidence with lineage to the restricted records, never naming a tenant or a unit number:
+
+   | Check | Flags (−1) | Constants |
+   |---|---|---|
+   | `PROPERTY_ADDED_LATE` | a property added within 90 days of the pull holding leases that started more than 30 days before it was added | `PROPERTY_RECENT_DAYS` 90, `LEASES_BEFORE_PROPERTY_DAYS` 30 |
+   | `LEASE_BACKDATING` | 5 or more leases entered inside 14 days, each more than 60 days after its start | `BACKDATE_DAYS` 60, `BACKDATE_BATCH_MIN` 5, `BACKDATE_WINDOW_DAYS` 14 |
+   | `OCCUPIED_NO_PAYMENTS` | an occupied unit on a lease at least 60 days old with no payment in the last 3 calendar months | `NO_PAYMENT_MONTHS` 3, `NO_PAYMENT_MIN_LEASE_DAYS` 60 |
+   | `RENT_BUMP_CLUSTER` | rent rises in the last 90 days on 20% or more of active leases and at least twice the average 90-day window of the year before | `RENT_BUMP_*` |
+   | `CONCESSION_MISMATCH` | always `NOT_AVAILABLE` until the multifamily lease files are read (T-201d) | — |
+5. **Cross-checks.** Rent collected by month (the tenant ledger) against the deposits of an **independent** verified source on the pact (the owner's QuickBooks books now; the bank feed once T-200d lands), through `triangulate`: agreement shows level 5 on the property disclosure, a mismatch is a −1 draft. The rent roll's monthly in-place rent against the latest month of the imported T-12 (`RENT_ROLL_VS_T12`, 2%) and occupancy against the imported occupancy history (`OCCUPANCY_VS_HISTORY`, 3 points) pass or draft; an upload is not an independent system, so they never raise the level. Deposits as Buildium records them are the same system as its ledger and never confirm it. System leases against the signed lease files wait on the lease reading (T-201d).
+6. **Staged disclosure** (`GET …/verified-sources/:id/property-disclosure`): aggregates and the trust badge at the teaser; after the NDA every unit as a stable pseudonym ("Unit A-12", "Tenant 47") with its rent, type, concession and lease dates; after the LOI, unit numbers and tenant names only where the seller released them (releases keyed by the same per-pact unit keys). Every buyer read is audited, unmasked reads as `disclosure.unmasked_read`.
+7. **Exports first** for AppFolio, Yardi, RealPage and Entrata (and Buildium accounts without the Premium plan): the standard rent-roll, ledger, GL and delinquency exports go through the import pipeline and are saved as deterministic formats (ADR 0042), level 2 as uploads, 3 when carried in by Rinse. A platform's own layout ships as a recognised format only once checked against a sanitized sample export (ADR 0004 decision 3); none has been yet (T-201c).
+
+### Consequences
+- **Migration** `20270217000000_property_management_forensics` widens `forensic_results_check_check` (expand only). Rollback in its header.
+- Tests: `packages/connectors/src/property-management/property-management.test.ts`, `packages/calculations/src/forensics/property.test.ts`, `apps/api/src/verified-sources/property-management.api.test.ts`.
+- Follow-ups: T-201b (live Buildium, built: see below), T-201c (recognised export formats from sample exports, and the AppFolio export demo set), T-201d (multifamily lease files: system terms and concessions against the signed leases), T-201e (AppFolio partner API, after approval).
+
+## As built (T-201b, 2026-12-01): live Buildium with a read-only API key
+
+**Verified first** (official document, through a public mirror of Buildium's SDK generator input): the OpenAPI document
+"Open API, powered by Buildium" (OpenAPI 3.0.0, version v1) as LeadSimple/buildium publishes it at `bin/swagger.json`
+(repository description: "SDK automatically generated for the Buildium OpenAPI"; commit `a1759ccf8f`, 2024-12-16;
+file SHA-256 `cea106c2413ed11f5626d8a068c6c7f0323fa1f218d02897461fa64be64b3ea1`), read 2026-12-01. developer.buildium.com
+could not be fetched from the build environment. Every path and field below was read from that document; nothing else
+was relied on.
+
+| Fact | What the document states | Used as |
+|---|---|---|
+| Access | "To take advantage of the Buildium Open API you must have a **Premium Subscription**"; an administrator turns it on under Settings → Application settings → Api settings | runbook step 1 |
+| Keys | Settings → **Developer Tools** → **Create API Key**; name, then checkboxes for the data the key may reach; the secret is shown once | the form's guide |
+| Read-only | "You can restrict a key to particular Buildium entities or to read-only access (GET resources only)" | the runbook asks for View only; the adapter is GET-only anyway |
+| Authentication | `securitySchemes`: `x-buildium-client-id`, `x-buildium-client-secret` (apiKey, header) | `BuildiumClient` headers |
+| Base URL | `servers: [{ url: https://api.buildium.com }]`, paths under `/v1/` | the only host the adapter reaches |
+| Account | `GET /v1/administration/account` → `AccountInfoMessage` (`Id`, `CompanyName`; permission Administration › Account Information › View) | the cheap check and the connection's account reference |
+| Rental properties | `GET /v1/rentals` → `RentalMessage` (`Id`, `Name`, `NumberUnits`, …; **no created date**) | `pm.property`; the "added late" check reads as not available |
+| Units | `GET /v1/rentals/units` → `RentalUnitMessage` (`UnitNumber`, `BuildingName`, `MarketRent`, `UnitBedrooms`, `UnitSize`, `IsUnitOccupied`) | the rent roll (`multifamily.unit`) |
+| Leases | `GET /v1/leases` (`leasestatuses` Active, Past, Future) → `LeaseMessage` (`LeaseFromDate`, `LeaseToDate`, `LeaseStatus`, `AccountDetails.Rent`, `CurrentTenants`, `CreatedDateTime`) | `pm.lease` and the rent roll's in-place rent; **no concession field** (concessions stay T-201d's) |
+| Rent history | `GET /v1/leases/{leaseId}/rent` → `LeaseRentMessage` (`StartDate`, `TotalAmount`) | previous rent and the change date (rent-bump check) |
+| Tenants | `CurrentTenants[]` → `TenantMessage`: only `Id`, `FirstName`, `LastName` are read; `Email`, `PhoneNumbers`, `Address`, `DateOfBirth`, `TaxId`, `EmergencyContact` are never read (rule 7) | tenant reference and display name |
+| Lease transactions (tenant ledgers) | `GET /v1/leases/{leaseId}/transactions` (`transactiondatefrom`, `transactiondateto`) → `LeaseTransactionMessage` (`Date`, `TransactionTypeEnum`, `TotalAmount`; **no entry-created time**) | `pm.ledger_entry` (Charge, Payment, ReversePayment) |
+| Delinquency | `GET /v1/leases/outstandingbalances` → aged buckets 0–30, 31–60, 61–90, over 90, `TotalBalance` | `multifamily.delinquency`; days past due is the start of the oldest bucket with a balance |
+| General ledger and GL accounts | `GET /v1/glaccounts` (`Type` Income, Expense, …); `GET /v1/generalledger` (required `accountingbasis`, `glaccountids` repeated, `startdate`, `enddate`; `entitytype=Rental`, `entityid`) → `GeneralLedgerMessage.TotalAmount` per account | the books by month (`multifamily.t12_month`); **the sign of a total is not stated**, so each account's total is read as its magnitude (confirm on Kumar's first real pull) |
+| Bank accounts and deposits | `GET /v1/bankaccounts`; `GET /v1/bankaccounts/{id}/deposits` (required `startdate`, `enddate`) → `BankAccountDepositMessage` (`EntryDate`, `TotalAmount`); `AccountNumber`, `RoutingNumber` and `AccountNumberUnmasked` are never read | `pm.bank_deposit` |
+| Paging | `offset` zero-based, `limit` 1–1000 (default 50); `X-Total-Count` header on every list | `limit=1000` to the end, at most 3,000 requests a pull; a partial read says so |
+| Rate limits, 429, request id | **Not stated** in the document | 429 and 503 are still retried with backoff (Retry-After, else 1, 2, 4 s, at most a minute); the request id is recorded as null |
+| Sandbox or developer account | **Not stated** in the document (only the mirror's README names `apisandbox.buildium.com`) | not used; the adapter reaches `api.buildium.com` only |
+
+**Decisions**
+1. **`BuildiumClient`** (`packages/connectors/src/property-management/buildium.live.ts`, `buildium-live-1`): GET only,
+   to `api.buildium.com`, on a closed list of eleven paths and their query names (anything else refused before a
+   request), `redirect: 'manual'`, a 30-second timeout, the key only in the two headers (never in a URL, endpoint,
+   message or log). Each response is recorded per T-200 (endpoint, time, status, bytes, SHA-256); its body is never
+   retained, as T-201 decided for tenant data.
+2. **Connecting** is the seller's party only: `POST …/verified-sources/buildium` with `{ mode: 'LIVE', clientId,
+   clientSecret }`. The key is checked at once with two cheap reads (the account and one rental, reading
+   `X-Total-Count`): "Connected to <account>: N properties". A 401 (`BUILDIUM_KEY_REFUSED`) or 403
+   (`BUILDIUM_KEY_FORBIDDEN`) answers in plain words and stores nothing. The key goes to the credential store under
+   `secretref:<org>/<deal>/verified-source/<connection>` and nowhere else; the first pull runs at once.
+3. **Revoking** destroys the stored key (Buildium documents no revocation endpoint; the seller deletes the key in
+   Buildium, as the runbook says) and labels the pulled data, as T-200.
+4. **The switch:** `BUILDIUM_LIVE` (`packages/config`, `on`/`off`, default off), set per environment by
+   `service.buildiumLive` in the CDK config: on in live only. Synthetic accounts connect everywhere.
+
+**Deviations, for Kumar's review**
+- **The pull runs in the API process, not the worker.** T-200i's worker move was not built either (the worker has no
+  credential store); a pull is a replay-safe sync run either way, and "Pull again" adds nothing when nothing changed.
+- **No browser (e2e) journey:** `apps/e2e` is outside T-201b's `Touches:`. The form is covered by a web render test, and
+  the connect journey by an API test against the recorded synthetic responses (`recordedBuildiumFetch`).
+- **`.env.example`** (repository root) is outside `Touches:`; `BUILDIUM_LIVE` is documented in `packages/config` and
+  the runbook instead.
+- **Rinse** connects Buildium through the pact's Sources page only; a Rinse form for the key needs the preparer path
+  T-200i built for OAuth (follow-up).
+

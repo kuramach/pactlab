@@ -17,7 +17,7 @@ export const PACK_IDS = COMPANY_TYPES.filter((type): type is PackId => type !== 
 export type PackCluster = 'technology' | 'healthcare' | 'real-estate' | 'services' | 'life-sciences' | 'consumer' | 'capital' | 'media-rights' | 'energy';
 
 /** Calculator ids in `@pactlab/calculations` (`metricCalculator`). */
-export const METRIC_CALCULATOR_IDS = ['saas-metrics', 'multifamily-metrics', 'music-royalties', 'energy-assets', 'spv-round', 'fintech-payments', 'healthcare-collections', 'clinics-practice', 'pharma-pipeline', 'ecommerce-channels', 'services-practice', 'telecom-subscribers', 'hospitals-operations', 'cre-leases', 'hotels-operations'] as const;
+export const METRIC_CALCULATOR_IDS = ['saas-metrics', 'multifamily-metrics', 'music-royalties', 'energy-assets', 'spv-round', 'fintech-payments', 'healthcare-collections', 'clinics-practice', 'pharma-pipeline', 'ecommerce-channels', 'services-practice', 'telecom-subscribers', 'hospitals-operations', 'cre-leases', 'hotels-operations', 'law-practice'] as const;
 export type MetricCalculatorId = (typeof METRIC_CALCULATOR_IDS)[number];
 
 /** Valuation method ids in `@pactlab/calculations` (`VALUATION_METHODS`). */
@@ -532,6 +532,40 @@ export const PACKS: Readonly<Record<PackId, PackDefinition>> = {
     // The vehicle buys in at the round's price; the round's pre-money is the price it pays for its line.
     valuationMethods: ['ROUND_PRE_MONEY', 'ARR_MULTIPLE'],
     documentCategories: ['ROUND_SUMMARY', 'CONVERTIBLE_INSTRUMENT', 'SPV_OPERATING_AGREEMENT', 'SPV_INVESTOR_SUMMARY', 'SIDE_LETTER', 'FORM_D'],
+  },
+  // A law practice bought by a PE-backed platform (T-209, ADR 0081). Most states bar nonlawyer ownership, so the deal
+  // runs through an MSO beside a lawyer-owned practice: the pack maps both entities and the regime of every office's
+  // state, reads realization, collection, fee mix and carrier panels by year, who originates the work and what
+  // retains them, the conflicts check against the platform's clients, and the trust account, malpractice and bar
+  // records. Not released yet: preview environments only.
+  LAW_FIRM: {
+    ...pack('LAW_FIRM', 'law-firm', 'services', true),
+    importTargets: ['BILLING_INVOICE_LINE', 'LAW_OFFICES', 'LAW_ENTITY_MAP', 'LAW_MATTER_BILLING', 'LAW_AGEING', 'LAW_PANEL_RATES', 'LAW_PARTNERS', 'LAW_CONFLICTS', 'LAW_TRUST_RECONCILIATIONS'],
+    metricCalculator: 'law-practice',
+    findingRules: [
+      'law-structure-record',
+      'law-structure-leakage',
+      'law-msa-terms',
+      'law-realization-trend',
+      'law-collection-trend',
+      'law-ageing-drift',
+      'law-fee-mix',
+      'law-panel-concentration',
+      'law-panel-rates',
+      'law-origination-concentration',
+      'law-rainmaker-retention',
+      'law-conflicts',
+      'law-trust-reconciliation',
+      'law-malpractice-coverage',
+      'law-bar-standing',
+      'law-pnl-trend',
+      'law-pnl-margin-drift',
+      'law-pnl-expense-outpacing',
+      'law-recent-run',
+    ],
+    documentCategories: ['MANAGEMENT_SERVICES_AGREEMENT', 'MALPRACTICE_POLICY', 'BAR_STANDING_RECORD'],
+    // The practice's earnings on DCF; a revenue multiple beside it.
+    valuationMethods: ['DCF', 'ARR_MULTIPLE'],
   },
 };
 

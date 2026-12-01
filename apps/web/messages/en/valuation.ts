@@ -20,6 +20,8 @@ export const valuation = {
     run: 'Run',
     rerun: 'Re-run',
     editAssumptions: 'Edit assumptions',
+    exportExcel: 'Export to Excel',
+    exportExcelTitle: 'The latest run as a workbook: assumptions with their sources, the accepted findings, and the price bridge as live formulas',
     submit: 'Submit for approval',
     runFirst: 'Run the current assumptions first',
     waiting: 'Waiting for a deal lead or reviewer other than {name} to approve.',

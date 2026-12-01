@@ -51,6 +51,7 @@ enum CompanyType {
   MUSIC_RIGHTS
   ENERGY_GENERATION
   STARTUP_SPV
+  LAW_FIRM
   OTHER
 
   @@map("company_type")
@@ -177,6 +178,13 @@ enum ImportTarget {
   CLINICS_CODING_SUMMARY
   CLINICS_SERVICE_LINES
   CLINICS_REFERRALS
+  DENTAL_PRODUCTION
+  DENTAL_COLLECTIONS
+  DENTAL_PATIENT_BASE
+  DENTAL_ASSOCIATES
+  DENTAL_COMPLIANCE
+  STRUCTURE_REGISTER
+  STRUCTURE_OWNERSHIP_REGIME
   HOSPITALS_CENSUS
   HOSPITALS_PAYER_MIX
   HOSPITALS_COST_REPORT
@@ -196,6 +204,14 @@ enum ImportTarget {
   REGULATORY_FOOTPRINT
   REMEDY_PACKAGE
   FINANCIAL_PNL
+  LAW_OFFICES
+  LAW_ENTITY_MAP
+  LAW_MATTER_BILLING
+  LAW_AGEING
+  LAW_PANEL_RATES
+  LAW_PARTNERS
+  LAW_CONFLICTS
+  LAW_TRUST_RECONCILIATIONS
 
   @@map("import_target")
 }
@@ -658,7 +674,7 @@ model Deal {
   historyStartYear     Int?            @map("history_start_year")
   /// T-174b: the language the pact's emails and documents are written in when the reader chose none; null follows the organization.
   workingLanguage      String?         @map("working_language")
-  /// T-199: optional pack modules switched on for this pact (`AI_PLATFORM` on a pharma pact); empty leaves the pack as it is. Audited.
+  /// T-199, T-210: optional pack modules switched on for this pact (`AI_PLATFORM` on a pharma pact, `DENTAL` on a small clinics pact); empty leaves the pack as it is. Audited.
   packModules          String[]        @default([]) @map("pack_modules")
   /// Set when the deal lead deletes the deal (status DELETED); one-way.
   deletedAt            DateTime?       @map("deleted_at") @db.Timestamptz(3)
@@ -983,6 +999,7 @@ model EvidenceItem {
   @@unique([organizationId, dealId, id])
   @@unique([organizationId, dealId, connectionId, sourceRecordId, contentHash])
   @@index([organizationId, dealId, evidenceType])
+  @@index([organizationId, dealId, evidenceType, createdAt(sort: Desc)], map: "evidence_items_deal_type_created_idx")
   @@index([organizationId, dealId, connectionId, sourceRecordId])
   @@map("evidence_items")
 }

@@ -77,7 +77,7 @@ createServer((incoming, outgoing) => {
   const found = file.startsWith(OUT) && existsSync(file) && statSync(file).isFile();
   const response = viewerResponse({ request: result, response: { statusCode: found ? 200 : 404, headers: {}, cookies: {} } });
   outgoing.writeHead(response.statusCode, {
-    'content-type': TYPES[extname(found ? file : '.html')] ?? 'application/octet-stream',
+    'content-type': TYPES[extname(found ? file : '404.html')] ?? 'application/octet-stream',
     'set-cookie': setCookies(response.cookies),
   });
   outgoing.end(readFileSync(found ? file : join(OUT, '404.html')));

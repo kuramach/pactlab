@@ -217,6 +217,11 @@ export const apiEnvSchema = baseEnvSchema.extend({
   QUICKBOOKS_ENVIRONMENT: z.preprocess(unsetValue, z.enum(['sandbox', 'production']).default('sandbox')),
   /** The QuickBooks API minor version every request names; digits only. */
   QUICKBOOKS_MINOR_VERSION: unsetIfBlank(z.string().regex(/^\d{1,4}$/, 'digits').default('75')),
+  /**
+   * Live Buildium (T-201b, ADR 0078 addendum): `on` lets a seller connect its own Buildium account with a read-only
+   * API key, kept in the credential store. Off by default; synthetic Buildium accounts connect either way.
+   */
+  BUILDIUM_LIVE: z.preprocess(unsetValue, z.enum(['on', 'off']).default('off')).transform((value) => value === 'on'),
   /** Stripe (T-087): a test (sk_test_) or live key and the webhook signing secret. Unset: the fixture outside production. */
   STRIPE_SECRET_KEY: unsetIfBlank(nonEmpty.optional()),
   STRIPE_WEBHOOK_SECRET: unsetIfBlank(nonEmpty.optional()),

@@ -78,6 +78,66 @@ scripts/ops-task.sh live  src/ops/demo-org.ts          # the owner runs this
 - `--reset` deletes only that organization's pacts, through the normal deletion service (audited, documents purged).
 - To remove it entirely, suspend the organization in the operator console.
 
+## Connector showcase (T-202)
+
+"Pactlab Connector Showcase": a second demo organization (`created_via = 'DEMO'`, slug `pactlab-showcase`) where every shipped connector is connected and synced through its fixture adapter on synthetic data. Built by `apps/api/src/ops/demo-showcase.ts`.
+
+### Who signs in
+
+| Seat | Email | Role |
+|---|---|---|
+| Deal lead | kumar+showcase@pactlab.ai | Organization owner, deal lead on both pacts |
+| Seller | kumar+showcase-seller@pactlab.ai | Target contributor (guest); connects the verified sources |
+| Analyst | kumar+showcase-analyst@pactlab.ai | Analyst |
+| Teaser-stage buyer | kumar+showcase-teaser@pactlab.ai | Viewer |
+| Clean team | kumar+showcase-cleanteam@pactlab.ai | Reviewer, an approved clean-team member on the clean pact |
+
+Codes arrive in the kumar@pactlab.ai inbox. Notification email to demo organizations stays suppressed, as for the main demo.
+
+### What it builds
+
+- **Northwind Analytics (synthetic):** everything agrees.
+  - **Verified sources, connected by the seller:** QuickBooks Online (`northwind-clean`), the Plaid bank feed, HubSpot (`wren-clean`), Salesforce (`finch-clean`), all level 4.
+  - **The buyer's sources:** the Stripe billing export (level 2), GitHub and Jira (`brightwave`), an MCP evidence server (Dependabot alerts), the data room on Google Drive (`brightwave-saas`), and an MCP `submit_evidence` record (level 2).
+  - **The trust ladder on one figure:** the seller's typed FY revenue as a claim (level 1), the Stripe export (2), the QuickBooks pull (4), and level 5 once ledger, Stripe, bank and CRM agree (no forensic flag).
+  - **Disclosure:** NDA recorded (pseudonymised detail); the clean-team seat approved by both sides.
+- **Northwind Analytics, cooked (synthetic):** the same claims, faked. QuickBooks `northwind-cooked`, the cooked bank feed, HubSpot `wren-cooked`, Xero `kestrel-cooked` (legal name "Osprey Holdings LLC", not the target), the cooked Stripe export and a OneDrive data room. Forensics raise one cited draft per flag (company age, posting lag, identity, Benford, round amounts, smooth series, duplicate numbers, Stripe and bank triangulation, CRM edits); nothing is accepted. A bank-balance confirmation is answered by the synthetic bank with USD 1,240,000.00 against 1,850,000.00 stated.
+
+### Safety
+
+- **Fixture mode is enforced server-side** (`apps/api/src/connections/fixture-only.ts`, migration `20270217000000_demo_fixture_only`): a demo organization reads "live connectors off" whatever its flags, and creating or switching a connection to live, a live document source, or any live sign-in (QuickBooks, NetSuite, HubSpot, Salesforce, Plaid Link, Google Drive, OneDrive) answers 422 `DEMO_FIXTURE_ONLY`. This holds for the main demo and the shared pool too.
+- **No network call:** `demo-showcase.api.test.ts` replaces `fetch` with one that fails, builds the showcase, presses "Sync now" on every connection, and checks it was never called.
+- **No email:** the bank confirmation goes to `confirmations@bank.example` through a sender that keeps the message in memory and never delivers it; the synthetic bank answers with that link.
+- **Re-runnable:** pacts are matched by name; a re-run adds nothing; "Sync now" (Pull again) re-runs the fixture pull and adds nothing.
+
+### Run
+
+```bash
+scripts/demo-org.sh stage                    # the demo organization, then the showcase
+scripts/demo-org.sh stage showcase           # only the showcase
+scripts/demo-org.sh stage showcase --reset   # rebuild the showcase
+```
+
+### Left out (not shipped, or no synthetic data yet): never faked
+
+- **Riverside Apartments** (Buildium, AppFolio exports, RentCast market rents and Google Maps on a multifamily pact): T-201, the property-management connectors, has not shipped. Add the pact once it merges.
+- **Signing (DocuSign or BoldSign):** needs agreed terms; the showcase pacts stop at diligence. The main demo organization shows signing.
+- **Pactlab Rinse seller folder (level 3):** the only rinsed synthetic folder is the Harbour Lane multifamily set; a rinsed Northwind set is not in the synthetic data yet.
+- **A buyer seat after the LOI:** needs a countersigned letter with running exclusivity; the showcase records the NDA only. The teaser seat sees the cooked pact at the teaser stage (no NDA).
+- **NetSuite** is shipped but not used: Xero carries the legal-name mismatch.
+
+### The 5-minute walkthrough (sales demo)
+
+Sign in as kumar+showcase@pactlab.ai.
+
+1. **0:00 — Connections** (main menu). "Every source on every pact, where its records sit on the trust ladder, when it last synced and what it proves." Point at the amber note: all synthetic, none can go live.
+2. **0:45 — Northwind (clean) → Sources → Verified sources.** Open QuickBooks: "the seller granted it; Pactlab pulled it server to server". Show *Where the data came from* (endpoint, time, hash). Point at **Level 5 · Triangulated**: ledger, Stripe, bank and CRM agree.
+3. **1:45 — Claims, then back to the QuickBooks staged view.** The seller's typed FY revenue is a claim (level 1); the same year's revenue on the staged view is pulled (4) and triangulated (5); the Stripe export on Evidence is level 2. "The number is the same; what changed is how much you can rely on it." Press **Pull again**: nothing new, nothing duplicated.
+4. **2:30 — Northwind (cooked) → Findings.** Drafts, each cited: the company file created weeks ago claiming three years, revenue bulk-posted after year end, ledger revenue above bank deposits, a Xero entity whose legal name is someone else. "Pactlab drafts; a person decides."
+5. **3:30 — Cooked → Sources → Verified sources → Independent confirmations.** The bank answered directly, with a different balance, and it became a draft.
+6. **4:15 — Staged disclosure.** On the clean pact's staged view: customers by letter after the NDA, names only where the seller releases them; the clean-team seat reads what the seller marks for it.
+7. **4:45 — Close.** "Every connector here is live in the product, through the same path; this organization just can't leave synthetic data."
+
 ## Shared demos (T-113, ADR 0028)
 
 Five more demo organizations, "Pactlab Demo 1–5 (synthetic)", are for lending to prospects through links, with no sign-in.

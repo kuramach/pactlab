@@ -1,12 +1,13 @@
 import { D } from '../../metrics/decimal';
-import type { KeyExpense } from '../../pnl/trend';
 import { amountOf, grouped, INVOICE_LINE, monthName, percent, rowMonth } from '../common';
 import { CLINICIAN_MONTH } from '../healthcare/practice';
 import type { PackHistorySpec } from '../history';
 import { HEALTHCARE_HISTORY } from '../healthcare/rules';
 import { pnlTrendRules } from '../pnl-trend';
 import { findSentence, MAX_CITED, type PackRule, type PackRuleEvidence, type PackRuleProposal, type PackRuleQuote } from '../rule-types';
+import { DENTAL_RULES } from './dental';
 import {
+  CLINICS_KEY_EXPENSES,
   clinicsAnalysisDate,
   ownerOnlyLines,
   ownerShare,
@@ -322,14 +323,6 @@ export const CLINICS_PREMISES: PackRule = {
     }),
 };
 
-/** A clinic's key expenses for the multi-year P&L trend: supplies, lab fees, clinical staff and occupancy. */
-export const CLINICS_KEY_EXPENSES: readonly KeyExpense[] = [
-  { key: 'supplies', label: 'Clinical and dental supplies', pattern: /\bsuppl(?:y|ies)\b/i },
-  { key: 'lab', label: 'Laboratory fees', pattern: /\blab(?:oratory)? (?:fees?|costs?)\b/i },
-  { key: 'clinical', label: 'Clinical staff costs', pattern: /\bclinical (?:staff|labou?r)\b|\bassociate (?:pay|costs?)\b/i },
-  { key: 'occupancy', label: 'Rent and occupancy', pattern: /\b(?:rent|occupancy)\b/i },
-];
-
 export const [CLINICS_PNL_TREND, CLINICS_PNL_MARGIN_DRIFT, CLINICS_PNL_EXPENSE_OUTPACING] = pnlTrendRules('clinics', CLINICS_KEY_EXPENSES) as [PackRule, PackRule, PackRule];
 
 /** Five years of history (T-184b): the healthcare drivers (visits, commercial share, denial rate) with the clinic's key expenses. */
@@ -345,5 +338,7 @@ export const CLINICS_RULES: readonly PackRule[] = [
   CLINICS_PNL_TREND,
   CLINICS_PNL_MARGIN_DRIFT,
   CLINICS_PNL_EXPENSE_OUTPACING,
+  // The dental practice variant (T-210): run only on a pact that switched the DENTAL module on.
+  ...DENTAL_RULES,
 ];
 export const CLINICS_EVIDENCE = { VOLUME, EQUIPMENT, CODING, SERVICE_LINE_MONTH, REFERRAL_MONTH } as const;

@@ -1,4 +1,5 @@
 import { D, parseDecimal } from '../../metrics/decimal';
+import type { KeyExpense } from '../../pnl/trend';
 import { dateIn, lastDayOfMonth, monthsTo } from '../fintech/payments';
 import { CLINICIAN_MONTH, clinicianMonths, REMITTANCE } from '../healthcare/practice';
 import { sentences, type PackRuleEvidence, type PackRulePage, type PackRuleQuote } from '../rule-types';
@@ -36,6 +37,14 @@ export function clinicsAnalysisDate(evidence: readonly PackRuleEvidence[]): stri
     .at(-1);
   return latest ? lastDayOfMonth(latest) : null;
 }
+
+/** A clinic's key expenses for the multi-year P&L trend: supplies, lab fees, clinical staff and occupancy. */
+export const CLINICS_KEY_EXPENSES: readonly KeyExpense[] = [
+  { key: 'supplies', label: 'Clinical and dental supplies', pattern: /\bsuppl(?:y|ies)\b/i },
+  { key: 'lab', label: 'Laboratory fees', pattern: /\blab(?:oratory)? (?:fees?|costs?)\b/i },
+  { key: 'clinical', label: 'Clinical staff costs', pattern: /\bclinical (?:staff|labou?r)\b|\bassociate (?:pay|costs?)\b/i },
+  { key: 'occupancy', label: 'Rent and occupancy', pattern: /\b(?:rent|occupancy)\b/i },
+];
 
 // ------------------------------------------------------------------ the selling owner
 

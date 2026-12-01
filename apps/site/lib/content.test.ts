@@ -70,8 +70,9 @@ describe('industries', () => {
       'music-rights',
       'energy-generation',
       'startup-spv',
+      'law-firm',
     ]);
-    expect(packs.map((industry) => industry.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
+    expect(packs.map((industry) => industry.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
   });
 
   it('gives every industry a full value story', () => {
@@ -84,9 +85,9 @@ describe('industries', () => {
 });
 
 describe('pack registry', () => {
-  it('defines all sixteen packs with evidence, finding types and valuation notes', () => {
+  it('defines all seventeen packs with evidence, finding types and valuation notes', () => {
     const packs = content.INDUSTRIES.filter((industry) => industry.pack !== null);
-    expect(packs).toHaveLength(16);
+    expect(packs).toHaveLength(17);
     for (const industry of packs) {
       expect(industry.pack, industry.slug).not.toBeNull();
       expect(industry.pack!.evidence.length, industry.slug).toBeGreaterThan(0);
@@ -201,7 +202,7 @@ describe('siteConfig', () => {
 describe('industry stories', () => {
   it('every pack has a written page, and every story belongs to a listed industry', () => {
     expect(WRITTEN_INDUSTRIES.map((industry) => industry.slug)).toEqual(content.INDUSTRIES.map((industry) => industry.slug));
-    expect(WRITTEN_INDUSTRIES).toHaveLength(17);
+    expect(WRITTEN_INDUSTRIES).toHaveLength(18);
     for (const slug of Object.keys(INDUSTRY_STORIES)) {
       expect(content.INDUSTRIES.map((industry) => industry.slug), slug).toContain(slug);
       expect(routeExists(`/industries/${slug}`), slug).toBe(true);
@@ -229,7 +230,9 @@ describe('industry stories', () => {
     vi.stubEnv('NEXT_PUBLIC_PACK_PREVIEW', 'true');
     try {
       const preview = await import('./industry-stories');
-      expect(preview.PUBLISHED_INDUSTRIES).toHaveLength(17);
+      expect(preview.PUBLISHED_INDUSTRIES).toHaveLength(18);
+      // The law firm pack (T-209) is written and previewed, not released.
+      expect(preview.PUBLISHED_INDUSTRIES.map((industry) => industry.slug)).toContain('law-firm');
       const answers = await import('./answers');
       expect(answers.FAQS.map((page) => page.slug)).toContain('founders');
     } finally {
@@ -266,7 +269,7 @@ describe('industry stories', () => {
 describe('pacts carousel (T-086)', () => {
   const publicDir = join(APP, '../../public');
 
-  it('shows 16 pacts in order: the core deal first, every pack, the founder side last', () => {
+  it('shows 17 pacts in order: the core deal first, every pack, the founder side last', () => {
     expect(content.PACT_CARDS.map((card) => card.id)).toEqual([
       'technology',
       ...content.INDUSTRIES.filter((industry) => industry.pack !== null && industry.slug !== 'venture-raise').map((industry) => industry.slug),

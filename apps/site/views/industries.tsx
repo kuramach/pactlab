@@ -250,6 +250,14 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
             {words.rinseLink}
           </Link>
         </p>
+        {industry.slug === 'multifamily' ? (
+          <p className="mt-3 max-w-3xl text-slate-text">
+            {words.connectorsLine}{' '}
+            <Link href={href('/connectors')} className="font-semibold text-indigo-ink underline-offset-4 hover:underline">
+              {words.connectorsLink}
+            </Link>
+          </p>
+        ) : null}
       </Section>
 
       {/* FAQ */}
