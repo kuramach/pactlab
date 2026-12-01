@@ -589,6 +589,7 @@ export const INDUSTRY_STORIES: Readonly<Record<string, IndustryStory>> = {
       { q: 'How is provider data handled?', a: 'Providers, including the selling owner, appear only as pseudonymous references such as P01. Their figures stay in deterministic code and are never sent to a model.' },
       { q: 'Does it judge whether a referral arrangement or a lease is lawful?', a: 'No. It reports shares, dates and the sentences the documents contain. Clinical and legal judgment is for your clinicians and counsel.' },
       { q: 'Which clinics does it cover?', a: 'Physician, dental, veterinary and therapy clinics of a few sites.' },
+      { q: 'What about a dental practice sold into a DSO?', a: 'Switch on the dental practice variant for the pact. The clinics checks run as they are; the variant adds production by owner, associate and hygiene, the PPO write-off rate and fee-schedule dependence, active patients and hygiene recall across the years, associate concentration against what retains each associate, malpractice cover and board standing, and the two-entity structure: which assets, contracts, staff and economics the DSO holds, which the dentist-owned practice holds, and the services agreement between them, read against each state’s ownership rules as your counsel states them. Pactlab never decides what a state’s law is.' },
     ],
   },
 

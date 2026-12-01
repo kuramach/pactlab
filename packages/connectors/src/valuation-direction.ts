@@ -59,6 +59,15 @@ export const HEALTHCARE_PAYER_CONTRACT_EVIDENCE_TYPE = 'healthcare.payer_contrac
 /** Small clinics (T-161): collections and direct costs by service line and provider, and visits by referral source. */
 export const CLINICS_SERVICE_LINE_MONTH_EVIDENCE_TYPE = 'clinics.service_line_month';
 export const CLINICS_REFERRAL_MONTH_EVIDENCE_TYPE = 'clinics.referral_month';
+/** The dental variant of small clinics (T-210): production, collections, the patient base, associates and compliance. */
+export const DENTAL_PRODUCTION_MONTH_EVIDENCE_TYPE = 'dental.production_month';
+export const DENTAL_COLLECTIONS_MONTH_EVIDENCE_TYPE = 'dental.collections_month';
+export const DENTAL_PATIENT_MONTH_EVIDENCE_TYPE = 'dental.patient_month';
+export const DENTAL_ASSOCIATE_EVIDENCE_TYPE = 'dental.associate';
+export const DENTAL_COMPLIANCE_EVIDENCE_TYPE = 'dental.dentist_compliance';
+/** Two-entity structure evidence (T-210, shared with T-209): the structure register and the ownership regime by state. */
+export const STRUCTURE_ITEM_EVIDENCE_TYPE = 'structure.item';
+export const STRUCTURE_REGIME_EVIDENCE_TYPE = 'structure.regime';
 /** Hospitals (T-162): the filed cost reports, capital expenditure by year and the census by month. */
 export const HOSPITALS_COST_REPORT_YEAR_EVIDENCE_TYPE = 'hospitals.cost_report_year';
 export const HOSPITALS_CAPEX_YEAR_EVIDENCE_TYPE = 'hospitals.capex_year';
@@ -574,6 +583,46 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
     { signal: 'owner-no-succession', findingDomain: 'PEOPLE', defaultDirection: -1, channel: 'PRICED_TERM' },
   ],
   [CLINICS_REFERRAL_MONTH_EVIDENCE_TYPE]: [{ signal: 'referral-concentration', findingDomain: 'COMMERCIAL', defaultDirection: -1, channel: 'ASSUMPTION' }],
+  // The dental variant (T-210): PPO economics and the patient base read across years (assumption drags a person
+  // carries forward or not), an associate carrying the practice with nothing retaining them, fee-schedule dependence,
+  // and each dentist's cover and board standing. Arithmetic and registers only, never a clinical or legal view.
+  [DENTAL_PRODUCTION_MONTH_EVIDENCE_TYPE]: [{ signal: 'associate-concentration', findingDomain: 'PEOPLE', defaultDirection: -1, channel: 'PRICED_TERM' }, driverTrend('PEOPLE')],
+  [DENTAL_COLLECTIONS_MONTH_EVIDENCE_TYPE]: [{ signal: 'fee-schedule-concentration', findingDomain: 'COMMERCIAL', defaultDirection: -1, channel: 'ASSUMPTION' }, driverTrend('FINANCIAL')],
+  [DENTAL_PATIENT_MONTH_EVIDENCE_TYPE]: [driverTrend('COMMERCIAL')],
+  [DENTAL_ASSOCIATE_EVIDENCE_TYPE]: [{ signal: 'associate-concentration', findingDomain: 'PEOPLE', defaultDirection: -1, channel: 'PRICED_TERM' }],
+  [DENTAL_COMPLIANCE_EVIDENCE_TYPE]: [
+    { signal: 'no-malpractice-cover', findingDomain: 'REGULATORY', defaultDirection: -1, channel: 'PRICED_TERM' },
+    { signal: 'board-action', findingDomain: 'REGULATORY', defaultDirection: -1, channel: 'PRICED_TERM' },
+    {
+      signal: 'compliance-record-missing',
+      findingDomain: 'REGULATORY',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A dentist with no certificate or board lookup on file is a gap to close, neither priced nor relied on.',
+    },
+  ],
+  // Two-entity structure (T-210): items and fees on the wrong side of the line the structure depends on, as counsel's
+  // regime register states it; a state with no regime, or no services agreement, is a gap. Never a legal conclusion.
+  [STRUCTURE_ITEM_EVIDENCE_TYPE]: [
+    { signal: 'across-the-line', findingDomain: 'LEGAL', defaultDirection: -1, channel: 'PRICED_TERM' },
+    { signal: 'fee-basis', findingDomain: 'LEGAL', defaultDirection: -1, channel: 'PRICED_TERM' },
+    {
+      signal: 'structure-gap',
+      findingDomain: 'REGULATORY',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A state with no regime on file, or no services agreement, is a gap to close with counsel, neither priced nor relied on.',
+    },
+  ],
+  [STRUCTURE_REGIME_EVIDENCE_TYPE]: [
+    {
+      signal: 'regime-read',
+      findingDomain: 'LEGAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'Counsel’s regime is the yardstick the structure is read against; it is cited by the structure findings, never a finding on its own.',
+    },
+  ],
   // Pharma and biotech (T-163, ADR 0053): consistency between the pipeline's claims and the filings, patent dates
   // against the hold, the agreements' payments against the seller's model. Never a view on efficacy or approvability.
   [PHARMA_PROGRAMME_EVIDENCE_TYPE]: [

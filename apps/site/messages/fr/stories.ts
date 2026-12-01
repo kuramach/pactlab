@@ -550,6 +550,7 @@ export const stories: Catalog['stories'] = {
       { q: 'Comment les données des praticiens sont-elles traitées ?', a: 'Les praticiens, y compris le propriétaire vendeur, n’apparaissent que sous des références pseudonymes comme P01. Leurs chiffres restent dans du code déterministe et ne sont jamais envoyés à un modèle.' },
       { q: 'Juge-t-il si un accord d’adressage ou un bail est licite ?', a: 'Non. Il rapporte des parts, des dates et les phrases que contiennent les documents. Le jugement clinique et juridique revient à vos médecins et à vos conseils.' },
       { q: 'Quels cabinets couvre-t-il ?', a: 'Les cabinets médicaux, dentaires, vétérinaires et de rééducation de quelques sites.' },
+      { q: 'Et un cabinet dentaire cédé à une DSO ?', a: 'Activez la variante cabinet dentaire pour le pact. Les contrôles des cabinets s’appliquent tels quels ; la variante ajoute la production par propriétaire, associé et hygiène, le taux d’ajustements PPO et la dépendance à une grille tarifaire, les patients actifs et le rappel en hygiène au fil des années, la concentration sur un associé au regard de ce qui le retient, l’assurance responsabilité professionnelle et la situation auprès de l’ordre, et la structure à deux entités : les actifs, contrats, équipes et flux économiques que détient la DSO, ceux que détient le cabinet des dentistes, et la convention de services entre les deux, lus au regard des règles de détention de chaque État telles que votre conseil les expose. Pactlab ne décide jamais du droit d’un État.' },
     ],
   },
   hospitals: {

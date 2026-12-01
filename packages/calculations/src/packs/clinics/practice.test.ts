@@ -112,7 +112,8 @@ describe('small clinics rules (T-161)', () => {
   });
 
   it('every rule is versioned and named for the pack, and the calculator adds the clinic figures to the healthcare ones', () => {
-    expect(CLINICS_RULES.every((rule) => rule.id.startsWith('clinics-') && rule.version === '1')).toBe(true);
+    // The dental variant's rules (T-210) ride with the pack, named for the variant and the shared structure evidence.
+    expect(CLINICS_RULES.every((rule) => /^(?:clinics|dental|structure)-/.test(rule.id) && rule.version === '1')).toBe(true);
     const report = CLINICS_METRICS_CALCULATOR.compute({ currency: 'USD', evidence: [...serviceLines(), ...referrals(58)] });
     expect(report).toMatchObject({ calculator: 'clinics-practice', version: 'clinics-practice-1' });
     const byKey = Object.fromEntries(report.metrics.map((metric) => [metric.key, metric]));

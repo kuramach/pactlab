@@ -26,7 +26,7 @@ export const dealSummarySchema = z.object({
   baseCurrency: isoCurrencySchema,
   /** T-174b: null follows the organization's default (English until one is stored). */
   workingLanguage: workingLanguageSchema.nullable().optional(),
-  /** T-199: pack modules the pact switched on (`AI_PLATFORM` on a pharma pact); absent or empty, the pack as it is. */
+  /** T-199, T-210: pack modules the pact switched on (`AI_PLATFORM` on a pharma pact, `DENTAL` on a small clinics pact); absent or empty, the pack as it is. */
   packModules: z.array(z.enum(PACK_MODULE_IDS)).optional(),
   createdAt: z.iso.datetime(),
   /** When the pact's live period ends (T-087); null for a pact without one. */
