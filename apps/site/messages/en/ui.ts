@@ -7,6 +7,7 @@
  */
 export const en = {
   shell: {
+    askAbout: 'Ask about Pactlab',
     skip: 'Skip to content',
     homeLabel: 'Pactlab home',
     menu: 'Menu',
@@ -47,8 +48,10 @@ export const en = {
     country: 'Country',
   },
   home: {
-    allPacts: 'All {count} pacts',
-    allPactsShort: 'All pacts',
+    metaTitle: 'Pactlab: due diligence for buyers and sellers',
+    metaDescription: 'Run an acquisition from first look to close: diligence, valuation, terms and signing in one place, every number traced to its source.',
+    allPacts: 'All {count} industries',
+    allPactsShort: 'All industries',
     valueTitle: 'Test the pact before you sign it.',
     valueBody:
       '{story} Pactlab reads the revenue, the code, the delivery history, the contracts and the people behind them — then turns what it finds into priced risks and deal terms your team can defend.',
@@ -176,8 +179,8 @@ export const en = {
     ],
   },
   connectors: {
-    metaTitle: 'Connectors: deal evidence from the systems of record',
-    metaDescription: 'How Pactlab pulls a deal’s evidence straight from the seller’s own systems, starting with property-management systems for multifamily, and why that matters to the seller and the buyer.',
+    metaTitle: 'Connectors: evidence from the systems of record',
+    metaDescription: 'Pactlab pulls a deal’s evidence straight from the seller’s own systems, starting with property-management systems for multifamily.',
     eyebrow: 'Connectors',
     title: 'Evidence from the system of record, not a spreadsheet made for the sale.',
     body: 'Pactlab pulls the deal’s evidence straight from the systems where the records already live, instead of relying on files prepared by hand for the sale. For multifamily, that system is the property-management system: the rent roll, the units, the leases, the tenant ledgers and the property’s books.',
@@ -257,6 +260,7 @@ export const en = {
   },
   about: {
     metaTitle: 'About',
+    metaDescription: 'Why Pactlab is named after the Roman pact, and the founder’s view of how a deal should be tested before anyone signs it.',
     eyebrow: 'About Pactlab',
     read: 'Read →',
     storyMetaTitle: 'The story of the pact',
@@ -270,7 +274,7 @@ export const en = {
   cases: {
     metaTitle: 'Case studies: what pact outcomes teach',
     metaDescription:
-      'What Pactlab learns from good and bad pact outcomes — real deals told from the record with every fact cited — and how each lesson becomes a check that protects future pacts.',
+      'Real deals told from the record, every fact cited, and how each lesson becomes a check that protects the next pact.',
     eyebrow: 'Case studies',
     title: 'What pact outcomes teach',
     body: 'Pactlab learns from how pacts turn out, good and bad. Each case study tells a real deal from the public record, every fact cited, names the lessons, and shows the check Pactlab now runs so future pacts are protected. Each comes with a synthetic dataset you can run yourself.',
@@ -281,7 +285,7 @@ export const en = {
   industries: {
     metaTitle: 'Industries',
     metaDescription:
-      'One diligence loop with a pack for each industry: software and SaaS, fintech, healthcare, hospitals, clinics, telecom, services, pharma, e-commerce, real estate, hotels and venture raises.',
+      'One diligence loop, with checks written for each industry: software, fintech, healthcare, real estate, hotels, services, media, pharma and more.',
     eyebrow: 'Industries',
     title: 'The same discipline, applied sector by sector',
     body: 'Software, financial services, healthcare, real estate and more. Each industry pack adds the sources, risks and valuation inputs that matter in that sector — on the same core.',
@@ -297,7 +301,7 @@ export const en = {
     goWrong: 'Where these deals go wrong',
     questions: 'The questions that decide the deal',
     howRuns: 'How a deal runs with Pactlab',
-    howRunsBody: 'An illustrative walk through the decision loop on a software acquisition.',
+    howRunsBody: 'An illustrative walk through the decision loop for this industry.',
     howWouldRun: 'How a {name|lower} deal would run',
     howWouldRunBody: 'An illustrative walk through the decision loop once the pack is built.',
     findsTitle: 'What it finds — and what that becomes in the deal',
@@ -328,7 +332,7 @@ export const en = {
   },
   resellers: {
     metaTitle: 'Partner program',
-    metaDescription: 'Resell Pactlab to the buyers you already advise: advisory firms, consultants and ecosystem partners get a product worth reselling, demo access, co-marketing and a real partner portal.',
+    metaDescription: 'Resell Pactlab to the buyers you already advise: a product worth reselling, demo access, co-marketing and a partner portal.',
     eyebrow: 'Partners',
     title: 'Bring Pactlab to the deals you already advise on',
     body: 'Advisory firms, consultants and ecosystem partners resell Pactlab to private equity and corporate development teams in their market, with a portal of their own.',
@@ -371,9 +375,7 @@ export const en = {
   pricingSso: {
     title: 'Enterprise SSO add-on',
     body: 'Priced per organization, not per deal. It is separate from per-pact pricing.',
-    setupPrice: '$2,500',
     setupLabel: 'one-time setup, per organization',
-    connectionPrice: '$3,600',
     connectionLabel: 'per year, per identity-provider connection',
     points: [
       'A second identity provider at the same firm is a second connection.',

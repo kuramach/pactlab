@@ -52,7 +52,7 @@ export const industries: Catalog['industries'] = {
   },
   healthcare: {
     name: 'Services de santé et healthtech',
-    summary: 'Des deals multisites contrôlés au regard des relevés de remboursement, des autorisations et des contrats : mix payeurs, refus, autorisations d’exercer et concentration des praticiens.',
+    summary: 'Des deals multisites contrôlés sur les relevés de remboursement, les autorisations et les contrats : mix payeurs, refus et praticiens.',
     dealShape: 'Roll-ups de private equity de cabinets, de cliniques et de services proches des payeurs ; les cibles logicielles healthtech suivent le parcours du socle.',
     questions: [
       'Les relevés de remboursement justifient-ils le taux de refus, le mix payeurs et le délai d’encaissement de la présentation ?',
@@ -77,7 +77,7 @@ export const industries: Catalog['industries'] = {
   },
   'telecom-media': {
     name: 'Télécoms et médias',
-    summary: 'Des activités d’abonnement valorisées sur le churn, l’ARPU et les contrats dont dépendent leurs contenus et leur distribution. Pactlab contrôle les affirmations au regard des exports de facturation et les dates au regard du closing.',
+    summary: 'Des activités d’abonnement valorisées sur le churn, l’ARPU et leurs contrats de contenus, chaque affirmation contrôlée sur la facturation.',
     dealShape: 'Acquisitions d’opérateurs de connectivité, de câble, de streaming et de médias régionaux.',
     questions: [
       'Les exports de facturation justifient-ils les abonnés, le churn et l’ARPU de la présentation ?',
@@ -105,7 +105,7 @@ export const industries: Catalog['industries'] = {
   },
   'professional-services': {
     name: 'Services informatiques et professionnels',
-    summary: 'Des sociétés de services valorisées sur l’économie de leurs collaborateurs facturables : utilisation, réalisation, et la part du portefeuille qui partirait avec deux associés.',
+    summary: 'Des sociétés de services valorisées sur leurs collaborateurs facturables : utilisation, réalisation et dépendance aux associés.',
     dealShape: 'Une activité de roll-up soutenue par le private equity et les acquéreurs stratégiques dans les agences, les cabinets de conseil et les entreprises de services managés.',
     questions: [
       'L’utilisation est-elle celle qu’annonce la direction, et la réalisation tient-elle d’une année sur l’autre ?',
@@ -152,7 +152,7 @@ export const industries: Catalog['industries'] = {
   },
   'ecommerce-dtc': {
     name: 'E-commerce et DTC',
-    summary: 'Des deals de marques grand public valorisés sur des affirmations de valeur vie client et sur des revenus qui peuvent transiter par des comptes appartenant personnellement au vendeur.',
+    summary: 'Des marques grand public valorisées sur la valeur vie client et sur des revenus passant parfois par des comptes personnels du vendeur.',
     dealShape: 'Agrégateurs et roll-ups qui acquièrent des marques grand public et direct-to-consumer.',
     questions: [
       'La valeur vie client de la présentation tient-elle sur la base de la marge de contribution ?',
@@ -225,7 +225,7 @@ export const industries: Catalog['industries'] = {
   },
   hotels: {
     name: 'Hôtellerie',
-    summary: 'Une exploitation sur un actif immobilier : l’enseigne sous laquelle elle opère, les travaux que la marque exige et sa performance face à son jeu concurrentiel.',
+    summary: 'Une exploitation sur un actif immobilier : l’enseigne, les travaux que la marque exige et la performance face au jeu concurrentiel.',
     dealShape: 'Acquisitions d’hôtels sous enseigne et indépendants par des fonds hôteliers, des propriétaires-exploitants et des foncières cotées.',
     questions: [
       'Le rapport STR confirme-t-il l’indice RevPAR que la présentation annonce ?',
@@ -271,7 +271,7 @@ export const industries: Catalog['industries'] = {
   },
   hospitals: {
     name: 'Hôpitaux',
-    summary: 'Acquisitions d’hôpitaux, où les rapports de coûts, les contrats avec les payeurs, le corps médical et les installations décident de ce que valent les résultats.',
+    summary: 'Des hôpitaux, où rapports de coûts, contrats payeurs, corps médical et installations décident de ce que valent les résultats.',
     dealShape: 'Acquisitions d’hôpitaux de soins aigus et spécialisés par des groupes hospitaliers et le private equity santé. Étend le pack services de santé.',
     questions: [
       'Les rapports de coûts déposés soutiennent-ils le taux d’occupation et le mix payeurs de la présentation ?',
@@ -338,7 +338,7 @@ export const industries: Catalog['industries'] = {
   },
   'music-rights': {
     name: 'Droits musicaux',
-    summary: 'Un acquéreur de droits d’édition musicale ou de masters : les revenus, la chaîne des droits et les fenêtres de résiliation de chaque œuvre retracés jusqu’aux relevés et aux enregistrements.',
+    summary: 'Droits d’édition ou masters : revenus, chaîne des droits et fenêtres de résiliation de chaque œuvre, retracés jusqu’aux relevés.',
     dealShape: 'Fonds, acquéreurs de catalogues et labels qui achètent des catalogues d’édition et de masters à des artistes, des successions, des éditeurs ou des fonds antérieurs.',
     questions: [
       'Le vendeur détient-il les droits sur les œuvres qui rapportent l’argent ?',
@@ -361,7 +361,7 @@ export const industries: Catalog['industries'] = {
   },
   'energy-generation': {
     name: 'Production d’énergie et droits',
-    summary: 'Un acquéreur de centrales, d’entreprises énergétiques et d’intérêts pétroliers et gaziers : titres, production, réserves et chaque obligation environnementale et de démantèlement retracés jusqu’à leurs preuves.',
+    summary: 'Centrales et intérêts pétroliers et gaziers : titres, production, réserves et chaque obligation environnementale, avec leurs preuves.',
     dealShape: 'Fonds, énergéticiens, producteurs indépendants et acquéreurs de droits miniers qui achètent des centrales et des intérêts pétroliers et gaziers à des énergéticiens, des IPP, des sociétés d’exploration-production et des propriétaires de droits miniers.',
     questions: [
       'Chaque obligation environnementale et de démantèlement figure-t-elle au tableau du vendeur, pour le bon montant ?',
@@ -384,7 +384,7 @@ export const industries: Catalog['industries'] = {
   },
   'startup-spv': {
     name: 'SPV d’investissement en start-up',
-    summary: 'Un organisateur qui réunit des investisseurs dans un véhicule pour le tour d’une start-up : le tour et l’économie propre du véhicule, chacun contrôlé au regard de ses documents.',
+    summary: 'Un véhicule qui réunit des investisseurs pour le tour d’une start-up : le tour et l’économie du véhicule, contrôlés sur leurs documents.',
     dealShape: 'Business angels, chefs de file de syndicats et nouveaux gérants qui montent un SPV mono-société prenant une ligne dans un tour d’amorçage ou de série A.',
     questions: [
       'La table de capitalisation tient-elle une fois les SAFE convertis ?',
@@ -406,7 +406,7 @@ export const industries: Catalog['industries'] = {
   },
   'law-firm': {
     name: 'Cabinets d’avocats',
-    summary: 'Un cabinet racheté par une plateforme adossée au capital-investissement via une société de gestion, où la preuve commence par la question de savoir qui peut détenir le cabinet.',
+    summary: 'Un cabinet racheté par une plateforme adossée au capital-investissement : la preuve commence par qui peut détenir le cabinet.',
     dealShape: 'Des plateformes de capital-investissement qui investissent dans des cabinets via une management services organization aux côtés d’une structure détenue par les avocats, puis croissent par acquisitions.',
     questions: [
       'Chaque honoraire, chaque avocat et chaque compte client est-il du côté du cabinet là où l’État l’exige ?',

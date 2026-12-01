@@ -139,7 +139,7 @@ export function HeroCarousel({
                   </ul>
                   <div className="flex flex-wrap items-center gap-4 pt-2">
                     {cta ? (
-                      <a href={ctaHref} className="inline-flex items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-white">
+                      <a href={ctaHref} className="inline-flex items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy [text-shadow:none] hover:bg-white">
                         {cta.label}
                       </a>
                     ) : null}

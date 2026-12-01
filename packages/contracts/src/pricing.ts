@@ -33,6 +33,13 @@ export const priceBookSchema = z
 export type PriceBookInput = z.infer<typeof priceBookSchema>;
 
 /**
+ * The live book of every market that has one (T-214 item 5): what `GET /v1/public/pricing/books` serves and
+ * the marketing site reads at build time, so the published prices are the book's, never typed copies.
+ */
+export const publicPriceBooksSchema = z.strictObject({ books: z.array(priceBookSchema) });
+export type PublicPriceBooks = z.infer<typeof publicPriceBooksSchema>;
+
+/**
  * A pact quote: enterprise value as declared at purchase, in the market's currency. The book is selected by
  * the pact's market (T-195); a currency alone selects the one market it names (the euro names two, so a
  * euro quote must say Germany or France). Given both, the currency must be the market's.

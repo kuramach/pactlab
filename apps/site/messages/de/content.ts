@@ -57,8 +57,8 @@ export const content: Catalog['content'] = {
     },
   },
   pilot: {
-    title: 'Pilotprojekte mit Käufern von Softwareunternehmen',
-    body: 'Wir arbeiten mit einer kleinen Zahl von Designpartnern an laufenden Deals. Wenn Sie Unternehmen in einer dieser Branchen kaufen oder in sie investieren, sprechen Sie mit uns.',
+    title: 'Pilotprojekte an laufenden Deals, in jeder unserer Branchen',
+    body: 'Wir arbeiten mit einer kleinen Zahl von Designpartnern an laufenden Deals. Wenn Sie Unternehmen in einer dieser Branchen kaufen, verkaufen oder in sie investieren, sprechen Sie mit uns.',
   },
   industryCore: {
     title: 'Ein Kern, jede Branche',
@@ -72,8 +72,8 @@ export const content: Catalog['content'] = {
   plannedNote:
     'Geplant. Branchenpakete werden erst gebaut, nachdem sich die Software-Basis bei Pilotkunden bewährt hat, in der gezeigten Reihenfolge. Ein Designpartner aus dieser Branche kann das Paket mitgestalten.',
   closing: {
-    title: 'Pilotprojekte mit Käufern von Softwareunternehmen',
-    body: 'Wir arbeiten mit einer kleinen Zahl von Designpartnern an laufenden Deals. Wenn Sie Unternehmen in einer dieser Branchen kaufen oder in sie investieren, sprechen Sie mit uns.',
+    title: 'Pilotprojekte an laufenden Deals, in jeder unserer Branchen',
+    body: 'Wir arbeiten mit einer kleinen Zahl von Designpartnern an laufenden Deals. Wenn Sie Unternehmen in einer dieser Branchen kaufen, verkaufen oder in sie investieren, sprechen Sie mit uns.',
   },
   announcement: { text: 'Wir nehmen jetzt Designpartner für laufende Deals auf.', link: { label: 'Pilot anfragen' } },
   nameStory: {

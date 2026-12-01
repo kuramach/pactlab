@@ -19,7 +19,7 @@ export const API_ORIGIN = 'https://app.pactlab.ai';
 export const API_PAGE = {
   metaTitle: 'Pactlab API and MCP server for deal diligence',
   metaDescription:
-    'The Pactlab REST API and MCP server: read pacts, evidence, findings, documents, valuation scenarios and reports with per-person OAuth, and give AI agents the claims register, valuation bridge and Foresight.',
+    'The Pactlab REST API and MCP server: read pacts, evidence, findings and valuations with per-person OAuth, from your own systems or AI agents.',
   eyebrow: 'Developers',
   title: 'Does Pactlab have an API for findings and valuation? Yes: REST for your systems, MCP for your agents.',
   body: 'Read pacts, evidence, findings, documents, valuation scenarios and reports from your own scripts. Every call runs as a named person, inside that person’s role, and is in the audit log under their name. Approvals stay in the app, with a person.',

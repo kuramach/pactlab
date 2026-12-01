@@ -7,7 +7,7 @@ import type { Catalog } from '../../lib/i18n/catalog';
 export const comparisons: Catalog['comparisons'] = {
   'valuation-software': {
     title: 'Pactlab comparé aux logiciels d’évaluation M&A',
-    description: 'En quoi Pactlab diffère des logiciels d’évaluation et de modélisation de deals comme MoneySoft DealSense : une due diligence fondée sur les preuves, avec des constats qui se répercutent dans le prix.',
+    description: 'En quoi Pactlab diffère des logiciels d’évaluation comme MoneySoft DealSense : une due diligence fondée sur les preuves, qui fixe le prix.',
     intro: 'Un logiciel d’évaluation modélise un deal à partir des états financiers que vous saisissez. Pactlab intervient plus tôt : il teste les preuves derrière ces états, consigne ce qu’il trouve et reporte les constats acceptés dans l’évaluation. Les deux répondent à des questions différentes, et beaucoup d’équipes utilisent les deux.',
     them: 'MoneySoft DealSense',
     rows: [
@@ -47,7 +47,7 @@ export const comparisons: Catalog['comparisons'] = {
   },
   'excel-and-copilot': {
     title: 'Pactlab comparé à Excel et Copilot',
-    description: 'Ce qui distingue Pactlab du classeur Excel d’une équipe de transaction avec Microsoft Copilot : preuves vérifiées face aux déclarations du vendeur, constats cités et valorisation déterministe.',
+    description: 'Ce qui distingue Pactlab d’Excel avec Microsoft Copilot : preuves vérifiées face au vendeur, constats cités et valorisation déterministe.',
     intro: 'La plupart des équipes de transaction modélisent dans Excel, et beaucoup utilisent désormais Copilot. Pactlab ne remplace pas le classeur. Il intervient plus tôt : il lit les preuves, vérifie les déclarations du vendeur et intègre les constats acceptés dans des scénarios de prix, de sorte que les chiffres sur lesquels l’équipe modélise ont déjà été contrôlés.',
     them: 'Excel + Copilot',
     rows: [

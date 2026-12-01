@@ -9,7 +9,7 @@ import { FLOW, industryArt } from '../lib/content';
 import { site } from '../lib/i18n/catalog';
 import { fill } from '../lib/i18n/localize';
 import { localeHref, type Locale } from '../lib/i18n/locales';
-import { faqPageJsonLd, jsonLdScript, pageMetadata } from '../lib/seo';
+import { faqPageJsonLd, jsonLdScript, pageMetadata, shortTitle } from '../lib/seo';
 
 export function industriesMetadata(locale: Locale) {
   const words = site(locale).ui.industries;
@@ -73,10 +73,11 @@ export function industryMetadata(locale: Locale, slug: string) {
   const found = findIndustry(locale, slug);
   if (!found) return {};
   const { ui } = site(locale);
-  const { industry, story } = found;
+  const { industry } = found;
   return pageMetadata({
-    title: fill(ui.industry.metaTitle, { name: industry.name }),
-    description: story.subhead,
+    title: shortTitle(fill(ui.industry.metaTitle, { name: industry.name }), industry.name),
+    // The one-line summary, not the subhead: search shows about 155 characters (T-214 item 11).
+    description: industry.summary,
     path: `/industries/${industry.slug}`,
     image: { url: industryArt(industry.slug), alt: fill(ui.industries.illustration, { name: industry.name }) },
     locale,

@@ -57,8 +57,8 @@ export const content: Catalog['content'] = {
     },
   },
   pilot: {
-    title: 'Des pilotes avec des acquéreurs d’éditeurs de logiciels',
-    body: 'Nous travaillons avec un petit nombre de partenaires de conception sur des deals en cours. Si vous achetez des entreprises de l’un de ces secteurs ou y investissez, contactez-nous.',
+    title: 'Des pilotes sur des deals en cours, dans tous nos secteurs',
+    body: 'Nous travaillons avec un petit nombre de partenaires de conception sur des deals en cours. Si vous achetez, vendez ou financez des entreprises de l’un de ces secteurs, contactez-nous.',
   },
   industryCore: {
     title: 'Un socle, tous les secteurs',
@@ -72,8 +72,8 @@ export const content: Catalog['content'] = {
   plannedNote:
     'Prévu. Les packs sectoriels ne sont construits qu’une fois le socle logiciel éprouvé auprès de clients pilotes, dans l’ordre indiqué. Un partenaire de conception de ce secteur peut contribuer à façonner le pack.',
   closing: {
-    title: 'Des pilotes avec des acquéreurs d’éditeurs de logiciels',
-    body: 'Nous travaillons avec un petit nombre de partenaires de conception sur des deals en cours. Si vous achetez des entreprises de l’un de ces secteurs ou y investissez, contactez-nous.',
+    title: 'Des pilotes sur des deals en cours, dans tous nos secteurs',
+    body: 'Nous travaillons avec un petit nombre de partenaires de conception sur des deals en cours. Si vous achetez, vendez ou financez des entreprises de l’un de ces secteurs, contactez-nous.',
   },
   announcement: { text: 'Nous accueillons désormais des partenaires de conception pour des deals en cours.', link: { label: 'Demander un pilote' } },
   nameStory: {

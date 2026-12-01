@@ -26,7 +26,7 @@ export const TRAINING_LISTED = pilotApproved(TRAINING_SERIES);
 
 export const TRAINING_PAGE = {
   title: 'Pactlab Academy',
-  description: 'Training videos for Pactlab: the core path through the platform, then one video per industry pack. Each is the real product on synthetic demo data, with captions, chapters and a transcript.',
+  description: 'Training videos for Pactlab: the core path, then one per industry pack, each the real product on synthetic data with captions and a transcript.',
   syntheticNote: 'Every company, figure and person on screen is synthetic demo data. No customer deal appears in any video.',
 } as const;
 
