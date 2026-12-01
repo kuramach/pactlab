@@ -28,6 +28,7 @@ export const ui: Catalog['ui'] = {
     rinse: 'Pactlab Rinse',
     connectors: 'コネクタ',
     compare: 'バリュエーション・ソフトウェアとの比較',
+    compareDatasite: 'Datasite との比較',
     compareExcel: 'ExcelとCopilotとの比較',
     api: 'API',
     legal: '法的情報',
