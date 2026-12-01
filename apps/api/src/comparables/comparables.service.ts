@@ -167,9 +167,9 @@ export class ComparablesService {
 
   /** Buy-side roles on any deal, or organization admins. Target contributors are not. */
   private async buyerRoles(tenant: TenantContext): Promise<DealRole[]> {
+    // The roles the person holds, each once (T-204c): a deal lead on 2,000 pacts read 2,000 rows to learn one role.
     const rows = await withTenant(this.prisma, tenant, (tx) =>
-      // bounded: one person's own memberships
-      tx.dealMembership.findMany({ where: { userId: tenant.userId, status: 'ACTIVE' }, select: { role: true } }),
+      tx.dealMembership.groupBy({ by: ['role'], where: { userId: tenant.userId, status: 'ACTIVE' } }),
     );
     return rows.map((row) => row.role).filter((role) => !isCounterpartyRole(role));
   }

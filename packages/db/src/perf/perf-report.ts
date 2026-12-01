@@ -60,8 +60,18 @@ export interface PerfSection {
   planErrors: { fingerprint: string; error: string }[];
 }
 
+export interface PerfBaselineEntry {
+  followUp: string;
+  detail: string;
+  /**
+   * Why this breach is accepted rather than fixed (T-204c): a calculation input, the whole set a
+   * calculation needs, never returned as a list. Only on ROWS_RETURNED entries; kept on rewrite.
+   */
+  calculationInput?: string;
+}
+
 export interface PerfBaseline {
-  breaches: Record<string, { followUp: string; detail: string }>;
+  breaches: Record<string, PerfBaselineEntry>;
 }
 
 function compactSql(sql: string, max = 600): string {
@@ -150,7 +160,12 @@ export function comparePerfBaseline(breaches: Breach[], baseline: PerfBaseline):
 export function nextPerfBaseline(breaches: Breach[], previous: PerfBaseline, followUp: string): PerfBaseline {
   const next: PerfBaseline = { breaches: {} };
   for (const breach of [...breaches].sort((a, b) => a.id.localeCompare(b.id))) {
-    next.breaches[breach.id] = { followUp: previous.breaches[breach.id]?.followUp ?? followUp, detail: `${breach.detail}${breach.callSite ? ` (${breach.callSite.replace(/:\d+$/, '')})` : ''}`.slice(0, 300) };
+    const known = previous.breaches[breach.id];
+    next.breaches[breach.id] = {
+      followUp: known?.followUp ?? followUp,
+      detail: `${breach.detail}${breach.callSite ? ` (${breach.callSite.replace(/:\d+$/, '')})` : ''}`.slice(0, 300),
+      ...(known?.calculationInput && breach.kind === 'ROWS_RETURNED' ? { calculationInput: known.calculationInput } : {}),
+    };
   }
   return next;
 }

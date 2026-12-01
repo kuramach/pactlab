@@ -123,6 +123,11 @@ export const auditEvents = {
     tx: TransactionClient,
     options: { before?: bigint; limit: number; dealId?: string },
   ): Promise<{ items: AuditEventView[]; nextBefore: string | null }> {
+    // One pact's chain is read backwards from audit_events_deal_chain_idx. The planner cannot see how many of the
+    // pact's events the RLS filter keeps (the reader's pact list is a run-time value), guesses few, and prefers
+    // gathering them all with a bitmap scan and sorting: every event of the pact, for one page. Bitmap scans are
+    // off for this statement only (T-204c); the rows and their order are the same.
+    if (options.dealId) await tx.$executeRaw`SELECT set_config('enable_bitmapscan', 'off', true)`;
     const rows = await tx.auditEvent.findMany({
       where: {
         ...(options.before !== undefined ? { chainSeq: { lt: options.before } } : {}),
@@ -143,6 +148,7 @@ export const auditEvents = {
         deal: { select: { name: true } },
       },
     });
+    if (options.dealId) await tx.$executeRaw`SELECT set_config('enable_bitmapscan', 'on', true)`;
     const page = rows.slice(0, options.limit);
     const actorIds = [...new Set(page.map((row) => row.actorUserId).filter((id): id is string => id !== null))];
     const actors = actorIds.length

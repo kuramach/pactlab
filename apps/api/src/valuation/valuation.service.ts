@@ -219,7 +219,15 @@ export class ValuationService {
     return inputs;
   }
 
-  private async present(tenant: TenantContext, record: ScenarioRecord) {
+  /** Accepted cushions: value confirmed, not price paid. Buyer-only and report-only. */
+  private async cushions(tenant: TenantContext, dealId: string) {
+    return (await this.findings.list(tenant, dealId, { status: 'ACCEPTED' })).filter(
+      (finding) => finding.direction === 1 && finding.valueConfirmation,
+    );
+  }
+
+  /** `cushions`: the pact's accepted cushions, read once for a list of scenarios (T-204c); read here when absent. */
+  private async present(tenant: TenantContext, record: ScenarioRecord, preloaded?: Awaited<ReturnType<ValuationService['cushions']>>) {
     const run = record.latestRun;
     const reasons = run
       ? staleReasons({
@@ -245,9 +253,7 @@ export class ValuationService {
       : undefined;
     // Accepted cushions: value confirmed, not price paid. Buyer-only and report-only —
     // nothing here reaches the bridge, the price or any seller-facing term.
-    const cushions = (await this.findings.list(tenant, record.scenario.dealId, { status: 'ACCEPTED' })).filter(
-      (finding) => finding.direction === 1 && finding.valueConfirmation,
-    );
+    const cushions = preloaded ?? (await this.cushions(tenant, record.scenario.dealId));
     return {
       scenario: record.scenario,
       askingComparison:
@@ -307,7 +313,8 @@ export class ValuationService {
       requestId,
     });
     const records = await this.scenarios.list(tenant, dealId);
-    return { items: await Promise.all(records.map((record) => this.present(tenant, record))) };
+    const cushions = records.length ? await this.cushions(tenant, dealId) : [];
+    return { items: await Promise.all(records.map((record) => this.present(tenant, record, cushions))) };
   }
 
   /**

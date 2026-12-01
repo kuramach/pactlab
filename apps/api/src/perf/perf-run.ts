@@ -22,6 +22,7 @@ import { createLogger } from '@pactlab/observability';
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type CryptoKey } from 'jose';
 import pg from 'pg';
 import { createApp } from '../app';
+import { completeValuationSeed } from './perf-valuation';
 import { JwtIdentityVerifier } from '../auth/identity';
 import { NotificationDispatcher } from '../notifications/notification-dispatcher';
 
@@ -49,6 +50,8 @@ const timeoutMs = Number(env('PERF_STATEMENT_TIMEOUT_MS') ?? '15000');
 /** A request slower than this is not repeated, and its other people and variants are skipped: it is already over budget. */
 const giveUpMs = Number(env('PERF_GIVE_UP_MS') ?? '5000');
 const scale = Number(env('PERF_SCALE') ?? '1');
+/** Only the routes matching this pattern (a quick look at one route; the run then compares nothing). */
+const only = env('PERF_ROUTES') ? new RegExp(env('PERF_ROUTES') ?? '') : null;
 const say = (line: string) => process.stdout.write(`${line}\n`);
 const warn = (line: string) => process.stderr.write(`${line}\n`);
 if (!runtimeUrl || !ownerUrl) {
@@ -58,8 +61,8 @@ if (!runtimeUrl || !ownerUrl) {
 
 /** Routes outside the benchmark: provider callbacks and sign-in flows answer to signatures and codes, not to data volume. */
 const EXCLUDED = [/^\/v1\/webhooks\//, /^\/v1\/oauth\//, /\/callback$/, /^\/v1\/email-events\//, /^\/v1\/malware-scans\/sns$/, /\*/];
-/** Reports, exports and search read more by design (the 800 ms budget). */
-const HEAVY = /report|export|search|questions|pdf|download|engineering|metrics|qoe|valuation|confirmation|audit-events/;
+/** Reports, exports, search and analysis screens read more by design (the 800 ms budget). The comparables benchmark and negotiation anchors are valuation analysis (T-204c). */
+const HEAVY = /report|export|search|questions|pdf|download|engineering|metrics|qoe|valuation|confirmation|audit-events|anchors|benchmark/;
 
 interface Principal {
   name: string;
@@ -89,6 +92,7 @@ async function main(runtimeUrl: string, ownerUrl: string): Promise<void> {
   );
   const row = ids.rows[0];
   if (!row?.big || !row.small) throw new Error('perf: the benchmark data is missing; run pnpm perf:seed first');
+  say(`perf: valuation runs completed through the engine: ${await completeValuationSeed(owner, row.big)}`);
   const bigFirm = PERF_PRINCIPALS.bigFirm.auth0OrganizationId;
   const principals: Principal[] = [
     { name: 'deal lead', subject: PERF_PRINCIPALS.dealLead, auth0OrganizationId: bigFirm, dealId: row.big, organizationId: row.big_org, userId: row.lead },
@@ -108,7 +112,11 @@ async function main(runtimeUrl: string, ownerUrl: string): Promise<void> {
     evidenceId: 'SELECT id::text FROM evidence_items WHERE deal_id = $1 ORDER BY id LIMIT 1',
     connectionId: 'SELECT id::text FROM connections WHERE deal_id = $1 ORDER BY id LIMIT 1',
     syncRunId: 'SELECT id::text FROM sync_runs WHERE deal_id = $1 ORDER BY id LIMIT 1',
-    pageNumber: "SELECT '1'",
+    pageNumber: "SELECT '1' AS id",
+    index: "SELECT '0' AS id",
+    market: "SELECT 'US' AS id",
+    target: "SELECT 'BILLING_INVOICE_LINE' AS id",
+    submissionId: 'SELECT id::text FROM valuation_submissions WHERE deal_id = $1 ORDER BY id LIMIT 1',
   };
   const resolved = new Map<string, string | null>();
   const resolveParam = async (name: string, dealId: string): Promise<string | null> => {
@@ -129,7 +137,7 @@ async function main(runtimeUrl: string, ownerUrl: string): Promise<void> {
     {
       prisma,
       identityVerifier: new JwtIdentityVerifier({ issuer: ISSUER, audience: AUDIENCE, keys: createLocalJWKSet({ keys: [jwk] }) }),
-      logger: createLogger('api-perf', { level: 'silent' }),
+      logger: createLogger('api-perf', { level: env('PERF_LOG_LEVEL') ?? 'silent' }),
     },
     { onRoute: (route) => (Array.isArray(route.method) ? route.method : [route.method]).includes('GET') && routes.add(route.url) },
   );
@@ -174,7 +182,7 @@ async function main(runtimeUrl: string, ownerUrl: string): Promise<void> {
   };
 
   const slowRoutes = new Set<string>();
-  const getRoutes = [...routes].filter((url) => url.startsWith('/v1/') && !EXCLUDED.some((pattern) => pattern.test(url))).sort();
+  const getRoutes = [...routes].filter((url) => url.startsWith('/v1/') && !EXCLUDED.some((pattern) => pattern.test(url)) && (!only || only.test(url))).sort();
   say(`perf: ${getRoutes.length} GET routes from the router; ${principals.length} people`);
   for (const pattern of getRoutes) {
     const params = [...pattern.matchAll(/:(\w+)/g)].flatMap((match) => (match[1] ? [match[1]] : []));
@@ -262,14 +270,15 @@ async function main(runtimeUrl: string, ownerUrl: string): Promise<void> {
   const seedFile = join(output, 'seed.json');
   const seededRows = existsSync(seedFile) ? (JSON.parse(readFileSync(seedFile, 'utf8')) as { rows: Record<string, number> }).rows : null;
   mkdirSync(output, { recursive: true });
-  if (env('PERF_UPDATE_BASELINE') === '1') {
+  if (env('PERF_UPDATE_BASELINE') === '1' && !only) {
     const next = nextPerfBaseline(breaches, baseline, env('PERF_BASELINE_FOLLOW_UP') ?? 'T-204c');
     writeJson(BASELINE, next);
     say(`perf: baseline rewritten with ${Object.keys(next.breaches).length} known breaches`);
   }
   const comparison = env('PERF_UPDATE_BASELINE') === '1' ? { added: [], removed: [] } : comparePerfBaseline(breaches, baseline);
   // A partial-scale run measures less than the budgets were set for: it reports, and fails only on new breaches.
-  if (scale !== 1) comparison.removed = [];
+  // So does a run over some routes only (PERF_ROUTES): what it did not drive is not fixed.
+  if (scale !== 1 || only) comparison.removed = [];
   writeFileSync(join(output, 'perf-report.md'), renderPerfReport(sections, { scale, seededRows, skipped }, comparison));
   writeJson(join(output, 'perf-report.json'), { scale, sections, comparison: { added: comparison.added.map((breach) => breach.id), removed: comparison.removed }, skipped });
   say(`perf: ${requests.length} requests; ${breaches.length} breaches (${comparison.added.length} new, ${comparison.removed.length} fixed); report in ${join(output, 'perf-report.md')}`);

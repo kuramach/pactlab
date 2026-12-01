@@ -8,7 +8,7 @@ import type {
   StoredEvidenceVisibility,
 } from '@pactlab/domain';
 import type { Prisma, TransactionClient } from './client';
-import { ACTIVE_EVIDENCE } from './withdrawal';
+import { ACTIVE_EVIDENCE, ACTIVE_EVIDENCE_SQL } from './withdrawal';
 
 export interface ConnectionRecord {
   id: string;
@@ -242,14 +242,25 @@ export const evidence = {
   },
 
   async types(tx: TransactionClient, dealId: string): Promise<string[]> {
+    // The distinct types, one index probe each (T-204c): the next type after the last, read from
+    // (organization_id, deal_id, evidence_type). Prisma's `distinct` read every item into the
+    // application and dropped the repeats; a million rows on a big pact.
     // bounded: the distinct evidence types, a fixed catalog
-    const rows = await tx.evidenceItem.findMany({
-      where: { dealId, ...ACTIVE_EVIDENCE },
-      distinct: ['evidenceType'],
-      select: { evidenceType: true },
-      orderBy: { evidenceType: 'asc' },
-    });
-    return rows.map((row) => row.evidenceType);
+    const rows = await tx.$queryRawUnsafe<{ evidence_type: string }[]>(
+      `WITH RECURSIVE types AS (
+         (SELECT evidence_type FROM evidence_items
+           WHERE deal_id = $1::uuid AND ${ACTIVE_EVIDENCE_SQL}
+           ORDER BY evidence_type LIMIT 1)
+         UNION ALL
+         SELECT (SELECT evidence_type FROM evidence_items
+                  WHERE deal_id = $1::uuid AND evidence_items.evidence_type > types.evidence_type AND ${ACTIVE_EVIDENCE_SQL}
+                  ORDER BY evidence_type LIMIT 1)
+           FROM types WHERE types.evidence_type IS NOT NULL
+       )
+       SELECT evidence_type FROM types WHERE evidence_type IS NOT NULL`,
+      dealId,
+    );
+    return rows.map((row) => row.evidence_type);
   },
 
   async get(

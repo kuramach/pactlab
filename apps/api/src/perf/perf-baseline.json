@@ -1,128 +1,127 @@
 {
   "breaches": {
-    "REQUEST_P95:GET /v1/audit-events": {
-      "followUp": "T-204c",
-      "detail": "p95 1170 ms over 6 requests (budget 800 ms)"
+    "REQUEST_P95:GET /v1/deals/:dealId/anchors": {
+      "followUp": "T-204e",
+      "detail": "p95 3726 ms over 6 requests (budget 800 ms)"
     },
     "REQUEST_P95:GET /v1/deals/:dealId/connections": {
-      "followUp": "T-204c",
-      "detail": "p95 3981 ms over 6 requests (budget 300 ms)"
+      "followUp": "T-204e",
+      "detail": "p95 517 ms over 6 requests (budget 300 ms)"
     },
     "REQUEST_P95:GET /v1/deals/:dealId/criticals": {
-      "followUp": "T-204c",
-      "detail": "p95 498 ms over 6 requests (budget 300 ms)"
+      "followUp": "T-204e",
+      "detail": "p95 508 ms over 6 requests (budget 300 ms)"
     },
     "REQUEST_P95:GET /v1/deals/:dealId/document-requests": {
-      "followUp": "T-204c",
-      "detail": "p95 853 ms over 6 requests (budget 300 ms)"
+      "followUp": "T-204e",
+      "detail": "p95 585 ms over 6 requests (budget 300 ms)"
     },
     "REQUEST_P95:GET /v1/deals/:dealId/evidence": {
-      "followUp": "T-204c",
-      "detail": "p95 1401 ms over 6 requests (budget 300 ms)"
+      "followUp": "T-204e",
+      "detail": "p95 747 ms over 6 requests (budget 300 ms)"
     },
     "REQUEST_P95:GET /v1/deals/:dealId/evidence (next pages)": {
-      "followUp": "T-204c",
-      "detail": "p95 1427 ms over 5 requests (budget 300 ms)"
+      "followUp": "T-204e",
+      "detail": "p95 463 ms over 5 requests (budget 300 ms)"
     },
     "REQUEST_P95:GET /v1/deals/:dealId/intake": {
-      "followUp": "T-204c",
-      "detail": "p95 1925 ms over 6 requests (budget 300 ms)"
+      "followUp": "T-204e",
+      "detail": "p95 1680 ms over 6 requests (budget 300 ms)"
     },
     "REQUEST_P95:GET /v1/deals/:dealId/metrics/pack": {
-      "followUp": "T-204c",
-      "detail": "p95 1336 ms over 6 requests (budget 800 ms)"
+      "followUp": "T-204e",
+      "detail": "p95 1188 ms over 6 requests (budget 800 ms)"
     },
     "ROWS_RETURNED:25d8f89c9399edb1": {
-      "followUp": "T-204c",
+      "followUp": "T-204e",
       "detail": "returned 500 rows to the application (budget 101) (packages/db/src/memberships.ts)"
     },
     "ROWS_RETURNED:2d2e981cdbc03209": {
-      "followUp": "T-204c",
+      "followUp": "T-204e",
       "detail": "returned 200 rows to the application (budget 101) (apps/api/src/valuation/prisma-valuation.repository.ts)"
     },
     "ROWS_RETURNED:4a1ae742bbb8f535": {
-      "followUp": "T-204c",
-      "detail": "returned 1200 rows to the application (budget 101) (apps/api/src/qoe/pnl-evidence.ts)"
+      "followUp": "T-204e",
+      "detail": "returned 1200 rows to the application (budget 101) (apps/api/src/qoe/pnl-evidence.ts)",
+      "calculationInput": "The quality-of-earnings schedule reads every imported P&L line (five years of months, every line), sums each period in decimal and compares it with the filed figures; never returned as a list."
     },
     "ROWS_RETURNED:685e8bebe56312a3": {
-      "followUp": "T-204c",
+      "followUp": "T-204e",
       "detail": "returned 500 rows to the application (budget 101) (packages/db/src/memberships.ts)"
     },
     "ROWS_RETURNED:7c1804434867d579": {
-      "followUp": "T-204c",
+      "followUp": "T-204e",
       "detail": "returned 500 rows to the application (budget 101) (apps/api/src/close/close.service.ts)"
     },
-    "ROWS_RETURNED:8f1248f391658c18": {
-      "followUp": "T-204c",
-      "detail": "returned 200 rows to the application (budget 101) (apps/api/src/comparables/comparables.service.ts)"
-    },
     "ROWS_RETURNED:95fed118786ecac6": {
-      "followUp": "T-204c",
-      "detail": "returned 50000 rows to the application (budget 101) (apps/api/src/documents/documents.service.ts)"
+      "followUp": "T-204e",
+      "detail": "returned 50000 rows to the application (budget 101) (apps/api/src/documents/documents.service.ts)",
+      "calculationInput": "Intake's customer-contract gaps sum each customer's billed invoice lines to rank the top ten customers and name those with no contract filed; only the names are returned. Capped at 50,000 lines (see T-204e)."
     },
     "ROWS_RETURNED:9cf8572055d23535": {
-      "followUp": "T-204c",
-      "detail": "returned 200001 rows to the application (budget 101) (apps/api/src/engineering/engineering.service.ts)"
+      "followUp": "T-204e",
+      "detail": "returned 200001 rows to the application (budget 101) (apps/api/src/engineering/engineering.service.ts)",
+      "calculationInput": "The Engineering report sums every code and delivery activity record of the pact into contributor and area totals (capped at 200,000); the rows are never returned, only the totals."
     },
     "ROWS_RETURNED:a8f728230fcd8850": {
-      "followUp": "T-204c",
-      "detail": "returned 2000 rows to the application (budget 101) (apps/api/src/auth/auth.guard.ts)"
-    },
-    "ROWS_RETURNED:c6f80ac11acfd2af": {
-      "followUp": "T-204c",
-      "detail": "returned 1000000 rows to the application (budget 101) (packages/db/src/evidence.ts)"
-    },
-    "ROWS_RETURNED:c74bb0f0902341ec": {
-      "followUp": "T-204c",
-      "detail": "returned 20001 rows to the application (budget 101) (apps/api/src/metrics/metrics.inputs.ts)"
+      "followUp": "T-204e",
+      "detail": "returned 2000 rows to the application (budget 101) (apps/api/src/auth/auth.guard.ts)",
+      "calculationInput": "The principal's own pact ids, read once per request and set as the RLS scope (app.deal_ids); one per pact the person is on, never returned."
     },
     "ROWS_RETURNED:d0bc83944fdfe30b": {
-      "followUp": "T-204c",
+      "followUp": "T-204e",
       "detail": "returned 5000 rows to the application (budget 101) (apps/api/src/phases/phases.service.ts)"
     },
-    "ROWS_RETURNED:de56b858c6ac4626": {
-      "followUp": "T-204c",
-      "detail": "returned 50000 rows to the application (budget 101) (apps/api/src/documents/prisma-documents.repository.ts)"
+    "ROWS_RETURNED:d734533600615d2d": {
+      "followUp": "T-204e",
+      "detail": "returned 5000 rows to the application (budget 101) (packages/db/src/findings.ts)",
+      "calculationInput": "The confirmed-value ledger beside the valuation scenarios reads every accepted finding and keeps the value confirmations; read once per scenario list since T-204c, never returned as a list."
     },
-    "STATEMENT_P95:6b8180aa1aa4718f": {
-      "followUp": "T-204c",
-      "detail": "p95 1123.5 ms over 4 calls (budget 50 ms) (packages/db/src/audit.ts)"
+    "ROWS_RETURNED:de56b858c6ac4626": {
+      "followUp": "T-204e",
+      "detail": "returned 50000 rows to the application (budget 101) (apps/api/src/documents/prisma-documents.repository.ts)",
+      "calculationInput": "Intake's checklist, document requests and rechecks judge every file of the pact (received, filed, missing by category); the document screens page through pageDocuments."
+    },
+    "ROWS_RETURNED:f262c2cd3768c436": {
+      "followUp": "T-204e",
+      "detail": "returned 200 rows to the application (budget 101) (apps/api/src/metrics/metrics.inputs.ts)",
+      "calculationInput": "The metrics engine reads the pact's billing, FX and management-KPI evidence to compute ARR, retention and cohorts; never returned as a list. Capped at 20,000 records: over the cap (checked from the ids first) the route answers that the pact holds too much evidence."
+    },
+    "STATEMENT_P95:89301f3539a02507": {
+      "followUp": "T-204e",
+      "detail": "p95 368.3 ms over 21 calls (budget 50 ms) (apps/api/src/metrics/metrics.inputs.ts)"
     },
     "STATEMENT_P95:8f7af25fdfc6899c": {
-      "followUp": "T-204c",
-      "detail": "p95 530.2 ms over 11 calls (budget 50 ms) (packages/db/src/evidence.ts)"
+      "followUp": "T-204e",
+      "detail": "p95 438.1 ms over 11 calls (budget 50 ms) (packages/db/src/evidence.ts)"
     },
     "STATEMENT_P95:95fed118786ecac6": {
-      "followUp": "T-204c",
-      "detail": "p95 1267.7 ms over 5 calls (budget 50 ms) (apps/api/src/documents/documents.service.ts)"
+      "followUp": "T-204e",
+      "detail": "p95 946.3 ms over 5 calls (budget 50 ms) (apps/api/src/documents/documents.service.ts)"
     },
     "STATEMENT_P95:9cf8572055d23535": {
-      "followUp": "T-204c",
-      "detail": "p95 801.2 ms over 21 calls (budget 50 ms) (apps/api/src/engineering/engineering.service.ts)"
+      "followUp": "T-204e",
+      "detail": "p95 796.5 ms over 21 calls (budget 50 ms) (apps/api/src/engineering/engineering.service.ts)"
     },
     "STATEMENT_P95:a4a07edf5e5085a5": {
-      "followUp": "T-204c",
-      "detail": "p95 442.1 ms over 5 calls (budget 50 ms) (apps/api/src/criticals/criticals.service.ts)"
+      "followUp": "T-204e",
+      "detail": "p95 444.9 ms over 5 calls (budget 50 ms) (apps/api/src/criticals/criticals.service.ts)"
     },
     "STATEMENT_P95:aacdf344d6b206f0": {
-      "followUp": "T-204c",
-      "detail": "p95 3964.0 ms over 7 calls (budget 50 ms) (apps/api/src/connections/connections.service.ts)"
+      "followUp": "T-204e",
+      "detail": "p95 501.2 ms over 7 calls (budget 50 ms) (apps/api/src/connections/connections.service.ts)"
     },
-    "STATEMENT_P95:c6f80ac11acfd2af": {
-      "followUp": "T-204c",
-      "detail": "p95 719.1 ms over 11 calls (budget 50 ms) (packages/db/src/evidence.ts)"
-    },
-    "STATEMENT_P95:c74bb0f0902341ec": {
-      "followUp": "T-204c",
-      "detail": "p95 704.9 ms over 12 calls (budget 50 ms) (apps/api/src/metrics/metrics.inputs.ts)"
+    "STATEMENT_P95:b4406110c815de6a": {
+      "followUp": "T-204e",
+      "detail": "p95 213.9 ms over 11 calls (budget 50 ms) (packages/db/src/evidence.ts)"
     },
     "STATEMENT_P95:dc8dafff9dfeb3d5": {
-      "followUp": "T-204c",
-      "detail": "p95 227.1 ms over 6 calls (budget 50 ms) (packages/db/src/evidence.ts)"
+      "followUp": "T-204e",
+      "detail": "p95 284.8 ms over 6 calls (budget 50 ms) (packages/db/src/evidence.ts)"
     },
     "STATEMENT_P95:de56b858c6ac4626": {
-      "followUp": "T-204c",
-      "detail": "p95 191.7 ms over 12 calls (budget 50 ms) (apps/api/src/documents/prisma-documents.repository.ts)"
+      "followUp": "T-204e",
+      "detail": "p95 133.8 ms over 12 calls (budget 50 ms) (apps/api/src/documents/prisma-documents.repository.ts)"
     }
   }
 }

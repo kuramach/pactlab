@@ -66,6 +66,8 @@ export PERF_DATABASE_URL=postgresql://pactlab_api:pactlab_api_local@localhost:54
 pnpm perf                       # drop, create, migrate, seed, run the worker's jobs and every GET route, report
 PERF_SCALE=0.1 pnpm perf        # a tenth of the per-pact volumes: a quicker local run
 PERF_SKIP_SEED=1 pnpm perf      # measure again over the data already seeded
+PERF_SKIP_SEED=1 PERF_ROUTES='audit-events|anchors$' PERF_LOG_LEVEL=error pnpm --filter @pactlab/api perf:run
+                                # only the routes matching the pattern, with the API's errors logged; compares nothing as fixed
 ```
 
 The database's name must contain `perf`: the seed drops and recreates it. **Disk:** the full scale needs about 8 GB free for Postgres; `PERF_SCALE=0.1` about 1 GB. Drop the database afterwards (`DROP DATABASE pactlab_perf`) on a laptop.
@@ -73,6 +75,7 @@ The database's name must contain `perf`: the seed drops and recreates it. **Disk
 ### What it does
 
 1. **Seeds** (`scripts/perf-seed.ts` → `packages/db/src/perf/perf-seed.ts`): deterministic, synthetic, `generate_series` server-side as the schema owner with row triggers off, then `ANALYZE`. Volumes are the named constants in `PERF_VOLUMES`: 200 organizations; a big firm with 2,000 pacts and 500 members; the big pact with 1,000,000 evidence items (invoice lines, five years of monthly P&L, delivery issues), 50,000 documents, 20,000 findings, 5,000 claims, 200 valuation runs, 2,000,000 audit events and 100,000 notifications; a long tail of five small pacts in each other organization. A full seed takes a few minutes.
+   The seed is SQL only and cannot reach the valuation engine, so before the routes are driven the runner completes the big pact's valuation data (`apps/api/src/perf/perf-valuation.ts`): each scenario gets assumption set 1 and each run the inputs and the result `runValuation` gives for them. The valuation, anchors and benchmark routes read what a real run stores.
 2. **Runs the worker's jobs** (`apps/worker/src/perf/perf-jobs.ts`): a sync-run lifecycle on the big pact and the signing poll sweep.
 3. **Drives every GET route** (`apps/api/src/perf/perf-run.ts`): the API boots in-process; the routes come from the Nest router itself (a new route is covered automatically). Four people: the big firm's deal lead, an analyst and the seller on the big pact, and a small organization's user on its own pact. Path parameters besides `:dealId` are filled from the person's own pact; a route needing one the seed does not hold is listed under "Not driven". Lists are walked through their keyset pages (`PERF_PAGES`, default 5) and tried with `?q=`. The notification digest runs once. A request over `PERF_GIVE_UP_MS` (5 s) is not repeated and its other people and variants are skipped; each statement is capped at `PERF_STATEMENT_TIMEOUT_MS` (15 s, `statement_timeout`), and a statement that reaches it is reported at that time.
 4. **Measures** at the driver (`pg_stat_statements` is not loaded in the local or CI Postgres): every statement's duration, rows returned, request and call site. Every distinct statement is planned again with its first call's values and its transaction's tenant settings; one over budget also runs under `EXPLAIN (ANALYZE, BUFFERS)` in a transaction that is rolled back.
@@ -83,7 +86,7 @@ The database's name must contain `perf`: the seed drops and recreates it. **Disk
 |---|---|
 | Each statement | p95 ≤ 50 ms |
 | Each request | p95 ≤ 300 ms |
-| Reports, exports, search and analysis screens | p95 ≤ 800 ms |
+| Reports, exports, search and analysis screens (`HEAVY` in `perf-run.ts`: valuation, metrics, engineering, QoE, the comparables benchmark and negotiation anchors, …) | p95 ≤ 800 ms |
 | Sequential scans | none on a table over 10,000 rows |
 | Rows returned | no statement returns more than 101 rows (a page of 100 and the one that says another exists) |
 
@@ -96,10 +99,16 @@ On a new breach the nightly job opens (or comments on) the `[env-triage:perf]` i
 ### The baseline
 
 ```bash
-PERF_SKIP_SEED=1 PERF_UPDATE_BASELINE=1 pnpm perf     # rewrite apps/api/src/perf/perf-baseline.json
+PERF_UPDATE_BASELINE=1 pnpm perf     # rewrite apps/api/src/perf/perf-baseline.json from a freshly seeded run
 ```
 
+Rewrite it from a freshly seeded run, as the nightly measures: the first route to read the big pact's evidence after a seed meets a cold cache (the negotiation anchors, about 3 s), and a baseline written over warm data (`PERF_SKIP_SEED=1`) calls it a new breach every night. Then run `pnpm perf` once more and check it passes.
+
 New entries are filed under `PERF_BASELINE_FOLLOW_UP` (default `T-204c`). A run at `PERF_SCALE` other than 1 fails only on new breaches; it cannot say a known one is fixed. Never change a query's results to meet a budget.
+
+**Calculation inputs.** A statement that returns more rows than a page because a calculation needs the whole set (the metrics engine, the QoE schedule, intake's checklist, the principal's pact ids for RLS) is kept in the baseline with `calculationInput`: why it needs every row, and that the rows are never returned as a list. A rewrite keeps the reason (`nextPerfBaseline`); `apps/api/src/perf/perf-baseline.test.ts` allows it only on `ROWS_RETURNED` entries. A list a screen shows is never a calculation input: it is paged (T-126).
+
+**When the planner cannot see the RLS filter's selectivity.** The caller's pact list is a run-time value (ADR 0080), so the planner guesses how many rows a policy keeps. Where that guess makes it gather a whole pact and sort instead of reading an index in order, read the plan at full scale before reaching for a hint; `auditEvents.list` turns bitmap scans off for its one statement when a pact is named (`set_config('enable_bitmapscan', …, true)`, restored after), because the index read is 0.8 ms and the gathered sort is a second.
 
 ## Adding an index on live
 
@@ -112,5 +121,6 @@ New entries are filed under `PERF_BASELINE_FOLLOW_UP` (default `T-204c`). A run 
 ## Follow-ups
 
 - `T-204b` (done): the RLS predicates evaluated per row (ADR 0080), and the Layer 1 entries for documents, comparables, the members console, `/v1/me` and the signing sweep.
-- `T-204c`: the Layer 2 baseline, rebaselined from the first full-scale nightly run; includes the statements T-204b made measurable (whole-pact reads into the application).
+- `T-204c` (done): the full-scale baseline (29 known breaches, 7 of them calculation inputs), written from a seeded run and confirmed by a second; the audit trail (`audit_events_org_chain_idx`, and the pact chain read in index order); the distinct evidence types as a skip scan; the metrics read's citations (it passed Postgres's parameter limit at the 20,000-row cap and answered 500); comparables' reader check; the metrics read refusing over its cap from the ids alone; the valuation list reading its accepted cushions once; valuation runs seeded through the engine, so the valuation, anchors and benchmark routes are measured.
+- `T-204e` (to file): what the baseline still holds. Exact counts over a big pact's evidence (the evidence list's `total`, each connection's count, the criticals' evidence mark: about 0.5 s each at a million items); the members, claims and close-signatory lists (each a screen list: page them, T-126); each scenario's latest run (Prisma loads every run of every scenario to keep one); the types skip scan for a reader who can see none of the items (it walks the index, 180 ms); intake's customer-contract gaps reading at most 50,000 invoice lines, so a bigger pact ranks its customers from part of its billing. And two Layer 1 entries on `audit_events` reads that name one pact (the trail with `?dealId=`, and a worker test's count): Layer 1's small database holds one pact per tenant, so `deal_id = $1` looks no narrower than the tenant and the planner picks `audit_events_org_chain_idx`; at full scale it reads `audit_events_deal_chain_idx` (about 1 ms). Teach the audit to size column statistics as well as tables, or leave them baselined.
 - `T-204d` (to file): the two Layer 1 entries left, `evidence_voids` (withdrawal flags) and `evidence_edges` (lineage). The benchmark seeds no voids or edges, so their cost at volume is unmeasured; seed them, then rewrite each as a per-row lookup if the hashed subplan holds.

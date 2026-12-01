@@ -42,22 +42,27 @@ export async function loadMetricsEvidence(
 ): Promise<MetricsEvidence | null> {
   const deal = await tx.deal.findFirst({ where: { id: dealId }, select: { baseCurrency: true } });
   if (!deal) return null;
-  const rows = await tx.evidenceItem.findMany({
-    where: {
-      dealId,
-      evidenceType: {
-        in: [INVOICE_LINE_EVIDENCE_TYPE, FX_RATE_EVIDENCE_TYPE, MANAGEMENT_KPI_EVIDENCE_TYPE],
-      },
-      // A withdrawn import's records stop counting (T-154); an earlier version still held counts again.
-      ...ACTIVE_EVIDENCE,
+  const where = {
+    dealId,
+    evidenceType: {
+      in: [INVOICE_LINE_EVIDENCE_TYPE, FX_RATE_EVIDENCE_TYPE, MANAGEMENT_KPI_EVIDENCE_TYPE],
     },
+    // A withdrawn import's records stop counting (T-154); an earlier version still held counts again.
+    ...ACTIVE_EVIDENCE,
+  };
+  // Over the cap, said from the ids alone (T-204c): reading 20,001 canonical records only to refuse cost a big pact half a second.
+  // void-ok: `where` carries ACTIVE_EVIDENCE.
+  const over = await tx.evidenceItem.findFirst({ where, select: { id: true }, orderBy: { id: 'asc' }, skip: MAX_METRIC_EVIDENCE_ROWS });
+  if (over) throw new TooMuchEvidenceError();
+  // void-ok: `where` carries ACTIVE_EVIDENCE.
+  const rows = await tx.evidenceItem.findMany({
+    where,
     select: {
       id: true,
       connectionId: true,
       evidenceType: true,
       sourceRecordId: true,
       canonical: true,
-      citations: { select: { id: true }, orderBy: { createdAt: 'asc' }, take: 1 },
     },
     orderBy: { id: 'asc' },
     take: MAX_METRIC_EVIDENCE_ROWS + 1,
@@ -68,6 +73,7 @@ export async function loadMetricsEvidence(
   for (const row of rows)
     latest.set(`${row.connectionId}|${row.evidenceType}|${row.sourceRecordId}`, row);
 
+  const citations = await firstCitations(tx, dealId, [...latest.values()].map((row) => row.id));
   const evidence: MetricsEvidence = {
     baseCurrency: deal.baseCurrency,
     lines: [],
@@ -79,7 +85,7 @@ export async function loadMetricsEvidence(
     const ref: SourceRef = {
       evidenceId: row.id,
       sourceRecordId: row.sourceRecordId,
-      citationId: row.citations[0]?.id ?? null,
+      citationId: citations.get(row.id) ?? null,
     };
     if (row.evidenceType === INVOICE_LINE_EVIDENCE_TYPE) {
       const line = parseInvoiceLine(canonical);
@@ -104,6 +110,21 @@ export async function loadMetricsEvidence(
     }
   }
   return evidence;
+}
+
+/**
+ * Each item's first citation, by creation (T-204c). One array parameter: a relation load would
+ * bind one parameter per item and pass Postgres's limit near the 20,000-row cap.
+ */
+async function firstCitations(tx: TransactionClient, dealId: string, evidenceIds: readonly string[]): Promise<Map<string, string>> {
+  if (evidenceIds.length === 0) return new Map();
+  // bounded: one row per item read above (at most MAX_METRIC_EVIDENCE_ROWS)
+  const rows = await tx.$queryRaw<{ evidence_item_id: string; id: string }[]>`
+    SELECT DISTINCT ON (evidence_item_id) evidence_item_id::text, id::text
+      FROM citations
+     WHERE deal_id = ${dealId}::uuid AND evidence_item_id = ANY(${evidenceIds as string[]}::uuid[])
+     ORDER BY evidence_item_id, created_at, id`;
+  return new Map(rows.map((row) => [row.evidence_item_id, row.id]));
 }
 
 /** The management ARR figure for the month: latest as-of date, then latest record. */

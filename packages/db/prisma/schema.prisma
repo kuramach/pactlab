@@ -792,6 +792,7 @@ model AuditEvent {
   @@index([organizationId, occurredAt])
   @@index([organizationId, dealId, occurredAt])
   @@index([organizationId, dealId, chainSeq], map: "audit_events_deal_chain_idx")
+  @@index([organizationId, chainSeq], map: "audit_events_org_chain_idx")
   @@map("audit_events")
 }
 
