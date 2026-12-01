@@ -32,6 +32,7 @@ export const en = {
     rinse: 'Pactlab Rinse',
     connectors: 'Connectors',
     compare: 'Compared with valuation software',
+    compareDatasite: 'Compared with Datasite',
     compareExcel: 'Compared with Excel and Copilot',
     api: 'API',
     legal: 'Legal',
