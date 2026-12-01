@@ -8,6 +8,12 @@ export const verifiedSources: Localized<typeof source> = {
     '売り手が自社の会計システムへの読み取りアクセスを許可し、Pactlab はそこからサーバー間で記録を直接取得します。途中で誰のパソコンも経由しません。',
   back: 'ソースに戻る',
   outcomes: {
+    'ok-xeroConnected': '接続しました。選択した Xero の組織から Pactlab がデータを取得しました。',
+    xeroCancelled: 'Xero へのサインインはキャンセルされました。何も接続されていません。',
+    xeroFailed: 'Xero に接続できませんでした。何も変わっていません。サインインをもう一度開始してください。',
+    xeroExpired: 'その Xero サインインは期限切れか、別の人のものです。ここからもう一度開始してください。',
+    xeroUnavailable: 'Xero に接続できませんでした。何も変わっていません。1 分後にもう一度お試しください。',
+    noXeroOrganisation: 'その Xero サインインではどの組織にもアクセスできません。もう一度開始し、Xero で組織を選択してください。',
     'ok-buildium': 'Buildium に接続しました。Pactlab がキーを確認し、レントロール・賃貸借契約・台帳を取得しました。',
     buildiumKeyRefused: 'Buildium はこのクライアント ID とシークレットを受け付けませんでした。Settings → Developer Tools から両方を完全にコピーしたか、キーが削除されていないかを確認してください。',
     buildiumKeyForbidden: 'Buildium はキーを受け付けましたが、Pactlab に必要なすべてを読めません。Administration、Rentals、Accounting への閲覧（View）権限を付けてから、もう一度お試しください。',
@@ -56,6 +62,8 @@ export const verifiedSources: Localized<typeof source> = {
     error: 'うまくいきませんでした。何も変わっていません。もう一度お試しください。',
   },
   connect: {
+    xero: 'Xero を接続',
+    xeroHelp: 'または Xero にサインインし、Pactlab が読み取り専用で読める組織を 1 つ選択してください。',
     title: '会計システムを接続',
     help: 'Intuit でサインインして読み取りアクセスを承認します。許可は Pactlab が保管し、ここからいつでも取り消せます。',
     quickBooks: 'QuickBooks を接続',
@@ -68,6 +76,16 @@ export const verifiedSources: Localized<typeof source> = {
     clean: 'Northwind を接続（健全な帳簿）',
     cooked: 'Northwind を接続（粉飾された帳簿）',
     sellerOnly: '自社のシステムを接続できるのは売り手だけです。このページから接続するよう依頼してください。',
+  },
+  xeroChoice: {
+    title: '読み取る Xero の組織を選択',
+    help: 'この Xero サインインでは複数の組織にアクセスできます。Pactlab が読むのは選択した組織だけで、まだ何も読んでいません。',
+    expires: 'この選択は {time} に期限切れになります。',
+    read: 'この組織を読む',
+    unnamed: '組織 {id}',
+    notListed: 'このサインインでアクセスできる組織があと {count} 件あり、一覧に表示されていません。そのいずれかを読むには、キャンセルして Xero で選択する組織を減らしてください。',
+    cancel: 'キャンセルして何も接続しない',
+    back: '検証済みソースに戻る',
   },
   buildium: {
     title: '物件管理システムを接続',

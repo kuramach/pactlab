@@ -56,6 +56,13 @@ describe('loadConfig', () => {
     expect(() => loadConfig(apiEnvSchema, { ...validApi, SALESFORCE_LOGIN: 'test.salesforce.com' })).toThrow(/SALESFORCE_LOGIN/);
   });
 
+  it("takes Pactlab's Xero app both or neither, `unset` as off (T-200j)", () => {
+    expect(loadConfig(apiEnvSchema, validApi).XERO_CLIENT_ID).toBeUndefined();
+    expect(loadConfig(apiEnvSchema, { ...validApi, XERO_CLIENT_ID: 'unset', XERO_CLIENT_SECRET: 'unset' }).XERO_CLIENT_SECRET).toBeUndefined();
+    expect(() => loadConfig(apiEnvSchema, { ...validApi, XERO_CLIENT_ID: 'xero-app' })).toThrow(/XERO_CLIENT_SECRET: required together with XERO_CLIENT_ID/);
+    expect(loadConfig(apiEnvSchema, { ...validApi, XERO_CLIENT_ID: 'xero-app', XERO_CLIENT_SECRET: 's' }).XERO_CLIENT_ID).toBe('xero-app');
+  });
+
   it('refuses an Auth0 domain with a scheme or a path (T-104)', () => {
     for (const domain of ['https://pactlab.us.auth0.com', 'pactlab.us.auth0.com/', 'localhost']) {
       expect(() => loadConfig(apiEnvSchema, { ...validApi, AUTH0_DOMAIN: domain })).toThrow(/AUTH0_DOMAIN/);

@@ -19,6 +19,15 @@ export interface LedgerCompany {
   readonly evidenceId: string;
 }
 
+/**
+ * How a ledger names itself in a result's words (T-200j): the system ("Xero") and its company file
+ * ("Xero organisation"). Words only: no figure, threshold or outcome depends on them.
+ */
+export interface LedgerProviderWords {
+  readonly system: string;
+  readonly company: string;
+}
+
 export interface LedgerTransaction {
   readonly evidenceId: string;
   readonly kind: 'INVOICE' | 'PAYMENT' | 'DEPOSIT';

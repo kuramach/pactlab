@@ -8,6 +8,12 @@ export const verifiedSources: Localized<typeof source> = {
     "Le vendeur accorde un accès en lecture à son propre système comptable, et Pactlab y récupère les écritures directement, de serveur à serveur. Rien ne transite par l'ordinateur de quiconque.",
   back: 'Retour aux sources',
   outcomes: {
+    'ok-xeroConnected': "Connecté. Pactlab a récupéré les données de l'organisation Xero choisie.",
+    xeroCancelled: 'La connexion à Xero a été annulée. Rien n’a été connecté.',
+    xeroFailed: "Xero n'a pas pu être connecté. Rien n'a changé ; relancez la connexion.",
+    xeroExpired: "Cette connexion à Xero a expiré ou appartient à quelqu'un d'autre. Relancez-la ici.",
+    xeroUnavailable: "Xero n'a pas pu être joint. Rien n'a changé ; réessayez dans une minute.",
+    noXeroOrganisation: "Cette connexion à Xero n'atteint aucune organisation. Relancez-la et choisissez l'organisation chez Xero.",
     'ok-buildium': 'Connecté à Buildium. Pactlab a vérifié la clé et récupéré l’état locatif, les baux et les grands livres.',
     buildiumKeyRefused: 'Buildium n’a pas accepté cet identifiant client et ce secret. Vérifiez qu’ils ont été copiés en entier depuis Paramètres → Developer Tools et que la clé n’a pas été supprimée.',
     buildiumKeyForbidden: 'Buildium a accepté la clé, mais elle ne peut pas lire tout ce dont Pactlab a besoin. Donnez-lui un accès en lecture (View) à Administration, Rentals et Accounting, puis réessayez.',
@@ -56,6 +62,8 @@ export const verifiedSources: Localized<typeof source> = {
     error: "Cela n'a pas fonctionné. Rien n'a changé ; réessayez.",
   },
   connect: {
+    xero: 'Connecter Xero',
+    xeroHelp: "Ou connectez-vous chez Xero et choisissez la seule organisation que Pactlab peut lire, en lecture seule.",
     title: 'Connecter votre système comptable',
     help: "Vous vous connectez chez Intuit et approuvez l'accès en lecture. Pactlab conserve lui-même l'autorisation ; vous pouvez la révoquer ici à tout moment.",
     quickBooks: 'Connecter QuickBooks',
@@ -68,6 +76,16 @@ export const verifiedSources: Localized<typeof source> = {
     clean: 'Connecter Northwind (comptes sains)',
     cooked: 'Connecter Northwind (comptes maquillés)',
     sellerOnly: 'Seul le vendeur connecte ses propres systèmes. Demandez-lui de le faire depuis cette page.',
+  },
+  xeroChoice: {
+    title: "Choisir l'organisation Xero à lire",
+    help: "Votre connexion à Xero atteint plusieurs organisations. Pactlab ne lit que celle que vous choisissez ; rien n'a encore été lu.",
+    expires: 'Ce choix expire à {time}.',
+    read: 'Lire cette organisation',
+    unnamed: 'Organisation {id}',
+    notListed: "{count} autres organisations atteintes par cette connexion ne sont pas listées. Pour lire l'une d'elles, annulez et choisissez moins d'organisations chez Xero.",
+    cancel: 'Annuler sans rien connecter',
+    back: 'Retour aux sources vérifiées',
   },
   buildium: {
     title: 'Connecter votre logiciel de gestion locative',

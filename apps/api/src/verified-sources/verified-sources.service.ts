@@ -33,6 +33,7 @@ import {
   type ForensicResult,
   type TriangulationOutcome,
   type LedgerCompany,
+  type LedgerProviderWords,
   type LedgerTransaction,
 } from '@pactlab/calculations';
 import {
@@ -121,13 +122,20 @@ import {
   type NetSuiteOAuth,
   XERO_FIXTURE_ORGANISATIONS,
   XERO_FIXTURE_VERSION,
+  XERO_LIVE_VERSION,
   XERO_PROVIDER,
   XeroFixtureTransport,
+  XeroLiveTransport,
+  XeroOAuthError,
   defaultDirectionFor,
   destroySecret,
   quickBooksAccessToken,
   storedQuickBooksRefreshToken,
+  storedXeroTokens,
+  xeroAccessToken,
   type QuickBooksOAuth,
+  type XeroOAuth,
+  type XeroTokens,
   type SecretStore,
   isQuickBooksFixtureCompany,
   isNetSuiteFixtureAccount,
@@ -168,6 +176,14 @@ import type {
   RinseQuickBooksConsentResult,
   StartNetSuiteConsentBody,
   StartQuickBooksConsentBody,
+  CancelXeroChoiceBody,
+  ChooseXeroOrganisationBody,
+  StartXeroConsentBody,
+  XeroCallbackBody,
+  XeroChoiceQuery,
+  XeroConsentResult,
+  XeroConsentStart,
+  XeroOrganisationChoice,
   VerifiedSourceDisclosureView,
   VerifiedSourcesList,
   VerifiedSourceView,
@@ -278,6 +294,20 @@ export interface VerifiedSourceDependencies {
     readonly client: PlaidClient;
     readonly secrets: SecretStore;
   } | null;
+  /**
+   * Live Xero consent (T-200j, ADR 0078 §2): Pactlab's Xero app, the credential store, and where Xero sends
+   * the seller back. Absent, only the synthetic organisations connect.
+   */
+  readonly xero?: {
+    readonly oauth: XeroOAuth;
+    readonly secrets: SecretStore;
+    /** Signs the OAuth state and the organisation choice; never sent anywhere. */
+    readonly stateSecret: string;
+    /** The web origin; Xero's registered callback is `<origin>/settings/verified-sources/xero/callback`. */
+    readonly webOrigin: string;
+    /** The HTTP client for Xero reads (tests replay through it; never a live call in CI). */
+    readonly fetch?: typeof fetch;
+  } | null;
 }
 
 /** A CRM's live consent: the OAuth client, the credential store, the state secret and the web origin. */
@@ -301,15 +331,19 @@ export const QUICKBOOKS_CALLBACK_PATH = '/settings/verified-sources/quickbooks/c
 export const RINSE_QUICKBOOKS_CALLBACK_PATH = '/rinse/quickbooks/callback';
 /** NetSuite's registered callback (the integration record's redirect URI). */
 export const NETSUITE_CALLBACK_PATH = '/settings/verified-sources/netsuite/callback';
+/** Xero's one registered callback for every verified-source sign-in (T-200j). */
+export const XERO_CALLBACK_PATH = '/settings/verified-sources/xero/callback';
 /** HubSpot's and Salesforce's registered callbacks (T-200l). */
 export const HUBSPOT_CALLBACK_PATH = '/settings/verified-sources/hubspot/callback';
 export const SALESFORCE_CALLBACK_PATH = '/settings/verified-sources/salesforce/callback';
 const STATE_TTL_MS = 10 * 60_000;
+/** Organisations offered when a Xero grant reaches several; the rest are counted, not listed. */
+const MAX_XERO_ORGANISATIONS = 10;
 
 /** The signed OAuth state of a verified-source sign-in: who, which pact, how, until when (ADR 0038 v2 format, kind VERIFIED_SOURCE). */
 interface ConsentState {
   readonly k: 'VERIFIED_SOURCE';
-  readonly p: 'quickbooks' | 'netsuite' | 'hubspot' | 'salesforce';
+  readonly p: 'quickbooks' | 'netsuite' | 'hubspot' | 'salesforce' | 'xero';
   readonly o: string;
   readonly u: string;
   readonly d: string;
@@ -320,6 +354,23 @@ interface ConsentState {
   /** NetSuite and Salesforce: the nonce the PKCE verifier is derived from server side; never the verifier itself. */
   readonly n?: string;
 }
+
+/**
+ * A Xero grant waiting for the seller to pick one organisation (T-200j): the same person, pact and way in,
+ * and the connection id the grant's tokens are already stored under. Signed; holds no credential.
+ */
+interface XeroChoiceState {
+  readonly k: 'VERIFIED_SOURCE_CHOICE';
+  readonly p: 'xero';
+  readonly o: string;
+  readonly u: string;
+  readonly d: string;
+  readonly v: 'RINSE' | 'PACT';
+  readonly c: string;
+  readonly e: number;
+}
+
+const credentialRefOf = (organizationId: string, dealId: string, connectionId: string) => `secretref:${organizationId}/${dealId}/verified-source/${connectionId}`;
 
 /** The buyer-side connection that holds forensic results as evidence a finding can cite. */
 export const VERIFIED_CHECKS_PROVIDER = 'verified-checks';
@@ -404,10 +455,10 @@ const refused = (code: string, message: string) =>
  * `ledger.company` and `ledger.transaction`, so the forensics run unchanged.
  */
 const LEDGERS = {
-  [QUICKBOOKS_PROVIDER]: { label: 'QuickBooks Online', displayName: 'QuickBooks Online (verified source)', fixtureVersion: 'quickbooks-fixture-1' },
-  [XERO_PROVIDER]: { label: 'Xero', displayName: 'Xero (verified source)', fixtureVersion: XERO_FIXTURE_VERSION },
-  [NETSUITE_PROVIDER]: { label: 'NetSuite', displayName: 'NetSuite (verified source)', fixtureVersion: NETSUITE_FIXTURE_VERSION },
-} as const;
+  [QUICKBOOKS_PROVIDER]: { label: 'QuickBooks Online', displayName: 'QuickBooks Online (verified source)', fixtureVersion: 'quickbooks-fixture-1', words: { system: 'QuickBooks', company: 'QuickBooks company' } },
+  [XERO_PROVIDER]: { label: 'Xero', displayName: 'Xero (verified source)', fixtureVersion: XERO_FIXTURE_VERSION, words: { system: 'Xero', company: 'Xero organisation' } },
+  [NETSUITE_PROVIDER]: { label: 'NetSuite', displayName: 'NetSuite (verified source)', fixtureVersion: NETSUITE_FIXTURE_VERSION, words: { system: 'NetSuite', company: 'NetSuite account' } },
+} as const satisfies Record<string, { label: string; displayName: string; fixtureVersion: string; words: LedgerProviderWords }>;
 type LedgerProvider = keyof typeof LEDGERS;
 const ledgerOf = (provider: string) => {
   if (!(provider in LEDGERS)) throw refused('UNKNOWN_PROVIDER', 'Not a ledger Pactlab reads.');
@@ -429,6 +480,7 @@ const LIVE_VERSIONS: Readonly<Record<string, string>> = {
   [NETSUITE_PROVIDER]: NETSUITE_LIVE_VERSION,
   [HUBSPOT_PROVIDER]: HUBSPOT_LIVE_VERSION,
   [SALESFORCE_PROVIDER]: SALESFORCE_LIVE_VERSION,
+  [XERO_PROVIDER]: XERO_LIVE_VERSION,
   [BUILDIUM_PROVIDER]: BUILDIUM_LIVE_VERSION,
 };
 const isCrm = (provider: string): provider is CrmProvider => provider in CRMS;
@@ -447,19 +499,6 @@ const sourceOf = (provider: string) =>
   isCrm(provider) ? CRMS[provider] : isPropertyManager(provider) ? PROPERTY_MANAGERS[provider] : ledgerOf(provider);
 /** Ledgers a closed-won comparison reads per run; a pact connects one or two. */
 const MAX_LEDGERS_COMPARED = 10;
-
-/**
- * The forensics engine (`forensics-1`, packages/calculations) words a few results for QuickBooks; on another
- * ledger the provider's own name is put in, so a draft never names a system it was not read from (T-200j).
- */
-const PROVIDERS_WORDS: Readonly<Record<string, readonly [company: string, system: string]>> = {
-  [XERO_PROVIDER]: ['Xero organisation', 'Xero'],
-  [NETSUITE_PROVIDER]: ['NetSuite account', 'NetSuite'],
-};
-const inProvidersWords = (provider: string, text: string) => {
-  const words = PROVIDERS_WORDS[provider];
-  return words ? text.replaceAll('QuickBooks company', words[0]).replaceAll('QuickBooks', words[1]) : text;
-};
 
 /** The seller's party: its contributors when the buyer holds the pact, its own side when the seller does. */
 const isSellerParty = (role: DealRole, initiatedBy: string) =>
@@ -704,10 +743,7 @@ export class VerifiedSourcesService implements OnModuleInit {
     return this.connectFixture(tenant, dealId, QUICKBOOKS_PROVIDER, body.company, QUICKBOOKS_FIXTURE_COMPANIES[body.company].realmId, body.via, requestId);
   }
 
-  /**
-   * A synthetic Xero organisation (T-200e). Live Xero consent (Xero's sign-in, its registered callback
-   * and the organisation the seller picks) is T-200j; until then only the fixture connects.
-   */
+  /** A synthetic Xero organisation (T-200e); a live one connects only through the seller's consent at Xero (startXeroConsent). */
   async connectXero(
     tenant: TenantContext,
     dealId: string,
@@ -1196,6 +1232,235 @@ export class VerifiedSourcesService implements OnModuleInit {
     return connectionId;
   }
 
+  /** The seller signs in at Xero (T-200j): its consent page for the read-only scopes, with a state signed to this person, pact and way in. */
+  async startXeroConsent(
+    tenant: TenantContext,
+    dealId: string,
+    body: StartXeroConsentBody,
+    requestId: string,
+  ): Promise<XeroConsentStart> {
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
+    const xero = this.requireXero();
+    const expires = this.now().getTime() + STATE_TTL_MS;
+    const state = this.signState({ k: 'VERIFIED_SOURCE', p: 'xero', o: tenant.organizationId, u: tenant.userId, d: dealId, v: body.via, e: expires }, xero.stateSecret);
+    let authorizeUrl: string;
+    try {
+      authorizeUrl = await xero.oauth.authorizeUrl(this.xeroCallbackUrl(), state);
+    } catch {
+      throw refused('XERO_UNAVAILABLE', 'Xero could not be reached. Nothing changed; try again in a minute.');
+    }
+    await withTenant(this.prisma, tenant, (tx) =>
+      appendAuditEvent(tx, {
+        organizationId: tenant.organizationId,
+        dealId,
+        actorUserId: tenant.userId,
+        action: 'verified_source.connect_started',
+        targetType: 'deal',
+        targetId: `${dealId} · xero · ${body.via}`,
+        outcome: 'SUCCEEDED',
+        requestId,
+      }),
+    );
+    return { authorizeUrl, expiresAt: new Date(expires).toISOString() };
+  }
+
+  /**
+   * Xero sent the seller back: the state must be this person's, unexpired and for a pact where they are
+   * still the seller's party. The code is exchanged server side and the organisations the grant reaches are
+   * read from `/connections`. One organisation is connected at once; with several the seller picks one, and
+   * the tokens wait in the credential store under the connection id the choice names.
+   */
+  async completeXeroConsent(
+    tenant: TenantContext,
+    body: XeroCallbackBody,
+    requestId: string,
+  ): Promise<XeroConsentResult> {
+    const xero = this.requireXero();
+    const state = this.readState(body.state, 'xero', xero.stateSecret);
+    if (!state || state.o !== tenant.organizationId || state.u !== tenant.userId)
+      throw refused('CONSENT_EXPIRED', 'This Xero sign-in expired or was started by someone else. Start it again from the pact.');
+    const dealId = state.d;
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connected', requestId);
+    let tokens: XeroTokens;
+    let organisations: string[];
+    try {
+      tokens = await xero.oauth.exchangeCode(body.code, this.xeroCallbackUrl());
+      organisations = await this.xeroOrganisationsOf(tokens.accessToken);
+    } catch (error) {
+      if (error instanceof XeroOAuthError && error.reason === 'REVOKED')
+        throw refused('CONSENT_REFUSED', 'Xero did not accept this sign-in. Start it again from the pact.');
+      throw refused('XERO_UNAVAILABLE', 'Xero could not be reached. Nothing changed; try again in a minute.');
+    }
+    const [only] = organisations;
+    if (!only)
+      throw refused('NO_XERO_ORGANISATION', 'This Xero sign-in reaches no organisation. Start it again and choose the organisation at Xero.');
+    const connectionId = newId();
+    const credentialRef = credentialRefOf(tenant.organizationId, dealId, connectionId);
+    if (organisations.length === 1)
+      return { kind: 'CONNECTED', ...(await this.finishXero(tenant, { dealId, via: state.v, connectionId, credentialRef, tenantId: only, tokens }, requestId)) };
+    await xero.secrets.put(credentialRef, JSON.stringify(tokens));
+    const choice = this.signState({ k: 'VERIFIED_SOURCE_CHOICE', p: 'xero', o: tenant.organizationId, u: tenant.userId, d: dealId, v: state.v, c: connectionId, e: this.now().getTime() + STATE_TTL_MS }, xero.stateSecret);
+    await withTenant(this.prisma, tenant, (tx) =>
+      appendAuditEvent(tx, {
+        organizationId: tenant.organizationId,
+        dealId,
+        actorUserId: tenant.userId,
+        action: 'verified_source.organisation_choice',
+        targetType: 'connection',
+        targetId: `${connectionId} · ${organisations.length} Xero organisations`,
+        outcome: 'SUCCEEDED',
+        requestId,
+      }),
+    );
+    return { kind: 'CHOOSE', dealId, choice };
+  }
+
+  /**
+   * The organisations a pending grant reaches, by the display name each states in `GET /Organisation`. Only
+   * the name is read, to offer the choice; nothing is kept and no records are pulled until one is chosen.
+   */
+  async xeroOrganisationChoice(
+    tenant: TenantContext,
+    query: XeroChoiceQuery,
+    requestId: string,
+  ): Promise<XeroOrganisationChoice> {
+    const xero = this.requireXero();
+    const choice = this.readChoice(tenant, query.choice);
+    await this.requireSellerParty(tenant, choice.d, 'verified_source.connect_started', requestId);
+    const credentialRef = credentialRefOf(tenant.organizationId, choice.d, choice.c);
+    const accessToken = xeroAccessToken(xero.oauth, xero.secrets, credentialRef, () => this.now().getTime());
+    let tenantIds: string[];
+    try {
+      tenantIds = await this.xeroOrganisationsOf(await accessToken());
+    } catch {
+      throw refused('CONSENT_EXPIRED', 'This Xero sign-in expired or was started by someone else. Start it again from the pact.');
+    }
+    const offered = tenantIds.slice(0, MAX_XERO_ORGANISATIONS);
+    const organisations = await Promise.all(
+      offered.map(async (tenantId) => {
+        try {
+          const raw = await new XeroLiveTransport({ tenantId, accessToken, now: this.now, ...(xero.fetch ? { fetch: xero.fetch } : {}) }).organisation();
+          const name = (JSON.parse(raw.body) as { Organisations?: { Name?: unknown }[] }).Organisations?.[0]?.Name;
+          return { tenantId, name: typeof name === 'string' ? name.slice(0, 200) : null };
+        } catch {
+          // handled: offered without a name; the seller can still pick it or cancel.
+          return { tenantId, name: null };
+        }
+      }),
+    );
+    return { dealId: choice.d, expiresAt: new Date(choice.e).toISOString(), organisations, notListed: tenantIds.length - offered.length };
+  }
+
+  /** The seller picked one organisation: it must be one the grant reaches; only it is ever read. */
+  async chooseXeroOrganisation(
+    tenant: TenantContext,
+    body: ChooseXeroOrganisationBody,
+    requestId: string,
+  ): Promise<XeroConsentResult> {
+    const xero = this.requireXero();
+    const choice = this.readChoice(tenant, body.choice);
+    await this.requireSellerParty(tenant, choice.d, 'verified_source.connected', requestId);
+    const credentialRef = credentialRefOf(tenant.organizationId, choice.d, choice.c);
+    let tenantIds: string[];
+    try {
+      tenantIds = await this.xeroOrganisationsOf(await xeroAccessToken(xero.oauth, xero.secrets, credentialRef, () => this.now().getTime())());
+    } catch {
+      throw refused('CONSENT_EXPIRED', 'This Xero sign-in expired or was started by someone else. Start it again from the pact.');
+    }
+    if (!tenantIds.includes(body.tenantId))
+      throw refused('NOT_IN_GRANT', 'That organisation is not one this Xero sign-in reaches.');
+    // Read back after the access token call, which may have stored a refreshed set.
+    const tokens = await storedXeroTokens(xero.secrets, credentialRef);
+    if (!tokens) throw refused('CONSENT_EXPIRED', 'This Xero sign-in expired or was started by someone else. Start it again from the pact.');
+    return { kind: 'CONNECTED', ...(await this.finishXero(tenant, { dealId: choice.d, via: choice.v, connectionId: choice.c, credentialRef, tenantId: body.tenantId, tokens }, requestId)) };
+  }
+
+  /** The seller left the choice: the pending grant's tokens are destroyed, unless an organisation was already chosen with them. */
+  async cancelXeroChoice(
+    tenant: TenantContext,
+    body: CancelXeroChoiceBody,
+    requestId: string,
+  ): Promise<{ dealId: string }> {
+    const xero = this.requireXero();
+    const choice = this.readChoice(tenant, body.choice);
+    await this.requireSellerParty(tenant, choice.d, 'verified_source.connect_started', requestId);
+    const chosen = await withTenant(this.prisma, tenant, async (tx) => (await verifiedSources.list(tx, choice.d)).some((row) => row.id === choice.c));
+    if (!chosen) await destroySecret(xero.secrets, credentialRefOf(tenant.organizationId, choice.d, choice.c));
+    return { dealId: choice.d };
+  }
+
+  /** The tenant ids of the organisations (not practices) a grant reaches, from Xero's `/connections`. */
+  private async xeroOrganisationsOf(accessToken: string): Promise<string[]> {
+    const connections = await this.requireXero().oauth.connections(accessToken);
+    return [...new Set(connections.filter((c) => c.tenantType === 'ORGANISATION' && UUID.test(c.tenantId)).map((c) => c.tenantId))];
+  }
+
+  /**
+   * One chosen Xero organisation becomes (or refreshes) the pact's live connection: an active one for the
+   * same organisation takes the new tokens, else the connection is created under the id the tokens are
+   * stored with. The first pull runs at once.
+   */
+  private async finishXero(
+    tenant: TenantContext,
+    input: { readonly dealId: string; readonly via: 'RINSE' | 'PACT'; readonly connectionId: string; readonly credentialRef: string; readonly tenantId: string; readonly tokens: XeroTokens },
+    requestId: string,
+  ): Promise<{ dealId: string; connectionId: string }> {
+    const xero = this.requireXero();
+    const { dealId, tenantId, tokens } = input;
+    const rows = await withTenant(this.prisma, tenant, (tx) => verifiedSources.list(tx, dealId));
+    // A choice already spent is never reused for another organisation: its id and stored tokens are that connection's.
+    const spent = rows.find((row) => row.id === input.connectionId);
+    if (spent && (spent.externalAccountRef !== tenantId || spent.revokedAt !== null))
+      throw refused('CONSENT_EXPIRED', 'This Xero sign-in was already used. Start it again from the pact.');
+    const existing = spent ?? rows.find((row) => row.provider === XERO_PROVIDER && row.mode === 'LIVE' && row.externalAccountRef === tenantId && row.revokedAt === null) ?? null;
+    const connectionId = existing?.id ?? input.connectionId;
+    const credentialRef = existing?.credentialRef ?? input.credentialRef;
+    await xero.secrets.put(credentialRef, JSON.stringify(tokens));
+    if (credentialRef !== input.credentialRef)
+      // silent-ok: the tokens now live under the existing connection's reference; the pending copy is cleanup nobody waits for.
+      await destroySecret(xero.secrets, input.credentialRef).catch(() => undefined);
+    if (!existing) {
+      try {
+        await withTenant(this.prisma, tenant, async (tx) => {
+          await verifiedSources.create(tx, {
+            id: connectionId,
+            organizationId: tenant.organizationId,
+            dealId,
+            provider: XERO_PROVIDER,
+            displayName: LEDGERS[XERO_PROVIDER].displayName,
+            mode: 'LIVE',
+            credentialRef,
+            config: {},
+            externalAccountRef: tenantId,
+            connectedVia: input.via,
+            rinseBindingId: null,
+            createdBy: tenant.userId,
+          });
+          await appendAuditEvent(tx, {
+            organizationId: tenant.organizationId,
+            dealId,
+            actorUserId: tenant.userId,
+            action: 'verified_source.connected',
+            targetType: 'connection',
+            targetId: connectionId,
+            outcome: 'SUCCEEDED',
+            requestId,
+          });
+        });
+      } catch (error) {
+        // handled: the stored tokens are destroyed so nothing usable is left, and the error reaches the callback page.
+        await destroySecret(xero.secrets, credentialRef).catch(() => undefined);
+        throw error;
+      }
+    }
+    try {
+      await this.runPull(tenant, dealId, connectionId, requestId);
+    } catch {
+      // handled: the connection exists and the pull's failure is on its sync run, shown on the Sources page with Pull again.
+    }
+    return { dealId, connectionId };
+  }
+
   // ---------------------------------------------------------------- Pactlab Rinse (T-200i)
 
   /**
@@ -1341,6 +1606,13 @@ export class VerifiedSourcesService implements OnModuleInit {
           atProvider = `revoked at ${CRMS[connection.provider].label}: ${token && (await live.oauth.revoke(token)) ? 'confirmed' : 'not confirmed'}`;
           await destroySecret(live.secrets, connection.credentialRef);
         }
+      }
+      // Xero (T-200j): revoking the refresh token ends the grant, and with it every organisation it reached.
+      if (connection.provider === XERO_PROVIDER && connection.mode === 'LIVE' && connection.credentialRef && this.deps.xero) {
+        const xero = this.deps.xero;
+        const tokens = await storedXeroTokens(xero.secrets, connection.credentialRef);
+        atProvider = `revoked at Xero: ${tokens && (await xero.oauth.revoke(tokens.refreshToken)) ? 'confirmed' : 'not confirmed'}`;
+        await destroySecret(xero.secrets, connection.credentialRef);
       }
       await verifiedSources.revoke(tx, connectionId, tenant.userId);
       await appendAuditEvent(tx, {
@@ -1489,6 +1761,7 @@ export class VerifiedSourcesService implements OnModuleInit {
     return {
       items: await Promise.all(ids.map((id) => this.viewOne(tenant, dealId, id))),
       liveConsent: this.deps.live != null,
+      xeroConsent: this.deps.xero != null,
       netSuiteLiveConsent: this.deps.netSuite != null,
       hubSpotLiveConsent: this.deps.hubSpot != null,
       salesforceLiveConsent: this.deps.salesforce != null,
@@ -1875,7 +2148,9 @@ export class VerifiedSourcesService implements OnModuleInit {
           provider === QUICKBOOKS_PROVIDER
             ? QUICKBOOKS_AUDIT_LOG_AVAILABLE
             : input.records.some((r) => r.evidenceType === LEDGER_HISTORY_EVIDENCE),
-      }).map((result) => ({ ...result, detail: inProvidersWords(provider, result.detail) })),
+        // A draft never names a system it was not read from (T-200j).
+        provider: ledger.words,
+      }),
       this.revenueTriangulation(connectionId, ledger.label, transactions, input.stripe, ledgerCurrency),
     ];
 
@@ -2314,7 +2589,19 @@ export class VerifiedSourcesService implements OnModuleInit {
       }));
     }
     if (connection.provider === XERO_PROVIDER) {
-      if (connection.mode !== 'FIXTURE' || !isXeroFixtureOrganisation(company))
+      if (connection.mode === 'LIVE') {
+        // The organisation the seller chose, through the stored grant (refreshed at pull time); nothing else is read.
+        const xero = this.requireXero();
+        if (!connection.credentialRef || !connection.externalAccountRef || !UUID.test(connection.externalAccountRef))
+          throw refused('CONSENT_REQUIRED', 'The seller needs to connect Xero again.');
+        return xeroSource(new XeroLiveTransport({
+          tenantId: connection.externalAccountRef,
+          accessToken: xeroAccessToken(xero.oauth, xero.secrets, connection.credentialRef, () => this.now().getTime()),
+          now: this.now,
+          ...(xero.fetch ? { fetch: xero.fetch } : {}),
+        }));
+      }
+      if (!isXeroFixtureOrganisation(company))
         throw refused('UNKNOWN_FIXTURE', 'Not a synthetic Xero organisation.');
       return xeroSource(new XeroFixtureTransport(company, { now: this.now }));
     }
@@ -2348,6 +2635,13 @@ export class VerifiedSourcesService implements OnModuleInit {
       now: this.now,
       ...(live.fetch ? { fetch: live.fetch } : {}),
     }));
+  }
+
+  private requireXero() {
+    const xero = this.deps.xero;
+    if (!xero)
+      throw refused('LIVE_CONSENT_NOT_CONFIGURED', 'Xero sign-in is not set up for this environment yet.');
+    return xero;
   }
 
   /** A synthetic bank, or the seller's bank through the access token in the credential store (read at pull time). */
@@ -2462,33 +2756,54 @@ export class VerifiedSourcesService implements OnModuleInit {
     return createHmac('sha384', secret).update(provider === 'netsuite' ? `verified-source-pkce:v1:${nonce}` : `verified-source-pkce:v1:${provider}:${nonce}`).digest('base64url');
   }
 
+  private xeroCallbackUrl(): string {
+    return `${this.requireXero().webOrigin.replace(/\/$/, '')}${XERO_CALLBACK_PATH}`;
+  }
+
   private stateMac(payload: string, secret: string): string {
     return createHmac('sha256', secret).update(`verified-source-state:v2:${payload}`).digest('base64url');
   }
 
-  private signState(state: ConsentState, secret: string): string {
+  private signState(state: ConsentState | XeroChoiceState, secret: string): string {
     const payload = Buffer.from(JSON.stringify(state)).toString('base64url');
     return `${payload}.${this.stateMac(payload, secret)}`;
   }
 
-  /** The state when its signature holds, it is for this provider and it has not expired; null otherwise (never a reason why). */
-  private readState(text: string, provider: ConsentState['p'], secret: string): ConsentState | null {
+  /** The signed object when its signature holds and it has not expired; null otherwise (never a reason why). */
+  private readSigned(text: string, secret: string): Record<string, unknown> | null {
     const [payload, signature, ...rest] = text.split('.');
     if (!payload || !signature || rest.length > 0) return null;
     const expected = Buffer.from(this.stateMac(payload, secret));
     const given = Buffer.from(signature);
     if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
-    let state: ConsentState;
+    let parsed: unknown;
     try {
-      state = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as ConsentState;
+      parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
     } catch {
       return null;
     }
-    if (state.k !== 'VERIFIED_SOURCE' || state.p !== provider || typeof state.e !== 'number' || state.e < this.now().getTime()) return null;
-    if (state.n !== undefined && (typeof state.n !== 'string' || !/^[A-Za-z0-9_-]{24}$/.test(state.n))) return null;
-    if (typeof state.d !== 'string' || (state.v !== 'PACT' && state.v !== 'RINSE')) return null;
-    if (state.b !== undefined && typeof state.b !== 'string') return null;
+    if (typeof parsed !== 'object' || parsed === null) return null;
+    const state = parsed as Record<string, unknown>;
+    if (typeof state['e'] !== 'number' || state['e'] < this.now().getTime()) return null;
+    if (typeof state['d'] !== 'string' || typeof state['o'] !== 'string' || typeof state['u'] !== 'string' || (state['v'] !== 'PACT' && state['v'] !== 'RINSE')) return null;
     return state;
+  }
+
+  /** The state when its signature holds, it is for this provider and it has not expired; null otherwise (never a reason why). */
+  private readState(text: string, provider: ConsentState['p'], secret: string): ConsentState | null {
+    const state = this.readSigned(text, secret);
+    if (!state || state['k'] !== 'VERIFIED_SOURCE' || state['p'] !== provider) return null;
+    if (state['n'] !== undefined && (typeof state['n'] !== 'string' || !/^[A-Za-z0-9_-]{24}$/.test(state['n']))) return null;
+    if (state['b'] !== undefined && typeof state['b'] !== 'string') return null;
+    return state as unknown as ConsentState;
+  }
+
+  /** A pending organisation choice, only for the person who signed in. */
+  private readChoice(tenant: TenantContext, text: string): XeroChoiceState {
+    const state = this.readSigned(text, this.requireXero().stateSecret);
+    if (!state || state['k'] !== 'VERIFIED_SOURCE_CHOICE' || state['p'] !== 'xero' || typeof state['c'] !== 'string' || !UUID.test(state['c']) || state['o'] !== tenant.organizationId || state['u'] !== tenant.userId)
+      throw refused('CONSENT_EXPIRED', 'This Xero sign-in expired or was started by someone else. Start it again from the pact.');
+    return state as unknown as XeroChoiceState;
   }
 
   /** The exact bodies, encrypted at rest under the pact's prefix. A store that cannot keep them leaves the key empty, shown on the provenance. */

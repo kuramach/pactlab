@@ -5,6 +5,12 @@ export const verifiedSources = {
     "The seller grants read access to its own accounting system, and Pactlab pulls the records directly from it, server to server. Nothing passes through anyone's machine on the way.",
   back: 'Back to Sources',
   outcomes: {
+    'ok-xeroConnected': 'Connected. Pactlab pulled the records from the Xero organisation you chose.',
+    xeroCancelled: 'Xero sign-in was cancelled. Nothing was connected.',
+    xeroFailed: 'Xero could not be connected. Nothing changed; start the sign-in again.',
+    xeroExpired: 'That Xero sign-in expired or belongs to someone else. Start it again here.',
+    xeroUnavailable: 'Xero could not be reached. Nothing changed; try again in a minute.',
+    noXeroOrganisation: 'That Xero sign-in reaches no organisation. Start it again and choose the organisation at Xero.',
     'ok-buildium': 'Connected to Buildium. Pactlab checked the key and pulled the rent roll, leases and ledgers.',
     buildiumKeyRefused: 'Buildium did not accept this client ID and secret. Check both were copied in full from Settings → Developer Tools, and that the key has not been deleted.',
     buildiumKeyForbidden: 'Buildium accepted the key but it cannot read everything Pactlab needs. Give it View access to Administration, Rentals and Accounting, then try again.',
@@ -53,6 +59,8 @@ export const verifiedSources = {
     error: 'That did not work. Nothing changed; try again.',
   },
   connect: {
+    xero: 'Connect Xero',
+    xeroHelp: 'Or sign in at Xero and choose the one organisation Pactlab may read, read-only.',
     title: 'Connect your accounting system',
     help: 'You sign in at Intuit and approve read access. Pactlab keeps the grant itself; you can revoke it here at any time.',
     quickBooks: 'Connect QuickBooks',
@@ -65,6 +73,16 @@ export const verifiedSources = {
     clean: 'Connect Northwind (clean books)',
     cooked: 'Connect Northwind (cooked books)',
     sellerOnly: 'Only the seller connects its own systems. Ask them to connect from this page.',
+  },
+  xeroChoice: {
+    title: 'Choose the Xero organisation to read',
+    help: 'Your Xero sign-in reaches more than one organisation. Pactlab reads only the one you choose; nothing has been read yet.',
+    expires: 'This choice expires at {time}.',
+    read: 'Read this organisation',
+    unnamed: 'Organisation {id}',
+    notListed: '{count} more organisations this sign-in reaches are not listed. To read one of them, cancel and choose fewer organisations at Xero.',
+    cancel: 'Cancel and connect nothing',
+    back: 'Back to Verified sources',
   },
   buildium: {
     title: 'Connect your property-management system',

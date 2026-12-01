@@ -17,7 +17,7 @@ export const connectQuickBooksBodySchema = z.strictObject({
 });
 export type ConnectQuickBooksBody = z.infer<typeof connectQuickBooksBodySchema>;
 
-/** A synthetic Xero organisation (T-200e, fixture mode); live Xero consent is T-200j. */
+/** A synthetic Xero organisation (T-200e, fixture mode); a live one goes through consent below (T-200j). */
 export const connectXeroBodySchema = z.strictObject({
   organisation: z.string().min(1).max(60),
   via: z.enum(['RINSE', 'PACT']).default('PACT'),
@@ -155,6 +155,47 @@ export interface TriangulationRun {
 /** An operator sets how many bank accounts one pact of an organization may connect (Plaid bills each a month). */
 export const bankAccountCapBodySchema = z.strictObject({ cap: z.number().int().min(1).max(25) });
 export type BankAccountCapBody = z.infer<typeof bankAccountCapBodySchema>;
+/** Start the seller's consent at Xero (T-200j): Xero's sign-in page with a signed state, as for QuickBooks. */
+export const startXeroConsentBodySchema = startQuickBooksConsentBodySchema;
+export type StartXeroConsentBody = StartQuickBooksConsentBody;
+export type XeroConsentStart = QuickBooksConsentStart;
+
+/** What Xero appends to the registered callback, relayed by the web app server-side. */
+export const xeroCallbackBodySchema = z.strictObject({
+  code: z.string().min(1).max(2000),
+  state: z.string().min(1).max(4000),
+});
+export type XeroCallbackBody = z.infer<typeof xeroCallbackBodySchema>;
+
+/**
+ * A Xero grant can reach several organisations. With one, it is connected at once; with several, the
+ * seller picks one and Pactlab reads only that one. `choice` is a signed, short-lived reference to the
+ * pending grant (the tokens stay server side); it carries no credential.
+ */
+export type XeroConsentResult =
+  | { readonly kind: 'CONNECTED'; readonly dealId: string; readonly connectionId: string }
+  | { readonly kind: 'CHOOSE'; readonly dealId: string; readonly choice: string };
+
+export const xeroChoiceQuerySchema = z.strictObject({ choice: z.string().min(1).max(4000) });
+export type XeroChoiceQuery = z.infer<typeof xeroChoiceQuerySchema>;
+
+/** The organisations a pending Xero grant reaches, by Xero's display name, for the seller to pick one. */
+export interface XeroOrganisationChoice {
+  readonly dealId: string;
+  readonly expiresAt: string;
+  readonly organisations: readonly { readonly tenantId: string; readonly name: string | null }[];
+  /** Organisations the grant reaches beyond those listed (at most ten are offered). */
+  readonly notListed: number;
+}
+
+export const chooseXeroOrganisationBodySchema = z.strictObject({
+  choice: z.string().min(1).max(4000),
+  tenantId: z.uuid(),
+});
+export type ChooseXeroOrganisationBody = z.infer<typeof chooseXeroOrganisationBodySchema>;
+
+export const cancelXeroChoiceBodySchema = z.strictObject({ choice: z.string().min(1).max(4000) });
+export type CancelXeroChoiceBody = z.infer<typeof cancelXeroChoiceBodySchema>;
 
 export const recordNdaBodySchema = z.strictObject({ signedOn: z.iso.date() });
 export type RecordNdaBody = z.infer<typeof recordNdaBodySchema>;
@@ -205,6 +246,8 @@ export interface VerifiedSourcesList {
   readonly hubSpotLiveConsent: boolean;
   /** Whether this environment can take a live Salesforce sign-in (Pactlab's connected app set and a credential store; T-200l). */
   readonly salesforceLiveConsent: boolean;
+  /** Whether this environment can take a live Xero sign-in (T-200j: Pactlab's Xero app set and a credential store). */
+  readonly xeroConsent: boolean;
   /** Whether this environment takes a live Buildium API key (switched on per environment and a credential store; T-201b). */
   readonly buildiumLive: boolean;
   /** Whether the caller may connect, pull, revoke and release (the seller's party). */

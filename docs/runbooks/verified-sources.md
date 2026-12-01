@@ -1,4 +1,4 @@
-# Verified sources: QuickBooks Online, Xero, NetSuite, HubSpot, Salesforce and Buildium; Stripe triangulation; independent confirmations and the clean team (T-200, T-200b, T-200c, T-200e, T-200f, T-200g, T-200h, T-200k, T-200l, T-201b, ADR 0078)
+# Verified sources: QuickBooks Online, Xero, NetSuite, HubSpot, Salesforce and Buildium; Stripe triangulation; independent confirmations and the clean team (T-200, T-200b, T-200c, T-200e, T-200f, T-200g, T-200h, T-200j, T-200k, T-200l, T-201b, ADR 0078)
 
 The seller grants read access to its QuickBooks company; Pactlab pulls it server to server.
 
@@ -127,8 +127,12 @@ Edit activity is *not available* (no audit log in QuickBooks Online's API), as o
 ## Revoking
 The seller's **Revoke access** revokes the grant at Intuit, destroys the stored credential and stops further pulls. The audit entry (`verified_source.revoked`) records whether Intuit confirmed the revocation; if it did not, the credential is still destroyed, and the seller can also disconnect Pactlab from their Intuit account's connected apps.
 
-## Xero (T-200e)
-- Only the synthetic organisations connect today (`kestrel-clean`, `kestrel-cooked`, `POST /v1/deals/:dealId/verified-sources/xero`). Live Xero consent is T-200j.
+## Xero (T-200e, T-200j)
+- **Turning live Xero on:** first check Xero's current app-partner terms and any cost (Kumar). Create Pactlab's app in Xero's developer portal (one per environment) as a web app with the redirect URI `https://<app host>/settings/verified-sources/xero/callback` exactly. Set `XERO_CLIENT_ID` and `XERO_CLIENT_SECRET` on the API task (both or neither; `unset` is off; a half-set pair stops startup). The credential store must be configured as for QuickBooks. Check: Sources → Verified sources, as a seller contributor, shows **Connect Xero**.
+- **Live:** **Connect Xero**, the seller signs in at Xero and approves read-only access. If the sign-in reaches one organisation it connects at once; if several, Pactlab asks which one to read (`/settings/verified-sources/xero/choose`) and reads only that one. A practice (an accounting firm's tenant) is never offered. "Reaches no organisation" means the seller chose none at Xero.
+- **Revoking** a live Xero source revokes the seller's refresh token at Xero. Xero then removes **all** of that Xero user's connections to Pactlab's app, so another pact connected by the same Xero user must connect again. The audit entry records whether Xero confirmed it.
+- Synthetic organisations, any environment: `kestrel-clean`, `kestrel-cooked` (`POST /v1/deals/:dealId/verified-sources/xero`).
+- Edit activity reads "the audit log was read but no check is defined for it yet" on Xero: the history is read, but Xero's change vocabulary is not verified, so no edit check runs on it.
 - Posting lag reads NOT_AVAILABLE on every Xero source: Xero states no record-created time on invoices. That is expected, not a failure.
 - Each pull reads invoice history for the 50 most recently changed invoices and records an issue naming how many it read. If Xero rate-limits the history read, the pull still succeeds with fewer; **Pull again** later reads the same invoices.
 

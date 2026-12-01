@@ -8,6 +8,12 @@ export const verifiedSources: Localized<typeof source> = {
     'Der Verkäufer gewährt Lesezugriff auf sein eigenes Buchhaltungssystem, und Pactlab ruft die Datensätze direkt von dort ab, von Server zu Server. Unterwegs läuft nichts über den Rechner einer Person.',
   back: 'Zurück zu den Quellen',
   outcomes: {
+    'ok-xeroConnected': 'Verbunden. Pactlab hat die Daten aus der gewählten Xero-Organisation abgerufen.',
+    xeroCancelled: 'Die Xero-Anmeldung wurde abgebrochen. Nichts wurde verbunden.',
+    xeroFailed: 'Xero konnte nicht verbunden werden. Nichts hat sich geändert; starten Sie die Anmeldung erneut.',
+    xeroExpired: 'Diese Xero-Anmeldung ist abgelaufen oder gehört einer anderen Person. Starten Sie sie hier erneut.',
+    xeroUnavailable: 'Xero war nicht erreichbar. Nichts hat sich geändert; versuchen Sie es in einer Minute erneut.',
+    noXeroOrganisation: 'Diese Xero-Anmeldung erreicht keine Organisation. Starten Sie sie erneut und wählen Sie die Organisation bei Xero.',
     'ok-buildium': 'Mit Buildium verbunden. Pactlab hat den Schlüssel geprüft und Mietliste, Mietverträge und Konten abgerufen.',
     buildiumKeyRefused: 'Buildium hat diese Client-ID und dieses Secret nicht akzeptiert. Prüfen Sie, dass beide vollständig aus Einstellungen → Developer Tools kopiert wurden und der Schlüssel nicht gelöscht ist.',
     buildiumKeyForbidden: 'Buildium hat den Schlüssel akzeptiert, er darf aber nicht alles lesen, was Pactlab braucht. Geben Sie ihm Lesezugriff (View) auf Administration, Rentals und Accounting und versuchen Sie es erneut.',
@@ -56,6 +62,8 @@ export const verifiedSources: Localized<typeof source> = {
     error: 'Das hat nicht funktioniert. Nichts hat sich geändert; versuchen Sie es erneut.',
   },
   connect: {
+    xero: 'Xero verbinden',
+    xeroHelp: 'Oder melden Sie sich bei Xero an und wählen Sie die eine Organisation, die Pactlab nur lesend abrufen darf.',
     title: 'Ihr Buchhaltungssystem verbinden',
     help: 'Sie melden sich bei Intuit an und genehmigen den Lesezugriff. Pactlab verwahrt die Berechtigung selbst; Sie können sie hier jederzeit widerrufen.',
     quickBooks: 'QuickBooks verbinden',
@@ -68,6 +76,16 @@ export const verifiedSources: Localized<typeof source> = {
     clean: 'Northwind verbinden (saubere Bücher)',
     cooked: 'Northwind verbinden (geschönte Bücher)',
     sellerOnly: 'Nur der Verkäufer verbindet seine eigenen Systeme. Bitten Sie ihn, die Verbindung auf dieser Seite herzustellen.',
+  },
+  xeroChoice: {
+    title: 'Xero-Organisation zum Abrufen wählen',
+    help: 'Ihre Xero-Anmeldung erreicht mehr als eine Organisation. Pactlab liest nur die gewählte; bisher wurde nichts gelesen.',
+    expires: 'Diese Auswahl läuft um {time} ab.',
+    read: 'Diese Organisation abrufen',
+    unnamed: 'Organisation {id}',
+    notListed: '{count} weitere Organisationen dieser Anmeldung sind nicht aufgeführt. Um eine davon abzurufen, brechen Sie ab und wählen Sie bei Xero weniger Organisationen.',
+    cancel: 'Abbrechen, nichts verbinden',
+    back: 'Zurück zu den verifizierten Quellen',
   },
   buildium: {
     title: 'Ihre Hausverwaltungssoftware verbinden',

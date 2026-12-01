@@ -82,6 +82,22 @@ describe('identity', () => {
   });
 });
 
+describe("the ledger's own name (T-200j)", () => {
+  const xero = { system: 'Xero', company: 'Xero organisation' };
+  it('words the company-age, posting-lag and identity results for the ledger read, and QuickBooks by default', () => {
+    const young = company({ createdOn: '2026-09-01' });
+    const txns = ['2024-01-05', '2025-06-10', '2026-12-20'].map((d) => invoice(d, '500'));
+    expect(companyAgeCheck(young, txns, new Date('2027-01-15'), xero).detail).toMatch(/^The Xero organisation was created on 2026-09-01/);
+    expect(companyAgeCheck(young, txns, new Date('2027-01-15')).detail).toMatch(/^The QuickBooks company was created/);
+    expect(identityCheck(company(), { names: ['Bolt Gears Ltd'], taxIdLast4: null }, xero).detail).toMatch(/^The Xero organisation connected to this pact/);
+    const late = Array.from({ length: 6 }, (_, i) => invoice(`2025-0${i + 1}-10`, '1000', { createdAt: '2026-04-02T10:00:00Z' }));
+    const [lag] = postingLagChecks(late, xero);
+    expect(lag?.outcome).toBe('FLAG');
+    expect(lag?.detail).toContain('created in Xero between');
+    expect(lag?.detail).not.toContain('QuickBooks');
+  });
+});
+
 describe('number patterns', () => {
   it('passes amounts that follow Benford, and flags uniform first digits', () => {
     const rand = prng(7);

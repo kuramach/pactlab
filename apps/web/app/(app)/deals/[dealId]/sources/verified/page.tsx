@@ -11,7 +11,7 @@ import { ApiState } from '../../../_lib/states';
 import { keepParams, pageApiQuery, pagerLinks, readPage } from '../../../../../_components/pager';
 import { CleanTeamCard } from './clean-team-card';
 import { ConfirmationsCard } from './confirmations-card';
-import { compareWithBank, connectSynthetic, connectSyntheticBank, connectSyntheticBuildium, pullSource, recordNda, releaseNames, revokeSource, startCrm, startNetSuite, startQuickBooks, withdrawRelease } from './actions';
+import { compareWithBank, connectSynthetic, connectSyntheticBank, connectSyntheticBuildium, pullSource, recordNda, releaseNames, revokeSource, startCrm, startNetSuite, startQuickBooks, startXero, withdrawRelease } from './actions';
 import { BankLinkButton } from './bank-link';
 import { BuildiumConnect } from './buildium-connect';
 
@@ -35,7 +35,7 @@ export default async function VerifiedSourcesPage({ params, searchParams }: { pa
   const outcome = read('outcome');
   const listed = await apiGet<VerifiedSourcesList>(`/v1/deals/${dealId}/verified-sources`);
   if (listed.kind !== 'ok') return <ApiState result={listed} t={t} />;
-  const { items, liveConsent, netSuiteLiveConsent, hubSpotLiveConsent, salesforceLiveConsent, buildiumLive, canManage, bankLink, bankAccountCap, bankAccountsConnected, canTriangulate } = listed.data;
+  const { items, liveConsent, netSuiteLiveConsent, hubSpotLiveConsent, salesforceLiveConsent, xeroConsent, buildiumLive, canManage, bankLink, bankAccountCap, bankAccountsConnected, canTriangulate } = listed.data;
   const chosen = items.find((s) => s.id === read('source')) ?? items[0];
   const bid = read('bid');
   const position = readPage(search);
@@ -62,7 +62,7 @@ export default async function VerifiedSourcesPage({ params, searchParams }: { pa
         </p>
       ) : null}
 
-      {canManage ? <Connect dealId={dealId} live={liveConsent} netSuite={netSuiteLiveConsent} hubSpot={hubSpotLiveConsent} salesforce={salesforceLiveConsent} t={t} /> : null}
+      {canManage ? <Connect dealId={dealId} live={liveConsent} netSuite={netSuiteLiveConsent} hubSpot={hubSpotLiveConsent} salesforce={salesforceLiveConsent} xero={xeroConsent} t={t} /> : null}
       {canManage ? <ConnectPropertyManagement dealId={dealId} live={buildiumLive} t={t} /> : null}
       {canManage ? <ConnectBank dealId={dealId} live={bankLink} cap={bankAccountCap} used={bankAccountsConnected} t={t} /> : null}
       {canTriangulate && items.some((s) => s.kind === 'BANK') ? <Compare dealId={dealId} t={t} /> : null}
@@ -83,7 +83,7 @@ export default async function VerifiedSourcesPage({ params, searchParams }: { pa
   );
 }
 
-function Connect({ dealId, live, netSuite, hubSpot, salesforce, t }: { dealId: string; live: boolean; netSuite: boolean; hubSpot: boolean; salesforce: boolean; t: I18n }) {
+function Connect({ dealId, live, netSuite, hubSpot, salesforce, xero, t }: { dealId: string; live: boolean; netSuite: boolean; hubSpot: boolean; salesforce: boolean; xero: boolean; t: I18n }) {
   const c = t.m.verifiedSources.connect;
   return (
     <Card>
@@ -92,7 +92,7 @@ function Connect({ dealId, live, netSuite, hubSpot, salesforce, t }: { dealId: s
         <CardDescription>{c.help}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
-        {live || netSuite || hubSpot || salesforce ? (
+        {live || netSuite || hubSpot || salesforce || xero ? (
           <div className="flex flex-wrap gap-2">
             {live ? (
               <form action={startQuickBooks.bind(null, dealId)}>
@@ -114,10 +114,16 @@ function Connect({ dealId, live, netSuite, hubSpot, salesforce, t }: { dealId: s
                 <ProviderButton type="submit" provider="salesforce" action="connect" label={c.salesforce} locale={t.locale} />
               </form>
             ) : null}
+            {xero ? (
+              <form action={startXero.bind(null, dealId)}>
+                <ProviderButton type="submit" provider="xero" action="connect" label={c.xero} locale={t.locale} />
+              </form>
+            ) : null}
           </div>
         ) : (
           <p className="text-muted-foreground">{c.notConfigured}</p>
         )}
+        {xero ? <p className="text-muted-foreground">{c.xeroHelp}</p> : null}
         <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
           <span className="font-medium">{c.syntheticTitle}</span>
           <span className="text-muted-foreground">{c.syntheticHelp}</span>
