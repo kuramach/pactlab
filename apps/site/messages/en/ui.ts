@@ -30,6 +30,7 @@ export const en = {
     faq: 'Questions and answers',
     rinse: 'Pactlab Rinse',
     compare: 'Compared with valuation software',
+    compareExcel: 'Compared with Excel and Copilot',
     api: 'API',
     legal: 'Legal',
     trust: 'Security and trust',
