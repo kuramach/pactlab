@@ -121,7 +121,7 @@ export function SiteHeader({
       <div className="bg-indigo text-navy">
         <p className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 px-6 py-2 text-center text-sm font-semibold">
           {announcement.text}
-          <Link href={href(announcement.link.href)} className="underline underline-offset-4 hover:no-underline">
+          <Link href={href(announcement.link.href)} className="inline-flex min-h-6 items-center underline underline-offset-4 hover:no-underline">
             {announcement.link.label} →
           </Link>
         </p>

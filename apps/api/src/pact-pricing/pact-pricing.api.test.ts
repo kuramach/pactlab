@@ -1,7 +1,8 @@
 import 'reflect-metadata';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { startTestDatabase, type TestDatabase } from '@pactlab/db/testing';
-import { newId, PRICING_MARKETS, RESEARCH_PRICE_BOOKS, RESEARCH_WORKED_TOTALS } from '@pactlab/domain';
+import { publicPriceBooksSchema } from '@pactlab/contracts';
+import { newId, PRICING_MARKETS, RESEARCH_PRICE_BOOKS, RESEARCH_WORKED_TOTALS, SEEDED_PRICE_BOOKS, type PriceBook } from '@pactlab/domain';
 import { createLogger } from '@pactlab/observability';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../app';
@@ -92,6 +93,32 @@ describe('pact pricing storage', () => {
     const member = await signIn((await organization('Member', 'MEMBER')).email);
     expect((await quote(member, 'USD', '1000000')).status).toBe(403);
     expect((await call('GET', '/v1/pricing/books/USD')).status).toBe(401);
+  });
+
+  it('serves every market’s live book with no sign-in, the seeded numbers exactly, for the marketing site (T-214 item 5)', async () => {
+    const response = await app.inject({ method: 'GET', url: '/v1/public/pricing/books' });
+    expect(response.statusCode).toBe(200);
+    expect(response.headers['cache-control']).toBe('public, max-age=300');
+    const parsed = publicPriceBooksSchema.parse(response.json());
+    expect(parsed.books.map((book) => book.market).sort()).toEqual([...PRICING_MARKETS].sort());
+    // Decimals as stored ("5000.00") against the record ("5000"): compared as numbers' text without trailing zeros.
+    const plain = (value: string | null) => (value === null ? null : value.includes('.') ? value.replace(/\.?0+$/, '') : value);
+    const numbers = (book: Omit<PriceBook, 'version' | 'effectiveFrom'>) => ({
+      market: book.market,
+      currency: book.currency,
+      fixedFee: plain(book.fixedFee),
+      variableCap: plain(book.variableCap),
+      pilotFlat: plain(book.pilotFlat),
+      rounding: plain(book.rounding),
+      bands: book.bands.map((band) => ({ upTo: plain(band.upTo), bps: band.bps })),
+    });
+    for (const seeded of SEEDED_PRICE_BOOKS) {
+      const live = parsed.books.find((book) => book.market === seeded.market);
+      expect(live && numbers(live), seeded.market).toEqual(numbers(seeded));
+      expect(live?.version).toBe(1);
+    }
+    // Nothing but the numbers: no ids, operators or history.
+    expect(JSON.stringify(response.json())).not.toMatch(/"id"|createdBy|publishedBy|seededFrom|firstQuotedAt/);
   });
 
   it('the eight market books are live, the seven local ones version 1 attributed to the 2026-11-28 research', async () => {

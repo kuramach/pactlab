@@ -6,6 +6,7 @@ import { API_ORIGIN, API_PAGE } from './api-docs';
 import { CASE_STUDIES } from './cases';
 import { INDUSTRY_STORIES, PUBLISHED_INDUSTRIES } from './industry-stories';
 import { siteConfig } from './config';
+import { PRICE_BOOKS } from './price-books';
 import { SEGMENT_PAGES, SEGMENT_ROUTES } from './segments';
 import { site } from './i18n/catalog';
 import { isPublished, TRAINING_LISTED, TRAINING_PAGE, TRAINING_SERIES } from './training';
@@ -99,6 +100,14 @@ export function languageAlternates(path: string): Record<string, string> | undef
   return { ...languages, 'x-default': absolute(path) };
 }
 
+/** What search shows of a title (T-214 item 11): about 60 characters, " · Pactlab" included. */
+export const TITLE_MAX = 60;
+/** What search shows of a description: about 155 characters. */
+export const DESCRIPTION_MAX = 155;
+
+/** The page title when it fits a search result with " · Pactlab", else the shorter one. */
+export const shortTitle = (title: string, shorter: string) => (`${title} · Pactlab`.length <= TITLE_MAX ? title : shorter);
+
 /** Title, description, canonical URL, hreflang and OpenGraph for one page, in one language. */
 export function pageMetadata({
   title,
@@ -166,20 +175,42 @@ export const faqPageJsonLd = (faq: readonly { readonly q: string; readonly a: st
   mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })),
 });
 
-/** The pricing page's plans with a published price, as schema.org offers (USD, ADR 0025). */
+/**
+ * The plans as schema.org offers (ADR 0025), every figure from the price book (T-214 item 5): one deal in
+ * each market's own book and currency, from its fixed fee, then the subscriptions in US dollars.
+ */
 export const offerCatalogJsonLd = () => ({
   '@context': 'https://schema.org',
   '@type': 'OfferCatalog',
   name: 'Pactlab plans',
   url: absolute('/pricing'),
-  itemListElement: PLANS.filter((plan) => plan.price !== null).map((plan) => ({
-    '@type': 'Offer',
-    name: plan.name,
-    description: `${plan.audience}. ${plan.cadence}.`,
-    price: (plan.price ?? '').replace(/[$,]/g, ''),
-    priceCurrency: 'USD',
-  })),
+  itemListElement: [
+    ...PRICE_BOOKS.books.map((book) => ({
+      '@type': 'Offer',
+      name: `Pact (${book.market})`,
+      description: `One deal, priced in the ${book.market} book: the fixed fee plus basis points on enterprise value in declining bands, the variable capped at ${book.variableCap} ${book.currency}.`,
+      priceSpecification: { '@type': 'PriceSpecification', minPrice: book.fixedFee, maxPrice: addAmounts(book.fixedFee, book.variableCap), priceCurrency: book.currency },
+      price: book.fixedFee,
+      priceCurrency: book.currency,
+      eligibleRegion: book.market,
+    })),
+    ...PLANS.filter((plan) => plan.id !== 'pact' && plan.amount !== null).map((plan) => ({
+      '@type': 'Offer',
+      name: plan.name,
+      description: `${plan.audience}. ${plan.cadence}.`,
+      price: plan.amount,
+      priceCurrency: 'USD',
+    })),
+  ],
 });
+
+/** Two non-negative decimal amounts added exactly (no floating point for money). */
+function addAmounts(a: string, b: string): string {
+  const scale = Math.max(a.split('.')[1]?.length ?? 0, b.split('.')[1]?.length ?? 0);
+  const scaled = (value: string) => BigInt(value.replace('.', '') + '0'.repeat(scale - (value.split('.')[1]?.length ?? 0)));
+  const sum = (scaled(a) + scaled(b)).toString().padStart(scale + 1, '0');
+  return scale === 0 ? sum : `${sum.slice(0, -scale)}.${sum.slice(-scale)}`;
+}
 
 /** JSON for a <script type="application/ld+json">, with "<" escaped so content can never close the tag. */
 export const jsonLdScript = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');

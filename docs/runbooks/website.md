@@ -15,6 +15,13 @@ Publishing: `.github/workflows/site.yml`.
    `/de/` (or any published language) and that the language menu offers it.
    Writing, reviewing and publishing a language: `docs/runbooks/site-translations.md`.
 
+## Prices come from the price book (T-214 item 5)
+
+- Every site build reads the live price books before `next build` (`apps/site/scripts/price-books.ts`): from `SITE_PRICE_BOOKS_URL`, else `<SITE_APP_URL>/v1/public/pricing/books`. Pricing, its OfferCatalog structured data and the help chat's corpus quote those numbers; nothing on the site types a price (`apps/site/lib/price-books.test.ts` fails on one).
+- **Order:** the app must serve `/v1/public/pricing/books` (any release after T-214a) before the site is published, or the build stops with "Could not read the live price books". Deploy the app first.
+- A book published in Admin → Pricing reaches the site at its next publish.
+- To build from the seeded books on purpose (no app reachable): `SITE_PRICE_BOOKS=seed`. The log says which it used.
+
 ## Edge functions (T-171)
 
 - **Viewer request** (`infra/cdk/functions/site-viewer-request.js`): a first

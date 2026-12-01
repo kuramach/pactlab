@@ -9,8 +9,8 @@ import { localeHref, type Locale } from '../lib/i18n/locales';
 import { pageMetadata } from '../lib/seo';
 
 export function aboutMetadata(locale: Locale) {
-  const { content, ui } = site(locale);
-  return pageMetadata({ title: ui.about.metaTitle, description: content.nameStory.teaser, path: '/about', locale });
+  const { ui } = site(locale);
+  return pageMetadata({ title: ui.about.metaTitle, description: ui.about.metaDescription, path: '/about', locale });
 }
 
 export function AboutPage({ locale }: { locale: Locale }) {

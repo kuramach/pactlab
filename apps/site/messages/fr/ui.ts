@@ -3,6 +3,7 @@ import type { Catalog } from '../../lib/i18n/catalog';
 /** French interface words (machine translation, T-171; native review: docs/runbooks/site-translations.md). Vouvoiement throughout. */
 export const ui: Catalog['ui'] = {
   shell: {
+    askAbout: 'Une question sur Pactlab ?',
     skip: 'Aller au contenu',
     homeLabel: 'Accueil Pactlab',
     menu: 'Menu',
@@ -42,8 +43,10 @@ export const ui: Catalog['ui'] = {
     country: 'Pays',
   },
   home: {
-    allPacts: 'Les {count} pactes',
-    allPactsShort: 'Tous les pactes',
+    metaTitle: 'Pactlab : la due diligence des acheteurs et vendeurs',
+    metaDescription: 'Une acquisition du premier regard au closing : due diligence, évaluation, conditions et signature au même endroit, chaque chiffre sourcé.',
+    allPacts: 'Les {count} secteurs',
+    allPactsShort: 'Tous les secteurs',
     valueTitle: 'Testez le pacte avant de le signer.',
     valueBody:
       '{story} Pactlab lit les revenus, le code, l’historique de livraison, les contrats et les personnes qui les portent, puis transforme ce qu’il trouve en risques chiffrés et en conditions de deal que votre équipe peut défendre.',
@@ -117,8 +120,8 @@ export const ui: Catalog['ui'] = {
     action: 'Demander une démo',
   },
   rinse: {
-    metaTitle: 'Pactlab Rinse : nettoyez vos documents de transaction',
-    metaDescription: 'Une application de bureau gratuite qui convertit, vérifie et complète vos documents de transaction sur votre propre ordinateur, pour que vous déposiez un dossier fini.',
+    metaTitle: 'Pactlab Rinse : des documents de deal propres',
+    metaDescription: 'Une application de bureau gratuite qui convertit, vérifie et complète vos documents de deal sur votre ordinateur : vous déposez un dossier fini.',
     eyebrow: 'Pactlab Rinse',
     title: 'Nettoyez vos documents de transaction avant qu’ils n’entrent dans la salle.',
     body: 'Déposez tout le dossier. Pactlab Rinse convertit chaque fichier, vérifie chaque conversion par rapport à l’original, montre ce que l’acquéreur va demander et vous laisse combler les manques avant le dépôt.',
@@ -172,8 +175,8 @@ export const ui: Catalog['ui'] = {
     ],
   },
   connectors: {
-    metaTitle: 'Connecteurs : les preuves du deal issues des systèmes de référence',
-    metaDescription: 'Comment Pactlab récupère les preuves d’un deal directement dans les systèmes du vendeur, en commençant par les logiciels de gestion locative pour le résidentiel collectif, et pourquoi cela compte pour le vendeur comme pour l’acheteur.',
+    metaTitle: 'Connecteurs : preuves des systèmes de référence',
+    metaDescription: 'Pactlab récupère les preuves d’un deal directement dans les systèmes du vendeur, à commencer par la gestion locative du résidentiel collectif.',
     eyebrow: 'Connecteurs',
     title: 'Des preuves issues du système de référence, pas d’un tableur préparé pour la vente.',
     body: 'Pactlab récupère les preuves du deal directement dans les systèmes où les données se trouvent déjà, au lieu de s’appuyer sur des fichiers préparés à la main pour la vente. Pour le résidentiel collectif, ce système est le logiciel de gestion locative : l’état locatif, les lots, les baux, les comptes locataires et la comptabilité de l’immeuble.',
@@ -222,7 +225,7 @@ export const ui: Catalog['ui'] = {
   guides: {
     metaTitle: 'Guides de due diligence',
     metaDescription:
-      'Des guides pratiques sur la due diligence d’une acquisition SaaS, la due diligence technique avec l’IA et la préparation d’une start-up à l’examen des investisseurs.',
+      'Des guides pratiques : due diligence d’une acquisition SaaS, due diligence technique avec l’IA, préparation à l’examen des investisseurs.',
     eyebrow: 'Guides',
     title: 'Guides de due diligence',
     body: 'Des check-lists pour les questions que se posent réellement les équipes de deal et les fondateurs, avec Pactlab comme exemple concret.',
@@ -233,7 +236,7 @@ export const ui: Catalog['ui'] = {
   faq: {
     metaTitle: 'Questions et réponses',
     metaDescription:
-      'Des réponses pour les acquéreurs, les fondateurs qui préparent une levée et les conseils en M&A : comment fonctionne la due diligence fondée sur les preuves de Pactlab et où les personnes décident.',
+      'Des réponses pour les acquéreurs, les fondateurs et les conseils : comment fonctionne la due diligence de Pactlab et où une personne décide.',
     eyebrow: 'Questions et réponses',
     title: 'Les questions sur Pactlab, selon qui les pose',
     body: 'Acquéreurs, fondateurs et conseils ne posent pas les mêmes questions. Chaque page répond à un public, en termes simples.',
@@ -251,6 +254,7 @@ export const ui: Catalog['ui'] = {
   },
   about: {
     metaTitle: 'À propos',
+    metaDescription: 'Pourquoi Pactlab porte le nom du pacte romain, et comment son fondateur veut éprouver un deal avant que quiconque ne signe.',
     eyebrow: 'À propos de Pactlab',
     read: 'Lire →',
     storyMetaTitle: 'L’histoire du pacte',
@@ -262,9 +266,9 @@ export const ui: Catalog['ui'] = {
     whyName: 'Pourquoi nous l’avons appelé Pactlab →',
   },
   cases: {
-    metaTitle: 'Études de cas : ce qu’enseignent les issues des pactes',
+    metaTitle: 'Études de cas : ce qu’enseignent les deals',
     metaDescription:
-      'Ce que Pactlab apprend des bonnes et des mauvaises issues des pactes, des deals réels racontés à partir des archives, chaque fait sourcé, et comment chaque leçon devient un contrôle qui protège les pactes à venir.',
+      'Des deals réels racontés à partir des archives, chaque fait sourcé, et comment chaque leçon devient un contrôle qui protège le pacte suivant.',
     eyebrow: 'Études de cas',
     title: 'Ce qu’enseignent les issues des pactes',
     body: 'Pactlab apprend de la façon dont les pactes se terminent, bien ou mal. Chaque étude de cas raconte un deal réel à partir des sources publiques, chaque fait sourcé, nomme les leçons et montre le contrôle que Pactlab effectue désormais pour protéger les pactes à venir. Chacune s’accompagne d’un jeu de données synthétique que vous pouvez exécuter vous-même.',
@@ -275,7 +279,7 @@ export const ui: Catalog['ui'] = {
   industries: {
     metaTitle: 'Secteurs',
     metaDescription:
-      'Une seule boucle de due diligence avec un pack par secteur : logiciel et SaaS, fintech, santé, hôpitaux, cabinets, télécoms, services, pharma, e-commerce, immobilier, hôtellerie et levées de fonds.',
+      'Une seule boucle de due diligence, avec des contrôles pour chaque secteur : logiciel, fintech, santé, immobilier, hôtellerie, pharma et plus.',
     eyebrow: 'Secteurs',
     title: 'La même discipline, appliquée secteur par secteur',
     body: 'Logiciel, services financiers, santé, immobilier et plus encore. Chaque pack sectoriel ajoute les sources, les risques et les paramètres d’évaluation qui comptent dans ce secteur, sur le même socle.',
@@ -291,7 +295,7 @@ export const ui: Catalog['ui'] = {
     goWrong: 'Où ces deals déraillent',
     questions: 'Les questions qui décident du deal',
     howRuns: 'Comment se déroule un deal avec Pactlab',
-    howRunsBody: 'Un parcours illustratif de la boucle de décision sur une acquisition de logiciel.',
+    howRunsBody: 'Un parcours illustratif de la boucle de décision dans ce secteur.',
     howWouldRun: 'Comment se déroulerait un deal : {name}',
     howWouldRunBody: 'Un parcours illustratif de la boucle de décision une fois le pack construit.',
     findsTitle: 'Ce qu’il trouve, et ce que cela devient dans le deal',
@@ -322,7 +326,7 @@ export const ui: Catalog['ui'] = {
   },
   resellers: {
     metaTitle: 'Programme partenaires',
-    metaDescription: 'Revendez Pactlab aux acquéreurs que vous conseillez déjà : cabinets de conseil, consultants et partenaires de l’écosystème disposent d’un produit qui vaut d’être revendu, d’un accès démo, de co-marketing et d’un vrai portail partenaire.',
+    metaDescription: 'Revendez Pactlab aux acquéreurs que vous conseillez : un produit qui vaut d’être revendu, un accès démo, du co-marketing et un portail partenaires.',
     eyebrow: 'Partenaires',
     title: 'Apportez Pactlab aux opérations que vous conseillez déjà',
     body: 'Cabinets de conseil, consultants et partenaires de l’écosystème revendent Pactlab aux équipes de private equity et de développement d’entreprise de leur marché, avec leur propre portail.',
@@ -365,9 +369,7 @@ export const ui: Catalog['ui'] = {
   pricingSso: {
     title: 'Option SSO entreprise',
     body: 'Tarifée par organisation, et non par transaction. Elle est distincte de la tarification par pact.',
-    setupPrice: '2 500 $',
     setupLabel: 'mise en place unique, par organisation',
-    connectionPrice: '3 600 $',
     connectionLabel: 'par an, par connexion à un fournisseur d’identité',
     points: [
       'Un second fournisseur d’identité au sein du même cabinet compte comme une seconde connexion.',

@@ -1,0 +1,325 @@
+{
+  "source": "seed",
+  "books": [
+    {
+      "market": "US",
+      "currency": "USD",
+      "fixedFee": "5000",
+      "baseIncludes": {
+        "documents": 500,
+        "aiBudget": "50"
+      },
+      "bands": [
+        {
+          "upTo": "25000000",
+          "bps": "5",
+          "includes": {
+            "documents": 1000,
+            "aiBudget": "100"
+          }
+        },
+        {
+          "upTo": "100000000",
+          "bps": "2",
+          "includes": {
+            "documents": 2500,
+            "aiBudget": "250"
+          }
+        },
+        {
+          "upTo": null,
+          "bps": "1",
+          "includes": {
+            "documents": 5000,
+            "aiBudget": "500"
+          }
+        }
+      ],
+      "variableCap": "50000",
+      "pilotFlat": "5000",
+      "rounding": "0.01",
+      "version": 1,
+      "effectiveFrom": "2026-11-28T00:00:00Z"
+    },
+    {
+      "market": "GB",
+      "currency": "GBP",
+      "fixedFee": "4000",
+      "baseIncludes": {
+        "documents": 500,
+        "aiBudget": "38"
+      },
+      "bands": [
+        {
+          "upTo": "20000000",
+          "bps": "5",
+          "includes": {
+            "documents": 1000,
+            "aiBudget": "76"
+          }
+        },
+        {
+          "upTo": "80000000",
+          "bps": "2",
+          "includes": {
+            "documents": 2500,
+            "aiBudget": "191"
+          }
+        },
+        {
+          "upTo": null,
+          "bps": "1",
+          "includes": {
+            "documents": 5000,
+            "aiBudget": "382"
+          }
+        }
+      ],
+      "variableCap": "40000",
+      "pilotFlat": "4000",
+      "rounding": "0.01",
+      "version": 1,
+      "effectiveFrom": "2026-11-28T00:00:00Z"
+    },
+    {
+      "market": "DE",
+      "currency": "EUR",
+      "fixedFee": "4500",
+      "baseIncludes": {
+        "documents": 500,
+        "aiBudget": "46"
+      },
+      "bands": [
+        {
+          "upTo": "25000000",
+          "bps": "5",
+          "includes": {
+            "documents": 1000,
+            "aiBudget": "91"
+          }
+        },
+        {
+          "upTo": "100000000",
+          "bps": "2",
+          "includes": {
+            "documents": 2500,
+            "aiBudget": "229"
+          }
+        },
+        {
+          "upTo": null,
+          "bps": "1",
+          "includes": {
+            "documents": 5000,
+            "aiBudget": "457"
+          }
+        }
+      ],
+      "variableCap": "45000",
+      "pilotFlat": "4500",
+      "rounding": "0.01",
+      "version": 1,
+      "effectiveFrom": "2026-11-28T00:00:00Z"
+    },
+    {
+      "market": "FR",
+      "currency": "EUR",
+      "fixedFee": "3500",
+      "baseIncludes": {
+        "documents": 500,
+        "aiBudget": "46"
+      },
+      "bands": [
+        {
+          "upTo": "25000000",
+          "bps": "5",
+          "includes": {
+            "documents": 1000,
+            "aiBudget": "91"
+          }
+        },
+        {
+          "upTo": "100000000",
+          "bps": "2",
+          "includes": {
+            "documents": 2500,
+            "aiBudget": "229"
+          }
+        },
+        {
+          "upTo": null,
+          "bps": "1",
+          "includes": {
+            "documents": 5000,
+            "aiBudget": "457"
+          }
+        }
+      ],
+      "variableCap": "35000",
+      "pilotFlat": "3500",
+      "rounding": "0.01",
+      "version": 1,
+      "effectiveFrom": "2026-11-28T00:00:00Z"
+    },
+    {
+      "market": "JP",
+      "currency": "JPY",
+      "fixedFee": "750000",
+      "baseIncludes": {
+        "documents": 500,
+        "aiBudget": "7975"
+      },
+      "bands": [
+        {
+          "upTo": "3000000000",
+          "bps": "5",
+          "includes": {
+            "documents": 1000,
+            "aiBudget": "15950"
+          }
+        },
+        {
+          "upTo": "15000000000",
+          "bps": "2",
+          "includes": {
+            "documents": 2500,
+            "aiBudget": "39875"
+          }
+        },
+        {
+          "upTo": null,
+          "bps": "1",
+          "includes": {
+            "documents": 5000,
+            "aiBudget": "79750"
+          }
+        }
+      ],
+      "variableCap": "7500000",
+      "pilotFlat": "750000",
+      "rounding": "1",
+      "version": 1,
+      "effectiveFrom": "2026-11-28T00:00:00Z"
+    },
+    {
+      "market": "IN",
+      "currency": "INR",
+      "fixedFee": "200000",
+      "baseIncludes": {
+        "documents": 500,
+        "aiBudget": "4650"
+      },
+      "bands": [
+        {
+          "upTo": "2000000000",
+          "bps": "5",
+          "includes": {
+            "documents": 1000,
+            "aiBudget": "9300"
+          }
+        },
+        {
+          "upTo": "8000000000",
+          "bps": "2",
+          "includes": {
+            "documents": 2500,
+            "aiBudget": "23250"
+          }
+        },
+        {
+          "upTo": null,
+          "bps": "1",
+          "includes": {
+            "documents": 5000,
+            "aiBudget": "46500"
+          }
+        }
+      ],
+      "variableCap": "2000000",
+      "pilotFlat": "100000",
+      "rounding": "1",
+      "version": 1,
+      "effectiveFrom": "2026-11-28T00:00:00Z"
+    },
+    {
+      "market": "CA",
+      "currency": "CAD",
+      "fixedFee": "7500",
+      "baseIncludes": {
+        "documents": 500,
+        "aiBudget": "71"
+      },
+      "bands": [
+        {
+          "upTo": "35000000",
+          "bps": "5",
+          "includes": {
+            "documents": 1000,
+            "aiBudget": "142"
+          }
+        },
+        {
+          "upTo": "140000000",
+          "bps": "2",
+          "includes": {
+            "documents": 2500,
+            "aiBudget": "356"
+          }
+        },
+        {
+          "upTo": null,
+          "bps": "1",
+          "includes": {
+            "documents": 5000,
+            "aiBudget": "712"
+          }
+        }
+      ],
+      "variableCap": "70000",
+      "pilotFlat": "7500",
+      "rounding": "0.01",
+      "version": 1,
+      "effectiveFrom": "2026-11-28T00:00:00Z"
+    },
+    {
+      "market": "AU",
+      "currency": "AUD",
+      "fixedFee": "7500",
+      "baseIncludes": {
+        "documents": 500,
+        "aiBudget": "75"
+      },
+      "bands": [
+        {
+          "upTo": "40000000",
+          "bps": "5",
+          "includes": {
+            "documents": 1000,
+            "aiBudget": "150"
+          }
+        },
+        {
+          "upTo": "150000000",
+          "bps": "2",
+          "includes": {
+            "documents": 2500,
+            "aiBudget": "376"
+          }
+        },
+        {
+          "upTo": null,
+          "bps": "1",
+          "includes": {
+            "documents": 5000,
+            "aiBudget": "752"
+          }
+        }
+      ],
+      "variableCap": "75000",
+      "pilotFlat": "7500",
+      "rounding": "0.01",
+      "version": 1,
+      "effectiveFrom": "2026-11-28T00:00:00Z"
+    }
+  ]
+}

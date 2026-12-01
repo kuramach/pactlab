@@ -6,6 +6,12 @@ import { LEGAL_ENTITY } from '../lib/legal';
 import { SEGMENT_PAGES } from '../lib/segments';
 import { Lockup } from './lockup';
 
+/**
+ * Every footer link is a 32 px tall target, above WCAG 2.2's 24 px minimum (2.5.8, T-214 item 19). The bottom bar
+ * leaves room for the chat button, so it never sits over the last line (item 17).
+ */
+const TARGET = 'inline-flex min-h-8 items-center hover:text-white';
+
 export function SiteFooter({ locale = 'en' }: { locale?: Locale }) {
   const { loginUrl, signUpUrl, marketingPages } = siteConfig();
   const { content, ui, modules, industries } = site(locale);
@@ -43,15 +49,15 @@ export function SiteFooter({ locale = 'en' }: { locale?: Locale }) {
           <p className="max-w-xs text-sm">{words.blurb}</p>
         </div>
         {columns.map((column) => (
-          <nav key={column.title} aria-label={column.title} className="flex flex-col gap-2 text-sm">
+          <nav key={column.title} aria-label={column.title} className="flex flex-col gap-0.5 text-sm">
             <p className="font-bold text-white">{column.title}</p>
             {column.links.map((link) =>
               link.href.startsWith('/') ? (
-                <Link key={link.href} href={link.href} className="hover:text-white">
+                <Link key={link.href} href={link.href} className={TARGET}>
                   {link.label}
                 </Link>
               ) : (
-                <a key={link.href} href={link.href} className="hover:text-white">
+                <a key={link.href} href={link.href} className={TARGET}>
                   {link.label}
                 </a>
               ),
@@ -60,16 +66,16 @@ export function SiteFooter({ locale = 'en' }: { locale?: Locale }) {
         ))}
       </div>
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-6 text-xs">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 pb-20 pt-6 text-xs min-[1600px]:pb-6">
           <p>© {new Date().getFullYear()} {LEGAL_ENTITY}</p>
-          <nav aria-label={words.legal} className="flex flex-wrap gap-4">
-            <Link href="/trust" className="hover:text-white">
+          <nav aria-label={words.legal} className="flex flex-wrap gap-x-4">
+            <Link href="/trust" className={TARGET}>
               {words.trust}
             </Link>
-            <Link href="/privacy" className="hover:text-white">
+            <Link href="/privacy" className={TARGET}>
               {words.privacy}
             </Link>
-            <Link href="/terms" className="hover:text-white">
+            <Link href="/terms" className={TARGET}>
               {words.terms}
             </Link>
           </nav>

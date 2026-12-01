@@ -53,7 +53,7 @@ export default function ApiPage() {
               <ul className="flex flex-col gap-1 text-sm">
                 {family.operations.map((operation) => (
                   <li key={`${operation.method} ${operation.path}`}>
-                    <code className="font-mono font-semibold text-navy">
+                    <code className="font-mono font-semibold text-navy [overflow-wrap:anywhere]">
                       {operation.method} {operation.path}
                     </code>{' '}
                     <span className="text-slate-text">— {operation.summary}</span>
@@ -107,7 +107,7 @@ export default function ApiPage() {
               <ul className="mt-3 flex flex-col gap-2 text-sm">
                 {MCP_TOOLS.read.map((tool) => (
                   <li key={tool.name}>
-                    <code className="font-mono font-semibold text-navy">{tool.name}</code> <span className="text-slate-text">— {tool.body}</span>
+                    <code className="font-mono font-semibold text-navy [overflow-wrap:anywhere]">{tool.name}</code> <span className="text-slate-text">— {tool.body}</span>
                   </li>
                 ))}
               </ul>
@@ -117,7 +117,7 @@ export default function ApiPage() {
               <ul className="mt-3 flex flex-col gap-2 text-sm">
                 {MCP_TOOLS.propose.map((tool) => (
                   <li key={tool.name}>
-                    <code className="font-mono font-semibold text-navy">{tool.name}</code> <span className="text-slate-text">— {tool.body}</span>
+                    <code className="font-mono font-semibold text-navy [overflow-wrap:anywhere]">{tool.name}</code> <span className="text-slate-text">— {tool.body}</span>
                   </li>
                 ))}
               </ul>

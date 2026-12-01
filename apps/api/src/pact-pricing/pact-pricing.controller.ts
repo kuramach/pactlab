@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post, Put, Query, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, HttpCode, Inject, Param, Patch, Post, Put, Query, Req } from '@nestjs/common';
 import {
   consolePageQuerySchema,
   createPriceBookDraftSchema,
@@ -17,7 +17,7 @@ import {
 import type { TenantContext } from '@pactlab/domain';
 import type { FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { NoDemo, RecentSignIn } from '../auth/auth.guard';
+import { NoDemo, Public, RecentSignIn } from '../auth/auth.guard';
 import { Tenant } from '../auth/tenant.decorator';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { rateLimitAddress } from '../email-login/client-address';
@@ -56,6 +56,19 @@ export class PactPricingController {
   @Get('quotes/:id')
   storedQuote(@Tenant() tenant: TenantContext, @Param(new ZodValidationPipe(idParams)) params: { id: string }) {
     return this.service.storedQuote(tenant, params.id);
+  }
+}
+
+/** The published prices (T-214 item 5): every market's live book, for the marketing site's build. No sign-in. */
+@Controller('v1/public/pricing')
+export class PublicPricingController {
+  constructor(@Inject(PactPricingService) private readonly service: PactPricingService) {}
+
+  @Public()
+  @Get('books')
+  @Header('Cache-Control', 'public, max-age=300')
+  books() {
+    return this.service.publicBooks();
   }
 }
 

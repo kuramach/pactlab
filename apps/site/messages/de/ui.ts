@@ -3,6 +3,7 @@ import type { Catalog } from '../../lib/i18n/catalog';
 /** German interface words (machine translation, T-171; native review: docs/runbooks/site-translations.md). Sie-Form throughout. */
 export const ui: Catalog['ui'] = {
   shell: {
+    askAbout: 'Fragen zu Pactlab',
     skip: 'Zum Inhalt springen',
     homeLabel: 'Pactlab Startseite',
     menu: 'Menü',
@@ -42,8 +43,10 @@ export const ui: Catalog['ui'] = {
     country: 'Land',
   },
   home: {
-    allPacts: 'Alle {count} Pakte',
-    allPactsShort: 'Alle Pakte',
+    metaTitle: 'Pactlab: Due Diligence für Käufer und Verkäufer',
+    metaDescription: 'Eine Übernahme vom ersten Blick bis zum Closing: Due Diligence, Bewertung, Konditionen und Unterzeichnung an einem Ort, jede Zahl belegt.',
+    allPacts: 'Alle {count} Branchen',
+    allPactsShort: 'Alle Branchen',
     valueTitle: 'Prüfen Sie den Pakt, bevor Sie ihn unterschreiben.',
     valueBody:
       '{story} Pactlab liest die Umsätze, den Code, die Lieferhistorie, die Verträge und die Menschen dahinter – und macht aus dem, was es findet, bepreiste Risiken und Deal-Konditionen, die Ihr Team vertreten kann.',
@@ -118,7 +121,7 @@ export const ui: Catalog['ui'] = {
   },
   rinse: {
     metaTitle: 'Pactlab Rinse: Deal-Unterlagen sauber aufbereiten',
-    metaDescription: 'Eine kostenlose Desktop-App, die Ihre Deal-Unterlagen auf Ihrem eigenen Rechner umwandelt, prüft und vervollständigt, sodass Sie einen fertigen Ordner hochladen.',
+    metaDescription: 'Eine kostenlose Desktop-App, die Deal-Unterlagen auf Ihrem Rechner umwandelt, prüft und vervollständigt: Sie laden einen fertigen Ordner hoch.',
     eyebrow: 'Pactlab Rinse',
     title: 'Bereinigen Sie Ihre Deal-Unterlagen, bevor sie in den Raum gehen.',
     body: 'Ziehen Sie den ganzen Ordner hinein. Pactlab Rinse wandelt jede Datei um, prüft jede Umwandlung gegen das Original, zeigt, was der Käufer anfragen wird, und lässt Sie die Lücken schließen, bevor Sie hochladen.',
@@ -172,8 +175,8 @@ export const ui: Catalog['ui'] = {
     ],
   },
   connectors: {
-    metaTitle: 'Konnektoren: Deal-Nachweise aus den führenden Systemen',
-    metaDescription: 'Wie Pactlab die Nachweise eines Deals direkt aus den eigenen Systemen des Verkäufers abruft, beginnend mit Property-Management-Systemen für Mehrfamilienhäuser, und warum das für Verkäufer und Käufer zählt.',
+    metaTitle: 'Konnektoren: Nachweise aus führenden Systemen',
+    metaDescription: 'Pactlab holt die Nachweise eines Deals direkt aus den Systemen des Verkäufers, zuerst aus Property-Management-Systemen für Mehrfamilienhäuser.',
     eyebrow: 'Konnektoren',
     title: 'Nachweise aus dem führenden System, nicht aus einer für den Verkauf erstellten Tabelle.',
     body: 'Pactlab ruft die Nachweise eines Deals direkt aus den Systemen ab, in denen die Daten bereits liegen, statt sich auf von Hand für den Verkauf erstellte Dateien zu verlassen. Bei Mehrfamilienhäusern ist das das Property-Management-System: Mietliste, Einheiten, Mietverträge, Mieterkonten und die Buchhaltung der Immobilie.',
@@ -222,7 +225,7 @@ export const ui: Catalog['ui'] = {
   guides: {
     metaTitle: 'Leitfäden zur Due Diligence',
     metaDescription:
-      'Praktische Leitfäden zur Due Diligence bei SaaS-Übernahmen, zur technischen Due Diligence mit KI und zur Vorbereitung eines Start-ups auf die Prüfung durch Investoren.',
+      'Praktische Leitfäden: Due Diligence bei SaaS-Übernahmen, technische Due Diligence mit KI und die Vorbereitung auf Investoren.',
     eyebrow: 'Leitfäden',
     title: 'Leitfäden zur Due Diligence',
     body: 'Checklisten für die Fragen, die Deal-Teams und Gründer tatsächlich stellen – mit Pactlab als durchgerechnetem Beispiel.',
@@ -233,7 +236,7 @@ export const ui: Catalog['ui'] = {
   faq: {
     metaTitle: 'Fragen und Antworten',
     metaDescription:
-      'Antworten für Käufer, Gründer vor einer Finanzierungsrunde und Deal-Berater: wie die evidenzbasierte Due Diligence von Pactlab funktioniert und wo Menschen entscheiden.',
+      'Antworten für Käufer, Gründer und Deal-Berater: wie die evidenzbasierte Due Diligence von Pactlab funktioniert und wo Menschen entscheiden.',
     eyebrow: 'Fragen und Antworten',
     title: 'Fragen zu Pactlab, nach Fragesteller',
     body: 'Käufer, Gründer und Berater stellen unterschiedliche Fragen. Jede Seite beantwortet die Fragen einer Zielgruppe in klaren Worten.',
@@ -251,6 +254,7 @@ export const ui: Catalog['ui'] = {
   },
   about: {
     metaTitle: 'Über uns',
+    metaDescription: 'Warum Pactlab nach dem römischen Pakt benannt ist, und wie der Gründer einen Deal prüfen will, bevor jemand unterschreibt.',
     eyebrow: 'Über Pactlab',
     read: 'Lesen →',
     storyMetaTitle: 'Die Geschichte des Pakts',
@@ -262,9 +266,9 @@ export const ui: Catalog['ui'] = {
     whyName: 'Warum wir es Pactlab genannt haben →',
   },
   cases: {
-    metaTitle: 'Fallstudien: was die Ergebnisse von Pakten lehren',
+    metaTitle: 'Fallstudien: was Deal-Ergebnisse lehren',
     metaDescription:
-      'Was Pactlab aus guten und schlechten Ergebnissen von Pakten lernt – reale Deals, aus den Akten erzählt, jede Tatsache belegt – und wie jede Lehre zu einer Prüfung wird, die künftige Pakte schützt.',
+      'Reale Deals, aus den Akten erzählt und jede Tatsache belegt, und wie jede Lehre zu einer Prüfung wird, die den nächsten Pakt schützt.',
     eyebrow: 'Fallstudien',
     title: 'Was die Ergebnisse von Pakten lehren',
     body: 'Pactlab lernt daraus, wie Pakte ausgehen, ob gut oder schlecht. Jede Fallstudie erzählt einen realen Deal aus öffentlichen Quellen, jede Tatsache belegt, benennt die Lehren und zeigt die Prüfung, die Pactlab jetzt durchführt, damit künftige Pakte geschützt sind. Zu jeder gehört ein synthetischer Datensatz, den Sie selbst durchspielen können.',
@@ -275,7 +279,7 @@ export const ui: Catalog['ui'] = {
   industries: {
     metaTitle: 'Branchen',
     metaDescription:
-      'Ein Due-Diligence-Kreislauf mit einem Paket für jede Branche: Software und SaaS, Fintech, Gesundheitswesen, Krankenhäuser, Praxen, Telekommunikation, Dienstleistungen, Pharma, E-Commerce, Immobilien, Hotels und Venture-Finanzierungen.',
+      'Ein Due-Diligence-Kreislauf mit Prüfungen für jede Branche: Software, Fintech, Gesundheit, Immobilien, Hotels, Dienstleistungen, Pharma und mehr.',
     eyebrow: 'Branchen',
     title: 'Dieselbe Disziplin, Branche für Branche angewandt',
     body: 'Software, Finanzdienstleistungen, Gesundheitswesen, Immobilien und mehr. Jedes Branchenpaket ergänzt die Quellen, Risiken und Bewertungsparameter, die in der jeweiligen Branche zählen – auf demselben Kern.',
@@ -291,7 +295,7 @@ export const ui: Catalog['ui'] = {
     goWrong: 'Wo diese Deals scheitern',
     questions: 'Die Fragen, die über den Deal entscheiden',
     howRuns: 'So läuft ein Deal mit Pactlab',
-    howRunsBody: 'Ein beispielhafter Durchgang durch den Entscheidungskreislauf einer Softwareübernahme.',
+    howRunsBody: 'Ein beispielhafter Durchgang durch den Entscheidungskreislauf in dieser Branche.',
     howWouldRun: 'So würde ein Deal ablaufen: {name}',
     howWouldRunBody: 'Ein beispielhafter Durchgang durch den Entscheidungskreislauf, sobald das Paket gebaut ist.',
     findsTitle: 'Was es findet – und was daraus im Deal wird',
@@ -322,7 +326,7 @@ export const ui: Catalog['ui'] = {
   },
   resellers: {
     metaTitle: 'Partnerprogramm',
-    metaDescription: 'Vertreiben Sie Pactlab an die Käufer, die Sie bereits beraten: Beratungshäuser, Berater und Ökosystempartner erhalten ein Produkt, das sich lohnt, Demozugang, Co-Marketing und ein echtes Partnerportal.',
+    metaDescription: 'Vertreiben Sie Pactlab an die Käufer, die Sie beraten: ein Produkt, das sich lohnt, Demozugang, Co-Marketing und ein Partnerportal.',
     eyebrow: 'Partner',
     title: 'Bringen Sie Pactlab in die Deals, die Sie bereits begleiten',
     body: 'Beratungshäuser, Berater und Ökosystempartner vertreiben Pactlab an Private-Equity- und Corporate-Development-Teams in ihrem Markt, mit einem eigenen Portal.',
@@ -365,9 +369,7 @@ export const ui: Catalog['ui'] = {
   pricingSso: {
     title: 'Enterprise-SSO-Zusatz',
     body: 'Der Preis gilt pro Organisation, nicht pro Deal. Er ist unabhängig von der Preisgestaltung pro Pact.',
-    setupPrice: '$2.500',
     setupLabel: 'einmalige Einrichtung, pro Organisation',
-    connectionPrice: '$3.600',
     connectionLabel: 'pro Jahr, pro Identity-Provider-Anbindung',
     points: [
       'Ein zweiter Identity-Provider im selben Unternehmen ist eine zweite Anbindung.',

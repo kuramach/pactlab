@@ -9,7 +9,8 @@ import { test, type Page } from '@playwright/test';
  * stage-2 slice and compare the folders. It changes nothing on the site.
  */
 const OUT_DIR = resolve(import.meta.dirname, '../out');
-const SHOTS = resolve(import.meta.dirname, '../../../docs/site/2026-12-review');
+/** `SITE_REVIEW_SHOTS=<folder>` writes elsewhere, so a slice's after-pictures sit beside the review's before-pictures. */
+const SHOTS = resolve(process.env['SITE_REVIEW_SHOTS'] ?? resolve(import.meta.dirname, '../../../docs/site/2026-12-review'));
 
 const VIEWPORTS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } } as const;
 type Viewport = keyof typeof VIEWPORTS;
