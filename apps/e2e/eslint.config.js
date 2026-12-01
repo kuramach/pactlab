@@ -20,6 +20,8 @@ const banned = [
 
 export default [
   ...base,
+  // The version-skew spec's scratch copy of apps/web (support/version-skew.ts): apps/web lints its own source.
+  { ignores: ['.skew/**'] },
   {
     files: ['specs/**/*.ts', 'support/**/*.ts'],
     rules: { 'no-restricted-syntax': ['error', ...banned] },
