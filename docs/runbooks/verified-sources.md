@@ -3,12 +3,21 @@
 The seller grants read access to its QuickBooks company; Pactlab pulls it server to server.
 
 ## Turning live consent on in an environment
-1. In the Intuit Developer portal, create Pactlab's app (Kumar; one per environment, sandbox keys for dev and stage, production keys for live once Intuit's app review passes). Add the redirect URI `https://<app host>/settings/verified-sources/quickbooks/callback` exactly. Scope: `com.intuit.quickbooks.accounting` (Intuit offers no read-only accounting scope; Pactlab calls GET endpoints only).
-2. Put the client id and secret in the environment's Secrets Manager values and set them on the API task as `QUICKBOOKS_CLIENT_ID` and `QUICKBOOKS_CLIENT_SECRET`; set `QUICKBOOKS_ENVIRONMENT=production` on live (default `sandbox`). `unset` counts as not set. A half-set pair stops the API at startup, by design.
+1. In the Intuit Developer portal, create Pactlab's app (Kumar; one per environment, sandbox keys for dev and stage, production keys for live once Intuit's app review passes). Add **both** redirect URIs exactly:
+   - `https://<app host>/settings/verified-sources/quickbooks/callback` (the seller connects from the pact, signed in);
+   - `https://<app host>/rinse/quickbooks/callback` (a preparer connects from Pactlab Rinse, T-200i; this page is signed out, because the preparer's browser holds no Pactlab session).
+   Scope: `com.intuit.quickbooks.accounting` (Intuit offers no read-only accounting scope; Pactlab calls GET endpoints only).
+2. Deploy the environment once (it creates `pactlab/<env>/verified-sources/quickbooks`, every field `unset`), then run `scripts/verified-source-key.sh <env>` and paste the client id and secret (typed hidden, sent on stdin). It stores `production` for live and `sandbox` elsewhere (`scripts/verified-source-key.sh stage production` to override) and restarts the API. `scripts/verified-source-key.sh <env> off` turns live consent off again; grants already made stay. A half-set pair stops the API at startup, by design (`packages/config`).
 3. The API also needs its credential store (Secrets Manager, `CREDENTIAL_STORE=secretsmanager`; locally the encrypted store). Without one, live consent stays off and the page says so.
-4. Check: Sources → Verified sources, as a seller contributor, shows **Connect QuickBooks**.
+4. Check: Sources → Verified sources, as a seller contributor, shows **Connect QuickBooks**; in Pactlab Rinse, a signed-in preparer with a pact chosen sees **Connect QuickBooks** on the set-up screen.
 
-Not yet automated (T-200i): a `scripts/verified-source-key.sh` helper and the CDK secrets.
+Locally, set `QUICKBOOKS_CLIENT_ID`, `QUICKBOOKS_CLIENT_SECRET` (and optionally `QUICKBOOKS_ENVIRONMENT`, `QUICKBOOKS_MINOR_VERSION`) in `.env`.
+
+## Connecting from Pactlab Rinse (T-200i)
+- The preparer chooses the pact on Rinse's set-up screen and presses **Connect QuickBooks**; Intuit's page opens in the system browser (Rinse opens only `https://appcenter.intuit.com`).
+- After approval the browser lands on `/rinse/quickbooks/callback`, which says it is connected. The source is created on the bound pact by `app_rinse_verified_source_connect` (owned by `pactlab_auth`): only for the preparer's own live binding, while they hold a live session, audited `verified_source.connected` with the preparer as actor. The same company again replaces the stored grant on the same source.
+- **No pull runs from Rinse.** The preparer is not on the pact; the first pull is the seller's party's **Pull again** on Sources → Verified sources (shown as connected via Rinse). Running it as a system actor is open for Kumar (T-200i).
+- A sign-in begun before the deal team revoked the binding finishes nothing, and its grant is revoked at Intuit; the page says to start again.
 
 ## Connecting
 - **Who:** the seller's party only — the seller's contributor on a buyer-led pact, the seller's own side on a sale. The buyer cannot connect (403).

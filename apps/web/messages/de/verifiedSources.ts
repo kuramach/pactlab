@@ -222,6 +222,13 @@ export const verifiedSources: Localized<typeof source> = {
   form: {
     notFound: 'Dieser Link ist ungültig. Prüfen Sie, ob Sie den vollständigen Link aus der E-Mail geöffnet haben.',
   },
+  rinseCallback: {
+    connected: 'QuickBooks ist mit dem Pact verbunden. Sie können dieses Fenster schließen und zu Pactlab Rinse zurückkehren.',
+    already: 'Dieses QuickBooks-Unternehmen war bereits mit dem Pact verbunden. Sie können dieses Fenster schließen und zu Pactlab Rinse zurückkehren.',
+    cancelled: 'QuickBooks wurde nicht verbunden: Die Anmeldung bei Intuit wurde abgebrochen. Starten Sie sie erneut in Pactlab Rinse.',
+    expired: 'Diese QuickBooks-Anmeldung ist abgelaufen oder nicht mehr Ihre. Starten Sie sie erneut in Pactlab Rinse.',
+    failed: 'QuickBooks konnte nicht verbunden werden. Nichts wurde geändert; versuchen Sie es in einer Minute erneut in Pactlab Rinse.',
+  },
   empty: {
     title: 'Noch keine verifizierten Quellen',
     description: 'Sobald der Verkäufer sein Buchhaltungssystem verbindet, erscheinen seine verifizierten Datensätze hier.',

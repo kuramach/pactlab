@@ -18,6 +18,8 @@ export type SidecarRequest =
   | { id: number; command: 'session.verify'; token: string; email: string; code: string; name: string; organization: string }
   | { id: number; command: 'session.signOut' }
   | { id: number; command: 'ai.drain'; bindingId: string; pack: string; online: boolean }
+  // Verified sources (T-200i): Intuit's consent page for one bound pact, for the window to open in the browser.
+  | { id: number; command: 'quickbooks.start'; bindingId: string }
   // The bench (T-178e): opening, rinsing and finishing one set.
   | ({ id: number } & BenchRequest);
 
@@ -99,6 +101,12 @@ async function run(context: SidecarContext, request: SidecarRequest): Promise<un
       // Signed out or offline: nothing runs, nothing is lost.
       if (!request.online || !signedIn(session) || !session.bindings.some((binding) => binding.bindingId === request.bindingId)) return { ran: 0, waiting: context.queue.pending().length };
       return context.queue.drain(new HttpRinseAiClient(context.api, session, { bindingId: request.bindingId, pack: request.pack }), context.pageImage);
+    }
+    case 'quickbooks.start': {
+      const session = await context.sessions.load();
+      if (!signedIn(session)) throw new PactlabApiError(401, 'SIGNED_OUT');
+      if (!session.bindings.some((binding) => binding.bindingId === request.bindingId)) throw new PactlabApiError(404, 'NOT_BOUND');
+      return context.api.startQuickBooks(session.token, request.bindingId);
     }
     default:
       if (context.bench && BENCH_COMMANDS.has(request.command)) return context.bench.run(request);

@@ -222,6 +222,13 @@ export const verifiedSources: Localized<typeof source> = {
   form: {
     notFound: 'このリンクは無効です。メールのリンクをすべて開いたかご確認ください。',
   },
+  rinseCallback: {
+    connected: 'QuickBooks がパクトに接続されました。このウィンドウを閉じて Pactlab Rinse に戻ってください。',
+    already: 'この QuickBooks の会社はすでにパクトに接続されています。このウィンドウを閉じて Pactlab Rinse に戻ってください。',
+    cancelled: 'QuickBooks は接続されませんでした。Intuit でのサインインが取り消されました。Pactlab Rinse からやり直してください。',
+    expired: 'この QuickBooks のサインインは期限切れか、完了できなくなりました。Pactlab Rinse からやり直してください。',
+    failed: 'QuickBooks を接続できませんでした。何も変更されていません。1 分後に Pactlab Rinse からもう一度お試しください。',
+  },
   empty: {
     title: '検証済みソースはまだありません',
     description: '売り手が会計システムを接続すると、検証済みの記録がここに表示されます。',

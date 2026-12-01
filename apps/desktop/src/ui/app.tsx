@@ -131,7 +131,24 @@ export function SignInScreen({ invite, busy, error, codeSent, onSend, onVerify }
 }
 
 /** Set-up: which pact, what kind of company, the currency, then the folder. */
-export function SetUpScreen({ session, busy, error, onOpen, onSignOut }: { session: SessionStatus; busy: boolean; error: string | null; onOpen: (input: { bindingId: string | null; name: string; companyType: string; currency: string }) => void; onSignOut: () => void }) {
+export function SetUpScreen({
+  session,
+  busy,
+  error,
+  onOpen,
+  onSignOut,
+  onConnectQuickBooks,
+  quickBooksStarted = false,
+}: {
+  session: SessionStatus;
+  busy: boolean;
+  error: string | null;
+  onOpen: (input: { bindingId: string | null; name: string; companyType: string; currency: string }) => void;
+  onSignOut: () => void;
+  /** Verified sources (T-200i): the seller's QuickBooks, connected to the chosen pact through Intuit's own page. */
+  onConnectQuickBooks?: (bindingId: string) => void;
+  quickBooksStarted?: boolean;
+}) {
   const first = session.bindings[0];
   const [form, setForm] = useState({ bindingId: first?.bindingId ?? '', name: first ? `${first.pactName} documents` : '', companyType: 'MULTIFAMILY', currency: 'USD' });
   const set = (key: keyof typeof form) => (event: { target: { value: string } }) => setForm({ ...form, [key]: event.target.value });
@@ -166,6 +183,21 @@ export function SetUpScreen({ session, busy, error, onOpen, onSignOut }: { sessi
             <option value="">Not for a pact yet</option>
           </select>
         </Labelled>
+        {onConnectQuickBooks && form.bindingId ? (
+          <div className="mt-4 rounded-2xl bg-cloud px-4 py-3 text-sm">
+            <p className="text-slate-600">Keep the books in QuickBooks Online? Connect them to this pact instead of exporting reports: Pactlab reads them read-only, straight from Intuit, so they rank as verified.</p>
+            <div className="mt-3">
+              <Button type="button" variant="ghost" disabled={busy} onClick={() => onConnectQuickBooks(form.bindingId)}>
+                Connect QuickBooks
+              </Button>
+            </div>
+            {quickBooksStarted ? (
+              <p role="status" className="mt-2 text-slate-600">
+                Intuit&apos;s page is open in your browser. Approve access there; the browser says when it is connected.
+              </p>
+            ) : null}
+          </div>
+        ) : null}
         <Labelled label="Name of the set">
           <input className={field} value={form.name} onChange={set('name')} maxLength={200} required />
         </Labelled>
@@ -272,6 +304,7 @@ export function App({ client, platform }: { client: SidecarClient; platform: Pla
   const [pending, setPending] = useState<{ invite: string; email: string; name: string; organization: string } | null>(null);
   const [running, setRunning] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [quickBooksStarted, setQuickBooksStarted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
@@ -350,6 +383,14 @@ export function App({ client, platform }: { client: SidecarClient; platform: Pla
           busy={busy}
           error={error}
           onSignOut={() => void attempt(async () => setSession(await client.ask<SessionStatus>('session.signOut')))}
+          quickBooksStarted={quickBooksStarted}
+          onConnectQuickBooks={(bindingId) =>
+            void attempt(async () => {
+              const started = await client.ask<{ authorizeUrl: string }>('quickbooks.start', { bindingId });
+              await platform.openInBrowser(started.authorizeUrl);
+              setQuickBooksStarted(true);
+            })
+          }
           onOpen={(input) =>
             void attempt(async () => {
               const folder = await platform.chooseFolder('The folder of documents to rinse');

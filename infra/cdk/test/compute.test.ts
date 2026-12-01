@@ -93,7 +93,7 @@ describe('dev: the running application (ADR 0019)', () => {
     expect(environment).not.toHaveProperty('MARKETING_POSTAL_ADDRESS');
     expect(environment['SITE_ORIGIN']).toBe('https://dev.pactlab.ai');
     expect(Object.keys(environment).some((name) => /PASSWORD|SECRET/.test(name))).toBe(false);
-    expect(api?.Secrets?.map((secret) => secret.Name).sort()).toEqual(['ANTHROPIC_API_KEY', 'AUTH_TOKEN_SECRET', 'BOLDSIGN_API_KEY', 'BOLDSIGN_WEBHOOK_SECRET', 'DB_PASSWORD', 'GOOGLE_API_KEY', 'GOOGLE_MAPS_API_KEY', 'GOOGLE_OAUTH_CLIENT_ID', 'GOOGLE_OAUTH_CLIENT_SECRET', 'GOOGLE_PICKER_API_KEY', 'GOOGLE_PROJECT_NUMBER', 'LINE_BASIC_ID', 'LINE_CHANNEL_ACCESS_TOKEN', 'LINE_CHANNEL_SECRET', 'LINE_LOGIN_CHANNEL_ID', 'LINE_LOGIN_CHANNEL_SECRET', 'MICROSOFT_OAUTH_CLIENT_ID', 'MICROSOFT_OAUTH_CLIENT_SECRET', 'OPENAI_API_KEY', 'PLAID_CLIENT_ID', 'PLAID_SECRET', 'RENTCAST_API_KEY', 'SIGNING_TEST_RECIPIENTS', 'SLACK_CLIENT_ID', 'SLACK_CLIENT_SECRET', 'SLACK_SIGNING_SECRET', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'TEAMS_BOT_APP_ID', 'TEAMS_BOT_APP_PASSWORD', 'TEAMS_BOT_TOKEN_TENANT', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_BOT_USERNAME', 'TELEGRAM_WEBHOOK_SECRET', 'VAPID_PRIVATE_KEY', 'VAPID_PUBLIC_KEY', 'VAPID_SUBJECT']);
+    expect(api?.Secrets?.map((secret) => secret.Name).sort()).toEqual(['ANTHROPIC_API_KEY', 'AUTH_TOKEN_SECRET', 'BOLDSIGN_API_KEY', 'BOLDSIGN_WEBHOOK_SECRET', 'DB_PASSWORD', 'GOOGLE_API_KEY', 'GOOGLE_MAPS_API_KEY', 'GOOGLE_OAUTH_CLIENT_ID', 'GOOGLE_OAUTH_CLIENT_SECRET', 'GOOGLE_PICKER_API_KEY', 'GOOGLE_PROJECT_NUMBER', 'LINE_BASIC_ID', 'LINE_CHANNEL_ACCESS_TOKEN', 'LINE_CHANNEL_SECRET', 'LINE_LOGIN_CHANNEL_ID', 'LINE_LOGIN_CHANNEL_SECRET', 'MICROSOFT_OAUTH_CLIENT_ID', 'MICROSOFT_OAUTH_CLIENT_SECRET', 'OPENAI_API_KEY', 'PLAID_CLIENT_ID', 'PLAID_SECRET', 'QUICKBOOKS_CLIENT_ID', 'QUICKBOOKS_CLIENT_SECRET', 'QUICKBOOKS_ENVIRONMENT', 'RENTCAST_API_KEY', 'SIGNING_TEST_RECIPIENTS', 'SLACK_CLIENT_ID', 'SLACK_CLIENT_SECRET', 'SLACK_SIGNING_SECRET', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'TEAMS_BOT_APP_ID', 'TEAMS_BOT_APP_PASSWORD', 'TEAMS_BOT_TOKEN_TENANT', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_BOT_USERNAME', 'TELEGRAM_WEBHOOK_SECRET', 'VAPID_PRIVATE_KEY', 'VAPID_PUBLIC_KEY', 'VAPID_SUBJECT']);
     // Pactlab signing (T-136): BoldSign preferred once its key is set, test signing until then; its secrets start `unset`.
     expect(environment['SIGNING_PROVIDER']).toBe('boldsign,fixture');
     for (const name of ['boldsign-api-key', 'boldsign-webhook-secret', 'test-recipients']) {
@@ -128,6 +128,25 @@ describe('dev: the running application (ADR 0019)', () => {
     expect(grants[0]?.roles).toContain('ApiTaskExecutionRole');
     expect(grants[0]?.statement.Resource).toEqual({ Ref: secretId });
     expect([grants[0]?.statement.Action].flat().sort()).toEqual(['secretsmanager:DescribeSecret', 'secretsmanager:GetSecretValue']);
+  });
+
+  it('passes the Intuit app (T-200i) from one JSON secret, every field `unset`, readable only by the API', () => {
+    template.hasResourceProperties('AWS::SecretsManager::Secret', {
+      Name: 'pactlab/dev/verified-sources/quickbooks',
+      SecretString: JSON.stringify({ clientId: 'unset', clientSecret: 'unset', environment: 'unset' }),
+    });
+    const [secretId] = Object.keys(template.findResources('AWS::SecretsManager::Secret', { Properties: { Name: 'pactlab/dev/verified-sources/quickbooks' } }));
+    const grants = Object.entries(template.findResources('AWS::IAM::Policy')).flatMap(([, policy]) => {
+      const properties = (policy as { Properties: { Roles: unknown; PolicyDocument: { Statement: Statement[] } } }).Properties;
+      return properties.PolicyDocument.Statement.filter((statement) => JSON.stringify(statement.Resource).includes(secretId ?? 'none')).map(() => JSON.stringify(properties.Roles));
+    });
+    expect(grants).toHaveLength(1);
+    expect(grants[0]).toContain('ApiTaskExecutionRole');
+    const definitions = Object.values(template.findResources('AWS::ECS::TaskDefinition')) as { Properties: { ContainerDefinitions: { Name: string; Secrets?: { Name: string }[] }[] } }[];
+    const containers = definitions.flatMap((definition) => definition.Properties.ContainerDefinitions);
+    const names = (name: string) => (containers.find((container) => container.Name === name)?.Secrets ?? []).map((secret) => secret.Name);
+    expect(names('api')).toEqual(expect.arrayContaining(['QUICKBOOKS_CLIENT_ID', 'QUICKBOOKS_CLIENT_SECRET', 'QUICKBOOKS_ENVIRONMENT']));
+    expect(names('worker')).not.toContain('QUICKBOOKS_CLIENT_SECRET');
   });
 
   it('runs dev on the Claude models this account can call, and lets the role call only Claude', () => {

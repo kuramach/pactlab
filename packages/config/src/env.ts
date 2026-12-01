@@ -201,6 +201,16 @@ export const apiEnvSchema = baseEnvSchema.extend({
   RENTCAST_API_KEY: unsetIfBlank(nonEmpty.optional()),
   /** Google Maps Platform key (Street View Static + Places) for property photos (T-188, pay-as-you-go). Distinct from the Gemini GOOGLE_API_KEY. Unset: the fixture outside production, no photos in production. */
   GOOGLE_MAPS_API_KEY: unsetIfBlank(nonEmpty.optional()),
+  /**
+   * Verified sources (T-200b, T-200i, ADR 0078): Pactlab's Intuit app for live QuickBooks consent. Both or
+   * neither (`unset` is off); set with scripts/verified-source-key.sh. Unset: only synthetic companies connect.
+   */
+  QUICKBOOKS_CLIENT_ID: optionalSecret,
+  QUICKBOOKS_CLIENT_SECRET: optionalSecret,
+  /** Which Intuit environment the app's keys belong to. */
+  QUICKBOOKS_ENVIRONMENT: z.preprocess(unsetValue, z.enum(['sandbox', 'production']).default('sandbox')),
+  /** The QuickBooks API minor version every request names; digits only. */
+  QUICKBOOKS_MINOR_VERSION: unsetIfBlank(z.string().regex(/^\d{1,4}$/, 'digits').default('75')),
   /** Stripe (T-087): a test (sk_test_) or live key and the webhook signing secret. Unset: the fixture outside production. */
   STRIPE_SECRET_KEY: unsetIfBlank(nonEmpty.optional()),
   STRIPE_WEBHOOK_SECRET: unsetIfBlank(nonEmpty.optional()),
@@ -325,6 +335,7 @@ export const apiEnvSchema = baseEnvSchema.extend({
   .superRefine(allOrNone(['GOOGLE_OAUTH_CLIENT_ID', 'GOOGLE_OAUTH_CLIENT_SECRET']))
   .superRefine(allOrNone(['MICROSOFT_OAUTH_CLIENT_ID', 'MICROSOFT_OAUTH_CLIENT_SECRET']))
   .superRefine(allOrNone(['GOOGLE_PICKER_API_KEY', 'GOOGLE_PROJECT_NUMBER']))
+  .superRefine(allOrNone(['QUICKBOOKS_CLIENT_ID', 'QUICKBOOKS_CLIENT_SECRET']))
   .superRefine(allOrNone(['NETSUITE_CLIENT_ID', 'NETSUITE_CLIENT_SECRET']))
   .superRefine(allOrNone(['HUBSPOT_CLIENT_ID', 'HUBSPOT_CLIENT_SECRET']))
   .superRefine(allOrNone(['SALESFORCE_CLIENT_ID', 'SALESFORCE_CLIENT_SECRET']))

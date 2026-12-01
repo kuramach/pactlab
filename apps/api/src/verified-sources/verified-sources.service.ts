@@ -4,6 +4,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
   Optional,
   UnprocessableEntityException,
   type OnModuleInit,
@@ -136,6 +137,7 @@ import type {
   QuickBooksConsentResult,
   QuickBooksConsentStart,
   RecordNdaBody,
+  RinseQuickBooksConsentResult,
   StartNetSuiteConsentBody,
   StartQuickBooksConsentBody,
   VerifiedSourceDisclosureView,
@@ -147,6 +149,7 @@ import {
   BILLING_UPLOAD_PROVIDER,
   appendAuditEvent,
   executeSyncRun,
+  rinsePreparers,
   sha256Hex,
   syncRuns,
   verifiedSources,
@@ -252,6 +255,11 @@ export interface LiveCrm<OAuth> {
 
 /** Intuit's one registered callback for every verified-source sign-in. */
 export const QUICKBOOKS_CALLBACK_PATH = '/settings/verified-sources/quickbooks/callback';
+/**
+ * The Rinse callback (T-200i): a second registered redirect URI, on a page outside the signed-in app, because
+ * the preparer's browser holds no Pactlab session (ADR 0059: a preparer has no membership in the pact's organization).
+ */
+export const RINSE_QUICKBOOKS_CALLBACK_PATH = '/rinse/quickbooks/callback';
 /** NetSuite's registered callback (the integration record's redirect URI). */
 export const NETSUITE_CALLBACK_PATH = '/settings/verified-sources/netsuite/callback';
 /** HubSpot's and Salesforce's registered callbacks (T-200l). */
@@ -267,6 +275,8 @@ interface ConsentState {
   readonly u: string;
   readonly d: string;
   readonly v: 'RINSE' | 'PACT';
+  /** The preparer's binding, on a Rinse sign-in only (T-200i). */
+  readonly b?: string;
   readonly e: number;
   /** NetSuite and Salesforce: the nonce the PKCE verifier is derived from server side; never the verifier itself. */
   readonly n?: string;
@@ -292,6 +302,15 @@ const SIGNALS = {
   DUPLICATE_DOCUMENT_NUMBERS: 'duplicate-numbers',
   TRIANGULATION: 'triangulation-mismatch',
 } as const satisfies Record<ForensicResult['check'], string>;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A preparer's own user id from their Pactlab session's subject (`pactlab|<user id>`); 401 otherwise. */
+function preparerUserOf(sessionId: string | undefined, subject: string): string {
+  const userId = subject.startsWith('pactlab|') ? subject.slice('pactlab|'.length) : '';
+  if (!sessionId || !UUID.test(userId)) throw new UnauthorizedException();
+  return userId;
+}
 
 /** Where a pact's Stripe invoice lines come from: a Stripe export imported to the pact, or the Stripe connector. */
 const STRIPE_SOURCE_SYSTEMS = [`${BILLING_UPLOAD_PROVIDER}:${STRIPE_PROVIDER}`, STRIPE_PROVIDER];
@@ -764,7 +783,7 @@ export class VerifiedSourcesService implements OnModuleInit {
   ): Promise<QuickBooksConsentResult> {
     const live = this.requireLive();
     const state = this.readState(body.state, 'quickbooks', live.stateSecret);
-    if (!state || state.o !== tenant.organizationId || state.u !== tenant.userId)
+    if (!state || state.b !== undefined || state.o !== tenant.organizationId || state.u !== tenant.userId)
       throw refused('CONSENT_EXPIRED', 'This QuickBooks sign-in expired or was started by someone else. Start it again from the pact.');
     const dealId = state.d;
     await this.requireSellerParty(tenant, dealId, 'verified_source.connected', requestId);
@@ -1033,6 +1052,83 @@ export class VerifiedSourcesService implements OnModuleInit {
       // handled: the connection exists and the pull's failure is on its sync run, shown on the Sources page with Pull again.
     }
     return connectionId;
+  }
+
+  // ---------------------------------------------------------------- Pactlab Rinse (T-200i)
+
+  /**
+   * A bound preparer starts the seller's consent at Intuit from Rinse: Intuit's page, with a state signed to
+   * this preparer, their live binding and its pact. Nothing of the pact is read or returned.
+   */
+  async startRinseConsent(sessionId: string | undefined, subject: string, bindingId: string): Promise<QuickBooksConsentStart> {
+    const userId = preparerUserOf(sessionId, subject);
+    const live = this.requireLive();
+    const binding = (await rinsePreparers.bindings(this.prisma, sessionId ?? '')).find((candidate) => candidate.bindingId === bindingId);
+    if (!binding) throw new NotFoundException();
+    const expires = this.now().getTime() + STATE_TTL_MS;
+    const state = this.signState({ k: 'VERIFIED_SOURCE', p: 'quickbooks', o: binding.organizationId, u: userId, d: binding.dealId, v: 'RINSE', b: binding.bindingId, e: expires }, live.stateSecret);
+    try {
+      return { authorizeUrl: await live.quickBooks.authorizeUrl(this.callbackUrl(RINSE_QUICKBOOKS_CALLBACK_PATH), state), expiresAt: new Date(expires).toISOString() };
+    } catch {
+      throw refused('QUICKBOOKS_UNAVAILABLE', 'Intuit could not be reached. Nothing changed; try again in a minute.');
+    }
+  }
+
+  /**
+   * Intuit sent the preparer's browser back. The signed state is the authentication (10 minutes, HMAC, one
+   * preparer and binding); the code is exchanged server side and the refresh token goes only to the credential
+   * store. The verified source is created on the bound pact by app_rinse_verified_source_connect, which checks
+   * the binding is still the preparer's and live and audits it. No pull runs here: the preparer is not on the
+   * pact, so the seller's party pulls (Sources → Verified sources), as a person on the pact, under its RLS.
+   */
+  async completeRinseConsent(body: QuickBooksCallbackBody, requestId: string): Promise<RinseQuickBooksConsentResult> {
+    const live = this.requireLive();
+    const state = this.readState(body.state, 'quickbooks', live.stateSecret);
+    if (!state || state.v !== 'RINSE' || typeof state.b !== 'string' || !UUID.test(state.b) || !UUID.test(state.o) || !UUID.test(state.u) || !UUID.test(state.d))
+      throw refused('CONSENT_EXPIRED', 'This QuickBooks sign-in expired. Start it again from Pactlab Rinse.');
+    let tokens;
+    try {
+      tokens = await live.quickBooks.exchangeCode(body.code, this.callbackUrl(RINSE_QUICKBOOKS_CALLBACK_PATH));
+    } catch (error) {
+      if (error instanceof QuickBooksOAuthError && error.reason === 'REVOKED')
+        throw refused('CONSENT_REFUSED', 'Intuit did not accept this sign-in. Start it again from Pactlab Rinse.');
+      throw refused('QUICKBOOKS_UNAVAILABLE', 'Intuit could not be reached. Nothing changed; try again in a minute.');
+    }
+    // The grant goes to the store first, under the reference the database function will name; a refusal destroys it.
+    const connectionId = newId();
+    const provisional = `secretref:${state.o}/${state.d}/verified-source/${connectionId}`;
+    await live.secrets.put(provisional, JSON.stringify(tokens));
+    const drop = async (reference: string) => {
+      // handled: nothing usable is left behind; the outcome reaches the callback page either way.
+      await destroySecret(live.secrets, reference).catch(() => undefined);
+    };
+    let connected;
+    try {
+      connected = await rinsePreparers.connectVerifiedSource(this.prisma, {
+        userId: state.u,
+        bindingId: state.b,
+        connectionId,
+        realmId: body.realmId,
+        environment: live.quickBooks.environment,
+        requestId,
+      });
+    } catch (error) {
+      await drop(provisional);
+      throw error;
+    }
+    if (!connected || connected.organizationId !== state.o || connected.dealId !== state.d) {
+      await drop(provisional);
+      // handled: the grant just made is withdrawn at Intuit too; the callback page says to start again.
+      await live.quickBooks.revoke(tokens.refreshToken).catch(() => false);
+      throw refused('CONSENT_EXPIRED', 'This QuickBooks sign-in is no longer yours to finish. Start it again from Pactlab Rinse.');
+    }
+    if (!connected.created) {
+      // The company is already a source on this pact: its stored grant is replaced by the new one.
+      await live.secrets.put(connected.credentialRef, JSON.stringify(tokens));
+      await drop(provisional);
+      return { outcome: 'ALREADY_CONNECTED' };
+    }
+    return { outcome: 'CONNECTED' };
   }
 
   async pull(
@@ -1952,8 +2048,8 @@ export class VerifiedSourcesService implements OnModuleInit {
     return live;
   }
 
-  private callbackUrl(): string {
-    return `${this.requireLive().webOrigin.replace(/\/$/, '')}${QUICKBOOKS_CALLBACK_PATH}`;
+  private callbackUrl(path: string = QUICKBOOKS_CALLBACK_PATH): string {
+    return `${this.requireLive().webOrigin.replace(/\/$/, '')}${path}`;
   }
 
   private requireCrm(provider: typeof HUBSPOT_PROVIDER): LiveCrm<HubSpotOAuth>;
@@ -2004,6 +2100,7 @@ export class VerifiedSourcesService implements OnModuleInit {
     if (state.k !== 'VERIFIED_SOURCE' || state.p !== provider || typeof state.e !== 'number' || state.e < this.now().getTime()) return null;
     if (state.n !== undefined && (typeof state.n !== 'string' || !/^[A-Za-z0-9_-]{24}$/.test(state.n))) return null;
     if (typeof state.d !== 'string' || (state.v !== 'PACT' && state.v !== 'RINSE')) return null;
+    if (state.b !== undefined && typeof state.b !== 'string') return null;
     return state;
   }
 
