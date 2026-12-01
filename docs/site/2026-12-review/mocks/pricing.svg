@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1500" viewBox="0 0 1440 1500" font-family="Manrope, Inter, system-ui, sans-serif">
+  <title>Mock: proposed pricing page (T-214)</title>
+  <rect width="1440" height="1500" fill="#fff"/>
+  <rect width="1440" height="72" fill="#fff"/><line x1="0" y1="72" x2="1440" y2="72" stroke="#081127" stroke-opacity="0.1"/>
+  <text x="120" y="45" font-size="22" font-weight="800" fill="#081127">pactlab</text>
+  <g font-size="15" font-weight="600" fill="#081127" fill-opacity="0.75"><text x="470" y="42">Product ▾</text><text x="575" y="42">Industries ▾</text><text x="695" y="42" fill="#4b55c8" fill-opacity="1">Pricing</text><text x="775" y="42">Security</text><text x="865" y="42">Resources ▾</text></g>
+  <rect x="1200" y="18" width="120" height="38" rx="8" fill="#081127"/><text x="1260" y="42" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">Book a demo</text>
+
+  <text x="720" y="170" font-size="48" font-weight="800" fill="#081127" text-anchor="middle">Priced per deal. Unlimited users.</text>
+  <text x="720" y="214" font-size="20" fill="#334155" text-anchor="middle">Your whole team and everyone you invite from the other side are included.</text>
+  <!-- market switch -->
+  <rect x="560" y="240" width="320" height="40" rx="20" fill="#f8faff" stroke="#081127" stroke-opacity="0.1"/>
+  <rect x="564" y="244" width="76" height="32" rx="16" fill="#081127"/><g font-size="14" font-weight="700" text-anchor="middle"><text x="602" y="265" fill="#fff">USD</text><text x="680" y="265" fill="#081127">GBP</text><text x="740" y="265" fill="#081127">EUR</text><text x="800" y="265" fill="#081127">JPY</text><text x="850" y="265" fill="#081127">INR</text></g>
+
+  <!-- Three plans, one highlighted -->
+  <g font-size="15">
+    <rect x="120" y="320" width="380" height="430" rx="18" fill="#fff" stroke="#081127" stroke-opacity="0.12"/>
+    <text x="150" y="366" font-size="20" font-weight="800" fill="#081127">One deal</text>
+    <text x="150" y="392" fill="#64748b">For a buyer with a deal in hand</text>
+    <text x="150" y="450" font-size="40" font-weight="800" fill="#081127">from $5,000</text>
+    <text x="150" y="478" fill="#64748b">plus a share of deal size, capped</text>
+    <g fill="#081127"><text x="150" y="530">✓ Every module and industry pack</text><text x="150" y="560">✓ Live for 12 months, read-only after</text><text x="150" y="590">✓ Unlimited users and guests</text></g>
+    <rect x="150" y="670" width="320" height="50" rx="10" fill="#f8faff" stroke="#081127" stroke-opacity="0.2"/><text x="310" y="701" font-weight="700" fill="#081127" text-anchor="middle">Get a quote for your deal</text>
+
+    <rect x="530" y="300" width="380" height="470" rx="18" fill="#fff" stroke="#6978ff" stroke-width="3"/>
+    <rect x="650" y="288" width="140" height="26" rx="13" fill="#6978ff"/><text x="720" y="306" font-size="12" font-weight="800" fill="#081127" text-anchor="middle">MOST TEAMS</text>
+    <text x="560" y="366" font-size="20" font-weight="800" fill="#081127">Team</text>
+    <text x="560" y="392" fill="#64748b">For firms that buy often</text>
+    <text x="560" y="450" font-size="40" font-weight="800" fill="#081127">$1,500<tspan font-size="18" fill="#64748b"> /month</tspan></text>
+    <text x="560" y="478" fill="#64748b">billed yearly · 10 deals a year</text>
+    <g fill="#081127"><text x="560" y="530">✓ Everything in One deal</text><text x="560" y="560">✓ Extra deals at a set price</text><text x="560" y="590">✓ Priority support</text></g>
+    <rect x="560" y="690" width="320" height="50" rx="10" fill="#081127"/><text x="720" y="721" font-weight="700" fill="#fff" text-anchor="middle">Book a demo</text>
+
+    <rect x="940" y="320" width="380" height="430" rx="18" fill="#fff" stroke="#081127" stroke-opacity="0.12"/>
+    <text x="970" y="366" font-size="20" font-weight="800" fill="#081127">Firm and Enterprise</text>
+    <text x="970" y="392" fill="#64748b">Many deals, company sign-in, invoicing</text>
+    <text x="970" y="450" font-size="40" font-weight="800" fill="#081127">Talk to us</text>
+    <text x="970" y="478" fill="#64748b">Annual contract</text>
+    <g fill="#081127"><text x="970" y="530">✓ Single sign-on</text><text x="970" y="560">✓ E-signature in your own account</text><text x="970" y="590">✓ Invoice billing</text></g>
+    <rect x="970" y="670" width="320" height="50" rx="10" fill="#f8faff" stroke="#081127" stroke-opacity="0.2"/><text x="1130" y="701" font-weight="700" fill="#081127" text-anchor="middle">Talk to us</text>
+  </g>
+  <text x="720" y="810" font-size="15" fill="#334155" text-anchor="middle">Founders raising a round: <tspan font-weight="700" fill="#4b55c8">Venture Raise from $99 a month →</tspan></text>
+
+  <!-- Worked example: one table, deterministic -->
+  <text x="120" y="900" font-size="28" font-weight="800" fill="#081127">What one deal costs</text>
+  <g font-size="15" fill="#081127">
+    <rect x="120" y="924" width="760" height="44" fill="#081127"/><g fill="#fff" font-weight="700"><text x="140" y="952">Deal size (enterprise value)</text><text x="700" y="952">Price</text></g>
+    <rect x="120" y="968" width="760" height="44" fill="#f8faff"/><text x="140" y="996">$10M</text><text x="700" y="996">$10,000</text>
+    <text x="140" y="1040">$25M</text><text x="700" y="1040">$17,500</text>
+    <rect x="120" y="1056" width="760" height="44" fill="#f8faff"/><text x="140" y="1084">$100M</text><text x="700" y="1084">$32,500</text>
+    <text x="140" y="1128">$500M and above</text><text x="700" y="1128">$55,000 (cap)</text>
+  </g>
+  <text x="920" y="960" font-size="15" fill="#334155">Figures are drafts: they must be read</text>
+  <text x="920" y="984" font-size="15" fill="#334155">from the live price book at build time,</text>
+  <text x="920" y="1008" font-size="15" fill="#334155">never typed into the page.</text>
+
+  <!-- FAQ -->
+  <text x="120" y="1230" font-size="28" font-weight="800" fill="#081127">Questions</text>
+  <g font-size="16" fill="#081127">
+    <line x1="120" y1="1254" x2="1320" y2="1254" stroke="#081127" stroke-opacity="0.12"/><text x="120" y="1286">What happens after 12 months?</text><text x="1300" y="1286">+</text>
+    <line x1="120" y1="1306" x2="1320" y2="1306" stroke="#081127" stroke-opacity="0.12"/><text x="120" y="1338">Does the seller pay too?</text><text x="1300" y="1338">+</text>
+    <line x1="120" y1="1358" x2="1320" y2="1358" stroke="#081127" stroke-opacity="0.12"/><text x="120" y="1390">Single sign-on: what does it cost?</text><text x="1300" y="1390">+</text>
+  </g>
+  <text x="120" y="1470" font-size="12" fill="#64748b">Mock only. Plan names and figures are for review; the shipping numbers come from the price book (ADR 0025, T-177).</text>
+</svg>
