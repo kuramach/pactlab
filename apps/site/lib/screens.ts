@@ -25,6 +25,7 @@ export const SCREEN_IDS = [
   'rinse-window',
   'confirmation-pass',
   'excel-export',
+  'raise-offers',
   'industry-hotels',
   'industry-software-saas',
   'industry-fintech',
@@ -36,6 +37,9 @@ export const SCREEN_IDS = [
   'industry-professional-services',
   'industry-pharma-biotech',
   'industry-ecommerce-dtc',
+  'industry-music-rights',
+  'industry-energy-generation',
+  'industry-startup-spv',
 ] as const;
 export type ScreenId = (typeof SCREEN_IDS)[number];
 
@@ -73,8 +77,11 @@ export function industryScreen(slug: string): ScreenId | null {
   return hasScreen(id) ? id : null;
 }
 
-/** Industries whose screen is one of the product screens: multifamily's is its rent roll, read from the seller's system. */
-const INDUSTRY_SCREEN_OVERRIDES: Readonly<Record<string, ScreenId>> = { multifamily: 'rent-roll' };
+/**
+ * Industries whose screen is one of the product screens: multifamily's is its rent roll, read from the seller's system;
+ * a venture raise's is its investors' offers through the round model (the founder's side has no figures card).
+ */
+const INDUSTRY_SCREEN_OVERRIDES: Readonly<Record<string, ScreenId>> = { multifamily: 'rent-roll', 'venture-raise': 'raise-offers' };
 
 /** The product screens with their own words (the industry screens share one set, filled with the industry's name). */
 export type ProductScreenId = Exclude<ScreenId, `industry-${string}`>;

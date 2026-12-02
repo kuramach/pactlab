@@ -454,6 +454,11 @@ export const en = {
         caption: 'The valuation, exported as a workbook with live formulas.',
         callouts: ['Export to Excel'],
       },
+      'raise-offers': {
+        alt: 'Two investors’ offers for a synthetic startup’s round in Pactlab, side by side: price per share, the founders’ stake after, and what each term does.',
+        caption: 'A synthetic founder’s raise: each offer run through the imported cap table.',
+        callouts: ['The founders’ stake after each offer', 'What the terms do, SAFE by SAFE'],
+      },
       industry: {
         alt: 'Pactlab’s figures for a synthetic {name} deal, read from its imported records.',
         caption: 'A synthetic {name} deal: the figures Pactlab reads from the seller’s own records.',

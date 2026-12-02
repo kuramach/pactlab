@@ -476,6 +476,11 @@ export const ui: Catalog['ui'] = {
         caption: 'Die Bewertung als Arbeitsmappe mit lebenden Formeln exportiert.',
         callouts: ['Export nach Excel'],
       },
+      'raise-offers': {
+        alt: 'Zwei Angebote von Investoren für die Finanzierungsrunde eines synthetischen Start-ups in Pactlab, nebeneinander: Preis je Anteil, der Anteil der Gründer danach und was jede Bedingung bewirkt.',
+        caption: 'Die Runde eines synthetischen Gründers: jedes Angebot über die importierte Cap Table gerechnet.',
+        callouts: ['Der Anteil der Gründer nach jedem Angebot', 'Was die Bedingungen bewirken, SAFE für SAFE'],
+      },
       industry: {
         alt: 'Pactlabs Kennzahlen zu einem synthetischen Deal ({name}), aus den importierten Datensätzen gelesen.',
         caption: 'Ein synthetischer Deal ({name}): die Kennzahlen, die Pactlab aus den eigenen Datensätzen des Verkäufers liest.',

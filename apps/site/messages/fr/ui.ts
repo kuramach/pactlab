@@ -476,6 +476,11 @@ export const ui: Catalog['ui'] = {
         caption: 'La valorisation, exportée en classeur avec des formules vivantes.',
         callouts: ['Exporter vers Excel'],
       },
+      'raise-offers': {
+        alt: 'Deux offres d’investisseurs pour la levée d’une start-up synthétique dans Pactlab, côte à côte : prix par action, part des fondateurs après la levée et effet de chaque clause.',
+        caption: 'La levée d’un fondateur synthétique : chaque offre calculée sur la table de capitalisation importée.',
+        callouts: ['La part des fondateurs après chaque offre', 'Ce que font les clauses, SAFE par SAFE'],
+      },
       industry: {
         alt: 'Les indicateurs de Pactlab pour une opération synthétique ({name}), lus dans ses enregistrements importés.',
         caption: 'Une opération synthétique ({name}) : les indicateurs que Pactlab lit dans les propres enregistrements du vendeur.',
