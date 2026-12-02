@@ -77,6 +77,7 @@ import {
   type DealRole,
   type FieldSource,
   type ImportMapping,
+  type ImportStatus,
   type ImportTarget,
   type PackDefinition,
   type TargetDefinition,
@@ -748,7 +749,7 @@ export class ImportsService {
   }
 
   /** A pact's uploads, newest first, a page at a time (T-126). */
-  async list(tenant: TenantContext, dealId: string, request: { cursor?: string | undefined; limit: number }, requestId: string): Promise<Page<UploadView>> {
+  async list(tenant: TenantContext, dealId: string, request: { cursor?: string | undefined; limit: number; status?: ImportStatus | undefined }, requestId: string): Promise<Page<UploadView>> {
     const role = await this.access.require(tenant, dealId, canRead, { action: 'source_upload.list', requestId });
     const page = await withTenant(this.prisma, tenant, (tx) => sourceUploads.page(tx, dealId, request));
     return { ...page, items: page.items.map((row) => toView(row, mayDelete(role, row, tenant.userId))) };

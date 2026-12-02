@@ -1,3 +1,4 @@
+import { storedTrustLevel, type ConnectionOrigin } from '@pactlab/domain';
 import type {
   ConnectionMode,
   EvidenceEdgeType,
@@ -183,16 +184,20 @@ const evidenceSelect = {
   connectionId: true,
   createdAt: true,
   canonical: true,
+  trustLevel: true,
+  providerPullId: true,
+  connection: { select: { provider: true, origin: true } },
 } as const;
 
 type EvidenceRow = Prisma.EvidenceItemGetPayload<{ select: typeof evidenceSelect }>;
 
-export function toEvidenceView(row: EvidenceRow): EvidenceItemView {
+export function toEvidenceView({ trustLevel, providerPullId, connection, ...row }: EvidenceRow): EvidenceItemView {
   return {
     ...row,
     observedAt: row.observedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
     canonical: row.canonical as Record<string, string | null>,
+    trustLevel: storedTrustLevel(trustLevel, { kind: 'evidence', provider: connection.provider, origin: connection.origin as ConnectionOrigin, providerPullId, rinsed: false }),
   };
 }
 
@@ -309,7 +314,7 @@ export const evidence = {
             completedAt: true,
           },
         },
-        connection: { select: { id: true, provider: true, displayName: true, mode: true } },
+        connection: { select: { id: true, provider: true, displayName: true, mode: true, origin: true } },
       },
     });
     if (!row) return null;
@@ -342,9 +347,9 @@ export const evidence = {
       SELECT evidence_id::text, edge_type::text, 'INCOMING', min(depth)::int
         FROM incoming GROUP BY evidence_id, edge_type
       ORDER BY direction, depth, evidence_id`;
-    const { citations, firstSyncRun, connection, lastSyncRunId, voids, ...item } = row;
+    const { citations, firstSyncRun, connection: { origin, ...connection }, lastSyncRunId, voids, ...item } = row;
     return {
-      evidence: toEvidenceView(item),
+      evidence: toEvidenceView({ ...item, connection: { provider: connection.provider, origin } }),
       citations: citations.map((citation) => ({
         id: citation.id,
         locator: citation.locator as unknown as SourceLocator,
