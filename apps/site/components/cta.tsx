@@ -1,10 +1,14 @@
 import Link from 'next/link';
+import type { DemoAbout } from './demo-note';
 import { siteConfig } from '../lib/config';
 import { site } from '../lib/i18n/catalog';
 import { localeHref, type Locale } from '../lib/i18n/locales';
 
-/** The Book a demo page (T-214g): the form, in the page's language. Every main button opens it, never an email app. */
-export const demoHref = (locale: Locale) => `${localeHref(locale, '/demo')}#book`;
+/**
+ * The Book a demo page (T-214g): the form, in the page's language. Every main button opens it, never an email app.
+ * `about` starts the form's note with what the visitor came to ask (T-215b).
+ */
+export const demoHref = (locale: Locale, about?: DemoAbout) => `${localeHref(locale, '/demo')}${about ? `?about=${about}` : ''}#book`;
 
 /** Where Try a sample deal leads: the synthetic sample deals. */
 export const SAMPLE_PATH = '/try';

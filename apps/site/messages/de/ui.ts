@@ -524,6 +524,7 @@ export const ui: Catalog['ui'] = {
     industry: 'Branche',
     industryNone: 'Eine andere Branche oder unsicher',
     note: 'Was sollten wir wissen? (optional)',
+    aboutFirmPricing: 'Preise für Firm oder Enterprise',
     submit: 'Demo buchen',
     privacy: 'Wir speichern nur, was Sie hier eingeben, nutzen es für unsere Antwort und löschen es nach 12 Monaten.',
     received: 'Vielen Dank. Ihre Anfrage ist bei uns, wir antworten per E-Mail, um einen Termin zu vereinbaren.',

@@ -169,8 +169,9 @@ export const faqPageJsonLd = (faq: readonly { readonly q: string; readonly a: st
 });
 
 /**
- * The plans as schema.org offers (ADR 0025), every figure from the price book (T-214 item 5): one deal in
- * each market's own book and currency, from its fixed fee, then the subscriptions in US dollars.
+ * The public plans as schema.org offers (ADR 0025), every figure from the price book (T-214 item 5): one deal
+ * in each market's own book and currency, from its fixed fee, then Team in each book at its commitment. Only
+ * these two are offers (T-215b): Firm and Enterprise are talk to us, with no figure to publish.
  */
 export const offerCatalogJsonLd = () => ({
   '@context': 'https://schema.org',
@@ -187,7 +188,7 @@ export const offerCatalogJsonLd = () => ({
       priceCurrency: book.currency,
       eligibleRegion: book.market,
     })),
-    // Team and Firm (T-215): priced in every market's book, so one offer per market at its prepaid commitment.
+    // Team (T-215): priced in every market's book, so one offer per market at its prepaid commitment.
     ...PLANS.filter((plan) => plan.bookPlan !== undefined).flatMap((plan) =>
       PRICE_BOOKS.books.flatMap((book) => {
         const terms = book.plans?.find((entry) => entry.plan === plan.bookPlan);
@@ -203,13 +204,6 @@ export const offerCatalogJsonLd = () => ({
           : [];
       }),
     ),
-    ...PLANS.filter((plan) => plan.id !== 'pact' && plan.bookPlan === undefined && plan.amount !== null).map((plan) => ({
-      '@type': 'Offer',
-      name: plan.name,
-      description: `${plan.audience}. ${plan.cadence}.`,
-      price: plan.amount,
-      priceCurrency: 'USD',
-    })),
   ],
 });
 

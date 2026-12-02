@@ -2,17 +2,21 @@ import type { Metadata } from 'next';
 import { IconRow } from '../../../components/visuals';
 import type { IconName } from '../../../lib/icons';
 import Link from 'next/link';
-import { CtaBand, demoHref, DemoButton, SignUpLink } from '../../../components/cta';
+import { CtaBand, demoHref, SignUpLink } from '../../../components/cta';
 import { Section } from '../../../components/page-hero';
 import { PricingPlans, type PlanCard } from '../../../components/pricing-plans';
 import { siteConfig } from '../../../lib/config';
 import { PILOT, PLANS, PRICING, TEAM_YEAR } from '../../../lib/content';
-import { MARKET_PRICING } from '../../../lib/pricing-page';
+import { MARKET_PRICING, teamSignUpUrl } from '../../../lib/pricing-page';
 import { faqPageJsonLd, jsonLdScript, offerCatalogJsonLd, pageMetadata } from '../../../lib/seo';
 
 export const metadata: Metadata = pageMetadata({ title: 'Pricing', description: PRICING.body, path: '/pricing' });
 
-/** Pricing (T-214 item 14): three plans under a market switch, a worked table of what one deal costs, then questions. */
+/**
+ * Pricing (T-214 item 14, T-215b): three plans under a market switch, a worked table of what one deal costs,
+ * then questions. One deal and Team are public and self-serve; Firm and Enterprise show only "from" their
+ * discount and book a demo, never a commitment figure.
+ */
 /** What every plan includes: the icon row above the plans. */
 const EVERY_PLAN = [
   { icon: 'Users', label: 'Unlimited users' },
@@ -22,8 +26,9 @@ const EVERY_PLAN = [
 ] as const satisfies readonly { icon: IconName; label: string }[];
 
 export default function PricingPage() {
-  // Talk to us opens the Book a demo form (T-214g), never an email app.
-  const { demoAvailable } = siteConfig();
+  // Get Team signs up on Team; Firm and Enterprise open the Book a demo form (T-214g) with the pricing
+  // question already in its note, never an email app.
+  const { demoAvailable, signUpUrl } = siteConfig();
   const plan = (id: (typeof PLANS)[number]['id']) => {
     const found = PLANS.find((entry) => entry.id === id);
     if (!found) throw new Error(`No ${id} plan`);
@@ -33,9 +38,14 @@ export default function PricingPage() {
   const team = plan('team');
   const firm = plan('firm');
   const venture = plan('venture-raise');
-  const talk = demoAvailable ? (
-    <Link href={demoHref('en')} className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-foreground/25 px-5 py-3 font-bold text-foreground hover:border-foreground">
-      Talk to us
+  const getTeam = signUpUrl ? (
+    <a href={teamSignUpUrl(signUpUrl)} className="inline-flex min-h-11 items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-indigo-soft">
+      Get Team
+    </a>
+  ) : null;
+  const bookDemo = demoAvailable ? (
+    <Link href={demoHref('en', 'firm-pricing')} className="inline-flex min-h-11 items-center rounded-lg border border-foreground/25 px-5 py-3 font-bold text-foreground hover:border-foreground">
+      Book a demo
     </Link>
   ) : null;
   const cards: PlanCard[] = [
@@ -48,8 +58,8 @@ export default function PricingPage() {
       includes: pact.includes.slice(1),
       action: <SignUpLink />,
     },
-    // Team and Firm (T-215): the discount and the commitment come from the chosen market's book; the
-    // lines here carry no money (the first, in US dollars, is the commitment the card shows per market).
+    // Team (T-215): the discount and the commitment come from the chosen market's book; the lines here
+    // carry no money (the first, in US dollars, is the commitment the card shows per market).
     {
       id: team.id,
       name: team.name,
@@ -57,10 +67,11 @@ export default function PricingPage() {
       price: team.price ?? '',
       note: '',
       includes: [team.includes[1] ?? '', ...team.includes.slice(3)],
-      action: <DemoButton />,
+      action: getTeam,
       highlighted: true,
     },
-    { id: firm.id, name: firm.name, audience: firm.audience, price: firm.price ?? '', note: '', includes: firm.includes.slice(1), action: talk },
+    // Firm and Enterprise (T-215b): "from" the book's Firm discount and talk to us; no commitment figure.
+    { id: firm.id, name: firm.name, audience: firm.audience, price: firm.price ?? '', note: 'Talk to us', includes: firm.includes, action: bookDemo },
   ];
 
   return (

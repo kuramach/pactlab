@@ -18,8 +18,10 @@ export interface MarketPricing {
   schedule: string;
   /** Each row: the deal's price one at a time, and on Team (T-215). */
   rows: { size: string; fixed: string; share: string; total: string; team: string; capped: boolean }[];
-  /** Team and Firm in this market's book (T-215): the discount and the commitment, in its own currency. */
-  plans: { team: MarketPlan; firm: MarketPlan };
+  /** Team in this market's book (T-215): the discount and the commitment, in its own currency. */
+  team: MarketPlan;
+  /** Firm and Enterprise (T-215b): the book's Firm discount as a floor, `From 30% off`; never its commitment. */
+  firmFrom: string;
 }
 
 export interface MarketPlan {
@@ -27,8 +29,6 @@ export interface MarketPlan {
   discount: string;
   /** The commitment in words: the deals a year and the prepayment, in the market’s currency. */
   commitment: string;
-  /** The prepayment as a decimal, for structured data. */
-  prepaid: string;
 }
 
 const MARKET_NAMES: Record<string, string> = {
@@ -67,10 +67,7 @@ export function marketPricing(book: PriceBook): MarketPricing {
     const team = quotePact(book, { enterpriseValue, plan: 'TEAM' });
     return { size: label, fixed: money(quote.fixed), share: money(quote.variable.amount), total: money(quote.total), team: money(team.total), capped: quote.variable.capped || quote.variable.amount === quote.variable.cap };
   };
-  const plan = (id: 'TEAM' | 'FIRM'): MarketPlan => {
-    const terms = bookPlan(book, id);
-    return { discount: `${planDiscount(terms)} off`, commitment: `${terms.includedPacts} deals a year, ${money(terms.prepaidAmount)} prepaid as credit`, prepaid: terms.prepaidAmount };
-  };
+  const team = bookPlan(book, 'TEAM');
 
   const capAt = capReachedAt(book);
   const below = sampleSizes(book).filter((amount) => capAt === null || BigInt(amount) < BigInt(capAt));
@@ -92,9 +89,17 @@ export function marketPricing(book: PriceBook): MarketPricing {
     fixed: money(book.fixedFee),
     schedule: `${money(book.fixedFee)} per deal, plus a share of the deal’s size: ${listed}, at most ${money(book.variableCap)} in all.`,
     rows,
-    plans: { team: plan('TEAM'), firm: plan('FIRM') },
+    team: { discount: `${planDiscount(team)} off`, commitment: `${team.includedPacts}-deal commitment (${money(team.prepaidAmount)} a year, credited against your deals)` },
+    firmFrom: `From ${planDiscount(bookPlan(book, 'FIRM'))} off`,
   };
 }
+
+/** Get Team (T-215b): the app's sign-up, asked for Team, the self-serve path to the plan. */
+export const teamSignUpUrl = (signUpUrl: string): string => {
+  const url = new URL(signUpUrl);
+  url.searchParams.set('plan', 'team');
+  return url.toString();
+};
 
 /** Every market the site has a book for, US first, in the books' order. */
 export const MARKET_PRICING: readonly MarketPricing[] = PRICE_BOOKS.books.map(marketPricing);

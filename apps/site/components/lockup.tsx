@@ -1,4 +1,4 @@
-import { TAGLINE } from '../lib/content';
+import { TAGLINE } from '../lib/tagline';
 
 /** Locked B2 flask and outlined wordmark, optionally paired with the tagline. */
 export function Lockup({

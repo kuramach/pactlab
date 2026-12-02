@@ -302,16 +302,16 @@ describe('new features and pricing (2026-11-09)', () => {
     expect(content.SECURITY.facts.find((fact) => fact.label === 'Sign-in')?.value).toContain('passkeys');
   });
 
-  it('shows the price book (ADR 0025, T-177 and T-215 addenda): Team and Firm as a discount on every deal', () => {
+  it('shows the price book (ADR 0025, T-177 and T-215 addenda): Team as a discount on every deal, Firm and Enterprise from theirs', () => {
     // The committed books are the seeded ones: one deal from the US book's $5,000 fixed fee (T-214 item 5).
     expect(content.PLANS.map((plan) => [plan.name, plan.price])).toEqual([
       ['One deal', '$5,000'],
       ['Team', '20% off'],
       ['Venture Raise', '$99'],
-      ['Firm', '30% off'],
+      ['Firm and Enterprise', 'From 30% off'],
     ]);
-    expect(content.PLANS.find((plan) => plan.id === 'team')!.cadence).toBe('every deal, with a 10-deal commitment ($40,000 a year)');
-    expect(content.PLANS.find((plan) => plan.id === 'firm')!.cadence).toBe('every deal, with a 30-deal commitment ($105,000 a year)');
+    expect(content.PLANS.find((plan) => plan.id === 'team')!.cadence).toBe('every deal, with a 10-deal commitment ($40,000 a year, credited against your deals)');
+    expect(content.PLANS.find((plan) => plan.id === 'firm')).toMatchObject({ amount: null, cadence: 'every deal, on a commitment agreed with you: talk to us' });
     expect(content.TEAM_YEAR).toMatchObject({ size: '$100M', single: '$325,000', plan: '$260,000', creditUsed: '$40,000', billed: '$220,000' });
     expect(content.NAV.map((item) => item.href)).toContain('/pricing');
     expect(routeExists('/pricing')).toBe(true);

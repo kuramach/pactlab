@@ -1,5 +1,6 @@
 import { DEMO_REQUEST_ROLES } from '@pactlab/contracts';
 import Link from 'next/link';
+import { DemoNote } from '../components/demo-note';
 import { DemoOutcome } from '../components/demo-outcome';
 import { PageHero, Section } from '../components/page-hero';
 import { siteConfig } from '../lib/config';
@@ -69,7 +70,7 @@ export function DemoPage({ locale }: { locale: Locale }) {
               </label>
               <label className={`${label} sm:col-span-2`}>
                 {words.note}
-                <textarea className={field} name="note" rows={3} maxLength={1000} />
+                <DemoNote className={field} about={{ 'firm-pricing': words.aboutFirmPricing }} />
               </label>
               {/* Never shown: filled only by bots, and dropped. */}
               <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />

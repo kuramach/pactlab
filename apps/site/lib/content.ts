@@ -9,8 +9,7 @@ import { bookPlan, bpsPercent, planDiscount, SSO_ADD_ON, US_BOOK, usd, usPlanYea
 
 export type { IconName };
 
-/** The one tagline (T-214 item 2): under the logo and in the home hero, nowhere else. */
-export const TAGLINE = 'Test the pact before you sign it.';
+export { TAGLINE } from './tagline';
 /** The one positioning line (T-214 item 2): who it is for and what it is, everywhere the positioning appears. */
 export const DESCRIPTOR = 'Due diligence for buyers and sellers';
 export const POSITIONING =
@@ -1485,8 +1484,8 @@ export interface Plan {
   readonly alternatives: readonly string[];
   readonly includes: readonly string[];
   readonly highlighted?: boolean;
-  /** Team and Firm (T-215): priced in every market's book, so structured data lists one offer per market. */
-  readonly bookPlan?: 'TEAM' | 'FIRM';
+  /** Team (T-215): priced in every market's book, so structured data lists one offer per market. */
+  readonly bookPlan?: 'TEAM';
 }
 
 const [firstBand] = US_BOOK.bands;
@@ -1499,9 +1498,10 @@ export const TEAM_YEAR = usPlanYear('TEAM', TEAM.includedPacts, '100000000');
 
 /**
  * The plans, in US dollars (ADR 0025, T-215). Nothing here is a typed price: one deal is the US price book
- * (lib/price-books.ts, read from the app at build time), Team and Firm are that book's plans (a percentage off
- * every deal and a prepaid commitment), and Venture Raise is VENTURE_PRICES, the billing plan the app sells.
- * A test fails on any price typed into the site's copy.
+ * (lib/price-books.ts, read from the app at build time), Team is that book's plan (a percentage off every deal
+ * and a prepaid commitment), and Venture Raise is VENTURE_PRICES, the billing plan the app sells. Firm and
+ * Enterprise show only the book's Firm discount, as a floor, and talk to us (T-215b): their commitment is
+ * never published. A test fails on any price typed into the site's copy, and on any Firm figure.
  */
 export const PLANS: readonly Plan[] = [
   {
@@ -1528,7 +1528,7 @@ export const PLANS: readonly Plan[] = [
     audience: 'For firms that buy often',
     price: `${planDiscount(TEAM)} off`,
     amount: TEAM.prepaidAmount,
-    cadence: `every deal, with a ${TEAM.includedPacts}-deal commitment (${usd(TEAM.prepaidAmount)} a year)`,
+    cadence: `every deal, with a ${TEAM.includedPacts}-deal commitment (${usd(TEAM.prepaidAmount)} a year, credited against your deals)`,
     alternatives: [],
     includes: [
       `${TEAM.includedPacts} deals a year, ${usd(TEAM.prepaidAmount)} prepaid as credit each deal draws from`,
@@ -1554,20 +1554,18 @@ export const PLANS: readonly Plan[] = [
   {
     id: 'firm',
     icon: 'Landmark',
-    name: 'Firm',
+    name: 'Firm and Enterprise',
     audience: 'Many deals, company sign-in, invoicing',
-    price: `${planDiscount(FIRM)} off`,
-    amount: FIRM.prepaidAmount,
-    cadence: `every deal, with a ${FIRM.includedPacts}-deal commitment (${usd(FIRM.prepaidAmount)} a year)`,
+    price: `From ${planDiscount(FIRM)} off`,
+    amount: null,
+    cadence: 'every deal, on a commitment agreed with you: talk to us',
     alternatives: [],
     includes: [
-      `${FIRM.includedPacts} deals a year, ${usd(FIRM.prepaidAmount)} prepaid as credit each deal draws from`,
-      `Extra deals at the same ${planDiscount(FIRM)} off`,
+      'Everything in Team',
       'Company single sign-on, priority support and invoice billing',
       'Confidential data in your AI assistant',
-      'Enterprise and sell-side deals: talk to us',
+      'Enterprise and sell-side deals',
     ],
-    bookPlan: 'FIRM',
   },
 ];
 
@@ -1595,8 +1593,8 @@ export const PRICING = {
       a: 'A deal is priced in its own market’s book and currency: the United States, the UK, Germany, France, Japan, India, Canada or Australia. Team and Firm are priced in the same book and currency. Venture Raise is priced in US dollars. Prices are before tax; UK and EU businesses account for VAT under the reverse charge.',
     },
     {
-      q: 'How do Team and Firm work?',
-      a: `Each is a discount on every deal: ${planDiscount(TEAM)} off the fixed fee and the size share on Team, ${planDiscount(FIRM)} off on Firm. You commit to ${TEAM.includedPacts} or ${FIRM.includedPacts} deals a year and prepay them as credit; each deal draws its discounted price from the credit, and once it is used up, further deals are billed at the same discount. ${TEAM_YEAR.size} deals: ${TEAM_YEAR.single} for ${TEAM.includedPacts} one at a time, ${TEAM_YEAR.plan} on Team.`,
+      q: 'How do Team, Firm and Enterprise work?',
+      a: `Each is a discount on every deal. Team is ${planDiscount(TEAM)} off the fixed fee and the size share: you commit to ${TEAM.includedPacts} deals a year and prepay them as credit; each deal draws its discounted price from the credit, and once it is used up, further deals are billed at the same discount. ${TEAM_YEAR.size} deals: ${TEAM_YEAR.single} for ${TEAM.includedPacts} one at a time, ${TEAM_YEAR.plan} on Team. Firm and Enterprise start at ${planDiscount(FIRM)} off, on a commitment we agree with you: book a demo and we will work it out together.`,
     },
     {
       q: 'Single sign-on: what does it cost?',
