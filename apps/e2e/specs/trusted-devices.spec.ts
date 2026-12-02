@@ -12,7 +12,9 @@ test.describe('trusted devices', () => {
     await signIn(other, REVIEWER);
 
     await signIn(page, REVIEWER, 'Yes, for 1 week');
+    // An old link to the card lands on Sign-in and security (T-213i).
     await page.goto('/settings#devices');
+    await expect(page).toHaveURL(/\/settings\/security#devices$/);
     const devices = page.getByRole('list', { name: 'Signed-in devices' });
     const here = devices.getByRole('listitem').filter({ hasText: 'This device' });
     await expect(here).toContainText('Trusted');

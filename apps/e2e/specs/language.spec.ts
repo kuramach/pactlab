@@ -21,7 +21,7 @@ const JAPANESE: LanguageWords = { label: '言語', save: '言語を保存', save
 const ALL_WORDS = [ENGLISH, GERMAN, FRENCH, JAPANESE];
 
 async function chooseLanguage(page: Page, words: LanguageWords, language: 'Deutsch' | 'English' | 'Français' | '日本語', saved: string = language === 'Deutsch' ? GERMAN.saved : ENGLISH.saved) {
-  await page.goto('/settings#language');
+  await page.goto('/settings/preferences#language');
   await page.getByLabel(words.label).first().selectOption({ label: language });
   await page.getByRole('button', { name: words.save, exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: saved })).toBeVisible();
@@ -29,7 +29,7 @@ async function chooseLanguage(page: Page, words: LanguageWords, language: 'Deuts
 
 test.afterEach(async ({ page }) => {
   // Whatever happened above, the deal lead reads English in every later spec.
-  await page.goto('/settings#language');
+  await page.goto('/settings/preferences#language');
   await ALL_WORDS.slice(1).reduce((either, words) => either.or(page.getByLabel(words.label)), page.getByLabel(ENGLISH.label)).first().selectOption('en');
   await ALL_WORDS.slice(1).reduce((either, words) => either.or(page.getByRole('button', { name: words.save, exact: true })), page.getByRole('button', { name: ENGLISH.save, exact: true })).click();
   await expect(page.getByRole('status').filter({ hasText: ENGLISH.saved })).toBeVisible();

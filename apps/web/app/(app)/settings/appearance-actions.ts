@@ -10,9 +10,9 @@ import { redirect } from 'next/navigation';
  */
 export async function setAppearance(formData: FormData): Promise<void> {
   const value = formData.get('appearance');
-  if (!isAppearance(value)) redirect('/settings?outcome=appearance-failed#appearance');
+  if (!isAppearance(value)) redirect('/settings/preferences?outcome=appearance-failed#appearance');
   const store = await cookies();
   if (value === 'system') store.delete(APPEARANCE_COOKIE);
   else store.set(APPEARANCE_COOKIE, value, { path: '/', maxAge: APPEARANCE_COOKIE_MAX_AGE, sameSite: 'lax', secure: process.env['NODE_ENV'] === 'production', httpOnly: true });
-  redirect('/settings?outcome=appearance-saved#appearance');
+  redirect('/settings/preferences?outcome=appearance-saved#appearance');
 }
