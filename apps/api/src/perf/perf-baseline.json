@@ -24,6 +24,10 @@
       "followUp": "T-204e",
       "detail": "p95 463 ms over 5 requests (budget 300 ms)"
     },
+    "REQUEST_P95:GET /v1/deals/:dealId/evidence/:evidenceId/lineage": {
+      "followUp": "T-204e",
+      "detail": "p95 899 ms over 6 requests (budget 300 ms): the first call only, right after the engineering route reads 200,001 rows into the process; every statement under 5 ms, later calls 14-43 ms"
+    },
     "REQUEST_P95:GET /v1/deals/:dealId/intake": {
       "followUp": "T-204e",
       "detail": "p95 1680 ms over 6 requests (budget 300 ms)"

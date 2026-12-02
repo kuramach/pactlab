@@ -39,13 +39,10 @@ export class ConnectionsOverviewService {
     const after = decodeCursor(query.cursor)?.id ?? null;
     const fixtureOnly = await operatorOps.organizationFixtureOnly(prismaExecutor(this.prisma), tenant.organizationId, tenant.userId);
     const { rows, total } = await withTenant(this.prisma, tenant, async (tx) => {
-      // bounded: the caller's own memberships; read first so the pact list is an index condition below.
-      const mine = await tx.dealMembership.findMany({
-        where: { userId: tenant.userId, status: 'ACTIVE', role: { in: ANALYSING_ROLES } },
-        select: { dealId: true },
-      });
-      const dealIds = [...new Set(mine.map((m) => m.dealId))];
-      if (dealIds.length === 0) return { rows: [] as Row[], total: 0 };
+      // The caller's analysing pacts as a semi-join, never read into the application (T-204c): a deal lead on
+      // 2,000 pacts returned 2,000 membership rows before the page was read.
+      const mine = `SELECT m.deal_id FROM deal_memberships m
+                     WHERE m.user_id = $4::uuid AND m.status = 'ACTIVE' AND m.role::text = ANY($2::text[])`;
       const sources = `
         WITH sources AS (
           SELECT c.id, 'CONNECTION'::text AS kind, c.provider, c.display_name, c.mode::text AS mode, c.status::text AS status, c.origin,
@@ -53,15 +50,15 @@ export class ConnectionsOverviewService {
                  (SELECT max(r.completed_at) FROM sync_runs r WHERE r.connection_id = c.id AND r.status = 'SUCCEEDED') AS last_sync_at,
                  (SELECT r.status::text FROM sync_runs r WHERE r.connection_id = c.id ORDER BY r.created_at DESC, r.id DESC LIMIT 1) AS last_sync_status
             FROM connections c JOIN deals d ON d.id = c.deal_id AND d.organization_id = c.organization_id
-           WHERE c.organization_id = $1::uuid AND c.deal_id = ANY($2::uuid[]) AND c.parent_connection_id IS NULL AND d.status <> 'DELETED' AND c.provider <> ALL($3::text[])
+           WHERE c.organization_id = $1::uuid AND c.deal_id IN (${mine}) AND c.parent_connection_id IS NULL AND d.status <> 'DELETED' AND c.provider <> ALL($3::text[])
           UNION ALL
           SELECT s.id, 'DOCUMENT_SOURCE', s.provider, s.display_name, s.mode, s.status, 'STANDARD', false, s.deal_id, d.name,
                  s.last_synced_at, CASE WHEN s.last_synced_at IS NULL THEN NULL ELSE 'SUCCEEDED' END
             FROM document_sources s JOIN deals d ON d.id = s.deal_id AND d.organization_id = s.organization_id
-           WHERE s.organization_id = $1::uuid AND s.deal_id = ANY($2::uuid[]) AND d.status <> 'DELETED'
+           WHERE s.organization_id = $1::uuid AND s.deal_id IN (${mine}) AND d.status <> 'DELETED'
         )`;
-      const params = [tenant.organizationId, dealIds, NOT_SOURCES];
-      const page = await tx.$queryRawUnsafe<Row[]>(`${sources} SELECT * FROM sources WHERE ($4::uuid IS NULL OR id < $4::uuid) ORDER BY id DESC LIMIT $5`, ...params, after, query.limit + 1);
+      const params = [tenant.organizationId, ANALYSING_ROLES, NOT_SOURCES, tenant.userId];
+      const page = await tx.$queryRawUnsafe<Row[]>(`${sources} SELECT * FROM sources WHERE ($5::uuid IS NULL OR id < $5::uuid) ORDER BY id DESC LIMIT $6`, ...params, after, query.limit + 1);
       const [count] = await tx.$queryRawUnsafe<{ n: bigint }[]>(`${sources} SELECT count(*) AS n FROM sources`, ...params);
       return { rows: page, total: Number(count?.n ?? 0) };
     });
