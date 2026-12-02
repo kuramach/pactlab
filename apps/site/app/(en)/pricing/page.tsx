@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { IconRow } from '../../../components/visuals';
+import type { IconName } from '../../../lib/icons';
 import Link from 'next/link';
 import { CtaBand, demoHref, DemoButton, SignUpLink } from '../../../components/cta';
 import { Section } from '../../../components/page-hero';
@@ -11,6 +13,14 @@ import { faqPageJsonLd, jsonLdScript, offerCatalogJsonLd, pageMetadata } from '.
 export const metadata: Metadata = pageMetadata({ title: 'Pricing', description: PRICING.body, path: '/pricing' });
 
 /** Pricing (T-214 item 14): three plans under a market switch, a worked table of what one deal costs, then questions. */
+/** What every plan includes: the icon row above the plans. */
+const EVERY_PLAN = [
+  { icon: 'Users', label: 'Unlimited users' },
+  { icon: 'Layers', label: 'Every module and industry' },
+  { icon: 'Handshake', label: 'Sellers and advisers join free' },
+  { icon: 'Quote', label: 'Every finding cited' },
+] as const satisfies readonly { icon: IconName; label: string }[];
+
 export default function PricingPage() {
   // Talk to us opens the Book a demo form (T-214g), never an email app.
   const { demoAvailable } = siteConfig();
@@ -61,6 +71,10 @@ export default function PricingPage() {
           <div className="mx-auto max-w-3xl text-center">
             <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-navy md:text-5xl">{PRICING.title}</h1>
             <p className="mt-4 text-lg leading-relaxed text-slate-text md:text-xl">{PRICING.subhead}</p>
+          </div>
+          {/* What every plan includes, shown before the prices (T-214h). */}
+          <div className="mx-auto w-full max-w-4xl">
+            <IconRow items={EVERY_PLAN} />
           </div>
           <PricingPlans
             markets={MARKET_PRICING}

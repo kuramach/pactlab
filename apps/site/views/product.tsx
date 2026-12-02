@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import { CtaBand, PrimaryActions } from '../components/cta';
-import { FeatureGrid } from '../components/features';
-import { Flow } from '../components/flow';
+import { EvidenceChainDiagram } from '../components/diagrams';
 import { ModuleMark } from '../components/icon';
 import { PageHero, Section } from '../components/page-hero';
 import { SeeItConnected } from '../components/see-it-connected';
+import { IconRow, ScreenFigure } from '../components/visuals';
 import { site } from '../lib/i18n/catalog';
 import type { Locale } from '../lib/i18n/locales';
 import { pageMetadata } from '../lib/seo';
@@ -19,27 +19,39 @@ export function productMetadata(locale: Locale) {
 /**
  * The Product page (T-214 item 6): how Pactlab works, in four numbered steps, then the nine modules as a short list
  * linking to their pages. It absorbs the old How it works page, whose address answers a 301 here (lib/redirects.ts).
+ * Show, then say (T-214h): the evidence chain beside the promise, each step as what it looks like in the product, and the
+ * words cut to a caption.
  */
 export function ProductPage({ locale }: { locale: Locale }) {
   const { content, ui, modules } = site(locale);
   const words = ui.product;
-  const outputs = words.outputs.map((output, index) => ({ ...output, icon: OUTPUT_ICONS[index] ?? 'Handshake' }));
   return (
     <>
-      <PageHero eyebrow={words.eyebrow} title={words.title} body={words.body} locale={locale}>
+      <PageHero eyebrow={words.eyebrow} title={words.title} body={words.body} locale={locale} visual={<div className="rounded-2xl bg-white p-6"><EvidenceChainDiagram locale={locale} /></div>}>
         <PrimaryActions locale={locale} />
       </PageHero>
       <Section title={words.connect} body={content.sources.body}>
-        <FeatureGrid features={content.sources.items} />
+        <IconRow items={content.sources.items.slice(0, 5).map((item) => ({ icon: item.icon, label: item.title }))} />
       </Section>
       <Section title={words.loop} body={words.loopBody} tone="mist">
-        <Flow locale={locale} />
+        <div className="grid gap-10 lg:grid-cols-2">
+          <ScreenFigure id="finding-citation" locale={locale} />
+          <ScreenFigure id="evidence-trail" locale={locale} />
+        </div>
       </Section>
       <Section title={words.decide} body={content.principles.body} tone="navy">
-        <FeatureGrid features={content.principles.items} columns={2} tone="dark" />
+        <div className="flex flex-col gap-10">
+          <IconRow items={content.principles.items.slice(0, 4).map((item) => ({ icon: item.icon, label: item.title }))} tone="dark" />
+          <div className="max-w-3xl">
+            <ScreenFigure id="valuation-bridge" locale={locale} tone="dark" />
+          </div>
+        </div>
       </Section>
       <Section title={words.leave}>
-        <FeatureGrid features={outputs} columns={2} />
+        <div className="grid items-start gap-10 lg:grid-cols-[1fr_1.2fr]">
+          <IconRow items={words.outputs.map((output, index) => ({ icon: OUTPUT_ICONS[index] ?? 'Handshake', label: output.title }))} narrow />
+          <ScreenFigure id="confirmation-pass" locale={locale} />
+        </div>
       </Section>
       <Section id="modules" title={words.modulesTitle} body={words.modulesBody} tone="mist">
         {/* The module pages are English: their links stay unprefixed in every language. */}

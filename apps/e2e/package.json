@@ -13,7 +13,8 @@
     "flaky:history": "tsx support/flaky-history.ts",
     "test:e2e:burn-in": "playwright test --repeat-each 20 --retries 0",
     "test:e2e:remote": "playwright test --config playwright.remote.config.ts",
-    "ux:review": "playwright test --config playwright.ux-review.config.ts"
+    "ux:review": "playwright test --config playwright.ux-review.config.ts",
+    "site:screens": "playwright test --config playwright.site-screens.config.ts"
   },
   "devDependencies": {
     "@pactlab/config": "workspace:*",

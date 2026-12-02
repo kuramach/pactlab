@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { IndustriesPage, IndustryPage } from '../views/industries';
-import { INDUSTRY_SCREENS } from './content';
+import { industryScreen, screenFile } from './screens';
 import { LOCALES } from './i18n/locales';
 import { PUBLISHED_INDUSTRIES } from './industry-stories';
 import { TRY_PACKS } from './try';
@@ -45,16 +45,17 @@ describe('industry pages (T-214d, item 8)', () => {
     expect(html).toContain('href="/try/multifamily"');
   });
 
-  it('show a real product screen only where a capture exists, never an illustration in the hero', () => {
+  it('show their own product screen in the reader’s language where the walk took one, never an illustration in the hero', () => {
     for (const industry of PUBLISHED_INDUSTRIES) {
       const html = industryHtml('en', industry.slug);
       expect(html, industry.slug).not.toContain('/illustrations/');
-      const screen = INDUSTRY_SCREENS[industry.slug];
+      const screen = industryScreen(industry.slug);
       if (screen) {
-        const bytes = readFileSync(new URL(`../public${screen.src}`, import.meta.url));
-        expect(bytes.subarray(8, 12).toString('latin1')).toBe('WEBP');
-        expect(bytes.length).toBeLessThan(60_000);
-        expect(html).toContain(screen.src);
+        for (const locale of LOCALES) {
+          const src = screenFile(screen, locale, 800, 'avif');
+          expect(readFileSync(new URL(`../public${src}`, import.meta.url)).length).toBeLessThan(120_000);
+          expect(industryHtml(locale, industry.slug), `${locale} ${industry.slug}`).toContain(src);
+        }
       }
     }
   });

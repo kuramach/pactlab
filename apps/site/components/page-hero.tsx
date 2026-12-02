@@ -16,6 +16,7 @@ export function PageHero({
   children,
   action = children === undefined || children === null,
   locale = 'en',
+  visual,
 }: {
   eyebrow: string;
   title: string;
@@ -30,10 +31,12 @@ export function PageHero({
    */
   action?: boolean;
   locale?: Locale;
+  /** The page's first picture (T-214h): a product screen or a diagram beside the words, so the page shows before it says. */
+  visual?: ReactNode;
 }) {
-  return (
-    <section className="bg-navy text-white">
-      <div className="mx-auto flex max-w-6xl flex-col gap-5 px-6 py-16 md:py-20">
+  const words = (
+    <>
+
         {crumbs ? <Breadcrumbs crumbs={crumbs} tone="dark" locale={locale} /> : null}
         <p className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-indigo">
           {icon ? <Icon name={icon} className="h-4 w-4" /> : null}
@@ -47,7 +50,18 @@ export function PageHero({
             <DemoButton locale={locale} />
           </div>
         ) : null}
-      </div>
+    </>
+  );
+  return (
+    <section className="bg-navy text-white">
+      {visual ? (
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 md:py-20 lg:grid-cols-[1fr_1.1fr]">
+          <div className="flex flex-col gap-5">{words}</div>
+          <div>{visual}</div>
+        </div>
+      ) : (
+        <div className="mx-auto flex max-w-6xl flex-col gap-5 px-6 py-16 md:py-20">{words}</div>
+      )}
     </section>
   );
 }

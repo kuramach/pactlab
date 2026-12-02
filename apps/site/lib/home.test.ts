@@ -4,6 +4,7 @@ import { en } from '../messages/en/ui';
 import { ANNOUNCEMENT, BANNED_WORDS, POSITIONING, TAGLINE } from './content';
 import { stringPaths } from './i18n/localize';
 import { HOME_SCREEN } from '../views/home';
+import { SCREEN_LOCALES, screenFile } from './screens';
 
 /** Every string the home page shows, in English (meta words and the industry names excluded). */
 function homeWords(): string[] {
@@ -35,12 +36,12 @@ describe('the home page (T-214c)', () => {
     expect(count).toBeLessThanOrEqual(380);
   });
 
-  it('shows a real product screen at its own size, small enough to paint first', () => {
-    const bytes = readFileSync(new URL(`../public${HOME_SCREEN.src}`, import.meta.url));
-    // A WebP file: RIFF....WEBP.
-    expect(bytes.subarray(0, 4).toString('latin1')).toBe('RIFF');
-    expect(bytes.subarray(8, 12).toString('latin1')).toBe('WEBP');
-    expect(bytes.length).toBeLessThan(60_000);
+  it('shows a real product screen in every language, small enough to paint first on a phone', () => {
+    for (const locale of SCREEN_LOCALES) {
+      const avif = readFileSync(new URL(`../public${screenFile(HOME_SCREEN, locale, 800, 'avif')}`, import.meta.url));
+      expect(avif.subarray(4, 12).toString('latin1')).toBe('ftypavif');
+      expect(avif.length).toBeLessThan(120_000);
+    }
   });
 
   it('keeps the voice rules and claims only what ships: no customer, logo or certification', () => {
@@ -49,7 +50,7 @@ describe('the home page (T-214c)', () => {
     for (const claim of ['trusted by', 'our customers', 'soc 2', 'iso 27001', 'customers']) expect(copy).not.toContain(claim);
   });
 
-  it('has four proof facts, three doors and four steps, each in every language', () => {
+  it('has four proof facts, three doors and the four steps as a diagram, each in every language', () => {
     expect(en.home.proof).toHaveLength(4);
     expect(en.home.doors).toHaveLength(3);
     expect(en.home.steps).toHaveLength(4);

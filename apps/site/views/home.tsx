@@ -1,10 +1,13 @@
 import Link from 'next/link';
 import { DemoButton } from '../components/cta';
+import { EvidenceChainDiagram } from '../components/diagrams';
 import { LinkList, StepsDiagram } from '../components/sections';
+import { ScreenFigure } from '../components/visuals';
 import { site } from '../lib/i18n/catalog';
 import { fill } from '../lib/i18n/localize';
 import { localeHref, type Locale } from '../lib/i18n/locales';
 import { PUBLISHED_INDUSTRIES } from '../lib/industry-stories';
+import type { ScreenId } from '../lib/screens';
 import { jsonLdScript, pageMetadata, softwareApplicationJsonLd } from '../lib/seo';
 
 export const homeMetadata = (locale: Locale) => {
@@ -12,8 +15,8 @@ export const homeMetadata = (locale: Locale) => {
   return { ...pageMetadata({ description: ui.home.metaDescription, path: '/', locale }), title: { absolute: ui.home.metaTitle } };
 };
 
-/** A real product screen on synthetic data (the T-213 capture of the hotel demo), cropped, never retouched. */
-export const HOME_SCREEN = { src: '/product/hotel-finding.webp', width: 784, height: 252 } as const;
+/** The hero's screen: a real finding on a synthetic hotel deal, in the reader's language (T-214h). */
+export const HOME_SCREEN = 'finding-citation' as const satisfies ScreenId;
 
 /** Where the proof strip's facts link, in the catalog's order. */
 const PROOF_LINKS = ['/industries', '/product', '/security', '/case-studies/kroger-albertsons'] as const;
@@ -34,8 +37,9 @@ function SampleLink({ locale }: { locale: Locale }) {
 }
 
 /**
- * The home page (T-214c, items 3, 4, 9, 12): one message and a real product screen, a proof strip,
- * the audience doors, the four steps and the industries as a compact list. No carousel.
+ * The home page (T-214c, items 3, 4, 9, 12; T-214h): one message and a real product screen in the reader's language,
+ * a proof strip, the evidence chain, the audience doors, the four steps as a diagram and the industries as a compact
+ * list. No carousel.
  */
 export function HomePage({ locale }: { locale: Locale }) {
   const { ui, industries } = site(locale);
@@ -67,24 +71,7 @@ export function HomePage({ locale }: { locale: Locale }) {
               ))}
             </ul>
           </div>
-          <figure className="flex flex-col gap-3">
-            <div className="overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-xl shadow-navy/10">
-              <div aria-hidden="true" className="flex gap-1.5 bg-navy px-4 py-3">
-                <span className="h-2.5 w-2.5 rounded-full bg-white/40" />
-                <span className="h-2.5 w-2.5 rounded-full bg-white/40" />
-                <span className="h-2.5 w-2.5 rounded-full bg-white/40" />
-              </div>
-              <img
-                src={HOME_SCREEN.src}
-                alt={words.screenAlt}
-                width={HOME_SCREEN.width}
-                height={HOME_SCREEN.height}
-                fetchPriority="high"
-                className="h-auto w-full"
-              />
-            </div>
-            <figcaption className="text-sm text-slate-text">{words.screenCaption}</figcaption>
-          </figure>
+          <ScreenFigure id={HOME_SCREEN} locale={locale} priority />
         </div>
       </section>
 
@@ -104,6 +91,17 @@ export function HomePage({ locale }: { locale: Locale }) {
         </ul>
       </section>
 
+      <section aria-labelledby="chain-title" className="bg-mist">
+        <div className="mx-auto max-w-6xl px-6 py-16 md:py-20">
+          <h2 id="chain-title" className="text-3xl font-extrabold tracking-tight">
+            {words.chainTitle}
+          </h2>
+          <div className="mt-8">
+            <EvidenceChainDiagram locale={locale} />
+          </div>
+        </div>
+      </section>
+
       <section aria-labelledby="doors-title" className="bg-white">
         <div className="mx-auto max-w-6xl px-6 py-16 md:py-20">
           <h2 id="doors-title" className="text-3xl font-extrabold tracking-tight">
@@ -117,7 +115,6 @@ export function HomePage({ locale }: { locale: Locale }) {
                   className="flex h-full flex-col gap-3 rounded-2xl border border-navy/10 bg-mist p-7 transition-colors hover:border-indigo"
                 >
                   <h3 className="text-xl font-bold">{door.title}</h3>
-                  <p className="leading-relaxed text-slate-text">{door.body}</p>
                   <span className="mt-auto pt-3 text-sm font-bold text-indigo-ink">{door.link}</span>
                 </Link>
               </li>

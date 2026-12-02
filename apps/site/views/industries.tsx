@@ -4,15 +4,17 @@ import { CtaBand, DemoButton } from '../components/cta';
 import { Icon } from '../components/icon';
 import { PageHero, Section } from '../components/page-hero';
 import { ExampleFinding, FactTable, Questions } from '../components/sections';
-import { INDUSTRY_SCREENS, industryArt, industryIcon } from '../lib/content';
+import { ScreenFigure } from '../components/visuals';
+import { industryArt, industryIcon } from '../lib/content';
+import { industryScreen } from '../lib/screens';
 import { site } from '../lib/i18n/catalog';
 import { fill } from '../lib/i18n/localize';
 import { localeHref, type Locale } from '../lib/i18n/locales';
 import { faqPageJsonLd, jsonLdScript, pageMetadata, shortTitle } from '../lib/seo';
 import { findTryPack } from '../lib/try';
 
-/** At most six rows in the checks table: the industry's own checks first, then what it shares with the core. */
-const MAX_CHECKS = 6;
+/** The checks table's rows: the screen and the example carry the rest (T-214h cut it from six). */
+const MAX_CHECKS = 4;
 
 export function industriesMetadata(locale: Locale) {
   const words = site(locale).ui.industries;
@@ -84,7 +86,7 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
   const { industry, story } = found;
   const href = (path: string) => localeHref(locale, path);
   const planned = industry.status === 'PLANNED';
-  const screen = INDUSTRY_SCREENS[industry.slug];
+  const screen = industryScreen(industry.slug);
   const sample = findTryPack(industry.slug);
   const checks = [...industry.adds, ...industry.transfers].slice(0, MAX_CHECKS);
   const example = story.findings[0];
@@ -120,19 +122,7 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
               ) : null}
             </div>
           </div>
-          {screen ? (
-            <figure className="flex flex-col gap-3">
-              <div className="overflow-hidden rounded-2xl bg-white shadow-2xl shadow-black/30">
-                <div aria-hidden="true" className="flex gap-1.5 bg-mist px-4 py-3">
-                  <span className="h-2.5 w-2.5 rounded-full bg-navy/20" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-navy/20" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-navy/20" />
-                </div>
-                <img src={screen.src} alt={fill(words.screenAlt, { name: industry.name })} width={screen.width} height={screen.height} fetchPriority="high" className="h-auto w-full" />
-              </div>
-              <figcaption className="text-sm text-white/70">{words.screenCaption}</figcaption>
-            </figure>
-          ) : null}
+          {screen ? <ScreenFigure id={screen} locale={locale} tone="dark" priority name={industry.name} /> : null}
         </div>
       </section>
 

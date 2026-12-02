@@ -22,6 +22,16 @@ Publishing: `.github/workflows/site.yml`.
 - A book published in Admin → Pricing reaches the site at its next publish.
 - To build from the seeded books on purpose (no app reachable): `SITE_PRICE_BOOKS=seed`. The log says which it used.
 
+## Product screens (T-214h)
+
+The site shows real app screens on synthetic data, never mocks, one set per language (en, de, fr, ja).
+
+- **Retake them** when the product changes: `pnpm --filter @pactlab/site site:screens`. It runs the app walk on the e2e harness (`apps/e2e/site-screens/screens.capture.ts`: its own database, synthetic demo data, the fixture AI provider), framing each screen at 800 × 500 CSS px, twice the density, in every language, then encodes AVIF, WebP and PNG at 800 and 1600 px into `apps/site/public/screens/<locale>/` and writes `apps/site/lib/screens.manifest.json`. Commit both.
+- **Faster runs:** with the e2e API and web app already up on their ports, `SCREENS_REUSE=1`; `SCREENS_ONLY=hotel,rinse` retakes only those steps (the rest of the folder stays); `pnpm --filter @pactlab/site site:screens:encode` re-encodes the last walk without taking anything.
+- **A page uses a screen only once the walk has it**: `apps/site/lib/screens.test.ts` fails a page that names a screen missing in any language, a callout count that differs from the caption's, or a page over 600 KB of images at first load on a phone.
+- **Not every screen is translated by the app:** the Rinse window is English only, so every language shows the English window; data on the screens is synthetic and English (names, finding titles).
+- **The patterns** that frame them (screen + caption, diagrams, icon row, before/after, big number) are in `docs/ui-patterns.md`.
+
 ## Edge functions (T-171)
 
 - **Moved pages (T-214b):** the viewer request answers a permanent 301 from an
