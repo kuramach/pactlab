@@ -43,7 +43,8 @@ describe('synthetic decision-loop seed', () => {
       },
     });
     report = await seedDemo(app, db.prisma);
-  }, 180_000);
+  // Seeds every pack's demo, which grows with each pack; on a busy runner it passed 180 s (2026-12-02).
+  }, process.env['CI'] || process.env['PACTLAB_BUSY_HOST'] ? 600_000 : 180_000);
 
   afterAll(async () => {
     await app?.close();
