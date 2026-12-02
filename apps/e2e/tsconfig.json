@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "types": ["node"] },
-  "include": ["specs", "support", "ux-review", "*.ts"]
+  "include": ["specs", "support", "ux-review", "site-screens", "*.ts"]
 }

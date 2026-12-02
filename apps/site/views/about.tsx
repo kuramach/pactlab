@@ -13,12 +13,23 @@ export function aboutMetadata(locale: Locale) {
   return pageMetadata({ title: ui.about.metaTitle, description: ui.about.metaDescription, path: '/about', locale });
 }
 
+/** The page's picture leads (T-214h): the coin the name comes from, beside the story's first line. */
+function FidesCoin({ locale }: { locale: Locale }) {
+  const { ui } = site(locale);
+  return (
+    <figure className="flex flex-col items-center gap-4">
+      <img src="/illustrations/fides-coin.svg" alt={ui.home.coinAlt} width={480} height={480} fetchPriority="high" className="mx-auto h-auto w-full max-w-xs rounded-full bg-white/95 p-4" />
+      <figcaption className="text-center text-sm text-white/75">{ui.about.coinCaption}</figcaption>
+    </figure>
+  );
+}
+
 export function AboutPage({ locale }: { locale: Locale }) {
   const { content, ui } = site(locale);
   const { nameStory } = content;
   return (
     <>
-      <PageHero eyebrow={ui.about.eyebrow} title={nameStory.title} body={nameStory.teaser} icon="Handshake" locale={locale} />
+      <PageHero eyebrow={ui.about.eyebrow} title={nameStory.title} body={nameStory.teaser} icon="Handshake" locale={locale} visual={<FidesCoin locale={locale} />} />
       <section className="bg-mist">
         <ul className="mx-auto grid max-w-6xl gap-5 px-6 py-20 md:grid-cols-3">
           {content.aboutPages.map((page) => (
@@ -47,17 +58,20 @@ export function storyMetadata(locale: Locale) {
 
 /** Where the name comes from: the Roman pact, the clasped hands of Fides, and the lab that tests the promise. */
 export function StoryPage({ locale }: { locale: Locale }) {
-  const { content, ui } = site(locale);
+  const { content } = site(locale);
   const { nameStory } = content;
   return (
     <>
-      <PageHero eyebrow={nameStory.eyebrow} title={nameStory.title} body={nameStory.teaser} icon="Handshake" locale={locale} />
+      <PageHero
+        eyebrow={nameStory.eyebrow}
+        title={nameStory.title}
+        body={nameStory.teaser}
+        icon="Handshake"
+        locale={locale}
+        visual={<FidesCoin locale={locale} />}
+      />
       <section className="bg-white">
-        <div className="mx-auto grid max-w-6xl gap-14 px-6 py-20 md:grid-cols-[1fr_1.3fr]">
-          <div className="md:sticky md:top-28 md:self-start">
-            <img src="/illustrations/fides-coin.svg" alt={ui.home.coinAlt} width={480} height={480} className="mx-auto h-auto w-full max-w-sm" />
-            <p className="mt-6 text-center text-sm text-slate-text">{ui.about.coinCaption}</p>
-          </div>
+        <div className="mx-auto max-w-3xl px-6 py-20">
           <ol className="relative flex flex-col gap-12 border-l-2 border-indigo/30 pl-8">
             {nameStory.chapters.map((chapter, index) => (
               <li key={chapter.title} className="relative">

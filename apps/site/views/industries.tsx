@@ -3,7 +3,9 @@ import { Breadcrumbs } from '../components/breadcrumbs';
 import { CtaBand, PilotButton } from '../components/cta';
 import { Icon } from '../components/icon';
 import { PageHero, Section } from '../components/page-hero';
-import { INDUSTRY_SCREENS, industryArt, industryIcon } from '../lib/content';
+import { industryArt, industryIcon } from '../lib/content';
+import { industryScreen } from '../lib/screens';
+import { BeforeAfter, ScreenFigure } from '../components/visuals';
 import { site } from '../lib/i18n/catalog';
 import { fill } from '../lib/i18n/localize';
 import { localeHref, type Locale } from '../lib/i18n/locales';
@@ -11,7 +13,8 @@ import { faqPageJsonLd, jsonLdScript, pageMetadata, shortTitle } from '../lib/se
 import { findTryPack } from '../lib/try';
 
 /** At most six rows in the checks table: the industry's own checks first, then what it shares with the core. */
-const MAX_CHECKS = 6;
+/** The checks table's rows: the screen and the example carry the rest (T-214h cut it from six). */
+const MAX_CHECKS = 4;
 
 export function industriesMetadata(locale: Locale) {
   const words = site(locale).ui.industries;
@@ -83,7 +86,7 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
   const { industry, story } = found;
   const href = (path: string) => localeHref(locale, path);
   const planned = industry.status === 'PLANNED';
-  const screen = INDUSTRY_SCREENS[industry.slug];
+  const screen = industryScreen(industry.slug);
   const sample = findTryPack(industry.slug);
   const checks = [...industry.adds, ...industry.transfers].slice(0, MAX_CHECKS);
   const example = story.findings[0];
@@ -119,19 +122,7 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
               ) : null}
             </div>
           </div>
-          {screen ? (
-            <figure className="flex flex-col gap-3">
-              <div className="overflow-hidden rounded-2xl bg-white shadow-2xl shadow-black/30">
-                <div aria-hidden="true" className="flex gap-1.5 bg-mist px-4 py-3">
-                  <span className="h-2.5 w-2.5 rounded-full bg-navy/20" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-navy/20" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-navy/20" />
-                </div>
-                <img src={screen.src} alt={fill(words.screenAlt, { name: industry.name })} width={screen.width} height={screen.height} fetchPriority="high" className="h-auto w-full" />
-              </div>
-              <figcaption className="text-sm text-white/70">{words.screenCaption}</figcaption>
-            </figure>
-          ) : null}
+          {screen ? <ScreenFigure id={screen} locale={locale} tone="dark" priority name={industry.name} /> : null}
         </div>
       </section>
 
@@ -173,27 +164,13 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
 
       {example ? (
         <Section title={words.exampleTitle} body={words.exampleBody} tone="navy">
-          <article className="flex max-w-3xl flex-col gap-4 rounded-2xl bg-white p-6 text-navy md:p-8">
-            <div className="flex items-center justify-between gap-3">
-              <span className={`rounded-full px-3 py-1 text-xs font-bold ${example.severity === 'High' ? 'bg-navy text-white' : 'bg-indigo/15 text-indigo-ink'}`}>
-                {words.severityLabel[example.severity]}
-              </span>
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-text">{words.example}</span>
-            </div>
-            <h3 className="text-xl font-bold leading-snug">{example.title}</h3>
-            <dl className="grid gap-3 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-6">
-              <dt className="flex items-center gap-2 font-semibold">
-                <Icon name="Link2" className="h-4 w-4 text-indigo-ink" />
-                {words.restsOn}
-              </dt>
-              <dd className="text-slate-text">{example.evidence}</dd>
-              <dt className="flex items-center gap-2 font-semibold">
-                <Icon name="Handshake" className="h-4 w-4 text-indigo-ink" />
-                {words.becomes}
-              </dt>
-              <dd className="text-slate-text">{example.term}</dd>
-            </dl>
-          </article>
+          <div className="flex flex-col gap-4">
+            <h3 className="flex flex-wrap items-center gap-3 text-xl font-bold leading-snug">
+              <span className={`rounded-full px-3 py-1 text-xs font-bold ${example.severity === 'High' ? 'bg-white text-navy' : 'bg-indigo/25 text-white'}`}>{words.severityLabel[example.severity]}</span>
+              {example.title}
+            </h3>
+            <BeforeAfter before={{ label: words.restsOn, icon: 'Link2', text: example.evidence }} after={{ label: words.becomes, icon: 'Handshake', text: example.term }} />
+          </div>
         </Section>
       ) : null}
 

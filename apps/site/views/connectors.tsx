@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { ConnectorList } from '../components/connector-list';
 import { CtaBand } from '../components/cta';
-import { FeatureGrid } from '../components/features';
+import { TrustLadderDiagram } from '../components/diagrams';
 import { IconTile } from '../components/icon';
 import { PageHero, Section } from '../components/page-hero';
+import { IconRow, ScreenFigure } from '../components/visuals';
+import { hasScreen } from '../lib/screens';
 import { connectorGroups } from '../lib/connectors';
 import { site } from '../lib/i18n/catalog';
 import { localeHref, type Locale } from '../lib/i18n/locales';
@@ -40,16 +42,18 @@ export function connectorsItemList(locale: Locale) {
 export function ConnectorsPage({ locale }: { locale: Locale }) {
   const { content, ui } = site(locale);
   const words = ui.connectors;
-  const withIcons = <T extends { title: string; body: string }>(items: readonly T[], icons: readonly IconName[]) => items.map((item, index) => ({ ...item, icon: icons[index] ?? 'FileCheck' }));
+  const withIcons = (items: readonly { title: string }[], icons: readonly IconName[]) => items.map((item, index) => ({ label: item.title, icon: icons[index] ?? 'FileCheck' }));
   return (
     <>
-      <PageHero eyebrow={words.eyebrow} title={words.title} body={words.body} icon="Plug" locale={locale} />
-      <Section title={words.whatTitle} body={words.whatBody} />
+      <PageHero eyebrow={words.eyebrow} title={words.title} body={words.body} icon="Plug" locale={locale} visual={hasScreen('rent-roll') ? <ScreenFigure id="rent-roll" locale={locale} tone="dark" priority /> : undefined} />
+      <Section title={words.whatTitle} body={words.whatBody}>
+        <TrustLadderDiagram locale={locale} />
+      </Section>
       <Section title={words.sellerTitle} tone="mist">
-        <FeatureGrid features={withIcons(words.seller, SELLER_ICONS)} columns={2} />
+        <IconRow items={withIcons(words.seller, SELLER_ICONS)} />
       </Section>
       <Section title={words.buyerTitle}>
-        <FeatureGrid features={withIcons(words.buyer, BUYER_ICONS)} />
+        <IconRow items={withIcons(words.buyer, BUYER_ICONS)} />
       </Section>
       <Section title={words.flowTitle} body={words.flowBody} tone="mist">
         <ol className="grid gap-4 md:grid-cols-5">

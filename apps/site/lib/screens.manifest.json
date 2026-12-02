@@ -1,0 +1,1992 @@
+{
+  "finding-citation": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.157
+        ],
+        [
+          0.116,
+          0.752
+        ],
+        [
+          0.573,
+          0.091
+        ]
+      ],
+      "path": "/deals/:id/findings/:id",
+      "capturedAt": "2026-12-02T04:42:35.659Z",
+      "bytes": {
+        "avif-800": 21039,
+        "webp-800": 30554,
+        "png-800": 36249,
+        "avif-1600": 42846,
+        "webp-1600": 73630
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.156
+        ],
+        [
+          0.124,
+          0.751
+        ],
+        [
+          0.67,
+          0.09
+        ]
+      ],
+      "path": "/deals/:id/findings/:id",
+      "capturedAt": "2026-12-02T04:42:35.917Z",
+      "bytes": {
+        "avif-800": 23458,
+        "webp-800": 34542,
+        "png-800": 40643,
+        "avif-1600": 48808,
+        "webp-1600": 85938
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.156
+        ],
+        [
+          0.151,
+          0.751
+        ],
+        [
+          0.622,
+          0.09
+        ]
+      ],
+      "path": "/deals/:id/findings/:id",
+      "capturedAt": "2026-12-02T04:42:36.176Z",
+      "bytes": {
+        "avif-800": 22918,
+        "webp-800": 33390,
+        "png-800": 38683,
+        "avif-1600": 47169,
+        "webp-1600": 82132
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.157
+        ],
+        [
+          0.125,
+          0.752
+        ],
+        [
+          0.522,
+          0.091
+        ]
+      ],
+      "path": "/deals/:id/findings/:id",
+      "capturedAt": "2026-12-02T04:42:36.455Z",
+      "bytes": {
+        "avif-800": 21034,
+        "webp-800": 32124,
+        "png-800": 38835,
+        "avif-1600": 44570,
+        "webp-1600": 75764
+      }
+    }
+  },
+  "evidence-trail": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.229
+        ],
+        [
+          0.125,
+          0.661
+        ],
+        [
+          0.125,
+          0.805
+        ]
+      ],
+      "path": "/deals/:id/evidence/:id?from=%2Fdeals%2F:id%2Ffindings%2F:id",
+      "capturedAt": "2026-12-02T04:42:36.950Z",
+      "bytes": {
+        "avif-800": 14943,
+        "webp-800": 21974,
+        "png-800": 26196,
+        "avif-1600": 30158,
+        "webp-1600": 51726
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.228
+        ],
+        [
+          0.125,
+          0.66
+        ],
+        [
+          0.125,
+          0.804
+        ]
+      ],
+      "path": "/deals/:id/evidence/:id?from=%2Fdeals%2F:id%2Ffindings%2F:id",
+      "capturedAt": "2026-12-02T04:42:37.195Z",
+      "bytes": {
+        "avif-800": 14975,
+        "webp-800": 21798,
+        "png-800": 26835,
+        "avif-1600": 29825,
+        "webp-1600": 51544
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.228
+        ],
+        [
+          0.125,
+          0.66
+        ],
+        [
+          0.125,
+          0.804
+        ]
+      ],
+      "path": "/deals/:id/evidence/:id?from=%2Fdeals%2F:id%2Ffindings%2F:id",
+      "capturedAt": "2026-12-02T04:42:37.442Z",
+      "bytes": {
+        "avif-800": 15161,
+        "webp-800": 22146,
+        "png-800": 27061,
+        "avif-1600": 30560,
+        "webp-1600": 52190
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.229
+        ],
+        [
+          0.125,
+          0.661
+        ],
+        [
+          0.125,
+          0.805
+        ]
+      ],
+      "path": "/deals/:id/evidence/:id?from=%2Fdeals%2F:id%2Ffindings%2F:id",
+      "capturedAt": "2026-12-02T04:42:37.672Z",
+      "bytes": {
+        "avif-800": 14811,
+        "webp-800": 21456,
+        "png-800": 25916,
+        "avif-1600": 29595,
+        "webp-1600": 50708
+      }
+    }
+  },
+  "valuation-bridge": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.181
+        ],
+        [
+          0.125,
+          0.517
+        ]
+      ],
+      "path": "/deals/:id/valuation",
+      "capturedAt": "2026-12-02T04:09:26.816Z",
+      "bytes": {
+        "avif-800": 11530,
+        "webp-800": 14694,
+        "png-800": 20758,
+        "avif-1600": 21800,
+        "webp-1600": 35710
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.18
+        ],
+        [
+          0.125,
+          0.516
+        ]
+      ],
+      "path": "/deals/:id/valuation",
+      "capturedAt": "2026-12-02T04:09:27.174Z",
+      "bytes": {
+        "avif-800": 12043,
+        "webp-800": 15372,
+        "png-800": 20493,
+        "avif-1600": 22491,
+        "webp-1600": 37276
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.18
+        ],
+        [
+          0.125,
+          0.516
+        ]
+      ],
+      "path": "/deals/:id/valuation",
+      "capturedAt": "2026-12-02T04:09:27.512Z",
+      "bytes": {
+        "avif-800": 12000,
+        "webp-800": 15500,
+        "png-800": 21462,
+        "avif-1600": 23041,
+        "webp-1600": 37580
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.181
+        ],
+        [
+          0.125,
+          0.517
+        ]
+      ],
+      "path": "/deals/:id/valuation",
+      "capturedAt": "2026-12-02T04:09:27.883Z",
+      "bytes": {
+        "avif-800": 11397,
+        "webp-800": 14248,
+        "png-800": 20393,
+        "avif-1600": 22169,
+        "webp-1600": 35618
+      }
+    }
+  },
+  "trust-badge": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.451,
+          0.221
+        ],
+        [
+          0.125,
+          0.415
+        ]
+      ],
+      "path": "/deals/:id/sources/verified",
+      "capturedAt": "2026-12-02T04:12:24.707Z",
+      "bytes": {
+        "avif-800": 30163,
+        "webp-800": 48372,
+        "png-800": 43946,
+        "avif-1600": 69135,
+        "webp-1600": 120646
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.452,
+          0.223
+        ],
+        [
+          0.125,
+          0.417
+        ]
+      ],
+      "path": "/deals/:id/sources/verified",
+      "capturedAt": "2026-12-02T04:12:24.976Z",
+      "bytes": {
+        "avif-800": 31917,
+        "webp-800": 51072,
+        "png-800": 47751,
+        "avif-1600": 72732,
+        "webp-1600": 126974
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.458,
+          0.221
+        ],
+        [
+          0.125,
+          0.415
+        ]
+      ],
+      "path": "/deals/:id/sources/verified",
+      "capturedAt": "2026-12-02T04:12:25.246Z",
+      "bytes": {
+        "avif-800": 32488,
+        "webp-800": 51262,
+        "png-800": 46003,
+        "avif-1600": 73694,
+        "webp-1600": 128132
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.46,
+          0.223
+        ],
+        [
+          0.125,
+          0.417
+        ]
+      ],
+      "path": "/deals/:id/sources/verified",
+      "capturedAt": "2026-12-02T04:12:25.523Z",
+      "bytes": {
+        "avif-800": 29781,
+        "webp-800": 46510,
+        "png-800": 39337,
+        "avif-1600": 68428,
+        "webp-1600": 118462
+      }
+    }
+  },
+  "rent-roll": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.384,
+          0.062
+        ],
+        [
+          0.125,
+          0.232
+        ]
+      ],
+      "path": "/deals/:id/sources/verified",
+      "capturedAt": "2026-12-02T04:53:13.982Z",
+      "bytes": {
+        "avif-800": 27327,
+        "webp-800": 41948,
+        "png-800": 44383,
+        "avif-1600": 63685,
+        "webp-1600": 103662
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.385,
+          0.062
+        ],
+        [
+          0.125,
+          0.232
+        ]
+      ],
+      "path": "/deals/:id/sources/verified",
+      "capturedAt": "2026-12-02T04:53:14.274Z",
+      "bytes": {
+        "avif-800": 28033,
+        "webp-800": 43112,
+        "png-800": 46045,
+        "avif-1600": 64268,
+        "webp-1600": 106350
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.391,
+          0.062
+        ],
+        [
+          0.125,
+          0.232
+        ]
+      ],
+      "path": "/deals/:id/sources/verified",
+      "capturedAt": "2026-12-02T04:53:14.558Z",
+      "bytes": {
+        "avif-800": 29699,
+        "webp-800": 45350,
+        "png-800": 47314,
+        "avif-1600": 68315,
+        "webp-1600": 112526
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.393,
+          0.062
+        ],
+        [
+          0.125,
+          0.232
+        ]
+      ],
+      "path": "/deals/:id/sources/verified",
+      "capturedAt": "2026-12-02T04:53:14.856Z",
+      "bytes": {
+        "avif-800": 25329,
+        "webp-800": 38384,
+        "png-800": 44737,
+        "avif-1600": 60129,
+        "webp-1600": 94564
+      }
+    }
+  },
+  "forensics": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.175,
+          0.179
+        ],
+        [
+          0.175,
+          0.301
+        ]
+      ],
+      "path": "/deals/:id/findings",
+      "capturedAt": "2026-12-02T04:53:16.750Z",
+      "bytes": {
+        "avif-800": 24245,
+        "webp-800": 39258,
+        "png-800": 50607,
+        "avif-1600": 53580,
+        "webp-1600": 99158
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.175,
+          0.199
+        ],
+        [
+          0.175,
+          0.401
+        ]
+      ],
+      "path": "/deals/:id/findings",
+      "capturedAt": "2026-12-02T04:53:17.076Z",
+      "bytes": {
+        "avif-800": 19989,
+        "webp-800": 30684,
+        "png-800": 39333,
+        "avif-1600": 40121,
+        "webp-1600": 75566
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.175,
+          0.179
+        ],
+        [
+          0.175,
+          0.341
+        ]
+      ],
+      "path": "/deals/:id/findings",
+      "capturedAt": "2026-12-02T04:53:17.384Z",
+      "bytes": {
+        "avif-800": 23326,
+        "webp-800": 35666,
+        "png-800": 46210,
+        "avif-1600": 50160,
+        "webp-1600": 90744
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.175,
+          0.199
+        ],
+        [
+          0.175,
+          0.361
+        ]
+      ],
+      "path": "/deals/:id/findings",
+      "capturedAt": "2026-12-02T04:53:17.740Z",
+      "bytes": {
+        "avif-800": 22052,
+        "webp-800": 33316,
+        "png-800": 45600,
+        "avif-1600": 48050,
+        "webp-1600": 85340
+      }
+    }
+  },
+  "disclosure-before-nda": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.062
+        ],
+        [
+          0.125,
+          0.192
+        ]
+      ],
+      "path": "/deals/:id/sources/verified?source=:id",
+      "capturedAt": "2026-12-02T04:53:15.443Z",
+      "bytes": {
+        "avif-800": 16033,
+        "webp-800": 22028,
+        "png-800": 25148,
+        "avif-1600": 33980,
+        "webp-1600": 55680
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.062
+        ],
+        [
+          0.125,
+          0.192
+        ]
+      ],
+      "path": "/deals/:id/sources/verified?source=:id",
+      "capturedAt": "2026-12-02T04:53:15.719Z",
+      "bytes": {
+        "avif-800": 16602,
+        "webp-800": 23526,
+        "png-800": 26429,
+        "avif-1600": 35489,
+        "webp-1600": 58020
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.062
+        ],
+        [
+          0.125,
+          0.192
+        ]
+      ],
+      "path": "/deals/:id/sources/verified?source=:id",
+      "capturedAt": "2026-12-02T04:53:16.005Z",
+      "bytes": {
+        "avif-800": 17504,
+        "webp-800": 24308,
+        "png-800": 27037,
+        "avif-1600": 37754,
+        "webp-1600": 60822
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.062
+        ],
+        [
+          0.125,
+          0.192
+        ]
+      ],
+      "path": "/deals/:id/sources/verified?source=:id",
+      "capturedAt": "2026-12-02T04:53:16.281Z",
+      "bytes": {
+        "avif-800": 14618,
+        "webp-800": 19940,
+        "png-800": 26131,
+        "avif-1600": 31487,
+        "webp-1600": 50318
+      }
+    }
+  },
+  "disclosure-after-nda": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.062
+        ],
+        [
+          0.125,
+          0.576
+        ]
+      ],
+      "path": "/deals/:id/sources/verified?source=:id",
+      "capturedAt": "2026-12-02T04:53:18.422Z",
+      "bytes": {
+        "avif-800": 12736,
+        "webp-800": 18132,
+        "png-800": 21081,
+        "avif-1600": 28048,
+        "webp-1600": 45040
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.062
+        ],
+        [
+          0.125,
+          0.576
+        ]
+      ],
+      "path": "/deals/:id/sources/verified?source=:id",
+      "capturedAt": "2026-12-02T04:53:18.705Z",
+      "bytes": {
+        "avif-800": 13877,
+        "webp-800": 19922,
+        "png-800": 22493,
+        "avif-1600": 29665,
+        "webp-1600": 48590
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.062
+        ],
+        [
+          0.125,
+          0.576
+        ]
+      ],
+      "path": "/deals/:id/sources/verified?source=:id",
+      "capturedAt": "2026-12-02T04:53:19.013Z",
+      "bytes": {
+        "avif-800": 12750,
+        "webp-800": 18138,
+        "png-800": 20545,
+        "avif-1600": 27734,
+        "webp-1600": 44462
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.062
+        ],
+        [
+          0.125,
+          0.576
+        ]
+      ],
+      "path": "/deals/:id/sources/verified?source=:id",
+      "capturedAt": "2026-12-02T04:53:19.314Z",
+      "bytes": {
+        "avif-800": 12635,
+        "webp-800": 17526,
+        "png-800": 21330,
+        "avif-1600": 26257,
+        "webp-1600": 44010
+      }
+    }
+  },
+  "rinse-window": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.189,
+          0.08
+        ],
+        [
+          0.133,
+          0.38
+        ]
+      ],
+      "path": "(Pactlab Rinse, first open)",
+      "capturedAt": "2026-12-02T04:56:13.967Z",
+      "bytes": {
+        "avif-800": 9870,
+        "webp-800": 14738,
+        "png-800": 19205,
+        "avif-1600": 18009,
+        "webp-1600": 35736
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.189,
+          0.08
+        ],
+        [
+          0.133,
+          0.38
+        ]
+      ],
+      "path": "(Pactlab Rinse, first open)",
+      "capturedAt": "2026-12-02T04:56:13.967Z",
+      "bytes": {
+        "avif-800": 9870,
+        "webp-800": 14738,
+        "png-800": 19205,
+        "avif-1600": 18009,
+        "webp-1600": 35736
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.189,
+          0.08
+        ],
+        [
+          0.133,
+          0.38
+        ]
+      ],
+      "path": "(Pactlab Rinse, first open)",
+      "capturedAt": "2026-12-02T04:56:13.967Z",
+      "bytes": {
+        "avif-800": 9870,
+        "webp-800": 14738,
+        "png-800": 19205,
+        "avif-1600": 18009,
+        "webp-1600": 35736
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.189,
+          0.08
+        ],
+        [
+          0.133,
+          0.38
+        ]
+      ],
+      "path": "(Pactlab Rinse, first open)",
+      "capturedAt": "2026-12-02T04:56:13.967Z",
+      "bytes": {
+        "avif-800": 9870,
+        "webp-800": 14738,
+        "png-800": 19205,
+        "avif-1600": 18009,
+        "webp-1600": 35736
+      }
+    }
+  },
+  "confirmation-pass": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.061
+        ],
+        [
+          0.125,
+          0.637
+        ]
+      ],
+      "path": "/deals/:id/confirmation",
+      "capturedAt": "2026-12-02T04:09:01.982Z",
+      "bytes": {
+        "avif-800": 16148,
+        "webp-800": 23752,
+        "png-800": 27769,
+        "avif-1600": 35899,
+        "webp-1600": 58380
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.676
+        ]
+      ],
+      "path": "/deals/:id/confirmation",
+      "capturedAt": "2026-12-02T04:09:02.237Z",
+      "bytes": {
+        "avif-800": 19905,
+        "webp-800": 28396,
+        "png-800": 32081,
+        "avif-1600": 42378,
+        "webp-1600": 69466
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.676
+        ]
+      ],
+      "path": "/deals/:id/confirmation",
+      "capturedAt": "2026-12-02T04:09:02.491Z",
+      "bytes": {
+        "avif-800": 20023,
+        "webp-800": 27588,
+        "png-800": 30769,
+        "avif-1600": 40121,
+        "webp-1600": 68770
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.061
+        ],
+        [
+          0.125,
+          0.637
+        ]
+      ],
+      "path": "/deals/:id/confirmation",
+      "capturedAt": "2026-12-02T04:09:02.762Z",
+      "bytes": {
+        "avif-800": 17809,
+        "webp-800": 25100,
+        "png-800": 31642,
+        "avif-1600": 41060,
+        "webp-1600": 62024
+      }
+    }
+  },
+  "excel-export": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.845,
+          0.073
+        ]
+      ],
+      "path": "/deals/:id/valuation",
+      "capturedAt": "2026-12-02T04:09:28.418Z",
+      "bytes": {
+        "avif-800": 9360,
+        "webp-800": 12788,
+        "png-800": 16468,
+        "avif-1600": 16309,
+        "webp-1600": 29700
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.796,
+          0.072
+        ]
+      ],
+      "path": "/deals/:id/valuation",
+      "capturedAt": "2026-12-02T04:09:28.761Z",
+      "bytes": {
+        "avif-800": 10560,
+        "webp-800": 14688,
+        "png-800": 18743,
+        "avif-1600": 18325,
+        "webp-1600": 33322
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.827,
+          0.072
+        ]
+      ],
+      "path": "/deals/:id/valuation",
+      "capturedAt": "2026-12-02T04:09:29.109Z",
+      "bytes": {
+        "avif-800": 10820,
+        "webp-800": 14756,
+        "png-800": 19452,
+        "avif-1600": 19157,
+        "webp-1600": 34524
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.841,
+          0.073
+        ]
+      ],
+      "path": "/deals/:id/valuation",
+      "capturedAt": "2026-12-02T04:09:29.429Z",
+      "bytes": {
+        "avif-800": 9296,
+        "webp-800": 12412,
+        "png-800": 16535,
+        "avif-1600": 16584,
+        "webp-1600": 29220
+      }
+    }
+  },
+  "industry-hotels": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.061
+        ],
+        [
+          0.125,
+          0.229
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:42:38.099Z",
+      "bytes": {
+        "avif-800": 23455,
+        "webp-800": 33744,
+        "png-800": 37863,
+        "avif-1600": 47136,
+        "webp-1600": 80948
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:42:38.343Z",
+      "bytes": {
+        "avif-800": 23501,
+        "webp-800": 34574,
+        "png-800": 38587,
+        "avif-1600": 48368,
+        "webp-1600": 83350
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:42:38.616Z",
+      "bytes": {
+        "avif-800": 24123,
+        "webp-800": 35248,
+        "png-800": 39030,
+        "avif-1600": 49845,
+        "webp-1600": 85240
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.061
+        ],
+        [
+          0.125,
+          0.229
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:42:38.901Z",
+      "bytes": {
+        "avif-800": 23350,
+        "webp-800": 33984,
+        "png-800": 38833,
+        "avif-1600": 47716,
+        "webp-1600": 81496
+      }
+    }
+  },
+  "industry-fintech": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.061
+        ],
+        [
+          0.125,
+          0.229
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:24.880Z",
+      "bytes": {
+        "avif-800": 24336,
+        "webp-800": 35820,
+        "png-800": 41241,
+        "avif-1600": 49400,
+        "webp-1600": 84580
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:25.172Z",
+      "bytes": {
+        "avif-800": 25119,
+        "webp-800": 36962,
+        "png-800": 41798,
+        "avif-1600": 50856,
+        "webp-1600": 87178
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:25.432Z",
+      "bytes": {
+        "avif-800": 26040,
+        "webp-800": 37868,
+        "png-800": 42433,
+        "avif-1600": 52427,
+        "webp-1600": 90244
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.061
+        ],
+        [
+          0.125,
+          0.229
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:25.708Z",
+      "bytes": {
+        "avif-800": 24916,
+        "webp-800": 35986,
+        "png-800": 42236,
+        "avif-1600": 49529,
+        "webp-1600": 84830
+      }
+    }
+  },
+  "industry-healthcare": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:27.306Z",
+      "bytes": {
+        "avif-800": 21084,
+        "webp-800": 28478,
+        "png-800": 30446,
+        "avif-1600": 41814,
+        "webp-1600": 69132
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:27.559Z",
+      "bytes": {
+        "avif-800": 21127,
+        "webp-800": 28510,
+        "png-800": 29892,
+        "avif-1600": 41641,
+        "webp-1600": 69816
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:27.811Z",
+      "bytes": {
+        "avif-800": 21396,
+        "webp-800": 28996,
+        "png-800": 29944,
+        "avif-1600": 42404,
+        "webp-1600": 70620
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.061
+        ],
+        [
+          0.125,
+          0.229
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:28.045Z",
+      "bytes": {
+        "avif-800": 20909,
+        "webp-800": 27712,
+        "png-800": 30047,
+        "avif-1600": 41276,
+        "webp-1600": 68580
+      }
+    }
+  },
+  "industry-small-clinics": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.061
+        ],
+        [
+          0.125,
+          0.229
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:30.282Z",
+      "bytes": {
+        "avif-800": 23513,
+        "webp-800": 32040,
+        "png-800": 32520,
+        "avif-1600": 47497,
+        "webp-1600": 77530
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:30.529Z",
+      "bytes": {
+        "avif-800": 23995,
+        "webp-800": 32536,
+        "png-800": 33358,
+        "avif-1600": 48018,
+        "webp-1600": 79336
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:30.782Z",
+      "bytes": {
+        "avif-800": 24260,
+        "webp-800": 33002,
+        "png-800": 33768,
+        "avif-1600": 48985,
+        "webp-1600": 80752
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.061
+        ],
+        [
+          0.125,
+          0.229
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:31.040Z",
+      "bytes": {
+        "avif-800": 23663,
+        "webp-800": 31394,
+        "png-800": 33648,
+        "avif-1600": 46587,
+        "webp-1600": 77056
+      }
+    }
+  },
+  "industry-hospitals": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.061
+        ],
+        [
+          0.125,
+          0.229
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:33.238Z",
+      "bytes": {
+        "avif-800": 22462,
+        "webp-800": 32002,
+        "png-800": 33853,
+        "avif-1600": 46418,
+        "webp-1600": 77388
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:33.496Z",
+      "bytes": {
+        "avif-800": 23095,
+        "webp-800": 32488,
+        "png-800": 33954,
+        "avif-1600": 47351,
+        "webp-1600": 78666
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:33.768Z",
+      "bytes": {
+        "avif-800": 23163,
+        "webp-800": 32868,
+        "png-800": 34003,
+        "avif-1600": 47974,
+        "webp-1600": 79462
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.061
+        ],
+        [
+          0.125,
+          0.229
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:34.029Z",
+      "bytes": {
+        "avif-800": 22750,
+        "webp-800": 31652,
+        "png-800": 34605,
+        "avif-1600": 47117,
+        "webp-1600": 77690
+      }
+    }
+  },
+  "industry-commercial-property": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.061
+        ],
+        [
+          0.125,
+          0.229
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:35.632Z",
+      "bytes": {
+        "avif-800": 19984,
+        "webp-800": 28922,
+        "png-800": 31978,
+        "avif-1600": 39671,
+        "webp-1600": 67844
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:35.889Z",
+      "bytes": {
+        "avif-800": 20622,
+        "webp-800": 29988,
+        "png-800": 33171,
+        "avif-1600": 41241,
+        "webp-1600": 71018
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:36.138Z",
+      "bytes": {
+        "avif-800": 21170,
+        "webp-800": 30052,
+        "png-800": 32742,
+        "avif-1600": 42602,
+        "webp-1600": 71042
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.061
+        ],
+        [
+          0.125,
+          0.229
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:36.392Z",
+      "bytes": {
+        "avif-800": 20251,
+        "webp-800": 28664,
+        "png-800": 33286,
+        "avif-1600": 39548,
+        "webp-1600": 68214
+      }
+    }
+  },
+  "industry-telecom-media": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:38.062Z",
+      "bytes": {
+        "avif-800": 18924,
+        "webp-800": 26416,
+        "png-800": 27704,
+        "avif-1600": 40322,
+        "webp-1600": 65392
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:38.313Z",
+      "bytes": {
+        "avif-800": 19281,
+        "webp-800": 26852,
+        "png-800": 27933,
+        "avif-1600": 40845,
+        "webp-1600": 66552
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:38.585Z",
+      "bytes": {
+        "avif-800": 19378,
+        "webp-800": 26596,
+        "png-800": 28339,
+        "avif-1600": 40425,
+        "webp-1600": 66368
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.061
+        ],
+        [
+          0.125,
+          0.229
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:38.835Z",
+      "bytes": {
+        "avif-800": 19118,
+        "webp-800": 25938,
+        "png-800": 28299,
+        "avif-1600": 40310,
+        "webp-1600": 65672
+      }
+    }
+  },
+  "industry-professional-services": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.061
+        ],
+        [
+          0.125,
+          0.229
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:41.069Z",
+      "bytes": {
+        "avif-800": 19503,
+        "webp-800": 27492,
+        "png-800": 29099,
+        "avif-1600": 41317,
+        "webp-1600": 66546
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:41.325Z",
+      "bytes": {
+        "avif-800": 19727,
+        "webp-800": 28032,
+        "png-800": 28938,
+        "avif-1600": 42003,
+        "webp-1600": 67766
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:41.583Z",
+      "bytes": {
+        "avif-800": 19468,
+        "webp-800": 27212,
+        "png-800": 28656,
+        "avif-1600": 39885,
+        "webp-1600": 66620
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.061
+        ],
+        [
+          0.125,
+          0.229
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:41.837Z",
+      "bytes": {
+        "avif-800": 19705,
+        "webp-800": 26984,
+        "png-800": 30393,
+        "avif-1600": 41334,
+        "webp-1600": 66660
+      }
+    }
+  },
+  "industry-pharma-biotech": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:43.388Z",
+      "bytes": {
+        "avif-800": 18482,
+        "webp-800": 26924,
+        "png-800": 31004,
+        "avif-1600": 36813,
+        "webp-1600": 64386
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:43.634Z",
+      "bytes": {
+        "avif-800": 18575,
+        "webp-800": 26672,
+        "png-800": 31420,
+        "avif-1600": 36323,
+        "webp-1600": 63468
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:43.865Z",
+      "bytes": {
+        "avif-800": 18332,
+        "webp-800": 25786,
+        "png-800": 30823,
+        "avif-1600": 35785,
+        "webp-1600": 62194
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.061
+        ],
+        [
+          0.125,
+          0.229
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:44.125Z",
+      "bytes": {
+        "avif-800": 18406,
+        "webp-800": 25950,
+        "png-800": 32973,
+        "avif-1600": 36356,
+        "webp-1600": 62982
+      }
+    }
+  },
+  "industry-ecommerce-dtc": {
+    "en": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.061
+        ],
+        [
+          0.125,
+          0.229
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:46.360Z",
+      "bytes": {
+        "avif-800": 25245,
+        "webp-800": 36122,
+        "png-800": 39871,
+        "avif-1600": 52934,
+        "webp-1600": 85962
+      }
+    },
+    "de": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:46.628Z",
+      "bytes": {
+        "avif-800": 25958,
+        "webp-800": 37312,
+        "png-800": 40981,
+        "avif-1600": 54335,
+        "webp-1600": 88438
+      }
+    },
+    "fr": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.06
+        ],
+        [
+          0.125,
+          0.228
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:46.915Z",
+      "bytes": {
+        "avif-800": 26223,
+        "webp-800": 37122,
+        "png-800": 39963,
+        "avif-1600": 54173,
+        "webp-1600": 89102
+      }
+    },
+    "ja": {
+      "width": 1600,
+      "height": 1000,
+      "callouts": [
+        [
+          0.125,
+          0.061
+        ],
+        [
+          0.125,
+          0.229
+        ]
+      ],
+      "path": "/deals/:id/finances",
+      "capturedAt": "2026-12-02T04:49:47.213Z",
+      "bytes": {
+        "avif-800": 25385,
+        "webp-800": 35950,
+        "png-800": 41367,
+        "avif-1600": 52685,
+        "webp-1600": 85764
+      }
+    }
+  }
+}

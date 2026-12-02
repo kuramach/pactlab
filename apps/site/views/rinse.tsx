@@ -1,6 +1,8 @@
 import { CtaBand } from '../components/cta';
 import { FeatureGrid } from '../components/features';
-import { Icon, IconTile } from '../components/icon';
+import { Icon } from '../components/icon';
+import { IconRow, ScreenFigure } from '../components/visuals';
+import { hasScreen } from '../lib/screens';
 import { PageHero, Section } from '../components/page-hero';
 import { site } from '../lib/i18n/catalog';
 import { fill } from '../lib/i18n/localize';
@@ -24,31 +26,21 @@ export async function RinsePage({ locale, releases }: { locale: Locale; releases
   const feed = releases ?? (await loadRinseReleases());
   const latest = latestByPlatform(feed);
   const newest = feed[0];
-  const features = words.features.map((feature, index) => ({ ...feature, icon: FEATURE_ICONS[index] ?? 'FileCheck' }));
+  const features = words.features.map((feature, index) => ({ label: feature.title, icon: FEATURE_ICONS[index] ?? 'FileCheck' }));
+  const steps = words.steps.map((step, index) => ({ label: `${index + 1}. ${step.title}`, icon: STEP_ICONS[index] ?? 'Sparkles' }));
   const requirements = words.requirements.map((item) => ({ ...item, icon: 'AppWindow' as const }));
   return (
     <>
-      <PageHero eyebrow={words.eyebrow} title={words.title} body={words.body} icon="Sparkles" locale={locale}>
+      <PageHero eyebrow={words.eyebrow} title={words.title} body={words.body} icon="Sparkles" locale={locale} visual={hasScreen('rinse-window') ? <ScreenFigure id="rinse-window" locale={locale} tone="dark" priority /> : undefined}>
         <a href="#download" className="inline-flex w-fit items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-white">
           {words.downloadTitle}
         </a>
       </PageHero>
       <Section title={words.howTitle} body={words.howBody}>
-        <ol className="grid gap-4 md:grid-cols-3">
-          {words.steps.map((step, index) => (
-            <li key={step.title} className="flex flex-col gap-3 rounded-2xl border border-navy/10 bg-white p-6">
-              <div className="flex items-center gap-3">
-                <IconTile name={STEP_ICONS[index] ?? 'Sparkles'} />
-                <span className="text-xs font-bold uppercase tracking-widest text-indigo-ink">{String(index + 1).padStart(2, '0')}</span>
-              </div>
-              <h3 className="text-lg font-bold text-navy">{step.title}</h3>
-              <p className="text-sm leading-relaxed text-slate-text">{step.body}</p>
-            </li>
-          ))}
-        </ol>
+        <IconRow items={steps} />
       </Section>
       <Section title={words.featuresTitle} tone="mist">
-        <FeatureGrid features={features} />
+        <IconRow items={features} />
       </Section>
       <Section id="download" title={words.downloadTitle} body={words.downloadBody}>
         {newest ? (
