@@ -8,6 +8,7 @@ export * from './components/empty-state';
 export * from './components/page-header';
 export * from './components/term';
 export * from './utils';
+export * from './components/confirm-button';
 export * from './components/file-drop';
 export * from './components/marks';
 export * from './components/step-panel';

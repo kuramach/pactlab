@@ -92,6 +92,10 @@ describe('the app catalogs (T-172)', { timeout: 30_000 }, () => {
 
   it('keeps names as German writes them and lower-cases them in English running text', () => {
     expect(EN.inText('Fintech')).toBe('fintech');
+    // Acronyms and brands keep their capitals inside a sentence (T-213b item 18).
+    expect(EN.inText('Profit and loss (P&L)')).toBe('profit and loss (P&L)');
+    expect(EN.inText('Software & SaaS')).toBe('software & SaaS');
+    expect(EN.inText('Quality of earnings (QoE)')).toBe('quality of earnings (QoE)');
     expect(i18nFor('de').inText('Gesundheitswesen')).toBe('Gesundheitswesen');
   });
 });

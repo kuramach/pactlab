@@ -1,5 +1,5 @@
 import type { FinancingPlanView, FinancingView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, FileDrop } from '@pactlab/ui';
 import { Landmark } from 'lucide-react';
 import type { I18n } from '../../../../../lib/i18n';
 import { getI18n } from '../../../../../lib/i18n/server';
@@ -119,10 +119,10 @@ function Documents({ dealId, plan, side, canEdit, t }: { dealId: string; plan: F
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-xs font-medium">
+          <div className="flex flex-col gap-1 text-xs font-medium">
             {c.pdf}
-            <input name="file" type="file" accept="application/pdf" required className="text-sm" />
-          </label>
+            <FileDrop name="file" accept="application/pdf" required compact formats={['PDF']} label={c.pdf} copy={t.m.common.fileDrop} />
+          </div>
           <div className="flex items-end">
             <Button type="submit" size="sm" variant="outline">
               {c.attach}

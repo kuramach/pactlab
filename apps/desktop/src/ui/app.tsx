@@ -79,7 +79,7 @@ export function SignInScreen({ invite, busy, error, codeSent, onSend, onVerify }
     onVerify(code);
   };
   return (
-    <main className="mx-auto max-w-lg px-10 py-16 font-[Manrope] text-navy">
+    <main className="mx-auto max-w-lg px-10 py-16 font-sans text-navy">
       <header className="flex items-center gap-5">
         <FlaskMark state="launch" size={72} />
         <div>
@@ -157,7 +157,7 @@ export function SetUpScreen({
     onOpen({ ...form, bindingId: form.bindingId || null });
   };
   return (
-    <main className="mx-auto max-w-xl px-10 py-16 font-[Manrope] text-navy">
+    <main className="mx-auto max-w-xl px-10 py-16 font-sans text-navy">
       <header className="flex items-center justify-between gap-5">
         <div className="flex items-center gap-5">
           <FlaskMark state="launch" size={64} />
@@ -236,7 +236,7 @@ export function HandEntryPanel({ form, problems, busy, onSave, onCancel }: { for
   const change = (index: number, key: string, value: string) => setRows(rows.map((row, at) => (at === index ? { ...row, [key]: value } : row)));
   const problemFor = (row: number, key: string) => problems.find((problem) => problem.row === row + 1 && problem.field === key);
   return (
-    <section aria-labelledby="hand-entry" className="mx-auto mt-8 max-w-4xl rounded-3xl bg-white p-8 font-[Manrope] text-navy shadow-sm">
+    <section aria-labelledby="hand-entry" className="mx-auto mt-8 max-w-4xl rounded-3xl bg-white p-8 font-sans text-navy shadow-sm">
       <h2 id="hand-entry" className="text-lg font-semibold">
         {spec.label}
       </h2>
@@ -273,7 +273,7 @@ export function HandEntryPanel({ form, problems, busy, onSave, onCancel }: { for
 export function NotePanel({ label, busy, onSave, onCancel }: { label: string; busy: boolean; onSave: (note: string) => void; onCancel: () => void }) {
   const [note, setNote] = useState('');
   return (
-    <section aria-labelledby="gap-note" className="mx-auto mt-8 max-w-4xl rounded-3xl bg-white p-8 font-[Manrope] text-navy shadow-sm">
+    <section aria-labelledby="gap-note" className="mx-auto mt-8 max-w-4xl rounded-3xl bg-white p-8 font-sans text-navy shadow-sm">
       <h2 id="gap-note" className="text-lg font-semibold">
         {label}: not applicable
       </h2>

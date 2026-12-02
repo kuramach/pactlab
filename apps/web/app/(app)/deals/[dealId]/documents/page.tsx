@@ -173,6 +173,7 @@ export default async function DocumentsPage({
               aiOn={aiOn}
               shareLabel={viewer.role === 'TARGET_CONTRIBUTOR' || viewer.role === 'BIDDER' ? null : pact.kind === 'ok' && pact.data.initiatedBy === 'SELLER' ? p.shareWithBidders : p.shareWithSeller}
               copy={c.uploader}
+              fileDrop={t.m.common.fileDrop}
             />
           </CardContent>
         </Card>
@@ -219,7 +220,7 @@ export default async function DocumentsPage({
             ) : (
               <ApiState result={rinseSets} />
             )}
-            <RinseImport dealId={dealId} seller={sources.data.seller ?? false} copy={c.rinseImport} panelCopy={c.sourcesPanel} />
+            <RinseImport dealId={dealId} seller={sources.data.seller ?? false} copy={c.rinseImport} panelCopy={c.sourcesPanel} fileDrop={t.m.common.fileDrop} />
             {writer && prepInvites?.kind === 'ok' ? (
               <div className="flex flex-col gap-2 border-t border-border pt-4">
                 <h3 className="text-sm font-semibold">{p.preparers}</h3>

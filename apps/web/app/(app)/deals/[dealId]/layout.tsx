@@ -118,14 +118,17 @@ export default async function DealLayout({ children, params }: { children: React
           }
           meta={
             <>
-              <Badge className="border-white/20 bg-white/10 text-white">{(t.m.common.dealTypes as Record<string, string>)[deal.data.transactionType] ?? deal.data.transactionType}</Badge>
+              {/* A seller-led pact reads as a sale (T-213b item 15): "For sale", not the buyer's deal type. */}
+              <Badge className="border-white/20 bg-white/10 text-white">
+                {sellerLed ? (venture ? words.sellerSide.raising : words.sellerSide.forSale) : ((t.m.common.dealTypes as Record<string, string>)[deal.data.transactionType] ?? deal.data.transactionType)}
+              </Badge>
               {deal.data.status === 'ARCHIVED' ? <Badge className="border-white/20 bg-white/10 text-white">{words.archived}</Badge> : null}
               {/* One stage track, the only place the stage shows (T-213a); whoever may draft moves it from here, after a confirmation. */}
               <StageTrack
                 className="w-full"
                 label={words.stageTrack.label}
-                title={t.fill(words.stageTrack.phase, { phase: t.m.common.phases[deal.data.phase] })}
-                stages={DEAL_STAGES.map((stage) => ({ key: stage, label: t.m.common.stages[stage] }))}
+                title={t.fill(words.stageTrack.phase, { phase: (sellerLed ? words.sellerSide.phases : t.m.common.phases)[deal.data.phase] })}
+                stages={DEAL_STAGES.map((stage) => ({ key: stage, label: (sellerLed ? (venture ? words.sellerSide.raise : words.sellerSide.sale) : t.m.common.stages)[stage] }))}
                 current={deal.data.stage}
                 move={
                   can.draft(viewer.role)

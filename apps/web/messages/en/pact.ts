@@ -13,6 +13,14 @@ export const pact = {
   },
   report: 'Report',
   /** One stage track in the pact header (T-213a): the deal lead moves it from there, after a confirmation. */
+  /** A seller-led pact's header in the seller's words (T-213b item 15). */
+  sellerSide: {
+    forSale: 'For sale',
+    raising: 'Raising a round',
+    sale: { SCREENING: 'Preparing', DILIGENCE: 'Buyers reviewing', NEGOTIATION: 'Offers', SIGNED: 'Signed', CLOSED: 'Sold' },
+    raise: { SCREENING: 'Preparing', DILIGENCE: 'Investors reviewing', NEGOTIATION: 'Term sheets', SIGNED: 'Signed', CLOSED: 'Closed' },
+    phases: { PRE: 'Getting ready', DILIGENCE: 'With buyers', POST: 'After the sale' },
+  },
   stageTrack: {
     label: 'Stage',
     phase: '{phase} phase',

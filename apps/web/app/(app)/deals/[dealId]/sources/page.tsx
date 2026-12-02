@@ -1,7 +1,7 @@
 import type { SourcePlanResponse } from '@pactlab/contracts';
-import { Glossed, IconTile, Term, type Accent } from '@pactlab/ui';
+import { Glossed, IconTile, type Accent } from '@pactlab/ui';
 import { Factory, FileText, GitBranch, ListChecks, Receipt } from 'lucide-react';
-import { Badge, Button, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@pactlab/ui';
+import { Badge, Button, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ProviderButton, type ProviderId } from '@pactlab/ui';
 import { COMPANY_TYPE_LABELS, IMPORT_TARGET_DEFINITIONS, type ImportTarget, formatNumber } from '@pactlab/domain';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -27,7 +27,7 @@ const HEALTH_VARIANT = { synced: 'calculation', issues: 'draft', failed: 'danger
 const number = { format: (value: number | bigint) => formatNumber(value) };
 
 /** Connect screens for sources whose live API is available. */
-const API_ROUTES: Partial<Record<SourcePlanResponse['sources'][number]['kind'], string>> = { CODE: 'github' };
+const API_ROUTES: Partial<Record<SourcePlanResponse['sources'][number]['kind'], { route: string; provider: ProviderId }>> = { CODE: { route: 'github', provider: 'github' } };
 
 const SOURCE_LOOK = {
   BILLING: { icon: Receipt, accent: 'indigo' },
@@ -137,9 +137,15 @@ function SourcePlan({ plan, dealId, t }: { plan: SourcePlanResponse; dealId: str
                   ) : null}
                   <div className="flex flex-wrap items-center gap-2">
                     {api?.availability === 'AVAILABLE' && API_ROUTES[source.kind] ? (
-                      <Link href={`/deals/${dealId}/sources/${API_ROUTES[source.kind]}`} className={buttonVariants({ size: 'sm' })}>
-                        <Slots text={c.connectApi} slots={{ provider: source.providerLabel, api: <Term term="API" /> }} />
-                      </Link>
+                      // The provider's own button (T-203, T-213b): it opens Pactlab's connect screen for that provider.
+                      <ProviderButton
+                        href={`/deals/${dealId}/sources/${API_ROUTES[source.kind]?.route}`}
+                        provider={API_ROUTES[source.kind]?.provider ?? 'github'}
+                        action="connect"
+                        size="sm"
+                        locale={t.locale}
+                        label={t.fill(c.connectApi, { provider: source.providerLabel, api: 'API' })}
+                      />
                     ) : null}
                     {source.upload && upload?.availability === 'AVAILABLE' ? (
                       <Link

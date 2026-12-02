@@ -36,6 +36,14 @@ export interface I18n {
 
 const BUILT = new Map<AppLocale, I18n>();
 
+/**
+ * A name lower-cased for running text, word by word, keeping words that are capitalised inside (acronyms and brands:
+ * "P&L", "SaaS", "GitHub", "QoE"): "Profit and loss (P&L)" → "profit and loss (P&L)" (T-213b item 18).
+ */
+export function lowerInText(name: string, lang: string): string {
+  return name.replace(/\S+/g, (word) => (/\p{Lu}/u.test(word.replace(/^\P{L}*\p{L}/u, '')) ? word : word.toLocaleLowerCase(lang)));
+}
+
 function messagesFor(locale: AppLocale): Messages {
   if (locale === 'en') return en;
   const overlay = TRANSLATIONS[locale];
@@ -59,7 +67,7 @@ export function i18nFor(locale: AppLocale): I18n {
     m: messagesFor(locale),
     fill,
     plural: (count, forms, values = {}) => plural(HTML_LANG[locale], count, forms, values, number(count)),
-    inText: (name) => (LOWER_NAMES_IN_TEXT[locale] ? name.toLocaleLowerCase(HTML_LANG[locale]) : name),
+    inText: (name) => (LOWER_NAMES_IN_TEXT[locale] ? lowerInText(name, HTML_LANG[locale]) : name),
     number,
     money: (value, options) => formatMoney(value, withLocale(options)),
     amount: (amount, currency, options) => formatAmount(amount, currency, withLocale(options)),

@@ -217,7 +217,7 @@ export default async function ComparablesPage({ searchParams }: { searchParams: 
                 </div>
               </CardHeader>
               <CardContent>
-                <BatchImport copy={c.batch} lang={t.lang} />
+                <BatchImport copy={c.batch} lang={t.lang} fileDrop={t.m.common.fileDrop} />
               </CardContent>
             </Card>
           ) : null}

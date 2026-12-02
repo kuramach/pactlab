@@ -1,8 +1,8 @@
 'use client';
 
 import { COMPARABLE_BATCH_MAX_ROWS, csvCell, type ComparableBatchPreviewView, type ComparableBatchRowView } from '@pactlab/contracts';
-import { Badge, Button, buttonVariants } from '@pactlab/ui';
-import { useActionState, useState, type ChangeEvent } from 'react';
+import { Badge, Button, buttonVariants, FileDrop, type FileDropCopy } from '@pactlab/ui';
+import { useActionState, useState } from 'react';
 import { formatMoney } from '../metrics/_lib/format';
 import type { Messages } from '../../../lib/i18n';
 import { fill, plural as pluralFor, type PluralForms } from '@pactlab/ui';
@@ -38,7 +38,7 @@ function downloadCsv(text: string, name: string) {
  * "Add many" (T-111): a CSV file or rows pasted from a spreadsheet, checked
  * row by row before anything is saved, then imported in one go.
  */
-export function BatchImport({ copy, lang }: { copy: Copy; lang: string }) {
+export function BatchImport({ copy, lang, fileDrop }: { copy: Copy; lang: string; fileDrop?: FileDropCopy }) {
   const plural = (count: number, forms: PluralForms) => pluralFor(lang, count, forms);
   const [state, action, pending] = useActionState<BatchState, FormData>(batchComparables, { kind: 'idle' });
   const [text, setText] = useState('');
@@ -49,8 +49,8 @@ export function BatchImport({ copy, lang }: { copy: Copy; lang: string }) {
   const checkedCurrent = state.kind === 'checked' && lines(state.text) === lines(text);
   const ready = preview ? preview.counts.ok : 0;
 
-  async function onFile(event: ChangeEvent<HTMLInputElement>) {
-    const chosen = event.target.files?.[0];
+  async function onFile(files: FileList) {
+    const chosen = files[0];
     if (chosen) setText(await chosen.text());
   }
 
@@ -60,10 +60,11 @@ export function BatchImport({ copy, lang }: { copy: Copy; lang: string }) {
         <a href="/comparables/template.csv" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
           {copy.template}
         </a>
-        <label className="flex items-center gap-2 font-medium">
-          {copy.csvFile}
-          <input type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" onChange={onFile} className="text-sm" />
-        </label>
+      </div>
+      <div className="flex flex-col gap-1 text-sm">
+        <span className="font-medium">{copy.csvFile}</span>
+        {/* The file's text goes into the box below, so it can be checked and edited before import. */}
+        <FileDrop accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" compact formats={['CSV', 'TSV']} label={copy.csvFile} onFiles={(files) => void onFile(files)} copy={fileDrop} />
         <span className="text-muted-foreground">{fill(copy.orPaste, { max: COMPARABLE_BATCH_MAX_ROWS })}</span>
       </div>
       <label className="flex flex-col gap-1 text-sm font-medium">

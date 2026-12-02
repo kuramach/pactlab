@@ -45,7 +45,6 @@ export const pactWizard: Localized<typeof source> = {
     website: 'Website',
     kind: 'Was für ein Unternehmen ist es?',
     preview: 'Vorschau',
-    fullPack: 'Volles Paket',
     packPlanned: 'Paket geplant',
     modules: 'Optionales Modul',
     aiPlatform: 'KI-Plattform',

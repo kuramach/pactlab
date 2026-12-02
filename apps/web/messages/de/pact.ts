@@ -14,6 +14,13 @@ export const pact: Localized<typeof source> = {
     acquiring: 'übernimmt',
   },
   report: 'Bericht',
+  sellerSide: {
+    forSale: 'Zum Verkauf',
+    raising: 'Finanzierungsrunde',
+    sale: { SCREENING: 'Vorbereitung', DILIGENCE: 'Käufer prüfen', NEGOTIATION: 'Angebote', SIGNED: 'Unterzeichnet', CLOSED: 'Verkauft' },
+    raise: { SCREENING: 'Vorbereitung', DILIGENCE: 'Investoren prüfen', NEGOTIATION: 'Term Sheets', SIGNED: 'Unterzeichnet', CLOSED: 'Abgeschlossen' },
+    phases: { PRE: 'Vorbereitung', DILIGENCE: 'Bei den Käufern', POST: 'Nach dem Verkauf' },
+  },
   stageTrack: {
     label: 'Phase',
     phase: 'Abschnitt: {phase}',

@@ -52,6 +52,7 @@ export const bidders: Localized<typeof source> = {
     award: '{firm} に選定',
     addToComparison: 'ラウンド比較に追加',
     decline: '不採用',
+    declineConfirm: { prompt: '{firm} を不採用にしますか?', note: 'アクセスはすぐに終了します。記録は残ります。', confirm: '不採用にする', cancel: 'キャンセル' },
     firmPlaceholder: '入札会社(例: Harbor Capital)',
     firmAria: '入札会社',
     add: '入札者を追加',
