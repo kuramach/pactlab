@@ -7,7 +7,7 @@ export const SITE_CORPUS: readonly HelpArticle[] = [
     "id": "how-it-works:loop",
     "kind": "HOW_IT_WORKS",
     "title": "How Pactlab works: evidence in, defensible terms out",
-    "url": "https://pactlab.ai/how-it-works/",
+    "url": "https://pactlab.ai/product/",
     "text": "Pactlab connects the deal’s sources, drafts the findings, and leaves every decision to a named person — keeping the chain of evidence intact from first record to final term.\nReads the systems the deal depends on. Each source connects through an adapter with the same contract, and every record keeps its link to where it came from.\nBilling: Invoice lines, customers and exchange rates.\nCode: Commit history, identity maps and scan results.\nDelivery: Sprints and issues from the delivery tracker.\nDocuments: Contracts and data-room files.\nManagement reporting: The KPIs and ARR the seller reports.\nThe loop, the same for every deal and every industry:\nEvidence — Collect the evidence: Billing records, repositories, delivery data and documents — normalized, hashed and kept with their source.\nFinding — Draft the findings: Analysts, scanners and models draft issues that cite the evidence they rest on.\nReview — A person decides: A named reviewer accepts, rejects or asks for support. Nothing is accepted by a machine.\nAssumption — Price the risk: Accepted risks become explicit, versioned inputs with a price range and a basis.\nValuation — Run the numbers: Deterministic scenarios and a purchase-price bridge, run from stored inputs.\nDeal terms — Set the terms: Price adjustments, escrows and indemnities, each tied to the risk that justified it.\nClaude assists. People decide. Pactlab uses Claude to read, compare and draft. The decisions stay with the deal team.\nHumans decide: AI extracts, compares and drafts. It never approves a finding, sets a price or makes a legal call.\nDeterministic numbers: Money, KPIs and scenarios come from versioned calculations and decimal arithmetic, not model prose.\nCitations required: No citation that resolves, no accepted finding.\nPeople data protected: Aggregate by default. HR, compensation and performance data never reach a model.",
     "locale": "en"
   },
@@ -15,7 +15,7 @@ export const SITE_CORPUS: readonly HelpArticle[] = [
     "id": "how-it-works:model-routing",
     "kind": "HOW_IT_WORKS",
     "title": "The right model for every document. You never have to choose.",
-    "url": "https://pactlab.ai/how-it-works/",
+    "url": "https://pactlab.ai/product/",
     "text": "A data room is agreements, leases, financial statements, scans and charts — and no single AI model is best at all of them. Pactlab routes each job to the frontier model that does it best: one for deep agreement review, another for consistency checks, another for high-volume extraction, another for documents that arrive as images. You don’t pick models, write prompts, or triage documents. Pactlab does — and every finding still arrives with its citation, ready for your review.\nFrontier models from Anthropic, OpenAI and Google — routed per job, swapped as the frontier moves.\nDeep review: Frontier reasoning models read agreements end to end, so findings rest on the whole document, not a summary.\nConsistency checks: A dedicated pass checks defined terms, cross-references and party names across every agreement.\nExtraction at scale: High-volume models pull the fields from leases and financials, including scans and tables, without the flagship price.\nMost platforms make you choose an AI model and live with its weaknesses. Pactlab routes each kind of work — review, consistency checks, extraction, image documents — to the model that does it best, and re-routes as better models arrive. Your workflow never changes.",
     "locale": "en"
   },
@@ -447,7 +447,7 @@ export const SITE_CORPUS: readonly HelpArticle[] = [
     "id": "trust:overview",
     "kind": "TRUST",
     "title": "Built for confidential deals",
-    "url": "https://pactlab.ai/trust/",
+    "url": "https://pactlab.ai/security/",
     "text": "Diligence data is among the most sensitive a company holds. Pactlab enforces its controls in the database and on the server, not in the interface.\nTenant isolation in the database: Row-level security scopes every query to one organization and the deals a person belongs to.\nTarget boundary: People from the company being acquired see only what the buyer chooses to share.\nNo source code retained: Repositories are scanned in short-lived workspaces that are destroyed afterwards.\nTamper-evident audit trail: Sensitive reads, decisions and exports are recorded in a hash-chained, append-only log.\nYour sign-in, your choice: Each organization signs in through its identity provider or with one-time email codes.\nPasskeys: Sign in with Face ID, Touch ID, Windows Hello or a security key. Nothing to type, and nothing a phishing page can reuse.\nPeople data protected: Aggregate by default; named and compensation data gated, audited and kept away from models.",
     "locale": "en"
   }

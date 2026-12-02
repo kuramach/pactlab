@@ -1,10 +1,10 @@
 import { site } from '../lib/i18n/catalog';
 import type { Locale } from '../lib/i18n/locales';
-import { PilotButton } from './cta';
+import { DemoButton } from './cta';
 import { Section } from './page-hero';
 
 /**
- * "See it connected" (T-202): the connector showcase demo, in a few lines, with the demo request.
+ * "See it connected" (T-202): the connector showcase demo, in a few lines, with Book a demo.
  * It names only connectors that ship; the demo itself runs on synthetic data.
  */
 export function SeeItConnected({ locale = 'en', tone = 'mist' }: { locale?: Locale; tone?: 'white' | 'mist' }) {
@@ -20,7 +20,7 @@ export function SeeItConnected({ locale = 'en', tone = 'mist' }: { locale?: Loca
       </ul>
       <p className="mt-4 text-sm text-slate-text">{words.note}</p>
       <div className="mt-6">
-        <PilotButton label={words.action} locale={locale} className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white hover:bg-indigo-ink" />
+        <DemoButton label={words.action} locale={locale} className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white hover:bg-indigo-ink" />
       </div>
     </Section>
   );

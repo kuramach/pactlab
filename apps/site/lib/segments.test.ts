@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { BANNED_WORDS } from './content';
 import { buildMagnetPdf, winAnsi } from './magnets';
 import { SEGMENT_PAGES, SEGMENT_ROUTES } from './segments';
-import { llmsText, MARKETING_PUBLISHED, SITE_ROUTES } from './seo';
+import { llmsText, SITE_ROUTES } from './seo';
 
 const PAGE = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../app/(en)/for/[slug]/page.tsx'), 'utf8');
 const CLAIMS = ['trusted by', 'our customers', '% faster', 'guarantee', 'certified', 'best-in-class', 'leading', 'case study', 'soc 2', 'iso 27001', 'saved', 'clients'];
@@ -24,18 +24,17 @@ describe('audience pages (T-088)', () => {
   it('link every product truth to a real page, and end at one action and the price', () => {
     for (const page of SEGMENT_PAGES) for (const truth of page.truths) expect(SITE_ROUTES, `${page.slug} -> ${truth.href}`).toContain(truth.href);
     expect(PAGE).toContain('href="/try"');
-    expect(PAGE).toContain('Run a pact');
+    expect(PAGE).toContain('Try a sample deal');
     expect(PAGE).toContain('href="/pricing"');
     expect(PAGE).toContain('<GuideForm');
   });
 
-  it('stay unpublished until SITE_MARKETING_PAGES=on: no sitemap, no llms.txt, noindex', () => {
-    expect(MARKETING_PUBLISHED).toBe(false);
+  it('are published (T-214 item 22): in the sitemap and llms.txt, and indexed', () => {
     for (const route of SEGMENT_ROUTES) {
-      expect(SITE_ROUTES).not.toContain(route);
-      expect(llmsText()).not.toContain(route);
+      expect(SITE_ROUTES).toContain(route);
+      expect(llmsText()).toContain(`https://pactlab.ai${route}/`);
     }
-    expect(PAGE).toMatch(/MARKETING_PUBLISHED \? metadata : \{ \.\.\.metadata, robots: \{ index: false, follow: false \} \}/);
+    expect(PAGE).not.toContain('robots');
   });
 
   it('keep the voice rules and invent no proof, on the pages and in the guides', () => {

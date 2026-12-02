@@ -4,82 +4,106 @@ import { site } from '../lib/i18n/catalog';
 import { localeHref, type Locale } from '../lib/i18n/locales';
 import { LEGAL_ENTITY } from '../lib/legal';
 import { SEGMENT_PAGES } from '../lib/segments';
+import { TRAINING_LISTED } from '../lib/training';
+import { demoHref } from './cta';
 import { Lockup } from './lockup';
 
 /**
  * Every footer link is a 32 px tall target, above WCAG 2.2's 24 px minimum (2.5.8, T-214 item 19). The bottom bar
  * leaves room for the chat button, so it never sits over the last line (item 17).
  */
-const TARGET = 'inline-flex min-h-8 items-center hover:text-white';
+const TARGET = 'inline-flex min-h-8 min-w-6 items-center hover:text-white';
 
+type FooterLink = { readonly href: string; readonly label: string };
+
+/** The resource pages the footer lists in a group of their own, and the ones it lists under Product. */
+const PRODUCT_RESOURCES = ['/connectors', '/api', '/rinse'];
+
+/**
+ * The footer in five groups (T-214 item 1, approved by Kumar 2026-12-01): Product, Industries (two columns),
+ * Company, Resources and Legal. Log in and Sign up are in the top bar and on Pricing, not here.
+ */
 export function SiteFooter({ locale = 'en' }: { locale?: Locale }) {
-  const { loginUrl, signUpUrl, marketingPages } = siteConfig();
+  const { demoAvailable } = siteConfig();
   const { content, ui, modules, industries } = site(locale);
   const words = ui.footer;
   const href = (path: string) => localeHref(locale, path);
-  const account = [
-    ...(loginUrl ? [{ href: loginUrl, label: ui.shell.logIn }] : []),
-    ...(signUpUrl ? [{ href: signUpUrl, label: ui.shell.signUp }] : []),
-  ];
-  const columns = [
-    { title: words.product, links: modules.map((m) => ({ href: `/product/${m.slug}`, label: m.name })) },
-    { title: words.industries, links: industries.map((i) => ({ href: href(`/industries/${i.slug}`), label: i.name })) },
+  const resource = (path: string): FooterLink[] => content.resources.filter((page) => page.href === path).map((page) => ({ href: href(page.href), label: page.label }));
+  const groups: readonly { title: string; links: readonly FooterLink[]; wide?: boolean }[] = [
     {
-      title: words.pactlab,
+      title: words.product,
       links: [
-        ...content.nav.filter((n) => n.href !== '/product' && n.href !== '/industries').map((n) => ({ href: href(n.href), label: n.label })),
-        { href: href('/guides'), label: words.guides },
-        { href: href('/faq'), label: words.faq },
-        { href: href('/rinse'), label: words.rinse },
-        { href: href('/connectors'), label: words.connectors },
+        { href: href('/product'), label: words.overview },
+        ...modules.map((m) => ({ href: `/product/${m.slug}`, label: m.name })),
+        ...PRODUCT_RESOURCES.flatMap(resource),
+      ],
+    },
+    { title: words.industries, links: industries.map((i) => ({ href: href(`/industries/${i.slug}`), label: i.name })), wide: true },
+    {
+      title: words.company,
+      links: [
+        { href: href('/about'), label: words.about },
+        { href: href('/about/story'), label: words.story },
+        { href: href('/resellers'), label: words.resellers },
+        ...(demoAvailable ? [{ href: demoHref(locale), label: ui.cta.bookDemo }] : []),
+      ],
+    },
+    {
+      title: words.resources,
+      links: [
+        ...resource('/try'),
+        // The audience pages (T-088), published with the navigation (item 22); English only.
+        ...SEGMENT_PAGES.map((page) => ({ href: `/for/${page.slug}`, label: page.eyebrow })),
+        ...resource('/case-studies'),
+        ...resource('/guides'),
+        ...resource('/faq'),
         { href: href('/compare/valuation-software'), label: words.compare },
         { href: href('/compare/datasite'), label: words.compareDatasite },
         { href: href('/compare/excel-and-copilot'), label: words.compareExcel },
-        { href: '/api', label: words.api },
-        // The audience pages (T-088), English only, once published.
-        ...(marketingPages && locale === 'en' ? SEGMENT_PAGES.map((page) => ({ href: `/for/${page.slug}`, label: page.eyebrow })) : []),
-        ...account,
+        // The Academy, once it is listed (T-185).
+        ...(TRAINING_LISTED ? [{ href: '/training', label: words.academy }] : []),
+      ],
+    },
+    {
+      title: words.legal,
+      links: [
+        { href: '/privacy', label: words.privacy },
+        { href: '/terms', label: words.terms },
+        { href: '/security', label: words.security },
       ],
     },
   ];
   return (
-    <footer className="bg-navy text-white/75">
-      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-[1.3fr_1fr_1fr_0.7fr]">
+    <footer className="bg-navy text-white/75 hyphens-auto">
+      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-2 lg:grid-cols-[0.9fr_1.1fr_1.8fr_1fr_1.1fr_1fr]">
         <div className="flex flex-col gap-4">
           <Lockup tone="onDark" size="sm" withTagline tagline={content.tagline} />
           <p className="max-w-xs text-sm">{words.blurb}</p>
         </div>
-        {columns.map((column) => (
-          <nav key={column.title} aria-label={column.title} className="flex flex-col gap-0.5 text-sm">
-            <p className="font-bold text-white">{column.title}</p>
-            {column.links.map((link) =>
-              link.href.startsWith('/') ? (
-                <Link key={link.href} href={link.href} className={TARGET}>
-                  {link.label}
-                </Link>
-              ) : (
-                <a key={link.href} href={link.href} className={TARGET}>
-                  {link.label}
-                </a>
-              ),
-            )}
+        {groups.map((group) => (
+          <nav key={group.title} aria-label={group.title} className="flex flex-col text-sm">
+            <p className="font-bold text-white">{group.title}</p>
+            <ul className={group.wide ? 'columns-2 gap-x-6' : 'flex flex-col'}>
+              {group.links.map((link) => (
+                <li key={`${link.href}:${link.label}`} className="break-inside-avoid">
+                  {link.href.startsWith('/') ? (
+                    <Link href={link.href} className={TARGET}>
+                      {link.label}
+                    </Link>
+                  ) : (
+                    <a href={link.href} className={TARGET}>
+                      {link.label}
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
           </nav>
         ))}
       </div>
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 pb-20 pt-6 text-xs min-[1600px]:pb-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 pb-20 pt-6 text-xs min-[1600px]:pb-6">
           <p>© {new Date().getFullYear()} {LEGAL_ENTITY}</p>
-          <nav aria-label={words.legal} className="flex flex-wrap gap-x-4">
-            <Link href="/trust" className={TARGET}>
-              {words.trust}
-            </Link>
-            <Link href="/privacy" className={TARGET}>
-              {words.privacy}
-            </Link>
-            <Link href="/terms" className={TARGET}>
-              {words.terms}
-            </Link>
-          </nav>
         </div>
       </div>
     </footer>
