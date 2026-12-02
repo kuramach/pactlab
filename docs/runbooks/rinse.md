@@ -42,7 +42,7 @@ On the Documents page, **Sets finished in Pactlab Rinse → Import the set** tak
 ## Cloud destinations (seller side)
 The seller signs in to their own OneDrive, Google Drive or Box in the app. It is not their Pactlab login, and the token never leaves their machine or reaches Pactlab. The set goes into a new folder (OneDrive: Apps/Pactlab Rinse; Google Drive: My Drive; Box: All Files). The buyer then connects that folder to the pact as any drive. Before this works live, register the Rinse app as a public client with each provider (loopback redirect, scopes: `Files.ReadWrite.AppFolder offline_access`; `drive.file`; Box: read and write). Box's token endpoint needs the app's client secret even with PKCE, which a desktop app cannot keep confidential: accept that risk or leave Box off until Box offers a public client.
 
-A fixture folder, `harbour-lane-rinsed`, is offered where fixture connections are allowed.
+Two fixture folders are offered where fixture connections are allowed: `harbour-lane-rinsed` (multifamily) and `northwind-rinsed` (software, T-202b: the clean Northwind seller's statements and a customer agreement, a hand-sourced debt schedule, the billing gap noted; used by the connector showcase).
 
 ## When a manifest is refused
 A manifest the schema refuses (malformed, with an unresolved error, or an open required gap) makes the sync say so. The files then come in as an ordinary folder. Ask the seller to rinse the set again in the current app.

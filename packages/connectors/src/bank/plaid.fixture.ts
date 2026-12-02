@@ -1,4 +1,5 @@
 import { quickBooksFixtureMonthlyRevenue } from '../ledger/quickbooks.fixture';
+import { buildiumFixtureCollectedByMonth } from '../property-management/buildium.fixture';
 import { PlaidError, PLAID_PAGE_SIZE, type PlaidRawResponse, type PlaidTransport } from './plaid';
 
 export const PLAID_FIXTURE_VERSION = 'plaid-fixture-1';
@@ -13,6 +14,9 @@ export const PLAID_FIXTURE_VERSION = 'plaid-fixture-1';
  * - `northwind-cooked`: the cooked-books company's bank. Through 2025 it deposits about 70% of what the
  *   ledger claims; from 2026 the two agree. The "ledger revenue doesn't match bank deposits" defect.
  * - `northwind-many-accounts`: six accounts, one more than the default cap on connected bank accounts.
+ * - `briarwood-rent`: an apartment owner's operating account (T-202b, Riverside Apartments). Every month it
+ *   receives the rent the synthetic Buildium account `briarwood-planted` records as collected, in a few
+ *   deposits, and pays the property manager; there is no ledger behind it.
  * Each bank also holds outgoing payroll and rent, and a transfer between the company's own accounts,
  * which the deposits comparison leaves out.
  */
@@ -20,6 +24,7 @@ export const PLAID_FIXTURE_BANKS = {
   'northwind-clean': { itemRef: 'item-synthetic-northwind-clean', ledger: 'northwind-clean', owner: 'Northwind Analytics, Inc. (synthetic)', accounts: 2 },
   'northwind-cooked': { itemRef: 'item-synthetic-northwind-cooked', ledger: 'northwind-cooked', owner: 'Northwind Analytics, Inc. (synthetic)', accounts: 2 },
   'northwind-many-accounts': { itemRef: 'item-synthetic-northwind-many', ledger: 'northwind-clean', owner: 'Northwind Analytics, Inc. (synthetic)', accounts: 6 },
+  'briarwood-rent': { itemRef: 'item-synthetic-briarwood-rent', rent: 'briarwood-planted', owner: 'Briarwood Commons LLC (synthetic)', accounts: 2 },
 } as const;
 export type PlaidFixtureBank = keyof typeof PLAID_FIXTURE_BANKS;
 
@@ -74,6 +79,23 @@ function transactionsOf(bank: PlaidFixtureBank): FixtureTransaction[] {
     rows.push({ transaction_id: `txn-${bank}-${n}`, account_id: accountId, amount: cents / 100, iso_currency_code: 'USD', date, authorized_date: date, name, merchant_name: merchant, pending: false });
     n += 1;
   };
+  if ('rent' in config) {
+    // Rent collected (dollars) as a few deposits a month, the manager's fee out, and a transfer to savings.
+    for (const [month, collected] of buildiumFixtureCollectedByMonth(config.rent)) {
+      let remaining = Math.round(collected * 100);
+      for (let part = 0; part < 4; part += 1) {
+        const cents = part === 3 ? remaining : Math.round(remaining * (0.2 + rand() * 0.1));
+        remaining -= cents;
+        add(checking, -cents, `${month}-${pad(3 + part * 6)}`, `RENT DEPOSIT BATCH ${part + 1} (synthetic)`);
+      }
+      add(checking, Math.round(collected * 100 * 0.06), `${month}-25`, 'PROPERTY MANAGEMENT FEE (synthetic)', 'Synthetic Property Management (synthetic)');
+      add(savings, -500_000, `${month}-26`, 'Online Transfer from Checking (synthetic)');
+      add(checking, 500_000, `${month}-26`, 'Online Transfer to Savings (synthetic)');
+    }
+    rows.sort((a, b) => (a.date === b.date ? a.transaction_id.localeCompare(b.transaction_id) : a.date < b.date ? 1 : -1));
+    cache.set(bank, rows);
+    return rows;
+  }
   for (const [month, invoiced] of quickBooksFixtureMonthlyRevenue(config.ledger)) {
     const [year] = month.split('-').map(Number) as [number];
     // Collected this month: the honest bank within ±0.4%; the cooked one about 70% until 2026.
