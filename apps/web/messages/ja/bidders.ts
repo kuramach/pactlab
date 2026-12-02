@@ -34,7 +34,8 @@ export const bidders: Localized<typeof source> = {
   },
   board: {
     title: '入札者',
-    none: '入札者はまだいません。招待したい会社を追加してください。',
+    noneTitle: '入札者はまだいません',
+    none: '招待したい会社を追加してください。各社は自社の入札だけを見ます。',
     openQuestions: '未回答の質問 {count} 件',
     people: '担当者: {names}',
     nobody: 'まだ誰も参加していません',
@@ -72,7 +73,8 @@ export const bidders: Localized<typeof source> = {
   questions: {
     title: '入札者からの質問',
     toAnswer: ' · 未回答 {count} 件',
-    none: '質問はまだありません。',
+    noneTitle: '質問はまだありません',
+    none: '入札者がNDAに同意すると、質問がここに届きます。',
     answeredToAll: '全入札者向けに回答済み',
     answeredPrivately: '非公開で回答済み',
     answerAria: '回答',

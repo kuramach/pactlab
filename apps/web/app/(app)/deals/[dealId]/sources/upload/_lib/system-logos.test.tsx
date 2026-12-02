@@ -23,7 +23,7 @@ describe('billing system logos', () => {
     for (const system of Object.keys(SYSTEM_MARKS)) {
       const html = renderToStaticMarkup(<SystemLogo system={system} label={system} />);
       expect(html).toContain('aria-hidden="true"');
-      expect(html).toMatch(/<svg|<span class="text-\[11px\]/);
+      expect(html).toMatch(/<svg|<span class="text-label/);
     }
   });
 

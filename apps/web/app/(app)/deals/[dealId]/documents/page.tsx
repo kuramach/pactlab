@@ -1,4 +1,4 @@
-import { AiBadge, Card, CardContent, CardHeader, CardTitle, EmptyState, Glossed } from '@pactlab/ui';
+import { AiBadge, Card, CardContent, CardHeader, CardTitle, EmptyState, Glossed, SectionChips } from '@pactlab/ui';
 import type { DocumentProvenanceView, Page } from '@pactlab/contracts';
 import Link from 'next/link';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../../../_components/pager';
@@ -132,7 +132,7 @@ export default async function DocumentsPage({
   return (
     <div className="flex max-w-7xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">{p.title}</h2>
+        <h2 className="text-section font-bold tracking-tight">{p.title}</h2>
         <p className="text-sm text-muted-foreground">
           <Glossed text={p.description} />
         </p>
@@ -171,7 +171,7 @@ export default async function DocumentsPage({
       <div className="grid gap-4 lg:grid-cols-[1fr_1.2fr]">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{viewer.role === 'TARGET_CONTRIBUTOR' ? p.shareTitle : p.uploadTitle}</CardTitle>
+            <CardTitle>{viewer.role === 'TARGET_CONTRIBUTOR' ? p.shareTitle : p.uploadTitle}</CardTitle>
           </CardHeader>
           <CardContent>
             <DocumentUploader
@@ -185,7 +185,7 @@ export default async function DocumentsPage({
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{p.askTitle}</CardTitle>
+            <CardTitle>{p.askTitle}</CardTitle>
           </CardHeader>
           <CardContent>
             <AskBox copy={c.ask} dealId={dealId} choices={documents.kind === 'ok' ? documents.data.items.map((item) => ({ id: item.id, fileName: item.fileName })) : []} />
@@ -333,19 +333,15 @@ export default async function DocumentsPage({
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
             <CardTitle>{p.queueTitle}</CardTitle>
-            <nav aria-label={p.queueTitle} className="flex gap-2 text-sm">
-              {([['drafts', p.toReview], ['decided', p.decided]] as const).map(([key, label]) => (
-                <Link
-                  key={key}
-                  href={`/deals/${dealId}/documents?${libraryHref(keepParams(search), { queue: key === 'drafts' ? undefined : key, 'queue.cursor': undefined, 'queue.trail': undefined })}`}
-                  aria-current={(key === 'decided') === decidedTab ? 'page' : undefined}
-                  className={`rounded-full border px-3 py-1 ${(key === 'decided') === decidedTab ? 'border-indigo-ink bg-muted font-semibold' : 'border-border text-muted-foreground'}`}
-                >
-                  {label}
-                  {key === 'drafts' && !decidedTab && findings.kind === 'ok' ? ` (${findings.data.total})` : ''}
-                </Link>
-              ))}
-            </nav>
+            <SectionChips
+              label={p.queueTitle}
+              link={Link}
+              items={([['drafts', p.toReview], ['decided', p.decided]] as const).map(([key, label]) => ({
+                href: `/deals/${dealId}/documents?${libraryHref(keepParams(search), { queue: key === 'drafts' ? undefined : key, 'queue.cursor': undefined, 'queue.trail': undefined })}`,
+                label: `${label}${key === 'drafts' && !decidedTab && findings.kind === 'ok' ? ` (${findings.data.total})` : ''}`,
+                current: (key === 'decided') === decidedTab,
+              }))}
+            />
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             {findings.kind !== 'ok' ? (

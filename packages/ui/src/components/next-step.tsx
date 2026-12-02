@@ -41,7 +41,7 @@ export function NextStep({
         className,
       )}
     >
-      <p className={cn('text-[0.7rem] font-bold uppercase tracking-widest', dark ? 'text-white/65' : 'text-indigo-ink')}>{label}</p>
+      <p className={cn('text-label font-bold uppercase tracking-widest', dark ? 'text-white/65' : 'text-indigo-ink')}>{label}</p>
       <p className="text-sm font-bold leading-snug">{title}</p>
       {detail ? <p className={cn('text-xs leading-relaxed', dark ? 'text-white/70' : 'text-muted-foreground')}>{detail}</p> : null}
       <a href={action.href} className={cn(buttonVariants({ size: 'sm' }), 'self-start')}>

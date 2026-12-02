@@ -1,5 +1,5 @@
 import type { BugReportSummaryView } from '@pactlab/contracts';
-import { Badge, Card, CardContent, Button } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, DataTable, EmptyState, Notice, SectionChips, TBody, Td, TEmpty, Th, THead, Tr } from '@pactlab/ui';
 import Link from 'next/link';
 import { apiGet } from '../(app)/deals/_lib/api';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../_components/pager';
@@ -107,7 +107,6 @@ function checkField(value: string | string[] | undefined): string {
   const label = name ? fieldLabel(name) : '';
   return `Not saved: check ${label && label !== name ? label : 'the book'}.`;
 }
-const cell = 'px-3 py-2 align-top';
 /** The console's list query: the tab's filters plus the page position (T-126). */
 const listQuery = (search: Search, filters: Record<string, string | undefined>) => {
   const query = new URLSearchParams(Object.entries(filters).filter((entry): entry is [string, string] => Boolean(entry[1])));
@@ -129,14 +128,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <nav aria-label={c.consoleSections} className="flex flex-wrap gap-2">
-        {TABS.map((key) => (
-          <Link key={key} href={`/admin?tab=${key}`} aria-current={key === tab ? 'page' : undefined} className={`rounded-full border px-3 py-1 text-sm ${key === tab ? 'border-indigo-ink bg-muted font-semibold' : 'border-border text-muted-foreground'}`}>
-            {c.tabs[key]}
-          </Link>
-        ))}
-      </nav>
-      {outcome ? <p role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">{outcome}</p> : null}
+      <SectionChips label={c.consoleSections} link={Link} items={TABS.map((key) => ({ href: `/admin?tab=${key}`, label: c.tabs[key], current: key === tab }))} />
+      {outcome ? <Notice tone="success">{outcome}</Notice> : null}
       <p className="text-xs text-muted-foreground">{c.metadataOnly}</p>
       {tab === 'approvals' ? <Approvals /> : null}
       {tab === 'organizations' ? <Organizations search={search} q={q} /> : null}
@@ -179,31 +172,31 @@ async function Approvals() {
   const c = t.m.admin.home;
   const result = await apiGet<{ items: Pending[] }>('/v1/admin/approvals');
   if (result.kind !== 'ok') return <ApiState result={result} />;
-  if (result.data.items.length === 0) return <p className="text-sm">{c.approvals.none}</p>;
+  if (result.data.items.length === 0) return <EmptyState title={c.approvals.none} />;
   return (
     <Card section="admin-approvals">
       <CardContent className="p-0">
-        <table className="w-full text-left text-sm" aria-label={c.approvals.title}>
-          <thead className="text-xs uppercase text-muted-foreground"><tr><th className={cell}>{c.organization}</th><th className={cell}>{c.approvals.owner}</th><th className={cell}>{c.approvals.signedUp}</th><th className={cell}>{c.approvals.decision}</th></tr></thead>
-          <tbody className="divide-y divide-border">
+        <DataTable label={c.approvals.title}>
+          <THead><Tr><Th>{c.organization}</Th><Th>{c.approvals.owner}</Th><Th>{c.approvals.signedUp}</Th><Th>{c.approvals.decision}</Th></Tr></THead>
+          <TBody>
             {result.data.items.map((org) => (
-              <tr key={org.slug}>
-                <td className={cell}>
+              <Tr key={org.slug}>
+                <Td>
                   <span className="font-semibold">{org.name}</span> <span className="text-xs text-muted-foreground">{org.slug}</span>
                   {org.ssoRequested ? <Badge className="ml-2">{c.approvals.sso}</Badge> : null}
-                </td>
-                <td className={cell}>{org.owners || '—'}</td>
-                <td className={cell}>{org.createdAt.slice(0, 10)}</td>
-                <td className={cell}>
+                </Td>
+                <Td>{org.owners || '—'}</Td>
+                <Td>{org.createdAt.slice(0, 10)}</Td>
+                <Td>
                   <form action={decideOrganization.bind(null, org.slug)} className="flex gap-2">
                     <Button size="sm" type="submit" name="decision" value="approve">{c.approvals.approve}</Button>
                     <Button variant="outline" size="sm" type="submit" name="decision" value="reject">{c.approvals.reject}</Button>
                   </form>
-                </td>
-              </tr>
+                </Td>
+              </Tr>
             ))}
-          </tbody>
-        </table>
+          </TBody>
+        </DataTable>
       </CardContent>
     </Card>
   );
@@ -229,17 +222,17 @@ async function Organizations({ search, q }: { search: Search; q: string }) {
     </form>
     <Card section="admin-organizations">
       <CardContent className="overflow-x-auto p-0">
-        <table className="w-full text-left text-sm" aria-label={c.orgs.title}>
-          <thead className="text-xs uppercase text-muted-foreground"><tr><th className={cell}>{c.organization}</th><th className={cell}>{c.status}</th><th className={cell}>{c.orgs.members}</th><th className={cell}>{c.orgs.deals}</th><th className={cell}>{c.orgs.aiTokens}</th><th className={cell}>{c.orgs.flags}</th><th className={cell}></th></tr></thead>
-          <tbody className="divide-y divide-border">
+        <DataTable label={c.orgs.title}>
+          <THead><Tr><Th>{c.organization}</Th><Th>{c.status}</Th><Th>{c.orgs.members}</Th><Th>{c.orgs.deals}</Th><Th>{c.orgs.aiTokens}</Th><Th>{c.orgs.flags}</Th><Th></Th></Tr></THead>
+          <TBody>
             {result.data.items.map((org) => (
-              <tr key={org.id}>
-                <td className={cell}><span className="font-semibold">{org.name}</span><span className="block text-xs text-muted-foreground">{org.owners || c.orgs.noOwner}</span></td>
-                <td className={cell}><Badge variant={org.status === 'ACTIVE' ? 'calculation' : org.status === 'SUSPENDED' ? 'danger' : 'draft'}>{org.status.toLowerCase()}</Badge></td>
-                <td className={cell}>{org.members}</td>
-                <td className={cell}>{org.deals.pre} · {org.deals.diligence} · {org.deals.post}</td>
-                <td className={cell} data-numeric>{t.number(org.aiTokens.input + org.aiTokens.output)}</td>
-                <td className={cell}>
+              <Tr key={org.id}>
+                <Td><span className="font-semibold">{org.name}</span><span className="block text-xs text-muted-foreground">{org.owners || c.orgs.noOwner}</span></Td>
+                <Td><Badge variant={org.status === 'ACTIVE' ? 'calculation' : org.status === 'SUSPENDED' ? 'danger' : 'draft'}>{org.status.toLowerCase()}</Badge></Td>
+                <Td>{org.members}</Td>
+                <Td>{org.deals.pre} · {org.deals.diligence} · {org.deals.post}</Td>
+                <Td data-numeric>{t.number(org.aiTokens.input + org.aiTokens.output)}</Td>
+                <Td>
                   <form action={setOrganizationFlags.bind(null, org.id)} className="flex flex-col gap-1" aria-label={t.fill(c.orgs.flagsFor, { name: org.name })}>
                     <label className="flex items-center gap-1"><input type="checkbox" name="pilotMode" defaultChecked={org.flags.pilotMode} /> {c.orgs.pilotMode}</label>
                     <label className="flex items-center gap-1"><input type="checkbox" name="liveConnectors" defaultChecked={org.flags.liveConnectors} /> {c.orgs.liveConnectors}</label>
@@ -257,8 +250,8 @@ async function Organizations({ search, q }: { search: Search; q: string }) {
                     <form action={compPact.bind(null, org.id)}><Button variant="ghost" size="sm" type="submit">{c.orgs.compPact}</Button></form>
                     {billingOf.get(org.id)?.status !== 'NONE' && billingOf.get(org.id) ? <form action={resyncBilling.bind(null, org.id)}><Button variant="ghost" size="sm" type="submit">{c.orgs.resync}</Button></form> : null}
                   </div>
-                </td>
-                <td className={cell}>
+                </Td>
+                <Td>
                   {org.status !== 'PENDING_APPROVAL' ? (
                     <form action={setOrganizationStatus.bind(null, org.id)}>
                       <Button variant="outline" size="sm" type="submit" name="status" value={org.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'}>
@@ -266,11 +259,11 @@ async function Organizations({ search, q }: { search: Search; q: string }) {
                       </Button>
                     </form>
                   ) : null}
-                </td>
-              </tr>
+                </Td>
+              </Tr>
             ))}
-          </tbody>
-        </table>
+          </TBody>
+        </DataTable>
         <ConsolePager label={c.orgs.pages} page={result.data} search={search} />
       </CardContent>
     </Card>
@@ -294,26 +287,26 @@ async function Users({ q, search }: { q: string; search: Search }) {
       ) : (
         <Card section="admin-users">
           <CardContent className="p-0">
-            <table className="w-full text-left text-sm" aria-label={c.users.title}>
-              <thead className="text-xs uppercase text-muted-foreground"><tr><th className={cell}>{c.users.person}</th><th className={cell}>{c.organization}</th><th className={cell}>{c.users.role}</th><th className={cell}>{c.status}</th><th className={cell}></th></tr></thead>
-              <tbody className="divide-y divide-border">
+            <DataTable label={c.users.title}>
+              <THead><Tr><Th>{c.users.person}</Th><Th>{c.organization}</Th><Th>{c.users.role}</Th><Th>{c.status}</Th><Th></Th></Tr></THead>
+              <TBody>
                 {result.data.items.map((user) => (
-                  <tr key={user.membershipId}>
-                    <td className={cell}>{user.displayName}{user.platformOperator ? <Badge className="ml-2">{c.users.operator}</Badge> : null}<span className="block text-xs text-muted-foreground">{user.email ?? c.users.ssoUser}</span></td>
-                    <td className={cell}>{user.organizationName}</td>
-                    <td className={cell}>{user.role.toLowerCase().replaceAll('_', ' ')}</td>
-                    <td className={cell}>{user.status.toLowerCase()}</td>
-                    <td className={cell}>
+                  <Tr key={user.membershipId}>
+                    <Td>{user.displayName}{user.platformOperator ? <Badge className="ml-2">{c.users.operator}</Badge> : null}<span className="block text-xs text-muted-foreground">{user.email ?? c.users.ssoUser}</span></Td>
+                    <Td>{user.organizationName}</Td>
+                    <Td>{user.role.toLowerCase().replaceAll('_', ' ')}</Td>
+                    <Td>{user.status.toLowerCase()}</Td>
+                    <Td>
                       <form action={setMemberStatus.bind(null, user.organizationId, user.userId)}>
                         <Button variant="outline" size="sm" type="submit" name="status" value={user.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'}>
                           {user.status === 'ACTIVE' ? c.users.deactivate : c.reactivate}
                         </Button>
                       </form>
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             <ConsolePager label={c.users.pages} page={result.data} search={search} />
           </CardContent>
         </Card>
@@ -363,19 +356,19 @@ async function Health({ search }: { search: Search }) {
       ) : (
         <Card section="admin-health">
           <CardContent className="overflow-x-auto p-0">
-            <table className="w-full text-left text-sm" aria-label={c.health.connectorHealth}>
-              <thead className="text-xs uppercase text-muted-foreground"><tr><th className={cell}>{c.organization}</th><th className={cell}>{c.health.connection}</th><th className={cell}>{c.health.lastSync}</th><th className={cell}>{c.health.lastError}</th></tr></thead>
-              <tbody className="divide-y divide-border">
+            <DataTable label={c.health.connectorHealth}>
+              <THead><Tr><Th>{c.organization}</Th><Th>{c.health.connection}</Th><Th>{c.health.lastSync}</Th><Th>{c.health.lastError}</Th></Tr></THead>
+              <TBody>
                 {connections.data.items.map((connection, index) => (
-                  <tr key={index}>
-                    <td className={cell}>{connection.organizationName}</td>
-                    <td className={cell}>{connection.displayName} <span className="text-xs text-muted-foreground">{connection.provider} · {connection.connectionStatus.toLowerCase()}</span></td>
-                    <td className={cell}>{connection.lastRunStatus ? `${connection.lastRunStatus.toLowerCase()} · ${connection.lastRunAt?.slice(0, 16).replace('T', ' ') ?? ''}` : c.health.never}</td>
-                    <td className={cell}>{connection.lastError ?? '—'}</td>
-                  </tr>
+                  <Tr key={index}>
+                    <Td>{connection.organizationName}</Td>
+                    <Td>{connection.displayName} <span className="text-xs text-muted-foreground">{connection.provider} · {connection.connectionStatus.toLowerCase()}</span></Td>
+                    <Td>{connection.lastRunStatus ? `${connection.lastRunStatus.toLowerCase()} · ${connection.lastRunAt?.slice(0, 16).replace('T', ' ') ?? ''}` : c.health.never}</Td>
+                    <Td>{connection.lastError ?? '—'}</Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             <ConsolePager label={c.health.pages} page={connections.data} search={search} />
           </CardContent>
         </Card>
@@ -444,21 +437,21 @@ async function Bugs({ status, severity, search }: { status: string; severity: st
       </form>
       <Card section="admin-bugs">
         <CardContent className="p-0">
-          <table className="w-full text-left text-sm" aria-label={c.bugs.inbox}>
-            <thead className="text-xs uppercase text-muted-foreground"><tr><th className={cell}>{c.bugs.reference}</th><th className={cell}>{c.bugs.title}</th><th className={cell}>{c.bugs.severity}</th><th className={cell}>{c.status}</th><th className={cell}>{c.bugs.seen}</th><th className={cell}>{c.organization}</th></tr></thead>
-            <tbody className="divide-y divide-border">
+          <DataTable label={c.bugs.inbox}>
+            <THead><Tr><Th>{c.bugs.reference}</Th><Th>{c.bugs.title}</Th><Th>{c.bugs.severity}</Th><Th>{c.status}</Th><Th>{c.bugs.seen}</Th><Th>{c.organization}</Th></Tr></THead>
+            <TBody>
               {items.map((bug) => (
-                <tr key={bug.id}>
-                  <td className={`${cell} font-mono text-xs`}><Link href={`/admin/bugs/${bug.id}`} className="text-indigo-ink underline">{bug.reference}</Link></td>
-                  <td className={cell}>{bug.title}<span className="block text-xs text-muted-foreground">{bug.trigger.toLowerCase().replaceAll('_', ' ')}{bug.hasScreenshot ? ` · ${c.bugs.screenshot}` : ''}</span></td>
-                  <td className={cell}><Badge variant={bug.severity === 'BLOCKER' || bug.severity === 'HIGH' ? 'danger' : 'neutral'}>{bug.severity.toLowerCase()}</Badge></td>
-                  <td className={cell}>{bug.status.toLowerCase().replace('_', ' ')}</td>
-                  <td className={cell}>{bug.occurrences}× · {bug.lastSeenAt.slice(0, 10)}</td>
-                  <td className={cell}>{bug.organizationName}</td>
-                </tr>
+                <Tr key={bug.id}>
+                  <Td className="font-mono text-xs"><Link href={`/admin/bugs/${bug.id}`} className="text-indigo-ink underline">{bug.reference}</Link></Td>
+                  <Td>{bug.title}<span className="block text-xs text-muted-foreground">{bug.trigger.toLowerCase().replaceAll('_', ' ')}{bug.hasScreenshot ? ` · ${c.bugs.screenshot}` : ''}</span></Td>
+                  <Td><Badge variant={bug.severity === 'BLOCKER' || bug.severity === 'HIGH' ? 'danger' : 'neutral'}>{bug.severity.toLowerCase()}</Badge></Td>
+                  <Td>{bug.status.toLowerCase().replace('_', ' ')}</Td>
+                  <Td>{bug.occurrences}× · {bug.lastSeenAt.slice(0, 10)}</Td>
+                  <Td>{bug.organizationName}</Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
           <ConsolePager label={c.bugs.pages} page={result.data} search={search} />
         </CardContent>
       </Card>
@@ -519,26 +512,26 @@ async function PromoCodes({ search }: { search: Search }) {
       </Card>
       <Card section="admin-promo-codes">
         <CardContent className="overflow-x-auto p-0">
-          <table className="w-full text-left text-sm" aria-label={c.promo.title}>
-            <thead className="text-xs uppercase text-muted-foreground"><tr><th className="px-3 py-2">{c.promo.code}</th><th className="px-3 py-2">{c.promo.gives}</th><th className="px-3 py-2">{c.promo.valid}</th><th className="px-3 py-2">{c.promo.used}</th><th className="px-3 py-2">{c.promo.signUp}</th><th className="px-3 py-2"></th></tr></thead>
-            <tbody className="divide-y divide-border">
-              {result.data.items.length === 0 ? <tr><td colSpan={6} className="px-3 py-4 text-muted-foreground">{c.promo.none}</td></tr> : null}
+          <DataTable label={c.promo.title}>
+            <THead><Tr><Th>{c.promo.code}</Th><Th>{c.promo.gives}</Th><Th>{c.promo.valid}</Th><Th>{c.promo.used}</Th><Th>{c.promo.signUp}</Th><Th></Th></Tr></THead>
+            <TBody>
+              {result.data.items.length === 0 ? <TEmpty columns={6}>{c.promo.none}</TEmpty> : null}
               {result.data.items.map((code) => (
-                <tr key={code.id}>
-                  <td className="px-3 py-2"><span className="font-mono font-semibold">{code.code}</span><span className="block text-xs text-muted-foreground">{code.description}</span></td>
-                  <td className="px-3 py-2">{code.summary}{code.kind === 'DISCOUNT' && !code.stripeLinked ? <span className="block text-xs text-red-700">{c.promo.notLinked}</span> : null}</td>
-                  <td className="px-3 py-2 text-xs">{code.validFrom.slice(0, 10)} → {code.validUntil ? code.validUntil.slice(0, 10) : c.promo.noEnd}</td>
-                  <td className="px-3 py-2">{code.redemptions}{code.maxRedemptions ? ` / ${code.maxRedemptions}` : ''}</td>
-                  <td className="px-3 py-2 text-xs">{code.skipsApproval ? c.promo.skipsApproval : c.promo.needsApproval}</td>
-                  <td className="px-3 py-2">
+                <Tr key={code.id}>
+                  <Td><span className="font-mono font-semibold">{code.code}</span><span className="block text-xs text-muted-foreground">{code.description}</span></Td>
+                  <Td>{code.summary}{code.kind === 'DISCOUNT' && !code.stripeLinked ? <span className="block text-xs text-red-700">{c.promo.notLinked}</span> : null}</Td>
+                  <Td className="text-xs">{code.validFrom.slice(0, 10)} → {code.validUntil ? code.validUntil.slice(0, 10) : c.promo.noEnd}</Td>
+                  <Td>{code.redemptions}{code.maxRedemptions ? ` / ${code.maxRedemptions}` : ''}</Td>
+                  <Td className="text-xs">{code.skipsApproval ? c.promo.skipsApproval : c.promo.needsApproval}</Td>
+                  <Td>
                     {code.active ? (
                       <form action={deactivatePromoCode.bind(null, code.id)}><Button variant="ghost" size="sm" type="submit">{c.users.deactivate}</Button></form>
                     ) : <Badge variant="draft">{c.promo.inactive}</Badge>}
-                  </td>
-                </tr>
+                  </Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
           <ConsolePager label={c.promo.pages} page={result.data} search={search} />
         </CardContent>
       </Card>
@@ -576,31 +569,31 @@ async function Demos() {
       </Card>
       <Card section="admin-demos">
         <CardContent className="overflow-x-auto p-0">
-          <table className="w-full text-left text-sm" aria-label={c.pool}>
-            <thead className="text-xs uppercase tracking-wide text-muted-foreground">
-              <tr>
-                <th className={cell}>{c.demo}</th>
-                <th className={cell}>{t.m.admin.home.status}</th>
-                <th className={cell}>{c.sharedWith}</th>
-                <th className={cell}>{c.ends}</th>
-                <th className={cell}>{c.lastUsed}</th>
-                <th className={cell}>{c.lastReset}</th>
-                <th className={cell} />
-              </tr>
-            </thead>
-            <tbody>
+          <DataTable label={c.pool}>
+            <THead>
+              <Tr>
+                <Th>{c.demo}</Th>
+                <Th>{t.m.admin.home.status}</Th>
+                <Th>{c.sharedWith}</Th>
+                <Th>{c.ends}</Th>
+                <Th>{c.lastUsed}</Th>
+                <Th>{c.lastReset}</Th>
+                <Th />
+              </Tr>
+            </THead>
+            <TBody>
               {result.data.items.map((slot) => (
-                <tr key={slot.organizationId} className="border-t border-border">
-                  <td className={cell}>{slot.organizationName}</td>
-                  <td className={cell}>
+                <Tr key={slot.organizationId} className="border-t border-border">
+                  <Td>{slot.organizationName}</Td>
+                  <Td>
                     {c.statuses[slot.status]}
                     {slot.lastError ? <div className="text-xs text-rose">{t.fill(c.resetFailed, { error: slot.lastError.slice(0, 200) })}</div> : null}
-                  </td>
-                  <td className={cell}>{slot.share?.sharedWith ?? '—'}</td>
-                  <td className={cell}>{when(slot.share?.endsAt ?? null)}</td>
-                  <td className={cell}>{when(slot.share?.lastUsedAt ?? null)}</td>
-                  <td className={cell}>{when(slot.resetAt)}</td>
-                  <td className={cell}>
+                  </Td>
+                  <Td>{slot.share?.sharedWith ?? '—'}</Td>
+                  <Td>{when(slot.share?.endsAt ?? null)}</Td>
+                  <Td>{when(slot.share?.lastUsedAt ?? null)}</Td>
+                  <Td>{when(slot.resetAt)}</Td>
+                  <Td>
                     {slot.share ? (
                       <div className="flex flex-col items-start gap-2">
                         <DemoLinks shareId={slot.share.id} copy={t.m.admin.demo} />
@@ -617,11 +610,11 @@ async function Demos() {
                         </Button>
                       </form>
                     ) : null}
-                  </td>
-                </tr>
+                  </Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
         </CardContent>
       </Card>
     </div>

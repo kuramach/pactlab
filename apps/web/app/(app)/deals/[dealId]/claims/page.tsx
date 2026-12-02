@@ -41,7 +41,7 @@ export default async function ClaimsPage({ params, searchParams }: { params: Pro
   return (
     <div className="flex max-w-5xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">{c.title}</h2>
+        <h2 className="text-section font-bold tracking-tight">{c.title}</h2>
         <p className="text-sm text-muted-foreground">
           {t.fill(c.description, { unverified: counts['UNVERIFIED'] ?? 0, verified: counts['VERIFIED'] ?? 0, contradicted: counts['CONTRADICTED'] ?? 0 })}
         </p>
@@ -62,7 +62,7 @@ export default async function ClaimsPage({ params, searchParams }: { params: Pro
       {claims.data.canEdit ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.addTitle}</CardTitle>
+            <CardTitle>{c.addTitle}</CardTitle>
           </CardHeader>
           <CardContent>
             <form action={createClaim.bind(null, dealId)} className="grid gap-3 sm:grid-cols-[2fr_1fr_auto] sm:items-end">
@@ -98,7 +98,7 @@ export default async function ClaimsPage({ params, searchParams }: { params: Pro
                         {t.m.common.claims.handSourced}
                       </Badge>
                     ) : null}
-                    <CardTitle className="text-base">{claim.statement}</CardTitle>
+                    <CardTitle>{claim.statement}</CardTitle>
                   </div>
                   <CardDescription>
                     {t.fill(c.byline, { source: claim.source ?? c.sourceNotRecorded, version: claim.version, name: claim.updatedByName ?? c.teamMember })}

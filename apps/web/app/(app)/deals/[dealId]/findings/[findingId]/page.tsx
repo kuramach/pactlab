@@ -80,7 +80,7 @@ export default async function FindingPage({
             {finding.status === 'ACCEPTED' ? directionText(finding.direction, t) : t.fill(page.proposed, { direction: directionText(finding.direction, t) })}
           </Badge>
         </div>
-        <h2 className="text-xl font-semibold tracking-tight">{finding.title}</h2>
+        <h2 className="text-section font-bold tracking-tight">{finding.title}</h2>
         <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{finding.description}</p>
         <SourceWithdrawnNotice dealId={dealId} flags={sourceWithdrawn} subject={page.thisFinding} t={t} />
       </div>
@@ -89,7 +89,7 @@ export default async function FindingPage({
         <div className="flex flex-col gap-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{page.sellerSaid}</CardTitle>
+              <CardTitle>{page.sellerSaid}</CardTitle>
             </CardHeader>
             <CardContent>
               <SellerClaims claims={linkedClaims} t={t} />
@@ -98,7 +98,7 @@ export default async function FindingPage({
           {/* The register links here: every record behind the finding, one click from the list (T-213a). */}
           <Card id="evidence" className="scroll-mt-4">
             <CardHeader>
-              <CardTitle className="text-base">{page.evidence}</CardTitle>
+              <CardTitle>{page.evidence}</CardTitle>
             </CardHeader>
             <CardContent className="text-sm">
               {finding.evidence.length === 0 ? (
@@ -125,7 +125,7 @@ export default async function FindingPage({
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{page.history}</CardTitle>
+              <CardTitle>{page.history}</CardTitle>
             </CardHeader>
             <CardContent>
               {reviews.length === 0 ? (
@@ -158,7 +158,7 @@ export default async function FindingPage({
         <div className="flex flex-col gap-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{page.direction.title}</CardTitle>
+              <CardTitle>{page.direction.title}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3 text-sm">
               <div className="flex flex-wrap items-center gap-2">
@@ -208,7 +208,7 @@ export default async function FindingPage({
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{page.price.title}</CardTitle>
+              <CardTitle>{page.price.title}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-4 text-sm">
               <div>
@@ -269,7 +269,7 @@ export default async function FindingPage({
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{page.decision.title}</CardTitle>
+              <CardTitle>{page.decision.title}</CardTitle>
             </CardHeader>
             <CardContent className="text-sm">
               {finding.status === 'DRAFT' && canDraft ? (

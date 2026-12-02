@@ -17,6 +17,7 @@ export const common: Localized<typeof source> = {
     'not-found': 'Dieses Element existiert nicht mehr.',
     error: 'Etwas ist schiefgelaufen. Versuchen Sie es erneut.',
   },
+  loading: { page: 'Wird geladen…', pact: 'Pact wird geladen…', section: 'Dieser Bereich wird geladen…', findings: 'Befunde werden geladen…', documents: 'Dokumente werden geladen…' },
   pager: { window: '{start}–{end} von {total}', previous: '← Zurück', next: 'Weiter →' },
   phases: { PRE: 'Vorprüfung', DILIGENCE: 'Due Diligence', POST: 'Nach dem Closing' },
   stages: { SCREENING: 'Screening', DILIGENCE: 'Due Diligence', NEGOTIATION: 'Verhandlung', SIGNED: 'Unterzeichnet', CLOSED: 'Abgeschlossen' },

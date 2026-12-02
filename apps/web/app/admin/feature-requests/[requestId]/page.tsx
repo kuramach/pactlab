@@ -1,5 +1,5 @@
 import type { FeatureRequestDetailView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Notice } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { apiGet } from '../../../(app)/deals/_lib/api';
@@ -26,8 +26,8 @@ export default async function FeatureRequestPage({ params, searchParams }: { par
   return (
     <div className="flex flex-col gap-4">
       <Link href="/admin?tab=requests" className="text-sm text-muted-foreground hover:underline">{words.back}</Link>
-      <h1 className="text-xl font-bold"><span className="font-mono">{request.reference}</span> {request.title}</h1>
-      {typeof outcome === 'string' && words.outcomes[outcome] ? <p role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">{words.outcomes[outcome]}</p> : null}
+      <h1 className="text-title font-extrabold tracking-tight"><span className="font-mono">{request.reference}</span> {request.title}</h1>
+      {typeof outcome === 'string' && words.outcomes[outcome] ? <Notice tone="success">{words.outcomes[outcome]}</Notice> : null}
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <Badge variant="draft">{STATUS_LABELS[request.status] ?? request.status}</Badge>
         <span className="text-muted-foreground">{request.supporters} {request.supporters === 1 ? words.requester : words.requesters} · {where} · {request.page} · {request.locale} · {request.createdAt.slice(0, 10)}</span>
@@ -49,7 +49,7 @@ export default async function FeatureRequestPage({ params, searchParams }: { par
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader><CardTitle className="text-base">{words.wordsTitle}</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{words.wordsTitle}</CardTitle></CardHeader>
           <CardContent className="flex flex-col gap-2 text-sm">
             <p className="whitespace-pre-wrap">{request.description}</p>
             {request.infoQuestion ? <p><strong>{words.ourQuestion}</strong> {request.infoQuestion}</p> : null}
@@ -62,7 +62,7 @@ export default async function FeatureRequestPage({ params, searchParams }: { par
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle className="text-base">{words.requestersTitle}</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{words.requestersTitle}</CardTitle></CardHeader>
           <CardContent>
             <ul className="divide-y divide-border text-sm" aria-label={words.requestersTitle}>
               {request.requesters.map((who, index) => (
@@ -75,7 +75,7 @@ export default async function FeatureRequestPage({ params, searchParams }: { par
 
       {isOpen ? (
         <Card>
-          <CardHeader><CardTitle className="text-base">{words.triage}</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{words.triage}</CardTitle></CardHeader>
           <CardContent className="flex flex-col gap-4">
             {request.status === 'SUBMITTED' || request.status === 'NEEDS_INFO' ? <form action={startFeatureRequest.bind(null, request.id)}><Button size="sm" variant="outline" type="submit">{words.startTriage}</Button></form> : null}
             <form action={rejectFeatureRequest.bind(null, request.id)} className="flex flex-wrap items-end gap-2 text-sm" aria-label={words.declineForm}>
@@ -99,7 +99,7 @@ export default async function FeatureRequestPage({ params, searchParams }: { par
 
       {isOpen || request.status === 'APPROVAL_PENDING' ? (
         <Card>
-          <CardHeader><CardTitle className="text-base">{words.approveTitle}</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{words.approveTitle}</CardTitle></CardHeader>
           <CardContent className="flex flex-col gap-3">
             <p className="text-xs text-muted-foreground">{words.approveHint}</p>
             <form action={approveFeatureRequest.bind(null, request.id)} className="grid gap-3 text-sm sm:grid-cols-4" aria-label={words.approveForm}>
@@ -116,7 +116,7 @@ export default async function FeatureRequestPage({ params, searchParams }: { par
 
       {request.approvalIssue ? (
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between gap-2"><CardTitle className="text-base">{words.fileTitle}</CardTitle><CopyButton text={request.approvalIssue.issueBody} label={words.copyIssue} /></CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between gap-2"><CardTitle>{words.fileTitle}</CardTitle><CopyButton text={request.approvalIssue.issueBody} label={words.copyIssue} /></CardHeader>
           <CardContent className="flex flex-col gap-3 text-sm">
             <p>{words.fileHint}</p>
             {request.approvalIssue.issueUrl ? <a href={request.approvalIssue.issueUrl} target="_blank" rel="noreferrer" className="w-fit rounded-md bg-navy px-3 py-1.5 text-white">{words.openIssue}</a> : <p className="text-muted-foreground">{words.noRepository}</p>}
@@ -130,7 +130,7 @@ export default async function FeatureRequestPage({ params, searchParams }: { par
 
       {request.status === 'APPROVED' || request.status === 'SHIPPED' ? (
         <Card>
-          <CardHeader><CardTitle className="text-base">{words.releaseTitle}</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{words.releaseTitle}</CardTitle></CardHeader>
           <CardContent className="flex flex-col gap-3 text-sm">
             <p><span className="font-mono">{request.taskId}</span> ({request.taskFile})</p>
             <form action={shipFeatureRequest.bind(null, request.id)} className="grid gap-3 sm:grid-cols-2" aria-label={words.releaseForm}>

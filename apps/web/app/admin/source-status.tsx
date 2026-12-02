@@ -1,8 +1,7 @@
-import { Badge, Button, Card, CardContent } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, DataTable, TBody, Td, Th, THead, Tr } from '@pactlab/ui';
 import { EN, type I18n } from '../../lib/i18n';
 import { checkSourcesNow } from './actions';
 
-const cell = 'px-3 py-2 align-top';
 
 export interface SourceStatus {
   source: string;
@@ -32,20 +31,20 @@ export function SourceStatusTable({ items, t = EN }: { items: readonly SourceSta
         {items.length === 0 ? (
           <p className="text-sm">{c.notChecked}</p>
         ) : (
-          <table className="w-full text-left text-sm" aria-label={c.title}>
-            <thead className="text-xs uppercase text-muted-foreground"><tr><th className={cell}>{c.columns.source}</th><th className={cell}>{c.columns.status}</th><th className={cell}>{c.columns.lastChecked}</th><th className={cell}>{c.columns.since}</th><th className={cell}>{c.columns.cameBack}</th></tr></thead>
-            <tbody className="divide-y divide-border">
+          <DataTable label={c.title}>
+            <THead><Tr><Th>{c.columns.source}</Th><Th>{c.columns.status}</Th><Th>{c.columns.lastChecked}</Th><Th>{c.columns.since}</Th><Th>{c.columns.cameBack}</Th></Tr></THead>
+            <TBody>
               {items.map((item) => (
-                <tr key={item.source}>
-                  <td className={cell}>{item.label}</td>
-                  <td className={cell}>{item.status === 'OK' ? <Badge variant="calculation">{c.reachable}</Badge> : item.status === 'FAILING' ? <Badge variant="danger">{c.failing}</Badge> : c.notCheckedShort}</td>
-                  <td className={cell}>{when(item.checkedAt)}</td>
-                  <td className={cell}>{item.status === 'FAILING' ? t.fill(c.failingSince, { when: when(item.failingSince) }) : item.lastOkAt ? t.fill(c.okSince, { when: when(item.lastOkAt) }) : '—'}</td>
-                  <td className={cell}>{item.detail ?? '—'}</td>
-                </tr>
+                <Tr key={item.source}>
+                  <Td>{item.label}</Td>
+                  <Td>{item.status === 'OK' ? <Badge variant="calculation">{c.reachable}</Badge> : item.status === 'FAILING' ? <Badge variant="danger">{c.failing}</Badge> : c.notCheckedShort}</Td>
+                  <Td>{when(item.checkedAt)}</Td>
+                  <Td>{item.status === 'FAILING' ? t.fill(c.failingSince, { when: when(item.failingSince) }) : item.lastOkAt ? t.fill(c.okSince, { when: when(item.lastOkAt) }) : '—'}</Td>
+                  <Td>{item.detail ?? '—'}</Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
         )}
       </CardContent>
     </Card>

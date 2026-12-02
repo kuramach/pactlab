@@ -77,7 +77,7 @@ export default async function RaisePage({ params, searchParams }: { params: Prom
   return (
     <div className="flex max-w-5xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">{c.title}</h2>
+        <h2 className="text-section font-bold tracking-tight">{c.title}</h2>
         <p className="text-sm text-muted-foreground">
           {c.intro.split('{view}')[0]}
           <strong>{c.investorViewWord}</strong>

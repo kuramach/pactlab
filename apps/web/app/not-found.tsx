@@ -12,7 +12,7 @@ export default async function NotFound() {
       </Link>
       <div className="flex flex-col gap-2">
         <p className="text-sm font-semibold text-indigo-ink">404</p>
-        <h1 className="text-2xl font-semibold tracking-tight">{c.title}</h1>
+        <h1 className="text-title font-extrabold tracking-tight">{c.title}</h1>
         <p className="max-w-md text-sm text-muted-foreground">
           {c.description}
         </p>

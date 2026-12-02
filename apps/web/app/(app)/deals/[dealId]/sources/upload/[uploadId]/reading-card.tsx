@@ -2,7 +2,7 @@
 
 import type { UploadDetailView } from '@pactlab/contracts';
 import { isPnlLine, type ImportLayout, type PnlKind, type TargetDefinition, formatNumber, formatMonth } from '@pactlab/domain';
-import { Button } from '@pactlab/ui';
+import { Button, Notice } from '@pactlab/ui';
 import { useState } from 'react';
 import { sources } from '../../../../../../../messages/en/sources';
 
@@ -71,12 +71,12 @@ export function ReadingCard({ facts, reading, onExplain, copy = sources.reading 
   const [answer, setAnswer] = useState<'yes' | 'no' | null>(null);
   if (answer === 'yes') {
     return (
-      <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+      <Notice tone="success">
         {copy.thanks}{' '}
         <Button size="sm" variant="link" className="h-auto p-0" onClick={() => setAnswer(null)}>
           {copy.change}
         </Button>
-      </p>
+      </Notice>
     );
   }
   return (

@@ -31,7 +31,8 @@ export const bidders = {
   },
   board: {
     title: 'Bidders',
-    none: 'No bidders yet. Add the firms you want to invite.',
+    noneTitle: 'No bidders yet',
+    none: 'Add the firms you want to invite. Each sees only its own bid.',
     openQuestions: '{count} open question(s)',
     people: 'People: {names}',
     nobody: 'Nobody has joined yet',
@@ -69,7 +70,8 @@ export const bidders = {
   questions: {
     title: 'Questions from bidders',
     toAnswer: ' · {count} to answer',
-    none: 'No questions yet.',
+    noneTitle: 'No questions yet',
+    none: 'Bidders’ questions arrive here once they have accepted the NDA.',
     answeredToAll: 'Answered to all bidders',
     answeredPrivately: 'Answered privately',
     answerAria: 'Answer',

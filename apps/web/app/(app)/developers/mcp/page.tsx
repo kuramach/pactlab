@@ -29,7 +29,7 @@ export default async function McpDevelopersPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+          <CardTitle className="flex flex-wrap items-center gap-2">
             {c.yourOrganization}{' '}
             {state ? <Badge variant={state.mcpEnabled && state.pactlabSignIn ? 'calculation' : 'neutral'}>{state.mcpEnabled && state.pactlabSignIn ? c.ready : c.notAvailable}</Badge> : null}
           </CardTitle>
@@ -60,7 +60,7 @@ export default async function McpDevelopersPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{c.connect}</CardTitle>
+          <CardTitle>{c.connect}</CardTitle>
           <CardDescription>{c.connectDescription}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
@@ -97,7 +97,7 @@ export default async function McpDevelopersPage() {
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.ask}</CardTitle>
+            <CardTitle>{c.ask}</CardTitle>
             <CardDescription>{c.askDescription}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 text-sm">
@@ -118,7 +118,7 @@ export default async function McpDevelopersPage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.suggestions}</CardTitle>
+            <CardTitle>{c.suggestions}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2 text-sm">
             <p>
@@ -131,7 +131,7 @@ export default async function McpDevelopersPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{c.troubleshooting}</CardTitle>
+          <CardTitle>{c.troubleshooting}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-2 text-sm">
           <p>

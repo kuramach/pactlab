@@ -206,7 +206,7 @@ export function HelpChat({
           {labels.send}
         </Button>
       </form>
-      <p className="text-[11px] text-muted-foreground">{labels.noPactData}</p>
+      <p className="text-label text-muted-foreground">{labels.noPactData}</p>
     </section>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Notice } from '@pactlab/ui';
 import { useActionState, useState } from 'react';
 import { valuation } from '../../../../../messages/en/valuation';
 import { fractionToPercent, MAX_PAYER_ROWS, MAX_YEARS, type ScenarioValues } from '../../../valuation/_lib/form';
@@ -89,14 +89,14 @@ export function ScenarioForm({
   return (
     <form action={formAction} className="flex flex-col gap-6">
       {state.error ? (
-        <p role="alert" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+        <Notice tone="warning">
           {state.error}
-        </p>
+        </Notice>
       ) : null}
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{copy.method}</CardTitle>
+          <CardTitle>{copy.method}</CardTitle>
           <CardDescription>{copy.allAmounts.replace('{currency}', currency)}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
@@ -235,7 +235,7 @@ export function ScenarioForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{copy.bridge}</CardTitle>
+          <CardTitle>{copy.bridge}</CardTitle>
           <CardDescription>
             {copy.bridgeDescription}
           </CardDescription>
@@ -274,7 +274,7 @@ export function ScenarioForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{copy.pricedRisks}</CardTitle>
+          <CardTitle>{copy.pricedRisks}</CardTitle>
           <CardDescription>{copy.pricedRisksDescription}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 text-sm">
@@ -301,7 +301,7 @@ export function ScenarioForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{copy.lbo}</CardTitle>
+          <CardTitle>{copy.lbo}</CardTitle>
           <CardDescription>{takePrivate ? copy.lboRequired : copy.lboOptional}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
