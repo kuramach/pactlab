@@ -4,6 +4,7 @@ import { Icon } from '../components/icon';
 import { IconRow, ScreenFigure } from '../components/visuals';
 import { hasScreen } from '../lib/screens';
 import { PageHero, Section } from '../components/page-hero';
+import { Questions } from '../components/sections';
 import { site } from '../lib/i18n/catalog';
 import { fill } from '../lib/i18n/localize';
 import type { Locale } from '../lib/i18n/locales';
@@ -98,19 +99,7 @@ export async function RinsePage({ locale, releases }: { locale: Locale; releases
         <FeatureGrid features={requirements} columns={2} />
       </Section>
       <Section title={words.faqTitle}>
-        <div className="flex max-w-3xl flex-col divide-y divide-navy/10 rounded-2xl border border-navy/10">
-          {words.faqs.map((item) => (
-            <details key={item.q} className="group p-5 [&_summary::-webkit-details-marker]:hidden">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold">
-                {item.q}
-                <span aria-hidden className="text-indigo-ink transition-transform group-open:rotate-45">
-                  +
-                </span>
-              </summary>
-              <p className="mt-3 leading-relaxed text-slate-text">{item.a}</p>
-            </details>
-          ))}
-        </div>
+        <Questions items={words.faqs} />
       </Section>
       <CtaBand title={content.pilot.title} body={content.pilot.body} locale={locale} />
     </>

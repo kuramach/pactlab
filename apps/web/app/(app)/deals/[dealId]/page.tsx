@@ -360,7 +360,7 @@ export default async function DealOverviewPage({
                   <IconTile accent={item.accent}>
                     <item.icon />
                   </IconTile>
-                  <CardTitle className="flex items-center justify-between text-base">
+                  <CardTitle className="flex items-center justify-between">
                     {words.diligence[item.path].title}
                     <ArrowRight aria-hidden className="h-4 w-4 text-muted-foreground group-hover:text-indigo-ink" />
                   </CardTitle>
@@ -408,7 +408,7 @@ async function SellerSummary({ dealId, t }: { dealId: string; t: I18n }) {
                   <IconTile accent={item.accent}>
                     <item.icon />
                   </IconTile>
-                  <CardTitle className="flex items-center justify-between text-base">
+                  <CardTitle className="flex items-center justify-between">
                     {words[item.path].title}
                     <ArrowRight aria-hidden className="h-4 w-4 text-muted-foreground group-hover:text-indigo-ink" />
                   </CardTitle>

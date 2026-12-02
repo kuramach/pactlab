@@ -1,6 +1,7 @@
 import type Decimal from 'decimal.js';
 import { D, parseDecimal } from '../metrics/decimal';
 import { FORENSIC_THRESHOLDS } from './checks';
+import { concessionMismatchCheck, leaseFileTermsCheck, type KeyedLeaseFile, type PmLeaseTerms } from './lease-files';
 import type { PeriodFigure } from './triangulation';
 import { FORENSICS_VERSION, type ForensicCheck, type ForensicResult } from './types';
 
@@ -207,19 +208,24 @@ export function rentBumpClusterCheck(leases: readonly PmLease[], pulledAt: Date)
   });
 }
 
-/** e. Concessions in the signed lease files against the system: needs the lease files read (follow-up). */
-export function concessionMismatchCheck(): ForensicResult {
-  return result('CONCESSION_MISMATCH', { outcome: 'NOT_AVAILABLE', direction: 0, key: 'concession-mismatch', period: null, title: 'Lease-file concessions not compared yet', detail: 'Comparing the system’s concessions with the signed lease files needs the multifamily lease files read; until then nothing is drafted.', figures: {}, thresholds: {}, evidenceIds: [] });
-}
-
 /** Every multifamily forensic check over one pull. */
-export function propertyForensics(input: { readonly properties: readonly PmProperty[]; readonly leases: readonly PmLease[]; readonly units: readonly PmUnit[]; readonly ledger: readonly PmLedgerEntry[]; readonly pulledAt: Date }): ForensicResult[] {
+export function propertyForensics(input: {
+  readonly properties: readonly PmProperty[];
+  readonly leases: readonly PmLease[];
+  readonly units: readonly PmUnit[];
+  readonly ledger: readonly PmLedgerEntry[];
+  readonly pulledAt: Date;
+  /** e. The signed lease files in the data room, keyed to the system's leases by per-pact unit key (T-201d). */
+  readonly leaseFiles?: readonly KeyedLeaseFile[];
+  readonly leaseTerms?: readonly PmLeaseTerms[];
+}): ForensicResult[] {
   return [
     propertyAddedLateCheck(input.properties, input.leases, input.pulledAt),
     leaseBackdatingCheck(input.leases),
     occupiedNoPaymentsCheck(input.units, input.leases, input.ledger, input.pulledAt),
     rentBumpClusterCheck(input.leases, input.pulledAt),
-    concessionMismatchCheck(),
+    leaseFileTermsCheck(input.leaseFiles ?? [], input.leaseTerms ?? []),
+    concessionMismatchCheck(input.leaseFiles ?? [], input.leaseTerms ?? []),
   ];
 }
 

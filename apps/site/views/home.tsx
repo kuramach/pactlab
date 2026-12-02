@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { PilotButton } from '../components/cta';
-import { EvidenceChainDiagram, FourStepsDiagram } from '../components/diagrams';
+import { DemoButton } from '../components/cta';
+import { EvidenceChainDiagram } from '../components/diagrams';
+import { LinkList, StepsDiagram } from '../components/sections';
 import { ScreenFigure } from '../components/visuals';
 import { site } from '../lib/i18n/catalog';
 import { fill } from '../lib/i18n/localize';
@@ -18,13 +19,13 @@ export const homeMetadata = (locale: Locale) => {
 export const HOME_SCREEN = 'finding-citation' as const satisfies ScreenId;
 
 /** Where the proof strip's facts link, in the catalog's order. */
-const PROOF_LINKS = ['/industries', '/how-it-works', '/trust', '/case-studies/kroger-albertsons'] as const;
+const PROOF_LINKS = ['/industries', '/product', '/security', '/case-studies/kroger-albertsons'] as const;
 /** The audience doors (T-088's pages), in the catalog's order. */
 const DOOR_LINKS = ['/for/pe-firms', '/for/corp-dev', '/for/founders'] as const;
 
 /** The page's one primary action: the Book a demo form (T-214g). */
 function PrimaryAction({ locale }: { locale: Locale }) {
-  return <PilotButton locale={locale} className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white transition-colors hover:bg-indigo hover:text-navy" />;
+  return <DemoButton locale={locale} className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white transition-colors hover:bg-indigo hover:text-navy" />;
 }
 
 function SampleLink({ locale }: { locale: Locale }) {
@@ -133,9 +134,9 @@ export function HomePage({ locale }: { locale: Locale }) {
             {words.stepsTitle}
           </h2>
           <div className="mt-10">
-            <FourStepsDiagram locale={locale} />
+            <StepsDiagram steps={words.steps} />
           </div>
-          <Link href={href('/how-it-works')} className="mt-8 inline-flex min-h-6 items-center font-bold text-indigo underline-offset-4 hover:underline">
+          <Link href={href('/product')} className="mt-8 inline-flex min-h-6 items-center font-bold text-indigo underline-offset-4 hover:underline">
             {words.seeHow}
           </Link>
         </div>
@@ -146,20 +147,12 @@ export function HomePage({ locale }: { locale: Locale }) {
           <h2 id="industries-title" className="text-3xl font-extrabold tracking-tight">
             {words.industriesTitle}
           </h2>
-          <ul className="mt-8 grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-4">
-            {industries.map((industry) => (
-              <li key={industry.slug}>
-                <Link href={href(`/industries/${industry.slug}`)} className="inline-flex min-h-8 items-center font-semibold hover:text-indigo-ink hover:underline">
-                  {industry.name}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link href={href('/industries')} className="inline-flex min-h-8 items-center font-bold text-indigo-ink hover:underline">
-                {fill(words.allPacts, { count })} →
-              </Link>
-            </li>
-          </ul>
+          <div className="mt-8">
+            <LinkList
+              links={industries.map((industry) => ({ href: href(`/industries/${industry.slug}`), label: industry.name }))}
+              more={{ href: href('/industries'), label: fill(words.allPacts, { count }) }}
+            />
+          </div>
         </div>
       </section>
 

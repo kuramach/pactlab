@@ -14,7 +14,7 @@ export function GuideForm({ segment, magnet }: { segment: LeadSegment; magnet: L
   const action = siteConfig().guideRequestUrl;
   const guide = magnetDocument(magnet);
   if (!action) {
-    return <p className="max-w-2xl text-slate-text">{`${guide.title} is not open for requests yet. Until it is, you can run a pact on synthetic data with no sign-up.`}</p>;
+    return <p className="max-w-2xl text-slate-text">{`${guide.title} is not open for requests yet. Until it is, you can try a sample deal on synthetic data with no sign-up.`}</p>;
   }
   return (
     <form method="post" action={action} className="grid max-w-2xl gap-4 sm:grid-cols-2">

@@ -83,7 +83,7 @@ export default async function BidPage({ params, searchParams }: { params: Promis
       {ndaPending ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.nda.title}</CardTitle>
+            <CardTitle>{c.nda.title}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 text-sm">
             <p className="whitespace-pre-wrap rounded-md border border-border bg-muted/30 p-3">{process.ndaText}</p>
@@ -97,7 +97,7 @@ export default async function BidPage({ params, searchParams }: { params: Promis
         <>
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{c.seller.title}</CardTitle>
+              <CardTitle>{c.seller.title}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3 text-sm">
               {process.sharedSummary ? <p className="whitespace-pre-wrap">{process.sharedSummary}</p> : <p className="text-muted-foreground">{c.seller.noSummary}</p>}
@@ -149,7 +149,7 @@ export default async function BidPage({ params, searchParams }: { params: Promis
           {comments.length > 0 ? (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">{c.comments.title}</CardTitle>
+                <CardTitle>{c.comments.title}</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-2">
                 <p className="text-xs text-muted-foreground">{c.comments.note}</p>
@@ -160,7 +160,7 @@ export default async function BidPage({ params, searchParams }: { params: Promis
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{c.qa.title}</CardTitle>
+              <CardTitle>{c.qa.title}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3 text-sm">
               {questions.map((question) => (
@@ -195,7 +195,7 @@ export default async function BidPage({ params, searchParams }: { params: Promis
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{latest ? c.offer.titleExisting : c.offer.titleNew}</CardTitle>
+              <CardTitle>{latest ? c.offer.titleExisting : c.offer.titleNew}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-4 text-sm">
               {offers.length > 0 ? (

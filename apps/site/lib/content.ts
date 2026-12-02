@@ -9,11 +9,12 @@ import { bpsPercent, PLAN_PRICES, SSO_ADD_ON, US_BOOK, usd, usQuote } from './pr
 
 export type { IconName };
 
-export const TAGLINE = 'AI rigor. Human judgment.';
-/** Who it is for and what it is (T-120, Kumar 2026-11-11): audience, category and scope, everywhere the positioning appears. */
-export const DESCRIPTOR = 'The deal platform for private equity and corporate development';
+/** The one tagline (T-214 item 2): under the logo and in the home hero, nowhere else. */
+export const TAGLINE = 'Test the pact before you sign it.';
+/** The one positioning line (T-214 item 2): who it is for and what it is, everywhere the positioning appears. */
+export const DESCRIPTOR = 'Due diligence for buyers and sellers';
 export const POSITIONING =
-  'The deal platform for private equity and corporate development: manage and execute acquisitions end to end, with diligence, valuation, terms and closing in one place.';
+  'Due diligence for buyers and sellers: Pactlab checks a seller’s numbers against their own records, cites every finding, and turns what it finds into price and terms.';
 export const STORY = 'A pact is a promise. A lab is where promises get tested.';
 
 export interface Feature {
@@ -24,7 +25,7 @@ export interface Feature {
 
 export const HOME = {
   title: TAGLINE,
-  eyebrow: 'Deal management and execution for private equity and corporate development',
+  eyebrow: DESCRIPTOR,
   body: `${POSITIONING} Every number traces back to its source. Every conclusion is signed off by a person.`,
 };
 
@@ -253,20 +254,47 @@ export const PRINCIPLES = {
   ],
 } as const satisfies { title: string; body: string; items: readonly Feature[] };
 
-export const TRUST = {
-  title: 'Built for confidential deals',
-  intro:
-    'Diligence data is among the most sensitive a company holds. Pactlab enforces its controls in the database and on the server, not in the interface.',
-  items: [
-    { icon: 'Lock', title: 'Tenant isolation in the database', body: 'Row-level security scopes every query to one organization and the deals a person belongs to.' },
-    { icon: 'EyeOff', title: 'Target boundary', body: 'People from the company being acquired see only what the buyer chooses to share.' },
-    { icon: 'Scissors', title: 'No source code retained', body: 'Repositories are scanned in short-lived workspaces that are destroyed afterwards.' },
-    { icon: 'FingerprintPattern', title: 'Tamper-evident audit trail', body: 'Sensitive reads, decisions and exports are recorded in a hash-chained, append-only log.' },
-    { icon: 'KeyRound', title: 'Your sign-in, your choice', body: 'Each organization signs in through its identity provider or with one-time email codes.' },
-    { icon: 'ScanFace', title: 'Passkeys', body: 'Sign in with Face ID, Touch ID, Windows Hello or a security key. Nothing to type, and nothing a phishing page can reuse.' },
-    { icon: 'Users', title: 'People data protected', body: 'Aggregate by default; named and compensation data gated, audited and kept away from models.' },
+/**
+ * The security page (T-214 item 13, review C-6): one facts table a security reviewer can copy. Each row states only
+ * what runs on live today (ADRs 0019, 0034, 0080 and 0001, T-103, T-112, the privacy policy); nothing certified, nothing
+ * planned. A row that stops being true leaves the table in the same change.
+ */
+export const SECURITY = {
+  title: 'Your deal data stays yours.',
+  intro: 'Each firm’s data is walled off in the database itself, every sensitive action is recorded, and AI never decides.',
+  factsTitle: 'The facts',
+  factsBody: 'What runs today, one row each. Copy it into your security questionnaire.',
+  columns: ['Area', 'What Pactlab does'],
+  copyLabel: 'Copy the table',
+  copiedLabel: 'Copied',
+  facts: [
+    { label: 'Where it runs', value: 'Amazon Web Services, in the United States (US East, Ohio). Live runs in its own AWS account, apart from every test environment.' },
+    { label: 'Encryption', value: 'HTTPS only in transit. At rest, the database, documents and backups are encrypted with AWS KMS keys; sign-ins to connected sources are kept in a separate encrypted store.' },
+    { label: 'Tenant isolation', value: 'Enforced in the database (PostgreSQL row-level security): every query is limited to one firm and the deals a person belongs to. A company being acquired sees only what the buyer shares.' },
+    { label: 'Audit trail', value: 'Sensitive reads, decisions and exports are recorded in an append-only, hash-chained log.' },
+    { label: 'AI providers', value: 'Claude on Amazon Bedrock, inside Pactlab’s AWS account. Another provider is used only where enabled, under terms that forbid training on or keeping your content.' },
+    { label: 'What AI may do', value: 'Read, compare and draft. It never accepts a finding or sets a price: a named person does, and every finding cites the page or rows it rests on.' },
+    { label: 'People data', value: 'Aggregates by default. Named and pay data are gated, and every read of pay is recorded; HR, pay and performance data never reach a model.' },
+    { label: 'Sign-in', value: 'One-time email codes and passkeys; company single sign-on on request. Sensitive actions ask for a recent sign-in, and ending a session takes effect at once.' },
+    { label: 'Uploads', value: 'Every upload is held apart and scanned for malware (Amazon GuardDuty) before anyone can open it.' },
+    { label: 'Source code', value: 'Repositories are scanned in short-lived workspaces that are destroyed afterwards. Code is never kept.' },
+    { label: 'Backups', value: 'Automated database backups, kept for 35 days.' },
+    {
+      label: 'Service providers',
+      value: 'Amazon Web Services (hosting, storage, email, AI), Stripe (billing) and BoldSign (signatures).',
+      link: { href: '/privacy', label: 'The full list' },
+    },
   ],
-} as const satisfies { title: string; intro: string; items: readonly Feature[] };
+} as const satisfies {
+  title: string;
+  intro: string;
+  factsTitle: string;
+  factsBody: string;
+  columns: readonly [string, string];
+  copyLabel: string;
+  copiedLabel: string;
+  facts: readonly { label: string; value: string; link?: { href: string; label: string } }[];
+};
 
 export const SOURCES = {
   title: 'Reads the systems the deal depends on',
@@ -1299,23 +1327,31 @@ export function pactSlide(card: PactCard): Slide {
   };
 }
 
+/**
+ * The top bar (T-214 item 1, approved by Kumar 2026-12-01): five sections, then Log in and one Book a demo button.
+ * Product, Industries and Resources open menus; Resources has no page of its own, so its href is the menu's key only.
+ */
 export const NAV = [
   { href: '/product', label: 'Product' },
   { href: '/industries', label: 'Industries' },
-  { href: '/how-it-works', label: 'How it works' },
-  { href: '/case-studies', label: 'Case studies' },
-  { href: '/trust', label: 'Trust' },
   { href: '/pricing', label: 'Pricing' },
-  { href: '/try', label: 'Try it' },
-  { href: '/about', label: 'About' },
-  { href: '/pilot', label: 'Pilot' },
+  { href: '/security', label: 'Security' },
+  { href: '/resources', label: 'Resources' },
 ] as const;
 
-/** Pages under About. */
-export const ABOUT_PAGES = [
-  { href: '/about/story', label: 'The story of the pact', detail: 'Why a Roman handshake gave Pactlab its name.', icon: 'Handshake' },
-  { href: '/about/vision', label: 'Founder’s vision', detail: 'Price every asset. Protect every asset. Before, during and after the deal.', icon: 'Target' },
-  { href: '/trust', label: 'Security and trust', detail: 'How deal data is isolated, audited and protected on AWS.', icon: 'ShieldCheck' },
+/** The key of the Resources menu: a menu, not a page. */
+export const RESOURCES_MENU = '/resources';
+
+/** The Resources menu, and the Resources and Product groups of the footer. Every page here ships today. */
+export const RESOURCES = [
+  { href: '/try', label: 'Sample deals', detail: 'Open a synthetic deal and follow it from evidence to terms.', icon: 'Rocket' },
+  { href: '/case-studies', label: 'Case studies', detail: 'Real deals from the public record, every fact cited.', icon: 'History' },
+  { href: '/guides', label: 'Guides', detail: 'Checklists for the questions deal teams and founders ask.', icon: 'FileText' },
+  { href: '/faq', label: 'Questions and answers', detail: 'Answers for buyers, founders and advisors.', icon: 'MessagesSquare' },
+  { href: '/compare/valuation-software', label: 'Comparisons', detail: 'Pactlab beside valuation software, and beside Excel and Copilot.', icon: 'Scale' },
+  { href: '/connectors', label: 'Connectors', detail: 'Evidence pulled from the seller’s own systems.', icon: 'Plug' },
+  { href: '/api', label: 'API', detail: 'Your deals from your own tools and AI assistant.', icon: 'FileCode' },
+  { href: '/rinse', label: 'Pactlab Rinse', detail: 'A free desktop app that cleans deal documents before upload.', icon: 'FileCheck' },
 ] as const satisfies readonly { href: string; label: string; detail: string; icon: IconName }[];
 
 /** Words the brand never uses (`brand/BRAND.md`, Voice). */
@@ -1325,7 +1361,7 @@ export const BANNED_WORDS = ['revolutionary', 'game-changing', 'game changing', 
 export const PILLAR = 'AI diligence. Human instinct.';
 
 export const HERO = {
-  eyebrow: 'Deal management and execution for private equity and corporate development',
+  eyebrow: DESCRIPTOR,
   title: TAGLINE,
   body: `${POSITIONING} Every number traces back to its source. Every conclusion is signed off by a person.`,
 };
@@ -1548,7 +1584,7 @@ export const CAROUSEL: readonly Slide[] = [
     points: ['Every invoice, commit and clause read', 'Every claim cited to its source', 'Every decision signed by a person'],
     image: '/illustrations/slide-rigor.svg',
     imageAlt: 'Streams of evidence flowing into a reviewer’s approval check mark',
-    link: { href: '/how-it-works', label: 'See how it works' },
+    link: { href: '/product', label: 'See how it works' },
   },
   {
     id: 'deal-360',
@@ -1590,7 +1626,7 @@ export const CAROUSEL: readonly Slide[] = [
     points: ['Tenant isolation enforced in the database', 'Encrypted credentials and audited access', 'Source code never stored'],
     image: '/illustrations/slide-security.svg',
     imageAlt: 'A shield with a lock in front of a cloud',
-    link: { href: '/trust', label: 'How we protect deal data' },
+    link: { href: '/security', label: 'How we protect deal data' },
   },
   {
     id: 'assistant',
@@ -1626,7 +1662,7 @@ export function heroSlides(pacts: readonly Slide[], platforms: readonly Slide[] 
 /** Promotion bar above the header. */
 export const ANNOUNCEMENT = {
   text: 'Now onboarding design partners for live deals.',
-  link: { href: '/pilot', label: 'Request a pilot' },
+  link: { href: '/demo', label: 'Book a demo' },
 };
 
 /** The name: where "pact" comes from, and why a lab. */

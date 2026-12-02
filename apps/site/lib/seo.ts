@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
 import { TRY_PACKS } from './try';
-import { DESCRIPTOR, HOME, INDUSTRY_CORE, MODULES, PILOT, PLANS, PRICING, TAGLINE, TRUST } from './content';
+import { DESCRIPTOR, HOME, INDUSTRY_CORE, MODULES, PILOT, PLANS, PRICING, TAGLINE, SECURITY } from './content';
 import { COMPARISONS, FAQS, GUIDES } from './answers';
 import { API_ORIGIN, API_PAGE } from './api-docs';
 import { CASE_STUDIES } from './cases';
 import { connectorGroups } from './connectors';
 import { INDUSTRY_STORIES, PUBLISHED_INDUSTRIES } from './industry-stories';
-import { siteConfig } from './config';
 import { PRICE_BOOKS } from './price-books';
 import { SEGMENT_PAGES, SEGMENT_ROUTES } from './segments';
 import { site } from './i18n/catalog';
@@ -24,12 +23,6 @@ export const SITE_URL = 'https://pactlab.ai';
 /** Absolute URL for a site path, with the trailing slash the static export serves. */
 export const absolute = (path: string) => new URL(path === '/' ? '/' : `${path.replace(/\/$/, '')}/`, SITE_URL).toString();
 
-/**
- * The audience pages (T-088) are listed only once published (SITE_MARKETING_PAGES=on); until then they
- * build, open by direct URL and carry noindex, and appear in no sitemap, navigation or llms.txt.
- */
-export const MARKETING_PUBLISHED = siteConfig().marketingPages;
-
 /** Every page on the site, in navigation order. */
 export const SITE_ROUTES: readonly string[] = [
   '/',
@@ -37,7 +30,6 @@ export const SITE_ROUTES: readonly string[] = [
   ...MODULES.map((module) => `/product/${module.slug}`),
   '/industries',
   ...PUBLISHED_INDUSTRIES.map((industry) => `/industries/${industry.slug}`),
-  '/how-it-works',
   '/rinse',
   '/connectors',
   '/guides',
@@ -47,19 +39,18 @@ export const SITE_ROUTES: readonly string[] = [
   '/faq',
   ...FAQS.map((page) => `/faq/${page.slug}`),
   ...COMPARISONS.map((comparison) => `/compare/${comparison.slug}`),
-  '/trust',
+  '/security',
   '/api',
   '/pricing',
   '/try',
   ...TRY_PACKS.map((pack) => `/try/${pack.slug}`),
   '/training',
-  '/pilot',
   '/demo',
-  ...(MARKETING_PUBLISHED ? SEGMENT_ROUTES : []),
+  // The audience pages (T-088), published with the navigation (T-214 item 22).
+  ...SEGMENT_ROUTES,
   '/resellers',
   '/about',
   '/about/story',
-  '/about/vision',
   '/privacy',
   '/terms',
 ];
@@ -231,6 +222,7 @@ export function llmsText(): string {
     '',
     '## Product modules',
     '',
+    `- [How Pactlab works](${absolute('/product')}): four steps from source evidence to deal terms, with a person deciding every step that matters, and the nine modules.`,
     ...MODULES.map((module) => `- [${module.name}](${absolute(`/product/${module.slug}`)}): ${module.summary}`),
     '',
     '## Industries',
@@ -265,17 +257,15 @@ export function llmsText(): string {
     '',
     '## More',
     '',
-    `- [How it works](${absolute('/how-it-works')}): from source evidence to deal terms, with a person deciding at every step that matters.`,
-    `- [Trust](${absolute('/trust')}): ${TRUST.intro}`,
+    `- [Security](${absolute('/security')}): ${SECURITY.intro}`,
     `- [API and MCP server](${absolute('/api')}): ${API_PAGE.metaDescription} Per-person OAuth (device flow or authorization code with PKCE), no shared keys; reference at ${API_ORIGIN}/v1/openapi.json.`,
     `- [Try it with synthetic data](${absolute('/try')}): pick a pact (${TRY_PACKS.map((pack) => pack.name).join(', ')}), download a synthetic data room and extracts, and follow the steps.`,
     `- [Pricing](${absolute('/pricing')}): ${PRICING.title} ${PLANS.map((plan) => `${plan.name}: ${plan.price ? `${plan.price} ${plan.cadence}` : 'talk to us'}`).join('; ')}. Counterparty guests are free.`,
     ...(TRAINING_LISTED
       ? [`- [${TRAINING_PAGE.title}](${absolute('/training')}): ${TRAINING_PAGE.description} Published: ${TRAINING_SERIES.entries.filter(isPublished).map((entry) => entry.title).join('; ') || 'none yet'}.`]
       : []),
-    `- [Pilot](${absolute('/pilot')}): ${PILOT.body}`,
-    `- [Book a demo](${absolute('/demo')}): a short form (work email, name, company, buying, selling or advising, industry); Pactlab replies by email.`,
-    ...(MARKETING_PUBLISHED ? SEGMENT_PAGES.map((page) => `- [${page.eyebrow}](${absolute(`/for/${page.slug}`)}): ${page.description}`) : []),
+    `- [Book a demo](${absolute('/demo')}): a short form (work email, name, company, buying, selling or advising, industry); Pactlab replies by email. ${PILOT.body}`,
+    ...SEGMENT_PAGES.map((page) => `- [${page.eyebrow}](${absolute(`/for/${page.slug}`)}): ${page.description}`),
     `- [Partner program](${absolute('/resellers')}): advisory firms, consultants and ecosystem partners resell Pactlab with demo access, co-marketing and a partner portal; apply on the page.`,
     `- [About](${absolute('/about')}): why the company is called Pactlab, its story and its vision.`,
     '',

@@ -6,7 +6,7 @@ import { GuideForm } from '../../../../components/guide-form';
 import { Icon } from '../../../../components/icon';
 import { PageHero, Section } from '../../../../components/page-hero';
 import { SEGMENT_PAGES, segmentMagnet, segmentPage } from '../../../../lib/segments';
-import { MARKETING_PUBLISHED, pageMetadata } from '../../../../lib/seo';
+import { pageMetadata } from '../../../../lib/seo';
 
 export const dynamicParams = false;
 
@@ -17,9 +17,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const page = segmentPage((await params).slug);
   if (!page) return {};
-  const metadata = pageMetadata({ title: page.eyebrow, description: page.description, path: `/for/${page.slug}` });
-  // Built for review, not published (T-088): reachable by direct URL only, never indexed.
-  return MARKETING_PUBLISHED ? metadata : { ...metadata, robots: { index: false, follow: false } };
+  // Published with the navigation (T-214 item 22): in the sitemap, llms.txt and the footer, and indexed.
+  return pageMetadata({ title: page.eyebrow, description: page.description, path: `/for/${page.slug}` });
 }
 
 /** An audience page (T-088): the pain, the product truths that answer it, one action, the price, the guide. */
@@ -32,7 +31,7 @@ export default async function SegmentLandingPage({ params }: { params: Promise<{
       <PageHero eyebrow={page.eyebrow} title={page.title} body={page.body} icon="Target">
         <div className="flex flex-wrap items-center gap-4">
           <Link href="/try" className="inline-flex items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-white">
-            Run a pact
+            Try a sample deal
           </Link>
           <Link href="/pricing" className="inline-flex items-center rounded-lg border border-white/40 px-5 py-3 font-bold text-white hover:border-white">
             See pricing
@@ -59,10 +58,10 @@ export default async function SegmentLandingPage({ params }: { params: Promise<{
           ))}
         </ul>
       </Section>
-      <Section title="Run a pact on synthetic data" body="Pick a fictional company, download its data room and extracts, and follow the steps from evidence to deal terms. Every name and figure is invented.">
+      <Section title="Try a sample deal on synthetic data" body="Pick a fictional company, download its data room and extracts, and follow the steps from evidence to deal terms. Every name and figure is invented.">
         <div className="flex flex-wrap items-center gap-4">
           <Link href="/try" className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white hover:bg-navy/90">
-            Run a pact
+            Try a sample deal
           </Link>
           <Link href="/pricing" className="font-semibold text-indigo-ink underline-offset-4 hover:underline">
             Pricing →

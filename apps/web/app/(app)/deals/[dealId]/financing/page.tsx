@@ -1,6 +1,5 @@
 import type { FinancingPlanView, FinancingView } from '@pactlab/contracts';
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, FileDrop } from '@pactlab/ui';
-import { Landmark } from 'lucide-react';
 import type { I18n } from '../../../../../lib/i18n';
 import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet } from '../../_lib/api';
@@ -246,7 +245,7 @@ export default async function FinancingPage({ params, searchParams }: { params: 
   const [result, currency] = await Promise.all([apiGet<FinancingView>(`/v1/deals/${dealId}/financing`), pactCurrency(dealId)]);
   if (result.kind !== 'ok') return <ApiState result={result} />;
   const { side, canEdit, plans } = result.data;
-  if (!side) return <EmptyState icon={<Landmark />} title={c.page.title} description={c.page.notInvolved} />;
+  if (!side) return <EmptyState title={c.page.title} description={c.page.notInvolved} />;
 
   return (
     <div className="flex flex-col gap-6">

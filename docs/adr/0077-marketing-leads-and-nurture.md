@@ -30,6 +30,10 @@
 - **A third-party email tool** (Mailchimp, ConvertKit and similar): rejected by Kumar (2026-11-14), a new vendor holding personal data, a cost, and a second suppression list.
 - **Single opt-in**: rejected; the confirmation step is what keeps the list clean and the sender's reputation shared with sign-in codes safe.
 
+## Amendment (T-214b, 2026-12-01): the audience pages are published
+
+Kumar approved the site review (T-214, item 22). The three `/for/…` pages are published with the site's navigation: in the footer, the sitemap and `llms.txt`, and indexed. The `SITE_MARKETING_PAGES` switch (decision 6) is removed. `MARKETING_ENABLED` and `MARKETING_POSTAL_ADDRESS` are unchanged: until they are on, the pages say the guide is not open yet and no email is collected.
+
 ## Addendum (T-214g, 2026-12-01): the Book a demo form
 
 Kumar approved the site review's item 21 ("Do everything in site review"): every "Request a pilot" was a `mailto:` link, which opens nothing on many locked-down laptops and phones. The site now has one Book a demo form.

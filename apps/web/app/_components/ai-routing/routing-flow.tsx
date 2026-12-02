@@ -21,7 +21,7 @@ function ModelPicker({ id, picker, clearable }: { id: string; picker: Picker; cl
   return (
     // nodrag/nopan: using the control never drags the box or pans the diagram.
     <form action={picker.save.bind(null, id)} className="nodrag nopan mt-1.5">
-      <label className="flex flex-col gap-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-text">
+      <label className="flex flex-col gap-0.5 text-label font-semibold uppercase tracking-wide text-slate-text">
         {picker.modelLabel}
         <select name="modelId" defaultValue={picker.current} onChange={submitOnChange} className="rounded-md border bg-background px-1.5 py-1 text-xs font-normal normal-case tracking-normal text-foreground">
           {clearable ? <option value="">{picker.defaultLabel}</option> : null}
@@ -38,7 +38,7 @@ function ModelPicker({ id, picker, clearable }: { id: string; picker: Picker; cl
 
 function Lanes({ lanes, label }: { lanes: readonly RoutingLane[]; label: string }) {
   return (
-    <ol className="flex flex-col gap-0.5 text-[11px]" aria-label={label}>
+    <ol className="flex flex-col gap-0.5 text-label" aria-label={label}>
       {lanes.map((lane, index) => (
         <li key={`${lane.provider}-${lane.modelId}`} className={lane.available ? '' : 'text-muted-foreground line-through decoration-1'} title={lane.reason ?? undefined}>
           {index === 0 ? '▶ ' : '↳ '}
@@ -62,13 +62,13 @@ function FlowNode({ data }: NodeProps<Node<FlowData>>) {
       </p>
       {node.kind === 'job' ? (
         <>
-          <p className="mb-1 text-[11px] text-muted-foreground">{node.help}</p>
+          <p className="mb-1 text-label text-muted-foreground">{node.help}</p>
           <Lanes lanes={node.lanes} label={copy.lanesLabel} />
-          <p className="mt-1 text-[10px] uppercase tracking-wide text-slate-text">{node.source}</p>
+          <p className="mt-1 text-label uppercase tracking-wide text-slate-text">{node.source}</p>
           {picker ? <ModelPicker id={node.id} picker={picker} clearable /> : null}
         </>
       ) : node.note ? (
-        <p className="text-[11px] text-muted-foreground">{node.note}</p>
+        <p className="text-label text-muted-foreground">{node.note}</p>
       ) : null}
       <Handle type="source" position={Position.Right} style={{ background: color }} />
     </div>

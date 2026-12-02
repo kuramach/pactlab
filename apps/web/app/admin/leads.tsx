@@ -1,11 +1,10 @@
 import type { LeadSummaryView } from '@pactlab/contracts';
 import { SEGMENT_LABELS, magnetDocument } from '@pactlab/domain';
-import { Badge, buttonVariants, Card, CardContent, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, buttonVariants, Card, CardContent, CardHeader, CardTitle, DataTable, TBody, Td, TEmpty, Th, THead, Tr } from '@pactlab/ui';
 import { apiGet } from '../(app)/deals/_lib/api';
 import { ApiState } from '../(app)/deals/_lib/states';
 import { getI18n } from '../../lib/i18n/server';
 
-const cell = 'px-3 py-2 align-top';
 
 /**
  * Marketing leads in the operator console (T-088): counts only, whether each switch is on, and the CSV the
@@ -41,34 +40,34 @@ export async function Leads() {
       </Card>
       <Card>
         <CardContent className="grid gap-4 p-0 md:grid-cols-3">
-          <table className="w-full text-left text-sm" aria-label={c.bySegment}>
-            <thead className="text-xs uppercase text-muted-foreground"><tr><th className={cell}>{c.audience}</th><th className={cell}>{c.requested}</th><th className={cell}>{c.confirmed}</th></tr></thead>
-            <tbody className="divide-y divide-border">
+          <DataTable label={c.bySegment}>
+            <THead><Tr><Th>{c.audience}</Th><Th>{c.requested}</Th><Th>{c.confirmed}</Th></Tr></THead>
+            <TBody>
               {data.bySegment.map((row) => (
-                <tr key={row.segment}><td className={cell}>{SEGMENT_LABELS[row.segment]}</td><td className={cell}>{row.leads}</td><td className={cell}>{row.confirmed}</td></tr>
+                <Tr key={row.segment}><Td>{SEGMENT_LABELS[row.segment]}</Td><Td>{row.leads}</Td><Td>{row.confirmed}</Td></Tr>
               ))}
-            </tbody>
-          </table>
-          <table className="w-full text-left text-sm" aria-label={c.byMagnet}>
-            <thead className="text-xs uppercase text-muted-foreground"><tr><th className={cell}>{c.guide}</th><th className={cell}>{c.requested}</th></tr></thead>
-            <tbody className="divide-y divide-border">
+            </TBody>
+          </DataTable>
+          <DataTable label={c.byMagnet}>
+            <THead><Tr><Th>{c.guide}</Th><Th>{c.requested}</Th></Tr></THead>
+            <TBody>
               {data.byMagnet.map((row) => (
-                <tr key={row.magnet}><td className={cell}>{magnetDocument(row.magnet).title}</td><td className={cell}>{row.leads}</td></tr>
+                <Tr key={row.magnet}><Td>{magnetDocument(row.magnet).title}</Td><Td>{row.leads}</Td></Tr>
               ))}
-            </tbody>
-          </table>
-          <table className="w-full text-left text-sm" aria-label={c.byStep}>
-            <thead className="text-xs uppercase text-muted-foreground"><tr><th className={cell}>{c.emailsSent}</th><th className={cell}>{c.leadsColumn}</th></tr></thead>
-            <tbody className="divide-y divide-border">
+            </TBody>
+          </DataTable>
+          <DataTable label={c.byStep}>
+            <THead><Tr><Th>{c.emailsSent}</Th><Th>{c.leadsColumn}</Th></Tr></THead>
+            <TBody>
               {data.byStep.length === 0 ? (
-                <tr><td className={cell} colSpan={2}>{c.none}</td></tr>
+                <TEmpty columns={2}>{c.none}</TEmpty>
               ) : (
                 data.byStep.map((row) => (
-                  <tr key={row.step}><td className={cell}>{t.fill(c.stepOf, { step: String(row.step) })}</td><td className={cell}>{row.leads}</td></tr>
+                  <Tr key={row.step}><Td>{t.fill(c.stepOf, { step: String(row.step) })}</Td><Td>{row.leads}</Td></Tr>
                 ))
               )}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
         </CardContent>
       </Card>
     </div>

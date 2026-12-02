@@ -161,7 +161,7 @@ function PropertyCard({ dealId, listing, lookupAddress, lookupCountry, lookup, t
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{c.title}</CardTitle>
+        <CardTitle>{c.title}</CardTitle>
         <CardDescription>
           {c.description} {listing.visibility === 'NAMED' ? c.namedNote : c.anonymousNote}
         </CardDescription>
@@ -254,7 +254,7 @@ export default async function ListingTab({ params, searchParams }: { params: Pro
   return (
     <div className="flex max-w-6xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">{c.title}</h2>
+        <h2 className="text-section font-bold tracking-tight">{c.title}</h2>
         <p className="text-sm text-muted-foreground">{c.intro}</p>
       </div>
       {outcome ? (
@@ -300,7 +300,7 @@ export default async function ListingTab({ params, searchParams }: { params: Pro
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{listing ? c.teaser.titleExisting : c.teaser.titleNew}</CardTitle>
+            <CardTitle>{listing ? c.teaser.titleExisting : c.teaser.titleNew}</CardTitle>
             <CardDescription>{c.teaser.description}</CardDescription>
           </CardHeader>
           <CardContent>
@@ -360,7 +360,7 @@ export default async function ListingTab({ params, searchParams }: { params: Pro
         </Card>
         <Card className="h-fit">
           <CardHeader>
-            <CardTitle className="text-base">{c.teaser.previewTitle}</CardTitle>
+            <CardTitle>{c.teaser.previewTitle}</CardTitle>
             <CardDescription>{c.teaser.previewDescription}</CardDescription>
           </CardHeader>
           <CardContent>{listing ? <Teaser c={t.m.publicListing.teaser} listing={draft} imageHref={(id) => `/deals/${dealId}/listing/media/${id}`} /> : <p className="text-sm text-muted-foreground">{c.teaser.previewEmpty}</p>}</CardContent>
@@ -372,7 +372,7 @@ export default async function ListingTab({ params, searchParams }: { params: Pro
       {listing ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.media.title}</CardTitle>
+            <CardTitle>{c.media.title}</CardTitle>
             <CardDescription>{c.media.description}</CardDescription>
           </CardHeader>
           <CardContent>
@@ -384,7 +384,7 @@ export default async function ListingTab({ params, searchParams }: { params: Pro
       {listing ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.requests.title}</CardTitle>
+            <CardTitle>{c.requests.title}</CardTitle>
           </CardHeader>
           <CardContent>
             {interests.kind === 'ok' ? (

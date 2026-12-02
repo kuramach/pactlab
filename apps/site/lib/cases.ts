@@ -90,7 +90,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
         check: 'Local-market concentration screen',
         phase: 'Pre-Diligence',
         how: 'Computes HHI before and after the merger in every local market where the two footprints overlap, flags the markets that meet the 2023 Merger Guidelines presumption (HHI above 1,800 with a rise above 100, or a share above 30%), and names the markets where the two parties are the only full-service competitors — before any remedy exists.',
-        href: '/how-it-works',
+        href: '/product',
       },
       {
         name: 'Labor-market harm',
@@ -101,7 +101,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
         check: 'Labor exposure screen',
         phase: 'Pre-Diligence',
         how: 'Measures union density and shared bargaining agreements in the overlap markets, treating labor as a theory of harm in its own right rather than a footnote.',
-        href: '/how-it-works',
+        href: '/product',
       },
       {
         name: 'A remedy too small and set up to struggle',
@@ -112,7 +112,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
         check: 'Headroom and cherry-pick checks',
         phase: 'Diligence',
         how: 'Sets the package against the divestiture cap in the merger agreement and states the unused headroom in sites and percent; compares the performance of the divested sites with the sites the parties keep in the same markets, so a package skewed to weaker assets shows as a distribution, not an impression.',
-        href: '/how-it-works',
+        href: '/product',
       },
       {
         name: 'A patchwork, not a business',
@@ -123,7 +123,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
         check: 'Package coherence score',
         phase: 'Diligence',
         how: 'Scores whether a package can stand alone as an operating business — shared distribution, systems, banners and regional clustering — with every input shown, so a team can see exactly what to change to move the score.',
-        href: '/how-it-works',
+        href: '/product',
       },
       {
         name: 'A remedy buyer without the operating record',
@@ -134,7 +134,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
         check: 'Remedy-buyer viability',
         phase: 'Diligence',
         how: 'Assesses the divestiture buyer like any counterparty: its record running this business at this scale, and precedent flags where a prior remedy involving the same parties or the same kind of buyer failed.',
-        href: '/how-it-works',
+        href: '/product',
       },
       {
         name: 'A pledge that earned no credit',
@@ -145,7 +145,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
         check: 'Commitment quality grading',
         phase: 'Diligence',
         how: 'Grades every pledge made to regulators or counterparties by measurement, enforcement and term; a pledge with none is marked unverifiable and kept out of any regulator-facing case.',
-        href: '/how-it-works',
+        href: '/product',
       },
       {
         name: 'Blocked twice in one day',
@@ -156,7 +156,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
         check: 'Covenant and deal-certainty tracker',
         phase: 'Diligence',
         how: 'Tracks the agreement’s certainty terms as register items — efforts standard, divestiture cap, outside date, who pays which fee — with the deal’s age and the long-stop countdown always visible, and puts the termination-fee exposure and expected remedy cost into the valuation bridge as priced lines a reviewer confirms.',
-        href: '/how-it-works',
+        href: '/product',
       },
     ],
     status: {

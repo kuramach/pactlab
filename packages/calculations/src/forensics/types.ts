@@ -66,6 +66,13 @@ export type ForensicCheck =
 
 export type ForensicOutcome = 'PASS' | 'FLAG' | 'NOT_AVAILABLE';
 
+/** A clause of a data-room document a result rests on (T-201d); a draft cites it only once it is verified on its page. */
+export interface ForensicQuote {
+  readonly documentId: string;
+  readonly pageNumber: number;
+  readonly quote: string;
+}
+
 export interface ForensicResult {
   readonly check: ForensicCheck;
   readonly version: typeof FORENSICS_VERSION | typeof DEAL_EDITS_VERSION;
@@ -81,4 +88,6 @@ export interface ForensicResult {
   readonly figures: Readonly<Record<string, string>>;
   readonly thresholds: Readonly<Record<string, string>>;
   readonly evidenceIds: readonly string[];
+  /** Document clauses the result rests on, where it read the data room; never stored with the result. */
+  readonly quotes?: readonly ForensicQuote[];
 }

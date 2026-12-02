@@ -21,6 +21,7 @@ export const common = {
     'not-found': 'That item no longer exists.',
     error: 'Something went wrong. Try again.',
   },
+  loading: { page: 'Loading…', pact: 'Loading the pact…', section: 'Loading this section…', findings: 'Loading findings…', documents: 'Loading documents…' },
   pager: { window: '{start}–{end} of {total}', previous: '← Previous', next: 'Next →' },
   /** The pact's phase (Pre-Diligence, Diligence, Post-Close). */
   phases: { PRE: 'Pre-Diligence', DILIGENCE: 'Diligence', POST: 'Post-Close' } satisfies Record<DealPhase, string>,

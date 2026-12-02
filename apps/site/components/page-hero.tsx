@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Crumb } from '../lib/seo';
 import { Breadcrumbs } from './breadcrumbs';
-import { PilotButton } from './cta';
+import { DemoButton } from './cta';
 import type { IconName } from '../lib/content';
 import type { Locale } from '../lib/i18n/locales';
 import { Icon } from './icon';
@@ -47,7 +47,7 @@ export function PageHero({
         {children}
         {action ? (
           <div className="flex flex-wrap items-center gap-4">
-            <PilotButton locale={locale} />
+            <DemoButton locale={locale} />
           </div>
         ) : null}
     </>

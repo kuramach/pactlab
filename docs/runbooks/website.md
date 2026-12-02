@@ -34,6 +34,15 @@ The site shows real app screens on synthetic data, never mocks, one set per lang
 
 ## Edge functions (T-171)
 
+- **Moved pages (T-214b):** the viewer request answers a permanent 301 from an
+  old address to where the page lives now, in every language, query kept:
+  `/how-it-works` → `/product/`, `/trust` → `/security/`, `/pilot` → `/demo/`,
+  `/about/vision` → `/about/` (and `/de/how-it-works` → `/de/product/`, …). The
+  list is `MOVED_PAGES` in `apps/site/lib/redirects.ts`, published in
+  `/locales.json` as `redirects`; `apps/site/lib/redirects.test.ts` runs the
+  function on every old address. To move another page: add it there, update its
+  links, publish. It takes effect with the next site and stack publish; an older
+  build without the list moves nothing.
 - **Viewer request** (`infra/cdk/functions/site-viewer-request.js`): a first
   visit to an entry page with no language prefix is sent (302) to the
   language chosen in the menu (cookie `pactlab_locale`, always wins) or,

@@ -218,7 +218,7 @@ export default async function HomePage() {
                         </span>
                         {deal.askingPrice ? (
                           <span className="flex flex-col items-end">
-                            <span className="text-[11px] font-bold uppercase tracking-wide text-slate-text">
+                            <span className="text-label font-bold uppercase tracking-wide text-slate-text">
                               {c.asking}
                             </span>
                             <span className="font-mono text-base font-bold" data-numeric>

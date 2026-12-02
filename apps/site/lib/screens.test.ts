@@ -4,13 +4,12 @@ import { createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import PricingRoute from '../app/(en)/pricing/page';
-import ProductRoute from '../app/(en)/product/page';
-import TrustRoute from '../app/(en)/trust/page';
+import SecurityRoute from '../app/(en)/security/page';
 import { AboutPage } from '../views/about';
 import { ConnectorsPage } from '../views/connectors';
 import { HomePage } from '../views/home';
-import { HowItWorksPage } from '../views/how-it-works';
 import { IndustryPage } from '../views/industries';
+import { ProductPage } from '../views/product';
 import { RinsePage } from '../views/rinse';
 import { site } from './i18n/catalog';
 import { LOCALES, type Locale } from './i18n/locales';
@@ -64,16 +63,15 @@ describe('the product screens (T-214h)', () => {
 const PAGES: Record<string, (locale: Locale) => ReactElement | Promise<ReactElement>> = {
   home: (locale) => createElement(HomePage, { locale }),
   about: (locale) => createElement(AboutPage, { locale }),
-  'how-it-works': (locale) => createElement(HowItWorksPage, { locale }),
+  product: (locale) => createElement(ProductPage, { locale }),
   connectors: (locale) => createElement(ConnectorsPage, { locale }),
   rinse: async (locale) => (await RinsePage({ locale, releases: [] })) as ReactElement,
   'industry hotels': (locale) => createElement(IndustryPage, { locale, slug: 'hotels' }),
   'industry multifamily': (locale) => createElement(IndustryPage, { locale, slug: 'multifamily' }),
 };
 const ENGLISH_ONLY: Record<string, () => ReactElement> = {
-  product: () => createElement(ProductRoute),
   pricing: () => createElement(PricingRoute),
-  trust: () => createElement(TrustRoute),
+  security: () => createElement(SecurityRoute),
 };
 
 async function html(render: () => ReactElement | Promise<ReactElement>): Promise<string> {

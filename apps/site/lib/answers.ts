@@ -128,10 +128,10 @@ export const ALL_FAQS: readonly FaqPage[] = [
       },
     ],
     related: [
-      { href: '/how-it-works', label: 'How it works' },
+      { href: '/product', label: 'How Pactlab works' },
       { href: '/compare/valuation-software', label: 'Pactlab compared with valuation software' },
       { href: '/compare/datasite', label: 'Pactlab compared with Datasite' },
-      { href: '/trust', label: 'Trust and security' },
+      { href: '/security', label: 'Security' },
     ],
   },
 ];

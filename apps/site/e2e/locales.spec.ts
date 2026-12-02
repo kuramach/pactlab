@@ -13,7 +13,7 @@ async function expectLanguage(page: Page, lang: string) {
 test.describe('one page per language @smoke', () => {
   for (const { path, lang, heading } of [
     { path: '/', lang: 'en', heading: 'Test the pact before you sign it.' },
-    { path: '/de/how-it-works/', lang: 'de', heading: 'Evidenz rein. Belastbare Konditionen raus.' },
+    { path: '/de/product/', lang: 'de', heading: 'So funktioniert Pactlab' },
     { path: '/fr/faq/', lang: 'fr', heading: 'Les questions sur Pactlab, selon qui les pose' },
     { path: '/rinse/', lang: 'en', heading: 'Rinse your deal documents clean before they go in the room.' },
     { path: '/de/rinse/', lang: 'de', heading: 'Bereinigen Sie Ihre Deal-Unterlagen, bevor sie in den Raum gehen.' },
@@ -96,11 +96,11 @@ test.describe('country detection at the edge @smoke', () => {
     });
 
     test('who chooses French lands on French on the return visit', async ({ page }) => {
-      await page.goto('/how-it-works/');
-      await expect(page).toHaveURL('/ja/how-it-works/');
+      await page.goto('/product/');
+      await expect(page).toHaveURL('/ja/product/');
       await page.getByRole('banner').getByLabel(/言語/).first().click();
       await page.getByRole('link', { name: 'Français' }).first().click();
-      await expect(page).toHaveURL('/fr/how-it-works/');
+      await expect(page).toHaveURL('/fr/product/');
       await page.goto('/');
       await expect(page).toHaveURL('/fr/');
       await expectLanguage(page, 'fr');
@@ -109,9 +109,9 @@ test.describe('country detection at the edge @smoke', () => {
 
   test.describe('a visitor from Germany', () => {
     test.use(country('DE'));
-    test('finds the country pre-filled in the pilot request', async ({ page }) => {
+    test('finds the country pre-filled in the demo request', async ({ page }) => {
       await page.goto('/de/industries/fintech/');
-      const pilot = page.getByRole('link', { name: 'Pilot anfragen', exact: true }).first();
+      const pilot = page.getByRole('link', { name: 'Demo buchen', exact: true }).first();
       await expect(pilot).toHaveAttribute('href', /body=Land%3A%20Deutschland/);
     });
   });

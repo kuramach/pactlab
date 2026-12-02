@@ -11,8 +11,8 @@ How a multifamily seller's property-management system reaches a pact (T-201, ADR
 ## Connecting a synthetic Buildium account
 1. As the seller (a target contributor), `POST …/verified-sources/buildium` with `{ "account": "briarwood-planted" }` (or `briarwood-clean`), `via: "RINSE"` from Rinse.
 2. For the books cross-check, also connect the owner's books: `POST …/verified-sources/quickbooks` with `{ "company": "briarwood-books" }`.
-3. The deal team imports the seller's T-12 and occupancy history as usual.
-4. The deal team runs `POST …/verified-sources/:id/forensics`. The planted account drafts five findings (property added late, backdated leases, occupied units with no payments, clustered rent rises, rent collected not matching the books); the clean account drafts none and reaches level 5.
+3. The deal team imports the seller's T-12 and occupancy history as usual, and the signed lease files go in the data room (for the synthetic accounts, `briarwoodLeaseFiles` in `apps/api/src/verified-sources/briarwood-lease-files.ts` writes them).
+4. The deal team runs `POST …/verified-sources/:id/forensics`. The planted account drafts six findings (property added late, backdated leases, occupied units with no payments, clustered rent rises, rent collected not matching the books, and a concession in a signed lease file missing from the system); the clean account drafts none and reaches level 5.
 5. Either side reads `GET …/verified-sources/:id/property-disclosure`; what the buyer sees follows the stage (teaser, NDA, LOI) and the seller's releases (`POST …/releases`, keyed by unit).
 
 ## What each check means
@@ -22,7 +22,7 @@ How a multifamily seller's property-management system reaches a pact (T-201, ADR
 - **Rent rises clustered before the sale:** 20% or more of active leases raised in the last 90 days, at least twice the average 90-day window of the year before.
 - **Rent collected against the books:** month by month against an independent verified source's deposits, within 2%. Agreement is level 5.
 - **Rent roll against the T-12, occupancy against the history:** reconcile (2%, 3 points) or draft. Uploads are not independent systems, so these never raise the level.
-- **Concessions against the lease files:** not run until the multifamily lease files are read (T-201d).
+- **Lease files against the system (T-201d):** the signed residential lease files in the data room are read by fixed sentences (premises, term, monthly rent, rent concession), each quote verified on its page, and matched to the system's leases by per-pact unit key. Rent or dates that differ, or a concession the system is missing or records short, is a draft citing the lease file's clause. It counts leases and never names a tenant or a unit. A lease file the reader cannot read (no "The premises are Unit …" sentence, or a quote not on its page) is left out, not guessed: ask the seller for a clean copy.
 
 ## Tenant data
 Tenant data is people data (rule 7). A record keeps a tenant's opaque reference and display name only; contact and payment details are never read from a response, and a property-management pull keeps each response's hash, not its body. Names reach the buyer only after the LOI, where the seller released them, and every such read is audited as `disclosure.unmasked_read`.

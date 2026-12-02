@@ -58,11 +58,11 @@ export const COUNTRY_COOKIE = 'pactlab_country';
 export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 /**
- * Pages that exist in every language. Everything else (product modules,
- * pricing, trust, try, pilot, case-study bodies, legal) is English only, and
+ * Pages that exist in every language. Everything else (the product module pages,
+ * pricing, security, try, case-study bodies, legal) is English only, and
  * links to it from a translated page go to the English page.
  */
-const LOCALIZED = [/^\/$/, /^\/how-it-works$/, /^\/rinse$/, /^\/connectors$/, /^\/guides(\/[^/]+)?$/, /^\/faq(\/[^/]+)?$/, /^\/compare\/[^/]+$/, /^\/about(\/(story|vision))?$/, /^\/case-studies$/, /^\/industries(\/[^/]+)?$/, /^\/resellers$/, /^\/demo$/];
+const LOCALIZED = [/^\/$/, /^\/product$/, /^\/rinse$/, /^\/connectors$/, /^\/guides(\/[^/]+)?$/, /^\/faq(\/[^/]+)?$/, /^\/compare\/[^/]+$/, /^\/about(\/story)?$/, /^\/case-studies$/, /^\/industries(\/[^/]+)?$/, /^\/resellers$/, /^\/demo$/];
 
 /** Strip a trailing slash (except the root) so `/faq/` and `/faq` compare equal. */
 const normalize = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path);
@@ -74,7 +74,7 @@ export const isLocalizedPath = (path: string): boolean => LOCALIZED.some((patter
  * (T-171 Build 4). Deeper pages are never redirected: someone following a
  * link to a specific page lands on that page.
  */
-export const ENTRY_PATHS: readonly string[] = ['/', '/how-it-works', '/guides', '/faq', '/industries', '/about', '/case-studies', '/resellers'];
+export const ENTRY_PATHS: readonly string[] = ['/', '/product', '/guides', '/faq', '/industries', '/about', '/case-studies', '/resellers'];
 
 /** The same page in another language: prefixed for a translation, unchanged for English or an English-only page. */
 export function localeHref(locale: Locale, path: string): string {

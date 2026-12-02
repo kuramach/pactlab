@@ -1,5 +1,5 @@
 import type { FeatureRequestSummaryView, Page } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, DataTable, TBody, Td, Th, THead, Tr } from '@pactlab/ui';
 import Link from 'next/link';
 import { apiGet } from '../(app)/deals/_lib/api';
 import { ApiState } from '../(app)/deals/_lib/states';
@@ -7,7 +7,6 @@ import { keepParams, Pager, pageApiQuery, pagerLinks, readPage } from '../_compo
 import { queue, STATUS_LABELS } from './feature-request-copy';
 
 type Search = Record<string, string | string[] | undefined>;
-const cell = 'px-3 py-2 align-top';
 
 /** The triage queue for feature requests from the help chat (T-176): demand, source and context at a glance. */
 export async function FeatureRequests({ status, q, search }: { status: string; q: string; search: Search }) {
@@ -28,24 +27,24 @@ export async function FeatureRequests({ status, q, search }: { status: string; q
       </form>
       <Card>
         <CardContent className="p-0">
-          <table className="w-full text-left text-sm" aria-label={queue.table}>
-            <thead className="text-xs uppercase text-muted-foreground"><tr>{queue.columns.map((column) => <th key={column} className={cell}>{column}</th>)}</tr></thead>
-            <tbody className="divide-y divide-border">
+          <DataTable label={queue.table}>
+            <THead><Tr>{queue.columns.map((column) => <Th key={column}>{column}</Th>)}</Tr></THead>
+            <TBody>
               {result.data.items.map((request) => (
-                <tr key={request.id}>
-                  <td className={`${cell} font-mono text-xs`}><Link href={`/admin/feature-requests/${request.id}`} className="text-indigo-ink underline">{request.reference}</Link></td>
-                  <td className={cell}>
+                <Tr key={request.id}>
+                  <Td className="font-mono text-xs"><Link href={`/admin/feature-requests/${request.id}`} className="text-indigo-ink underline">{request.reference}</Link></Td>
+                  <Td>
                     {request.title}
                     <span className="block text-xs text-muted-foreground">{request.surface === 'SITE' ? queue.site : queue.app} · {request.page} · {request.locale}</span>
                     {request.similar ? <span className="block text-xs text-amber-800">{queue.looksLike} {request.similar.reference} ({STATUS_LABELS[request.similar.status] ?? request.similar.status}){request.similar.reason ? `: ${request.similar.reason}` : ''}</span> : null}
-                  </td>
-                  <td className={cell}><Badge variant={request.status === 'DECLINED' ? 'neutral' : 'draft'}>{STATUS_LABELS[request.status] ?? request.status}</Badge>{request.taskId ? <span className="ml-1 font-mono text-xs">{request.taskId}</span> : null}</td>
-                  <td className={cell}>{request.supporters}</td>
-                  <td className={cell}>{request.createdAt.slice(0, 10)}</td>
-                </tr>
+                  </Td>
+                  <Td><Badge variant={request.status === 'DECLINED' ? 'neutral' : 'draft'}>{STATUS_LABELS[request.status] ?? request.status}</Badge>{request.taskId ? <span className="ml-1 font-mono text-xs">{request.taskId}</span> : null}</Td>
+                  <Td>{request.supporters}</Td>
+                  <Td>{request.createdAt.slice(0, 10)}</Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
           {result.data.items.length === 0 ? <p className="p-4 text-sm text-muted-foreground">{queue.empty}</p> : null}
           <Pager label={queue.pages} base="/admin" links={pagerLinks({ ...result.data, itemCount: result.data.items.length }, readPage(search), keepParams(search))} />
         </CardContent>

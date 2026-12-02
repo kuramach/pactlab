@@ -1,12 +1,11 @@
 import { DEAL_PHASE_LABELS, DEAL_PHASES, type DealPhase } from '@pactlab/domain';
-import { Badge, Button, buttonVariants, Card, EmptyState, IconTile, PageHeader } from '@pactlab/ui';
+import { Badge, Button, buttonVariants, Card, EmptyState, IconTile, PageHeader, SectionChips } from '@pactlab/ui';
 import { ArrowRight, Building2, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { keepParams, Pager, pagerLinks, readPage } from '../../_components/pager';
 import { DeleteDealButton } from './delete-deal-button';
 import { dealsApi, type DealListItem } from './_lib/api';
 import { DEAL_TYPE_LABELS, partyLabel, STAGE_LABELS } from './_lib/labels';
-import { EmptyMarkIcon } from './_lib/empty-marks';
 import { ApiState } from './_lib/states';
 import { getI18n } from '../../../lib/i18n/server';
 import { getSessionContext } from '../../../lib/session';
@@ -85,18 +84,11 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
           </Link>
         ) : null}
       </form>
-      <nav aria-label={c.filterByPhase} className="flex flex-wrap gap-2 text-sm">
-        {[null, ...DEAL_PHASES].map((option) => (
-          <Link
-            key={option ?? 'all'}
-            href={href({ phase: option })}
-            aria-current={option === phase ? 'page' : undefined}
-            className={`rounded-full border px-3 py-1 ${option === phase ? 'border-indigo-ink bg-muted font-semibold' : 'border-border text-muted-foreground'}`}
-          >
-            {option ? DEAL_PHASE_LABELS[option] : c.allPhases}
-          </Link>
-        ))}
-      </nav>
+      <SectionChips
+        label={c.filterByPhase}
+        link={Link}
+        items={[null, ...DEAL_PHASES].map((option) => ({ href: href({ phase: option }), label: option ? DEAL_PHASE_LABELS[option] : c.allPhases, current: option === phase }))}
+      />
       {result.kind !== 'ok' ? (
         <ApiState result={result} />
       ) : result.data.items.length === 0 && (query || phase) ? (
@@ -111,7 +103,6 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
         />
       ) : result.data.items.length === 0 ? (
         <EmptyState
-          icon={<EmptyMarkIcon name="deals" />}
           title={c.noDeals}
           description={c.noDealsDescription}
           action={guest ? undefined : <StartPactLink label={c.startPact} />}

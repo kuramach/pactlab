@@ -1,5 +1,5 @@
 import { WITHDRAWAL_CONSEQUENCES, WITHDRAWAL_REASON_MAX, WITHDRAWAL_REASON_MIN, type ImportLineageEntry, formatDateTime, formatNumber } from '@pactlab/domain';
-import { Badge, Button, FileDrop } from '@pactlab/ui';
+import { Badge, Button, FileDrop, Notice } from '@pactlab/ui';
 import Link from 'next/link';
 import { EN, type I18n } from '../../../../../../../lib/i18n';
 import { Slots } from '../../../../_lib/slots';
@@ -73,12 +73,12 @@ export function WithdrawnPanel({
   return (
     <section aria-labelledby="withdrawn" className="flex flex-col gap-3">
       {done ? (
-        <p role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+        <Notice tone="success">
           {t.fill(c.done, {
             voided: count.format(done.voided),
             tail: done.findings === 0 && done.runs === 0 ? c.nothingBuilt : t.fill(c.builtOn, { findings: count.format(done.findings), runs: count.format(done.runs) }),
           })}
-        </p>
+        </Notice>
       ) : null}
       <h3 id="withdrawn" className="text-base font-semibold">
         {c.heading}

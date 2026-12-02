@@ -76,7 +76,8 @@ export const findings: Localized<typeof source> = {
       needsPricingCount: 'Braucht einen Preis ({count})',
       apply: 'Anwenden',
     },
-    empty: { title: 'Keine Befunde', description: 'Keine Befunde entsprechen diesen Filtern. Starten Sie einen Repository-Scan, um technische Befunde zu entwerfen.' },
+    empty: { title: 'Noch keine Befunde', description: 'Befunde erscheinen, sobald Nachweise vorliegen. Beginnen Sie mit dem Abrechnungsexport oder den Dokumenten des Verkäufers.', action: 'Nachweise hinzufügen' },
+    emptyFiltered: { title: 'Keine Befunde entsprechen diesen Filtern', description: 'Weitere Befunde dieses Pacts sind durch die Filter oben ausgeblendet.', action: 'Filter zurücksetzen' },
     bySeverity: 'Nach Schweregrad',
     bySeverityChart: 'Befunde nach Schweregrad',
     progress: 'Prüfungsfortschritt',
@@ -153,6 +154,8 @@ export const findings: Localized<typeof source> = {
       neutralWhy: 'Neutral: warum er keinen Wert bewegt',
       save: 'Richtung speichern',
     },
+    /** Where the finding lands in the valuation (T-213g, item 26). */
+    lands: { title: 'Wo es landet', inScenario: 'In {scenario}:', notLinked: 'Noch in keinem letzten Lauf eines Szenarios. Verknüpfen Sie es im Formular eines Szenarios und führen Sie es dann aus.', notAccepted: 'Es erreicht ein Szenario, sobald eine Person es annimmt.' },
     price: {
       title: 'Bepreistes Risiko',
       notYet: 'Noch nicht bepreist.',

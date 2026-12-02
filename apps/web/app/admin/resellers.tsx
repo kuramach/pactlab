@@ -1,5 +1,5 @@
 import type { Page, ResellerApplicationView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, DataTable, TBody, Td, TEmpty, Th, THead, Tr } from '@pactlab/ui';
 import { RESELLER_MARKET_CODES } from '@pactlab/domain';
 import { apiGet } from '../(app)/deals/_lib/api';
 import { ApiState } from '../(app)/deals/_lib/states';
@@ -9,7 +9,6 @@ import { ResellerCertification } from './reseller-certification';
 import { resellerCopy as copy } from './reseller-copy';
 
 type Search = Record<string, string | string[] | undefined>;
-const cell = 'px-3 py-2 align-top';
 interface ResellerRow { id: string; name: string; code: string; codeStatus: string; tier: string; standing: 'ACTIVE' | 'EXITED' | 'TERMINATED_FOR_CAUSE'; country: string; language: string; payoutCurrency: string; connectReady: boolean; customers: number }
 interface RegistrationRow { id: string; resellerName: string; prospectName: string; prospectDomain: string; createdAt: string }
 interface FlagRow { id: string; resellerName: string | null; flag: string; target: string; at: string }
@@ -44,17 +43,17 @@ export async function Resellers({ search }: { search: Search }) {
             </select>
             <Button variant="outline" size="sm" type="submit">{copy.filter}</Button>
           </form>
-          <table className="w-full text-left text-sm" aria-label={copy.applicationsTable}>
-            <thead className="text-xs uppercase text-muted-foreground"><tr>{copy.applicationColumns.map((column) => <th key={column} className={cell}>{column}</th>)}</tr></thead>
-            <tbody className="divide-y divide-border">
+          <DataTable label={copy.applicationsTable}>
+            <THead><Tr>{copy.applicationColumns.map((column) => <Th key={column}>{column}</Th>)}</Tr></THead>
+            <TBody>
               {applications.data.items.map((app) => (
-                <tr key={app.id}>
-                  <td className={cell}>{app.firmName}{app.website ? <span className="block text-xs text-muted-foreground">{app.website}</span> : null}{app.message ? <span className="block text-xs">{app.message}</span> : null}</td>
-                  <td className={cell}>{app.contactName}<span className="block text-xs text-muted-foreground">{app.email}</span></td>
-                  <td className={cell}>{app.country} · {app.language} · {app.payoutCountry}</td>
-                  <td className={cell}>{app.partnerType}</td>
-                  <td className={cell}><Badge variant={app.status === 'APPROVED' ? 'reviewed' : 'neutral'}>{app.status}</Badge>{app.code ? <code className="block font-mono text-xs">{app.code}</code> : null}</td>
-                  <td className={cell}>
+                <Tr key={app.id}>
+                  <Td>{app.firmName}{app.website ? <span className="block text-xs text-muted-foreground">{app.website}</span> : null}{app.message ? <span className="block text-xs">{app.message}</span> : null}</Td>
+                  <Td>{app.contactName}<span className="block text-xs text-muted-foreground">{app.email}</span></Td>
+                  <Td>{app.country} · {app.language} · {app.payoutCountry}</Td>
+                  <Td>{app.partnerType}</Td>
+                  <Td><Badge variant={app.status === 'APPROVED' ? 'reviewed' : 'neutral'}>{app.status}</Badge>{app.code ? <code className="block font-mono text-xs">{app.code}</code> : null}</Td>
+                  <Td>
                     {app.status === 'SUBMITTED' || app.status === 'NEEDS_INFO' ? (
                       <form action={decideApplication.bind(null, app.id)} className="flex flex-col gap-1">
                         <input name="note" maxLength={1000} aria-label={copy.note} placeholder={copy.note} className="rounded-md border border-border px-2 py-1" />
@@ -65,12 +64,12 @@ export async function Resellers({ search }: { search: Search }) {
                         </div>
                       </form>
                     ) : null}
-                  </td>
-                </tr>
+                  </Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
-          {applications.data.items.length === 0 ? <p className="px-4 pb-3 text-sm">{copy.none}</p> : null}
+              {applications.data.items.length === 0 ? <TEmpty columns={copy.applicationColumns.length}>{copy.none}</TEmpty> : null}
+            </TBody>
+          </DataTable>
           <Pager label={copy.pager} base="/admin" links={pagerLinks({ ...applications.data, itemCount: applications.data.items.length }, readPage(search), keepParams(search))} />
         </CardContent>
       </Card>
@@ -79,29 +78,29 @@ export async function Resellers({ search }: { search: Search }) {
         <Card>
           <CardHeader><CardTitle>{copy.resellers}</CardTitle></CardHeader>
           <CardContent className="p-0">
-            <table className="w-full text-left text-sm" aria-label={copy.resellersTable}>
-              <thead className="text-xs uppercase text-muted-foreground"><tr>{copy.resellerColumns.map((column) => <th key={column} className={cell}>{column}</th>)}</tr></thead>
-              <tbody className="divide-y divide-border">
+            <DataTable label={copy.resellersTable}>
+              <THead><Tr>{copy.resellerColumns.map((column) => <Th key={column}>{column}</Th>)}</Tr></THead>
+              <TBody>
                 {resellers.data.items.map((row) => (
-                  <tr key={row.id}>
-                    <td className={cell}>{row.name}<span className="block font-mono text-xs text-muted-foreground">{row.id}</span></td>
-                    <td className={`${cell} font-mono`}>{row.code} · {row.codeStatus}</td>
-                    <td className={cell}>{row.country} · {row.language} · {row.payoutCurrency}</td>
-                    <td className={cell}>{row.tier}</td>
-                    <td className={cell}>
+                  <Tr key={row.id}>
+                    <Td>{row.name}<span className="block font-mono text-xs text-muted-foreground">{row.id}</span></Td>
+                    <Td className="font-mono">{row.code} · {row.codeStatus}</Td>
+                    <Td>{row.country} · {row.language} · {row.payoutCurrency}</Td>
+                    <Td>{row.tier}</Td>
+                    <Td>
                       <form action={setStanding.bind(null, row.id)} className="flex gap-1">
                         <select name="standing" defaultValue={row.standing} aria-label={copy.standingLabel} className="rounded-md border border-border px-2 py-1">
                           {Object.entries(copy.standings).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                         </select>
                         <Button size="sm" variant="outline" type="submit">{copy.setStanding}</Button>
                       </form>
-                    </td>
-                    <td className={cell}>{row.customers}</td>
-                    <td className={cell}>{row.connectReady ? copy.connectReady : copy.connectMissing}</td>
-                  </tr>
+                    </Td>
+                    <Td>{row.customers}</Td>
+                    <Td>{row.connectReady ? copy.connectReady : copy.connectMissing}</Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             <form action={reassignCustomer} className="flex flex-wrap items-end gap-2 p-4 text-sm" aria-label={copy.reassign}>
               <input name="customer" required aria-label={copy.reassignCustomer} placeholder={copy.reassignCustomer} className="w-72 rounded-md border border-border px-2 py-1.5 font-mono" />
               <input name="to" required aria-label={copy.reassignTo} placeholder={copy.reassignTo} className="w-72 rounded-md border border-border px-2 py-1.5 font-mono" />
@@ -118,25 +117,25 @@ export async function Resellers({ search }: { search: Search }) {
         <Card>
           <CardHeader><CardTitle>{copy.registrations}</CardTitle></CardHeader>
           <CardContent className="p-0">
-            <table className="w-full text-left text-sm" aria-label={copy.registrationsTable}>
-              <thead className="text-xs uppercase text-muted-foreground"><tr>{copy.registrationColumns.map((column) => <th key={column} className={cell}>{column}</th>)}</tr></thead>
-              <tbody className="divide-y divide-border">
+            <DataTable label={copy.registrationsTable}>
+              <THead><Tr>{copy.registrationColumns.map((column) => <Th key={column}>{column}</Th>)}</Tr></THead>
+              <TBody>
                 {registrations.data.items.map((row) => (
-                  <tr key={row.id}>
-                    <td className={cell}>{row.resellerName}</td>
-                    <td className={cell}>{row.prospectName}<span className="block text-xs text-muted-foreground">{row.prospectDomain}</span></td>
-                    <td className={cell}>{row.createdAt.slice(0, 16).replace('T', ' ')}</td>
-                    <td className={cell}>
+                  <Tr key={row.id}>
+                    <Td>{row.resellerName}</Td>
+                    <Td>{row.prospectName}<span className="block text-xs text-muted-foreground">{row.prospectDomain}</span></Td>
+                    <Td>{row.createdAt.slice(0, 16).replace('T', ' ')}</Td>
+                    <Td>
                       <form action={decideRegistration.bind(null, row.id)} className="flex gap-1">
                         <Button size="sm" type="submit" name="approve" value="true">{copy.approveRegistration}</Button>
                         <Button size="sm" variant="ghost" type="submit" name="approve" value="false">{copy.denyRegistration}</Button>
                       </form>
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
-            {registrations.data.items.length === 0 ? <p className="px-4 py-3 text-sm">{copy.none}</p> : null}
+                {registrations.data.items.length === 0 ? <TEmpty columns={copy.registrationColumns.length}>{copy.none}</TEmpty> : null}
+              </TBody>
+            </DataTable>
           </CardContent>
         </Card>
       ) : null}
@@ -145,20 +144,20 @@ export async function Resellers({ search }: { search: Search }) {
         <Card>
           <CardHeader><CardTitle>{copy.flags}</CardTitle></CardHeader>
           <CardContent className="p-0">
-            <table className="w-full text-left text-sm" aria-label={copy.flagsTable}>
-              <thead className="text-xs uppercase text-muted-foreground"><tr>{copy.flagColumns.map((column) => <th key={column} className={cell}>{column}</th>)}</tr></thead>
-              <tbody className="divide-y divide-border">
+            <DataTable label={copy.flagsTable}>
+              <THead><Tr>{copy.flagColumns.map((column) => <Th key={column}>{column}</Th>)}</Tr></THead>
+              <TBody>
                 {flags.data.items.map((row) => (
-                  <tr key={row.id}>
-                    <td className={cell}>{row.at.slice(0, 16).replace('T', ' ')}</td>
-                    <td className={cell}>{row.resellerName ?? ''}</td>
-                    <td className={cell}>{copy.flagNames[row.flag] ?? row.flag}</td>
-                    <td className={`${cell} font-mono text-xs`}>{row.target}</td>
-                  </tr>
+                  <Tr key={row.id}>
+                    <Td>{row.at.slice(0, 16).replace('T', ' ')}</Td>
+                    <Td>{row.resellerName ?? ''}</Td>
+                    <Td>{copy.flagNames[row.flag] ?? row.flag}</Td>
+                    <Td className="font-mono text-xs">{row.target}</Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
-            {flags.data.items.length === 0 ? <p className="px-4 py-3 text-sm">{copy.none}</p> : null}
+                {flags.data.items.length === 0 ? <TEmpty columns={copy.flagColumns.length}>{copy.none}</TEmpty> : null}
+              </TBody>
+            </DataTable>
           </CardContent>
         </Card>
       ) : null}

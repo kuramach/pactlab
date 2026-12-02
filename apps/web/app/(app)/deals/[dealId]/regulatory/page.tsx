@@ -115,7 +115,7 @@ export default async function RegulatoryPage({ params, searchParams }: { params:
 
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
-          <CardTitle className="text-base">{c.clearance.title}</CardTitle>
+          <CardTitle>{c.clearance.title}</CardTitle>
           <form action={proposeFindings.bind(null, dealId)}>
             <Button type="submit" size="sm" disabled={view.findings.length === 0 && !view.certainty}>
               {c.clearance.addToRegister}
@@ -449,7 +449,7 @@ function Section({ id, title, children }: { id?: string; title: string; children
   return (
     <Card id={id}>
       <CardHeader>
-        <CardTitle className="text-base">{title}</CardTitle>
+        <CardTitle>{title}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">{children}</CardContent>
     </Card>

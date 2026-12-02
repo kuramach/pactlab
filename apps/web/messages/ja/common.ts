@@ -17,6 +17,7 @@ export const common: Localized<typeof source> = {
     'not-found': 'この項目はすでに存在しません。',
     error: '問題が発生しました。もう一度お試しください。',
   },
+  loading: { page: '読み込み中…', pact: 'パクトを読み込み中…', section: 'このセクションを読み込み中…', findings: '所見を読み込み中…', documents: '書類を読み込み中…' },
   pager: { window: '{start}–{end} / {total}', previous: '← 前へ', next: '次へ →' },
   phases: { PRE: 'デューデリジェンス前', DILIGENCE: 'デューデリジェンス', POST: 'クロージング後' },
   stages: { SCREENING: 'スクリーニング', DILIGENCE: 'デューデリジェンス', NEGOTIATION: '交渉', SIGNED: '署名済み', CLOSED: 'クローズ済み' },

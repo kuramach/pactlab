@@ -123,12 +123,6 @@ function Diagram({ title, caption, nodes, tone = 'light', numbered = true }: { t
   );
 }
 
-/** The four steps: Connect → Check → Decide → Agree. */
-export function FourStepsDiagram({ locale, tone = 'dark' }: { locale: Locale; tone?: 'light' | 'dark' }) {
-  const words = site(locale).ui.visuals.diagrams.steps;
-  return <Diagram title={words.title} nodes={words.nodes} tone={tone} />;
-}
-
 /** The evidence chain: document → finding → price. */
 export function EvidenceChainDiagram({ locale, tone = 'light' }: { locale: Locale; tone?: 'light' | 'dark' }) {
   const words = site(locale).ui.visuals.diagrams.chain;

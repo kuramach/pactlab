@@ -88,7 +88,8 @@ export const findings = {
       needsPricingCount: 'Needs a price ({count})',
       apply: 'Apply',
     },
-    empty: { title: 'No findings', description: 'No findings match these filters. Run a repository scan to draft technology findings.' },
+    empty: { title: 'No findings yet', description: 'Findings appear once evidence is in. Start with the seller’s billing export or documents.', action: 'Add evidence' },
+    emptyFiltered: { title: 'No findings match these filters', description: 'Other findings on this pact are hidden by the filters above.', action: 'Clear the filters' },
     bySeverity: 'By severity',
     bySeverityChart: 'Findings by severity',
     progress: 'Review progress',
@@ -158,6 +159,8 @@ export const findings = {
       neutralWhy: 'Neutral: why it moves no value',
       save: 'Save direction',
     },
+    /** Where the finding lands in the valuation (T-213g, item 26). */
+    lands: { title: 'Where it lands', inScenario: 'In {scenario}:', notLinked: 'Not in any scenario\'s latest run yet. Link it from a scenario\'s form, then run it.', notAccepted: 'It reaches a scenario once a person accepts it.' },
     price: {
       title: 'Priced risk',
       notYet: 'Not priced yet.',

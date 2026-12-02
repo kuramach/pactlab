@@ -2,6 +2,7 @@ import type { CSSProperties, HTMLAttributes } from 'react';
 import { SECTION_ACCENTS, accentFor, type SectionAccent, type SectionKey } from '../section-accents';
 import { cn } from '../utils';
 import { gloss } from './term';
+import { TYPE_SCALE } from './type-scale';
 
 type CardProps = HTMLAttributes<HTMLDivElement> & {
   /** A registered section (preferred): its accent comes from the shared registry. */
@@ -31,7 +32,7 @@ export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElemen
 
 export function CardTitle({ className, children, ...props }: HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <h3 className={cn('text-base font-bold leading-tight tracking-tight', className)} {...props}>
+    <h3 className={cn(TYPE_SCALE.section, 'leading-tight', className)} {...props}>
       {gloss(children)}
     </h3>
   );
@@ -39,7 +40,7 @@ export function CardTitle({ className, children, ...props }: HTMLAttributes<HTML
 
 export function CardDescription({ className, children, ...props }: HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={cn('text-sm text-muted-foreground', className)} {...props}>
+    <p className={cn(TYPE_SCALE.small, 'text-muted-foreground', className)} {...props}>
       {gloss(children)}
     </p>
   );

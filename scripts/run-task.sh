@@ -255,6 +255,9 @@ if $AUTO_MERGE; then
     [[ -z "$f" ]] && continue
     ok=false
     for t in $TOUCHES; do [[ "$f" == "$t"* ]] && ok=true; done
+    # The help chat's copy of the site text is generated from apps/site and committed with it (docs/runbooks/support-chat.md):
+    # a site task that regenerates it is in scope. Holding these PRs for review let sibling site slices conflict on it.
+    [[ "$f" == packages/ai/src/support/site-corpus.generated.ts && " $TOUCHES " == *" apps/site"* ]] && ok=true
     # The task's own file (notes, diagnosis, outcome) is always in scope.
     [[ "$f" == tasks/*/"$TASK_ID".md ]] && ok=true
     $ok || { OUT_OF_SCOPE=true; echo "out of scope: $f" | tee -a "$LOG"; }

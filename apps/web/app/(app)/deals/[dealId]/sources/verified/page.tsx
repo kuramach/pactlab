@@ -49,7 +49,7 @@ export default async function VerifiedSourcesPage({ params, searchParams }: { pa
   return (
     <div className="flex max-w-5xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{c.title}</h1>
+        <h1 className="text-title font-extrabold tracking-tight">{c.title}</h1>
         <p className="text-sm text-muted-foreground">{c.description}</p>
         <Link href={`/deals/${dealId}/sources`} className="text-sm font-medium text-indigo-ink hover:underline">
           {c.back}

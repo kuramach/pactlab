@@ -103,47 +103,6 @@ export function IconRow({ items, tone = 'light', narrow = false }: { items: read
   );
 }
 
-interface Side {
-  readonly label: string;
-  readonly icon: IconName;
-  readonly text: string;
-}
-
-/**
- * Before/after: two statements side by side with an arrow, the second highlighted. "What the seller said" next to
- * "what the records show" (`saidShows`), or what a finding rests on next to what it becomes.
- */
-export function BeforeAfter({ before, after }: { before: Side; after: Side }) {
-  return (
-    <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr] md:items-stretch">
-      <div className="flex flex-col gap-2 rounded-2xl border border-navy/10 bg-white p-6">
-        <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-text">
-          <Icon name={before.icon} className="h-4 w-4" />
-          {before.label}
-        </span>
-        <p className="text-lg font-semibold leading-snug text-navy">{before.text}</p>
-      </div>
-      <span aria-hidden="true" className="flex items-center justify-center text-2xl font-extrabold text-indigo md:px-1">
-        <span className="md:hidden">↓</span>
-        <span className="hidden md:inline">→</span>
-      </span>
-      <div className="flex flex-col gap-2 rounded-2xl border-2 border-indigo bg-mist p-6">
-        <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-indigo-ink">
-          <Icon name={after.icon} className="h-4 w-4" />
-          {after.label}
-        </span>
-        <p className="text-lg font-semibold leading-snug text-navy">{after.text}</p>
-      </div>
-    </div>
-  );
-}
-
-/** The said-against-shown labels, in the reader's language. */
-export function saidShows(locale: Locale, said: string, shows: string): { before: Side; after: Side } {
-  const words = site(locale).ui.visuals.beforeAfter;
-  return { before: { label: words.said, icon: 'MessageSquareQuote', text: said }, after: { label: words.shows, icon: 'FileCheck', text: shows } };
-}
-
 /** Big number: one figure and a one-line label. */
 export function BigNumbers({ items, tone = 'light' }: { items: readonly { figure: string; label: string }[]; tone?: 'light' | 'dark' }) {
   const dark = tone === 'dark';

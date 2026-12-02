@@ -39,7 +39,7 @@ test('a synthetic data room is read, re-read without duplicates, and the checkli
   const dealId = await startPact(page, 'Software & SaaS');
   // Documents does one job (T-213d): one line says what is missing and links to Sources, where the data room is.
   await page.goto(`/deals/${dealId}/documents`);
-  await page.locator('p', { hasText: 'The checklist, the data room and Pactlab Rinse are on' }).getByRole('link', { name: 'Sources', exact: true }).click();
+  await page.locator('p', { hasText: 'The checklist, the data room and Pactlab Rinse are on' }).getByRole('link', { name: 'Collect', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/deals/${dealId}/sources#checklist$`));
   const dataRoom = page.locator('#data-room');
   await dataRoom.getByRole('button', { name: 'Connect' }).click();

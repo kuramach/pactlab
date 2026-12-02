@@ -76,7 +76,8 @@ export const findings: Localized<typeof source> = {
       needsPricingCount: '価格の設定が必要({count})',
       apply: '適用',
     },
-    empty: { title: '所見はありません', description: 'この条件に一致する所見はありません。リポジトリのスキャンを実行すると、技術所見のドラフトが作成されます。' },
+    empty: { title: 'まだ所見はありません', description: '証拠が揃うと所見が表示されます。まずは売り手の請求エクスポートか書類から始めてください。', action: '証拠を追加' },
+    emptyFiltered: { title: 'この条件に一致する所見はありません', description: 'このパクトのほかの所見は、上のフィルターで非表示になっています。', action: 'フィルターをクリア' },
     bySeverity: '重大度別',
     bySeverityChart: '重大度別の所見',
     progress: 'レビューの進捗',
@@ -153,6 +154,8 @@ export const findings: Localized<typeof source> = {
       neutralWhy: '中立:価値を動かさない理由',
       save: '方向を保存',
     },
+    /** Where the finding lands in the valuation (T-213g, item 26). */
+    lands: { title: '反映先', inScenario: '{scenario}:', notLinked: 'まだどのシナリオの最新の実行にも含まれていません。シナリオのフォームで関連付けてから実行してください。', notAccepted: '担当者が承認すると、シナリオに反映されます。' },
     price: {
       title: '価格付きリスク',
       notYet: 'まだ価格が付いていません。',

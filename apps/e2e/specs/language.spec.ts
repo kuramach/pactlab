@@ -55,19 +55,19 @@ test('a person reads the pact home and Findings in German on every device, and b
   // Findings: the register, its empty state.
   await page.goto(`/deals/${dealId}/findings`);
   await expect(page.getByRole('heading', { name: 'Befunde', exact: true }).first()).toBeVisible();
-  await expect(page.getByText('Keine Befunde', { exact: true })).toBeVisible();
+  await expect(page.getByText('Noch keine Befunde', { exact: true })).toBeVisible();
 
   // Another device for the same person, without this browser's cookie: the language is stored on the person.
   const other = await browser.newContext({ storageState: `${AUTH_DIR}/lead.json` });
   const otherPage = await other.newPage();
   await otherPage.goto(`/deals/${dealId}/findings`);
-  await expect(otherPage.getByText('Keine Befunde', { exact: true })).toBeVisible();
+  await expect(otherPage.getByText('Noch keine Befunde', { exact: true })).toBeVisible();
   await other.close();
 
   // Back to English, on the very next page.
   await chooseLanguage(page, GERMAN, 'English');
   await page.goto(`/deals/${dealId}/findings`);
-  await expect(page.getByText('No findings', { exact: true })).toBeVisible();
+  await expect(page.getByText('No findings yet', { exact: true })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Pact sections' })).toBeVisible();
 });
 

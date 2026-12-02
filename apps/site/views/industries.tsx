@@ -1,18 +1,18 @@
 import Link from 'next/link';
 import { Breadcrumbs } from '../components/breadcrumbs';
-import { CtaBand, PilotButton } from '../components/cta';
+import { CtaBand, DemoButton } from '../components/cta';
 import { Icon } from '../components/icon';
 import { PageHero, Section } from '../components/page-hero';
+import { ExampleFinding, FactTable, Questions } from '../components/sections';
+import { ScreenFigure } from '../components/visuals';
 import { industryArt, industryIcon } from '../lib/content';
 import { industryScreen } from '../lib/screens';
-import { BeforeAfter, ScreenFigure } from '../components/visuals';
 import { site } from '../lib/i18n/catalog';
 import { fill } from '../lib/i18n/localize';
 import { localeHref, type Locale } from '../lib/i18n/locales';
 import { faqPageJsonLd, jsonLdScript, pageMetadata, shortTitle } from '../lib/seo';
 import { findTryPack } from '../lib/try';
 
-/** At most six rows in the checks table: the industry's own checks first, then what it shares with the core. */
 /** The checks table's rows: the screen and the example carry the rest (T-214h cut it from six). */
 const MAX_CHECKS = 4;
 
@@ -114,7 +114,7 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
             <p className="max-w-2xl text-lg leading-relaxed text-white/85">{story.subhead}</p>
             {planned ? <p className="max-w-md text-sm text-white/70">{content.plannedNote}</p> : null}
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-              <PilotButton locale={locale} label={planned ? ui.cta.designPartner : ui.cta.requestPilot} />
+              <DemoButton locale={locale} label={planned ? ui.cta.designPartner : ui.cta.bookDemo} />
               {sample && !planned ? (
                 <Link href={localeHref('en', `/try/${sample.slug}`)} className="inline-flex min-h-11 items-center font-bold text-indigo underline-offset-4 hover:underline">
                   {words.trySample}
@@ -127,30 +127,10 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
       </section>
 
       <Section title={words.checksTitle} body={industry.dealShape}>
-        <div className="overflow-x-auto rounded-2xl border border-navy/10">
-          <table className="w-full text-left">
-            <thead className="bg-navy text-white">
-              <tr>
-                <th scope="col" className="px-5 py-3 font-bold">
-                  {words.checkColumn}
-                </th>
-                <th scope="col" className="px-5 py-3 font-bold">
-                  {words.doesColumn}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {checks.map((check) => (
-                <tr key={check.title} className="border-t border-navy/10 align-top even:bg-mist">
-                  <th scope="row" className="w-1/3 px-5 py-4 font-semibold">
-                    {check.title}
-                  </th>
-                  <td className="px-5 py-4 text-slate-text">{check.body}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <FactTable
+          columns={[words.checkColumn, words.doesColumn]}
+          rows={checks.map((check) => ({ label: check.title, value: check.body }))}
+        />
         <p className="mt-4 text-sm text-slate-text">{words.checksNote}</p>
         {industry.slug === 'multifamily' ? (
           <p className="mt-3 text-sm text-slate-text">
@@ -164,13 +144,13 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
 
       {example ? (
         <Section title={words.exampleTitle} body={words.exampleBody} tone="navy">
-          <div className="flex flex-col gap-4">
-            <h3 className="flex flex-wrap items-center gap-3 text-xl font-bold leading-snug">
-              <span className={`rounded-full px-3 py-1 text-xs font-bold ${example.severity === 'High' ? 'bg-white text-navy' : 'bg-indigo/25 text-white'}`}>{words.severityLabel[example.severity]}</span>
-              {example.title}
-            </h3>
-            <BeforeAfter before={{ label: words.restsOn, icon: 'Link2', text: example.evidence }} after={{ label: words.becomes, icon: 'Handshake', text: example.term }} />
-          </div>
+          <ExampleFinding
+            title={example.title}
+            evidence={example.evidence}
+            term={example.term}
+            high={example.severity === 'High'}
+            words={{ label: words.example, severity: words.severityLabel[example.severity], restsOn: words.restsOn, becomes: words.becomes }}
+          />
         </Section>
       ) : null}
 
@@ -178,19 +158,7 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqPageJsonLd(story.faq)) }} />
       <Section title={words.buyersAsk}>
-        <div className="flex max-w-3xl flex-col divide-y divide-navy/10 rounded-2xl border border-navy/10">
-          {story.faq.map((item) => (
-            <details key={item.q} className="group p-5 [&_summary::-webkit-details-marker]:hidden">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold">
-                {item.q}
-                <span aria-hidden className="text-indigo-ink transition-transform group-open:rotate-45">
-                  +
-                </span>
-              </summary>
-              <p className="mt-3 leading-relaxed text-slate-text">{item.a}</p>
-            </details>
-          ))}
-        </div>
+        <Questions items={story.faq} />
         <Link href={href('/industries')} className="mt-8 inline-flex min-h-11 items-center font-semibold text-indigo-ink underline-offset-4 hover:underline">
           {words.allIndustries}
         </Link>
@@ -200,7 +168,7 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
         title={planned ? fill(words.buyingIn, { name: industry.name }) : content.pilot.title}
         body={planned ? words.designPartners : content.pilot.body}
         locale={locale}
-        {...(planned ? { label: ui.shell.talkToUs } : {})}
+        {...(planned ? { label: ui.cta.designPartner } : {})}
       />
     </>
   );

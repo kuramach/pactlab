@@ -14,6 +14,7 @@ export const pact: Localized<typeof source> = {
     acquiring: 'acquiert',
   },
   report: 'Rapport',
+  reportIncludes: { summary: 'Ce qu’il contient', team: 'Un PDF versionné de ce pacte tel que votre équipe le voit maintenant : la synthèse, les preuves, les constats, les déclarations du vendeur, la valorisation, la qualité des résultats, les conditions, le financement et le registre post-closing. Une section vide est omise.', guest: 'Un PDF versionné de ce que vous voyez maintenant sur ce pacte : la synthèse, les documents et preuves partagés avec vous, les conditions proposées et le financement. L’analyse de l’acheteur n’y figure jamais.' },
   sellerSide: {
     forSale: 'À vendre',
     raising: 'Levée de fonds',
@@ -78,6 +79,14 @@ export const pact: Localized<typeof source> = {
     sectionsLabel: 'Sections de {group}',
     suggestionsCount: 'Suggestions ({count})',
     groups: { overview: 'Vue d’ensemble', diligence: 'Due diligence', valuation: 'Valorisation', close: 'Closing' },
+    /** The Evidence area's chip and its steps (T-213g, item 24). */
+    evidenceArea: 'Preuves',
+    evidenceSteps: {
+      label: 'Étapes des preuves',
+      collect: { title: 'Collecter', hint: 'Toutes les façons dont les preuves arrivent' },
+      review: { title: 'Vérifier', hint: 'Fichiers en attente d’une personne' },
+      browse: { title: 'Parcourir', hint: 'Chaque enregistrement et sa source' },
+    },
     sections: {
       '': 'Résumé',
       '/bidders': 'Soumissionnaires',
