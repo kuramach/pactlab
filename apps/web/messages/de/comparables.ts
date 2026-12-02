@@ -5,7 +5,7 @@ import type { comparables as source } from '../en/comparables';
 export const comparables: Localized<typeof source> = {
   home: 'Start',
   title: 'Vergleichswerte',
-  description: 'Vergleichstransaktionen und börsennotierte Peers, die ein EV-÷-ARR-Multiple einordnen. Jeder Vergleichswert nennt seine Herkunft; Sextant beschreibt die Spanne, die Deal-Leitung beurteilt den Angebotspreis.',
+  description: 'Vergleichstransaktionen und börsennotierte Peers, die ein EV-÷-ARR-Multiple einordnen. Jeder Vergleichswert nennt seine Herkunft; Pactlab beschreibt die Spanne, die Deal-Leitung beurteilt den Angebotspreis.',
   outcomes: {
     'ok-added': 'Vergleichswert hinzugefügt. Benchmarks in jedem Pact beziehen ihn nun ein.',
     'ok-retired': 'Vergleichswert entfernt. Er bleibt dokumentiert, aber kein Benchmark nutzt ihn.',

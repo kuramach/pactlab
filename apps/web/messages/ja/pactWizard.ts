@@ -13,7 +13,7 @@ export const pactWizard: Localized<typeof source> = {
     pact: 'チームが見分けやすい作業用の名前。多くのチームはコードネームを使います。',
     buyer: '誰が買収しますか? 通常は御社、または御社が運用するファンドやポートフォリオ企業です。',
     seller: '誰が買収されますか? そのタイプによって、Pactlab が有効にするソースが決まります。',
-    asking: '売り手の価格。Sextant のすべてのシナリオはこれと照らして検証され、改定は履歴として残ります。',
+    asking: '売り手の価格。すべての評価シナリオはこれと照らして検証され、改定は履歴として残ります。',
     review: '内容を確認してください。ディールの種類は、パクトを開始した時点で確定します。',
   },
   optional: '任意。',
@@ -30,7 +30,7 @@ export const pactWizard: Localized<typeof source> = {
   },
   persona: {
     title: 'ディールの進め方',
-    description: 'このパクトで、デューデリジェンスの結果を Sextant がどう価格付けするか。売り手には表示されません。別のスタイルでいつでも再評価できます。',
+    description: 'このパクトで、デューデリジェンスの結果を評価(Sextant)がどう価格付けするか。売り手には表示されません。別のスタイルでいつでも再評価できます。',
   },
   party: {
     name: '正式名称または商号',
@@ -52,7 +52,7 @@ export const pactWizard: Localized<typeof source> = {
   },
   asking: {
     known: '希望価格があります',
-    knownDetail: 'Pactlab がエビデンスと Sextant のすべてのシナリオに照らして検証します。',
+    knownDetail: 'Pactlab がエビデンスとすべての評価シナリオに照らして検証します。',
     unknown: 'まだ不明です',
     unknownDetail: '売り手が価格を示したら、後から「評価額」タブで追加できます。',
     price: '希望価格',

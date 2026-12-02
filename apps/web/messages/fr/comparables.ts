@@ -5,7 +5,7 @@ import type { comparables as source } from '../en/comparables';
 export const comparables: Localized<typeof source> = {
   home: 'Accueil',
   title: 'Comparables',
-  description: 'Des transactions de référence et des pairs cotés qui situent un multiple VE ÷ ARR. Chaque comparable indique d’où il vient ; Sextant décrit la fourchette, le responsable du deal juge le prix demandé.',
+  description: 'Des transactions de référence et des pairs cotés qui situent un multiple VE ÷ ARR. Chaque comparable indique d’où il vient ; Pactlab décrit la fourchette, le responsable du deal juge le prix demandé.',
   outcomes: {
     'ok-added': 'Comparable ajouté. Les benchmarks de chaque pacte l’incluent désormais.',
     'ok-retired': 'Comparable retiré. Il reste dans les archives mais aucun benchmark ne l’utilise.',

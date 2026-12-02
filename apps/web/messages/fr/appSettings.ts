@@ -70,7 +70,7 @@ export const appSettings: Localized<typeof source> = {
       audit: { title: 'Journal d’audit', body: 'Chaque lecture sensible, modification, approbation et refus.' },
       criticals: { title: 'Criticals du pacte', body: 'Vos lignes rouges, écrites une fois et notées sur chaque pacte du type. Les vendeurs ne les voient jamais.' },
       aiModels: { title: 'Modèles d’IA', body: 'Comment votre travail d’IA est acheminé, tâche par tâche, et quel modèle approuvé chaque tâche utilise.' },
-      controls: { title: 'Contrôles du pilote', body: 'Contrôles, export d’audit et chemins de retour arrière pour le pilote.' },
+      controls: { title: 'Contrôles d’administration', body: 'Contrôles, export d’audit et chemins de retour arrière pour le pilote.' },
     },
     session: { title: 'Session', description: 'Se déconnecter met fin à cette session. Référence de conception :', designSystem: 'système de design', signOut: 'Se déconnecter' },
     guide: {
@@ -324,7 +324,7 @@ export const appSettings: Localized<typeof source> = {
   controls: {
     home: 'Accueil',
     settings: 'Paramètres',
-    title: 'Contrôles du pilote',
+    title: 'Contrôles d’administration',
     description: 'Contrôles, export d’audit et chemins de retour arrière pour un pilote limité avec un partenaire de conception. Un statut n’est en place que s’il est imposé par du code ou une infrastructure testés.',
     adminsOnly: 'Administrateurs de l’organisation uniquement',
     adminsOnlyDescription: 'Connectez-vous en tant qu’administrateur de l’organisation pour consulter les contrôles du pilote.',

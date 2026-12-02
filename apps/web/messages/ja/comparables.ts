@@ -5,7 +5,7 @@ import type { comparables as source } from '../en/comparables';
 export const comparables: Localized<typeof source> = {
   home: 'ホーム',
   title: '比較対象',
-  description: 'EV ÷ ARR の倍率を位置づける、先行取引と上場ピア。どの比較対象も出所を示します。Sextant が範囲を説明し、ディールリードが希望価格を判断します。',
+  description: 'EV ÷ ARR の倍率を位置づける、先行取引と上場ピア。どの比較対象も出所を示します。Pactlab が範囲を説明し、ディールリードが希望価格を判断します。',
   outcomes: {
     'ok-added': '比較対象を追加しました。すべてのパクトのベンチマークに含まれます。',
     'ok-retired': '比較対象を外しました。記録には残りますが、ベンチマークには使われません。',

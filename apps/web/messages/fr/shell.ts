@@ -12,7 +12,7 @@ export const shell: Localized<typeof source> = {
     connections: 'Connexions',
     reports: 'Rapports',
     audit: 'Journal d’audit',
-    controls: 'Contrôles du pilote',
+    controls: 'Contrôles d’administration',
     api: 'API',
     claude: 'Utiliser avec Claude',
     settings: 'Paramètres',

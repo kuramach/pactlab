@@ -9,6 +9,7 @@ import { RinseProvenance } from './rinse-provenance';
 import { Slots } from '../../_lib/slots';
 import { OutcomeBanner } from '../../_lib/outcome';
 import { ApiState } from '../../_lib/states';
+import { getSessionContext } from '../../../../../lib/session';
 import { can, dealViewer } from '../../_lib/viewer';
 import { ExtractionAssistant, ReadSpreadsheet } from './extraction-assistant';
 import { IntakePanel, type IntakeView } from './intake-panel';
@@ -106,6 +107,8 @@ export default async function DocumentsPage({
   const aiOn = ai.kind === 'ok' && ai.data.enabled;
   const balanced = ai.kind === 'ok' ? ai.data.routes.find((route) => route.alias === 'balanced') : undefined;
   const writer = can.draft(viewer.role);
+  const session = await getSessionContext();
+  const admin = session.kind === 'signed-in' && session.permissions.has('ORG_ADMIN');
   const reviewer = can.review(viewer.role);
   const queue = findings.kind === 'ok' ? reviewQueueOrder(findings.data.items) : [];
   const quotesOnPage = queue.flatMap((finding) =>
@@ -136,9 +139,14 @@ export default async function DocumentsPage({
         <div className="mt-1">
           {aiOn ? (
             <AiBadge>
-              <span title={balanced?.modelId}>
-                {t.fill(p.aiOn, { model: balanced?.label ?? 'Claude', region: ai.kind === 'ok' && ai.data.region ? t.fill(p.aiRegion, { region: ai.data.region }) : '' })}
-              </span>
+              {/* Members read "AI is on"; the model and where it runs are for admins (review item 13). */}
+              {admin ? (
+                <span title={balanced?.modelId}>
+                  {t.fill(p.aiOn, { model: balanced?.label ?? 'Claude', region: ai.kind === 'ok' && ai.data.region ? t.fill(p.aiRegion, { region: ai.data.region }) : '' })}
+                </span>
+              ) : (
+                p.aiOnPlain
+              )}
             </AiBadge>
           ) : (
             <AiBadge className="border-border bg-muted text-muted-foreground">{p.aiOff}</AiBadge>

@@ -10,10 +10,10 @@ export const home: Localized<typeof source> = {
   financing: { bidders: 'Finanzierung der Bieter', buyer: 'Finanzierung des Käufers', open: 'Öffnen' },
   asking: {
     asking: 'Angebotspreis',
-    sextant: 'Sextant',
+    sextant: 'Bewertung',
     afterRisks: 'nach angenommenen Risiken · {scenario}',
-    runScenario: 'Berechnen Sie ein Sextant-Szenario, um diesen Preis zu prüfen.',
-    none: 'Noch kein Angebotspreis. Erfassen Sie den Preis des Verkäufers, um ihn in Sextant zu prüfen.',
+    runScenario: 'Berechnen Sie ein Bewertungsszenario, um diesen Preis zu prüfen.',
+    none: 'Noch kein Angebotspreis. Erfassen Sie den Preis des Verkäufers, um ihn in der Bewertung (Sextant) zu prüfen.',
     openValuation: 'Bewertung öffnen',
   },
   stats: {
@@ -26,14 +26,14 @@ export const home: Localized<typeof source> = {
     healthy: 'Alle Synchronisierungen in Ordnung',
   },
   chart: {
-    title: 'Angebotspreis im Vergleich zu Sextant',
+    title: 'Angebotspreis im Vergleich zur Bewertung',
     subtitle: 'vor und nach angenommenen bepreisten Risiken',
     subtitleScenario: '{scenario} · vor und nach angenommenen bepreisten Risiken',
-    label: 'Angebotspreis im Vergleich zu Sextant vor und nach Risiken',
-    categories: { asking: 'Angebotspreis', before: 'Sextant vor Risiken', after: 'Sextant nach Risiken' },
+    label: 'Angebotspreis im Vergleich zur Bewertung vor und nach Risiken',
+    categories: { asking: 'Angebotspreis', before: 'Bewertung vor Risiken', after: 'Bewertung nach Risiken' },
     series: 'Wert',
-    runScenario: 'Berechnen Sie ein Sextant-Szenario, um es mit dem Angebotspreis zu vergleichen.',
-    recordAsking: 'Erfassen Sie den Angebotspreis, um ihn mit Sextant zu vergleichen.',
+    runScenario: 'Berechnen Sie ein Bewertungsszenario, um es mit dem Angebotspreis zu vergleichen.',
+    recordAsking: 'Erfassen Sie den Angebotspreis, um ihn mit der Bewertung zu vergleichen.',
   },
   collection: {
     title: 'Erhebung der Nachweise',
@@ -58,7 +58,7 @@ export const home: Localized<typeof source> = {
     title: 'Due Diligence',
     finances: { title: 'Finanzen', body: 'ARR, Kundenbindung und Abstimmung anhand der Abrechnungsnachweise.' },
     findings: { title: 'Befunde', body: 'Technologiebefunde, die auf Prüfung warten.' },
-    valuation: { title: 'Bewertung', body: 'Sextant-Szenarien, die Überleitung und der Angebotspreis.' },
+    valuation: { title: 'Bewertung', body: 'Szenarien, die Preisüberleitung und der Angebotspreis.' },
     documents: { title: 'Dokumente', body: 'Verträge und Unterlagen mit genauen Fundstellen.' },
   },
 };

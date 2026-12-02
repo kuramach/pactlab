@@ -13,7 +13,7 @@ export const pactWizard: Localized<typeof source> = {
     pact: 'Ein Arbeitsname, den Ihr Team wiedererkennt — die meisten Teams nehmen einen Codenamen.',
     buyer: 'Wer kauft? Meist Ihre Organisation oder ein von ihr verwalteter Fonds oder eine Beteiligung.',
     seller: 'Wer wird gekauft? Sein Typ bestimmt, welche Quellen Pactlab einschaltet.',
-    asking: 'Der Preis des Verkäufers. Jedes Sextant-Szenario wird dagegen getestet, und Änderungen bleiben erhalten.',
+    asking: 'Der Preis des Verkäufers. Jedes Bewertungsszenario wird dagegen getestet, und Änderungen bleiben erhalten.',
     review: 'Prüfen Sie die Angaben. Die Dealart steht fest, sobald der Pact startet.',
   },
   optional: 'Optional.',
@@ -30,7 +30,7 @@ export const pactWizard: Localized<typeof source> = {
   },
   persona: {
     title: 'Deal-Stil',
-    description: 'Wie Sextant bepreist, was die Due Diligence für diesen Pact findet. Dem Verkäufer nie angezeigt; Sie können jederzeit unter einem anderen Stil neu bewerten.',
+    description: 'Wie die Bewertung (Sextant) bepreist, was die Due Diligence für diesen Pact findet. Dem Verkäufer nie angezeigt; Sie können jederzeit unter einem anderen Stil neu bewerten.',
   },
   party: {
     name: 'Firmen- oder Handelsname',
@@ -52,7 +52,7 @@ export const pactWizard: Localized<typeof source> = {
   },
   asking: {
     known: 'Wir haben einen Angebotspreis',
-    knownDetail: 'Pactlab testet ihn gegen die Nachweise und jedes Sextant-Szenario.',
+    knownDetail: 'Pactlab testet ihn gegen die Nachweise und jedes Bewertungsszenario.',
     unknown: 'Noch nicht bekannt',
     unknownDetail: 'Tragen Sie ihn später im Tab Bewertung nach, wenn der Verkäufer einen Preis nennt.',
     price: 'Angebotspreis',

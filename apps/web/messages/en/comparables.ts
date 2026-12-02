@@ -2,7 +2,7 @@
 export const comparables = {
   home: 'Home',
   title: 'Comparables',
-  description: 'Precedent transactions and public peers that put an EV ÷ ARR multiple in context. Every comparable says where it came from; Sextant describes the range, the deal lead judges the ask.',
+  description: 'Precedent transactions and public peers that put an EV ÷ ARR multiple in context. Every comparable says where it came from; Pactlab describes the range, the deal lead judges the ask.',
   outcomes: {
     'ok-added': 'Comparable added. Benchmarks on every pact now include it.',
     'ok-retired': 'Comparable retired. It stays on record but no benchmark uses it.',

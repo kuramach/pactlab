@@ -8,10 +8,10 @@ export const home = {
   financing: { bidders: 'Bidders’ financing', buyer: 'Buyer financing', open: 'Open' },
   asking: {
     asking: 'Asking',
-    sextant: 'Sextant',
+    sextant: 'Valuation',
     afterRisks: 'after accepted risks · {scenario}',
-    runScenario: 'Run a Sextant scenario to test this price.',
-    none: 'No asking price yet. Record the seller’s price to test it in Sextant.',
+    runScenario: 'Run a valuation scenario to test this price.',
+    none: 'No asking price yet. Record the seller’s price to test it in Valuation (Sextant).',
     openValuation: 'Open valuation',
   },
   stats: {
@@ -24,14 +24,14 @@ export const home = {
     healthy: 'All syncs healthy',
   },
   chart: {
-    title: 'Asking price vs Sextant',
+    title: 'Asking price vs valuation',
     subtitle: 'before and after accepted priced risks',
     subtitleScenario: '{scenario} · before and after accepted priced risks',
-    label: 'Asking price compared with Sextant before and after risks',
-    categories: { asking: 'Asking price', before: 'Sextant before risks', after: 'Sextant after risks' },
+    label: 'Asking price compared with the valuation before and after risks',
+    categories: { asking: 'Asking price', before: 'Valuation before risks', after: 'Valuation after risks' },
     series: 'Value',
-    runScenario: 'Run a Sextant scenario to compare it with the asking price.',
-    recordAsking: 'Record the asking price to compare it with Sextant.',
+    runScenario: 'Run a valuation scenario to compare it with the asking price.',
+    recordAsking: 'Record the asking price to compare it with the valuation.',
   },
   collection: {
     title: 'Evidence collection',
@@ -56,7 +56,7 @@ export const home = {
     title: 'Diligence',
     finances: { title: 'Finances', body: 'ARR, retention and reconciliation from billing evidence.' },
     findings: { title: 'Findings', body: 'Technology findings awaiting review.' },
-    valuation: { title: 'Valuation', body: 'Sextant scenarios, the bridge and the asking price.' },
+    valuation: { title: 'Valuation', body: 'Scenarios, the price bridge and the asking price.' },
     documents: { title: 'Documents', body: 'Contracts and filings with exact citations.' },
   },
 };

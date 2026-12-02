@@ -28,7 +28,7 @@ test('your own forecast is saved and changes only the value under yours', { tag:
   // An asking price gives today's value to project from.
   await page.goto(`/deals/${dealId}/valuation`);
   await page.getByPlaceholder('25,000,000').fill('24000000');
-  await page.getByRole('button', { name: /^Save as v1$/ }).click();
+  await page.getByRole('button', { name: /^Save asking price$/ }).click();
   await page.goto(`/deals/${dealId}/foresight`);
   await expect(page.getByRole('link', { name: 'Synthetic macro forecast (fixture)' }).first()).toBeVisible({ timeout: 20_000 });
 

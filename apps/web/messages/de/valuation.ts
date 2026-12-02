@@ -4,7 +4,7 @@ import type { valuation as source } from '../en/valuation';
 /** Bewertung eines Pacts (T-172f): maschinell übersetzt, wartet auf muttersprachliche Prüfung. */
 export const valuation: Localized<typeof source> = {
   page: {
-    title: 'Bewertung · Sextant',
+    title: 'Bewertung (Sextant)',
     description: 'Die Engines rechnen, Menschen entscheiden. Nur akzeptierte Befunde passen den Preis an, und ein eingereichtes Szenario ist eingefroren.',
     newScenario: 'Neues Szenario',
     caseSaved: 'Szenario-Fall gespeichert.',
@@ -33,7 +33,7 @@ export const valuation: Localized<typeof source> = {
     approve: 'Freigeben',
     reject: 'Ablehnen',
     differentCurrency: 'Der Angebotspreis ist in einer anderen Währung als dieses Szenario, daher werden sie nicht verglichen.',
-    askingVsSextant: 'Angebotspreis vs. Sextant',
+    askingVsSextant: 'Angebotspreis vs. Bewertung',
     askingVersion: 'Angebotspreis v{version} · {amount} {basis}',
     beforeRisks: 'Vor Risiken',
     afterRisks: 'Nach akzeptierten Risiken',
@@ -55,7 +55,7 @@ export const valuation: Localized<typeof source> = {
       dateQuoted: 'Datum der Nennung',
       earnOutPlaceholder: 'Earn-out (optional)',
       notePlaceholder: 'Notiz (optional)',
-      save: 'Als v{version} speichern',
+      save: 'Angebotspreis speichern',
     },
     scenario: {
       caseTitle: 'Als welcher Fall die Käuferprofile dieses Szenario gewichten',

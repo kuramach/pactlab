@@ -10,7 +10,7 @@ export const auth: Localized<typeof source> = {
     pillars: {
       rigor: { title: 'Lu par l’IA, décidé par des personnes.', body: 'Chaque facture, chaque commit et chaque clause lus et cités — chaque décision signée par une personne.' },
       view: { title: 'Une vue à 360° du pacte', body: 'Chiffre d’affaires, code, livraison, contrats, valorisation et capital humain au même endroit.' },
-      sextant: { title: 'Sextant pour une M&A avisée', body: 'Risques chiffrés, scénarios et pont du prix d’achat — confrontés au prix demandé.' },
+      sextant: { title: 'Valorisation (Sextant) pour une M&A avisée', body: 'Risques chiffrés, scénarios et pont du prix d’achat — confrontés au prix demandé.' },
       security: { title: 'La sécurité d’abord, bâti sur AWS', body: 'Chaque organisation isolée dans la base de données, chaque lecture sensible auditée.' },
     },
   },

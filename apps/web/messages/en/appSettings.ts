@@ -67,7 +67,7 @@ export const appSettings = {
       audit: { title: 'Audit log', body: 'Every sensitive read, change, approval and denial.' },
       criticals: { title: 'Criticals', body: 'Your red lines, written once and rated on every pact of the type. Sellers never see them.' },
       aiModels: { title: 'AI models', body: 'How your AI work is routed, job by job, and which approved model each job uses.' },
-      controls: { title: 'Pilot controls', body: 'Controls, audit export and rollback paths for the pilot.' },
+      controls: { title: 'Admin controls', body: 'Controls, audit export and rollback paths for the pilot.' },
     },
     session: { title: 'Session', description: 'Signing out ends this session. Design reference:', designSystem: 'design system', signOut: 'Sign out' },
     guide: {
@@ -321,7 +321,7 @@ export const appSettings = {
   controls: {
     home: 'Home',
     settings: 'Settings',
-    title: 'Pilot controls',
+    title: 'Admin controls',
     description: 'Controls, audit export and rollback paths for a limited design-partner pilot. Status is in place only when enforced by tested code or infrastructure.',
     adminsOnly: 'Organization administrators only',
     adminsOnlyDescription: 'Sign in as an organization administrator to review pilot controls.',

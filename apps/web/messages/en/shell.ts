@@ -10,7 +10,7 @@ export const shell = {
     connections: 'Connections',
     reports: 'Reports',
     audit: 'Audit log',
-    controls: 'Pilot controls',
+    controls: 'Admin controls',
     api: 'API',
     claude: 'Use with Claude',
     settings: 'Settings',

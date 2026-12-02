@@ -1,7 +1,7 @@
 /** A pact's Valuation screens (T-172f): scenarios, the asking price, the imported P&L basis, the balance sheet and buyer-persona pricing. */
 export const valuation = {
   page: {
-    title: 'Valuation · Sextant',
+    title: 'Valuation (Sextant)',
     description: 'Engines compute; people decide. Only accepted findings adjust price, and a submitted scenario is frozen.',
     newScenario: 'New scenario',
     caseSaved: 'Scenario case saved.',
@@ -30,7 +30,7 @@ export const valuation = {
     approve: 'Approve',
     reject: 'Reject',
     differentCurrency: 'The asking price is in a different currency from this scenario, so they are not compared.',
-    askingVsSextant: 'Asking vs Sextant',
+    askingVsSextant: 'Asking vs valuation',
     askingVersion: 'Asking price v{version} · {amount} {basis}',
     beforeRisks: 'Before risks',
     afterRisks: 'After accepted risks',
@@ -52,7 +52,7 @@ export const valuation = {
       dateQuoted: 'Date quoted',
       earnOutPlaceholder: 'Earn-out (optional)',
       notePlaceholder: 'Note (optional)',
-      save: 'Save as v{version}',
+      save: 'Save asking price',
     },
     scenario: {
       caseTitle: 'The case buyer personas weight this scenario as',

@@ -10,7 +10,7 @@ export const auth: Localized<typeof source> = {
     pillars: {
       rigor: { title: 'Von KI gelesen, von Menschen entschieden.', body: 'Jede Rechnung, jeder Commit und jede Klausel gelesen und belegt — jede Entscheidung von einem Menschen gezeichnet.' },
       view: { title: 'Ein 360°-Blick auf den Pact', body: 'Umsatz, Code, Lieferung, Verträge, Bewertung und Humankapital an einem Ort.' },
-      sextant: { title: 'Sextant für kluges M&A', body: 'Bepreiste Risiken, Szenarien und die Kaufpreisbrücke — gegen den Angebotspreis geprüft.' },
+      sextant: { title: 'Bewertung (Sextant) für kluges M&A', body: 'Bepreiste Risiken, Szenarien und die Kaufpreisbrücke — gegen den Angebotspreis geprüft.' },
       security: { title: 'Sicherheit zuerst, auf AWS gebaut', body: 'Jede Organisation in der Datenbank getrennt, jeder sensible Lesezugriff protokolliert.' },
     },
   },

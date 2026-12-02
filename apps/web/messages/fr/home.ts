@@ -10,10 +10,10 @@ export const home: Localized<typeof source> = {
   financing: { bidders: 'Financement des soumissionnaires', buyer: 'Financement de l’acquéreur', open: 'Ouvrir' },
   asking: {
     asking: 'Prix demandé',
-    sextant: 'Sextant',
+    sextant: 'Valorisation',
     afterRisks: 'après les risques acceptés · {scenario}',
-    runScenario: 'Lancez un scénario Sextant pour tester ce prix.',
-    none: 'Aucun prix demandé pour l’instant. Saisissez le prix du vendeur pour le tester dans Sextant.',
+    runScenario: 'Lancez un scénario de valorisation pour tester ce prix.',
+    none: 'Aucun prix demandé pour l’instant. Saisissez le prix du vendeur pour le tester dans la valorisation (Sextant).',
     openValuation: 'Ouvrir la valorisation',
   },
   stats: {
@@ -26,14 +26,14 @@ export const home: Localized<typeof source> = {
     healthy: 'Toutes les synchronisations sont saines',
   },
   chart: {
-    title: 'Prix demandé et Sextant',
+    title: 'Prix demandé et valorisation',
     subtitle: 'avant et après les risques chiffrés acceptés',
     subtitleScenario: '{scenario} · avant et après les risques chiffrés acceptés',
-    label: 'Prix demandé comparé à Sextant avant et après les risques',
-    categories: { asking: 'Prix demandé', before: 'Sextant avant risques', after: 'Sextant après risques' },
+    label: 'Prix demandé comparé à la valorisation avant et après les risques',
+    categories: { asking: 'Prix demandé', before: 'Valorisation avant risques', after: 'Valorisation après risques' },
     series: 'Valeur',
-    runScenario: 'Lancez un scénario Sextant pour le comparer au prix demandé.',
-    recordAsking: 'Saisissez le prix demandé pour le comparer à Sextant.',
+    runScenario: 'Lancez un scénario de valorisation pour le comparer au prix demandé.',
+    recordAsking: 'Saisissez le prix demandé pour le comparer à la valorisation.',
   },
   collection: {
     title: 'Collecte des éléments de preuve',
@@ -58,7 +58,7 @@ export const home: Localized<typeof source> = {
     title: 'Due diligence',
     finances: { title: 'Finances', body: 'ARR, rétention et rapprochement à partir des preuves de facturation.' },
     findings: { title: 'Constats', body: 'Constats technologiques en attente de relecture.' },
-    valuation: { title: 'Valorisation', body: 'Scénarios Sextant, pont de valorisation et prix demandé.' },
+    valuation: { title: 'Valorisation', body: 'Scénarios, pont de valorisation et prix demandé.' },
     documents: { title: 'Documents', body: 'Contrats et dépôts avec citations exactes.' },
   },
 };

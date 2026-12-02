@@ -4,7 +4,7 @@ import type { valuation as source } from '../en/valuation';
 /** パクトのバリュエーション(T-172f):機械翻訳。ネイティブによるレビュー待ち。 */
 export const valuation: Localized<typeof source> = {
   page: {
-    title: 'バリュエーション · Sextant',
+    title: '評価(Sextant)',
     description: '計算はエンジンが行い、判断は人が行います。価格を調整するのは承認済みの所見だけで、提出したシナリオは固定されます。',
     newScenario: '新しいシナリオ',
     caseSaved: 'シナリオのケースを保存しました。',
@@ -33,7 +33,7 @@ export const valuation: Localized<typeof source> = {
     approve: '承認',
     reject: '却下',
     differentCurrency: '希望価格がこのシナリオと異なる通貨のため、比較しません。',
-    askingVsSextant: '希望価格と Sextant',
+    askingVsSextant: '希望価格と評価額',
     askingVersion: '希望価格 v{version} · {amount} {basis}',
     beforeRisks: 'リスク反映前',
     afterRisks: '承認済みリスク反映後',
@@ -55,7 +55,7 @@ export const valuation: Localized<typeof source> = {
       dateQuoted: '提示日',
       earnOutPlaceholder: 'アーンアウト(任意)',
       notePlaceholder: 'メモ(任意)',
-      save: 'v{version}として保存',
+      save: '希望価格を保存',
     },
     scenario: {
       caseTitle: 'バイヤーペルソナがこのシナリオを重み付けするケース',

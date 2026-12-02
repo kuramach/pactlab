@@ -70,7 +70,7 @@ export const appSettings: Localized<typeof source> = {
       audit: { title: 'Prüfprotokoll', body: 'Jeder sensible Lesezugriff, jede Änderung, Freigabe und Ablehnung.' },
       criticals: { title: 'Criticals', body: 'Ihre roten Linien, einmal formuliert und bei jedem Pact des Typs bewertet. Verkäufer sehen sie nie.' },
       aiModels: { title: 'KI-Modelle', body: 'Wie Ihre KI-Arbeit Aufgabe für Aufgabe geleitet wird und welches freigegebene Modell jede Aufgabe nutzt.' },
-      controls: { title: 'Pilot-Kontrollen', body: 'Kontrollen, Prüfexport und Rückfallpfade für den Piloten.' },
+      controls: { title: 'Admin-Kontrollen', body: 'Kontrollen, Prüfexport und Rückfallpfade für den Piloten.' },
     },
     session: { title: 'Sitzung', description: 'Mit dem Abmelden endet diese Sitzung. Design-Referenz:', designSystem: 'Designsystem', signOut: 'Abmelden' },
     guide: {
@@ -324,7 +324,7 @@ export const appSettings: Localized<typeof source> = {
   controls: {
     home: 'Start',
     settings: 'Einstellungen',
-    title: 'Pilot-Kontrollen',
+    title: 'Admin-Kontrollen',
     description: 'Kontrollen, Prüfexport und Rückfallpfade für einen begrenzten Design-Partner-Piloten. Ein Status gilt nur dann als umgesetzt, wenn er durch getesteten Code oder getestete Infrastruktur erzwungen wird.',
     adminsOnly: 'Nur Administratoren der Organisation',
     adminsOnlyDescription: 'Melden Sie sich als Administrator der Organisation an, um die Pilot-Kontrollen einzusehen.',

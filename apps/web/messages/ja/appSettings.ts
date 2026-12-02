@@ -70,7 +70,7 @@ export const appSettings: Localized<typeof source> = {
       audit: { title: '監査ログ', body: '機微な閲覧、変更、承認、拒否のすべて。' },
       criticals: { title: 'パクトの Criticals', body: '譲れない条件を一度書けば、その種類のすべてのパクトで評価されます。売り手には表示されません。' },
       aiModels: { title: 'AI モデル', body: 'AI の処理をタスクごとにどう振り分けるか、各タスクがどの承認済みモデルを使うか。' },
-      controls: { title: 'パイロットの管理項目', body: 'パイロット向けの管理項目、監査エクスポート、ロールバック手順。' },
+      controls: { title: '管理者向けコントロール', body: 'パイロット向けの管理項目、監査エクスポート、ロールバック手順。' },
     },
     session: { title: 'セッション', description: 'サインアウトするとこのセッションが終了します。デザインの参考:', designSystem: 'デザインシステム', signOut: 'サインアウト' },
     guide: {
@@ -324,7 +324,7 @@ export const appSettings: Localized<typeof source> = {
   controls: {
     home: 'ホーム',
     settings: '設定',
-    title: 'パイロットの管理項目',
+    title: '管理者向けコントロール',
     description: '限定的なデザインパートナー向けパイロットの管理項目、監査エクスポート、ロールバック手順。ステータスは、テスト済みのコードまたはインフラで強制されている場合にのみ「整備済み」となります。',
     adminsOnly: '組織の管理者のみ',
     adminsOnlyDescription: 'パイロットの管理項目を確認するには、組織の管理者としてサインインしてください。',

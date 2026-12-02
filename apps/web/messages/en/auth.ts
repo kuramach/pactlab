@@ -7,7 +7,7 @@ export const auth = {
     pillars: {
       rigor: { title: 'Read by AI, decided by people.', body: 'Every invoice, commit and clause read and cited — every decision signed by a person.' },
       view: { title: 'A 360° view of the pact', body: 'Revenue, code, delivery, contracts, valuation and human capital in one place.' },
-      sextant: { title: 'Sextant for smart M&A', body: 'Priced risks, scenarios and the purchase-price bridge — tested against the asking price.' },
+      sextant: { title: 'Valuation (Sextant) for smart M&A', body: 'Priced risks, scenarios and the purchase-price bridge — tested against the asking price.' },
       security: { title: 'Security first, built on AWS', body: 'Each organization isolated in the database, every sensitive read audited.' },
     },
   },

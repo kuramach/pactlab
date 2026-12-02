@@ -4,7 +4,7 @@ import type { valuation as source } from '../en/valuation';
 /** Valorisation d’un pacte (T-172f) : traduction automatique, en attente de relecture par un locuteur natif. */
 export const valuation: Localized<typeof source> = {
   page: {
-    title: 'Valorisation · Sextant',
+    title: 'Valorisation (Sextant)',
     description: 'Les moteurs calculent ; les personnes décident. Seuls les constats acceptés ajustent le prix, et un scénario soumis est figé.',
     newScenario: 'Nouveau scénario',
     caseSaved: 'Cas du scénario enregistré.',
@@ -33,7 +33,7 @@ export const valuation: Localized<typeof source> = {
     approve: 'Approuver',
     reject: 'Rejeter',
     differentCurrency: 'Le prix demandé est dans une autre devise que ce scénario ; ils ne sont donc pas comparés.',
-    askingVsSextant: 'Prix demandé vs Sextant',
+    askingVsSextant: 'Prix demandé vs valorisation',
     askingVersion: 'Prix demandé v{version} · {amount} {basis}',
     beforeRisks: 'Avant les risques',
     afterRisks: 'Après les risques acceptés',
@@ -55,7 +55,7 @@ export const valuation: Localized<typeof source> = {
       dateQuoted: 'Date d’annonce',
       earnOutPlaceholder: 'Earn-out (facultatif)',
       notePlaceholder: 'Note (facultatif)',
-      save: 'Enregistrer en v{version}',
+      save: 'Enregistrer le prix demandé',
     },
     scenario: {
       caseTitle: 'Le cas selon lequel les profils d’acquéreur pondèrent ce scénario',

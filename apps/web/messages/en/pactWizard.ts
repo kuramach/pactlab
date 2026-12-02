@@ -10,7 +10,7 @@ export const pactWizard = {
     pact: 'A working name your team will recognise — most teams use a code name.',
     buyer: 'Who is acquiring? Usually your organization or a fund or portfolio company it manages.',
     seller: 'Who is being acquired? Its type decides which sources Pactlab switches on.',
-    asking: 'The seller’s price. Every Sextant scenario is tested against it, and revisions are kept.',
+    asking: 'The seller’s price. Every valuation scenario is tested against it, and revisions are kept.',
     review: 'Check the details. The deal type is fixed when the Pact starts.',
   },
   optional: 'Optional.',
@@ -27,7 +27,7 @@ export const pactWizard = {
   },
   persona: {
     title: 'Deal-making style',
-    description: 'How Sextant prices what diligence finds for this pact. Never shown to the seller; you can re-evaluate under another style at any time.',
+    description: 'How Valuation (Sextant) prices what diligence finds for this pact. Never shown to the seller; you can re-evaluate under another style at any time.',
   },
   party: {
     name: 'Legal or trading name',
@@ -49,7 +49,7 @@ export const pactWizard = {
   },
   asking: {
     known: 'We have an asking price',
-    knownDetail: 'Pactlab tests it against the evidence and every Sextant scenario.',
+    knownDetail: 'Pactlab tests it against the evidence and every valuation scenario.',
     unknown: 'Not known yet',
     unknownDetail: 'Add it later from the Valuation tab when the seller names a price.',
     price: 'Asking price',

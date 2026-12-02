@@ -329,7 +329,7 @@ async function AskingPanel({ dealId, viewer, currency, t }: { dealId: string; vi
             <input name="note" maxLength={500} placeholder={c.notePlaceholder} className={inputClass} />
             <div>
               <Button type="submit" size="sm">
-                {t.fill(c.save, { version: (current?.version ?? 0) + 1 })}
+                {c.save}
               </Button>
             </div>
           </form>
