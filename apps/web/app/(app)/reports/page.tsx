@@ -1,5 +1,5 @@
 import type { DealSummary, Page, ReportVersionView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, Notice, PageHeader } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, Notice, PageHeader, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import { Download, FileText } from 'lucide-react';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../_components/pager';
 import { Pending } from '../../_components/pending';
@@ -116,28 +116,28 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
               <EmptyState title={c.emptyTitle} description={c.emptyDescription} />
             </div>
           ) : (
-            <table className="w-full text-left text-sm" aria-label={c.historyLabel}>
-              <thead className="text-xs uppercase text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-2">{c.columns.report}</th>
-                  <th className="px-4 py-2">{c.columns.version}</th>
-                  <th className="px-4 py-2">{c.columns.dataAsOf}</th>
-                  <th className="px-4 py-2">{c.columns.generatedBy}</th>
-                  <th className="px-4 py-2">{c.columns.status}</th>
-                  <th className="px-4 py-2"></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
+            <DataTable label={c.historyLabel}>
+              <THead>
+                <Tr>
+                  <Th>{c.columns.report}</Th>
+                  <Th>{c.columns.version}</Th>
+                  <Th>{c.columns.dataAsOf}</Th>
+                  <Th>{c.columns.generatedBy}</Th>
+                  <Th>{c.columns.status}</Th>
+                  <Th></Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {items.map((item) => (
-                  <tr key={item.id}>
-                    <td className="px-4 py-2 font-medium">{item.scope === 'EXECUTIVE' ? c.executive : t.fill(c.pactReportOf, { name: item.dealName ?? c.aPact })}</td>
-                    <td className="px-4 py-2 font-mono">{`v${item.version}`}</td>
-                    <td className="px-4 py-2 text-xs">{t.dateTime(item.dataAsOf)}</td>
-                    <td className="px-4 py-2 text-xs">{item.generatedByName ?? '—'}</td>
-                    <td className="px-4 py-2">
+                  <Tr key={item.id}>
+                    <Td className="font-medium">{item.scope === 'EXECUTIVE' ? c.executive : t.fill(c.pactReportOf, { name: item.dealName ?? c.aPact })}</Td>
+                    <Td className="font-mono">{`v${item.version}`}</Td>
+                    <Td>{t.dateTime(item.dataAsOf)}</Td>
+                    <Td>{item.generatedByName ?? '—'}</Td>
+                    <Td>
                       <Badge variant={STATUS_VARIANT[item.status]}>{c.status[item.status]}</Badge>
-                    </td>
-                    <td className="px-4 py-2">
+                    </Td>
+                    <Td>
                       {item.status === 'READY' ? (
                         <a href={`/reports/${item.id}/pdf`} className="inline-flex items-center gap-1 text-sm font-medium text-indigo-ink underline" aria-label={t.fill(c.download, { report: t.inText(item.scope === 'EXECUTIVE' ? c.executive : c.pact), version: item.version })}>
                           <Download aria-hidden className="h-4 w-4" /> {PDF}
@@ -149,11 +149,11 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                           </Button>
                         </form>
                       ) : null}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           )}
           <Pager label={c.pages} base="/reports" links={pagerLinks({ ...history.data, itemCount: items.length }, position, keepParams(search))} />
         </CardContent>

@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, type SectionAccent } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, type SectionAccent, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { getI18n } from '../../../../../lib/i18n/server';
@@ -138,31 +138,30 @@ export default async function ClinicsPage({ params, searchParams }: { params: Pr
           <p className="text-muted-foreground">{c.lines.none}</p>
         ) : (
           <>
-            <table className="w-full text-left">
-              <caption className="sr-only">{c.lines.caption}</caption>
-              <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th scope="col">{c.lines.serviceLine}</th>
-                  <th scope="col" className="text-right">{c.lines.collected}</th>
-                  <th scope="col" className="text-right">{c.lines.share}</th>
-                  <th scope="col" className="text-right">{c.lines.margin}</th>
-                  <th scope="col">{c.lines.providers}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable label={c.lines.caption}>
+              <THead>
+                <Tr>
+                  <Th>{c.lines.serviceLine}</Th>
+                  <Th numeric>{c.lines.collected}</Th>
+                  <Th numeric>{c.lines.share}</Th>
+                  <Th numeric>{c.lines.margin}</Th>
+                  <Th>{c.lines.providers}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {serviceLines.lines.map((line) => (
-                  <tr key={line.serviceLine} className="border-t border-border">
-                    <td>
+                  <Tr key={line.serviceLine}>
+                    <Td>
                       {line.serviceLine} {line.ownerOnly ? <Badge variant="danger">{c.lines.ownerOnly}</Badge> : null}
-                    </td>
-                    <td className="text-right" data-numeric>{money(line.collected)}</td>
-                    <td className="text-right" data-numeric>{percentOf(line.share, 1)}</td>
-                    <td className="text-right" data-numeric>{percentOf(line.margin, 1)}</td>
-                    <td>{line.providers.map((provider) => `${provider.providerRef} ${percentOf(provider.share, 0)}`).join(', ')}</td>
-                  </tr>
+                    </Td>
+                    <Td numeric>{money(line.collected)}</Td>
+                    <Td numeric>{percentOf(line.share, 1)}</Td>
+                    <Td numeric>{percentOf(line.margin, 1)}</Td>
+                    <Td>{line.providers.map((provider) => `${provider.providerRef} ${percentOf(provider.share, 0)}`).join(', ')}</Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             <p className="text-xs text-muted-foreground">
               {t.plural(serviceLines.count, c.lines.summary, { from: serviceLines.from, to: serviceLines.to, collected: money(serviceLines.collected) })}
               {serviceLines.missing.length ? t.fill(c.lines.missingMonths, { months: serviceLines.missing.join(', ') }) : ''}
@@ -177,29 +176,28 @@ export default async function ClinicsPage({ params, searchParams }: { params: Pr
           <p className="text-muted-foreground">{c.referrals.none}</p>
         ) : (
           <>
-            <table className="w-full text-left">
-              <caption className="sr-only">{c.referrals.caption}</caption>
-              <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th scope="col">{c.referrals.source}</th>
-                  <th scope="col">{c.referrals.type}</th>
-                  <th scope="col" className="text-right">{c.referrals.visits}</th>
-                  <th scope="col" className="text-right">{c.referrals.shareOfVisits}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable label={c.referrals.caption}>
+              <THead>
+                <Tr>
+                  <Th>{c.referrals.source}</Th>
+                  <Th>{c.referrals.type}</Th>
+                  <Th numeric>{c.referrals.visits}</Th>
+                  <Th numeric>{c.referrals.shareOfVisits}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {referrals.sources.map((entry) => (
-                  <tr key={entry.source} className="border-t border-border">
-                    <td>
+                  <Tr key={entry.source}>
+                    <Td>
                       {entry.source} {!entry.selfReferral && entry.share !== null && Number(entry.share) >= Number(referrals.threshold) ? <Badge variant="danger">{c.referrals.dominant}</Badge> : null}
-                    </td>
-                    <td>{entry.sourceType || '—'}</td>
-                    <td className="text-right" data-numeric>{grouped(entry.visits)}</td>
-                    <td className="text-right" data-numeric>{percentOf(entry.share, 1)}</td>
-                  </tr>
+                    </Td>
+                    <Td>{entry.sourceType || '—'}</Td>
+                    <Td numeric>{grouped(entry.visits)}</Td>
+                    <Td numeric>{percentOf(entry.share, 1)}</Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             <p className="text-xs text-muted-foreground">
               {t.plural(referrals.count, c.referrals.summary, { from: referrals.from, to: referrals.to, visits: grouped(referrals.visits), shown: referrals.count > referrals.sources.length ? t.fill(c.referrals.shown, { count: referrals.sources.length }) : '' })}
               {referrals.missing.length ? t.fill(c.referrals.missingMonths, { months: referrals.missing.join(', ') }) : ''}

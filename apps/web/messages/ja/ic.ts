@@ -69,7 +69,8 @@ export const ic: Localized<typeof source> = {
   record: {
     title: '記録',
     description: '委員会に提出されたすべてのパックと、その判断。ここの内容は後から変更されません。',
-    none: '提出されたパックはまだありません。',
+    none: '提出されたパックはまだありません',
+    noneNote: '委員会に提出された各パックは、その決定とともにここに保存されます。',
     pack: 'パック v{version}',
     submitted: '{when} に提出',
     submittedBy: '{when} に {name} が提出',

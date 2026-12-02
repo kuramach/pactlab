@@ -278,6 +278,7 @@ export const sources = {
     steers: 'Guidance steers the mapping only. Values are read from the cells, and totals are still checked.',
   },
   mapping: {
+    sampleAria: 'The first rows as Pactlab reads them',
     kinds: {
       REVENUE: 'Revenue',
       COGS: 'Cost of revenue',

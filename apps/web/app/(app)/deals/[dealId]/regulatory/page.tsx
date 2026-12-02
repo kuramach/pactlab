@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, DateField } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, DateField, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { I18n } from '../../../../../lib/i18n';
@@ -179,32 +179,32 @@ export default async function RegulatoryPage({ params, searchParams }: { params:
           <Findings items={pre} empty={c.prescreen.empty} t={t} />
           {view.markets.top.length > 0 ? (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[40rem] text-left text-sm">
-                <thead className="text-xs text-muted-foreground">
-                  <tr>
-                    <th className="py-1 pr-3 font-medium">{c.prescreen.market}</th>
-                    <th className="py-1 pr-3 font-medium">{c.prescreen.hhi}</th>
-                    <th className="py-1 pr-3 font-medium">{c.prescreen.change}</th>
-                    <th className="py-1 pr-3 font-medium">{c.prescreen.share}</th>
-                    <th className="py-1 pr-3 font-medium">{c.prescreen.firms}</th>
-                    <th className="py-1 pr-3 font-medium">{c.prescreen.presumption}</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <DataTable className="min-w-[40rem]" label={t.fill(c.prescreen.title, { presumed: view.markets.presumed, overlapping: view.markets.overlapping })}>
+                <THead>
+                  <Tr>
+                    <Th>{c.prescreen.market}</Th>
+                    <Th>{c.prescreen.hhi}</Th>
+                    <Th>{c.prescreen.change}</Th>
+                    <Th>{c.prescreen.share}</Th>
+                    <Th>{c.prescreen.firms}</Th>
+                    <Th>{c.prescreen.presumption}</Th>
+                  </Tr>
+                </THead>
+                <TBody>
                   {view.markets.top.map((market) => (
-                    <tr key={market.market} className="border-t border-border">
-                      <td className="py-1 pr-3">{market.market}</td>
-                      <td className="py-1 pr-3 tabular-nums">
+                    <Tr key={market.market}>
+                      <Td>{market.market}</Td>
+                      <Td>
                         {formatNumber(market.hhiBefore)} → {formatNumber(market.hhiAfter)}
-                      </td>
-                      <td className="py-1 pr-3 tabular-nums">+{formatNumber(market.delta)}</td>
-                      <td className="py-1 pr-3 tabular-nums">{pct(market.mergedShare)}</td>
-                      <td className="py-1 pr-3 tabular-nums">{market.firmsAfter}</td>
-                      <td className="py-1 pr-3">{market.presumed ? <Badge variant="danger">{c.prescreen.met}</Badge> : <Badge variant="neutral">{c.prescreen.notMet}</Badge>}</td>
-                    </tr>
+                      </Td>
+                      <Td>+{formatNumber(market.delta)}</Td>
+                      <Td>{pct(market.mergedShare)}</Td>
+                      <Td>{market.firmsAfter}</Td>
+                      <Td>{market.presumed ? <Badge variant="danger">{c.prescreen.met}</Badge> : <Badge variant="neutral">{c.prescreen.notMet}</Badge>}</Td>
+                    </Tr>
                   ))}
-                </tbody>
-              </table>
+                </TBody>
+              </DataTable>
               <p className="mt-1 text-xs text-muted-foreground">{c.prescreen.source}</p>
             </div>
           ) : null}
@@ -265,21 +265,21 @@ export default async function RegulatoryPage({ params, searchParams }: { params:
             <p className="text-muted-foreground">{c.packages.empty}</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[40rem] text-left text-sm">
-                <thead className="text-xs text-muted-foreground">
-                  <tr>
-                    <th className="py-1 pr-3 font-medium" scope="col">
+              <DataTable className="min-w-[40rem]" label={c.packages.title}>
+                <THead>
+                  <Tr>
+                    <Th>
                       {c.packages.package}
-                    </th>
+                    </Th>
                     {view.packages.map((row) => (
-                      <th key={row.id} scope="col" className="py-1 pr-3 align-bottom font-medium text-foreground">
+                      <Th key={row.id} className="text-foreground">
                         {row.label}
                         <div className="text-xs font-normal text-muted-foreground">{row.kind === 'REVISION' ? c.packages.revision : c.packages.scenario}</div>
-                      </th>
+                      </Th>
                     ))}
-                  </tr>
-                </thead>
-                <tbody>
+                  </Tr>
+                </THead>
+                <TBody>
                   <Row label={c.packages.verdict} cells={view.packages.map((row) => <Badge key={row.id} variant={VERDICT_TONE[row.verdict]}>{c.verdict[row.verdict]}</Badge>)} />
                   <Row label={c.packages.sites} cells={view.packages.map((row) => formatNumber(row.sites))} />
                   <Row label={c.packages.buyer} cells={view.packages.map((row) => row.remedyBuyer || '—')} />
@@ -325,8 +325,8 @@ export default async function RegulatoryPage({ params, searchParams }: { params:
                       </form>
                     ))}
                   />
-                </tbody>
-              </table>
+                </TBody>
+              </DataTable>
             </div>
           )}
           <p className="text-xs text-muted-foreground">
@@ -464,16 +464,16 @@ function Section({ id, title, children }: { id?: string; title: string; children
 
 function Row({ label, cells }: { label: string; cells: readonly ReactNode[] }) {
   return (
-    <tr className="border-t border-border align-top">
-      <th scope="row" className="py-2 pr-3 text-xs font-medium text-muted-foreground">
+    <Tr>
+      <Th scope="row">
         {label}
-      </th>
+      </Th>
       {cells.map((cell, index) => (
-        <td key={index} className="py-2 pr-3 tabular-nums">
+        <Td key={index}>
           {cell}
-        </td>
+        </Td>
       ))}
-    </tr>
+    </Tr>
   );
 }
 

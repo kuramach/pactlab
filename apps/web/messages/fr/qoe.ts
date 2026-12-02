@@ -57,7 +57,8 @@ export const qoe: Localized<typeof source> = {
   register: {
     title: 'Registre des retraitements',
     intro: 'Ce que le vendeur revendique (dit) et ce que les preuves étayent (observé) restent dans des colonnes séparées. Les retraitements non vérifiés sont exclus, sauf si un réviseur en inclut un, avec un motif.',
-    none: 'Aucun retraitement revendiqué pour l’instant.',
+    none: 'Aucun retraitement revendiqué pour l’instant',
+    noneNote: 'Chaque retraitement revendiqué par le vendeur figure ici, à côté de ce que les preuves étayent.',
     oneOff: 'ponctuel',
     recurring: 'récurrent',
     meta: '{period} · {recurrence} · revendiqué {claimed}',

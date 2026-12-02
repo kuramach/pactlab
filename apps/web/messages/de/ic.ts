@@ -69,7 +69,8 @@ export const ic: Localized<typeof source> = {
   record: {
     title: 'Protokoll',
     description: 'Jedes dem Komitee vorgelegte Paket und was es entschieden hat. Nichts davon wird nachträglich geändert.',
-    none: 'Noch kein Paket eingereicht.',
+    none: 'Noch kein Paket eingereicht',
+    noneNote: 'Jedes dem Komitee vorgelegte Paket wird hier mit seiner Entscheidung aufbewahrt.',
     pack: 'Paket v{version}',
     submitted: 'eingereicht {when}',
     submittedBy: 'eingereicht {when} von {name}',

@@ -280,6 +280,7 @@ export const sources: Localized<typeof source> = {
     steers: 'ガイダンスが調整するのはマッピングだけです。値はセルから読み取られ、合計は引き続きチェックされます。',
   },
   mapping: {
+    sampleAria: 'Pactlab が読み取った最初の行',
     kinds: {
       REVENUE: '収益',
       COGS: '売上原価',

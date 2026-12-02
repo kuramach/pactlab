@@ -1,5 +1,5 @@
 import type { ThirdPartyConfirmationsList, ThirdPartyConfirmationView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DateField } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DateField, EmptyState } from '@pactlab/ui';
 import Link from 'next/link';
 import type { I18n } from '../../../../../../lib/i18n';
 import { Pager, type PagerLinks } from '../../../../../_components/pager';
@@ -25,7 +25,7 @@ export function ConfirmationsCard({ dealId, list, links, seller, t }: { dealId: 
       <CardContent className="flex flex-col gap-4 text-sm">
         {list.canPropose && !list.canEmail ? <p className="text-muted-foreground">{c.noEmail}</p> : null}
         {list.items.length === 0 ? (
-          <p className="text-muted-foreground">{c.empty}</p>
+          <EmptyState title={c.empty} description={c.emptyNote} />
         ) : (
           <ul className="divide-y divide-border rounded-md border border-border">
             {list.items.map((item) => (

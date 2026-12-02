@@ -1,5 +1,5 @@
 import type { PasskeysView } from '@pactlab/contracts';
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@pactlab/ui';
 import { Fingerprint } from 'lucide-react';
 import { passkeyOfferPending } from '../../../lib/native-session';
 import { apiGet } from '../deals/_lib/api';
@@ -67,10 +67,10 @@ export async function PasskeysCard() {
             })}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">{c.none}</p>
+          <EmptyState title={c.none} description={c.noneNote} action={canAdd ? <PasskeyAdd copy={c.add} /> : undefined} />
         )}
         {canAdd ? (
-          <PasskeyAdd copy={c.add} />
+          passkeys.length > 0 ? <PasskeyAdd copy={c.add} /> : null
         ) : passkeys.length >= 10 ? (
           <p className="text-sm text-muted-foreground">{c.max}</p>
         ) : (

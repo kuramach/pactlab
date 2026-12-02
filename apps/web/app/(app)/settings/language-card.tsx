@@ -1,4 +1,4 @@
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Notice } from '@pactlab/ui';
 import type { I18n } from '../../../lib/i18n';
 import { APP_LOCALE_NAMES, isOfferedLocale, offeredLocales } from '../../../lib/i18n/locales';
 import { setLanguage, setOrganizationLanguage } from './language-actions';
@@ -32,12 +32,7 @@ export function LanguageCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
         {notice ? (
-          <p
-            role={notice === words.failed ? 'alert' : 'status'}
-            className={notice === words.failed ? 'rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-amber-950' : 'rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-900'}
-          >
-            {notice}
-          </p>
+          <Notice tone={notice === words.failed ? 'error' : 'success'}>{notice}</Notice>
         ) : null}
         <form action={setLanguage} className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 font-medium">

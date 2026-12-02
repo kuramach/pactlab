@@ -1,6 +1,6 @@
 import type { Page } from '@pactlab/contracts';
 import { MUSIC_ITEM_KINDS, MUSIC_ITEM_REGISTRY, type MusicItemKind, formatAmount } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, DateField } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, DateField, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { I18n } from '../../../../../lib/i18n';
@@ -141,48 +141,47 @@ export default async function CatalogPage({ params, searchParams }: { params: Pr
               <Figure label={c.income.change} value={percent(view.income.change)} />
               <Figure label={c.income.decayAdjusted} value={money(view.income.decayAdjusted)} />
             </dl>
-            <table className="w-full text-left">
-              <caption className="sr-only">{c.income.bySourceCaption}</caption>
-              <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th scope="col">{c.income.source}</th>
-                  <th scope="col" className="text-right">{c.income.trailingIncome}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable label={c.income.bySourceCaption}>
+              <THead>
+                <Tr>
+                  <Th>{c.income.source}</Th>
+                  <Th numeric>{c.income.trailingIncome}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {view.income.bySource.map((row) => (
-                  <tr key={row.source} className="border-t border-border">
-                    <td>{row.label}</td>
-                    <td className="text-right" data-numeric>{money(row.amount)}</td>
-                  </tr>
+                  <Tr key={row.source}>
+                    <Td>{row.label}</Td>
+                    <Td numeric>{money(row.amount)}</Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
-            <table className="w-full text-left">
+              </TBody>
+            </DataTable>
+            <DataTable label={c.income.decayCaption}>
               <caption className="text-left text-xs font-bold uppercase tracking-wide text-muted-foreground">{c.income.decayCaption}</caption>
-              <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th scope="col">{c.income.ageBand}</th>
-                  <th scope="col" className="text-right">{c.income.works}</th>
-                  <th scope="col" className="text-right">{c.income.priorColumn}</th>
-                  <th scope="col" className="text-right">{c.income.trailingColumn}</th>
-                  <th scope="col" className="text-right">{c.income.changeColumn}</th>
-                  <th scope="col" className="text-right">{c.income.decayColumn}</th>
-                </tr>
-              </thead>
-              <tbody>
+              <THead>
+                <Tr>
+                  <Th>{c.income.ageBand}</Th>
+                  <Th numeric>{c.income.works}</Th>
+                  <Th numeric>{c.income.priorColumn}</Th>
+                  <Th numeric>{c.income.trailingColumn}</Th>
+                  <Th numeric>{c.income.changeColumn}</Th>
+                  <Th numeric>{c.income.decayColumn}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {view.income.bands.map((band) => (
-                  <tr key={band.key} className="border-t border-border">
-                    <td>{band.label}</td>
-                    <td className="text-right" data-numeric>{band.works}</td>
-                    <td className="text-right" data-numeric>{money(band.prior)}</td>
-                    <td className="text-right" data-numeric>{money(band.trailing)}</td>
-                    <td className="text-right" data-numeric>{band.change === null ? c.income.noPrior : percent(band.change)}</td>
-                    <td className="text-right" data-numeric>{money(band.decayAdjusted)}</td>
-                  </tr>
+                  <Tr key={band.key}>
+                    <Td>{band.label}</Td>
+                    <Td numeric>{band.works}</Td>
+                    <Td numeric>{money(band.prior)}</Td>
+                    <Td numeric>{money(band.trailing)}</Td>
+                    <Td numeric>{band.change === null ? c.income.noPrior : percent(band.change)}</Td>
+                    <Td numeric>{money(band.decayAdjusted)}</Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             {view.income.gaps.length ? (
               <p>
                 <Badge variant="danger">{c.income.missing}</Badge>{' '}
@@ -218,33 +217,32 @@ export default async function CatalogPage({ params, searchParams }: { params: Pr
           />
         </p>
         {view.termination.grants.length ? (
-          <table className="w-full text-left">
-            <caption className="sr-only">{c.termination.caption}</caption>
-            <thead>
-              <tr className="text-xs text-muted-foreground">
-                <th scope="col">{c.termination.work}</th>
-                <th scope="col">{c.termination.statute}</th>
-                <th scope="col">{c.termination.window}</th>
-                <th scope="col" className="text-right">{c.termination.shareOfWork}</th>
-                <th scope="col" className="text-right">{c.termination.exposed}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <DataTable label={c.termination.caption}>
+            <THead>
+              <Tr>
+                <Th>{c.termination.work}</Th>
+                <Th>{c.termination.statute}</Th>
+                <Th>{c.termination.window}</Th>
+                <Th numeric>{c.termination.shareOfWork}</Th>
+                <Th numeric>{c.termination.exposed}</Th>
+              </Tr>
+            </THead>
+            <TBody>
               {view.termination.grants.map((grant) => (
-                <tr key={`${grant.workId}:${grant.opens}`} className="border-t border-border">
-                  <td>
+                <Tr key={`${grant.workId}:${grant.opens}`}>
+                  <Td>
                     {grant.title} <span className="text-xs text-muted-foreground">{grant.workId}</span>
-                  </td>
-                  <td>{grant.statute}</td>
-                  <td>
+                  </Td>
+                  <Td>{grant.statute}</Td>
+                  <Td>
                     {grant.opens} – {grant.closes}
-                  </td>
-                  <td className="text-right" data-numeric>{percent(grant.share)}</td>
-                  <td className="text-right" data-numeric>{money(grant.exposedIncome)}</td>
-                </tr>
+                  </Td>
+                  <Td numeric>{percent(grant.share)}</Td>
+                  <Td numeric>{money(grant.exposedIncome)}</Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
         ) : null}
         {view.termination.grantCount > view.termination.grants.length ? <p className="text-xs text-muted-foreground">{t.fill(c.termination.largest, { shown: view.termination.grants.length, count: view.termination.grantCount })}</p> : null}
         {view.termination.undated.length ? <p className="text-xs">{t.fill(c.termination.undated, { list: view.termination.undated.join(', ') })}</p> : null}
@@ -263,44 +261,42 @@ export default async function CatalogPage({ params, searchParams }: { params: Pr
           <p className="text-muted-foreground">{c.works.none}</p>
         ) : (
           <>
-            <table className="w-full text-left">
-              <caption className="sr-only">{c.works.caption}</caption>
-              <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th scope="col">{c.works.work}</th>
-                  <th scope="col">{c.works.released}</th>
-                  <th scope="col" className="text-right">{c.works.trailing}</th>
-                  <th scope="col" className="text-right">{c.works.share}</th>
-                  <th scope="col">{c.works.titleEvidence}</th>
-                  <th scope="col" className="text-right">{c.works.splitSheet}</th>
-                  <th scope="col">{c.works.window}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable footer={<Pager label={c.works.pages} base={base} links={pagerLinks({ ...works.data, itemCount: works.data.items.length }, worksAt, keepParams(search), 'works')} />} label={c.works.caption}>
+              <THead>
+                <Tr>
+                  <Th>{c.works.work}</Th>
+                  <Th>{c.works.released}</Th>
+                  <Th numeric>{c.works.trailing}</Th>
+                  <Th numeric>{c.works.share}</Th>
+                  <Th>{c.works.titleEvidence}</Th>
+                  <Th numeric>{c.works.splitSheet}</Th>
+                  <Th>{c.works.window}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {works.data.items.map((work) => (
-                  <tr key={work.workId} className="border-t border-border align-top">
-                    <td>
+                  <Tr key={work.workId}>
+                    <Td>
                       {work.title} <span className="text-xs text-muted-foreground">{work.workId} · {work.type}{work.pro ? ` · ${work.pro}` : ''}</span>
-                    </td>
-                    <td>{work.releaseYear ?? '—'}</td>
-                    <td className="text-right" data-numeric>{money(work.trailing)}</td>
-                    <td className="text-right" data-numeric>{percent(work.share)}</td>
-                    <td>
+                    </Td>
+                    <Td>{work.releaseYear ?? '—'}</Td>
+                    <Td numeric>{money(work.trailing)}</Td>
+                    <Td numeric>{percent(work.share)}</Td>
+                    <Td>
                       {work.title_evidence.registration && work.title_evidence.assignment ? (
                         c.works.registeredAssigned
                       ) : (
                         <Badge variant="danger">{[work.title_evidence.registration ? null : c.works.noRegistration, work.title_evidence.assignment ? null : c.works.noAssignment].filter(Boolean).join(', ')}</Badge>
                       )}
-                    </td>
-                    <td className="text-right" data-numeric>
+                    </Td>
+                    <Td numeric>
                       {work.splitSheetTotal === null ? '—' : work.splitSheetTotal === '100' ? '100%' : <Badge variant="danger">{work.splitSheetTotal}%</Badge>}
-                    </td>
-                    <td>{work.termination ? t.fill(c.works.termination, { statute: work.termination.statute, opens: work.termination.opens, closes: work.termination.closes, inside: work.termination.insideHold ? c.works.insideHold : '' }) : work.usWork ? c.works.none2 : c.works.notUs}</td>
-                  </tr>
+                    </Td>
+                    <Td>{work.termination ? t.fill(c.works.termination, { statute: work.termination.statute, opens: work.termination.opens, closes: work.termination.closes, inside: work.termination.insideHold ? c.works.insideHold : '' }) : work.usWork ? c.works.none2 : c.works.notUs}</Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
-            <Pager label={c.works.pages} base={base} links={pagerLinks({ ...works.data, itemCount: works.data.items.length }, worksAt, keepParams(search), 'works')} />
+              </TBody>
+            </DataTable>
           </>
         )}
       </Section>

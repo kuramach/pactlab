@@ -8,6 +8,7 @@ import { Slots } from '../../../../_lib/slots';
 import { AskSellerButton } from '../../../../_lib/ask-seller';
 import { missingImports, needsLabel, requestNote } from '../../../../_lib/property-metrics';
 import { formatNumber, formatMonth } from '@pactlab/domain';
+import { DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 
 const count = { format: (value: number | bigint) => formatNumber(value) };
 /** A month as "Jan 2026"; a year (a statement by year) as itself. */
@@ -92,7 +93,7 @@ export function ImportResults({
   return (
     <section aria-labelledby="picked-up" className="flex flex-col gap-4 rounded-lg border border-emerald-200 bg-emerald-50/40 px-4 py-4 text-sm">
       <div className="flex flex-col gap-1">
-        <h3 id="picked-up" className="text-base font-semibold">
+        <h3 id="picked-up" className="text-body font-semibold">
           {c.heading}
         </h3>
         {justImported ? (
@@ -113,28 +114,28 @@ export function ImportResults({
         <div className="flex flex-col gap-1">
           <span className="font-medium">{t.fill(c.firstRecords, { count: results.sample.rows.length })}</span>
           <div className="overflow-x-auto rounded-md border border-border bg-background">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-muted/60">
-                <tr>
+            <DataTable label={t.fill(c.firstRecords, { count: results.sample.rows.length })}>
+              <THead>
+                <Tr>
                   {results.sample.fields.map((field) => (
-                    <th key={field.name} scope="col" className="whitespace-nowrap px-2 py-1 font-medium">
+                    <Th key={field.name} className="whitespace-nowrap">
                       {field.label}
-                    </th>
+                    </Th>
                   ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
+                </Tr>
+              </THead>
+              <TBody>
                 {results.sample.rows.map((row, index) => (
-                  <tr key={index}>
+                  <Tr key={index}>
                     {row.map((cell, at) => (
-                      <td key={at} className="whitespace-nowrap px-2 py-1" data-numeric>
+                      <Td key={at} className="whitespace-nowrap" data-numeric>
                         {cell ?? <span className="text-muted-foreground">—</span>}
-                      </td>
+                      </Td>
                     ))}
-                  </tr>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           </div>
         </div>
       ) : results.sample === null ? (
@@ -146,34 +147,34 @@ export function ImportResults({
           <span className="font-medium">{c.pnlTitle}</span>
           <span className="text-xs text-muted-foreground">{c.pnlNote}</span>
           <div className="overflow-x-auto rounded-md border border-border bg-background">
-            <table className="w-full text-right text-xs" aria-label={c.pnlAria}>
-              <thead className="bg-muted/60">
-                <tr>
-                  <th scope="col" className="px-2 py-1 text-left font-medium">
+            <DataTable label={c.pnlAria}>
+              <THead>
+                <Tr>
+                  <Th>
                     {c.period}
-                  </th>
+                  </Th>
                   {Object.values(c.pnlColumns).map((label) => (
-                    <th key={label} scope="col" className="whitespace-nowrap px-2 py-1 font-medium">
+                    <Th key={label} className="whitespace-nowrap">
                       {label}
-                    </th>
+                    </Th>
                   ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
+                </Tr>
+              </THead>
+              <TBody>
                 {results.pnlMonths.map((month) => (
-                  <tr key={month.month} data-numeric>
-                    <th scope="row" className="px-2 py-1 text-left font-medium">
+                  <Tr key={month.month} data-numeric>
+                    <Th scope="row">
                       {monthName(month.month)}
-                    </th>
+                    </Th>
                     {[month.revenue, month.costOfRevenue, month.grossProfit, month.operatingExpenses, month.operatingIncome, month.netIncome].map((value, at) => (
-                      <td key={at} className="px-2 py-1">
+                      <Td key={at}>
                         {formatDecimal(value)}
-                      </td>
+                      </Td>
                     ))}
-                  </tr>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           </div>
         </div>
       ) : null}

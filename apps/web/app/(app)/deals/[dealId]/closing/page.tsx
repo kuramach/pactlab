@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, HumanBadge, DateField } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, HumanBadge, DateField, Notice } from '@pactlab/ui';
 import Link from 'next/link';
 import { SigningPanel } from '../../_lib/signing-panel';
 import type { I18n } from '../../../../../lib/i18n';
@@ -337,9 +337,7 @@ export default async function ClosingPage({ params, searchParams }: { params: Pr
             <CardDescription>{t.m.structuring.closing.ownDescription}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-1 text-sm">
-            <p role="note" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 font-medium text-amber-950">
-              {t.m.structuring.notice}
-            </p>
+            <Notice tone="warning">{t.m.structuring.notice}</Notice>
             <p className="font-semibold">{t.m.structuring.closing.noteRepayment}</p>
             {view.sellerOnly.noteRepayment.principal && view.sellerOnly.noteRepayment.currency ? (
               <p className="text-muted-foreground">{t.fill(t.m.structuring.closing.principal, { amount: t.money({ amount: view.sellerOnly.noteRepayment.principal, currency: view.sellerOnly.noteRepayment.currency }) })}</p>

@@ -16,7 +16,7 @@ describe('structuring surfaces carry the no-advice notice', () => {
   });
 
   it('renders it in the header, the window, the tracks, the burn reserve and the references on Structuring', () => {
-    expect(page.match(/<Notice text=\{s\.notice\} \/>/g)?.length).toBe(5);
+    expect(page.match(/<StructuringNotice text=\{s\.notice\} \/>/g)?.length).toBe(5);
   });
 
   it('renders it on the seller’s own closing item', () => {

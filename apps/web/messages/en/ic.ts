@@ -66,7 +66,8 @@ export const ic = {
   record: {
     title: 'Record',
     description: 'Every pack put to the committee and what it decided. Nothing here is ever changed afterwards.',
-    none: 'No pack submitted yet.',
+    none: 'No pack submitted yet',
+    noneNote: 'Each pack put to the committee is kept here with its decision.',
     pack: 'Pack v{version}',
     submitted: 'submitted {when}',
     submittedBy: 'submitted {when} by {name}',

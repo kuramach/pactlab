@@ -43,6 +43,7 @@ export const dealsHub: Localized<typeof source> = {
   },
   evidencePager: { label: 'エビデンスのページ', previous: '← 前へ', next: '次へ →' },
   financing: {
+    sourcesAria: '資金の調達元',
     buyerProvided: '買い手が提供',
     covers: '{kind}価格 {price} のうち {total} を賄います{gap}。',
     agreed: '合意済みの',

@@ -1,4 +1,4 @@
-import { Badge } from '@pactlab/ui';
+import { Badge, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import { Rich } from '../_lib/code';
 import type { Messages } from '../../../../lib/i18n';
 
@@ -51,7 +51,7 @@ export function Reference({ spec, copy }: { spec: OpenApiSpec; copy: Messages['d
     <div className="flex flex-col gap-6">
       {spec.tags.map((tag) => (
         <section key={tag.name} aria-labelledby={`tag-${tag.name}`} className="flex flex-col gap-2">
-          <h3 id={`tag-${tag.name}`} className="text-sm font-semibold">
+          <h3 id={`tag-${tag.name}`} className="text-body font-semibold">
             {tag.name}
           </h3>
           <ul className="flex flex-col gap-2">
@@ -71,26 +71,26 @@ export function Reference({ spec, copy }: { spec: OpenApiSpec; copy: Messages['d
                     <div className="flex flex-col gap-3 border-t border-border px-3 py-3 text-sm">
                       <p>{operation.description}</p>
                       {operation.parameters.length > 0 ? (
-                        <table className="w-full text-left text-xs" aria-label={copy.parametersOf.replace('{operation}', `${method.toUpperCase()} ${path}`)}>
-                          <thead className="uppercase text-muted-foreground">
-                            <tr>
-                              <th className="py-1 pr-3">{copy.name}</th>
-                              <th className="py-1 pr-3">{copy.in}</th>
-                              <th className="py-1 pr-3">{copy.type}</th>
-                              <th className="py-1">{copy.required}</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-border">
+                        <DataTable label={copy.parametersOf.replace('{operation}', `${method.toUpperCase()} ${path}`)}>
+                          <THead>
+                            <Tr>
+                              <Th>{copy.name}</Th>
+                              <Th>{copy.in}</Th>
+                              <Th>{copy.type}</Th>
+                              <Th>{copy.required}</Th>
+                            </Tr>
+                          </THead>
+                          <TBody>
                             {operation.parameters.map((parameter) => (
-                              <tr key={`${parameter.in}:${parameter.name}`}>
-                                <td className="py-1 pr-3 font-mono">{parameter.name}</td>
-                                <td className="py-1 pr-3">{parameter.in}</td>
-                                <td className="py-1 pr-3 font-mono">{describeSchema(parameter.schema)}</td>
-                                <td className="py-1">{parameter.required ? copy.yes : copy.no}</td>
-                              </tr>
+                              <Tr key={`${parameter.in}:${parameter.name}`}>
+                                <Td className="font-mono">{parameter.name}</Td>
+                                <Td>{parameter.in}</Td>
+                                <Td className="font-mono">{describeSchema(parameter.schema)}</Td>
+                                <Td>{parameter.required ? copy.yes : copy.no}</Td>
+                              </Tr>
                             ))}
-                          </tbody>
-                        </table>
+                          </TBody>
+                        </DataTable>
                       ) : null}
                       {operation.requestBody ? (
                         <div className="flex flex-col gap-1">

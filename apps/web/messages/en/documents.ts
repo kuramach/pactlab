@@ -117,6 +117,7 @@ export const documents = {
     note: 'With AI on, Pactlab reads each file as it arrives and files it: contracts go on to extraction, exports to their import, balance sheets to the debt-and-cash reader. When it is unsure it asks you. HR, pay and performance documents are never sent to a model.',
   },
   library: {
+    tableAria: 'Documents in this pact',
     malware: {
       checking: 'Checking for malware…',
       slow: 'This is taking longer than usual. No file is stored without a verdict: it will be ready, or refused, within 10 minutes. Refresh the page to see.',

@@ -1,5 +1,5 @@
 import type { PostCloseItemView, PostCloseView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, HumanBadge, DateField } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, HumanBadge, DateField, DataTable, TBody, Tr, Td } from '@pactlab/ui';
 import { formatMoney } from '../../../metrics/_lib/format';
 import { LEVER_LABELS, type SellerTermsView } from '../../../valuation/_lib/pricing';
 import Link from 'next/link';
@@ -129,17 +129,17 @@ export default async function PostClosePage({ params, searchParams }: { params: 
             <HumanBadge>{t.fill(c.agreed.badge, { version: agreed.version })}</HumanBadge>
           </CardHeader>
           <CardContent>
-            <table className="w-full text-sm">
-              <tbody className="divide-y divide-border">
+            <DataTable label={c.agreed.title}>
+              <TBody>
                 {agreed.terms.map((term) => (
-                  <tr key={term.ordinal}>
-                    <td className="py-1.5 pr-4 font-medium">{LEVER_LABELS[term.lever]}</td>
-                    <td className="py-1.5 pr-4">{formatMoney({ amount: term.amount, currency: term.currency })}</td>
-                    <td className="py-1.5 text-muted-foreground">{term.sellerNote || '—'}</td>
-                  </tr>
+                  <Tr key={term.ordinal}>
+                    <Td className="font-medium">{LEVER_LABELS[term.lever]}</Td>
+                    <Td>{formatMoney({ amount: term.amount, currency: term.currency })}</Td>
+                    <Td className="text-muted-foreground">{term.sellerNote || '—'}</Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           </CardContent>
         </Card>
       ) : null}

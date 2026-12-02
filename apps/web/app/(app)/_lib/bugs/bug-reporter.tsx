@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@pactlab/ui';
+import { Button, Notice } from '@pactlab/ui';
 import { Bug } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import type { Messages } from '../../../../lib/i18n';
@@ -132,7 +132,7 @@ export function BugReporter({ appVersion, environment, copy }: { appVersion: str
         ) : (
           <form action={submit} className="flex flex-col gap-3 p-5">
             <h2 id="bug-report-title" className="text-section font-bold tracking-tight">{error ? copy.titleError : copy.button}</h2>
-            {message ? <p role="alert" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2">{message}</p> : null}
+            {message ? <Notice tone="error">{message}</Notice> : null}
             <label className="flex flex-col gap-1 font-medium">
               {copy.fields.title}
               <input name="title" required minLength={3} maxLength={200} defaultValue={error ? `Error: ${error.message.slice(0, 120)}` : ''} className={inputClass} />

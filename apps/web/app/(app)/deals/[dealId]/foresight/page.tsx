@@ -1,5 +1,5 @@
 import type { ForesightLineView, ForesightView } from '@pactlab/contracts';
-import { AiBadge, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@pactlab/ui';
+import { AiBadge, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { LineChart } from '../../../_lib/charts';
@@ -38,35 +38,35 @@ function PostureEvidence({ dealId, posture, t }: { dealId: string; posture: Post
 function TrendTable({ line, dealId, posture, t }: { line: ForesightLineView; dealId: string; posture: Posture; t: I18n }) {
   const c = t.m.foresight;
   return (
-    <table className="w-full text-left text-sm" aria-label={t.fill(c.trends.aria, { name: line.name })}>
-      <thead className="text-xs uppercase text-muted-foreground">
-        <tr>
-          <th className="py-1 pr-2">{c.trends.trend}</th>
-          <th className="py-1 pr-2">{c.trends.direction}</th>
-          <th className="py-1 pr-2">{c.trends.confidence}</th>
-          <th className="py-1">{c.trends.source}</th>
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-border">
+    <DataTable label={t.fill(c.trends.aria, { name: line.name })}>
+      <THead>
+        <Tr>
+          <Th>{c.trends.trend}</Th>
+          <Th>{c.trends.direction}</Th>
+          <Th>{c.trends.confidence}</Th>
+          <Th>{c.trends.source}</Th>
+        </Tr>
+      </THead>
+      <TBody>
         {line.trends.map((trend) => (
-          <tr key={trend.key} className="align-top">
-            <td className="py-1.5 pr-2">
+          <Tr key={trend.key}>
+            <Td>
               <span className="font-medium">{trend.label}</span>
               <span className="block text-xs text-muted-foreground">{trend.narrative}</span>
               {trend.key === posture.trendKey && posture.signals.length > 0 ? <PostureEvidence dealId={dealId} posture={posture} t={t} /> : null}
-            </td>
-            <td className="py-1.5 pr-2">
+            </Td>
+            <Td>
               {c.direction[trend.direction]} · {c.level[trend.magnitude]}
               {trend.weight !== '1' ? t.fill(c.trends.weight, { weight: trend.weight }) : ''}
-            </td>
-            <td className="py-1.5 pr-2">{c.level[trend.confidence]}</td>
-            <td className="py-1.5">
+            </Td>
+            <Td>{c.level[trend.confidence]}</Td>
+            <Td>
               {trend.provenance === 'AI' ? <AiBadge /> : <Badge variant="calculation">{trend.adjusted ? c.trends.yoursAdjusted : c.trends.yours}</Badge>}
-            </td>
-          </tr>
+            </Td>
+          </Tr>
         ))}
-      </tbody>
-    </table>
+      </TBody>
+    </DataTable>
   );
 }
 
@@ -91,48 +91,48 @@ function ScenarioForm({ dealId, baseline, scenario, t }: { dealId: string; basel
           <input name="baseMargin" inputMode="decimal" defaultValue={fractionToPercent(source.baseMargin)} className={inputClass} />
         </label>
       </div>
-      <table className="w-full text-left" aria-label={c.overrideAria}>
-        <thead className="text-xs uppercase text-muted-foreground">
-          <tr>
-            <th className="py-1">{c.trendBaseline}</th>
-            <th className="py-1">{c.yourDirection}</th>
-            <th className="py-1">{c.yourSize}</th>
-            <th className="py-1">{c.weight}</th>
-          </tr>
-        </thead>
-        <tbody>
+      <DataTable label={c.overrideAria}>
+        <THead>
+          <Tr>
+            <Th>{c.trendBaseline}</Th>
+            <Th>{c.yourDirection}</Th>
+            <Th>{c.yourSize}</Th>
+            <Th>{c.weight}</Th>
+          </Tr>
+        </THead>
+        <TBody>
           {baseline.trends.map((trend) => {
             const override = scenario?.overrides[trend.key];
             return (
-              <tr key={trend.key}>
-                <td className="py-1 pr-2">
+              <Tr key={trend.key}>
+                <Td>
                   <input type="hidden" name="trendKey" value={trend.key} />
                   {trend.label} <span className="text-xs text-muted-foreground">{t.fill(c.ai, { direction: t.m.foresight.direction[trend.direction], magnitude: t.m.foresight.level[trend.magnitude] })}</span>
-                </td>
-                <td className="py-1 pr-2">
+                </Td>
+                <Td>
                   <select name={`direction:${trend.key}`} defaultValue={override?.direction ?? ''} aria-label={t.fill(c.directionFor, { trend: trend.label })} className={inputClass}>
                     <option value="">{c.asAi}</option>
                     <option value="UP">{c.rises}</option>
                     <option value="FLAT">{c.holds}</option>
                     <option value="DOWN">{c.falls}</option>
                   </select>
-                </td>
-                <td className="py-1 pr-2">
+                </Td>
+                <Td>
                   <select name={`magnitude:${trend.key}`} defaultValue={override?.magnitude ?? ''} aria-label={t.fill(c.sizeFor, { trend: trend.label })} className={inputClass}>
                     <option value="">{c.asAi}</option>
                     <option value="LOW">{c.low}</option>
                     <option value="MEDIUM">{c.medium}</option>
                     <option value="HIGH">{c.high}</option>
                   </select>
-                </td>
-                <td className="py-1">
+                </Td>
+                <Td>
                   <input name={`weight:${trend.key}`} defaultValue={override?.weight ?? '1'} aria-label={t.fill(c.weightFor, { trend: trend.label })} className={`${inputClass} w-16`} />
-                </td>
-              </tr>
+                </Td>
+              </Tr>
             );
           })}
-        </tbody>
-      </table>
+        </TBody>
+      </DataTable>
       <fieldset className="grid gap-2 rounded-lg border border-border p-3 sm:grid-cols-3">
         <legend className="px-1 font-medium">{c.addOwn}</legend>
         <input name="customLabel" placeholder={c.ownPlaceholder} aria-label={c.ownAria} className={`${inputClass} sm:col-span-3`} />
@@ -252,28 +252,28 @@ export default async function ForesightPage({ params, searchParams }: { params: 
                   series={projected.map((line) => ({ name: line.name, values: line.projection?.path.map((year) => year.base) ?? [] }))}
                 />
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm" aria-label={c.projected.rangeAria} data-numeric>
-                    <thead className="text-xs uppercase text-muted-foreground">
-                      <tr>
-                        <th className="py-1 pr-2">{c.projected.line}</th>
+                  <DataTable label={c.projected.rangeAria}>
+                    <THead>
+                      <Tr>
+                        <Th>{c.projected.line}</Th>
                         {[1, 2, 3, 4, 5].map((year) => (
-                          <th key={year} className="py-1 pr-2">{t.fill(c.projected.yearRange, { n: year })}</th>
+                          <Th key={year}>{t.fill(c.projected.yearRange, { n: year })}</Th>
                         ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border">
+                      </Tr>
+                    </THead>
+                    <TBody>
                       {projected.map((line) => (
-                        <tr key={line.id ?? 'baseline'}>
-                          <td className="py-1.5 pr-2 font-medium">{line.name}</td>
+                        <Tr key={line.id ?? 'baseline'}>
+                          <Td className="font-medium">{line.name}</Td>
                           {line.projection?.path.slice(1).map((year) => (
-                            <td key={year.year} className="py-1.5 pr-2 font-mono text-xs">
+                            <Td key={year.year} className="font-mono">
                               {formatMoney({ amount: year.low, currency })} – {formatMoney({ amount: year.high, currency })}
-                            </td>
+                            </Td>
                           ))}
-                        </tr>
+                        </Tr>
                       ))}
-                    </tbody>
-                  </table>
+                    </TBody>
+                  </DataTable>
                 </div>
               </CardContent>
             </Card>
