@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, type SectionAccent } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, type SectionAccent, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { I18n } from '../../../../../lib/i18n';
@@ -116,31 +116,30 @@ export default async function EcommercePage({ params, searchParams }: { params: 
               <Figure label={c.channels.contribution} value={percentOf(trailing.contributionMargin, 1)} />
               <Figure label={c.channels.returns} value={percentOf(trailing.returnRate, 1)} />
             </dl>
-            <table className="w-full text-left">
-              <caption className="sr-only">{c.channels.caption}</caption>
-              <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th scope="col">{c.channels.channel}</th>
-                  <th scope="col">{c.channels.type}</th>
-                  <th scope="col" className="text-right">{c.channels.netSales}</th>
-                  <th scope="col" className="text-right">{c.channels.share}</th>
-                  <th scope="col" className="text-right">{c.channels.contributionMargin}</th>
-                  <th scope="col" className="text-right">{c.channels.returnRate}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable label={c.channels.caption}>
+              <THead>
+                <Tr>
+                  <Th>{c.channels.channel}</Th>
+                  <Th>{c.channels.type}</Th>
+                  <Th numeric>{c.channels.netSales}</Th>
+                  <Th numeric>{c.channels.share}</Th>
+                  <Th numeric>{c.channels.contributionMargin}</Th>
+                  <Th numeric>{c.channels.returnRate}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {view.channels.byChannel.map((channel) => (
-                  <tr key={channel.channel} className="border-t border-border">
-                    <td>{channel.channel}</td>
-                    <td>{channel.platformLabel ?? '—'}</td>
-                    <td className="text-right" data-numeric>{money(channel.net)}</td>
-                    <td className="text-right" data-numeric>{percentOf(channel.share, 1)}</td>
-                    <td className="text-right" data-numeric>{percentOf(channel.contributionMargin, 1)}</td>
-                    <td className="text-right" data-numeric>{percentOf(channel.returnRate, 1)}</td>
-                  </tr>
+                  <Tr key={channel.channel}>
+                    <Td>{channel.channel}</Td>
+                    <Td>{channel.platformLabel ?? '—'}</Td>
+                    <Td numeric>{money(channel.net)}</Td>
+                    <Td numeric>{percentOf(channel.share, 1)}</Td>
+                    <Td numeric>{percentOf(channel.contributionMargin, 1)}</Td>
+                    <Td numeric>{percentOf(channel.returnRate, 1)}</Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             <p className="text-muted-foreground">
               {t.fill(c.channels.from, { rows: view.channels.orderRows, orders: grouped(trailing.orders), missing: trailing.missing.length ? t.fill(c.missingMonths, { months: trailing.missing.join(', ') }) : '' })}
             </p>
@@ -165,30 +164,29 @@ export default async function EcommercePage({ params, searchParams }: { params: 
         {view.accounts.length === 0 ? (
           <p className="text-muted-foreground">{c.accounts.none}</p>
         ) : (
-          <table className="w-full text-left">
-            <caption className="sr-only">{c.accounts.caption}</caption>
-            <thead>
-              <tr className="text-xs text-muted-foreground">
-                <th scope="col">{c.accounts.account}</th>
-                <th scope="col" className="text-right">{c.accounts.shareOfNet}</th>
-                <th scope="col">{c.accounts.registeredTo}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <DataTable label={c.accounts.caption}>
+            <THead>
+              <Tr>
+                <Th>{c.accounts.account}</Th>
+                <Th numeric>{c.accounts.shareOfNet}</Th>
+                <Th>{c.accounts.registeredTo}</Th>
+              </Tr>
+            </THead>
+            <TBody>
               {view.accounts.map((account) => (
-                <tr key={account.account} className="border-t border-border align-top">
-                  <td>
+                <Tr key={account.account}>
+                  <Td>
                     {account.channel ?? c.accounts.notInExport} <span className="text-xs text-muted-foreground">{account.account}</span>
-                  </td>
-                  <td className="text-right" data-numeric>{percentOf(account.share, 1)}</td>
-                  <td>
+                  </Td>
+                  <Td numeric>{percentOf(account.share, 1)}</Td>
+                  <Td>
                     {account.owner === 'PERSONAL' ? <Badge variant={account.material ? 'danger' : 'draft'}>{account.ownerLabel}</Badge> : account.owner === 'UNSTATED' ? <span className="text-muted-foreground">{account.ownerLabel}</span> : account.ownerLabel}{' '}
                     {account.source ? <span className="text-xs">({cite(account.source)})</span> : null}
-                  </td>
-                </tr>
+                  </Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
         )}
       </Section>
 
@@ -236,33 +234,32 @@ export default async function EcommercePage({ params, searchParams }: { params: 
         {view.years.length === 0 ? (
           <p className="text-muted-foreground">{c.years.none}</p>
         ) : (
-          <table className="w-full text-left">
-            <caption className="sr-only">{c.years.caption}</caption>
-            <thead>
-              <tr className="text-xs text-muted-foreground">
-                <th scope="col">{c.years.year}</th>
-                <th scope="col" className="text-right">{c.years.net}</th>
-                <th scope="col" className="text-right">{c.years.returnRate}</th>
-                <th scope="col" className="text-right">{c.years.contribution}</th>
-                <th scope="col" className="text-right">{c.years.newCustomers}</th>
-                <th scope="col" className="text-right">{c.years.advertising}</th>
-                <th scope="col" className="text-right">{c.years.cac}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <DataTable label={c.years.caption}>
+            <THead>
+              <Tr>
+                <Th>{c.years.year}</Th>
+                <Th numeric>{c.years.net}</Th>
+                <Th numeric>{c.years.returnRate}</Th>
+                <Th numeric>{c.years.contribution}</Th>
+                <Th numeric>{c.years.newCustomers}</Th>
+                <Th numeric>{c.years.advertising}</Th>
+                <Th numeric>{c.years.cac}</Th>
+              </Tr>
+            </THead>
+            <TBody>
               {view.years.map((year) => (
-                <tr key={year.year} className="border-t border-border">
-                  <td>{year.year}</td>
-                  <td className="text-right" data-numeric>{money(year.net)}</td>
-                  <td className="text-right" data-numeric>{percentOf(year.returnRate, 1)}</td>
-                  <td className="text-right" data-numeric>{percentOf(year.contributionMargin, 1)}</td>
-                  <td className="text-right" data-numeric>{grouped(year.newCustomers)}</td>
-                  <td className="text-right" data-numeric>{money(year.marketing)}</td>
-                  <td className="text-right" data-numeric>{money(year.cac)}</td>
-                </tr>
+                <Tr key={year.year}>
+                  <Td>{year.year}</Td>
+                  <Td numeric>{money(year.net)}</Td>
+                  <Td numeric>{percentOf(year.returnRate, 1)}</Td>
+                  <Td numeric>{percentOf(year.contributionMargin, 1)}</Td>
+                  <Td numeric>{grouped(year.newCustomers)}</Td>
+                  <Td numeric>{money(year.marketing)}</Td>
+                  <Td numeric>{money(year.cac)}</Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
         )}
         {view.years.some((year) => year.cac === null) ? <p className="text-muted-foreground">{c.years.needsPnl}</p> : null}
       </Section>
@@ -281,31 +278,30 @@ export default async function EcommercePage({ params, searchParams }: { params: 
               {t.fill(c.stock.summary, { lots: view.inventory.lots, bands: view.inventory.bands.map((band) => t.fill(c.stock.band, { label: band.label, value: money(band.value), lots: band.lots })).join(', ') })}
             </p>
             {view.inventory.agedLots.length ? (
-              <table className="w-full text-left">
-                <caption className="sr-only">{t.fill(c.stock.caption, { shown: view.agedLotsShown })}</caption>
-                <thead>
-                  <tr className="text-xs text-muted-foreground">
-                    <th scope="col">{c.stock.sku}</th>
-                    <th scope="col">{c.stock.location}</th>
-                    <th scope="col" className="text-right">{c.stock.units}</th>
-                    <th scope="col" className="text-right">{c.stock.value}</th>
-                    <th scope="col">{c.stock.received}</th>
-                    <th scope="col" className="text-right">{c.stock.days}</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <DataTable label={t.fill(c.stock.caption, { shown: view.agedLotsShown })}>
+                <THead>
+                  <Tr>
+                    <Th>{c.stock.sku}</Th>
+                    <Th>{c.stock.location}</Th>
+                    <Th numeric>{c.stock.units}</Th>
+                    <Th numeric>{c.stock.value}</Th>
+                    <Th>{c.stock.received}</Th>
+                    <Th numeric>{c.stock.days}</Th>
+                  </Tr>
+                </THead>
+                <TBody>
                   {view.inventory.agedLots.map((lot) => (
-                    <tr key={lot.evidenceId} className="border-t border-border">
-                      <td>{lot.sku}</td>
-                      <td>{lot.location || '—'}</td>
-                      <td className="text-right" data-numeric>{grouped(lot.units)}</td>
-                      <td className="text-right" data-numeric>{money(lot.value)}</td>
-                      <td>{lot.receivedOn}</td>
-                      <td className="text-right" data-numeric>{lot.ageDays}</td>
-                    </tr>
+                    <Tr key={lot.evidenceId}>
+                      <Td>{lot.sku}</Td>
+                      <Td>{lot.location || '—'}</Td>
+                      <Td numeric>{grouped(lot.units)}</Td>
+                      <Td numeric>{money(lot.value)}</Td>
+                      <Td>{lot.receivedOn}</Td>
+                      <Td numeric>{lot.ageDays}</Td>
+                    </Tr>
                   ))}
-                </tbody>
-              </table>
+                </TBody>
+              </DataTable>
             ) : null}
             {view.inventory.agedLotsTotal > view.inventory.agedLots.length ? <p className="text-muted-foreground">{t.fill(c.stock.showing, { shown: view.inventory.agedLots.length, total: view.inventory.agedLotsTotal })}</p> : null}
           </>
@@ -317,41 +313,40 @@ export default async function EcommercePage({ params, searchParams }: { params: 
           <p className="text-muted-foreground">{c.pnl.none}</p>
         ) : (
           <>
-            <table className="w-full text-left">
-              <caption className="sr-only">{c.pnl.caption}</caption>
-              <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th scope="col">{c.pnl.year}</th>
-                  <th scope="col" className="text-right">{c.pnl.revenue}</th>
-                  <th scope="col" className="text-right">{c.pnl.growth}</th>
-                  <th scope="col" className="text-right">{c.pnl.grossMargin}</th>
-                  <th scope="col" className="text-right">{c.pnl.operatingMargin}</th>
+            <DataTable label={c.pnl.caption}>
+              <THead>
+                <Tr>
+                  <Th>{c.pnl.year}</Th>
+                  <Th numeric>{c.pnl.revenue}</Th>
+                  <Th numeric>{c.pnl.growth}</Th>
+                  <Th numeric>{c.pnl.grossMargin}</Th>
+                  <Th numeric>{c.pnl.operatingMargin}</Th>
                   {view.trend.years[0]?.ratios.map((ratio) => (
-                    <th key={ratio.key} scope="col" className="text-right">
+                    <Th numeric key={ratio.key}>
                       {t.fill(c.pnl.ratio, { label: ratio.label })}
-                    </th>
+                    </Th>
                   ))}
-                  <th scope="col">{c.pnl.from}</th>
-                </tr>
-              </thead>
-              <tbody>
+                  <Th>{c.pnl.from}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {view.trend.years.map((year) => (
-                  <tr key={year.year} className="border-t border-border">
-                    <td>{year.year}</td>
-                    <td className="text-right" data-numeric>{money(year.revenue)}</td>
-                    <td className="text-right" data-numeric>{percentOf(year.revenueGrowth, 1)}</td>
-                    <td className="text-right" data-numeric>{percentOf(year.grossMargin, 1)}</td>
-                    <td className="text-right" data-numeric>{percentOf(year.operatingMargin, 1)}</td>
+                  <Tr key={year.year}>
+                    <Td>{year.year}</Td>
+                    <Td numeric>{money(year.revenue)}</Td>
+                    <Td numeric>{percentOf(year.revenueGrowth, 1)}</Td>
+                    <Td numeric>{percentOf(year.grossMargin, 1)}</Td>
+                    <Td numeric>{percentOf(year.operatingMargin, 1)}</Td>
                     {year.ratios.map((ratio) => (
-                      <td key={ratio.key} className="text-right" data-numeric>{percentOf(ratio.ratio, 1)}</td>
+                      <Td numeric key={ratio.key}>{percentOf(ratio.ratio, 1)}</Td>
                     ))}
-                    <td className="text-xs text-muted-foreground">
+                    <Td className="text-muted-foreground">
                       {t.fill(c.pnl.rows, { rows: year.lines, files: year.files.map((file) => file.fileName).join(', ') || c.pnl.noFile })}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             {view.trend.years.length === 1 ? <p className="text-muted-foreground">{c.pnl.oneYear}</p> : null}
             {view.trend.partialYears.length ? <p className="text-muted-foreground">{t.fill(c.pnl.partial, { years: view.trend.partialYears.join(', ') })}</p> : null}
           </>

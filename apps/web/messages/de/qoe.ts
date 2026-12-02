@@ -57,7 +57,8 @@ export const qoe: Localized<typeof source> = {
   register: {
     title: 'Add-back-Register',
     intro: 'Was der Verkäufer behauptet (gesagt) und was die Nachweise stützen (beobachtet), bleibt in getrennten Spalten. Nicht verifizierte Add-backs sind ausgeschlossen, sofern eine prüfende Person sie nicht mit Begründung einbezieht.',
-    none: 'Noch keine Add-backs geltend gemacht.',
+    none: 'Noch keine Add-backs geltend gemacht',
+    noneNote: 'Jedes vom Verkäufer geltend gemachte Add-back steht hier neben dem, was die Belege stützen.',
     oneOff: 'einmalig',
     recurring: 'wiederkehrend',
     meta: '{period} · {recurrence} · geltend gemacht {claimed}',

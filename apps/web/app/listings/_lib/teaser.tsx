@@ -110,7 +110,7 @@ export function Teaser({ listing, imageHref, c = EN.m.publicListing.teaser }: { 
       ) : null}
       {listing.propertyFacts.length > 0 || (listing.visibility === 'NAMED' && listing.propertyAddress) ? (
         <section aria-label={c.property} className="flex flex-col gap-2">
-          <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">{c.property}</h2>
+          <h2 className="text-label font-bold uppercase tracking-wide text-muted-foreground">{c.property}</h2>
           {/* The address shows only on a named page (batch 2): an anonymous teaser never gives the property away. */}
           {listing.visibility === 'NAMED' && listing.propertyAddress ? <p className="font-semibold">{listing.propertyAddress}</p> : null}
           {listing.propertyFacts.length > 0 ? (

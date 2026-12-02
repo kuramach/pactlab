@@ -1,6 +1,6 @@
 import type { OfferView, VentureSettingsView } from '@pactlab/contracts';
 import { COUNTERPARTY_LABELS, COUNTERPARTY_TYPES, OFFER_STATUSES, ROUND_LABELS, ROUND_TYPES } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DateField, type DateFieldClock } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DateField, type DateFieldClock, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getI18n } from '../../../../../lib/i18n/server';
@@ -133,30 +133,30 @@ export default async function RaisePage({ params, searchParams }: { params: Prom
             <p className="text-muted-foreground">{c.compare.none}</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="text-xs uppercase tracking-wide text-muted-foreground">
-                  <tr>
-                    <th className="py-2 pr-3 font-medium">{c.compare.investor}</th>
-                    <th className="py-2 pr-3 font-medium">{c.compare.preMoneyAmount}</th>
-                    <th className="py-2 pr-3 font-medium">{c.compare.pricePerShare}</th>
-                    <th className="py-2 pr-3 font-medium">{c.compare.foundersAfter}</th>
-                    <th className="py-2 font-medium">{c.compare.whatTermsDo}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border align-top">
+              <DataTable label={c.compare.title}>
+                <THead>
+                  <Tr>
+                    <Th>{c.compare.investor}</Th>
+                    <Th>{c.compare.preMoneyAmount}</Th>
+                    <Th>{c.compare.pricePerShare}</Th>
+                    <Th>{c.compare.foundersAfter}</Th>
+                    <Th>{c.compare.whatTermsDo}</Th>
+                  </Tr>
+                </THead>
+                <TBody>
                   {compared.data.offers.map(({ offer, scenario, missing, terms }) => (
-                    <tr key={offer.id}>
-                      <td className="py-2 pr-3">
+                    <Tr key={offer.id}>
+                      <Td>
                         <span className="font-medium">{offer.investorName}</span>
                         <span className="block text-xs text-muted-foreground">
                           {COUNTERPARTY_LABELS[offer.counterpartyType]} · {statusLabels[offer.status]}
                         </span>
-                      </td>
-                      <td className="py-2 pr-3 font-mono text-xs">
+                      </Td>
+                      <Td className="font-mono">
                         {offer.preMoney ?? '—'} · {offer.amount ?? '—'} {compared.data.currency ?? ''}
-                      </td>
-                      <td className="py-2 pr-3 font-mono text-xs">{scenario?.pricePerShare ?? '—'}</td>
-                      <td className="py-2 pr-3">
+                      </Td>
+                      <Td className="font-mono">{scenario?.pricePerShare ?? '—'}</Td>
+                      <Td>
                         {scenario ? (
                           <>
                             <b>{scenario.founders.after}%</b>
@@ -165,8 +165,8 @@ export default async function RaisePage({ params, searchParams }: { params: Prom
                         ) : (
                           <span className="text-xs text-muted-foreground">{t.fill(c.compare.needs, { missing: missing.join(c.compare.needsJoin) })}</span>
                         )}
-                      </td>
-                      <td className="py-2 text-xs">
+                      </Td>
+                      <Td>
                         {scenario ? <p>{scenario.poolShuffle.statement}</p> : null}
                         {scenario?.conversions.length ? (
                           <p className="mt-1">
@@ -184,11 +184,11 @@ export default async function RaisePage({ params, searchParams }: { params: Prom
                         <Link href={`/deals/${dealId}/raise/investor-view?offerId=${offer.id}`} className="mt-1 inline-block font-semibold text-indigo-ink hover:underline">
                           {t.fill(c.compare.investorViewFor, { name: offer.investorName })}
                         </Link>
-                      </td>
-                    </tr>
+                      </Td>
+                    </Tr>
                   ))}
-                </tbody>
-              </table>
+                </TBody>
+              </DataTable>
             </div>
           )}
         </CardContent>

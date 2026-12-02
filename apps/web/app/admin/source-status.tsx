@@ -22,7 +22,7 @@ export function SourceStatusTable({ items, t = EN }: { items: readonly SourceSta
     <Card>
       <CardContent className="flex flex-col gap-2 p-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold">{c.title}</h2>
+          <h2 className="text-section font-bold tracking-tight">{c.title}</h2>
           <form action={checkSourcesNow}>
             <Button type="submit" size="sm" variant="outline">{c.checkNow}</Button>
           </form>

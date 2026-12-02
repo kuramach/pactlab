@@ -1,12 +1,4 @@
-import {
-  Badge,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  EmptyState,
-} from '@pactlab/ui';
+import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import { Button, Glossed, IconTile, Term, type Accent } from '@pactlab/ui';
 import { BarChart3, CalendarClock, Gauge, Grid3x3, PieChart, Repeat, ShieldCheck, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
@@ -213,34 +205,34 @@ function Reconciliation({ dealId, data, pageAsOf, t }: { dealId: string; data: M
         </dl>
 
         {reconciliation.explanation.length > 0 ? (
-          <table className="w-full">
+          <DataTable label={t.fill(c.excluded, { month: asOf })}>
             <caption className="text-left text-muted-foreground">
               {t.fill(c.excluded, { month: asOf })}
             </caption>
-            <thead className="text-left text-muted-foreground">
-              <tr className="border-b border-border">
-                <th className="py-1 font-medium">{c.exclusion}</th>
-                <th className="py-1 font-medium">{c.lines}</th>
-                <th className="py-1 font-medium">{c.amount}</th>
-                <th className="py-1 font-medium">{c.basis}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
+            <THead>
+              <Tr>
+                <Th>{c.exclusion}</Th>
+                <Th>{c.lines}</Th>
+                <Th>{c.amount}</Th>
+                <Th>{c.basis}</Th>
+              </Tr>
+            </THead>
+            <TBody>
               {reconciliation.explanation.map((group) => (
-                <tr key={group.reason}>
-                  <td className="py-1">{EXCLUSION_LABELS[group.reason] ?? group.reason}</td>
-                  <td className="py-1">{group.lines}</td>
-                  <td className="py-1">
+                <Tr key={group.reason}>
+                  <Td>{EXCLUSION_LABELS[group.reason] ?? group.reason}</Td>
+                  <Td>{group.lines}</Td>
+                  <Td>
                     {formatMoney(group.amount)}
                     {group.unconvertedLines > 0 ? t.fill(c.unconverted, { count: group.unconvertedLines }) : ''}
-                  </td>
-                  <td className="py-1">
+                  </Td>
+                  <Td>
                     {group.basis === 'ANNUALIZED_MRR' ? c.annualized : c.asBilled}
-                  </td>
-                </tr>
+                  </Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
         ) : null}
 
         {approval.status === 'APPROVED' || approval.status === 'STALE' ? (
@@ -368,7 +360,7 @@ function PackMetricsCard({ dealId, report, marketRents, canWrite, t }: { dealId:
         )}
         {hasHistory(report) && report.history ? (
           <div className={report.metrics.length === 0 ? 'flex flex-col gap-2' : 'mt-6 flex flex-col gap-2'}>
-            <h3 className="text-sm font-semibold">{report.history.years.length > 5 ? t.fill(c.everyYear, { count: report.history.years.length }) : c.yearsSideBySide}</h3>
+            <h3 className="text-body font-semibold">{report.history.years.length > 5 ? t.fill(c.everyYear, { count: report.history.years.length }) : c.yearsSideBySide}</h3>
             <HistoryTable history={report.history} currency={report.currency} />
             {canWrite ? <HistoryStartForm dealId={dealId} start={report.historyStart ?? { year: null, suggested: null }} t={t} /> : null}
           </div>
@@ -572,8 +564,8 @@ export default async function DealFinancesPage({
                 />
                 <details className="text-sm">
                   <summary className="cursor-pointer text-muted-foreground">{c.bridge.showNumbers}</summary>
-                <table className="mt-2 w-full text-sm">
-                  <tbody className="divide-y divide-border">
+                <DataTable label={c.bridge.chart}>
+                  <TBody>
                     {(
                       [
                         [c.bridge.rows.opening, result.data.report.bridge.opening],
@@ -585,15 +577,15 @@ export default async function DealFinancesPage({
                         [c.bridge.rows.closing, result.data.report.bridge.closing],
                       ] as const
                     ).map(([label, value]) => (
-                      <tr key={label}>
-                        <td className="py-1">
+                      <Tr key={label}>
+                        <Td>
                           <Glossed text={label} />
-                        </td>
-                        <td className="py-1 text-right font-mono">{formatMoney(value)}</td>
-                      </tr>
+                        </Td>
+                        <Td numeric className="font-mono">{formatMoney(value)}</Td>
+                      </Tr>
                     ))}
-                  </tbody>
-                </table>
+                  </TBody>
+                </DataTable>
                 </details>
               </CardContent>
             </Card>
@@ -605,29 +597,29 @@ export default async function DealFinancesPage({
               <CardDescription>{t.fill(c.concentration.description, { month: result.data.report.asOfMonth })}</CardDescription>
             </CardHeader>
             <CardContent className="p-0">
-              <table className="w-full text-sm">
-                <thead className="text-left text-muted-foreground">
-                  <tr className="border-b border-border">
-                    <th className="px-4 py-2 font-medium">{c.concentration.customer}</th>
-                    <th className="px-4 py-2 font-medium">
+              <DataTable label={c.concentration.title}>
+                <THead>
+                  <Tr>
+                    <Th>{c.concentration.customer}</Th>
+                    <Th>
                       <Term term="ARR" />
-                    </th>
-                    <th className="px-4 py-2 font-medium">{c.concentration.share}</th>
-                    <th className="px-4 py-2 font-medium">{c.concentration.sourceLines}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
+                    </Th>
+                    <Th>{c.concentration.share}</Th>
+                    <Th>{c.concentration.sourceLines}</Th>
+                  </Tr>
+                </THead>
+                <TBody>
                   {result.data.report.customers.slice(0, 10).map((customer) => (
-                    <tr key={customer.customerId}>
-                      <td className="px-4 py-2">
+                    <Tr key={customer.customerId}>
+                      <Td>
                         {customer.customerName ?? customer.customerId}
                         <span className="ml-2 font-mono text-xs text-muted-foreground">
                           {customer.customerId}
                         </span>
-                      </td>
-                      <td className="px-4 py-2 font-mono">{formatMoney(customer.arr)}</td>
-                      <td className="px-4 py-2">{formatRatio(customer.share)}</td>
-                      <td className="px-4 py-2 text-xs">
+                      </Td>
+                      <Td className="font-mono">{formatMoney(customer.arr)}</Td>
+                      <Td>{formatRatio(customer.share)}</Td>
+                      <Td>
                         {customer.contributions.map((contribution) => (
                           <div key={contribution.ref.evidenceId}>
                             <EvidenceLink dealId={dealId} source={contribution.ref} from={financesReturn(dealId, asOf, 'concentration')} />
@@ -636,11 +628,11 @@ export default async function DealFinancesPage({
                               : ''}
                           </div>
                         ))}
-                      </td>
-                    </tr>
+                      </Td>
+                    </Tr>
                   ))}
-                </tbody>
-              </table>
+                </TBody>
+              </DataTable>
             </CardContent>
           </Card>
 
@@ -667,32 +659,32 @@ export default async function DealFinancesPage({
                 />
                 <details className="text-xs">
                   <summary className="cursor-pointer text-sm text-muted-foreground">{c.cohorts.showTable}</summary>
-                <table className="mt-2 w-full text-xs">
-                  <thead className="text-left text-muted-foreground">
-                    <tr className="border-b border-border">
-                      <th className="px-3 py-2 font-medium">{c.cohorts.cohort}</th>
-                      <th className="px-3 py-2 font-medium">{c.cohorts.logos}</th>
-                      <th className="px-3 py-2 font-medium">
+                <DataTable label={c.cohorts.chart}>
+                  <THead>
+                    <Tr>
+                      <Th>{c.cohorts.cohort}</Th>
+                      <Th>{c.cohorts.logos}</Th>
+                      <Th>
                         <Slots text={c.cohorts.starting} slots={{ mrr: <Term term="MRR" /> }} />
-                      </th>
-                      <th className="px-3 py-2 font-medium">{c.cohorts.retention}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
+                      </Th>
+                      <Th>{c.cohorts.retention}</Th>
+                    </Tr>
+                  </THead>
+                  <TBody>
                     {cohorts.data.rows.map((row) => (
-                      <tr key={row.cohort}>
-                        <td className="px-3 py-2 font-mono">
+                      <Tr key={row.cohort}>
+                        <Td className="font-mono">
                           {row.openingBalance ? `≤ ${row.cohort}` : row.cohort}
-                        </td>
-                        <td className="px-3 py-2">{row.customers}</td>
-                        <td className="px-3 py-2 font-mono">{formatMoney(row.startingMrr)}</td>
-                        <td className="px-3 py-2 font-mono">
+                        </Td>
+                        <Td>{row.customers}</Td>
+                        <Td className="font-mono">{formatMoney(row.startingMrr)}</Td>
+                        <Td className="font-mono">
                           {row.cells.map((cell) => formatRatio(cell.revenueRetention)).join(' · ')}
-                        </td>
-                      </tr>
+                        </Td>
+                      </Tr>
                     ))}
-                  </tbody>
-                </table>
+                  </TBody>
+                </DataTable>
                 </details>
               </CardContent>
             </Card>
@@ -709,32 +701,32 @@ export default async function DealFinancesPage({
                   {c.exclusions.none}
                 </p>
               ) : (
-                <table className="w-full text-sm">
-                  <thead className="text-left text-muted-foreground">
-                    <tr className="border-b border-border">
-                      <th className="px-4 py-2 font-medium">{c.exclusions.sourceRecord}</th>
-                      <th className="px-4 py-2 font-medium">{c.exclusions.reason}</th>
-                      <th className="px-4 py-2 font-medium">{c.exclusions.detail}</th>
-                      <th className="px-4 py-2 font-medium">{c.exclusions.monthlyAmount}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
+                <DataTable label={c.exclusions.title}>
+                  <THead>
+                    <Tr>
+                      <Th>{c.exclusions.sourceRecord}</Th>
+                      <Th>{c.exclusions.reason}</Th>
+                      <Th>{c.exclusions.detail}</Th>
+                      <Th>{c.exclusions.monthlyAmount}</Th>
+                    </Tr>
+                  </THead>
+                  <TBody>
                     {result.data.report.exclusions.slice(0, 100).map((exclusion) => (
-                      <tr key={`${exclusion.ref.evidenceId}-${exclusion.reason}`}>
-                        <td className="px-4 py-2">
+                      <Tr key={`${exclusion.ref.evidenceId}-${exclusion.reason}`}>
+                        <Td>
                           <EvidenceLink dealId={dealId} source={exclusion.ref} from={financesReturn(dealId, asOf, 'exclusions')} />
-                        </td>
-                        <td className="px-4 py-2">
+                        </Td>
+                        <Td>
                           {EXCLUSION_LABELS[exclusion.reason] ?? exclusion.reason}
-                        </td>
-                        <td className="px-4 py-2 text-muted-foreground">{exclusion.detail}</td>
-                        <td className="px-4 py-2 font-mono">
+                        </Td>
+                        <Td className="text-muted-foreground">{exclusion.detail}</Td>
+                        <Td className="font-mono">
                           {formatMoney(exclusion.monthlyAmount)}
-                        </td>
-                      </tr>
+                        </Td>
+                      </Tr>
                     ))}
-                  </tbody>
-                </table>
+                  </TBody>
+                </DataTable>
               )}
             </CardContent>
           </Card>

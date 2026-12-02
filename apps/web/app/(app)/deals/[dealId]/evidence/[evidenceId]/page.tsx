@@ -39,7 +39,7 @@ export default async function EvidenceLineagePage({
       ) : (
         <>
           <header className="flex flex-col gap-2">
-            <h2 className="font-mono text-lg font-semibold tracking-tight">
+            <h2 className="font-mono text-section font-bold tracking-tight">
               {result.data.evidence.sourceRecordId}
             </h2>
             <div className="flex gap-2">

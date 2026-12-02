@@ -1,5 +1,5 @@
 import type { ConnectionOverviewItem, ConnectionsOverview } from '@pactlab/contracts';
-import { Badge, buttonVariants, Card, EmptyState, Glossed, PageHeader } from '@pactlab/ui';
+import { Badge, buttonVariants, Card, EmptyState, Glossed, PageHeader, DataTable, THead, Tr, Th, TBody, Td, Notice } from '@pactlab/ui';
 import Link from 'next/link';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../_components/pager';
 import { apiGet } from '../deals/_lib/api';
@@ -51,8 +51,8 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
       ) : (
         <>
           {result.data.fixtureOnly ? (
-            <aside aria-label={c.demoTitle} className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
-              <strong>{c.demoTitle}.</strong> {c.demoBody}
+            <aside aria-label={c.demoTitle}>
+              <Notice title={`${c.demoTitle}.`}>{c.demoBody}</Notice>
             </aside>
           ) : null}
           {result.data.total === 0 ? (
@@ -60,20 +60,20 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
           ) : (
             <>
               <Card className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-border bg-muted text-xs uppercase tracking-wide text-muted-foreground">
-                    <tr>
-                      <th scope="col" className="px-4 py-3 font-medium">{c.columns.source}</th>
-                      <th scope="col" className="px-4 py-3 font-medium">{c.columns.trust}</th>
-                      <th scope="col" className="whitespace-nowrap px-4 py-3 font-medium">{c.columns.lastSync}</th>
-                      <th scope="col" className="px-4 py-3 font-medium">{c.columns.proves}</th>
-                      <th scope="col" className="px-4 py-3 font-medium">{c.columns.pact}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
+                <DataTable label={c.title}>
+                  <THead>
+                    <Tr>
+                      <Th>{c.columns.source}</Th>
+                      <Th>{c.columns.trust}</Th>
+                      <Th className="whitespace-nowrap">{c.columns.lastSync}</Th>
+                      <Th>{c.columns.proves}</Th>
+                      <Th>{c.columns.pact}</Th>
+                    </Tr>
+                  </THead>
+                  <TBody>
                     {result.data.items.map((item) => (
-                      <tr key={item.id} className="align-top">
-                        <td className="px-4 py-3">
+                      <Tr key={item.id}>
+                        <Td>
                           <div className="font-medium text-foreground">{item.label}</div>
                           <div className="text-xs text-muted-foreground">{item.displayName}</div>
                           <div className="mt-1 flex flex-wrap gap-1">
@@ -82,24 +82,24 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
                             {item.verifiedSource ? <Badge variant="reviewed">{c.verified}</Badge> : null}
                             {item.status !== 'CONNECTED' ? <Badge variant="danger">{c.statuses[item.status]}</Badge> : <Badge variant="calculation">{c.statuses.CONNECTED}</Badge>}
                           </div>
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3">
+                        </Td>
+                        <Td className="whitespace-nowrap">
                           <Badge variant="evidence">{c.trust[item.trustLevel]}</Badge>
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-muted-foreground" data-numeric>
+                        </Td>
+                        <Td className="whitespace-nowrap text-muted-foreground" data-numeric>
                           {item.lastSyncAt ? t.dateTime(item.lastSyncAt) : c.never}
                           {item.lastSyncStatus === 'FAILED' ? <div className="text-xs text-red-700">{c.failed}</div> : null}
-                        </td>
-                        <td className="px-4 py-3 text-muted-foreground">{c.proves[item.provider] ?? item.proves}</td>
-                        <td className="px-4 py-3">
+                        </Td>
+                        <Td className="text-muted-foreground">{c.proves[item.provider] ?? item.proves}</Td>
+                        <Td>
                           <Link href={viewOf(item)} className="text-primary underline-offset-4 hover:underline">
                             {t.fill(c.open, { pact: item.dealName })}
                           </Link>
-                        </td>
-                      </tr>
+                        </Td>
+                      </Tr>
                     ))}
-                  </tbody>
-                </table>
+                  </TBody>
+                </DataTable>
               </Card>
               <p className="text-xs text-muted-foreground">{c.trustNote}</p>
               <Pager label={c.pages} base="/connections" links={pagerLinks({ ...result.data, itemCount: result.data.items.length }, position, keepParams(search))} />

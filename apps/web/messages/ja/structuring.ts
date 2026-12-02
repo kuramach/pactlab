@@ -129,7 +129,8 @@ export const structuring: Localized<typeof source> = {
   advisors: {
     title: 'アドバイザー席',
     description: '案件のあなたの側の人から、CPAと遺産相続弁護士を席に就けてください。ステップを確認できるのは彼らだけです。',
-    empty: 'まだアドバイザーはいません。',
+    empty: 'まだアドバイザーはいません',
+    emptyNote: '公認会計士や遺産相続の弁護士が任命されると、その人が必要なステップを確認します。',
     person: '人',
     capacity: '席',
     seat: 'アドバイザーを就ける',

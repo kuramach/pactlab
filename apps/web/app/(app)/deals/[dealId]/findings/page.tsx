@@ -1,6 +1,6 @@
 import type { ClaimView } from '@pactlab/contracts';
 import { FINDING_DOMAINS, FINDING_STATUSES, PACKS, type Finding, type SourceWithdrawnFlag } from '@pactlab/domain';
-import { Badge, Button, buttonVariants, Card, CardContent, CardHeader, CardTitle, EmptyState, Fade, Glossed, IconTile, Notice } from '@pactlab/ui';
+import { Badge, Button, buttonVariants, Card, CardContent, CardHeader, CardTitle, EmptyState, Fade, Glossed, IconTile, Notice, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import {
   AlertOctagon,
   Boxes,
@@ -157,14 +157,18 @@ export default async function FindingsPage({
         </div>
       ) : null}
       {dealId && pendingFromDocuments > 0 ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
-          <span>{t.plural(pendingFromDocuments, list.pendingDocuments)}</span>
-          <form action={bringInDocumentFindings.bind(null, dealId)}>
-            <Button type="submit" size="sm">
-              {t.plural(pendingFromDocuments, list.bringIn)}
-            </Button>
-          </form>
-        </div>
+        <Notice
+          tone="warning"
+          action={
+            <form action={bringInDocumentFindings.bind(null, dealId)}>
+              <Button type="submit" size="sm">
+                {t.plural(pendingFromDocuments, list.bringIn)}
+              </Button>
+            </form>
+          }
+        >
+          {t.plural(pendingFromDocuments, list.pendingDocuments)}
+        </Notice>
       ) : null}
       {broughtIn !== null ? (
         <Notice tone="success">
@@ -325,20 +329,20 @@ export default async function FindingsPage({
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-0">
-                  <table className="w-full text-sm">
-                    <thead className="text-left text-muted-foreground">
-                      <tr className="border-b border-border">
-                        <th className="px-4 py-2 font-medium">{list.columns.finding}</th>
-                        <th className="px-4 py-2 font-medium">{list.columns.severity}</th>
-                        <th className="px-4 py-2 font-medium">{list.columns.status}</th>
-                        <th className="px-4 py-2 font-medium">{list.columns.evidence}</th>
-                        <th className="px-4 py-2 font-medium">{list.columns.pricedRisk}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border">
+                  <DataTable label={words.domains[domain]}>
+                    <THead>
+                      <Tr>
+                        <Th>{list.columns.finding}</Th>
+                        <Th>{list.columns.severity}</Th>
+                        <Th>{list.columns.status}</Th>
+                        <Th>{list.columns.evidence}</Th>
+                        <Th>{list.columns.pricedRisk}</Th>
+                      </Tr>
+                    </THead>
+                    <TBody>
                       {items.map((finding) => (
-                        <tr key={finding.id} className="align-top">
-                          <td className="px-4 py-2">
+                        <Tr key={finding.id}>
+                          <Td>
                             <Link id={`finding-title-${finding.id}`} href={`/deals/${dealId}/findings/${finding.id}`} className="font-medium text-indigo-ink hover:underline">
                               {finding.title}
                             </Link>
@@ -355,9 +359,9 @@ export default async function FindingsPage({
                                 <Badge variant="evidence">{list.fromDocumentReview}</Badge>
                               </Link>
                             ) : null}
-                          </td>
-                          <td className="px-4 py-2">{words.severities[finding.severity]}</td>
-                          <td className="px-4 py-2">
+                          </Td>
+                          <Td>{words.severities[finding.severity]}</Td>
+                          <Td>
                             <Fade as="span" key={finding.status}>
                               <Badge variant={statusVariant(finding.status)}>{words.statuses[finding.status]}</Badge>
                             </Fade>{' '}
@@ -366,26 +370,26 @@ export default async function FindingsPage({
                                 {list.filters.needsPricing}
                               </Badge>
                             ) : null}
-                          </td>
-                          <td className="px-4 py-2">
+                          </Td>
+                          <Td>
                             {finding.evidence.length === 0 ? (
                               <span className="text-muted-foreground">{list.needsEvidence}</span>
                             ) : (
                               <EvidenceCount finding={finding} dealId={dealId} t={t} />
                             )}
-                          </td>
-                          <td className="px-4 py-2">
+                          </Td>
+                          <Td>
                             <div className={finding.pricedRisk ? 'font-mono' : 'text-muted-foreground'}>{formatPricedRisk(finding.pricedRisk, t)}</div>
                             {finding.pricedRisk ? (
                               <div className="text-muted-foreground">
                                 {words.pricedRiskTypes[finding.pricedRisk.type]}
                               </div>
                             ) : null}
-                          </td>
-                        </tr>
+                          </Td>
+                        </Tr>
                       ))}
-                    </tbody>
-                  </table>
+                    </TBody>
+                  </DataTable>
                 </CardContent>
               </Card>
               ))}

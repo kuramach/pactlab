@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button, fill, ProviderButton } from '@pactlab/ui';
+import { Badge, Button, fill, ProviderButton, Notice } from '@pactlab/ui';
 import { documents } from '../../../../../messages/en/documents';
 import { useRouter } from 'next/navigation';
 import { readerDateTime, UTC_CLOCK, type ReaderClock } from '../../../../../lib/i18n/dates';
@@ -287,9 +287,7 @@ export function SourcesPanel({ dealId, sources, aiOn, justConnected = null, copy
       ) : null}
       {error ? <p className="text-xs text-red-700">{error}</p> : null}
       {progress ? (
-        <p role="status" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-          {progress}
-        </p>
+        <Notice>{progress}</Notice>
       ) : null}
 
       {rinse ? (
@@ -431,9 +429,7 @@ function ConnectForm({
             {copy.name}
             <input value={name} onChange={(event) => setName(event.target.value)} placeholder={seller ? copy.myDocuments : copy.dataRoom} aria-label={copy.nameAria} className="rounded-md border border-border bg-background px-2 py-1 text-sm text-foreground" />
           </label>
-          <p role="note" className={`rounded-md px-3 py-2 text-xs ${kind === 'google-drive' ? 'border border-amber-200 bg-amber-50 text-amber-950' : 'bg-muted text-foreground'}`}>
-            {kind === 'google-drive' ? copy.googleLimit : copy.onedriveReads}
-          </p>
+          <Notice tone={kind === 'google-drive' ? 'warning' : 'info'}>{kind === 'google-drive' ? copy.googleLimit : copy.onedriveReads}</Notice>
           <p className="text-xs text-muted-foreground">
             {seller ? copy.sellerVisible : ''}{copy.onlyReads}
           </p>

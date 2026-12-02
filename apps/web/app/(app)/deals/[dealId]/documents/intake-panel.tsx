@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button, fill } from '@pactlab/ui';
+import { Badge, Button, fill, Notice } from '@pactlab/ui';
 import { documents } from '../../../../../messages/en/documents';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -145,11 +145,9 @@ export function IntakePanel({
         ) : null}
 
         {intake.needsYou.length > 0 ? (
-          <section aria-labelledby="needs-you" className="flex flex-col gap-2 rounded-md border border-amber-300 bg-amber-50/60 p-3">
-            <h3 id="needs-you" className="font-semibold">
-              {fill(intake.needsYou.length === 1 ? copy.needsYouOne : copy.needsYouMany, { count: intake.needsYou.length })}
-            </h3>
-            <ul className="flex flex-col divide-y divide-amber-200">
+          <section aria-labelledby="needs-you" className="flex flex-col gap-2 rounded-md border border-border p-3">
+            <Notice tone="warning" title={<span id="needs-you">{fill(intake.needsYou.length === 1 ? copy.needsYouOne : copy.needsYouMany, { count: intake.needsYou.length })}</span>} />
+            <ul className="flex flex-col divide-y divide-border">
               {intake.needsYou.map((item) => (
                 <NeedsYouRow key={item.documentId} dealId={dealId} item={item} categories={intake.categories} writer={writer} copy={copy} />
               ))}

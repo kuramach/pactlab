@@ -1,5 +1,5 @@
 import type { ClosingChecklistItemView, ConfirmationFigureView, ConfirmationSourceView, ConfirmationView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, Notice } from '@pactlab/ui';
 import { ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { getI18n } from '../../../../../lib/i18n/server';
@@ -55,9 +55,9 @@ export default async function ConfirmationPage({ params, searchParams }: { param
         <CardContent className="flex flex-col gap-3 text-sm">
           <p>{view.run ? t.fill(c.header.lastRun, { when: when(view.run.runAt), name: view.run.runByName ?? '' }) : c.header.never}</p>
           {view.run?.stale ? (
-            <p role="status" className="w-fit rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-amber-950">
+            <Notice tone="warning" className="w-fit">
               {c.header.stale}
-            </p>
+            </Notice>
           ) : null}
           {view.run ? (
             <dl className="flex flex-wrap gap-4">

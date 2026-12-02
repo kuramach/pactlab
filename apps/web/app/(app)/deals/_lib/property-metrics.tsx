@@ -1,5 +1,5 @@
 import { expectedInputLabel, type ExpectedInputId } from '@pactlab/domain';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import Link from 'next/link';
 import { LineChart } from '../../_lib/charts';
 import { EN, type I18n } from '../../../../lib/i18n';
@@ -110,31 +110,31 @@ export function HistoryTable({ history, currency, t = EN }: { history: PackHisto
   return (
     <div className="flex flex-col gap-2 text-sm">
       <div className="overflow-x-auto" role="region" aria-label={c.yearsSideBySide} tabIndex={0}>
-        <table className="w-full min-w-max">
+        <DataTable className="min-w-max" label={t.fill(c.yearsIn, { currency })}>
           <caption className="text-left text-muted-foreground">{t.fill(c.yearsIn, { currency })}</caption>
-          <thead className="text-left text-muted-foreground">
-            <tr className="border-b border-border">
-              <th className="sticky left-0 bg-card py-1 pr-3 font-medium">{c.figure}</th>
+          <THead>
+            <Tr>
+              <Th className="sticky left-0 bg-card">{c.figure}</Th>
               {history.years.map((year) => (
-                <th key={year} className="py-1 pl-3 text-right font-medium">
+                <Th numeric key={year}>
                   {year}
-                </th>
+                </Th>
               ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
+            </Tr>
+          </THead>
+          <TBody>
             {history.rows.map((row) => (
-              <tr key={row.key}>
-                <td className="sticky left-0 whitespace-nowrap bg-card py-1 pr-3">{row.label}</td>
+              <Tr key={row.key}>
+                <Td className="sticky left-0 whitespace-nowrap bg-card">{row.label}</Td>
                 {row.values.map((value, index) => (
-                  <td key={history.years[index] ?? index} className="py-1 pl-3 text-right whitespace-nowrap" data-numeric>
+                  <Td numeric key={history.years[index] ?? index}>
                     {cell(row.unit, value, currency)}
-                  </td>
+                  </Td>
                 ))}
-              </tr>
+              </Tr>
             ))}
-          </tbody>
-        </table>
+          </TBody>
+        </DataTable>
       </div>
       {history.longRun && history.longRun.length > 0 ? <LongRunFigures figures={history.longRun} t={t} /> : null}
       <ul className="flex flex-col gap-0.5 text-xs text-muted-foreground">
@@ -155,7 +155,7 @@ export function HistoryTable({ history, currency, t = EN }: { history: PackHisto
 export function LongRunFigures({ figures, t = EN }: { figures: NonNullable<PackHistoryView['longRun']>; t?: I18n }) {
   return (
     <div className="flex flex-col gap-2">
-      <h4 className="text-sm font-semibold">{t.m.dealsHub.property.fullHistory}</h4>
+      <h4 className="text-body font-semibold">{t.m.dealsHub.property.fullHistory}</h4>
       <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {figures.map((figure) => (
           <div key={figure.key} className="flex flex-col gap-1 rounded-xl border border-foreground/10 p-3">

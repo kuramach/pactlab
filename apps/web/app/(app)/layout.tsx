@@ -1,5 +1,5 @@
 import type { BrandKitView } from '@pactlab/contracts';
-import { AppShell } from '@pactlab/ui';
+import { AppShell, Notice } from '@pactlab/ui';
 import type { Metadata } from 'next';
 import { cache, Suspense, type ReactNode } from 'react';
 import { redirect } from 'next/navigation';
@@ -71,11 +71,13 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       {css ? <style>{css}</style> : null}
       {/* A shared demo (T-113): say so, and that changes don't last. */}
       {session.kind === 'signed-in' && session.demo ? (
-        <aside aria-label={t.m.notices.demo.label} className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
-          <span className="font-semibold">{t.m.notices.demo.title}</span> {t.m.notices.demo.body}
-          <Suspense fallback={null}>
-            <DemoBlockedNotice message={t.m.notices.demo.blocked} />
-          </Suspense>
+        <aside aria-label={t.m.notices.demo.label} className="mb-4">
+          <Notice title={t.m.notices.demo.title}>
+            {t.m.notices.demo.body}
+            <Suspense fallback={null}>
+              <DemoBlockedNotice message={t.m.notices.demo.blocked} />
+            </Suspense>
+          </Notice>
         </aside>
       ) : null}
       {/* Right after an email sign-in: the one-time passkey offer (T-108). */}

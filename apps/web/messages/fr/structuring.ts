@@ -129,7 +129,8 @@ export const structuring: Localized<typeof source> = {
   advisors: {
     title: 'Sièges des conseils',
     description: 'Installez votre expert-comptable et votre avocat parmi les personnes de votre côté du pacte. Eux seuls confirment les étapes.',
-    empty: 'Aucun conseil installé pour l’instant.',
+    empty: 'Aucun conseil installé pour l’instant',
+    emptyNote: 'Une fois un expert-comptable ou un avocat installé, il confirme les étapes qui le concernent.',
     person: 'Personne',
     capacity: 'Siège',
     seat: 'Installer le conseil',

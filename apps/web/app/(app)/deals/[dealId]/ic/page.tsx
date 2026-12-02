@@ -1,5 +1,5 @@
 import type { IcStateView, IcView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, Notice } from '@pactlab/ui';
 import { Gavel } from 'lucide-react';
 import Link from 'next/link';
 import { getI18n } from '../../../../../lib/i18n/server';
@@ -54,8 +54,15 @@ export default async function IcPage({ params, searchParams }: { params: Promise
         </div>
       ) : null}
       {view.closingFlags.length > 0 ? (
-        <div role="status" className="flex flex-col gap-1 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
-          <strong>{t.plural(view.closingFlags.length, c.closingFlags.title)}</strong>
+        <Notice
+          tone="warning"
+          title={t.plural(view.closingFlags.length, c.closingFlags.title)}
+          action={
+            <Link className="underline" href={`/deals/${dealId}/confirmation`}>
+              {c.closingFlags.see}
+            </Link>
+          }
+        >
           <ul className="list-disc pl-5">
             {view.closingFlags.map((flag, index) => (
               <li key={`${flag.kind}:${index}`}>
@@ -65,10 +72,7 @@ export default async function IcPage({ params, searchParams }: { params: Promise
               </li>
             ))}
           </ul>
-          <Link className="w-fit underline" href={`/deals/${dealId}/confirmation`}>
-            {c.closingFlags.see}
-          </Link>
-        </div>
+        </Notice>
       ) : null}
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-start gap-3">
@@ -154,7 +158,7 @@ export default async function IcPage({ params, searchParams }: { params: Promise
           <CardDescription>{c.record.description}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4 text-sm">
-          {view.submissions.length === 0 ? <p className="text-muted-foreground">{c.record.none}</p> : null}
+          {view.submissions.length === 0 ? <EmptyState title={c.record.none} description={c.record.noneNote} /> : null}
           {view.submissions.map((submission) => (
             <div key={submission.id} className="rounded-lg border border-border p-3">
               <div className="flex flex-wrap items-center gap-2">

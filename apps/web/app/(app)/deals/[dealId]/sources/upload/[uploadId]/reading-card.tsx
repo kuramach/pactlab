@@ -81,7 +81,7 @@ export function ReadingCard({ facts, reading, onExplain, copy = sources.reading 
   }
   return (
     <section aria-labelledby="reading" className="flex flex-col gap-3 rounded-lg border border-sky-200 bg-sky-50/60 px-4 py-3 text-sm">
-      <h3 id="reading" className="text-base font-semibold">
+      <h3 id="reading" className="text-body font-semibold">
         {copy.heading}
       </h3>
       <ul className="flex list-disc flex-col gap-1 pl-5">

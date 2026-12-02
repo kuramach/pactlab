@@ -69,7 +69,8 @@ export const ic: Localized<typeof source> = {
   record: {
     title: 'Historique',
     description: 'Chaque dossier soumis au comité et ce qu’il a décidé. Rien ici n’est modifié par la suite.',
-    none: 'Aucun dossier soumis pour l’instant.',
+    none: 'Aucun dossier soumis pour l’instant',
+    noneNote: 'Chaque dossier soumis au comité est conservé ici avec sa décision.',
     pack: 'Dossier v{version}',
     submitted: 'soumis {when}',
     submittedBy: 'soumis {when} par {name}',

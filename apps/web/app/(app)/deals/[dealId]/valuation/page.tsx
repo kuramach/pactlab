@@ -1,4 +1,4 @@
-import { Badge, Button, buttonVariants, Card, CardContent, CardHeader, CardTitle, EmptyState, IconTile, Term, DateField } from '@pactlab/ui';
+import { Badge, Button, buttonVariants, Card, CardContent, CardHeader, CardTitle, EmptyState, IconTile, Term, DateField, DataTable, TBody, Tr, Td, THead, Th } from '@pactlab/ui';
 import { Handshake, Landmark, Wallet } from 'lucide-react';
 import { WaterfallChart } from '../../../_lib/charts';
 import Link from 'next/link';
@@ -47,16 +47,16 @@ function Bridge({ dealId, result, items, t }: { dealId: string; result: Valuatio
   const c = t.m.valuation.page;
   const hasItems = result.bridge.lines.some((line) => line.balanceSheetItemId);
   return (
-    <table className="w-full text-sm">
-      <tbody className="divide-y divide-border">
+    <DataTable label={c.scenario.bridge}>
+      <TBody>
         {result.bridge.lines
           // With cited items, typed amounts of zero are noise.
           .filter((line) => !(hasItems && ENTERED_BRIDGE_KINDS.has(line.kind) && /^-?0(\.0+)?$/.test(line.amount.amount)))
           .map((line, index) => {
             const item = line.balanceSheetItemId ? items.get(line.balanceSheetItemId) : undefined;
             return (
-          <tr key={`${line.kind}-${index}`} className={isSubtotal(line) ? 'font-medium' : ''}>
-            <td className="px-4 py-1.5">
+          <Tr key={`${line.kind}-${index}`} className={isSubtotal(line) ? 'font-medium' : ''}>
+            <Td>
               {line.balanceSheetItemId ? <span className="pl-3 text-muted-foreground">↳ </span> : null}
               {line.label}
               {line.balanceSheetItemId ? (
@@ -85,48 +85,48 @@ function Bridge({ dealId, result, items, t }: { dealId: string; result: Valuatio
                   </Link>
                 </>
               ) : null}
-            </td>
-            <td className="px-4 py-1.5 text-right font-mono">{formatMoney(line.amount)}</td>
-          </tr>
+            </Td>
+            <Td numeric className="font-mono">{formatMoney(line.amount)}</Td>
+          </Tr>
             );
           })}
-      </tbody>
-    </table>
+      </TBody>
+    </DataTable>
   );
 }
 
 function Sensitivity({ grid, t }: { grid: NonNullable<ValuationResultView['sensitivity']>; t: I18n }) {
   return (
-    <table className="text-sm">
+    <DataTable label={t.fill(t.m.valuation.page.sensitivityCaption, { rows: SENSITIVITY_LABELS[grid.rowVariable] ?? grid.rowVariable, columns: SENSITIVITY_LABELS[grid.columnVariable] ?? grid.columnVariable })}>
       <caption className="pb-2 text-left text-muted-foreground">
         {t.fill(t.m.valuation.page.sensitivityCaption, { rows: SENSITIVITY_LABELS[grid.rowVariable] ?? grid.rowVariable, columns: SENSITIVITY_LABELS[grid.columnVariable] ?? grid.columnVariable })}
       </caption>
-      <thead>
-        <tr>
-          <th />
+      <THead>
+        <Tr>
+          <Th />
           {grid.columns.map((column) => (
-            <th key={column} className="px-3 py-1 text-right font-medium">
+            <Th numeric key={column}>
               {axisValue(grid.columnVariable, column)}
-            </th>
+            </Th>
           ))}
-        </tr>
-      </thead>
-      <tbody>
+        </Tr>
+      </THead>
+      <TBody>
         {grid.rows.map((row, rowIndex) => (
-          <tr key={row}>
-            <th className="px-3 py-1 text-left font-medium">{axisValue(grid.rowVariable, row)}</th>
+          <Tr key={row}>
+            <Th>{axisValue(grid.rowVariable, row)}</Th>
             {grid.columns.map((column, columnIndex) => {
               const cell = grid.cells[rowIndex]?.[columnIndex] ?? null;
               return (
-                <td key={column} className="px-3 py-1 text-right font-mono">
+                <Td numeric key={column} className="font-mono">
                   {cell ? formatDecimal(cell.amount) : t.m.valuation.page.notAvailable}
-                </td>
+                </Td>
               );
             })}
-          </tr>
+          </Tr>
         ))}
-      </tbody>
-    </table>
+      </TBody>
+    </DataTable>
   );
 }
 
