@@ -14,6 +14,7 @@ import {
   LAW_PARTNER_EVIDENCE_TYPE,
   LAW_TRUST_RECONCILIATION_EVIDENCE_TYPE,
   PNL_LINE_EVIDENCE_TYPE,
+  STRUCTURE_ITEM_EVIDENCE_TYPE,
 } from '@pactlab/connectors';
 import { applyMapping, IMPORT_TARGET_DEFINITIONS, PACKS, parseCsv, suggestFields, type ImportMapping } from '@pactlab/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -24,9 +25,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
  * found with its citations; and trend findings cite rows from every year they state.
  */
 const SIGNALS: Readonly<Record<string, (key: string, proposal: { direction: number }) => readonly [string, string] | null>> = {
-  'law-structure-record': () => [LAW_ENTITY_ITEM_EVIDENCE_TYPE, 'structure-record'],
+  // One structure pattern (T-210c): the record and the MSA's term cite the shared register; the legacy entity-map
+  // outcomes (a pact that imported the map before) keep their own signals.
+  'law-structure-record': (key) => (key.startsWith('register:') ? [STRUCTURE_ITEM_EVIDENCE_TYPE, 'structure-record'] : [LAW_ENTITY_ITEM_EVIDENCE_TYPE, 'structure-record']),
+  'structure-across-the-line': () => [STRUCTURE_ITEM_EVIDENCE_TYPE, 'across-the-line'],
+  'structure-fee-basis': () => [STRUCTURE_ITEM_EVIDENCE_TYPE, 'fee-basis'],
+  'structure-evidence-gaps': () => [STRUCTURE_ITEM_EVIDENCE_TYPE, 'structure-gap'],
   'law-structure-leakage': () => [LAW_ENTITY_ITEM_EVIDENCE_TYPE, 'practice-on-mso-side'],
-  'law-msa-terms': (key) => [LAW_ENTITY_ITEM_EVIDENCE_TYPE, key.startsWith('fee:') ? 'msa-fee-on-legal-fees' : 'msa-terminable'],
+  'law-msa-terms': (key) => (key.startsWith('fee:') ? [LAW_ENTITY_ITEM_EVIDENCE_TYPE, 'msa-fee-on-legal-fees'] : [STRUCTURE_ITEM_EVIDENCE_TYPE, 'msa-terminable']),
   'law-realization-trend': () => [LAW_BILLING_MONTH_EVIDENCE_TYPE, 'realization-falling'],
   'law-collection-trend': () => [LAW_BILLING_MONTH_EVIDENCE_TYPE, 'driver-trend'],
   'law-ageing-drift': () => [LAW_AGEING_BAND_EVIDENCE_TYPE, 'ageing-drift'],
@@ -45,7 +51,7 @@ const SIGNALS: Readonly<Record<string, (key: string, proposal: { direction: numb
   'law-recent-run': () => [PNL_LINE_EVIDENCE_TYPE, 'recent-run'],
 };
 
-describe('law firm rules over the demo firm (T-209)', () => {
+describe('law firm rules over the demo firm (T-209, T-210c)', () => {
   let out = '';
   let evidence: PackRuleEvidence[] = [];
   let pages: PackRulePage[] = [];
@@ -99,8 +105,9 @@ describe('law firm rules over the demo firm (T-209)', () => {
     for (const rule of LAW_RULES) expect(SIGNALS[rule.id], rule.id).toBeDefined();
     // Every rule family the brief names is exercised by the demo firm.
     for (const outcome of [
-      'law-structure-leakage:practice-on-mso-side',
-      'law-msa-terms:msa-fee-on-legal-fees',
+      'law-structure-record:structure-record',
+      'structure-across-the-line:across-the-line',
+      'structure-fee-basis:fee-basis',
       'law-realization-trend:realization-falling',
       'law-fee-mix:fee-mix',
       'law-panel-concentration:panel-concentration',
@@ -145,8 +152,14 @@ describe('law firm rules over the demo firm (T-209)', () => {
     expect(trust?.description).toContain('Not a clean pass');
     expect(trust?.evidenceIds).toHaveLength(3);
 
-    // The Arizona office's fees on the MSO side draw nothing: Arizona licenses the structure.
-    expect(found.filter((proposal) => proposal.rule === 'law-structure-leakage').map((proposal) => proposal.key)).toEqual(['Contract litigation attorneys - Los Angeles:lawyer_staff']);
+    // The structure drafts through the shared register, cited by both registers (T-210c): the Arizona office's fees on
+    // the MSO side draw nothing, because counsel's regime says Arizona permits it; the legacy map rules draft nothing.
+    const across = found.filter((proposal) => proposal.rule === 'structure-across-the-line');
+    expect(across.map((proposal) => proposal.key)).toEqual(['ca:S-009']);
+    const regimeRows = evidence.filter((row) => row.evidenceType === 'structure.regime');
+    expect(across[0]?.evidenceIds).toContain(regimeRows.find((row) => row.canonical['state'] === 'CA')?.id);
+    expect(found.find((proposal) => proposal.rule === 'structure-fee-basis')?.severity).toBe('HIGH');
+    expect(found.filter((proposal) => proposal.rule === 'law-structure-leakage' || proposal.key.startsWith('fee:'))).toEqual([]);
     // Quotes are exact sentences of the pages, so the citation check can verify them.
     for (const proposal of found) for (const quote of proposal.quotes ?? []) expect(pages.some((page) => page.documentId === quote.documentId && page.text.replace(/\s+/g, ' ').includes(quote.quote))).toBe(true);
   });
@@ -157,8 +170,8 @@ describe('law firm rules over the demo firm (T-209)', () => {
     expect(Number(value('top_two_originators_share'))).toBeGreaterThan(0.5);
     expect(value('trust_months_unreconciled')).toBe('3');
     expect(value('open_adverse_conflicts')).toBe('1');
-    expect(value('practice_items_on_mso')).toBe('1');
-    expect(value('standard_regime_offices')).toBe('2');
+    expect(value('structure_items_across_the_line')).toBe('1');
+    expect(value('offices_lay_ownership_barred')).toBe('2');
     expect(report.history?.years.slice(-4)).toEqual(['FY2022', 'FY2023', 'FY2024', 'FY2025']);
   });
 });

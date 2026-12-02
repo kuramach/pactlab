@@ -4,6 +4,7 @@ import { monthName } from '../common';
 import { packHistory, withHistory } from '../history';
 import type { PackMetric, PackMetricsInput, PackMetricsReport } from '../metrics-types';
 import { PNL_LINE } from '../pnl-trend';
+import { itemsAcrossTheLine, ownershipRegimes, regimeFor, STRUCTURE_ITEM, STRUCTURE_REGIME } from '../structure';
 import { LAW_HISTORY, ORIGINATION_TOP_TWO_SHARE } from './rules';
 import {
   ageingByYear,
@@ -17,6 +18,7 @@ import {
   LAW_PRACTICE_VERSION,
   LAW_TRUST_RECONCILIATION,
   offices,
+  onSharedRegister,
   sharesBy,
   structureLeaks,
   sumOf,
@@ -32,8 +34,9 @@ const ratio = (value: Decimal) => value.toFixed(4);
 /**
  * The law firm pack's figures (T-209): fees, realization and collection over the trailing twelve months; the
  * contingency share; the largest carrier panel's share and the top two originators' share; unbilled WIP over 90
- * days; offices under the standard prohibition and practice items on the MSO's side; open adverse conflicts; trust
- * months not reconciled. Five years of fees, realization and collection beside the P&L, each with its coverage.
+ * days; offices in states where counsel's regime bars lay ownership and items the MSO holds that it reserves to the
+ * practice (on a pact still on the law pack's own map, T-210c: offices under the standard prohibition and practice
+ * items on the MSO's side); open adverse conflicts; trust months not reconciled. Five years of fees, realization and collection beside the P&L, each with its coverage.
  */
 export function lawMetrics(input: PackMetricsInput): PackMetricsReport {
   const rows = billingRows(input.evidence);
@@ -83,22 +86,27 @@ export function lawMetrics(input: PackMetricsInput): PackMetricsReport {
       sourceCount: wip?.rows.length ?? 0,
       ...(wip && wip.total.gt(0) ? { value: ratio(wip.over90.div(wip.total)) } : { value: null, unavailableReason: 'Import the WIP and receivables ageing.', needs: ['LAW_AGEING'] }),
     },
-    {
-      key: 'standard_regime_offices',
-      label: 'Offices under the standard prohibition',
-      unit: 'COUNT',
-      formula: 'Offices whose state keeps practice ownership and legal fees with lawyers (all but Arizona and Utah), from the office register',
-      sourceCount: register.length,
-      ...(register.length ? { value: String(register.filter((office) => office.regime === 'STANDARD').length) } : { value: null, unavailableReason: 'Import the office register.', needs: ['LAW_OFFICES'] }),
-    },
-    {
-      key: 'practice_items_on_mso',
-      label: 'Practice items on the MSO\'s side',
-      unit: 'COUNT',
-      formula: 'Legal fees, lawyers, client trust accounts and client files the two-entity map puts with the MSO where an office is under the standard prohibition',
-      sourceCount: entityRows.length,
-      ...(entityRows.length ? { value: String(structureLeaks(input.evidence).length) } : { value: null, unavailableReason: 'Import the two-entity map.', needs: ['LAW_ENTITY_MAP'] }),
-    },
+    // A pact still on the law pack's own map reads it until the structure register is imported (T-210c, legacy).
+    ...(entityRows.length && !onSharedRegister(input.evidence)
+      ? [
+          {
+            key: 'standard_regime_offices',
+            label: 'Offices under the standard prohibition',
+            unit: 'COUNT',
+            formula: 'Offices whose state keeps practice ownership and legal fees with lawyers (all but Arizona and Utah), from the office register',
+            sourceCount: register.length,
+            ...(register.length ? { value: String(register.filter((office) => office.regime === 'STANDARD').length) } : { value: null, unavailableReason: 'Import the office register.', needs: ['LAW_OFFICES'] }),
+          } satisfies PackMetric,
+          {
+            key: 'practice_items_on_mso',
+            label: 'Practice items on the MSO\'s side',
+            unit: 'COUNT',
+            formula: 'Legal fees, lawyers, client trust accounts and client files the two-entity map puts with the MSO where an office is under the standard prohibition',
+            sourceCount: entityRows.length,
+            value: String(structureLeaks(input.evidence).length),
+          } satisfies PackMetric,
+        ]
+      : structureMetrics(input)),
     {
       key: 'open_adverse_conflicts',
       label: 'Open matters adverse to platform clients',
@@ -127,9 +135,45 @@ export function lawMetrics(input: PackMetricsInput): PackMetricsReport {
   };
 }
 
+/**
+ * The structure figures on the shared register (T-210c): offices whose state counsel's regime register records lay
+ * ownership as prohibited or restricted, and items the MSO holds that the regime reserves to the practice.
+ */
+function structureMetrics(input: PackMetricsInput): PackMetric[] {
+  const register = offices(input.evidence);
+  const regimes = ownershipRegimes(input.evidence);
+  const itemRows = input.evidence.filter((row) => row.evidenceType === STRUCTURE_ITEM);
+  const barred = register.filter((office) => {
+    const regime = regimeFor(regimes, office.state);
+    return regime?.layOwnership === 'PROHIBITED' || regime?.layOwnership === 'RESTRICTED';
+  });
+  return [
+    {
+      key: 'offices_lay_ownership_barred',
+      label: 'Offices where lay ownership is barred',
+      unit: 'COUNT',
+      formula: 'Offices in a state whose ownership regime, as counsel states it, prohibits or restricts lay ownership of the practice',
+      sourceCount: register.length + regimes.size,
+      ...(register.length && regimes.size
+        ? { value: String(barred.length) }
+        : { value: null, unavailableReason: 'Import the office register and the ownership regime by state.', needs: [...(register.length ? [] : ['LAW_OFFICES']), ...(regimes.size ? [] : ['STRUCTURE_OWNERSHIP_REGIME'])] }),
+    },
+    {
+      key: 'structure_items_across_the_line',
+      label: 'Items the MSO holds that belong with the practice',
+      unit: 'COUNT',
+      formula: 'Structure register items held by the MSO whose kind the state\'s ownership regime, as counsel states it, reserves to the lawyer-owned practice',
+      sourceCount: itemRows.length,
+      ...(itemRows.length && regimes.size
+        ? { value: String(itemsAcrossTheLine(input.evidence).length) }
+        : { value: null, unavailableReason: 'Import the structure register and the ownership regime by state.', needs: [...(itemRows.length ? [] : ['STRUCTURE_REGISTER']), ...(regimes.size ? [] : ['STRUCTURE_OWNERSHIP_REGIME'])] }),
+    },
+  ];
+}
+
 export const LAW_METRICS_CALCULATOR: MetricCalculator<PackMetricsInput, PackMetricsReport> = {
   id: 'law-practice',
   version: LAW_PRACTICE_VERSION,
-  evidenceTypes: [LAW_BILLING_MONTH, LAW_AGEING_BAND, LAW_OFFICE, LAW_ENTITY_ITEM, LAW_PARTNER, LAW_CONFLICT_HIT, LAW_TRUST_RECONCILIATION, PNL_LINE],
+  evidenceTypes: [LAW_BILLING_MONTH, LAW_AGEING_BAND, LAW_OFFICE, STRUCTURE_ITEM, STRUCTURE_REGIME, LAW_ENTITY_ITEM, LAW_PARTNER, LAW_CONFLICT_HIT, LAW_TRUST_RECONCILIATION, PNL_LINE],
   compute: lawMetrics,
 };

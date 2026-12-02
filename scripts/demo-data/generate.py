@@ -464,7 +464,8 @@ PACK_IMPORTS = {
     'music-rights': {'works-register': 'Works register', 'writer-splits': 'Writer splits', 'chain-of-title': 'Chain of title', 'royalty-statements': 'Royalty statements'},
     'energy-generation': {'plant-register': 'Plant register', 'interest-register': 'Interest register', 'lease-schedule': 'Lease schedule', 'production-history': 'Production history', 'liability-schedule': 'Liability schedule'},
     'startup-spv': {'cap-table': 'Cap table', 'monthly-financials': 'Monthly financials'},
-    'law-firm': {'office-register': 'Office register', 'entity-map': 'Two-entity map (MSO and practice)', 'matter-billing': 'Fees by client and originator',
+    'law-firm': {'office-register': 'Office register', 'ownership-regime': 'Ownership regime by state', 'structure-register': 'Structure register (management and licensed entities)',
+                 'matter-billing': 'Fees by client and originator',
                  'wip-ar-ageing': 'WIP, unbilled and receivables ageing', 'panel-rates': 'Carrier panel rates', 'partner-register': 'Partner register',
                  'conflicts-check': 'Conflicts check', 'trust-reconciliations': 'Trust account reconciliations'},
 }
@@ -3801,8 +3802,9 @@ Filed with the SEC on 2 October 2026.
 def law_firm(ds):
     """A mid-size insurance-defence firm (T-209). Planted: (a) fees growing every year while realization falls every year,
     (b) the top two originators over half of originations, both over 60, held only by non-competes, (c) three trust
-    account months not reconciled. Also exercised: a practice item on the MSO's side, the MSA fee set as a share of legal
-    fees, a carrier panel at a third of fees, panel rates flat and cut, an open adverse conflict, no malpractice tail and
+    account months not reconciled. Also exercised, on the shared structure register read against counsel's regime
+    register (T-210c): a lawyer staff group on the MSO's side in California, the MSA fee set as a share of collected legal
+    fees where fee splitting is prohibited, a carrier panel at a third of fees, panel rates flat and cut, an open adverse conflict, no malpractice tail and
     a partner's public reprimand."""
     ds.kind, ds.kind_label = 'matter', 'client'
     ds.summary = (f'{ds.company} is the management company of a 130-lawyer insurance-defence practice with offices in Arizona, California and Utah. '
@@ -3851,27 +3853,38 @@ def law_firm(ds):
     o1, o2 = share_of(lambda r: r[3] == 'O-01'), share_of(lambda r: r[3] == 'O-02')
     granite = share_of(lambda r: r[1].startswith('Granite'))
 
-    # The offices and the regime each state sets: Arizona's alternative business structures, Utah's sandbox, California's standard prohibition.
+    # The offices, their states and lawyers. Each state's rules come from counsel's regime register below, never from the state code.
     ds.ext('office-register', ['office', 'state', 'lawyers', 'annual_fees'], [
         ['Los Angeles', 'CA', 58, f'{q(total * D("0.44")):.2f}'], ['Phoenix', 'AZ', 34, f'{q(total * D("0.26")):.2f}'],
         ['Sacramento', 'CA', 22, f'{q(total * D("0.17")):.2f}'], ['Salt Lake City', 'UT', 16, f'{q(total * D("0.13")):.2f}'],
     ], 'The four offices, their states and lawyers (a count)')
+    # One structure pattern (T-210c): counsel's memo states each state's regime (California's version of ABA Model Rule
+    # 5.4, Arizona's alternative business structures, Utah's regulatory sandbox, as the pack recorded them for counsel to
+    # confirm); the structure register says which entity holds what, per state.
+    ds.ext('ownership-regime', ['state', 'regulator', 'lay_ownership', 'licensed_only', 'fee_splitting', 'source'], [
+        ['AZ', 'Arizona Supreme Court (alternative business structures)', 'permitted', '', 'permitted', 'Ownership regime memo §2.2 (synthetic)'],
+        ['CA', 'State Bar of California', 'prohibited', 'ownership; legal_fees; lawyer_staff; client_trust_account; client_files', 'prohibited', 'Ownership regime memo §2.1 (synthetic)'],
+        ['UT', 'Utah Supreme Court (regulatory sandbox)', 'permitted', '', 'permitted', 'Ownership regime memo §2.3 (synthetic)'],
+    ], "Ownership regime by state, as counsel's memo states it: lay ownership, what only the lawyer-owned practice may hold, fee splitting")
     mfee = q(total * D('0.32') * COLL['2026'])
-    ds.ext('entity-map', ['item', 'kind', 'entity', 'office', 'annual_amount', 'headcount'], [
-        ['Legal fee revenue - Los Angeles', 'legal_fees', 'PC', 'Los Angeles', f'{q(total * D("0.44")):.2f}', ''],
-        ['Legal fee revenue - Sacramento', 'legal_fees', 'PC', 'Sacramento', f'{q(total * D("0.17")):.2f}', ''],
-        ['Legal fee revenue - Phoenix', 'legal_fees', 'MSO', 'Phoenix', f'{q(total * D("0.26")):.2f}', ''],
-        ['Legal fee revenue - Salt Lake City', 'legal_fees', 'PC', 'Salt Lake City', f'{q(total * D("0.13")):.2f}', ''],
-        ['Partners and associate attorneys', 'lawyer_staff', 'PC', '', '', '124'],
-        ['Contract litigation attorneys - Los Angeles', 'lawyer_staff', 'MSO', 'Los Angeles', '', '6'],
-        ['Paralegals and legal assistants', 'nonlawyer_staff', 'MSO', '', '', '41'],
-        ['Finance, IT and HR staff', 'nonlawyer_staff', 'MSO', '', '', '18'],
-        ['Client trust account IOLTA-1', 'client_trust_account', 'PC', '', '', ''],
-        ['Client files', 'client_files', 'PC', '', '', ''],
-        ['Office leases', 'lease', 'MSO', '', f'{ds.amt(1450000):.2f}', ''],
-        ['Practice-management and billing system', 'technology', 'MSO', '', f'{ds.amt(380000):.2f}', ''],
-        ['Management fee under the MSA', 'management_fee', 'PC', '', f'{mfee:.2f}', ''],
-    ], 'Which items sit in the MSO and which in the lawyer-owned practice (PC); staff as counts by role')
+    ds.ext('structure-register', ['item_ref', 'item', 'kind', 'held_by', 'state', 'fee_basis', 'term_ends_on', 'annual_amount', 'headcount', 'notes'], [
+        ['S-001', 'Ownership of the practice', 'ownership', 'licensed', 'CA', '', '', '', '', 'Marlowe Ashby Law Corporation, owned by its lawyer shareholders'],
+        ['S-002', 'Legal fee revenue - Los Angeles', 'legal_fees', 'licensed', 'CA', '', '', f'{q(total * D("0.44")):.2f}', '', ''],
+        ['S-003', 'Legal fee revenue - Sacramento', 'legal_fees', 'licensed', 'CA', '', '', f'{q(total * D("0.17")):.2f}', '', ''],
+        ['S-004', 'Legal fee revenue - Phoenix', 'legal_fees', 'management', 'AZ', '', '', f'{q(total * D("0.26")):.2f}', '', 'Billed by the MSO under its alternative business structure licence'],
+        ['S-005', 'Legal fee revenue - Salt Lake City', 'legal_fees', 'licensed', 'UT', '', '', f'{q(total * D("0.13")):.2f}', '', ''],
+        ['S-006', 'Partners and associate attorneys - California', 'lawyer_staff', 'licensed', 'CA', '', '', '', '74', 'Los Angeles and Sacramento'],
+        ['S-007', 'Partners and associate attorneys - Phoenix', 'lawyer_staff', 'licensed', 'AZ', '', '', '', '34', ''],
+        ['S-008', 'Partners and associate attorneys - Salt Lake City', 'lawyer_staff', 'licensed', 'UT', '', '', '', '16', ''],
+        ['S-009', 'Contract litigation attorneys - Los Angeles', 'lawyer_staff', 'management', 'CA', '', '', '', '6', 'Engaged by the MSO'],
+        ['S-010', 'Paralegals and legal assistants', 'nonlawyer_staff', 'management', 'CA', '', '', '', '41', 'Employed by the MSO for all four offices'],
+        ['S-011', 'Finance, IT and HR staff', 'nonlawyer_staff', 'management', 'CA', '', '', '', '18', 'Employed by the MSO for all four offices'],
+        ['S-012', 'Client trust account IOLTA-1', 'client_trust_account', 'licensed', 'CA', '', '', '', '', ''],
+        ['S-013', 'Client files', 'client_files', 'licensed', 'CA', '', '', '', '', ''],
+        ['S-014', 'Office leases', 'lease', 'management', 'CA', '', '', f'{ds.amt(1450000):.2f}', '', 'All four offices'],
+        ['S-015', 'Practice-management and billing system', 'technology', 'management', 'CA', '', '', f'{ds.amt(380000):.2f}', '', ''],
+        ['S-016', 'Management services agreement', 'services_agreement', 'management', 'CA', 'percent_of_collections', '', f'{mfee:.2f}', '', 'MSA §4.1: 32% of collected legal fees'],
+    ], 'Structure register: which entity, the MSO or the lawyer-owned practice, holds each item, per state; staff as counts, never names')
 
     # Year-end ageing: steady, nothing drifts.
     ageing = []
@@ -3954,6 +3967,13 @@ Management services agreement between {ds.company} (the Manager) and Marlowe Ash
 9.1 Term. The initial term is twenty years from the closing date.
 9.2 Termination. Either party may terminate this agreement only for material breach not cured within ninety days of notice.
 """, 'Management services agreement between the MSO and the lawyer-owned practice')
+    ds.doc('04-ownership-regime-memo', f"""
+Memorandum from counsel on the ownership of {ds.company}'s practice in each state where it has an office (synthetic demo data).
+
+§2.1 California: only lawyers may own the practice or share its legal fees. Legal fees, lawyers, client trust accounts and client files must stay with the lawyer-owned practice.
+§2.2 Arizona: an alternative business structure licensed by the Arizona Supreme Court may be owned by nonlawyers and share legal fees.
+§2.3 Utah: an entity the Utah Supreme Court's regulatory sandbox authorizes may be owned by nonlawyers and share legal fees.
+""", "Counsel's memo on who may own the practice, what it must hold and fee splitting in each state (the ownership regime register's source)")
     ds.doc('03-professional-liability-policy', f"""
 Lawyers professional liability policy — declarations (synthetic)
 
@@ -3961,9 +3981,9 @@ Named insured: Marlowe Ashby Law Corporation. Policy period: 1 January 2026 to 1
 This policy is written on a claims-made and reported basis, with a limit of {money(c, ds.amt(20000000))} for each claim and in the aggregate.
 """, 'Malpractice (professional liability) policy declarations')
     ds.findings = [
-        ('Two-entity structure: what sits with the MSO and what with the practice', '`entity-map.csv` and `office-register.csv` — four offices: Los Angeles and Sacramento (CA, standard prohibition), Phoenix (AZ, alternative business structure) and Salt Lake City (UT, regulatory sandbox).'),
-        ('Practice economics on the MSO\'s side: Contract litigation attorneys - Los Angeles', '`entity-map.csv` puts six lawyers with the MSO in a California office. Phoenix\'s fees sit with the MSO too, and draw no finding: Arizona licenses the structure.'),
-        ('MSA fee set as a share of the practice\'s fees (32%)', '`documents/02-management-services-agreement.pdf` page 2, clause 4.1, read against the two California offices.'),
+        ('Two-entity structure: what sits with the MSO and what with the practice', '`structure-register.csv`, `office-register.csv` and `ownership-regime.csv` — each side\'s items with their headcounts and annual amounts, the four offices and their lawyers, and each state\'s regime as counsel\'s memo states it.'),
+        ('1 item the services company holds in CA must sit with the licensed practice', '`structure-register.csv` puts six contract attorneys (S-009) with the MSO in California, where `ownership-regime.csv` reserves lawyer staff to the practice. Phoenix\'s fees sit with the MSO too, and draw no finding: counsel\'s memo says Arizona permits it.'),
+        ('The services agreement’s fee is a share of the practice’s collections, where fee splitting is prohibited', '`structure-register.csv` (S-016, MSA §4.1: 32% of collected legal fees) read against California\'s regime in `ownership-regime.csv`.'),
         ('Revenue growing while realization falls, FY2022–FY2025', f'`matter-billing.csv` — realization {", ".join(f"FY{y} {pct(real[y])}" for y in years)} while fees billed grew every year ({", ".join(f"FY{y} {money(c, rev[y])}" for y in years)}).'),
         ('Fee mix, twelve months to 2026-09', '`matter-billing.csv` — hourly, flat, contingency and subscription fees, each with its risk read.'),
         (f'One carrier panel is {pct(granite)} of fees: Granite Mutual Insurance (synthetic)', '`matter-billing.csv`, panel work over the twelve months to September 2026.'),
@@ -3980,7 +4000,7 @@ This policy is written on a claims-made and reported basis, with a limit of {mon
         ('Gross margin and Operating margin down across 2022–2025', f'`pnl.csv` — gross margin {pct(gm("2022"))} to {pct(gm("2025"))}, operating margin {pct(om("2022"))} to {pct(om("2025"))}: attorney cost follows the hours worked while each hour bills for less.'),
     ]
     ds.notes = ['Originators and partners are pseudonymous references (O-01 …), never names, bar numbers or pay; no person is assessed.',
-                'The ownership regime of each office is read from its state as the pack records it (Arizona\'s alternative business structures, Utah\'s sandbox, the standard prohibition elsewhere); whether the structure complies is for counsel.',
+                'The structure is read against counsel\'s regime register (`ownership-regime.csv`, from `documents/04-ownership-regime-memo.pdf`); Pactlab never decides what a state\'s law is, and a state with no regime row is asked for. The regimes here are invented for the demo; whether the structure complies is for counsel.',
                 'The offices are in US states in every currency folder; amounts are scaled to the folder\'s currency.',
                 '`matter-billing.csv` runs January 2022 to September 2026, so FY2022–FY2025 are complete years; fees tie to the P&L year by year.']
 

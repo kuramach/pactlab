@@ -16,7 +16,8 @@ const lineKind = (account: string) => (/revenue/i.test(account) ? 'REVENUE' : /^
 
 /**
  * T-209 acceptance: pactlab-demo-data/law-firm/<CURRENCY> (Marlowe Ashby, a fictional insurance-defence firm) loaded
- * into a fresh LAW_FIRM pact through the real APIs — billing, the eight law extracts, the four-year P&L and every
+ * into a fresh LAW_FIRM pact through the real APIs — billing, the law extracts and the shared structure register and
+ * ownership regime (T-210c), the four-year P&L and every
  * document — surfaces the README's findings as cited drafts, among them the three planted defects: (a) fees growing
  * while realization falls every year, each year's rows cited; (b) the top two originators over half the work, both
  * over 60, held only by non-competes; (c) a trust account reconciliation gap, a noted gap and not a clean pass.
@@ -72,10 +73,16 @@ describe.each(ACCEPTANCE_CURRENCIES)('law firm pack acceptance (%s)', { timeout:
     expect(trust).toMatchObject({ domain: 'REGULATORY', direction: 0 });
     expect(trust?.description).toContain('Not a clean pass');
 
-    // Structure, MSA and malpractice findings cite the stored pages.
-    expect(byTitle["MSA fee set as a share of the practice's fees (32%)"]?.evidence.find((link) => link.documentCitation)?.documentCitation?.quote).toMatch(/32% of the Practice.s\s+collected legal fees/);
+    // The structure drafts through the shared register (T-210c), each finding citing the register and counsel's regime.
+    const across = byTitle['1 item the services company holds in CA must sit with the licensed practice'];
+    expect(across).toMatchObject({ domain: 'LEGAL', direction: -1 });
+    expect(across?.evidence.filter((link) => link.evidenceItemId).length).toBe(2);
+    const fee = byTitle['The services agreement’s fee is a share of the practice’s collections, where fee splitting is prohibited'];
+    expect(fee).toMatchObject({ domain: 'LEGAL', direction: -1 });
+    expect(fee?.description).toContain('Ownership regime memo §2.1 (synthetic)');
+    expect(byTitle['Two-entity structure: what sits with the MSO and what with the practice']?.description).toContain('lawyer staff (1; 6 people)');
+    // The malpractice finding cites the stored page.
     expect(byTitle['Claims-made malpractice policy with no tail on file']?.evidence.find((link) => link.documentCitation)?.documentCitation?.quote).toMatch(/claims-made/);
-    expect(byTitle["Practice economics on the MSO's side: Contract litigation attorneys - Los Angeles"]).toMatchObject({ domain: 'LEGAL', direction: -1 });
   });
 
   it('the pack figures read the trailing year and every P&L year with its coverage', async () => {

@@ -21,11 +21,13 @@ describe('pack registry', () => {
     expect(law.slug).toBe('law-firm');
     expect(law.built).toBe(true);
     expect(law.metricCalculator).toBe('law-practice');
-    expect(law.importTargets).toEqual(['BILLING_INVOICE_LINE', 'LAW_OFFICES', 'LAW_ENTITY_MAP', 'LAW_MATTER_BILLING', 'LAW_AGEING', 'LAW_PANEL_RATES', 'LAW_PARTNERS', 'LAW_CONFLICTS', 'LAW_TRUST_RECONCILIATIONS']);
-    expect(law.documentCategories).toEqual(['MANAGEMENT_SERVICES_AGREEMENT', 'MALPRACTICE_POLICY', 'BAR_STANDING_RECORD']);
+    // One two-entity structure pattern (T-210c): the shared register and counsel's regime, not the law pack's own map.
+    expect(law.importTargets).toEqual(['BILLING_INVOICE_LINE', 'LAW_OFFICES', 'STRUCTURE_OWNERSHIP_REGIME', 'STRUCTURE_REGISTER', 'LAW_MATTER_BILLING', 'LAW_AGEING', 'LAW_PANEL_RATES', 'LAW_PARTNERS', 'LAW_CONFLICTS', 'LAW_TRUST_RECONCILIATIONS']);
+    for (const id of ['structure-across-the-line', 'structure-fee-basis', 'structure-evidence-gaps']) expect(law.findingRules).toContain(id);
+    expect(law.documentCategories).toEqual(['MANAGEMENT_SERVICES_AGREEMENT', 'MALPRACTICE_POLICY', 'BAR_STANDING_RECORD', 'OWNERSHIP_MEMO']);
     for (const id of ['law-structure-leakage', 'law-realization-trend', 'law-rainmaker-retention', 'law-conflicts', 'law-trust-reconciliation', 'law-pnl-trend']) expect(law.findingRules).toContain(id);
     // Partners and originators are pseudonymous; every law extract refuses people columns (rule 7).
-    for (const target of law.importTargets.filter((entry) => entry.startsWith('LAW_'))) expect(IMPORT_TARGET_DEFINITIONS[target].refusesPeopleColumns, target).toBe(true);
+    for (const target of law.importTargets.filter((entry) => entry.startsWith('LAW_') || entry.startsWith('STRUCTURE_'))) expect(IMPORT_TARGET_DEFINITIONS[target].refusesPeopleColumns, target).toBe(true);
     expect(IMPORT_TARGET_DEFINITIONS.LAW_PARTNERS.people).toBe('PSEUDONYMOUS');
   });
 

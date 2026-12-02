@@ -534,16 +534,21 @@ export const PACKS: Readonly<Record<PackId, PackDefinition>> = {
     documentCategories: ['ROUND_SUMMARY', 'CONVERTIBLE_INSTRUMENT', 'SPV_OPERATING_AGREEMENT', 'SPV_INVESTOR_SUMMARY', 'SIDE_LETTER', 'FORM_D'],
   },
   // A law practice bought by a PE-backed platform (T-209, ADR 0081). Most states bar nonlawyer ownership, so the deal
-  // runs through an MSO beside a lawyer-owned practice: the pack maps both entities and the regime of every office's
-  // state, reads realization, collection, fee mix and carrier panels by year, who originates the work and what
+  // runs through an MSO beside a lawyer-owned practice: the pack reads the shared two-entity structure register against
+  // counsel's ownership regime for every state (T-210c, ADR 0082), reads realization, collection, fee mix and carrier panels by year, who originates the work and what
   // retains them, the conflicts check against the platform's clients, and the trust account, malpractice and bar
   // records. Not released yet: preview environments only.
   LAW_FIRM: {
     ...pack('LAW_FIRM', 'law-firm', 'services', true),
-    importTargets: ['BILLING_INVOICE_LINE', 'LAW_OFFICES', 'LAW_ENTITY_MAP', 'LAW_MATTER_BILLING', 'LAW_AGEING', 'LAW_PANEL_RATES', 'LAW_PARTNERS', 'LAW_CONFLICTS', 'LAW_TRUST_RECONCILIATIONS'],
+    // The ownership regime before the structure register, which is read against it. LAW_ENTITY_MAP is no longer
+    // offered (T-210c): pacts that imported it keep reading it until the structure register is imported.
+    importTargets: ['BILLING_INVOICE_LINE', 'LAW_OFFICES', 'STRUCTURE_OWNERSHIP_REGIME', 'STRUCTURE_REGISTER', 'LAW_MATTER_BILLING', 'LAW_AGEING', 'LAW_PANEL_RATES', 'LAW_PARTNERS', 'LAW_CONFLICTS', 'LAW_TRUST_RECONCILIATIONS'],
     metricCalculator: 'law-practice',
     findingRules: [
       'law-structure-record',
+      'structure-across-the-line',
+      'structure-fee-basis',
+      'structure-evidence-gaps',
       'law-structure-leakage',
       'law-msa-terms',
       'law-realization-trend',
@@ -563,7 +568,7 @@ export const PACKS: Readonly<Record<PackId, PackDefinition>> = {
       'law-pnl-expense-outpacing',
       'law-recent-run',
     ],
-    documentCategories: ['MANAGEMENT_SERVICES_AGREEMENT', 'MALPRACTICE_POLICY', 'BAR_STANDING_RECORD'],
+    documentCategories: ['MANAGEMENT_SERVICES_AGREEMENT', 'MALPRACTICE_POLICY', 'BAR_STANDING_RECORD', 'OWNERSHIP_MEMO'],
     // The practice's earnings on DCF; a revenue multiple beside it.
     valuationMethods: ['DCF', 'ARR_MULTIPLE'],
   },
