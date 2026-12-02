@@ -69,7 +69,7 @@ function Compare({ dealId, view, writer, t }: { dealId: string; view: PricingVie
                     {column.personaLabel}
                   </span>
                   <span className="block text-xs font-normal text-muted-foreground">
-                    {column.cases.map((entry) => CASE_LABELS[entry.case]).join(' · ')} · {column.createdAt.slice(0, 10)}
+                    {column.cases.map((entry) => CASE_LABELS[entry.case]).join(' · ')} · {t.date(column.createdAt)}
                   </span>
                   {view.active?.evaluationId === column.id ? (
                     <HumanBadge className="mt-1">{c.adopted}</HumanBadge>
@@ -161,8 +161,8 @@ function Terms({ dealId, view, writer, titles, outcome, t }: { dealId: string; v
       ) : proposed && (proposed === latest || !latest || latest.proposedAt) ? (
         <div className="flex flex-col gap-2">
           <p className="text-sm text-muted-foreground">
-            {t.fill(c.proposedOn, { version: proposed.version, date: proposed.proposedAt?.slice(0, 10) ?? '' })}
-            {proposed.agreedAt ? t.fill(c.agreedOn, { date: proposed.agreedAt.slice(0, 10) }) : ''}
+            {t.fill(c.proposedOn, { version: proposed.version, date: (proposed.proposedAt ? t.date(proposed.proposedAt) : '') })}
+            {proposed.agreedAt ? t.fill(c.agreedOn, { date: t.date(proposed.agreedAt) }) : ''}
             {c.sellerAnswers}
           </p>
           <table className="w-full text-sm">

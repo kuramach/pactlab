@@ -42,7 +42,7 @@ export const bid: Localized<typeof source> = {
   },
   header: {
     round: 'Tour {round}',
-    due: 'Offres attendues le {when} UTC',
+    due: 'Offres attendues le {when}',
     financing: 'Votre financement',
   },
   nda: {

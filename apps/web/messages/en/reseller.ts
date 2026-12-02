@@ -1,7 +1,7 @@
 /** The reseller console (T-093): the reseller role's own place in the app. Commerce metadata only. */
 export const reseller = {
   title: 'Partner portal',
-  description: 'Your customers, commissions and payouts. You see commerce details only, never a customer’s deals or documents.',
+  description: 'Your customers, commissions and payouts. You see commerce details only, never a customer’s pacts or documents.',
   notReseller: { title: 'This is the partner portal', description: 'It is for approved Pactlab partners. Apply on the partner program page.' },
   code: { title: 'Your code and link', code: 'Code', link: 'Referral link', revoked: 'This code is revoked.', copy: 'Copy', inactive: 'Your link and code activate when you pass the certification exam. Until then they attribute nobody.' },
   certification: {

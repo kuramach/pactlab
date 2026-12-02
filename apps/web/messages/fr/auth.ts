@@ -6,10 +6,11 @@ export const auth: Localized<typeof source> = {
   frame: {
     onPactlab: 'sur Pactlab',
     diligenceFor: 'Due diligence pour {term}',
+    tagline: 'Testez le pacte avant de le signer.',
     pillars: {
-      rigor: { title: 'Rigueur de l’IA. Jugement humain.', body: 'Chaque facture, chaque commit et chaque clause lus et cités — chaque décision signée par une personne.' },
-      view: { title: 'Une vue à 360° du deal', body: 'Chiffre d’affaires, code, livraison, contrats, valorisation et capital humain au même endroit.' },
-      sextant: { title: 'Sextant pour une M&A avisée', body: 'Risques chiffrés, scénarios et pont du prix d’achat — confrontés au prix demandé.' },
+      rigor: { title: 'Lu par l’IA, décidé par des personnes.', body: 'Chaque facture, chaque commit et chaque clause lus et cités — chaque décision signée par une personne.' },
+      view: { title: 'Une vue à 360° du pacte', body: 'Chiffre d’affaires, code, livraison, contrats, valorisation et capital humain au même endroit.' },
+      sextant: { title: 'Valorisation (Sextant) pour une M&A avisée', body: 'Risques chiffrés, scénarios et pont du prix d’achat — confrontés au prix demandé.' },
       security: { title: 'La sécurité d’abord, bâti sur AWS', body: 'Chaque organisation isolée dans la base de données, chaque lecture sensible auditée.' },
     },
   },
@@ -98,7 +99,7 @@ export const auth: Localized<typeof source> = {
       VIEWER: 'Lecteur — lecture seule',
       ANALYST: 'Analyste — mener la due diligence',
       REVIEWER: 'Réviseur — statuer sur les constats',
-      INVESTMENT_COMMITTEE: 'Comité d’investissement — décider du deal',
+      INVESTMENT_COMMITTEE: 'Comité d’investissement — décider du pacte',
     },
     status: { ACCEPTED: 'Déjà acceptée', REVOKED: 'Retirée', EXPIRED: 'Expirée' },
     errors: {
@@ -186,7 +187,7 @@ export const auth: Localized<typeof source> = {
     title: 'Page introuvable',
     description: 'Cette page n’existe pas, ou vous n’y avez pas accès.',
     goHome: 'Aller à l’accueil',
-    myDeals: 'Mes deals',
+    myDeals: 'Mes pactes',
   },
   demoEnded: {
     title: 'Cette démo est terminée',

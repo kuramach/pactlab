@@ -112,7 +112,10 @@ describe('ui', () => {
 
   it('explains abbreviations on hover and focus', () => {
     const html = renderToStaticMarkup(<Term term="ARR" />);
-    expect(html).toContain('title="Annual recurring revenue');
+    expect(html).toContain('Annual recurring revenue');
+    // In every language; the page's own is the one shown and read (styles.css).
+    expect(html).toContain('data-gloss="de"');
+    expect(html).toContain('Jährlich wiederkehrender Umsatz');
     expect(html).toContain('tabindex="0"');
     expect(renderToStaticMarkup(<Term term="XYZ">XYZ</Term>)).toBe('XYZ');
   });
@@ -121,6 +124,13 @@ describe('ui', () => {
     const html = renderToStaticMarkup(<Glossed text="ARR, MRR and EV for an LBO; ARRANGE stays." />);
     expect(html.match(/<abbr/g)).toHaveLength(4);
     expect(html).toContain('ARRANGE stays.');
+  });
+
+  it('explains the product’s own words, in each language’s own spelling (T-213e)', () => {
+    for (const term of ['Drag', 'Cushion', 'Sextant', 'Pre-Diligence', 'Belastung', 'Coussin', 'ドラッグ']) {
+      expect(renderToStaticMarkup(<Term term={term} />), term).toContain('<abbr');
+    }
+    expect(renderToStaticMarkup(<Glossed text="Ein Polster, kein Preis." />)).toContain('Er erhöht nie den Preis.');
   });
 
   it('explains every abbreviation the product shows', () => {

@@ -3,6 +3,7 @@
 import { AiBadge, Badge, Button, fill, HumanBadge } from '@pactlab/ui';
 import { documents } from '../../../../../messages/en/documents';
 import Link from 'next/link';
+import { readerDate, UTC_CLOCK, type ReaderClock } from '../../../../../lib/i18n/dates';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { citationHref, type DocumentFindingItem } from '../../../documents/_lib/view';
@@ -58,6 +59,7 @@ export function ReviewQueue({
   reviewerName,
   openPage = null,
   copy = documents.review,
+  clock = UTC_CLOCK,
 }: {
   dealId: string;
   findings: readonly DocumentFindingItem[];
@@ -66,6 +68,8 @@ export function ReviewQueue({
   /** The page open in the document pane, so findings quoted there are marked. */
   openPage?: { documentId: string; pageNumber: number } | null;
   copy?: typeof documents.review;
+  /** The reader's language and time zone, for the decision dates. */
+  clock?: ReaderClock;
 }) {
   const router = useRouter();
   const [, startRefresh] = useTransition();
@@ -151,7 +155,7 @@ export function ReviewQueue({
             <p className="rounded-lg border border-navy/10 bg-mist px-3 py-2 text-xs">
               <span className="font-semibold">
                 {fill(copy.decidedBy, { status: finding.status === 'ACCEPTED' ? copy.accepted : copy.rejected, name: finding.reviewer?.displayName ?? reviewerName })}
-                {finding.decidedAt ? fill(copy.on, { date: finding.decidedAt.slice(0, 10) }) : ''}
+                {finding.decidedAt ? fill(copy.on, { date: readerDate(finding.decidedAt, clock) }) : ''}
               </span>
               {finding.decisionRationale ? <>: “{finding.decisionRationale}”</> : null}
             </p>

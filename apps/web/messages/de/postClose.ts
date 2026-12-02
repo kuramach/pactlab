@@ -7,7 +7,7 @@ export const postClose: Localized<typeof source> = {
     'ok-updated': 'Punkt aktualisiert.',
     invalid: 'Prüfen Sie die Felder des Punkts und versuchen Sie es erneut.',
     conflict: 'Jemand anderes hat diesen Punkt zwischenzeitlich geändert — laden Sie neu und versuchen Sie es erneut.',
-    forbidden: 'Ihre Rolle kann Post-Close-Punkte in diesem Deal nicht ändern.',
+    forbidden: 'Ihre Rolle kann Post-Close-Punkte in diesem Pact nicht ändern.',
   },
   refreshed: 'Register aus der Due Diligence aktualisiert: {count} neue(r) Punkt(e).',
   registers: {

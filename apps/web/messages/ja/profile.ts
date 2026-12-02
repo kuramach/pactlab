@@ -56,7 +56,7 @@ export const profile: Localized<typeof source> = {
   },
   shared: { connected: '接続済み', verified: '確認済み', since: '{date}から', sendTest: 'テストメッセージを送信' },
   telegram: {
-    description: '無料です。パクトがあなたの対応を待っているとき、PactlabがTelegramでメッセージを送ります。ディールの詳細は含まず、リンクのみです。電話番号は不要です。',
+    description: '無料です。パクトがあなたの対応を待っているとき、PactlabがTelegramでメッセージを送ります。パクトの詳細は含まず、リンクのみです。電話番号は不要です。',
     disconnect: 'Telegramの接続を解除',
     alsoDisconnect: 'Telegram側から解除することもできます。ボットに /stop を送るか、ボットをブロックしてください。',
     connect: 'Telegramを接続',
@@ -64,7 +64,7 @@ export const profile: Localized<typeof source> = {
     off: 'このPactlabでは、Telegramはまだ設定されていません。',
   },
   whatsapp: {
-    description: '任意です。パクトがあなたの対応を待っているとき、PactlabがWhatsAppでメッセージを送ります。ディールの詳細は含まず、リンクのみです。いつでも STOP と返信すると停止できます。',
+    description: '任意です。パクトがあなたの対応を待っているとき、PactlabがWhatsAppでメッセージを送ります。パクトの詳細は含まず、リンクのみです。いつでも STOP と返信すると停止できます。',
     agreed: '{date}に同意',
     disconnect: 'WhatsAppの接続を解除',
     off: 'このPactlabでは、WhatsAppはオンになっていません。',
@@ -75,7 +75,7 @@ export const profile: Localized<typeof source> = {
     sendCode: 'WhatsAppでコードを送信',
   },
   chat: {
-    description: 'パクトがあなたの対応を待っているとき、Pactlabボットからダイレクトメッセージが届きます。ディールの詳細は含まず、サインインが必要なリンクのみです。チャンネルには投稿されません。',
+    description: 'パクトがあなたの対応を待っているとき、Pactlabボットからダイレクトメッセージが届きます。パクトの詳細は含まず、サインインが必要なリンクのみです。チャンネルには投稿されません。',
     disconnect: '{name}の接続を解除',
     alsoDisconnectSlack: 'SlackのPactlabアプリの「ホーム」タブから解除することもできます。',
     alsoDisconnectTeams: 'TeamsのPactlabアプリに「stop」と送信して解除することもできます。',

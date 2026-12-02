@@ -118,7 +118,7 @@ function Requests({ dealId, items, t }: { dealId: string; items: ListingInterest
             <span className="text-muted-foreground">· {item.firm} · {item.email}</span>
             <Badge variant={item.status === 'APPROVED' ? 'calculation' : item.status === 'DECLINED' ? 'neutral' : 'draft'}>{c.requestStatuses[item.status]}</Badge>
           </div>
-          <p className="text-muted-foreground">{item.confirmedAt ? t.fill(c.requests.confirmed, { intent: c.intents[item.intent] ?? item.intent, date: item.confirmedAt.slice(0, 10) }) : (c.intents[item.intent] ?? item.intent)}</p>
+          <p className="text-muted-foreground">{item.confirmedAt ? t.fill(c.requests.confirmed, { intent: c.intents[item.intent] ?? item.intent, date: t.date(item.confirmedAt) }) : (c.intents[item.intent] ?? item.intent)}</p>
           {item.message ? <p className="whitespace-pre-wrap">“{item.message}”</p> : null}
           {item.status === 'NEW' ? (
             <div className="flex flex-wrap items-end gap-3">

@@ -39,7 +39,7 @@ export const bid = {
   },
   header: {
     round: 'Round {round}',
-    due: 'Offers due {when} UTC',
+    due: 'Offers due {when}',
     financing: 'Your financing',
   },
   nda: {

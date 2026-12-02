@@ -23,9 +23,9 @@ export const ic: Localized<typeof source> = {
     'error-IC_ALREADY_DECIDED': 'Über dieses Paket wurde bereits entschieden.',
     'invalid-decision': 'Wählen Sie eine Entscheidung und begründen Sie sie in einem Satz.',
     'invalid-conditions': 'Schreiben Sie jede Auflage in eine eigene Zeile.',
-    forbidden: 'Das ist der Deal-Leitung, dem Deal-Team oder dem Komitee vorbehalten.',
+    forbidden: 'Das ist der Deal-Leitung, dem Pact-Team oder dem Komitee vorbehalten.',
   },
-  utc: '{when} UTC',
+  utc: '{when}',
   notAvailable: { title: 'Nicht verfügbar', description: 'Dieser Teil des Pacts gehört dem Käuferteam.' },
   closingFlags: {
     title: { one: 'Die Closing-Checkliste weist {count} Punkt namentlich aus.', other: 'Die Closing-Checkliste weist {count} Punkte namentlich aus.' },

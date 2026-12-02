@@ -102,7 +102,7 @@ function PaymentFields({ currency, t }: { currency: string; t: I18n }) {
 function StepCard({ dealId, track, step, view, t }: { dealId: string; track: string; step: StructuringStepView; view: StructuringView; t: I18n }) {
   const s = t.m.structuring;
   const words = s.steps[step.key as keyof typeof s.steps];
-  const when = (iso: string) => t.fill(s.utc, { when: iso.replace('T', ' ').slice(0, 16) });
+  const when = (iso: string) => t.dateTime(iso);
   const hidden = (
     <>
       <input type="hidden" name="track" value={track} />
@@ -263,7 +263,7 @@ export default async function StructuringPage({ params, searchParams }: { params
   if (result.kind === 'forbidden' || result.kind === 'not-found') return <EmptyState title={s.notAvailable.title} description={s.notAvailable.description} />;
   if (result.kind !== 'ok') return <ApiState result={result} t={t} />;
   const view = result.data;
-  const when = (iso: string) => t.fill(s.utc, { when: iso.replace('T', ' ').slice(0, 16) });
+  const when = (iso: string) => t.dateTime(iso);
   const windowState = view.window;
 
   return (

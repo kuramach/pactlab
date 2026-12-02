@@ -52,7 +52,7 @@ export async function DocumentSourcesCard({ outcome }: { outcome?: string | unde
                 {item.connected ? (
                   <>
                     <Badge variant="reviewed">{t.fill(c.connectedAccount, { account: item.connected.accountName })}</Badge>
-                    <span className="text-muted-foreground">{t.fill(c.since, { date: item.connected.connectedAt.slice(0, 10) })}</span>
+                    <span className="text-muted-foreground">{t.fill(c.since, { date: t.date(item.connected.connectedAt) })}</span>
                   </>
                 ) : (
                   <span className="text-muted-foreground">{c.notConnected}</span>

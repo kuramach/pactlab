@@ -13,7 +13,6 @@ export const dynamic = 'force-dynamic';
 
 const STATUS_VARIANT: Record<LoiStatusView, 'neutral' | 'draft' | 'calculation' | 'danger'> = { DRAFT: 'neutral', SENT: 'draft', COUNTERSIGNED: 'calculation', DECLINED: 'danger', EXPIRED: 'danger' };
 const field = 'w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring';
-const day = (iso: string | null) => (iso ? iso.slice(0, 10) : '—');
 
 function Part({ title, note, sections, tone }: { title: string; note: string; sections: readonly LoiSectionView[]; tone: 'muted' | 'strong' }) {
   return (
@@ -42,6 +41,7 @@ function Part({ title, note, sections, tone }: { title: string; note: string; se
  */
 export default async function LoiPage({ params, searchParams }: { params: Promise<{ dealId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const t = await getI18n();
+  const day = (iso: string | null) => (iso ? t.date(iso) : '—');
   const c = t.m.loi;
   const { dealId } = await params;
   const outcome = (await searchParams)['outcome'];

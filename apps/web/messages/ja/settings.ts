@@ -62,7 +62,7 @@ export const settings: Localized<typeof source> = {
   },
   line: {
     title: 'LINE',
-    description: '無料。パクトで対応が必要なとき、Pactlab が LINE でお知らせします。英語と日本語で、ディールの詳細は含まず、リンクのみです。',
+    description: '無料。パクトで対応が必要なとき、Pactlab が LINE でお知らせします。英語と日本語で、パクトの詳細は含まず、リンクのみです。',
     connect: 'LINE を接続',
     connectHint: 'LINE ログインを開きます。サインインしたら、Pactlab のアカウントを友だちに追加してください。Pactlab は友だちにしかメッセージを送れません。リンクは 1 回限り、10 分間有効です。',
     connected: '接続済み',

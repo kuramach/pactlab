@@ -104,7 +104,7 @@ export function SignInScreen({ invite, busy, error, codeSent, onSend, onVerify }
       ) : (
         <form onSubmit={send} className="mt-10 rounded-3xl bg-white p-8 shadow-sm">
           <h2 className="text-lg font-semibold">Sign in with your prep invite</h2>
-          <p className="mt-1 text-sm text-slate-500">The deal team sent you an invite. Your free account sees nothing of the pact; it only lets Pactlab accept the set you prepare.</p>
+          <p className="mt-1 text-sm text-slate-500">The pact team sent you an invite. Your free account sees nothing of the pact; it only lets Pactlab accept the set you prepare.</p>
           <Labelled label="Invite link">
             <input className={field} value={form.invite} onChange={set('invite')} placeholder="https://pactlab.ai/rinse?invite=…" required />
           </Labelled>
@@ -277,7 +277,7 @@ export function NotePanel({ label, busy, onSave, onCancel }: { label: string; bu
       <h2 id="gap-note" className="text-lg font-semibold">
         {label}: not applicable
       </h2>
-      <Labelled label="Why (the deal team sees this note)">
+      <Labelled label="Why (the pact team sees this note)">
         <textarea className={field} rows={3} maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} />
       </Labelled>
       <div className="mt-6 flex gap-2">
@@ -458,7 +458,7 @@ export function App({ client, platform }: { client: SidecarClient; platform: Pla
                 next = await client.ask<BenchState>('set.write', { parent });
               } else next = await client.ask<BenchState>('set.upload', { provider: destination });
               setBench(next);
-              if (next.open && next.written) setNotice(`Done: ${next.written.written} files written to ${next.written.location}. Tell the deal team the set is ready; they connect that folder to the pact.`);
+              if (next.open && next.written) setNotice(`Done: ${next.written.written} files written to ${next.written.location}. Tell the pact team the set is ready; they connect that folder to the pact.`);
             }),
         }}
       />

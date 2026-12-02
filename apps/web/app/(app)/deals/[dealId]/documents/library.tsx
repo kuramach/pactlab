@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { fill } from '@pactlab/ui';
 import { documents } from '../../../../../messages/en/documents';
+import { readerDate, UTC_CLOCK, type ReaderClock } from '../../../../../lib/i18n/dates';
 import { libraryHref } from './library-href';
 import { importTargetOf, TABLE_TYPES } from './spreadsheets';
 
@@ -87,7 +88,10 @@ export function DocumentLibrary({
   filters,
   params,
   copy = documents.library,
+  clock = UTC_CLOCK,
 }: {
+  /** The reader's language and time zone, for upload dates. */
+  clock?: ReaderClock;
   dealId: string;
   /** This page of the library, already searched, filtered and ordered by the API. */
   rows: readonly LibraryRow[];
@@ -320,7 +324,7 @@ export function DocumentLibrary({
                   </td>
                   <td className="px-2 py-2 text-muted-foreground">{kindOf(row.contentType)}</td>
                   <td className="px-2 py-2 tabular-nums">{row.status === 'AVAILABLE' ? fill(copy.pp, { count: row.pageCount }) : '—'}</td>
-                  <td className="px-2 py-2 tabular-nums text-muted-foreground">{row.createdAt.slice(0, 10)}</td>
+                  <td className="px-2 py-2 tabular-nums text-muted-foreground">{readerDate(row.createdAt, clock)}</td>
                   <td className="px-2 py-2">
                     <Badge variant={state.tone}>{running === row.id ? copy.extracting : state.label}</Badge>
                   </td>

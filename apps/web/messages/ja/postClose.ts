@@ -7,7 +7,7 @@ export const postClose: Localized<typeof source> = {
     'ok-updated': '項目を更新しました。',
     invalid: '項目の入力内容を確認して、もう一度お試しください。',
     conflict: '他の人がその間にこの項目を変更しました。再読み込みしてもう一度お試しください。',
-    forbidden: '御社の役割では、このディールのクロージング後の項目を変更できません。',
+    forbidden: '御社の役割では、このパクトのクロージング後の項目を変更できません。',
   },
   refreshed: 'デューデリジェンスから台帳を更新しました: 新規項目 {count} 件。',
   registers: {

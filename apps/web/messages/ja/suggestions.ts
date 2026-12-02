@@ -29,7 +29,7 @@ export const suggestions: Localized<typeof source> = {
     request: '相手方に {items} を依頼',
   },
   card: {
-    from: '{client} から · {when} UTC',
+    from: '{client} から · {when}',
     termLead: '承認すると、条件案に{lever} {amount} が追加されます。これは所見の価格付きリスクの中央値です。{link}',
     openFinding: '所見を開く',
     notPriced: 'この所見は承認済みの価格付きリスクではなくなったため、却下のみ可能です。',

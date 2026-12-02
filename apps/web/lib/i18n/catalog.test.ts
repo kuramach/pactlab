@@ -99,3 +99,26 @@ describe('the app catalogs (T-172)', { timeout: 30_000 }, () => {
     expect(i18nFor('de').inText('Gesundheitswesen')).toBe('Gesundheitswesen');
   });
 });
+
+describe('dates in the reader’s language and time zone (T-213e, review item 19)', () => {
+  it('writes a day in the reader’s language', () => {
+    expect(i18nFor('en').date('2026-12-01')).toBe('1 Dec 2026');
+    expect(i18nFor('de').date('2026-12-01')).toBe('01.12.2026');
+  });
+
+  it('keeps a calendar date on its day in every zone, and moves a moment to the reader’s zone', () => {
+    const la = i18nFor('en', 'America/Los_Angeles');
+    expect(la.date('2026-12-01')).toBe('1 Dec 2026');
+    expect(la.date('2026-12-01T03:00:00Z')).toBe('30 Nov 2026');
+    expect(la.dateTime('2026-12-01T03:00:00Z')).toBe('30 Nov 2026, 19:00 GMT-8');
+    expect(i18nFor('en').dateTime('2026-12-01T03:00:00Z')).toBe('1 Dec 2026, 03:00 UTC');
+  });
+
+  it('reads a deadline typed in the reader’s zone as the right instant, and shows it back the same way', () => {
+    const berlin = i18nFor('de', 'Europe/Berlin');
+    expect(berlin.fromLocalInput('2026-12-01T14:30')?.toISOString()).toBe('2026-12-01T13:30:00.000Z');
+    expect(berlin.fromLocalInput('2026-07-01T14:30')?.toISOString()).toBe('2026-07-01T12:30:00.000Z');
+    expect(berlin.toLocalInput('2026-12-01T13:30:00.000Z')).toBe('2026-12-01T14:30');
+    expect(berlin.fromLocalInput('not a date')).toBeNull();
+  });
+});

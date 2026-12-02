@@ -4,7 +4,7 @@ import type { engineering as source } from '../en/engineering';
 /** Engineering d’un pacte (T-172g) : traduction automatique, en attente de relecture par un locuteur natif. */
 export const engineering: Localized<typeof source> = {
   outcomes: {
-    'ok-names-on': 'Les noms sont désormais affichés sur ce deal. Chaque consultation est consignée dans le journal d’audit.',
+    'ok-names-on': 'Les noms sont désormais affichés sur ce pacte. Chaque consultation est consignée dans le journal d’audit.',
     'ok-names-off': 'Les noms sont de nouveau masqués.',
     basis: 'Indiquez le fondement en une phrase, p. ex. « Le vendeur a accepté dans les conditions de la data room ; les salariés ont été informés ».',
     forbidden: 'Seul le responsable du deal peut afficher ou masquer les noms.',
@@ -111,7 +111,7 @@ export const engineering: Localized<typeof source> = {
     hide: 'Masquer les noms',
     show: 'Afficher les noms',
   },
-  footer: 'Les profils décrivent uniquement l’activité dans ces outils — les revues, la conception, le mentorat et le travail ailleurs n’apparaissent pas. Ils ne sont jamais envoyés à l’IA et ne sont visibles que de l’équipe deal de l’acquéreur. Sources : {sources}.',
+  footer: 'Les profils décrivent uniquement l’activité dans ces outils — les revues, la conception, le mentorat et le travail ailleurs n’apparaissent pas. Ils ne sont jamais envoyés à l’IA et ne sont visibles que de l’équipe pacte de l’acquéreur. Sources : {sources}.',
   synthetic: ' (synthétique)',
   map: {
     find: 'Trouver une personne',

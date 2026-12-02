@@ -149,7 +149,7 @@ export const structuring: Localized<typeof source> = {
     original: 'Le cédant tel qu’enregistré dans le pacte.',
   },
   trail: { title: 'Enregistrements', description: 'Chaque changement ici, avec qui et quand.', empty: 'Rien d’enregistré pour l’instant.' },
-  utc: '{when} UTC',
+  utc: '{when}',
   outcomes: {
     'ok-opened': 'Liste commencée.',
     'ok-recorded': 'Enregistré.',

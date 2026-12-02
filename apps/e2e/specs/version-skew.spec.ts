@@ -71,7 +71,7 @@ test('a tab opened before a deploy loads its files, keeps navigating, and its st
   await acting.getByRole('button', { name: 'Next' }).click();
   await acting.getByRole('radio', { name: 'Not known yet' }).check();
   await acting.getByRole('button', { name: 'Next' }).click();
-  await expect(acting.getByRole('button', { name: 'Start Pact' })).toBeVisible();
+  await expect(acting.getByRole('button', { name: 'Start a Pact' })).toBeVisible();
   // A full page load would clear this; a client-side navigation keeps it.
   await browsing.evaluate(() => Object.assign(globalThis, { loadedBeforeDeploy: true }));
 
@@ -86,13 +86,13 @@ test('a tab opened before a deploy loads its files, keeps navigating, and its st
   await expect(loading.getByLabel('Legal or trading name')).toBeVisible();
 
   // Navigating: the router sees another deployment and loads the page from B in full, with no chunk error.
-  await browsing.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'My deals' }).click();
+  await browsing.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'My pacts' }).click();
   await expect(browsing).toHaveURL(/\/deals$/);
   await expect.poll(() => deploymentOf(browsing)).toBe(BUILDS.B);
   expect(await browsing.evaluate(() => 'loadedBeforeDeploy' in globalThis)).toBe(false);
 
   // Acting: B does not know A's action. The person is told Pactlab was updated, with Refresh; not the error page.
-  await acting.getByRole('button', { name: 'Start Pact' }).click();
+  await acting.getByRole('button', { name: 'Start a Pact' }).click();
   await expect(acting.getByRole('heading', { name: 'Pactlab was updated.' })).toBeVisible();
   await expect(acting.getByText('Something went wrong.')).toHaveCount(0);
   await acting.getByRole('button', { name: 'Refresh' }).click();

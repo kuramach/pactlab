@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { getI18n } from '../../../../../lib/i18n/server';
 import { apiPost, apiSend } from '../../_lib/api';
 
 const uuid = z.uuid();
@@ -24,8 +25,8 @@ export async function saveProcess(dealId: string, form: FormData): Promise<void>
     sharedSummary: text('sharedSummary'),
     dataRoomUrl: text('dataRoomUrl'),
     ndaText: text('ndaText'),
-    // datetime-local is the seller's local time; the browser sends it as entered, read here as UTC.
-    offerDeadline: deadline ? new Date(`${deadline}:00Z`).toISOString() : null,
+    // Typed in the reader's own time zone (T-213e), stored as UTC.
+    offerDeadline: deadline ? ((await getI18n()).fromLocalInput(deadline)?.toISOString() ?? null) : null,
   });
   back(dealId, kind(result, 'ok-saved'));
 }

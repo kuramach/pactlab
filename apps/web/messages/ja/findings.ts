@@ -27,7 +27,7 @@ export const findings: Localized<typeof source> = {
   pricedRiskTypes: { PRICE_REDUCTION: '価格減額', ESCROW: 'エスクロー', INDEMNITY: '補償', REMEDIATION_COST: '是正コスト' },
   notPriced: '価格未設定',
   directions: {
-    '-1': { label: 'ドラッグ', word: 'ドラッグ', help: 'ディールの価格を見直すか、条件を厳しくします。承認の前に価格を付ける必要があります。' },
+    '-1': { label: 'ドラッグ', word: 'ドラッグ', help: 'パクトの価格を見直すか、条件を厳しくします。承認の前に価格を付ける必要があります。' },
     '0': { label: '中立', word: '中立', help: '価値を動かしません。理由が必要です。中立はデータ不足ではなく、判断のひとつです。' },
     '1': { label: 'クッション', word: 'クッション', help: '投資仮説を裏付けます。支払う価格ではなく確認された価値であり、価格を引き上げることはありません。' },
   },
@@ -59,9 +59,9 @@ export const findings: Localized<typeof source> = {
     },
     checksRun: { one: 'チェックを実行しました:新規の所見ドラフト{count}件、作成済み{existing}件。', other: 'チェックを実行しました:新規の所見ドラフト{count}件、作成済み{existing}件。' },
     unresolved: { one: ' {count}件は正確に引用できなかったため、ドラフトを作成していません。', other: ' {count}件は正確に引用できなかったため、ドラフトを作成していません。' },
-    checksForbidden: 'あなたのロールでは、このディールの所見のドラフトを作成できません。',
+    checksForbidden: 'あなたのロールでは、このパクトの所見のドラフトを作成できません。',
     checksFailed: 'チェックを実行できませんでした。もう一度お試しください。',
-    chooseDeal: { title: 'ディールを選択', description: 'ディールの所見を開いて、技術デューデリジェンスをレビューします。' },
+    chooseDeal: { title: 'パクトを選択', description: 'パクトの所見を開いて、技術デューデリジェンスをレビューします。' },
     filters: {
       label: '所見を絞り込む',
       status: 'ステータス',
@@ -135,7 +135,7 @@ export const findings: Localized<typeof source> = {
     noEvidence: 'エビデンスが関連付けられていません。エビデンスなしでは所見を承認できません。',
     history: 'レビュー履歴',
     noDecisions: '判断はまだありません。',
-    decidedAt: '{when} UTC',
+    decidedAt: '{when}',
     decidedAs: '{direction}として判断',
     decidedAsWhy: '{direction}として判断 — 「{rationale}」',
     direction: {

@@ -12,7 +12,6 @@ import { generatePactReport, generateReport } from './actions';
 export const dynamic = 'force-dynamic';
 
 const STATUS_VARIANT: Record<ReportVersionView['status'], 'calculation' | 'draft' | 'danger' | 'neutral'> = { GENERATING: 'draft', READY: 'calculation', FAILED: 'danger', PURGED: 'neutral' };
-const at = (iso: string) => `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
 /** The file format named on the download link: a format, not copy. */
 const PDF = 'PDF';
 
@@ -133,7 +132,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                   <tr key={item.id}>
                     <td className="px-4 py-2 font-medium">{item.scope === 'EXECUTIVE' ? c.executive : t.fill(c.pactReportOf, { name: item.dealName ?? c.aPact })}</td>
                     <td className="px-4 py-2 font-mono">{`v${item.version}`}</td>
-                    <td className="px-4 py-2 text-xs">{at(item.dataAsOf)}</td>
+                    <td className="px-4 py-2 text-xs">{t.dateTime(item.dataAsOf)}</td>
                     <td className="px-4 py-2 text-xs">{item.generatedByName ?? '—'}</td>
                     <td className="px-4 py-2">
                       <Badge variant={STATUS_VARIANT[item.status]}>{c.status[item.status]}</Badge>

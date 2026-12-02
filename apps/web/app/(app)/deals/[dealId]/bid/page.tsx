@@ -73,7 +73,7 @@ export default async function BidPage({ params, searchParams }: { params: Promis
         <span className="font-medium">{bid.firmName}</span>
         <Badge variant={bid.status === 'WON' ? 'reviewed' : bid.status === 'DECLINED' || bid.status === 'PASSED' ? 'neutral' : 'calculation'}>{(c.standing as Readonly<Record<string, string>>)[bid.status] ?? bid.status}</Badge>
         <span className="text-muted-foreground">{t.fill(c.header.round, { round: process.round })}</span>
-        {process.offerDeadline ? <span className="text-muted-foreground">{t.fill(c.header.due, { when: process.offerDeadline.slice(0, 16).replace('T', ' ') })}</span> : null}
+        {process.offerDeadline ? <span className="text-muted-foreground">{t.fill(c.header.due, { when: t.dateTime(process.offerDeadline) })}</span> : null}
         {/* How you would fund your offer (T-117): yours alone; the seller sees it, no other bidder does. */}
         <Link href={`/deals/${dealId}/financing`} className="ml-auto underline underline-offset-4">
           {c.header.financing}
@@ -202,7 +202,7 @@ export default async function BidPage({ params, searchParams }: { params: Promis
                 <ul className="flex flex-col gap-1">
                   {[...offers].reverse().map((offer) => (
                     <li key={offer.id} className={offer === latest ? 'font-medium' : 'text-muted-foreground'}>
-                      {t.fill(c.offer.line, { version: offer.version, round: offer.round, date: offer.submittedAt.slice(0, 10), price: money(offer.currency, offer.price), structure: offer.structure })}
+                      {t.fill(c.offer.line, { version: offer.version, round: offer.round, date: t.date(offer.submittedAt), price: money(offer.currency, offer.price), structure: offer.structure })}
                       {offer.conditions ? t.fill(c.offer.conditions, { conditions: offer.conditions }) : ''}
                     </li>
                   ))}

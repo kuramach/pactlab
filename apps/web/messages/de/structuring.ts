@@ -149,7 +149,7 @@ export const structuring: Localized<typeof source> = {
     original: 'Der Verkäufer, wie im Pact erfasst.',
   },
   trail: { title: 'Einträge', description: 'Jede Änderung hier, mit wem und wann.', empty: 'Noch nichts erfasst.' },
-  utc: '{when} UTC',
+  utc: '{when}',
   outcomes: {
     'ok-opened': 'Checkliste begonnen.',
     'ok-recorded': 'Erfasst.',

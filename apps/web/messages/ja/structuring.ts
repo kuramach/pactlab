@@ -149,7 +149,7 @@ export const structuring: Localized<typeof source> = {
     original: '案件に記録された売り手。',
   },
   trail: { title: '記録', description: 'ここでの変更すべてを、誰がいつ行ったかとともに。', empty: 'まだ記録はありません。' },
-  utc: '{when} UTC',
+  utc: '{when}',
   outcomes: {
     'ok-opened': 'チェックリストを開始しました。',
     'ok-recorded': '記録しました。',

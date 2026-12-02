@@ -298,13 +298,13 @@ export function SextantExplanation({
                 text={c.ranBy}
                 slots={{
                   name: viewer.name(run.ranBy),
-                  date: run.ranAt.slice(0, 10),
+                  date: t.date(run.ranAt),
                   version: run.assumptionVersion,
                   engine: <span className="font-mono">{result.engineVersion}</span>,
                 }}
               />{' '}
               {approval
-                ? t.fill(c.approvedBy, { name: approval.decidedBy ? viewer.name(approval.decidedBy) : c.aReviewer, date: approval.decidedAt.slice(0, 10), rationale: approval.rationale })
+                ? t.fill(c.approvedBy, { name: approval.decidedBy ? viewer.name(approval.decidedBy) : c.aReviewer, date: t.date(approval.decidedAt), rationale: approval.rationale })
                 : c.notApproved}
             </p>
             {view.stale ? (

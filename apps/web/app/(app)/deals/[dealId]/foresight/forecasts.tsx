@@ -25,7 +25,7 @@ function StatusLine({ forecasts, t }: { forecasts: ForesightForecastsView; t: I1
   }
   return (
     <div className="flex flex-col gap-1 text-xs text-muted-foreground">
-      <span>{t.fill(c.refreshed, { date: forecasts.refreshedAt?.slice(0, 10) ?? '', area: forecasts.area ? t.fill(c.area, { area: forecasts.area === 'EURO' ? c.euroArea : forecasts.area }) : '' })}</span>
+      <span>{t.fill(c.refreshed, { date: (forecasts.refreshedAt ? t.date(forecasts.refreshedAt) : ''), area: forecasts.area ? t.fill(c.area, { area: forecasts.area === 'EURO' ? c.euroArea : forecasts.area }) : '' })}</span>
       {forecasts.notes.map((note) => (
         <span key={note} className="text-amber-800">
           {note}
@@ -41,7 +41,7 @@ export function aiMissingReason(forecasts: ForesightForecastsView, aiEnabled: bo
   if (!aiEnabled) return c.aiOff;
   if (forecasts.status === 'RUNNING' || forecasts.status === 'NONE') return c.preparing;
   const note = forecasts.notes.find((entry) => /\bAI\b/.test(entry));
-  const when = forecasts.refreshedAt ? t.fill(c.lastTried, { date: forecasts.refreshedAt.slice(0, 10) }) : '';
+  const when = forecasts.refreshedAt ? t.fill(c.lastTried, { date: t.date(forecasts.refreshedAt) }) : '';
   if (note?.startsWith('AI is off')) return t.fill(c.wasOff, { when });
   if (note) return t.fill(c.unreachable, { when });
   return c.noAi;

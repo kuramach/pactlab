@@ -26,7 +26,7 @@ export const confirmation: Localized<typeof source> = {
   },
   figures: {
     title: 'Chiffres significatifs',
-    empty: 'Aucun chiffre pour l’instant : lancez la vérification une fois des affirmations, un compte de résultat importé ou des lignes du passage au prix dans le pact.',
+    empty: 'Aucun chiffre pour l’instant : lancez la vérification une fois des affirmations, un compte de résultat importé ou des lignes du passage au prix dans le pacte.',
     handSourced: 'Saisi à la main : une affirmation, pas une preuve documentaire',
     compared: 'Documents comparés : ',
     noSources: 'Aucun document source ni page.',
@@ -57,9 +57,9 @@ export const confirmation: Localized<typeof source> = {
     'error-ALREADY_CONFIRMED': 'Ce point est déjà confirmé.',
     'error-ALREADY_WAIVED': 'Ce point a déjà fait l’objet d’une renonciation.',
     'invalid-reason': 'Expliquez pourquoi, en dix caractères au moins.',
-    forbidden: 'Cela revient au responsable du deal ou à l’équipe du deal.',
+    forbidden: 'Cela revient au responsable du deal ou à l’équipe du pacte.',
     conflict: 'Ce point a changé depuis l’ouverture de la page : rechargez-la et réessayez.',
   },
-  notAvailable: { title: 'Indisponible', description: 'Cette partie du pact appartient à l’équipe acheteuse.' },
-  utc: '{when} UTC',
+  notAvailable: { title: 'Indisponible', description: 'Cette partie du pacte appartient à l’équipe acheteuse.' },
+  utc: '{when}',
 };

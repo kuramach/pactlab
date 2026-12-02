@@ -19,7 +19,7 @@ export const screening = {
     inside: 'The asking price sits inside your rough range.',
   },
   title: 'Screening',
-  description: 'Pre-Diligence: is this deal worth diligence at all? Everything here is {grade} — directional, never a finding or a valuation.',
+  description: 'Pre-Diligence: is this pact worth diligence at all? Everything here is {grade} — directional, never a finding or a valuation.',
   grade: 'screening-grade',
   clearance: {
     title: 'Clearance risk (T-091)',

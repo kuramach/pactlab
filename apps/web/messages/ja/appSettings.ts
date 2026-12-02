@@ -55,7 +55,7 @@ export const appSettings: Localized<typeof source> = {
     about: { title: 'Pactlab について', version: 'バージョン:' },
     organization: {
       title: '組織',
-      description: 'ディール、エビデンス、監査証跡は組織ごとに分離されています。',
+      description: 'パクト、エビデンス、監査証跡は組織ごとに分離されています。',
       name: '名前',
       workspaceId: 'ワークスペース ID',
       signInMethod: 'サインイン方法',
@@ -68,9 +68,9 @@ export const appSettings: Localized<typeof source> = {
       title: '管理',
       description: '組織のオーナーと管理者が利用できます。',
       audit: { title: '監査ログ', body: '機微な閲覧、変更、承認、拒否のすべて。' },
-      criticals: { title: 'ディールの Criticals', body: '譲れない条件を一度書けば、その種類のすべてのパクトで評価されます。売り手には表示されません。' },
+      criticals: { title: 'パクトの Criticals', body: '譲れない条件を一度書けば、その種類のすべてのパクトで評価されます。売り手には表示されません。' },
       aiModels: { title: 'AI モデル', body: 'AI の処理をタスクごとにどう振り分けるか、各タスクがどの承認済みモデルを使うか。' },
-      controls: { title: 'パイロットの管理項目', body: 'パイロット向けの管理項目、監査エクスポート、ロールバック手順。' },
+      controls: { title: '管理者向けコントロール', body: 'パイロット向けの管理項目、監査エクスポート、ロールバック手順。' },
     },
     session: { title: 'セッション', description: 'サインアウトするとこのセッションが終了します。デザインの参考:', designSystem: 'デザインシステム', signOut: 'サインアウト' },
     guide: {
@@ -103,7 +103,7 @@ export const appSettings: Localized<typeof source> = {
   },
   billing: {
     title: '請求',
-    description: 'パクトごとのお支払い、または年に何件もディールを進める場合はサブスクリプション。どのプランもユーザー数は無制限で、パクトに招待した人は常に無料です。',
+    description: 'パクトごとのお支払い、または年に何件もパクトを進める場合はサブスクリプション。どのプランもユーザー数は無制限で、パクトに招待した人は常に無料です。',
     messages: {
       returned: 'ありがとうございます。購入は Stripe の確認後、通常は数秒でここに表示されます。',
       'promo-ok': 'プロモーションコードを適用しました。',
@@ -228,7 +228,7 @@ export const appSettings: Localized<typeof source> = {
   },
   documentSources: {
     title: 'ドキュメントソース',
-    description: '組織の OneDrive で一度サインインすれば、ディールチームはそのフォルダーを任意のパクトに追加できます。Pactlab はファイルを読み取るだけで、何も変更しません。',
+    description: '組織の OneDrive で一度サインインすれば、パクトチームはそのフォルダーを任意のパクトに追加できます。Pactlab はファイルを読み取るだけで、何も変更しません。',
     outcomes: {
       connected: '接続しました。パクトからフォルダーを追加できます。Pactlab は自動でサインイン状態を保ちます。',
       disconnected: '接続を解除しました。再接続するまでそのフォルダーは読み込まれません。',
@@ -247,7 +247,7 @@ export const appSettings: Localized<typeof source> = {
   ic: {
     title: '投資委員会',
     description:
-      'ディールを決定する人たち。パクトが委員会に提出されると、委員はそこに参加してパックを読み、判断します。ディールリードは、個別のパクトに委員を追加することもできます。',
+      'パクトを決定する人たち。パクトが委員会に提出されると、委員はそこに参加してパックを読み、判断します。ディールリードは、個別のパクトに委員を追加することもできます。',
     committee: '委員会',
     remove: '委員会から外す',
     add: '委員会に追加',
@@ -259,7 +259,7 @@ export const appSettings: Localized<typeof source> = {
     people: '組織のメンバー',
     peoplePages: 'メンバーのページ',
     require: '署名の前に委員会の承認を必須にする(パクトごとに上書き可)',
-    clears: '委員会が自らの条件を解除する(そうでなければ、ディールチームが対応済みにすれば足ります)',
+    clears: '委員会が自らの条件を解除する(そうでなければ、パクトチームが対応済みにすれば足ります)',
     save: '保存',
     approvalRequired: '署名前の承認: 既定で必須です。',
     approvalNotRequired: '署名前の承認: 既定で不要です。',
@@ -324,7 +324,7 @@ export const appSettings: Localized<typeof source> = {
   controls: {
     home: 'ホーム',
     settings: '設定',
-    title: 'パイロットの管理項目',
+    title: '管理者向けコントロール',
     description: '限定的なデザインパートナー向けパイロットの管理項目、監査エクスポート、ロールバック手順。ステータスは、テスト済みのコードまたはインフラで強制されている場合にのみ「整備済み」となります。',
     adminsOnly: '組織の管理者のみ',
     adminsOnlyDescription: 'パイロットの管理項目を確認するには、組織の管理者としてサインインしてください。',
@@ -333,7 +333,7 @@ export const appSettings: Localized<typeof source> = {
   criticals: {
     home: 'ホーム',
     settings: '設定',
-    title: 'ディールの Criticals',
+    title: 'パクトの Criticals',
     description: '御社の譲れない条件を一度書けば、その種類のすべてのパクトで「良好」「同等」「不良」「エビデンスなし」として評価されます。売り手には表示されません。',
     outcomes: {
       'ok-proposed': '書き込みました。あなたの言葉から Pactlab が提案した構造を確認して承認してください。それまで、この Critical は何も評価しません。',
@@ -391,7 +391,7 @@ export const appSettings: Localized<typeof source> = {
     throughQuiet: 'サイレント時間帯にも「今すぐ対応」をメールで送る',
     save: '保存',
     onePact: '1 つのパクト',
-    onePactDescription: '1 つのパクトについて通知の受け取り方を上書きします。たとえば、最中のディールではすべての更新をすぐに。タイムゾーン、ダイジェスト、サイレント時間帯は引き続きあなたの設定です。',
+    onePactDescription: '1 つのパクトについて通知の受け取り方を上書きします。たとえば、最中のパクトではすべての更新をすぐに。タイムゾーン、ダイジェスト、サイレント時間帯は引き続きあなたの設定です。',
     inherit: 'すべてのパクトと同じ({mode})',
     saveForPact: 'このパクトに保存',
     another: '別のパクトを選ぶ',

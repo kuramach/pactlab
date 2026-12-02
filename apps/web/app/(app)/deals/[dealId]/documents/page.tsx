@@ -9,6 +9,7 @@ import { RinseProvenance } from './rinse-provenance';
 import { Slots } from '../../_lib/slots';
 import { OutcomeBanner } from '../../_lib/outcome';
 import { ApiState } from '../../_lib/states';
+import { getSessionContext } from '../../../../../lib/session';
 import { can, dealViewer } from '../../_lib/viewer';
 import { ExtractionAssistant, ReadSpreadsheet } from './extraction-assistant';
 import { IntakePanel, type IntakeView } from './intake-panel';
@@ -106,6 +107,8 @@ export default async function DocumentsPage({
   const aiOn = ai.kind === 'ok' && ai.data.enabled;
   const balanced = ai.kind === 'ok' ? ai.data.routes.find((route) => route.alias === 'balanced') : undefined;
   const writer = can.draft(viewer.role);
+  const session = await getSessionContext();
+  const admin = session.kind === 'signed-in' && session.permissions.has('ORG_ADMIN');
   const reviewer = can.review(viewer.role);
   const queue = findings.kind === 'ok' ? reviewQueueOrder(findings.data.items) : [];
   const quotesOnPage = queue.flatMap((finding) =>
@@ -136,9 +139,14 @@ export default async function DocumentsPage({
         <div className="mt-1">
           {aiOn ? (
             <AiBadge>
-              <span title={balanced?.modelId}>
-                {t.fill(p.aiOn, { model: balanced?.label ?? 'Claude', region: ai.kind === 'ok' && ai.data.region ? t.fill(p.aiRegion, { region: ai.data.region }) : '' })}
-              </span>
+              {/* Members read "AI is on"; the model and where it runs are for admins (review item 13). */}
+              {admin ? (
+                <span title={balanced?.modelId}>
+                  {t.fill(p.aiOn, { model: balanced?.label ?? 'Claude', region: ai.kind === 'ok' && ai.data.region ? t.fill(p.aiRegion, { region: ai.data.region }) : '' })}
+                </span>
+              ) : (
+                p.aiOnPlain
+              )}
             </AiBadge>
           ) : (
             <AiBadge className="border-border bg-muted text-muted-foreground">{p.aiOff}</AiBadge>
@@ -188,7 +196,7 @@ export default async function DocumentsPage({
       {requests.kind === 'ok' && requests.data.items.some((request) => request.status === 'OPEN') ? (
         <Card>
           <CardContent className="pt-6">
-            <RequestsCard copy={c.requests} dealId={dealId} requests={requests.data.items} buyer={writer && viewer.role !== 'TARGET_CONTRIBUTOR'} />
+            <RequestsCard clock={t.clock} copy={c.requests} dealId={dealId} requests={requests.data.items} buyer={writer && viewer.role !== 'TARGET_CONTRIBUTOR'} />
           </CardContent>
         </Card>
       ) : null}
@@ -223,6 +231,7 @@ export default async function DocumentsPage({
           {/* T-103: while a file is checked for malware (usually seconds), the page refreshes itself until it is ready or refused. */}
           {documents.data.items.some((row) => row.status === 'SCANNING') ? <Pending label={c.library.malware.checking} slow={c.library.malware.slow} slowAfterMs={120_000} /> : null}
           <DocumentLibrary
+            clock={t.clock}
             copy={c.library}
             dealId={dealId}
             openId={view.documentId}
@@ -349,7 +358,7 @@ export default async function DocumentsPage({
                 description={p.nothingDescription}
               />
             ) : (
-              <ReviewQueue copy={c.review} dealId={dealId} findings={queue} reviewer={reviewer} reviewerName={viewer.name(viewer.userId)} openPage={view.documentId ? { documentId: view.documentId, pageNumber: view.page } : null} />
+              <ReviewQueue clock={t.clock} copy={c.review} dealId={dealId} findings={queue} reviewer={reviewer} reviewerName={viewer.name(viewer.userId)} openPage={view.documentId ? { documentId: view.documentId, pageNumber: view.page } : null} />
             )}
             {findings.kind === 'ok' ? <Pager label={p.queuePages} base={`/deals/${dealId}/documents`} links={pagerLinks({ ...findings.data, itemCount: queue.length }, queueAt, keepParams(search), 'queue')} /> : null}
           </CardContent>

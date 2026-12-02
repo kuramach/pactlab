@@ -50,7 +50,7 @@ export default async function McpDevelopersPage() {
             <ul className="flex flex-col gap-1 text-sm" aria-label={c.connectedApps}>
               {connected.map((app) => (
                 <li key={app.id}>
-                  <strong>{app.clientName}</strong> · {app.organizationName} · {app.lastUsedAt ? t.fill(c.lastUsed, { date: app.lastUsedAt.slice(0, 10) }) : c.notUsed}
+                  <strong>{app.clientName}</strong> · {app.organizationName} · {app.lastUsedAt ? t.fill(c.lastUsed, { date: t.date(app.lastUsedAt) }) : c.notUsed}
                 </li>
               ))}
             </ul>

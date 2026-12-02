@@ -12,7 +12,6 @@ const VARIANT: Record<EnvelopeStatus, 'neutral' | 'draft' | 'calculation' | 'dan
   EXPIRED: 'danger',
   VOIDED: 'danger',
 };
-const when = (iso: string) => `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
 
 /**
  * A pact's envelopes for one document (T-136): each one's status with the provider's reason, its
@@ -40,7 +39,7 @@ export async function SigningPanel({ dealId, subject }: { dealId: string; subjec
               </span>
               <Badge variant={VARIANT[envelope.status]}>{envelope.statusLabel}</Badge>
               <span className="text-muted-foreground">
-                {envelope.provider} · {t.fill(c.sent, { date: envelope.sentAt.slice(0, 10) })}
+                {envelope.provider} · {t.fill(c.sent, { date: t.date(envelope.sentAt) })}
               </span>
               {envelope.canSignEmbedded ? (
                 <Link href={`/deals/${dealId}/sign/${envelope.id}`} className={buttonVariants({ size: 'sm' })}>
@@ -55,7 +54,7 @@ export async function SigningPanel({ dealId, subject }: { dealId: string; subjec
             <ol className="flex flex-col gap-0.5 text-xs text-muted-foreground" aria-label={c.timeline}>
               {envelope.timeline.map((entry) => (
                 <li key={`${entry.status}-${entry.at}`}>
-                  {when(entry.at)} · {entry.label}
+                  {t.dateTime(entry.at)} · {entry.label}
                   {entry.reason ? ` (${entry.reason})` : ''} · {t.fill(c.from, { source: c.sources[entry.source] })}
                 </li>
               ))}

@@ -68,3 +68,17 @@
     }
   }
 }
+
+/*
+ * A term's explanation is written in every language; the page's own is the one shown and read (T-213e, review
+ * item 13). Any other page language falls back to English.
+ */
+[data-gloss] {
+  display: none;
+}
+html:not([lang='de']):not([lang='fr']):not([lang='ja']) [data-gloss='en'],
+html[lang='de'] [data-gloss='de'],
+html[lang='fr'] [data-gloss='fr'],
+html[lang='ja'] [data-gloss='ja'] {
+  display: inline;
+}

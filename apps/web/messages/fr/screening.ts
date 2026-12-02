@@ -22,7 +22,7 @@ export const screening: Localized<typeof source> = {
     inside: 'Le prix demandé se situe dans votre fourchette approximative.',
   },
   title: 'Screening',
-  description: 'Pré-due diligence : ce deal mérite-t-il seulement une due diligence ? Tout ici est de {grade} — indicatif, jamais un constat ni une valorisation.',
+  description: 'Pré-due diligence : ce pacte mérite-t-il seulement une due diligence ? Tout ici est de {grade} — indicatif, jamais un constat ni une valorisation.',
   grade: 'niveau screening',
   clearance: {
     title: 'Risque d’autorisation (T-091)',

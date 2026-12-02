@@ -8,7 +8,7 @@ export const regulatory: Localized<typeof source> = {
     citation: 'Dieses Zitat steht nicht auf der angegebenen Seite. Kopieren Sie es exakt aus dem Dokument.',
     'entry-invalid': 'Einige Felder wurden nicht akzeptiert. Prüfen Sie Datumsangaben (JJJJ-MM-TT), Zahlen und Themen.',
     nothing: 'Noch nichts zu erfassen: Importieren Sie den Standortbestand oder fügen Sie Einträge hinzu.',
-    forbidden: 'Ihre Rolle darf diesen Deal nicht ändern.',
+    forbidden: 'Ihre Rolle darf diesen Pact nicht ändern.',
     'ok-scenario': 'Szenario gespeichert. Es wird unten mit den importierten Revisionen verglichen.',
     'scenario-unknown-markets': 'Ein oder mehrere Märkte sind nicht im importierten Standortbestand. Verwenden Sie die Namen exakt wie importiert, einen pro Zeile.',
     'scenario-unknown-sites': 'Eine oder mehrere Standort-IDs sind nicht im importierten Standortbestand.',
@@ -38,8 +38,8 @@ export const regulatory: Localized<typeof source> = {
     link: 'Screening',
   },
   blockers: {
-    title: 'Wer diesen Deal blockieren oder mit Auflagen versehen kann ({pack})',
-    titleLight: 'Wer diesen Deal blockieren oder mit Auflagen versehen kann ({pack}, leichte Prüfung)',
+    title: 'Wer diesen Pact blockieren oder mit Auflagen versehen kann ({pack})',
+    titleLight: 'Wer diesen Pact blockieren oder mit Auflagen versehen kann ({pack}, leichte Prüfung)',
     theory: 'Schadenstheorie: {theory}',
   },
   inputs: {
@@ -136,7 +136,7 @@ export const regulatory: Localized<typeof source> = {
   },
   certainty: {
     title: 'Vertragsbedingungen und Deal-Sicherheit',
-    age: 'Alter des Deals',
+    age: 'Alter des Pacts',
     days: '{count} Tage',
     outside: 'Enddatum',
     outsideValue: '{date} ({when})',

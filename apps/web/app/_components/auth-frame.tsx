@@ -1,4 +1,4 @@
-import { Glossed, PactlabLockup, PACTLAB_PROMISE, PACTLAB_TAGLINE } from '@pactlab/ui';
+import { Glossed, PactlabLockup } from '@pactlab/ui';
 import { Compass, Orbit, ShieldCheck, Sparkles } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { themeCss, type ThemeVariables } from '../../lib/brand';
@@ -51,14 +51,14 @@ export async function AuthFrame({ children, brand }: { children: ReactNode; bran
             <BrandMark brand={brand} onDark label={c.onPactlab} />
           </div>
         ) : (
-          <PactlabLockup tone="onDark" className="relative" />
+          <PactlabLockup tone="onDark" withTagline={false} className="relative" />
         )}
         <div className="relative flex flex-col gap-8">
           <div className="flex flex-col gap-3">
             <p className="text-sm font-bold uppercase tracking-widest text-indigo">
               <Slots text={c.diligenceFor} slots={{ term: <Glossed text="M&A" /> }} />
             </p>
-            <h1 className="max-w-md text-4xl font-extrabold leading-tight tracking-tight">{PACTLAB_PROMISE}</h1>
+            <h1 className="max-w-md text-4xl font-extrabold leading-tight tracking-tight">{c.tagline}</h1>
           </div>
           <ul className="grid max-w-xl gap-4 sm:grid-cols-2">
             {(Object.keys(PILLAR_ICONS) as (keyof typeof PILLAR_ICONS)[]).map((key) => {
@@ -80,9 +80,6 @@ export async function AuthFrame({ children, brand }: { children: ReactNode; bran
             })}
           </ul>
         </div>
-        <p className="relative text-sm text-white/50">
-          <Glossed text={PACTLAB_TAGLINE} />
-        </p>
       </section>
       <section className="flex flex-col items-center justify-center gap-8 bg-mist p-6 sm:p-10">
         {brand ? (

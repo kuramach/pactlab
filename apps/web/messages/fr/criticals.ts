@@ -24,13 +24,13 @@ export const criticals: Localized<typeof source> = {
   rate: 'Évaluer le pacte',
   org: {
     title: 'Standard de l’organisation',
-    description: 'Les lignes rouges de votre organisation pour ce type de pacte. Une dérogation pour ce deal s’affiche à côté du standard qu’elle remplace.',
+    description: 'Les lignes rouges de votre organisation pour ce type de pacte. Une dérogation pour ce pacte s’affiche à côté du standard qu’elle remplace.',
     empty: 'Aucun critical d’organisation pour ce type pour l’instant. Un propriétaire ou un administrateur les rédige dans {link}.',
-    link: 'Paramètres → Deal criticals',
+    link: 'Paramètres → Pacte criticals',
   },
   pact: {
     title: 'Ce pacte',
-    description: 'Des lignes rouges pour ce deal uniquement. Elles ne s’appliquent jamais à un autre pacte, sauf si vous en faites un critical de l’organisation.',
+    description: 'Des lignes rouges pour ce pacte uniquement. Elles ne s’appliquent jamais à un autre pacte, sauf si vous en faites un critical de l’organisation.',
     wordsLabel: 'Un critical pour ce pacte, avec vos mots',
     wordsPlaceholder: 'p. ex. Le bail du locataire principal a au moins 5 ans à courir',
     propose: 'Proposer la structure',

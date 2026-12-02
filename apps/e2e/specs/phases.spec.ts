@@ -26,7 +26,7 @@ test('screen a pact, say go, test its red flags as claims, then close it', { tag
   // Diligence: the red flags arrive as claims to verify.
   await expect(page).toHaveURL(new RegExp(`/deals/${dealId}/claims`));
   await expect(page.getByText('each red flag is now a claim to verify')).toBeVisible();
-  const claims = page.getByRole('list', { name: 'Claims' });
+  const claims = page.getByRole('list', { name: 'Seller statements' });
   await expect(claims.getByText('Top customer is 35% of revenue')).toBeVisible();
   await expect(claims.getByText('Founder runs all sales')).toBeVisible();
   await expect(claims.getByText('From screening').first()).toBeVisible();

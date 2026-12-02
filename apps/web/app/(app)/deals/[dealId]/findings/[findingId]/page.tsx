@@ -73,7 +73,7 @@ export default async function FindingPage({
           <Badge variant={finding.severity === 'CRITICAL' || finding.severity === 'HIGH' ? 'danger' : 'neutral'}>
             {t.fill(page.severity, { severity: words.severities[finding.severity] })}
           </Badge>
-          <Badge variant="draft">{t.fill(page.originDraft, { origin: words.origins[finding.origin] })}</Badge>
+          <Badge variant="draft">{words.list.originsPlain[finding.origin]}</Badge>
           <SourceWithdrawnBadge flags={sourceWithdrawn} t={t} />
           <HandSourcedBadge claims={linkedClaims} t={t} />
           <Badge variant={directionVariant(finding.direction)} title={finding.direction === null ? undefined : words.directions[String(finding.direction) as '-1' | '0' | '1'].help}>

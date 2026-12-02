@@ -3,13 +3,13 @@ import type { common as source } from '../en/common';
 
 export const common: Localized<typeof source> = {
   states: {
-    signedOut: { title: 'ログインが必要です', description: '参加しているディールとエビデンスを表示するには、ログインしてください。' },
-    forbidden: { title: 'アクセスできません', description: 'このディールでのあなたのロールには、エビデンスへのアクセスが含まれていません。' },
+    signedOut: { title: 'ログインが必要です', description: '参加しているパクトとエビデンスを表示するには、ログインしてください。' },
+    forbidden: { title: 'アクセスできません', description: 'このパクトでのあなたのロールには、エビデンスへのアクセスが含まれていません。' },
     notFound: { title: '見つかりません', description: 'この項目は存在しないか、アクセス権がありません。' },
     error: { title: '問題が発生しました', description: 'リクエストを完了できませんでした。', reference: '参照番号 {id}。' },
   },
   outcomes: {
-    forbidden: 'このディールでのあなたのロールでは実行できません。',
+    forbidden: 'このパクトでのあなたのロールでは実行できません。',
     conflict: '他の人が先に変更しました。再読み込みしてもう一度お試しください。',
     invalid: '受け付けられなかった内容があります。確認してもう一度お試しください。',
     unavailable: 'このサービスは現在利用できません。',

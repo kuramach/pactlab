@@ -81,3 +81,82 @@ export function plural(locale: string, count: number, forms: PluralForms, values
   const form = rules.select(count) as keyof PluralForms;
   return fill(forms[form] ?? forms.other, { count: formatted, ...values });
 }
+
+/**
+ * The reader's time zone (T-213e, review item 19). Stored timestamps are UTC; a person reads them in their own zone,
+ * which the browser reports and the app keeps in a cookie. Kept here, beside the other locale helpers, so screens
+ * never call Intl themselves.
+ */
+export const DEFAULT_TIME_ZONE = 'UTC';
+
+/** The zone the browser runs in (`Europe/Berlin`), or UTC when it reports none. Client only. */
+export function browserTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || DEFAULT_TIME_ZONE;
+  } catch {
+    return DEFAULT_TIME_ZONE;
+  }
+}
+
+/** A known IANA zone name as given, else UTC: a cookie is untrusted input. */
+export function validTimeZone(value: unknown): string {
+  if (typeof value !== 'string' || value === '' || value.length > 64) return DEFAULT_TIME_ZONE;
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: value });
+    return value;
+  } catch {
+    return DEFAULT_TIME_ZONE;
+  }
+}
+
+/** The zone's short name at that moment, in the reader's language (`CET`, `GMT+1`, `UTC`). */
+export function zoneLabel(at: Date, timeZone: string, lang: string): string {
+  try {
+    const part = new Intl.DateTimeFormat(lang, { timeZone, timeZoneName: 'short' }).formatToParts(at).find((entry) => entry.type === 'timeZoneName');
+    return part?.value ?? timeZone;
+  } catch {
+    return timeZone;
+  }
+}
+
+/** How far `timeZone` is ahead of UTC at `at`, in minutes. */
+function offsetMinutes(at: Date, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(at);
+  const get = (type: string) => Number(parts.find((entry) => entry.type === type)?.value ?? 0);
+  const local = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'));
+  return Math.round((local - Math.floor(at.getTime() / 1000) * 1000) / 60_000);
+}
+
+const LOCAL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
+
+/**
+ * A wall-clock time typed in the reader's zone (`2026-12-01T14:30`, as a `datetime-local` field gives it) as a UTC
+ * instant, or null when it is not one.
+ */
+export function zonedLocalToUtc(local: string, timeZone: string): Date | null {
+  const match = LOCAL.exec(local);
+  if (!match) return null;
+  const [, y, mo, d, h, mi] = match.map(Number) as [number, number, number, number, number, number];
+  const guess = Date.UTC(y, mo - 1, d, h, mi);
+  if (Number.isNaN(guess)) return null;
+  // Two passes settle the offset across a daylight-saving change.
+  let instant = guess - offsetMinutes(new Date(guess), timeZone) * 60_000;
+  instant = guess - offsetMinutes(new Date(instant), timeZone) * 60_000;
+  return new Date(instant);
+}
+
+/** A UTC instant as the wall-clock `YYYY-MM-DDTHH:mm` a `datetime-local` field shows in the reader's zone. */
+export function utcToZonedLocal(value: string | Date, timeZone: string): string {
+  const at = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(at.getTime())) return '';
+  return new Date(at.getTime() + offsetMinutes(at, timeZone) * 60_000).toISOString().slice(0, 16);
+}

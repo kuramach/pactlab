@@ -395,7 +395,7 @@ async function SellerSummary({ dealId, t }: { dealId: string; t: I18n }) {
       <Section title={words.asked}>
         <Card>
           <CardContent className="p-5">
-            {open.length > 0 ? <RequestsCard dealId={dealId} requests={items} buyer={false} copy={t.m.documents.requests} /> : <p className="text-sm text-muted-foreground">{words.nothingAsked}</p>}
+            {open.length > 0 ? <RequestsCard dealId={dealId} requests={items} buyer={false} copy={t.m.documents.requests} clock={t.clock} /> : <p className="text-sm text-muted-foreground">{words.nothingAsked}</p>}
           </CardContent>
         </Card>
       </Section>
