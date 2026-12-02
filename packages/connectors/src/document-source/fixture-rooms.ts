@@ -1,4 +1,4 @@
-import { RINSED_FIXTURE_ROOM } from './rinse-room';
+import { NORTHWIND_RINSED_ROOM, RINSED_FIXTURE_ROOM } from './rinse-room';
 
 /**
  * Synthetic data rooms for fixture document sources (T-098). Shaped like what
@@ -256,4 +256,5 @@ export const FIXTURE_ROOMS: Readonly<Record<string, FixtureRoom>> = {
   },
   // A folder finished in Pactlab Rinse (T-178): files, canonical copies and the manifest.
   [RINSED_FIXTURE_ROOM.id]: RINSED_FIXTURE_ROOM,
+  [NORTHWIND_RINSED_ROOM.id]: NORTHWIND_RINSED_ROOM,
 };

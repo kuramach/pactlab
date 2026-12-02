@@ -10,7 +10,12 @@ import type { TenantContext } from '@pactlab/domain';
  */
 export const DEMO_FIXTURE_ONLY = 'DEMO_FIXTURE_ONLY';
 
+/** Whether the caller's organization is a demo organization: its providers are always the fixtures (T-202b). */
+export function isFixtureOnly(prisma: PrismaClient, tenant: TenantContext): Promise<boolean> {
+  return operatorOps.organizationFixtureOnly(prismaExecutor(prisma), tenant.organizationId, tenant.userId);
+}
+
 export async function assertNotFixtureOnly(prisma: PrismaClient, tenant: TenantContext): Promise<void> {
-  if (await operatorOps.organizationFixtureOnly(prismaExecutor(prisma), tenant.organizationId, tenant.userId))
+  if (await isFixtureOnly(prisma, tenant))
     throw new UnprocessableEntityException({ code: DEMO_FIXTURE_ONLY, message: 'This is a demo organization: its connections use synthetic data only and cannot be switched to live.' });
 }

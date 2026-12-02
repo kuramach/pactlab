@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { RINSE_MANIFEST_FILE, RINSE_MANIFEST_SCHEMA, RINSE_MANIFEST_VERSION, type RinseManifest, type RinseManifestDocument } from '@pactlab/contracts';
 import { auditConversion, check, HAND_ENTRY_VERSION, PACKS, readDocument, renderHandEntry, rinseGaps, type GapResolution } from '@pactlab/domain';
+import { quickBooksFixtureMonthlyRevenue } from '../ledger/quickbooks.fixture';
 import type { FixtureFile, FixtureRoom } from './fixture-rooms';
 
 /**
@@ -141,5 +142,101 @@ export const RINSED_FIXTURE_ROOM: FixtureRoom = {
     ambiguous: 'Balance sheet Sept 2026.md',
     misfiled: 'Retail unit lease.md',
     gaps: ['MULTIFAMILY_DELINQUENCY'],
+  },
+};
+
+/**
+ * The Northwind folder finished in Pactlab Rinse (T-202b): the clean Northwind seller's statements, a
+ * customer agreement and a hand-sourced debt schedule, rinsed and described by a manifest. The income
+ * statement's revenue is the synthetic QuickBooks company `northwind-clean`'s FY2025 invoicing, so the
+ * rinsed copy (level 3) and the pulled ledger (level 4) state the same figure. The billing export is
+ * not in the folder: the pact imports it from Stripe, and the manifest notes the gap.
+ */
+const NW_AT = '2026-11-24T10:00:00.000Z';
+const NW_PREPARER = { userId: '0193a1b2-0000-7000-8000-00000000a002', name: 'Showcase Seller', organization: 'Northwind Analytics, Inc. (synthetic)' };
+const usd = (cents: number) => `USD ${String(Math.floor(cents / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${String(cents % 100).padStart(2, '0')}`;
+const NW_FY2025 = [...quickBooksFixtureMonthlyRevenue('northwind-clean')].filter(([month]) => month.startsWith('2025-')).reduce((sum, [, cents]) => sum + cents, 0);
+const NW_COSTS = Math.round(NW_FY2025 * 0.22);
+const NW_OPEX = Math.round(NW_FY2025 * 0.51);
+const NW_INCOME = lines(
+  'Northwind Analytics, Inc. — income statement, year to 31 December 2025 (synthetic)',
+  'Statement date: 2025-12-31',
+  `Subscription revenue: ${usd(NW_FY2025)}`,
+  `Total revenue: ${usd(NW_FY2025)}`,
+  `Cost of revenue: ${usd(NW_COSTS)}`,
+  `Operating expenses: ${usd(NW_OPEX)}`,
+);
+const NW_BALANCE = lines(
+  'Northwind Analytics, Inc. — balance sheet at 31 December 2025 (synthetic)',
+  'Cash: USD 2,140,000',
+  'Trade receivables: USD 610,000',
+  'Total current assets: USD 2,750,000',
+);
+const NW_MSA = lines(
+  'MASTER SUBSCRIPTION AGREEMENT (synthetic)',
+  'Between Northwind Analytics, Inc. ("Supplier") and Harborline Freight (synthetic) ("Customer").',
+  'Term: 2025-01-01 to 2027-12-31. Annual fee: USD 96,000, invoiced monthly.',
+  "Change of control: either party may terminate on ninety days' written notice after a change of control of the Supplier.",
+);
+const NW_DEBT_ROWS = [{ lender: 'Lakeshore Commercial Bank (synthetic)', facility: 'Revolving credit facility', principal: '0', rate: '7.25', maturesOn: '2027-06-30' }];
+const NW_DEBT = renderHandEntry('DEBT_SCHEDULE', NW_DEBT_ROWS, NW_PREPARER, NW_AT, 'USD').join('\n');
+
+const nwId = (n: number) => id(200 + n);
+const NW_DOCUMENTS: RinseManifestDocument[] = [
+  { ...converted(1, 'Finance', 'Income statement FY2025.md', NW_INCOME, 'INCOME_STATEMENT'), id: nwId(1) },
+  { ...converted(2, 'Finance', 'Balance sheet Dec 2025.md', NW_BALANCE, 'BALANCE_SHEET'), id: nwId(2) },
+  { ...converted(3, 'Customers', 'Harborline MSA.md', NW_MSA, 'CUSTOMER_CONTRACT'), id: nwId(3) },
+  {
+    id: nwId(4),
+    source: 'HAND_ENTRY',
+    original: null,
+    converted: { ...ref('hand-sourced/Debt schedule.md', NW_DEBT, 'text/markdown'), pages: 1, anchors: ['p1'] },
+    route: 'CONVERT',
+    classification: { category: 'LOAN_AGREEMENT', by: 'PERSON', confidence: null, promptVersion: null },
+    metadata: { title: 'Debt schedule', dates: [], parties: [] },
+    checks: [],
+    conversionLog: [{ at: NW_AT, step: 'GENERATED', tool: HAND_ENTRY_VERSION, detail: null }],
+    audit: null,
+    handEntry: { form: 'DEBT_SCHEDULE', formVersion: HAND_ENTRY_VERSION, rows: NW_DEBT_ROWS, currency: 'USD', enteredBy: NW_PREPARER, enteredAt: NW_AT, revision: 1 },
+    duplicateOf: null,
+  },
+];
+
+const NW_GAPS = rinseGaps(
+  PACKS.SOFTWARE_SAAS,
+  NW_DOCUMENTS.map((document) => ({ id: document.id, category: document.classification?.category ?? null, excluded: false, flagged: document.checks.some((item) => item.severity !== 'INFO'), handEntry: document.handEntry?.form ?? null })),
+  [{ input: 'BILLING_INVOICE_LINE', kind: 'NOTED', note: 'The billing export comes straight from Stripe into the pact, not through this folder.' }],
+).map((gap) => ({ ...gap, documentIds: [...gap.documentIds] }));
+
+export const NORTHWIND_RINSED_MANIFEST: RinseManifest = {
+  schema: RINSE_MANIFEST_SCHEMA,
+  version: RINSE_MANIFEST_VERSION,
+  generator: { app: 'Pactlab Rinse', version: '0.1.0' },
+  set: { id: nwId(100), name: 'Northwind Analytics — diligence set (synthetic)', pack: 'SOFTWARE_SAAS', createdAt: NW_AT, readyAt: NW_AT, preparedBy: NW_PREPARER, intendedPact: null },
+  documents: NW_DOCUMENTS,
+  gaps: NW_GAPS,
+};
+
+export const NORTHWIND_RINSED_ROOM: FixtureRoom = {
+  id: 'northwind-rinsed',
+  label: 'Northwind Analytics — folder finished in Pactlab Rinse (synthetic)',
+  files: [
+    file('', RINSE_MANIFEST_FILE, JSON.stringify(NORTHWIND_RINSED_MANIFEST, null, 2)),
+    file('Finance', 'Income statement FY2025.md', NW_INCOME),
+    file('Finance', 'Balance sheet Dec 2025.md', NW_BALANCE),
+    file('Customers', 'Harborline MSA.md', NW_MSA),
+    file('rinsed/Finance', 'Income statement FY2025.md', NW_INCOME),
+    file('rinsed/Finance', 'Balance sheet Dec 2025.md', NW_BALANCE),
+    file('rinsed/Customers', 'Harborline MSA.md', NW_MSA),
+    file('hand-sourced', 'Debt schedule.md', NW_DEBT),
+  ],
+  expect: {
+    categories: { 'Income statement FY2025.md': 'INCOME_STATEMENT', 'Balance sheet Dec 2025.md': 'BALANCE_SHEET', 'Harborline MSA.md': 'CUSTOMER_CONTRACT' },
+    duplicates: [],
+    // Rinsed: nothing is ambiguous or misfiled. These name the file carrying a noted point: the customer agreement's
+    // change-of-control clause, and the hand-sourced debt schedule that travels as a seller claim.
+    ambiguous: 'Harborline MSA.md',
+    misfiled: 'Debt schedule.md',
+    gaps: ['BILLING_INVOICE_LINE'],
   },
 };
