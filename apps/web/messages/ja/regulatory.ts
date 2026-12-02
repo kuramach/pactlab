@@ -6,7 +6,7 @@ export const regulatory: Localized<typeof source> = {
   outcomes: {
     'ok-entry': '出典付きでエントリーを追加しました。',
     citation: 'その引用は指定されたページにありません。文書からそのままコピーしてください。',
-    'entry-invalid': '受け付けられなかった項目があります。日付(YYYY-MM-DD)、数値、トピックを確認してください。',
+    'entry-invalid': '受け付けられなかった項目があります。日付、数値、トピックを確認してください。',
     nothing: '記録するものがまだありません。拠点情報をインポートするか、エントリーを追加してください。',
     forbidden: 'あなたのロールでは、このパクトを変更できません。',
     'ok-scenario': 'シナリオを保存しました。下のインポート済みリビジョンと比較されます。',
@@ -168,8 +168,8 @@ export const regulatory: Localized<typeof source> = {
       TERMS: {
         label: '契約の確実性に関する条件',
         fields: {
-          signedOn: '署名日(YYYY-MM-DD)',
-          outsideDate: '最終期限日(YYYY-MM-DD)',
+          signedOn: '署名日',
+          outsideDate: '最終期限日',
           effortsStandard: '努力義務:REASONABLE_BEST_EFFORTS、HELL_OR_HIGH_WATER、または COMMERCIALLY_REASONABLE',
           divestitureCap: '譲渡上限(拠点数)',
           currency: '通貨',
@@ -191,11 +191,11 @@ export const regulatory: Localized<typeof source> = {
       },
       FEEDBACK: {
         label: '当局からのフィードバック',
-        fields: { round: 'ラウンド', date: '日付(YYYY-MM-DD)', regulator: '当局', topic: 'トピック(例:SIZE、COHERENCE、BUYER)', substance: '当局の発言内容' },
+        fields: { round: 'ラウンド', date: '日付', regulator: '当局', topic: 'トピック(例:SIZE、COHERENCE、BUYER)', substance: '当局の発言内容' },
       },
       REVISION: {
         label: 'パッケージのリビジョン',
-        fields: { revision: 'リビジョン', date: '日付(YYYY-MM-DD)', addresses: '対応するトピック(カンマ区切り)' },
+        fields: { revision: 'リビジョン', date: '日付', addresses: '対応するトピック(カンマ区切り)' },
       },
       COMMITMENT: {
         label: '確約',
@@ -203,7 +203,7 @@ export const regulatory: Localized<typeof source> = {
       },
       POSTURE: {
         label: '執行姿勢のシグナル',
-        fields: { date: '日付(YYYY-MM-DD)', authority: '当局', scope: '範囲:GUIDELINES、COMPARABLE_CASE、または SECTOR_SIGNAL', direction: '方向:TIGHTENING、HOLDING、または LOOSENING', signal: 'シグナル' },
+        fields: { date: '日付', authority: '当局', scope: '範囲:GUIDELINES、COMPARABLE_CASE、または SECTOR_SIGNAL', direction: '方向:TIGHTENING、HOLDING、または LOOSENING', signal: 'シグナル' },
       },
     },
   },

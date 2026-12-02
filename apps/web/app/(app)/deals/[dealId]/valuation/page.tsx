@@ -1,4 +1,4 @@
-import { Badge, Button, buttonVariants, Card, CardContent, CardHeader, CardTitle, EmptyState, IconTile, Term } from '@pactlab/ui';
+import { Badge, Button, buttonVariants, Card, CardContent, CardHeader, CardTitle, EmptyState, IconTile, Term, DateField } from '@pactlab/ui';
 import { Handshake, Landmark, Wallet } from 'lucide-react';
 import { WaterfallChart } from '../../../_lib/charts';
 import Link from 'next/link';
@@ -321,7 +321,7 @@ async function AskingPanel({ dealId, viewer, currency, t }: { dealId: string; vi
               </select>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <input name="quotedOn" type="date" className={inputClass} aria-label={c.dateQuoted} />
+              <DateField name="quotedOn" className={inputClass} aria-label={c.dateQuoted} clock={t.clock} />
               <input name="earnOutAmount" inputMode="decimal" placeholder={c.earnOutPlaceholder} className={inputClass} />
             </div>
             <input name="note" maxLength={500} placeholder={c.notePlaceholder} className={inputClass} />

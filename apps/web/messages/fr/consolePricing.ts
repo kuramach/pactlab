@@ -19,7 +19,6 @@ export const consolePricing: Localized<typeof source> = {
   chipDetail: '{currency} · {state}',
   noBook: 'aucune grille',
   version: 'v{version}',
-  at: '{time} UTC',
   noLimit: 'sans limite',
   anOperator: 'Un opérateur',
   live: {
@@ -77,7 +76,7 @@ export const consolePricing: Localized<typeof source> = {
     saveAndPreview: 'Enregistrer et prévisualiser',
     save: 'Enregistrer le brouillon',
     publishForm: 'Publier {market} v{version}',
-    effectiveFrom: 'En vigueur à partir de (UTC ; vide = maintenant)',
+    effectiveFrom: 'En vigueur à partir de (votre heure ; vide = maintenant)',
     publish: 'Publier la v{version}',
     publishNote: 'La publication fige la version. Les nouveaux devis l’utilisent à partir de son entrée en vigueur ; les devis déjà établis gardent leur prix.',
     discard: 'Abandonner le brouillon',

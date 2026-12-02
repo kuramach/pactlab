@@ -13,10 +13,10 @@ export interface SourceStatus {
   detail: string | null;
 }
 
-const when = (value: string | null) => (value ? `${value.slice(0, 16).replace('T', ' ')} UTC` : '—');
 
 /** Whether this environment can reach the public data it uses (T-137 follow-up): checked from here, every few hours. */
 export function SourceStatusTable({ items, t = EN }: { items: readonly SourceStatus[]; t?: I18n }) {
+  const when = (value: string | null) => (value ? t.dateTime(value) : '—');
   const c = t.m.admin.sources;
   return (
     <Card>

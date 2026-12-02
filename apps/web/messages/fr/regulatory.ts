@@ -6,7 +6,7 @@ export const regulatory: Localized<typeof source> = {
   outcomes: {
     'ok-entry': 'Entrée ajoutée, avec sa citation.',
     citation: 'Cette citation ne figure pas sur la page citée. Copiez-la exactement depuis le document.',
-    'entry-invalid': 'Certains champs n’ont pas été acceptés. Vérifiez les dates (AAAA-MM-JJ), les nombres et les sujets.',
+    'entry-invalid': 'Certains champs n’ont pas été acceptés. Vérifiez les dates, les nombres et les sujets.',
     nothing: 'Rien à enregistrer pour l’instant : importez l’empreinte ou ajoutez des entrées.',
     forbidden: 'Votre rôle ne permet pas de modifier ce pacte.',
     'ok-scenario': 'Scénario enregistré. Il est comparé ci-dessous aux révisions importées.',
@@ -168,8 +168,8 @@ export const regulatory: Localized<typeof source> = {
       TERMS: {
         label: 'Conditions de sécurité contractuelle',
         fields: {
-          signedOn: 'Signé le (AAAA-MM-JJ)',
-          outsideDate: 'Date limite (AAAA-MM-JJ)',
+          signedOn: 'Signé le',
+          outsideDate: 'Date limite',
           effortsStandard: 'Efforts : REASONABLE_BEST_EFFORTS, HELL_OR_HIGH_WATER ou COMMERCIALLY_REASONABLE',
           divestitureCap: 'Plafond de cession (sites)',
           currency: 'Devise',
@@ -191,11 +191,11 @@ export const regulatory: Localized<typeof source> = {
       },
       FEEDBACK: {
         label: 'Retours de l’autorité',
-        fields: { round: 'Tour', date: 'Date (AAAA-MM-JJ)', regulator: 'Autorité', topic: 'Sujet (p. ex. SIZE, COHERENCE, BUYER)', substance: 'Ce qu’elle a dit' },
+        fields: { round: 'Tour', date: 'Date', regulator: 'Autorité', topic: 'Sujet (p. ex. SIZE, COHERENCE, BUYER)', substance: 'Ce qu’elle a dit' },
       },
       REVISION: {
         label: 'Révision du lot',
-        fields: { revision: 'Révision', date: 'Date (AAAA-MM-JJ)', addresses: 'Sujets auxquels elle répond (séparés par des virgules)' },
+        fields: { revision: 'Révision', date: 'Date', addresses: 'Sujets auxquels elle répond (séparés par des virgules)' },
       },
       COMMITMENT: {
         label: 'Engagement',
@@ -203,7 +203,7 @@ export const regulatory: Localized<typeof source> = {
       },
       POSTURE: {
         label: 'Signal de posture',
-        fields: { date: 'Date (AAAA-MM-JJ)', authority: 'Autorité', scope: 'Portée : GUIDELINES, COMPARABLE_CASE ou SECTOR_SIGNAL', direction: 'Orientation : TIGHTENING, HOLDING ou LOOSENING', signal: 'Le signal' },
+        fields: { date: 'Date', authority: 'Autorité', scope: 'Portée : GUIDELINES, COMPARABLE_CASE ou SECTOR_SIGNAL', direction: 'Orientation : TIGHTENING, HOLDING ou LOOSENING', signal: 'Le signal' },
       },
     },
   },

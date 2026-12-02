@@ -28,3 +28,4 @@ export * from './i18n';
 export * from './components/motion';
 export * from './components/chart-summary';
 export * from './theme';
+export * from './components/date-field';

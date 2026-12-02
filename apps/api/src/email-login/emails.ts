@@ -218,12 +218,12 @@ export const emails = {
     const until = `${invite.endsAt.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
     const greeting = invite.recipientName ? `Hi ${invite.recipientName},` : 'Hello,';
     const about =
-      'Pactlab is the deal platform for private equity and corporate development: diligence, valuation, terms and closing in one place, with every number traced to its source and every decision made by a person.';
-    const synthetic = 'This demo is a full copy of Pactlab filled with synthetic deals. Every company, person and figure is invented, so click anything and change what you like.';
-    const buyer = 'Start here: the deal team’s view — findings with their evidence, the valuation (Sextant), terms, the investment committee and closing.';
-    const seller = 'The same deals from the company being acquired: what the buyer shares with you, and what stays private to them.';
+      'Pactlab is the M&A platform for private equity and corporate development: diligence, valuation, terms and closing in one place, with every number traced to its source and every decision made by a person.';
+    const synthetic = 'This demo is a full copy of Pactlab filled with synthetic pacts. Every company, person and figure is invented, so click anything and change what you like.';
+    const buyer = 'Start here: the pact team’s view — findings with their evidence, the valuation (Sextant), terms, the investment committee and closing.';
+    const seller = 'The same pacts from the company being acquired: what the buyer shares with you, and what stays private to them.';
     const tryFirst = [
-      'Open a pact and press “Take the tour” at the top: it walks you through the deal step by step.',
+      'Open a pact and press “Take the tour” at the top: it walks you through the pact step by step.',
       'Findings: open one and follow it back to the document, row or commit behind it.',
       'Valuation → Scenarios and bridge: see how accepted risks move the price.',
       'Proposed terms and Closing: the counter-offer, sign-off and funds confirmation.',

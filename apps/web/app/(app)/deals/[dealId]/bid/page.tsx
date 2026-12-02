@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, ConfirmButton, FileDrop } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, ConfirmButton, FileDrop, DateField } from '@pactlab/ui';
 import type { Page } from '@pactlab/contracts';
 import Link from 'next/link';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../../../_components/pager';
@@ -224,7 +224,7 @@ export default async function BidPage({ params, searchParams }: { params: Promis
                   </label>
                   <label className="flex flex-col gap-1">
                     {c.offer.validUntil}
-                    <input name="validUntil" type="date" defaultValue={latest?.validUntil ?? ''} className={inputClass} />
+                    <DateField name="validUntil" defaultValue={latest?.validUntil ?? ''} className={inputClass} clock={t.clock} />
                   </label>
                   <label className="flex flex-col gap-1 sm:col-span-2">
                     {c.offer.structure}

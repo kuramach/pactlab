@@ -5,11 +5,13 @@ import { apiGet } from '../(app)/deals/_lib/api';
 import { ApiState } from '../(app)/deals/_lib/states';
 import { keepParams, Pager, pageApiQuery, pagerLinks, readPage } from '../_components/pager';
 import { queue, STATUS_LABELS } from './feature-request-copy';
+import { getI18n } from '../../lib/i18n/server';
 
 type Search = Record<string, string | string[] | undefined>;
 
 /** The triage queue for feature requests from the help chat (T-176): demand, source and context at a glance. */
 export async function FeatureRequests({ status, q, search }: { status: string; q: string; search: Search }) {
+  const t = await getI18n();
   const query = new URLSearchParams(Object.entries({ status, q }).filter((entry) => Boolean(entry[1])));
   const position = pageApiQuery(readPage(search));
   const result = await apiGet<Page<FeatureRequestSummaryView>>(`/v1/admin/feature-requests?${[query.toString(), position].filter(Boolean).join('&')}`);
@@ -40,7 +42,7 @@ export async function FeatureRequests({ status, q, search }: { status: string; q
                   </Td>
                   <Td><Badge variant={request.status === 'DECLINED' ? 'neutral' : 'draft'}>{STATUS_LABELS[request.status] ?? request.status}</Badge>{request.taskId ? <span className="ml-1 font-mono text-xs">{request.taskId}</span> : null}</Td>
                   <Td>{request.supporters}</Td>
-                  <Td>{request.createdAt.slice(0, 10)}</Td>
+                  <Td>{t.date(request.createdAt)}</Td>
                 </Tr>
               ))}
             </TBody>

@@ -93,7 +93,6 @@ export const qoe = {
     title: 'Record a cited figure',
     intro: 'Every figure cites the exact passage it comes from. Amounts are in {currency}; an adjustment that lowers EBITDA is negative.',
     kinds: { REPORTED_EBITDA: 'Reported EBITDA', ADJUSTMENT: 'Normalization adjustment', ADD_BACK: 'Seller-claimed add-back', WORKING_CAPITAL: 'Working-capital line' },
-    periodEndPlaceholder: 'Balance-sheet date (YYYY-MM-DD)',
     periodEndLabel: 'Balance-sheet date',
     periodPlaceholder: 'Period, e.g. FY2025',
     periodLabel: 'Period',

@@ -1,6 +1,6 @@
 import type { Page, StructuringEventView, StructuringStepView, StructuringView } from '@pactlab/contracts';
 import { ADVISOR_CAPACITIES, STRUCTURING_REFERENCES } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, FileDrop } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, FileDrop, DateField } from '@pactlab/ui';
 import { Landmark } from 'lucide-react';
 import { getI18n } from '../../../../../lib/i18n/server';
 import type { I18n } from '../../../../../lib/i18n';
@@ -54,7 +54,7 @@ function RecordFields({ step, currency, t }: { step: StructuringStepView; curren
         </label>
         <label className={label}>
           {f.noteDate}
-          <input name="noteDate" type="date" required className={field} />
+          <DateField name="noteDate" required className={field} clock={t.clock} />
         </label>
       </>
     );
@@ -89,7 +89,7 @@ function PaymentFields({ currency, t }: { currency: string; t: I18n }) {
       </label>
       <label className={label}>
         {f.paidOn}
-        <input name="paidOn" type="date" required className={field} />
+        <DateField name="paidOn" required className={field} clock={t.clock} />
       </label>
       <label className={label}>
         {f.reference}

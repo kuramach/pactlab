@@ -165,7 +165,7 @@ export const FR_DOCUMENTS = {
       driver: (label, range) => `${label} : varie de ${range}`,
       peg: 'Cible proposée',
       derivation: 'Calcul',
-      pegNote: 'La cible n’agit sur l’opération que comme condition proposée (un ajustement du BFR) ; elle ne modifie jamais le passage au prix d’acquisition.',
+      pegNote: 'La cible n’agit sur le pacte que comme condition proposée (un ajustement du BFR) ; elle ne modifie jamais le passage au prix d’acquisition.',
       page: (document, page, quote) => `${document} p. ${page} : « ${quote} »`,
       document: 'document',
       categories: {

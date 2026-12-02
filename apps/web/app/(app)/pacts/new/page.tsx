@@ -13,7 +13,8 @@ export const dynamic = 'force-dynamic';
 
 export default async function StartPactPage() {
   if ((await getSessionContext()).kind !== 'signed-in') redirect('/login');
-  const c = (await getI18n()).m.pactWizard;
+  const t = await getI18n();
+  const c = t.m.pactWizard;
   const persona = await apiGet<{ effective: string; options: PersonaChoice['options'] }>('/v1/organization/persona');
   const personas: PersonaChoice | null = persona.kind === 'ok' ? { defaultPersona: persona.data.effective, options: persona.data.options } : null;
   return (
@@ -24,7 +25,7 @@ export default async function StartPactPage() {
         description={c.description}
       />
       {/* Packs launch one at a time: released ones only, or every type in preview (dev, qa), unreleased ones marked. */}
-      <PactWizard copy={c} personas={personas} companyTypes={selectableCompanyTypes(packPreviewEnabled(publicEnv().NEXT_PUBLIC_APP_ENV, process.env['PACK_PREVIEW'] === 'true' ? 'true' : process.env['PACK_PREVIEW'] === 'false' ? 'false' : undefined))} />
+      <PactWizard copy={c} clock={t.clock} personas={personas} companyTypes={selectableCompanyTypes(packPreviewEnabled(publicEnv().NEXT_PUBLIC_APP_ENV, process.env['PACK_PREVIEW'] === 'true' ? 'true' : process.env['PACK_PREVIEW'] === 'false' ? 'false' : undefined))} />
     </div>
   );
 }

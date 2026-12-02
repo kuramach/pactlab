@@ -33,7 +33,7 @@ export default async function BugDetailPage({ params, searchParams }: { params: 
         <Badge>{view.trigger.toLowerCase().replaceAll('_', ' ')}</Badge>
         <Badge variant={view.severity === 'BLOCKER' || view.severity === 'HIGH' ? 'danger' : 'neutral'}>{view.severity.toLowerCase()}</Badge>
         <Badge variant="draft">{view.status.toLowerCase().replace('_', ' ')}</Badge>
-        <span className="text-muted-foreground">{t.fill(c.seen, { count: view.occurrences, first: view.firstSeenAt.slice(0, 10), last: view.lastSeenAt.slice(0, 10), organization: view.organizationName })}</span>
+        <span className="text-muted-foreground">{t.fill(c.seen, { count: view.occurrences, first: t.date(view.firstSeenAt), last: t.date(view.lastSeenAt), organization: view.organizationName })}</span>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>

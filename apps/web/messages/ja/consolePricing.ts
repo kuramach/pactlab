@@ -19,7 +19,6 @@ export const consolePricing: Localized<typeof source> = {
   chipDetail: '{currency} · {state}',
   noBook: '料金表なし',
   version: 'v{version}',
-  at: '{time} UTC',
   noLimit: '上限なし',
   anOperator: 'オペレーター',
   live: {
@@ -77,7 +76,7 @@ export const consolePricing: Localized<typeof source> = {
     saveAndPreview: '保存してプレビュー',
     save: '下書きを保存',
     publishForm: '{market} v{version} を公開',
-    effectiveFrom: '適用開始（UTC、空欄なら今すぐ）',
+    effectiveFrom: '適用開始（現地時間、空欄なら今すぐ）',
     publish: 'v{version} を公開',
     publishNote: '公開するとバージョンは固定されます。新しい見積もりは適用開始時刻からこのバージョンを使い、作成済みの見積もりは価格を維持します。',
     discard: '下書きを破棄',

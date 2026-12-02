@@ -19,7 +19,6 @@ export const consolePricing: Localized<typeof source> = {
   chipDetail: '{currency} · {state}',
   noBook: 'kein Buch',
   version: 'v{version}',
-  at: '{time} UTC',
   noLimit: 'ohne Grenze',
   anOperator: 'Ein Operator',
   live: {
@@ -77,7 +76,7 @@ export const consolePricing: Localized<typeof source> = {
     saveAndPreview: 'Speichern und Vorschau',
     save: 'Entwurf speichern',
     publishForm: '{market} v{version} veröffentlichen',
-    effectiveFrom: 'Gültig ab (UTC; leer heißt sofort)',
+    effectiveFrom: 'Gültig ab (Ihre Ortszeit; leer heißt sofort)',
     publish: 'v{version} veröffentlichen',
     publishNote: 'Das Veröffentlichen friert die Version ein. Neue Angebote nutzen sie ab ihrem Gültigkeitszeitpunkt; bestehende Angebote behalten ihren Preis.',
     discard: 'Entwurf verwerfen',
