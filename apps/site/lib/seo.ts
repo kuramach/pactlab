@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { TRY_PACKS } from './try';
-import { DESCRIPTOR, HOME, INDUSTRY_CORE, MODULES, PILOT, PLANS, PRICING, TAGLINE, SECURITY } from './content';
+import { DESCRIPTOR, INDUSTRY_CORE, MODULES, PILOT, PLANS, PRICING, TAGLINE, SECURITY } from './content';
 import { COMPARISONS, FAQS, GUIDES } from './answers';
 import { API_ORIGIN, API_PAGE } from './api-docs';
 import { CASE_STUDIES } from './cases';
@@ -143,11 +143,11 @@ export const organizationJsonLd = (locale: Locale = 'en') => ({
   url: SITE_URL,
   logo: absolute('/brand/pactlab-logo.svg').replace(/\/$/, ''),
   slogan: locale === 'en' ? TAGLINE : site(locale).content.tagline,
-  description: locale === 'en' ? HOME.body : site(locale).content.home.body,
+  description: site(locale).ui.home.line,
 });
 
 export const softwareApplicationJsonLd = (locale: Locale = 'en') => {
-  const { content, modules } = locale === 'en' ? { content: { descriptor: DESCRIPTOR, home: HOME }, modules: MODULES } : site(locale);
+  const { content, modules, ui } = locale === 'en' ? { content: { descriptor: DESCRIPTOR }, modules: MODULES, ui: site('en').ui } : site(locale);
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
@@ -157,7 +157,7 @@ export const softwareApplicationJsonLd = (locale: Locale = 'en') => {
     applicationSubCategory: content.descriptor,
     operatingSystem: 'Web',
     inLanguage: HTML_LANG[locale],
-    description: content.home.body,
+    description: ui.home.line,
     featureList: modules.map((module) => `${module.name}: ${module.summary}`),
   };
 };
@@ -214,7 +214,7 @@ export function llmsText(): string {
     '# Pactlab',
     '',
     // The positioning first (T-120): who it is for and that it runs the whole deal.
-    `> ${HOME.body} ${TAGLINE}`,
+    `> ${site('en').ui.home.line} ${TAGLINE}`,
     '',
     'Pactlab serves private equity firms, corporate development teams and their advisors running a deal from first look to close, and founders preparing a raise (Venture Raise) who want to see what an investor will find first. ' +
       'It runs one decision loop: source evidence, reviewable findings with citations, explicit assumptions, valuation scenarios, proposed deal terms. ' +

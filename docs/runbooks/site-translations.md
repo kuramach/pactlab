@@ -40,7 +40,7 @@ A native speaker with deal experience completes this for the language; the PR th
 - [ ] Links marked as English-only where they lead to an English page.
 - [ ] Layout checked at 390 px and 1,280 px on home and two industry pages (screenshots in the PR): no clipped or overflowing text, sensible line breaks (Japanese phrases, German compounds).
 - [ ] Pricing page Enterprise SSO add-on block (`ui.pricingSso`): prices, "per organization, not per deal", SCIM included, and "always optional" kept as strong as the English.
-- [ ] Interface words: header, footer, switcher, buttons, carousel controls and their screen-reader labels.
+- [ ] Interface words: header, footer, switcher, buttons and their screen-reader labels.
 
 ### Tagline renderings (for Kumar's approval)
 

@@ -33,7 +33,7 @@ export function shellMetadata(locale: Locale): Metadata {
     description: ui.home.metaDescription,
     openGraph: {
       title: `Pactlab — ${content.tagline}`,
-      description: content.home.body,
+      description: ui.home.line,
       url: home,
       siteName: 'Pactlab',
       locale: OG_LOCALE[locale],
