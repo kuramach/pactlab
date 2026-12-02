@@ -245,7 +245,7 @@ function Reconciliation({ dealId, data, pageAsOf, t }: { dealId: string; data: M
 
         {approval.status === 'APPROVED' || approval.status === 'STALE' ? (
           <p className="text-muted-foreground">
-            {t.fill(approval.status === 'APPROVED' ? c.approved : c.previouslyApproved, { date: approval.approvedAt?.slice(0, 10) ?? '', note: approval.note ?? '' })}
+            {t.fill(approval.status === 'APPROVED' ? c.approved : c.previouslyApproved, { date: (approval.approvedAt ? t.date(approval.approvedAt) : ''), note: approval.note ?? '' })}
           </p>
         ) : null}
 

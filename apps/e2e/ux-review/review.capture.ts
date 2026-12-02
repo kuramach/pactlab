@@ -132,6 +132,8 @@ test('UX review: every screen, every role we can reach', async ({ page, browser 
       ['audit', '/audit'],
       ['notifications', '/notifications'],
       ['settings', '/settings'],
+      ['settings organization', '/settings/organization'],
+      ['settings billing', '/settings/billing'],
       ['settings profile', '/settings/profile'],
       ['settings notifications', '/settings/notifications'],
       ['settings controls', '/settings/controls'],
@@ -219,7 +221,7 @@ test('UX review: every screen, every role we can reach', async ({ page, browser 
     await page.getByRole('button', { name: 'Next' }).click();
     await page.getByRole('radio', { name: 'Not known yet' }).check();
     await page.getByRole('button', { name: 'Next' }).click();
-    await page.getByRole('button', { name: 'Start Pact' }).click();
+    await page.getByRole('button', { name: 'Start a Pact' }).click();
     await expect(page).toHaveURL(/\/deals\/[0-9a-f-]{36}\/bidders$/);
     const sale = /\/deals\/([0-9a-f-]{36})\//.exec(page.url())?.[1] ?? '';
     await page.getByLabel(/Shared summary/).fill('Workflow software for logistics firms (synthetic). ARR 7.6m.');

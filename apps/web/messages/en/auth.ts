@@ -3,10 +3,11 @@ export const auth = {
   frame: {
     onPactlab: 'on Pactlab',
     diligenceFor: 'Diligence for {term}',
+    tagline: 'Test the pact before you sign it.',
     pillars: {
-      rigor: { title: 'AI rigor. Human judgment.', body: 'Every invoice, commit and clause read and cited — every decision signed by a person.' },
-      view: { title: 'A 360° view of the deal', body: 'Revenue, code, delivery, contracts, valuation and human capital in one place.' },
-      sextant: { title: 'Sextant for smart M&A', body: 'Priced risks, scenarios and the purchase-price bridge — tested against the asking price.' },
+      rigor: { title: 'Read by AI, decided by people.', body: 'Every invoice, commit and clause read and cited — every decision signed by a person.' },
+      view: { title: 'A 360° view of the pact', body: 'Revenue, code, delivery, contracts, valuation and human capital in one place.' },
+      sextant: { title: 'Valuation (Sextant) for smart M&A', body: 'Priced risks, scenarios and the purchase-price bridge — tested against the asking price.' },
       security: { title: 'Security first, built on AWS', body: 'Each organization isolated in the database, every sensitive read audited.' },
     },
   },
@@ -32,7 +33,7 @@ export const auth = {
     differentAddress: 'Use a different address or request a new code',
     sso: 'Continue with Auth0 or company SSO',
     or: 'or',
-    stay: 'Stay signed in on this device?',
+    stay: 'Trust this device?',
     stayHint: 'Only on a computer or phone you trust. Your organization may set a shorter limit.',
     trust: {
       '8h': 'No, 8 hours (shared or public computer)',
@@ -48,6 +49,7 @@ export const auth = {
       button: 'Sign in with a passkey',
       busy: 'Signing in…',
       failed: 'That passkey didn’t sign you in. Try again, or use an email code below.',
+      trust: 'On a device you trust? Stay signed in longer with a passkey',
     },
   },
   signup: {
@@ -94,7 +96,7 @@ export const auth = {
       VIEWER: 'Viewer — read only',
       ANALYST: 'Analyst — work the diligence',
       REVIEWER: 'Reviewer — decide findings',
-      INVESTMENT_COMMITTEE: 'Investment committee — decide the deal',
+      INVESTMENT_COMMITTEE: 'Investment committee — decide the pact',
     },
     status: { ACCEPTED: 'Already accepted', REVOKED: 'Withdrawn', EXPIRED: 'Expired' },
     errors: {
@@ -182,7 +184,7 @@ export const auth = {
     title: 'Page not found',
     description: 'This page does not exist, or you do not have access to it.',
     goHome: 'Go to Home',
-    myDeals: 'My deals',
+    myDeals: 'My pacts',
   },
   demoEnded: {
     title: 'This demo has ended',

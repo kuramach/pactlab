@@ -21,7 +21,7 @@ export const finances: Localized<typeof source> = {
   asOfAria: 'Choisir le mois de référence',
   apply: 'Appliquer',
   noBilling: 'Aucune preuve de facturation',
-  noBillingDescription: 'Connectez une source de facturation et lancez une synchronisation pour calculer les indicateurs de ce deal.',
+  noBillingDescription: 'Connectez une source de facturation et lancez une synchronisation pour calculer les indicateurs de ce pacte.',
   headlineAria: 'Indicateurs principaux',
   metric: {
     calculated: 'calculé',

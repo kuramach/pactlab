@@ -1,10 +1,11 @@
 import { buttonVariants, fill, PactlabLockup } from '@pactlab/ui';
-import { ArrowLeftRight, Bell, Bug, LogOut, Menu, Plus, Settings } from 'lucide-react';
+import { ArrowLeftRight, Bell, Bug, LogOut, Menu, Settings } from 'lucide-react';
 import Link from 'next/link';
 import type { NavSection } from '../../../lib/navigation';
-import type { SessionContext } from '../../../lib/session';
+import { shownOrganization, type SessionContext } from '../../../lib/session';
 import { signOut } from '../../_actions/sign-out';
 import { Dropdown } from './dropdown';
+import { StartPactLink } from './start-pact-link';
 import { NavLinks, OrgMark, type ShellBrand, type ShellCopy } from './sidebar';
 
 const menuItem = 'flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm hover:bg-muted';
@@ -34,6 +35,8 @@ function NotificationsBell({ unread, copy }: { unread: number; copy: ShellCopy }
  * menu. On small screens the main menu folds into a button here.
  */
 export function Topbar({ copy, session, sections, brand = null, unread = null }: { copy: ShellCopy; session: SessionContext; sections: readonly NavSection[]; brand?: ShellBrand | null; unread?: number | null }) {
+  // A guest's own organization, never the host's as theirs (T-213a).
+  const shown = shownOrganization(session);
   return (
     <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
       <div className="flex items-center gap-3 lg:hidden">
@@ -56,10 +59,7 @@ export function Topbar({ copy, session, sections, brand = null, unread = null }:
       ) : (
         <div className="flex items-center gap-2">
           {session.guest ? null : (
-            <Link href="/pacts/new" className={`${buttonVariants({ size: 'sm' })} hidden sm:inline-flex`}>
-              <Plus aria-hidden className="h-4 w-4" />
-              {copy.startPact}
-            </Link>
+            <StartPactLink label={copy.startPact} />
           )}
           {unread === null ? null : <NotificationsBell unread={unread} copy={copy} />}
           <Link href="/settings" aria-label={copy.settings} title={copy.settings} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
@@ -75,7 +75,8 @@ export function Topbar({ copy, session, sections, brand = null, unread = null }:
           >
             <div className="border-b border-border px-3 py-2">
               <p className="truncate text-sm font-medium">{session.displayName}</p>
-              <p className="truncate text-xs text-muted-foreground">{session.organization?.name ?? copy.noOrganization}</p>
+              <p className="truncate text-xs text-muted-foreground">{shown.name ?? copy.noOrganization}</p>
+              {shown.guestOf ? <p className="truncate text-xs text-muted-foreground">{fill(copy.guestOf, { organization: shown.guestOf })}</p> : null}
             </div>
             <div className="py-1">
               <Link href="/settings" className={menuItem}>

@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, ConfirmButton, EmptyState } from '@pactlab/ui';
 import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet } from '../../_lib/api';
 import { OutcomeBanner } from '../../_lib/outcome';
@@ -74,7 +74,7 @@ export default async function BiddersPage({ params, searchParams }: { params: Pr
 
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <Badge variant={open ? 'calculation' : 'reviewed'}>{open ? t.fill(c.header.roundOpen, { round: process.round }) : process.status === 'AWARDED' ? c.header.awarded : c.header.closed}</Badge>
-        {process.offerDeadline ? <span className="text-muted-foreground">{t.fill(c.header.due, { when: process.offerDeadline.slice(0, 16).replace('T', ' ') })}</span> : <span className="text-muted-foreground">{c.header.noDeadline}</span>}
+        {process.offerDeadline ? <span className="text-muted-foreground">{t.fill(c.header.due, { when: t.dateTime(process.offerDeadline) })}</span> : <span className="text-muted-foreground">{c.header.noDeadline}</span>}
         {canRun && open && shortlisted > 0 ? (
           <form action={nextRound.bind(null, dealId)}>
             <Button type="submit" size="sm" variant="outline">
@@ -103,7 +103,7 @@ export default async function BiddersPage({ params, searchParams }: { params: Pr
                 <div className="text-xs text-muted-foreground">
                   {bid.people.length > 0 ? t.fill(c.board.people, { names: bid.people.join(', ') }) : c.board.nobody}
                   {bid.invited.length > 0 ? t.fill(c.board.invited, { names: bid.invited.join(', ') }) : ''}
-                  {bid.ndaAcceptedAt ? t.fill(c.board.nda, { date: bid.ndaAcceptedAt.slice(0, 10) }) : ''}
+                  {bid.ndaAcceptedAt ? t.fill(c.board.nda, { date: t.date(bid.ndaAcceptedAt) }) : ''}
                 </div>
                 {bid.latestOffer ? (
                   <div className="text-xs">
@@ -156,10 +156,15 @@ export default async function BiddersPage({ params, searchParams }: { params: Pr
                         </Button>
                       </form>
                     ) : null}
+                    {/* Declining ends the firm's access at once: confirmed first (T-213b item 16). */}
                     <form action={bidAction.bind(null, dealId, bid.id, 'decline')}>
-                      <Button type="submit" size="sm" variant="ghost">
-                        {c.board.decline}
-                      </Button>
+                      <ConfirmButton
+                        label={c.board.decline}
+                        prompt={t.fill(c.board.declineConfirm.prompt, { firm: bid.firmName })}
+                        note={c.board.declineConfirm.note}
+                        confirm={c.board.declineConfirm.confirm}
+                        cancel={c.board.declineConfirm.cancel}
+                      />
                     </form>
                   </div>
                 ) : null}
@@ -206,7 +211,7 @@ export default async function BiddersPage({ params, searchParams }: { params: Pr
                       [c.offers.structure, (offer: OfferView) => offer.structure],
                       [c.offers.conditions, (offer: OfferView) => offer.conditions ?? '—'],
                       [c.offers.validUntil, (offer: OfferView) => offer.validUntil ?? '—'],
-                      [c.offers.version, (offer: OfferView) => t.fill(c.offers.versionValue, { version: offer.version, round: offer.round, date: offer.submittedAt.slice(0, 10) })],
+                      [c.offers.version, (offer: OfferView) => t.fill(c.offers.versionValue, { version: offer.version, round: offer.round, date: t.date(offer.submittedAt) })],
                     ] as const
                   ).map(([label, value]) => (
                     <tr key={label} className="border-t border-border align-top">
@@ -236,7 +241,7 @@ export default async function BiddersPage({ params, searchParams }: { params: Pr
           {questions.map((question) => (
             <div key={question.id} className="flex flex-col gap-2 rounded-md border border-border p-3">
               <div className="text-xs text-muted-foreground">
-                {question.firmName} · {question.askedAt.slice(0, 10)}
+                {question.firmName} · {t.date(question.askedAt)}
               </div>
               <p>{question.question}</p>
               {question.answer ? (
@@ -286,7 +291,7 @@ export default async function BiddersPage({ params, searchParams }: { params: Pr
               </label>
               <label className="flex flex-col gap-1">
                 {c.process.deadline}
-                <input name="offerDeadline" type="datetime-local" defaultValue={process.offerDeadline ? process.offerDeadline.slice(0, 16) : ''} className={`${inputClass} w-64`} />
+                <input name="offerDeadline" type="datetime-local" defaultValue={process.offerDeadline ? t.toLocalInput(process.offerDeadline) : ''} className={`${inputClass} w-64`} />
               </label>
               <p className="text-xs text-muted-foreground">{c.process.documents}</p>
               <div>

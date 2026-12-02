@@ -6,10 +6,11 @@ export const auth: Localized<typeof source> = {
   frame: {
     onPactlab: 'Pactlab 上',
     diligenceFor: '{term} のデューデリジェンス',
+    tagline: '署名する前に、パクトを検証する。',
     pillars: {
-      rigor: { title: 'AI の厳密さ。人間の判断。', body: 'すべての請求書、コミット、条項を読み、出典を示します。すべての判断には人の署名があります。' },
-      view: { title: 'ディールの 360° ビュー', body: '売上、コード、デリバリー、契約、バリュエーション、人的資本を一か所に。' },
-      sextant: { title: 'スマートな M&A のための Sextant', body: '価格付きリスク、シナリオ、購入価格ブリッジを、希望価格に照らして検証します。' },
+      rigor: { title: 'AI が読み、人が判断する。', body: 'すべての請求書、コミット、条項を読み、出典を示します。すべての判断には人の署名があります。' },
+      view: { title: 'パクトの 360° ビュー', body: '売上、コード、デリバリー、契約、バリュエーション、人的資本を一か所に。' },
+      sextant: { title: 'スマートな M&A のための評価(Sextant)', body: '価格付きリスク、シナリオ、購入価格ブリッジを、希望価格に照らして検証します。' },
       security: { title: 'セキュリティ第一、AWS 上に構築', body: '組織ごとにデータベース内で分離し、機密データの閲覧はすべて監査します。' },
     },
   },
@@ -35,7 +36,7 @@ export const auth: Localized<typeof source> = {
     differentAddress: '別のアドレスを使う、または新しいコードを依頼する',
     sso: 'Auth0 または会社の SSO で続ける',
     or: 'または',
-    stay: 'この端末でサインインしたままにしますか?',
+    stay: 'この端末を信頼しますか?',
     stayHint: '信頼できるコンピューターまたはスマートフォンでのみ選んでください。組織がより短い期限を設定している場合があります。',
     trust: {
       '8h': 'いいえ、8 時間(共有または公共のコンピューター)',
@@ -51,6 +52,7 @@ export const auth: Localized<typeof source> = {
       button: 'パスキーでサインイン',
       busy: 'サインインしています…',
       failed: 'そのパスキーではサインインできませんでした。もう一度お試しいただくか、下のメールコードをご利用ください。',
+      trust: '信頼できる端末ですか?パスキーで長くサインインしたままにする',
     },
   },
   signup: {
@@ -97,7 +99,7 @@ export const auth: Localized<typeof source> = {
       VIEWER: '閲覧者 — 閲覧のみ',
       ANALYST: 'アナリスト — デューデリジェンスを進める',
       REVIEWER: 'レビュー担当者 — 所見を判断',
-      INVESTMENT_COMMITTEE: '投資委員会 — ディールを決定',
+      INVESTMENT_COMMITTEE: '投資委員会 — パクトを決定',
     },
     status: { ACCEPTED: '承諾済み', REVOKED: '取り消されました', EXPIRED: '期限切れ' },
     errors: {
@@ -185,7 +187,7 @@ export const auth: Localized<typeof source> = {
     title: 'ページが見つかりません',
     description: 'このページは存在しないか、アクセス権がありません。',
     goHome: 'ホームへ',
-    myDeals: 'マイディール',
+    myDeals: 'マイパクト',
   },
   demoEnded: {
     title: 'このデモは終了しました',

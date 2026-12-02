@@ -52,6 +52,9 @@ export const isOfferedLocale = (value: unknown): value is AppLocale => isAppLoca
 export const APP_LOCALE_COOKIE = 'pactlab_locale';
 export const APP_LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
+/** The reader's time zone, as their browser reports it (T-213e); set by `TimeZoneCookie`, read for every date shown. */
+export const APP_TIME_ZONE_COOKIE = 'pactlab_tz';
+
 export const DEFAULT_APP_LOCALE: AppLocale = 'en';
 
 /**

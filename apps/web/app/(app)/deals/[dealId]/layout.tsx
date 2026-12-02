@@ -1,5 +1,5 @@
-import type { CompanyType } from '@pactlab/domain';
-import { Badge, Button, PageHeader } from '@pactlab/ui';
+import { DEAL_STAGES, type CompanyType } from '@pactlab/domain';
+import { Badge, Button, NextStep, PageHeader, StageTrack, Visibility } from '@pactlab/ui';
 import { FileText } from 'lucide-react';
 import { generateReport } from '../../reports/actions';
 import { notFound } from 'next/navigation';
@@ -14,7 +14,10 @@ import { getI18n } from '../../../../lib/i18n/server';
 import { ApiState } from '../_lib/states';
 import { TeamButton } from '../_lib/team-button';
 import { LivePeriodBanner } from '../_lib/live-period-banner';
-import { dealViewer } from '../_lib/viewer';
+import { can, dealViewer } from '../_lib/viewer';
+import { moveStage } from './stage-actions';
+import { nextStep, visibilityLine } from '../_lib/next-step';
+import { loadPactState } from '../_lib/pact-state';
 
 /**
  * Deal workspace: who is buying whom, the deal type and stage, and tabs for
@@ -78,6 +81,18 @@ export default async function DealLayout({ children, params }: { children: React
     );
   }
 
+  // One next step and who can see this pact (T-213c, mock A2): read from the pact's state, changing nothing.
+  const state = await loadPactState({
+    dealId,
+    role: viewer.role,
+    sellerLed,
+    stage: deal.data.stage,
+    members: members.kind === 'ok' ? members.data.items : [],
+    buyerName: buyer ? partyLabel(buyer) : null,
+  });
+  const step = nextStep(state, t);
+  const counterparty = viewer.role === 'TARGET_CONTRIBUTOR';
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -105,7 +120,8 @@ export default async function DealLayout({ children, params }: { children: React
             )
           }
           actions={
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-col items-stretch gap-3 sm:items-end">
+              <div className="flex flex-wrap items-center gap-2 sm:justify-end">
               {/* The complete record of this pact as a versioned PDF (T-110). */}
               <form action={generateReport.bind(null, 'PACT', dealId)}>
                 <Button type="submit" variant="outline" size="sm">
@@ -113,25 +129,42 @@ export default async function DealLayout({ children, params }: { children: React
                 </Button>
               </form>
               {members.kind === 'ok' ? <TeamButton dealId={dealId} members={members.data.items.filter((member) => member.status === 'ACTIVE')} /> : null}
+              </div>
+              {step ? <NextStep label={words.nextStep.label} title={step.title} detail={step.detail} action={{ href: step.href, label: step.action }} /> : null}
             </div>
           }
           meta={
             <>
-              <Badge className="border-white/20 bg-white/10 text-white">{(t.m.common.dealTypes as Record<string, string>)[deal.data.transactionType] ?? deal.data.transactionType}</Badge>
-              <Badge className="border-teal/40 bg-teal/20 text-white" title={words.phaseTitle}>
-                {t.m.common.phases[deal.data.phase]}
+              {/* A seller-led pact reads as a sale (T-213b item 15): "For sale", not the buyer's deal type. */}
+              <Badge className="border-white/20 bg-white/10 text-white">
+                {sellerLed ? (venture ? words.sellerSide.raising : words.sellerSide.forSale) : ((t.m.common.dealTypes as Record<string, string>)[deal.data.transactionType] ?? deal.data.transactionType)}
               </Badge>
-              <Badge className="border-indigo/40 bg-indigo/20 text-white">{(t.m.common.stages as Record<string, string>)[deal.data.stage] ?? deal.data.stage}</Badge>
               {deal.data.status === 'ARCHIVED' ? <Badge className="border-white/20 bg-white/10 text-white">{words.archived}</Badge> : null}
+              {/* One stage track, the only place the stage shows (T-213a); whoever may draft moves it from here, after a confirmation. */}
+              <StageTrack
+                className="w-full"
+                label={words.stageTrack.label}
+                title={t.fill(words.stageTrack.phase, { phase: (sellerLed ? words.sellerSide.phases : t.m.common.phases)[deal.data.phase] })}
+                stages={DEAL_STAGES.map((stage) => ({ key: stage, label: (sellerLed ? (venture ? words.sellerSide.raise : words.sellerSide.sale) : t.m.common.stages)[stage] }))}
+                current={deal.data.stage}
+                move={
+                  can.draft(viewer.role)
+                    ? { action: moveStage.bind(null, dealId), prompt: words.stageTrack.prompt, confirm: words.stageTrack.move, cancel: words.stageTrack.cancel, notes: { CLOSED: words.stageTrack.closing } }
+                    : undefined
+                }
+              />
+              <Visibility className="w-full" link={{ href: `/deals/${dealId}/team`, label: words.visibility.whoSees }}>
+                {visibilityLine(state, t)}
+              </Visibility>
             </>
           }
         />
-        <DealTabs dealId={dealId} companyType={(seller?.companyType as CompanyType | null | undefined) ?? null} packModules={deal.data.packModules ?? []} sellerLed={sellerLed} counterparty={viewer.role === 'TARGET_CONTRIBUTOR'} pendingSuggestions={pendingSuggestions} words={words.tabs} />
+        <DealTabs dealId={dealId} companyType={(seller?.companyType as CompanyType | null | undefined) ?? null} packModules={deal.data.packModules ?? []} sellerLed={sellerLed} counterparty={counterparty} role={viewer.role} confidentialNote={counterparty ? null : sellerLed ? words.visibility.tabBidders : words.visibility.tab} pendingSuggestions={pendingSuggestions} words={words.tabs} />
       </div>
       {/* Past its live period the pact is read-only (T-087b). */}
       <LivePeriodBanner deal={deal.data} t={t} />
       {/* The guided tour and "Why this matters" (2026-11-13); each person can hide it. */}
-      {(await guideHidden()) ? null : <Showcase dealId={dealId} companyType={(seller?.companyType as CompanyType | null | undefined) ?? null} sellerLed={sellerLed} />}
+      {(await guideHidden()) ? null : <Showcase dealId={dealId} companyType={(seller?.companyType as CompanyType | null | undefined) ?? null} sellerLed={sellerLed} role={viewer.role} packModules={deal.data.packModules ?? []} />}
       {children}
     </div>
   );

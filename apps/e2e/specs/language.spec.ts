@@ -39,13 +39,13 @@ test('a person reads the pact home and Findings in German on every device, and b
   const dealId = await startPact(page, 'Software & SaaS');
 
   await page.goto(`/deals/${dealId}`);
-  await expect(page.getByRole('navigation', { name: 'Deal sections' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Pact sections' })).toBeVisible();
 
   await chooseLanguage(page, ENGLISH, 'Deutsch');
 
   // The pact home: its header tabs and its own content.
   await page.goto(`/deals/${dealId}`);
-  const tabs = page.getByRole('navigation', { name: 'Deal-Bereiche' });
+  const tabs = page.getByRole('navigation', { name: 'Pact-Bereiche' });
   await expect(tabs).toBeVisible();
   await expect(tabs.getByRole('link', { name: 'Überblick' })).toBeVisible();
   await expect(tabs.getByRole('link', { name: 'Bewertung' })).toBeVisible();
@@ -68,13 +68,13 @@ test('a person reads the pact home and Findings in German on every device, and b
   await chooseLanguage(page, GERMAN, 'English');
   await page.goto(`/deals/${dealId}/findings`);
   await expect(page.getByText('No findings', { exact: true })).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Deal sections' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Pact sections' })).toBeVisible();
 });
 
 /** The pact home in each other language (T-173): the shell's section tabs read in that language. */
 const SMOKE = [
-  { words: FRENCH, name: 'Français' as const, tabs: 'Sections du deal', overview: 'Vue d’ensemble', valuation: 'Valorisation' },
-  { words: JAPANESE, name: '日本語' as const, tabs: 'ディールのセクション', overview: '概要', valuation: '評価' },
+  { words: FRENCH, name: 'Français' as const, tabs: 'Sections du pacte', overview: 'Vue d’ensemble', valuation: 'Valorisation' },
+  { words: JAPANESE, name: '日本語' as const, tabs: 'パクトのセクション', overview: '概要', valuation: '評価' },
 ];
 for (const { words, name, tabs, overview, valuation } of SMOKE) {
   test(`the pact home reads in ${name} once the language is chosen`, { tag: '@regression' }, async ({ page }) => {

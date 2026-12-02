@@ -3,7 +3,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // The brand table is plain data; read from source so the connectors package takes no UI dependency.
 import { PROVIDER_BRANDS } from '../../ui/src/components/provider-button/brands';
+import { CONNECTOR_CATALOG } from '../../ui/src/components/provider-button/catalog';
 import { CASSETTE_KEYS } from './http/cassette-allowlist';
+import { PROPERTY_MANAGEMENT_PLATFORMS } from './property-management/exports';
 import { CONNECTOR_PROVIDERS } from './providers';
 
 /** Pactlab's own sources, and the names one provider goes by in an adapter. Listed deliberately. */
@@ -44,5 +46,32 @@ describe('connector registry (T-203)', () => {
   it('every provider has a PROVIDER_BRANDS row: a new connector ships with its brand', () => {
     const missing = CONNECTOR_PROVIDERS.filter((id) => !Object.hasOwn(PROVIDER_BRANDS, id));
     expect(missing, 'Add a row to packages/ui/src/components/provider-button/brands.ts, verified from the provider’s guidelines').toEqual([]);
+  });
+});
+
+/** Listed in the catalog without being a provider adapter: MCP servers the organization names, Pactlab's own MCP server, Rinse folders. */
+const CATALOG_OWN = new Set(['mcp', 'pactlab-mcp', 'rinse']);
+
+describe('connector catalog (T-214i): the list the site and the app show', () => {
+  const listed = CONNECTOR_CATALOG.map((entry) => entry.id);
+
+  it('lists every provider in the registry', () => {
+    const missing = CONNECTOR_PROVIDERS.filter((id) => !listed.includes(id));
+    expect(missing, 'Add the connector to CONNECTOR_CATALOG (packages/ui/src/components/provider-button/catalog.ts)').toEqual([]);
+  });
+
+  it('lists every property-management platform, each by how it reaches a pact now', () => {
+    for (const platform of PROPERTY_MANAGEMENT_PLATFORMS) {
+      const entry = CONNECTOR_CATALOG.find((row) => row.id === platform.id);
+      expect(entry?.name).toBe(platform.name);
+      expect(entry?.gate === 'export').toBe(platform.now === 'EXPORTS');
+      expect(entry?.level).toBe(platform.level);
+    }
+  });
+
+  it('lists nothing the product does not have, and each connector once', () => {
+    const known = new Set<string>([...CONNECTOR_PROVIDERS, ...PROPERTY_MANAGEMENT_PLATFORMS.map((platform) => platform.id), ...CATALOG_OWN]);
+    expect(listed.filter((id) => !known.has(id))).toEqual([]);
+    expect(new Set(listed).size).toBe(listed.length);
   });
 });

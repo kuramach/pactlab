@@ -13,7 +13,7 @@ export default async function DocuSignCallbackPage({ searchParams }: { searchPar
   const query = await searchParams;
   const code = typeof query['code'] === 'string' ? query['code'] : '';
   const state = typeof query['state'] === 'string' ? query['state'] : '';
-  if (!code || !state) redirect('/settings?outcome=docusign-cancelled#docusign');
+  if (!code || !state) redirect('/settings/organization?outcome=docusign-cancelled#docusign');
   const result = await apiSend('POST', '/v1/organization/docusign/callback', { code, state });
-  redirect(`/settings?outcome=${result.kind === 'ok' ? 'docusign-connected' : 'docusign-failed'}#docusign`);
+  redirect(`/settings/organization?outcome=${result.kind === 'ok' ? 'docusign-connected' : 'docusign-failed'}#docusign`);
 }

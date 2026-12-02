@@ -33,3 +33,14 @@
 ## Amendment (T-214b, 2026-12-01): the audience pages are published
 
 Kumar approved the site review (T-214, item 22). The three `/for/…` pages are published with the site's navigation: in the footer, the sitemap and `llms.txt`, and indexed. The `SITE_MARKETING_PAGES` switch (decision 6) is removed. `MARKETING_ENABLED` and `MARKETING_POSTAL_ADDRESS` are unchanged: until they are on, the pages say the guide is not open yet and no email is collected.
+
+## Addendum (T-214g, 2026-12-01): the Book a demo form
+
+Kumar approved the site review's item 21 ("Do everything in site review"): every "Request a pilot" was a `mailto:` link, which opens nothing on many locked-down laptops and phones. The site now has one Book a demo form.
+
+- **Same shape as guide requests, a separate store.** `demo_requests` and `demo_request_filings` (migration `20270218000000_demo_requests`, expand-only): no organization, FORCE RLS with no runtime policy, reached only through `app_demo_request_*` (owned by `pactlab_public`) and `app_ops_demo_requests_page` (owned by `pactlab_ops`). Not a lead: a demo request carries no consent to marketing and never starts nurture.
+- **Only what the form asks for** (data minimization): work email, name, company, buying / selling / advising, an industry slug from the site's list, an optional note (1,000 characters), and the page's language. Plus keyed hashes of the address and the client address for the rate limits (5 a client address an hour, 3 an address a day; the filings kept a day). Deleted 12 months after the request. The privacy page says so.
+- **Spam:** a hidden honeypot field; no third-party captcha (none approved). Every answer is the same `202 RECEIVED`, stored, rate limited or caught, so the form reveals nothing.
+- **Always on,** unlike guide requests: asking to be contacted is not marketing, so there is no `MARKETING_ENABLED` switch. `POST /v1/demo-requests` is public; the site posts to the app's `/demo/request` (the site's CSP allows only its own origin), which forwards the client address and sends the visitor back to `/demo?sent=…#book`.
+- **Pactlab is told** by email to the team address (`SUPPORT_TEAM_EMAIL`, else `OPERATOR_EMAIL`, the help chat's hand-off address) and in the operator console (Admin → Leads, newest first, paged, operators only). A failed send leaves the request stored and marked "not emailed" there. The visitor is sent nothing: the address is unconfirmed, and emailing it would let the form send mail to anyone.
+- **Rollback:** drop the four functions, then both tables. Removing the `/demo` page sends the buttons nowhere; restore `contactHref` on them.

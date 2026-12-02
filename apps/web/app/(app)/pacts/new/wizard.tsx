@@ -283,11 +283,8 @@ function PartyFields({
                     {COMPANY_TYPE_LABELS[type]}
                     {isReleasedCompanyType(type) ? null : <Badge variant="draft">{copy.party.preview}</Badge>}
                   </span>
-                  {type === 'OTHER' ? null : plan.packAvailable ? (
-                    <Badge variant="calculation">{copy.party.fullPack}</Badge>
-                  ) : (
-                    <Badge>{copy.party.packPlanned}</Badge>
-                  )}
+                  {/* Only the exception is badged (T-213b item 18): a full pack is the norm, so it says nothing. */}
+                  {type === 'OTHER' || plan.packAvailable ? null : <Badge>{copy.party.packPlanned}</Badge>}
                 </label>
               );
             })}

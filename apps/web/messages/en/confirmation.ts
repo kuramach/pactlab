@@ -54,9 +54,9 @@ export const confirmation = {
     'error-ALREADY_CONFIRMED': 'That item is already confirmed.',
     'error-ALREADY_WAIVED': 'That item is already waived.',
     'invalid-reason': 'Say why, in at least ten characters.',
-    forbidden: 'That is for the deal lead or the deal team.',
+    forbidden: 'That is for the deal lead or the pact team.',
     conflict: 'That item has changed since you opened the page: reload it and try again.',
   },
   notAvailable: { title: 'Not available', description: 'This part of the pact belongs to the buying team.' },
-  utc: '{when} UTC',
+  utc: '{when}',
 } as const;

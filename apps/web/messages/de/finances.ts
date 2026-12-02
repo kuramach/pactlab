@@ -21,7 +21,7 @@ export const finances: Localized<typeof source> = {
   asOfAria: 'Stichtagsmonat wählen',
   apply: 'Anwenden',
   noBilling: 'Keine Abrechnungsnachweise',
-  noBillingDescription: 'Verbinden Sie eine Abrechnungsquelle und starten Sie eine Synchronisierung, um Kennzahlen für diesen Deal zu berechnen.',
+  noBillingDescription: 'Verbinden Sie eine Abrechnungsquelle und starten Sie eine Synchronisierung, um Kennzahlen für diesen Pact zu berechnen.',
   headlineAria: 'Wichtigste Kennzahlen',
   metric: {
     calculated: 'berechnet',

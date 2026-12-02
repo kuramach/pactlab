@@ -93,9 +93,9 @@ export const seller = {
     'error-MOVE_NOT_OFFERED': 'That move is no longer offered: run the guidance again.',
     'error-UNKNOWN_PACK_ITEM': 'That line is no longer in the pack: reload and try again.',
     invalid: 'Check the form and try again.',
-    forbidden: 'That is for the seller’s deal team.',
+    forbidden: 'That is for the seller’s pact team.',
     conflict: 'The pack has changed since you opened the page: reload it and try again.',
   },
   notAvailable: { title: 'Not available', description: 'This part of the pact belongs to the seller’s team.' },
-  utc: '{when} UTC',
+  utc: '{when}',
 } as const;

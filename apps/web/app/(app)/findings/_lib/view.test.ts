@@ -1,6 +1,6 @@
 import type { Finding } from '@pactlab/domain';
 import { describe, expect, it } from 'vitest';
-import { findingsQuery, formatPricedRisk, fromDocumentReview, groupByDomain, needsPricing, parseFindingFilters } from './view';
+import { directionEffect, evidenceCounts, findingsQuery, formatPricedRisk, fromDocumentReview, groupByDomain, needsPricing, parseFindingFilters } from './view';
 
 describe('findings view helpers', () => {
   it('keeps only valid filters', () => {
@@ -71,5 +71,21 @@ describe('register states (T-060, T-077)', () => {
     expect(filters).toMatchObject({ source: 'document-review', pricing: 'needed' });
     // Pricing is a view over the list; only the API's own filters are sent.
     expect(findingsQuery(filters)).toBe('source=document-review');
+  });
+});
+
+describe('the register in plain words (T-213a)', () => {
+  it('counts the records and document pages behind a finding instead of listing them', () => {
+    const record = { evidenceItemId: 'e', documentCitation: null };
+    const page = { evidenceItemId: null, documentCitation: { documentId: 'd' } };
+    expect(evidenceCounts([...Array.from({ length: 60 }, () => record), page, page])).toEqual({ records: 60, pages: 2 });
+    expect(evidenceCounts([])).toEqual({ records: 0, pages: 0 });
+  });
+
+  it('says what accepting a finding does to the price, without changing the direction', () => {
+    expect(directionEffect(-1)).toBe('lowers the price if accepted');
+    expect(directionEffect(0)).toBe('does not move the price');
+    expect(directionEffect(1)).toBe('confirms value, never raises the price');
+    expect(directionEffect(null)).toBe('effect on the price not decided');
   });
 });

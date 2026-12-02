@@ -9,7 +9,10 @@ import { LEAD } from '../support/login';
  * promo code in Admin.
  */
 test('buy a pact through checkout; make a promo code in Admin', { tag: '@regression' }, async ({ page }) => {
+  // Settings is three pages (T-213d): an old link to the billing card lands on Billing, and the left list says so.
   await page.goto('/settings#billing');
+  await expect(page).toHaveURL(/\/settings\/billing#billing$/);
+  await expect(page.getByRole('navigation', { name: 'Settings pages' }).getByRole('link', { name: /^Billing/ })).toHaveAttribute('aria-current', 'page');
   const card = page.locator('#billing');
   await expect(card.getByRole('heading', { name: 'Billing' })).toBeVisible();
   const left = card.getByTestId('pacts-left');
@@ -18,7 +21,7 @@ test('buy a pact through checkout; make a promo code in Admin', { tag: '@regress
   await card.getByRole('button', { name: 'Buy Pact' }).click();
   await expect(page).toHaveURL(/\/billing\/fixture-checkout\?session=cs_fixture_/);
   await page.getByRole('button', { name: 'Pay (test)' }).click();
-  await expect(page).toHaveURL(/\/settings\?billing=returned/);
+  await expect(page).toHaveURL(/\/settings\/billing\?billing=returned/);
   await expect(card.getByText(/pact.*\(prepaid\)/)).toBeVisible();
   await expect(left).not.toHaveText(before ?? '');
 

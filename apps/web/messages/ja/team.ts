@@ -4,7 +4,7 @@ import type { team as source } from '../en/team';
 /** パクトのチーム(T-172i): 機械翻訳。ネイティブによる確認待ち。 */
 export const team: Localized<typeof source> = {
   title: 'チーム',
-  intro: 'このディールの全メンバーと、それぞれの役割でできること。',
+  intro: 'このパクトの全メンバーと、それぞれの役割でできること。',
   you: '(あなた)',
   unsent: {
     lead: '{email} への招待は用意できましたが、メールで送れませんでした: {problem}。リンクをコピーして、ご自身でお送りください。リンクは {email} のみ、14日間有効です。',
@@ -24,14 +24,14 @@ export const team: Localized<typeof source> = {
   },
   sides: { SELLER: '売り手側', ADVISOR: 'アドバイザー', BUYER: '買い手側' },
   roles: {
-    DEAL_LEAD: { label: 'ディールリード', detail: 'ディールを統括します。ソースの接続、所見の判断、評価の承認、チーム管理を行います。' },
+    DEAL_LEAD: { label: 'ディールリード', detail: 'パクトを統括します。ソースの接続、所見の判断、評価の承認、チーム管理を行います。' },
     ANALYST: { label: 'アナリスト', detail: 'ソースを接続し、所見の作成と価格付け、シナリオの作成と実行を行います。' },
     REVIEWER: { label: 'レビュー担当者', detail: '所見を判断し、他の人が提出した評価を承認します。' },
-    ADVISER: { label: 'アドバイザー', detail: 'ディールとそのエビデンスを閲覧します。変更はできません。' },
-    VIEWER: { label: '閲覧者', detail: 'ディールとその分析を閲覧します。変更はできません。' },
+    ADVISER: { label: 'アドバイザー', detail: 'パクトとそのエビデンスを閲覧します。変更はできません。' },
+    VIEWER: { label: '閲覧者', detail: 'パクトとその分析を閲覧します。変更はできません。' },
     TARGET_CONTRIBUTOR: { label: '対象会社の協力者', detail: '売り手側: データを提供し、共有されたものだけを閲覧します。' },
     BIDDER: { label: '入札者', detail: '入札企業側: 共有ビューと自社の入札のみ閲覧します。他の入札者は見えません。' },
-    INVESTMENT_COMMITTEE: { label: '投資委員会', detail: 'ディールとその分析を閲覧し、投資委員会パックを判断します。それ以外は変更しません。' },
+    INVESTMENT_COMMITTEE: { label: '投資委員会', detail: 'パクトとその分析を閲覧し、投資委員会パックを判断します。それ以外は変更しません。' },
     INVESTOR: { label: '投資家', detail: 'ビークルに割り当てられ、自身の枠と公開された投資家ビューのみ閲覧します。他の投資家は見えません。' },
   },
   invite: {
@@ -59,7 +59,7 @@ export const team: Localized<typeof source> = {
     showing: '{total} 件中、最初の {count} 件を表示',
     person: '担当者',
     role: '役割',
-    note: 'すでにディールにいる人を選ぶと、その人の役割が変わります。',
+    note: 'すでにパクトにいる人を選ぶと、その人の役割が変わります。',
     save: '保存',
     leadOnly: 'チームを変更できるのはディールリードのみです。',
   },

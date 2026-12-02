@@ -6,8 +6,6 @@ import { apiGet } from '../deals/_lib/api';
 import { getI18n } from '../../../lib/i18n/server';
 import { revokeMemberGrant, setApiAccess } from './api-access-actions';
 
-const day = (iso: string) => iso.slice(0, 10);
-
 /**
  * Settings → API access (T-128), for organization owners and admins: switch the API on or off
  * for everyone, and see and remove every member's API sign-ins. Each one is a person's own grant.
@@ -47,7 +45,7 @@ export async function ApiAccessCard({ search }: { search: Record<string, string 
                   </span>
                   <span className="text-xs text-muted-foreground">
                     {grant.personName}
-                    {grant.personEmail ? ` (${grant.personEmail})` : ''} · {t.fill(c.signedIn, { date: day(grant.createdAt) })} · {grant.lastUsedAt ? t.fill(c.lastUsed, { date: day(grant.lastUsedAt) }) : c.notUsed}
+                    {grant.personEmail ? ` (${grant.personEmail})` : ''} · {t.fill(c.signedIn, { date: t.date(grant.createdAt) })} · {grant.lastUsedAt ? t.fill(c.lastUsed, { date: t.date(grant.lastUsedAt) }) : c.notUsed}
                   </span>
                 </span>
                 <form action={revokeMemberGrant.bind(null, grant.id)}>
@@ -59,7 +57,7 @@ export async function ApiAccessCard({ search }: { search: Record<string, string 
             ))}
           </ul>
         )}
-        <Pager label={c.pages} base="/settings" links={pagerLinks({ ...grants, itemCount: grants.items.length }, position, keepParams(search), 'api')} />
+        <Pager label={c.pages} base="/settings/organization" links={pagerLinks({ ...grants, itemCount: grants.items.length }, position, keepParams(search), 'api')} />
       </CardContent>
     </Card>
   );

@@ -3,13 +3,13 @@ import type { common as source } from '../en/common';
 
 export const common: Localized<typeof source> = {
   states: {
-    signedOut: { title: 'Anmeldung erforderlich', description: 'Melden Sie sich an, um die Deals und Nachweise zu sehen, an denen Sie beteiligt sind.' },
-    forbidden: { title: 'Kein Zugriff', description: 'Ihre Rolle in diesem Deal umfasst keinen Zugriff auf Nachweise.' },
+    signedOut: { title: 'Anmeldung erforderlich', description: 'Melden Sie sich an, um die Pacts und Nachweise zu sehen, an denen Sie beteiligt sind.' },
+    forbidden: { title: 'Kein Zugriff', description: 'Ihre Rolle in diesem Pact umfasst keinen Zugriff auf Nachweise.' },
     notFound: { title: 'Nicht gefunden', description: 'Dieses Element existiert nicht oder Sie haben keinen Zugriff darauf.' },
     error: { title: 'Etwas ist schiefgelaufen', description: 'Die Anfrage konnte nicht abgeschlossen werden.', reference: 'Referenz {id}.' },
   },
   outcomes: {
-    forbidden: 'Ihre Rolle in diesem Deal erlaubt das nicht.',
+    forbidden: 'Ihre Rolle in diesem Pact erlaubt das nicht.',
     conflict: 'Jemand hat dies inzwischen geändert. Laden Sie neu und versuchen Sie es erneut.',
     invalid: 'Einige Angaben wurden nicht akzeptiert. Prüfen Sie sie und versuchen Sie es erneut.',
     unavailable: 'Dieser Dienst ist gerade nicht verfügbar.',
@@ -61,5 +61,5 @@ export const common: Localized<typeof source> = {
     item: 'zurückgezogen am {date}: „{reason}“',
   },
   evidence: { documentPage: 'Dokument S. {page}', record: 'Nachweis', open: 'Nachweis öffnen' },
-  fileDrop: { replace: 'Klicken oder ablegen zum Ersetzen', choose: 'Datei auswählen', drop: 'oder hierher ziehen und ablegen' },
+  fileDrop: { replace: 'Klicken oder ablegen zum Ersetzen', choose: 'Datei auswählen', chooseMany: 'Dateien auswählen', many: '{count} Dateien', drop: 'oder hierher ziehen und ablegen' },
 };

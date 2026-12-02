@@ -353,7 +353,7 @@ export default async function ForesightPage({ params, searchParams }: { params: 
                   {view.questions.map((question) => (
                     <li key={question.id} className="rounded-lg border border-border p-2">
                       <span className="text-xs text-muted-foreground">
-                        {t.fill(c.ask.meta, { via: question.via === 'VOICE' ? c.ask.spoken : c.ask.typed, date: question.askedAt.slice(0, 10) })}
+                        {t.fill(c.ask.meta, { via: question.via === 'VOICE' ? c.ask.spoken : c.ask.typed, date: t.date(question.askedAt) })}
                         {` · ${question.scenarioName ?? c.ask.aiBaseline}`}
                       </span>
                       <p className="font-medium">{question.question}</p>

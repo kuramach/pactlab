@@ -14,7 +14,7 @@ const VERIFIED_PROVIDERS = new Set(['quickbooks', 'xero', 'netsuite', 'plaid', '
 /** Where one click opens the pact at the view that shows what the source is for. */
 function viewOf(item: ConnectionOverviewItem): string {
   const pact = `/deals/${item.dealId}`;
-  if (item.kind === 'DOCUMENT_SOURCE') return `${pact}/documents`;
+  if (item.kind === 'DOCUMENT_SOURCE') return `${pact}/sources#data-room`;
   if (VERIFIED_PROVIDERS.has(item.provider)) return `${pact}/sources/verified`;
   if (item.provider === 'github' || item.provider === 'github_org' || item.provider === 'jira') return `${pact}/engineering`;
   if (item.provider === 'mcp' || item.provider === 'external-agent' || item.provider === 'billing_upload') return `${pact}/evidence`;

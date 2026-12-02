@@ -21,9 +21,9 @@ export default async function DocumentSourceCallbackPage({
   const query = await searchParams;
   const code = typeof query['code'] === 'string' ? query['code'] : '';
   const state = typeof query['state'] === 'string' ? query['state'] : '';
-  if (!code || !state) redirect('/settings?outcome=document-source-cancelled#document-sources');
+  if (!code || !state) redirect('/settings/organization?outcome=document-source-cancelled#document-sources');
   // One callback for both sign-ins: the organization's (back to Settings) or a person's for a pact's folder (back to the pact).
   const result = await apiSend<{ kind: 'org' } | { kind: 'pact'; dealId: string; sourceId: string }>('POST', `/v1/document-sign-ins/${provider}/callback`, { code, state });
-  if (result.kind === 'ok' && result.data.kind === 'pact') redirect(`/deals/${result.data.dealId}/documents?source=${result.data.sourceId}#data-room`);
-  redirect(`/settings?outcome=${result.kind === 'ok' ? 'document-source-connected' : 'document-source-failed'}#document-sources`);
+  if (result.kind === 'ok' && result.data.kind === 'pact') redirect(`/deals/${result.data.dealId}/sources?source=${result.data.sourceId}#data-room`);
+  redirect(`/settings/organization?outcome=${result.kind === 'ok' ? 'document-source-connected' : 'document-source-failed'}#document-sources`);
 }

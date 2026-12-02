@@ -28,7 +28,11 @@ export async function RinsePage({ locale, releases }: { locale: Locale; releases
   const requirements = words.requirements.map((item) => ({ ...item, icon: 'AppWindow' as const }));
   return (
     <>
-      <PageHero eyebrow={words.eyebrow} title={words.title} body={words.body} icon="Sparkles" locale={locale} />
+      <PageHero eyebrow={words.eyebrow} title={words.title} body={words.body} icon="Sparkles" locale={locale}>
+        <a href="#download" className="inline-flex w-fit items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-white">
+          {words.downloadTitle}
+        </a>
+      </PageHero>
       <Section title={words.howTitle} body={words.howBody}>
         <ol className="grid gap-4 md:grid-cols-3">
           {words.steps.map((step, index) => (

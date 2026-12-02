@@ -295,7 +295,7 @@ async function AskingPanel({ dealId, viewer, currency, t }: { dealId: string; vi
                   <span className="font-mono">{`v${entry.version}`}</span>
                   <span className="font-mono">{formatMoney({ amount: entry.amount, currency: entry.currency })}</span>
                   <span className="text-muted-foreground">
-                    {t.fill(c.recordedBy, { source: SOURCE_LABELS[entry.source] ?? entry.source, name: viewer.name(entry.recordedBy), date: entry.recordedAt.slice(0, 10) })}
+                    {t.fill(c.recordedBy, { source: SOURCE_LABELS[entry.source] ?? entry.source, name: viewer.name(entry.recordedBy), date: t.date(entry.recordedAt) })}
                   </span>
                 </li>
               ))}
@@ -329,7 +329,7 @@ async function AskingPanel({ dealId, viewer, currency, t }: { dealId: string; vi
             <input name="note" maxLength={500} placeholder={c.notePlaceholder} className={inputClass} />
             <div>
               <Button type="submit" size="sm">
-                {t.fill(c.save, { version: (current?.version ?? 0) + 1 })}
+                {c.save}
               </Button>
             </div>
           </form>
@@ -535,7 +535,7 @@ function ScenarioCard({
                   <li key={submission.id}>
                     <span className="font-mono">{`sha256 ${submission.digest.slice(0, 16)}`}</span>{' '}
                     <span className="text-muted-foreground">
-                      {t.fill(c.submittedBy, { name: viewer.name(submission.submittedBy), date: submission.submittedAt.slice(0, 10) })}
+                      {t.fill(c.submittedBy, { name: viewer.name(submission.submittedBy), date: t.date(submission.submittedAt) })}
                     </span>{' '}
                     {decision ? (
                       <Badge variant={decision.decision === 'APPROVED' ? 'reviewed' : 'danger'}>
@@ -629,7 +629,8 @@ export default async function ValuationPage({
 
       {dealId && leadBenchmark ? <MultipleContext dealId={dealId} benchmark={leadBenchmark} returnTo={`/deals/${dealId}/valuation`} /> : null}
 
-      {dealId && anchors?.kind === 'ok' && (anchors.data.items.length > 0 || anchors.data.canEdit) ? (
+      {/* Anchors only once there's an asking price to argue against (T-213b item 14); anchors already recorded stay visible. */}
+      {dealId && anchors?.kind === 'ok' && (anchors.data.items.length > 0 || (anchors.data.canEdit && anchors.data.asking !== null)) ? (
         <NegotiationAnchors dealId={dealId} view={anchors.data} returnTo={`/deals/${dealId}/valuation`} />
       ) : null}
 

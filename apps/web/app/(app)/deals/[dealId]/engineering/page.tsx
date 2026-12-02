@@ -424,7 +424,7 @@ export default async function EngineeringPage({
                     <span className="font-bold">{c.people.names}</span>
                     {view.people.decidedAt ? (
                       <p className="text-slate-text">
-                        {t.fill(c.people.decided, { state: view.people.enabled ? c.people.stateShown : c.people.stateHidden, name: view.people.decidedByName ?? c.people.dealLead, date: view.people.decidedAt.slice(0, 10), basis: view.people.basis ?? '' })}
+                        {t.fill(c.people.decided, { state: view.people.enabled ? c.people.stateShown : c.people.stateHidden, name: view.people.decidedByName ?? c.people.dealLead, date: t.date(view.people.decidedAt), basis: view.people.basis ?? '' })}
                       </p>
                     ) : (
                       <p className="text-slate-text">{c.people.hiddenNote}</p>

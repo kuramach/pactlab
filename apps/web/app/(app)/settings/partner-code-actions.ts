@@ -9,6 +9,6 @@ import { apiSend } from '../deals/_lib/api';
 export async function enterPartnerCode(formData: FormData): Promise<void> {
   const parsed = partnerCodeSchema.safeParse({ code: formData.get('code') });
   const result = parsed.success ? await apiSend<{ outcome: string }>('POST', '/v1/billing/partner', parsed.data) : null;
-  revalidatePath('/settings');
-  redirect(`/settings?partner=${encodeURIComponent(result?.kind === 'ok' ? result.data.outcome : 'NONE')}#partner-code`);
+  revalidatePath('/settings/billing');
+  redirect(`/settings/billing?partner=${encodeURIComponent(result?.kind === 'ok' ? result.data.outcome : 'NONE')}#partner-code`);
 }

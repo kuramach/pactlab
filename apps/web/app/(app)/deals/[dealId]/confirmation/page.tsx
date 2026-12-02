@@ -29,7 +29,7 @@ export default async function ConfirmationPage({ params, searchParams }: { param
   if (result.kind === 'forbidden') return <EmptyState title={c.notAvailable.title} description={c.notAvailable.description} />;
   if (result.kind !== 'ok') return <ApiState result={result} t={t} />;
   const view = result.data;
-  const when = (iso: string) => t.fill(c.utc, { when: iso.replace('T', ' ').slice(0, 16) });
+  const when = (iso: string) => t.dateTime(iso);
   const sourceText = (source: ConfirmationSourceView) => source.label;
   // The documents library holds each file; the label names the page compared.
   const sourceLink = (source: ConfirmationSourceView) => (source.documentId ? `/deals/${dealId}/documents` : source.evidenceItemIds[0] ? `/deals/${dealId}/evidence/${source.evidenceItemIds[0]}` : null);

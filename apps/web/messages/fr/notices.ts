@@ -5,12 +5,12 @@ export const notices: Localized<typeof source> = {
   demo: {
     label: 'Démo partagée',
     title: 'Démo partagée.',
-    body: 'Explorez librement : chaque Pact et chaque chiffre sont synthétiques, et la démo est réinitialisée à la fin du partage. L’envoi d’invitations, la signature électronique, la facturation et la connexion à des systèmes externes sont désactivés ici.',
+    body: 'Explorez librement : chaque Pacte et chaque chiffre sont synthétiques, et la démo est réinitialisée à la fin du partage. L’envoi d’invitations, la signature électronique, la facturation et la connexion à des systèmes externes sont désactivés ici.',
     blocked: 'Cette action sort de Pactlab : elle n’est pas disponible dans une démo partagée.',
   },
   email: {
     label: 'Ajoutez votre e-mail',
-    ask: 'Ajoutez votre e-mail pour que Pactlab puisse vous prévenir quand un Pact a besoin de vous.',
+    ask: 'Ajoutez votre e-mail pour que Pactlab puisse vous prévenir quand un Pacte a besoin de vous.',
     link: 'Ajouter votre e-mail',
   },
   brand: {
@@ -21,7 +21,7 @@ export const notices: Localized<typeof source> = {
   },
   livePeriod: {
     label: 'Période active terminée',
-    title: 'La période active de ce pact a pris fin le {date}.',
+    title: 'La période active de ce pacte a pris fin le {date}.',
     body: 'Il est désormais en lecture seule : tout reste consultable et exportable, mais plus rien ne peut changer.',
   },
   newVersion: {
@@ -34,7 +34,7 @@ export const notices: Localized<typeof source> = {
   pastDue: {
     label: 'Paiement en retard',
     title: 'Votre paiement Pactlab est en retard.',
-    body: 'Les pacts existants restent ouverts, mais aucun nouveau pact ne peut démarrer avant le paiement.',
+    body: 'Les pactes existants restent ouverts, mais aucun nouveau pacte ne peut démarrer avant le paiement.',
     link: 'Mettre à jour la facturation',
   },
   featureCards: {

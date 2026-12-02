@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button } from '@pactlab/ui';
+import { Badge, Button, FileDrop, type FileDropCopy } from '@pactlab/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { documents } from '../../../../../messages/en/documents';
@@ -14,7 +14,19 @@ const MANIFEST_NAME = 'pactlab-manifest.json';
  * Injection path (b), T-178d: a folder finished in Pactlab Rinse, zipped with its manifest and imported
  * once. Every file is checked against the manifest as a connected folder's would be; each outcome is shown.
  */
-export function RinseImport({ dealId, seller, copy = documents.rinseImport, panelCopy = documents.sourcesPanel }: { dealId: string; seller: boolean; copy?: typeof documents.rinseImport; panelCopy?: typeof documents.sourcesPanel }) {
+export function RinseImport({
+  dealId,
+  seller,
+  copy = documents.rinseImport,
+  panelCopy = documents.sourcesPanel,
+  fileDrop,
+}: {
+  dealId: string;
+  seller: boolean;
+  copy?: typeof documents.rinseImport;
+  panelCopy?: typeof documents.sourcesPanel;
+  fileDrop?: FileDropCopy;
+}) {
   const reasons = panelCopy.rinseReasons as Record<string, string>;
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -44,10 +56,10 @@ export function RinseImport({ dealId, seller, copy = documents.rinseImport, pane
       <p className="text-muted-foreground">
         <Slots text={copy.intro} slots={{ manifest: <code>{MANIFEST_NAME}</code> }} />
       </p>
-      <label className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1">
         <span className="font-medium">{copy.zip}</span>
-        <input type="file" name="file" accept=".zip,application/zip" required />
-      </label>
+        <FileDrop name="file" accept=".zip,application/zip" required compact formats={['ZIP']} label={copy.zip} copy={fileDrop} />
+      </div>
       {seller ? null : (
         <label className="flex items-center gap-2">
           <input type="checkbox" name="shared" /> {copy.share}

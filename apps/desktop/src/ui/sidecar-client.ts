@@ -73,7 +73,7 @@ export class SidecarClient {
 const MESSAGES: Readonly<Record<string, string>> = {
   SIGNED_OUT: 'Sign in to Pactlab first: the set carries your name as its preparer.',
   PREPARER_UNKNOWN: 'Sign in again and give your name and company: they are stamped on the set.',
-  NOT_BOUND: 'That pact is no longer linked to your account. Ask the deal team for a new invite.',
+  NOT_BOUND: 'That pact is no longer linked to your account. Ask the pact team for a new invite.',
   NO_SET: 'Open a folder first.',
   NOT_READY: 'The set is not clean yet: fix every error and close or note every expected document.',
   EXISTS: 'A folder with this set’s name is already there. Choose another place; nothing was overwritten.',
@@ -91,10 +91,10 @@ const MESSAGES: Readonly<Record<string, string>> = {
   CLOUD_WRONG_HOST: 'The upload was stopped: it tried to leave for an address that is not the drive’s.',
   CONVERSION_TOOL_MISSING: 'The converter for this file is not in this installation. Leave the file out, or replace it with a PDF.',
   CONVERSION_FAILED: 'The conversion did not complete. Re-run it, or replace the file.',
-  PREP_INVITE_UNAVAILABLE: 'That invite link is not valid any more. Ask the deal team for a new one.',
+  PREP_INVITE_UNAVAILABLE: 'That invite link is not valid any more. Ask the pact team for a new one.',
   RINSE_AI_RATE_LIMITED: 'Pactlab is pacing AI steps for your account. They stay queued and run shortly.',
   NOT_RUNNING: 'The Rinse engine stopped. Close and reopen Pactlab Rinse.',
-  LIVE_CONSENT_NOT_CONFIGURED: 'Connecting QuickBooks is not set up on Pactlab yet. Ask the deal team; meanwhile, export the reports and add them as files.',
+  LIVE_CONSENT_NOT_CONFIGURED: 'Connecting QuickBooks is not set up on Pactlab yet. Ask the pact team; meanwhile, export the reports and add them as files.',
   QUICKBOOKS_UNAVAILABLE: 'Intuit did not answer. Nothing changed; try again in a minute.',
   QUICKBOOKS_WRONG_HOST: 'The QuickBooks step was stopped: it tried to open an address that is not Intuit’s.',
 };

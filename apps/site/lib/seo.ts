@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { TRY_PACKS } from './try';
-import { DEMO, DESCRIPTOR, HOME, INDUSTRY_CORE, MODULES, PILOT, PLANS, PRICING, TAGLINE, SECURITY } from './content';
+import { DESCRIPTOR, HOME, INDUSTRY_CORE, MODULES, PILOT, PLANS, PRICING, TAGLINE, SECURITY } from './content';
 import { COMPARISONS, FAQS, GUIDES } from './answers';
 import { API_ORIGIN, API_PAGE } from './api-docs';
 import { CASE_STUDIES } from './cases';
+import { connectorGroups } from './connectors';
 import { INDUSTRY_STORIES, PUBLISHED_INDUSTRIES } from './industry-stories';
 import { PRICE_BOOKS } from './price-books';
 import { SEGMENT_PAGES, SEGMENT_ROUTES } from './segments';
@@ -233,6 +234,12 @@ export function llmsText(): string {
       return `- [${industry.name}](${absolute(`/industries/${industry.slug}`)}): ${story?.subhead ?? industry.summary}`;
     }),
     '',
+    '## Connectors',
+    '',
+    `Every system Pactlab reads evidence from (${absolute('/connectors')}), by category. Live: on today; synthetic: built, live access pending at the provider; file import: the provider's standard export.`,
+    '',
+    ...connectorGroups('en').map((group) => `- ${group.title}: ${group.body} ${group.rows.map((row) => `${row.name} (${site('en').ui.connectors.statuses[row.status].toLowerCase()})`).join(', ')}.`),
+    '',
     '## Guides',
     '',
     ...GUIDES.map((guide) => `- [${guide.title}](${absolute(`/guides/${guide.slug}`)}): ${guide.description}`),
@@ -257,7 +264,7 @@ export function llmsText(): string {
     ...(TRAINING_LISTED
       ? [`- [${TRAINING_PAGE.title}](${absolute('/training')}): ${TRAINING_PAGE.description} Published: ${TRAINING_SERIES.entries.filter(isPublished).map((entry) => entry.title).join('; ') || 'none yet'}.`]
       : []),
-    `- [Book a demo](${absolute('/demo')}): ${DEMO.description} ${PILOT.body}`,
+    `- [Book a demo](${absolute('/demo')}): a short form (work email, name, company, buying, selling or advising, industry); Pactlab replies by email. ${PILOT.body}`,
     ...SEGMENT_PAGES.map((page) => `- [${page.eyebrow}](${absolute(`/for/${page.slug}`)}): ${page.description}`),
     `- [Partner program](${absolute('/resellers')}): advisory firms, consultants and ecosystem partners resell Pactlab with demo access, co-marketing and a partner portal; apply on the page.`,
     `- [About](${absolute('/about')}): why the company is called Pactlab, its story and its vision.`,

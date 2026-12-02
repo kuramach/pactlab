@@ -5,7 +5,7 @@ import { REVIEWER, signIn } from '../support/login';
 /** T-118: the deal lead submits a pact to the investment committee; a committee member decides it. */
 test('submit a pact to the investment committee, and the committee approves it', { tag: '@smoke' }, async ({ page, browser }) => {
   // The organization's committee: the reviewer.
-  await page.goto('/settings#investment-committee');
+  await page.goto('/settings/organization#investment-committee');
   // The committee is listed in full; anyone else is found through the searchable people list (T-126).
   const onCommittee = page.getByRole('list', { name: 'Committee members' }).getByRole('listitem').filter({ hasText: /reviewer/i }).getByRole('button', { name: 'Remove from committee' });
   if (!(await onCommittee.count())) {

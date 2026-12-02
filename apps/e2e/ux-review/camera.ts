@@ -8,7 +8,8 @@ import type { Page } from '@playwright/test';
  * byte-identical to its light one is not written (the app had no dark styles in December 2026); the
  * manifest records it, so a later run shows the moment dark mode starts to differ.
  */
-export const OUT = resolve(import.meta.dirname, '../../../docs/ux/2026-12-review');
+// `UX_OUT=docs/screenshots/T-213a/after` writes a slice's "after" pictures elsewhere, so the review's own pictures stay its "before".
+export const OUT = process.env['UX_OUT'] ? resolve(import.meta.dirname, '../../..', process.env['UX_OUT']) : resolve(import.meta.dirname, '../../../docs/ux/2026-12-review');
 
 export const VIEWPORTS = {
   desktop: { width: 1440, height: 900 },

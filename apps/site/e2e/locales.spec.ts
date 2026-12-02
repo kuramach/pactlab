@@ -12,7 +12,7 @@ async function expectLanguage(page: Page, lang: string) {
 
 test.describe('one page per language @smoke', () => {
   for (const { path, lang, heading } of [
-    { path: '/', lang: 'en', heading: 'The machine does the diligence. You make the call.' },
+    { path: '/', lang: 'en', heading: 'Test the pact before you sign it.' },
     { path: '/de/product/', lang: 'de', heading: 'So funktioniert Pactlab' },
     { path: '/fr/faq/', lang: 'fr', heading: 'Les questions sur Pactlab, selon qui les pose' },
     { path: '/rinse/', lang: 'en', heading: 'Rinse your deal documents clean before they go in the room.' },

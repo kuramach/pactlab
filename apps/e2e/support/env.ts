@@ -19,7 +19,8 @@ export const API_PORT = Number(process.env['E2E_API_PORT'] ?? 4400);
 export const WEB_PORT = Number(process.env['E2E_WEB_PORT'] ?? 3400);
 export const API_ORIGIN = `http://localhost:${API_PORT}`;
 export const WEB_ORIGIN = `http://localhost:${WEB_PORT}`;
-export const DATABASE_NAME = 'pactlab_e2e';
+/** `E2E_DATABASE_NAME` lets two worktrees run side by side on one Postgres without dropping each other's database. */
+export const DATABASE_NAME = process.env['E2E_DATABASE_NAME'] ?? 'pactlab_e2e';
 
 const withDatabase = (url: string) => {
   const parsed = new URL(url);

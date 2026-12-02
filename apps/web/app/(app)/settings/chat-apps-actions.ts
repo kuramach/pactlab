@@ -12,9 +12,9 @@ export async function installChatApp(provider: string): Promise<void> {
   const parsed = chatProviderSchema.safeParse(provider);
   if (!parsed.success) return;
   const result = await apiSend<ChatInstallStartView>('POST', `/v1/organization/chat-apps/${parsed.data}/install`, {});
-  if (result.kind !== 'ok') redirect(`/settings?outcome=chat-${parsed.data}-unavailable#chat-apps`);
+  if (result.kind !== 'ok') redirect(`/settings/organization?outcome=chat-${parsed.data}-unavailable#chat-apps`);
   const url = new URL(result.data.url);
-  if (url.protocol !== 'https:' || !INSTALL_HOSTS.includes(url.hostname)) redirect(`/settings?outcome=chat-${parsed.data}-unavailable#chat-apps`);
+  if (url.protocol !== 'https:' || !INSTALL_HOSTS.includes(url.hostname)) redirect(`/settings/organization?outcome=chat-${parsed.data}-unavailable#chat-apps`);
   redirect(url.toString());
 }
 
@@ -22,5 +22,5 @@ export async function uninstallChatApp(provider: string): Promise<void> {
   const parsed = chatProviderSchema.safeParse(provider);
   if (!parsed.success) return;
   const result = await apiSend('DELETE', `/v1/organization/chat-apps/${parsed.data}`, {});
-  redirect(`/settings?outcome=chat-${parsed.data}-${result.kind === 'ok' ? 'uninstalled' : 'failed'}#chat-apps`);
+  redirect(`/settings/organization?outcome=chat-${parsed.data}-${result.kind === 'ok' ? 'uninstalled' : 'failed'}#chat-apps`);
 }

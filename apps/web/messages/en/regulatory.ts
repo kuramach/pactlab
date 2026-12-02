@@ -5,7 +5,7 @@ export const regulatory = {
     citation: 'That quote is not on the cited page. Copy it exactly from the document.',
     'entry-invalid': 'Some fields were not accepted. Check dates (YYYY-MM-DD), numbers and topics.',
     nothing: 'Nothing to record yet: import the footprint, or add entries.',
-    forbidden: 'Your role cannot change this deal.',
+    forbidden: 'Your role cannot change this pact.',
     'ok-scenario': 'Scenario saved. It is compared with the imported revisions below.',
     'scenario-unknown-markets': 'One or more markets are not in the imported footprint. Use the names exactly as imported, one per line.',
     'scenario-unknown-sites': 'One or more site ids are not in the imported footprint.',
@@ -35,8 +35,8 @@ export const regulatory = {
     link: 'Screening',
   },
   blockers: {
-    title: 'Who can block or condition this deal ({pack})',
-    titleLight: 'Who can block or condition this deal ({pack}, light screen)',
+    title: 'Who can block or condition this pact ({pack})',
+    titleLight: 'Who can block or condition this pact ({pack}, light screen)',
     theory: 'Theory of harm: {theory}',
   },
   inputs: {
@@ -133,7 +133,7 @@ export const regulatory = {
   },
   certainty: {
     title: 'Covenants and deal certainty',
-    age: 'Deal age',
+    age: 'Pact age',
     days: '{count} days',
     outside: 'Outside date',
     outsideValue: '{date} ({when})',

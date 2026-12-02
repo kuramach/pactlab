@@ -41,7 +41,7 @@ export const findings = {
   notPriced: 'Not priced',
   /** Drag reprices, cushion confirms (never raises the price), neutral is a recorded decision. */
   directions: {
-    '-1': { label: 'Drag', word: 'drag', help: 'Reprices the deal or hardens terms. Must be priced before it is accepted.' },
+    '-1': { label: 'Drag', word: 'drag', help: 'Reprices the pact or hardens terms. Must be priced before it is accepted.' },
     '0': { label: 'Neutral', word: 'neutral', help: 'Moves no value. Needs a reason — neutral is a decision, not missing data.' },
     '1': { label: 'Cushion', word: 'cushion', help: 'Confirms the thesis. Value confirmed — not price paid; it never raises the price.' },
   },
@@ -71,9 +71,9 @@ export const findings = {
     },
     checksRun: { one: 'Checks run: {count} new draft finding, {existing} already drafted.', other: 'Checks run: {count} new draft findings, {existing} already drafted.' },
     unresolved: { one: ' {count} could not be cited exactly and was not drafted.', other: ' {count} could not be cited exactly and were not drafted.' },
-    checksForbidden: 'Your role cannot draft findings on this deal.',
+    checksForbidden: 'Your role cannot draft findings on this pact.',
     checksFailed: 'The checks could not run. Try again.',
-    chooseDeal: { title: 'Choose a deal', description: 'Open findings from a deal to review its technology diligence.' },
+    chooseDeal: { title: 'Choose a pact', description: 'Open findings from a pact to review its technology diligence.' },
     filters: {
       label: 'Filter findings',
       status: 'Status',
@@ -84,8 +84,8 @@ export const findings = {
       allSources: 'All sources',
       documentReview: 'Document review',
       pricing: 'Pricing',
-      needsPricing: 'Needs pricing',
-      needsPricingCount: 'Needs pricing ({count})',
+      needsPricing: 'Needs a price',
+      needsPricingCount: 'Needs a price ({count})',
       apply: 'Apply',
     },
     empty: { title: 'No findings', description: 'No findings match these filters. Run a repository scan to draft technology findings.' },
@@ -96,7 +96,17 @@ export const findings = {
     progressCategories: { DRAFT: 'Draft', IN_REVIEW: 'In review', ACCEPTED: 'Accepted', REJECTED: 'Rejected' },
     progressSeries: 'Findings',
     columns: { finding: 'Finding', severity: 'Severity', status: 'Status', evidence: 'Evidence', pricedRisk: 'Priced risk' },
-    meta: '{origin} · confidence {confidence}',
+    meta: '{origin} · {confidence} confidence · {effect}',
+    /** Who drafted it, in plain words (T-213a). */
+    originsPlain: { SCANNER: 'Scanner', HEURISTIC: 'Pactlab check', AI: 'AI draft', HUMAN: 'Added by a person' } satisfies Record<FindingOrigin, string>,
+    /** What accepting it does to the price, in plain words: the direction, never a new meaning. */
+    effects: { '-1': 'lowers the price if accepted', '0': 'does not move the price', '1': 'confirms value, never raises the price', undecided: 'effect on the price not decided' },
+    /** The records behind a finding, as a count with one link to them (T-213a). */
+    evidenceCount: {
+      records: { one: '{count} record', other: '{count} records' },
+      pages: { one: '{count} document page', other: '{count} document pages' },
+      open: 'Open the evidence behind “{title}”',
+    },
     fromDocumentReview: 'From document review',
     needsPricingTitle: 'A drag needs a price before it can be accepted',
     needsEvidence: 'Needs evidence',
@@ -130,7 +140,7 @@ export const findings = {
     noEvidence: 'No evidence linked. A finding cannot be accepted without it.',
     history: 'Review history',
     noDecisions: 'No decisions yet.',
-    decidedAt: '{when} UTC',
+    decidedAt: '{when}',
     decidedAs: 'Decided as {direction}',
     decidedAsWhy: 'Decided as {direction} — “{rationale}”',
     direction: {

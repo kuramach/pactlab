@@ -64,7 +64,7 @@ export const profile = {
     sendTest: 'Send a test message',
   },
   telegram: {
-    description: 'Free. Pactlab messages you in Telegram when a pact needs you, with no deal details, only a link. No phone number is needed.',
+    description: 'Free. Pactlab messages you in Telegram when a pact needs you, with no pact details, only a link. No phone number is needed.',
     disconnect: 'Disconnect Telegram',
     alsoDisconnect: 'You can also disconnect from Telegram: send /stop to the bot, or block it.',
     connect: 'Connect Telegram',
@@ -72,7 +72,7 @@ export const profile = {
     off: 'Telegram is not set up on this Pactlab yet.',
   },
   whatsapp: {
-    description: 'Optional. Pactlab messages you on WhatsApp when a pact needs you, with no deal details, only a link. Reply STOP at any time to end them.',
+    description: 'Optional. Pactlab messages you on WhatsApp when a pact needs you, with no pact details, only a link. Reply STOP at any time to end them.',
     agreed: 'agreed {date}',
     disconnect: 'Disconnect WhatsApp',
     off: 'WhatsApp is not switched on for this Pactlab.',
@@ -83,7 +83,7 @@ export const profile = {
     sendCode: 'Send a code on WhatsApp',
   },
   chat: {
-    description: 'A direct message from the Pactlab bot when a pact needs you, with no deal details, only a link that needs sign-in. Never posted in a channel.',
+    description: 'A direct message from the Pactlab bot when a pact needs you, with no pact details, only a link that needs sign-in. Never posted in a channel.',
     disconnect: 'Disconnect {name}',
     alsoDisconnectSlack: 'You can also disconnect from the Pactlab app’s Home tab in Slack.',
     alsoDisconnectTeams: 'You can also disconnect by sending “stop” to the Pactlab app in Teams.',

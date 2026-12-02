@@ -3,13 +3,13 @@ import type { common as source } from '../en/common';
 
 export const common: Localized<typeof source> = {
   states: {
-    signedOut: { title: 'Connexion requise', description: 'Connectez-vous pour voir les deals et les éléments de preuve auxquels vous participez.' },
-    forbidden: { title: 'Accès refusé', description: 'Votre rôle sur ce deal n’inclut pas l’accès aux éléments de preuve.' },
+    signedOut: { title: 'Connexion requise', description: 'Connectez-vous pour voir les pactes et les éléments de preuve auxquels vous participez.' },
+    forbidden: { title: 'Accès refusé', description: 'Votre rôle sur ce pacte n’inclut pas l’accès aux éléments de preuve.' },
     notFound: { title: 'Introuvable', description: 'Cet élément n’existe pas ou vous n’y avez pas accès.' },
     error: { title: 'Une erreur s’est produite', description: 'La requête n’a pas pu aboutir.', reference: 'Référence {id}.' },
   },
   outcomes: {
-    forbidden: 'Votre rôle sur ce deal ne le permet pas.',
+    forbidden: 'Votre rôle sur ce pacte ne le permet pas.',
     conflict: 'Quelqu’un a modifié cet élément entre-temps. Rechargez la page et réessayez.',
     invalid: 'Certaines informations n’ont pas été acceptées. Vérifiez-les et réessayez.',
     unavailable: 'Ce service n’est pas disponible pour le moment.',
@@ -61,5 +61,5 @@ export const common: Localized<typeof source> = {
     item: 'retiré le {date} : « {reason} »',
   },
   evidence: { documentPage: 'document p. {page}', record: 'élément de preuve', open: 'ouvrir l’élément de preuve' },
-  fileDrop: { replace: 'cliquez ou déposez pour remplacer', choose: 'Choisir un fichier', drop: 'ou glissez-déposez-le ici' },
+  fileDrop: { replace: 'cliquez ou déposez pour remplacer', choose: 'Choisir un fichier', chooseMany: 'Choisir des fichiers', many: '{count} fichiers', drop: 'ou glissez-déposez-le ici' },
 };

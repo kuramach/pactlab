@@ -260,6 +260,14 @@ export const SITE_CORPUS: readonly HelpArticle[] = [
     "locale": "en"
   },
   {
+    "id": "guide:compare-datasite",
+    "kind": "GUIDE",
+    "title": "Pactlab compared with Datasite",
+    "url": "https://pactlab.ai/compare/datasite/",
+    "text": "Datasite is a virtual data room: the place a deal team shares and reviews documents, with AI to help with the questions. Pactlab sits a step further along: it reads the source records themselves, tests them, records what it finds, and carries the accepted findings into the valuation and proposed terms. The two answer different questions, and a deal can keep its room and add Pactlab as the judgment layer.\nStarting point: Source records read and tested directly: billing exports, code repositories, issue trackers, documents and verified source systems.\nWhat the AI does: Findings drafted from the evidence, each with a citation, accepted or rejected by a named reviewer, and carried into valuation and proposed deal terms.\nValuation: Versioned scenarios with accepted findings linked to the purchase-price bridge.\nVerification: A trust ladder: pulls from the system of record, triangulation across independent systems, and forensics on the source itself.\nSides: Per-pact roles, with a confidential layer for the buyer and another for the seller in the same platform.\nPrice: Per deal, published.\nScale and proof: Newer and smaller: it has not run thousands of transactions, and it does not claim Datasite’s certification record. If you need a room with that track record and round-the-clock human support, Datasite is the stronger choice.\nUse a data room to share documents with the other side and run the question-and-answer process, at a scale Datasite has proven. Use Pactlab to test what those documents claim against the source records, decide which findings stand, and see how they change the price — with a person signing off each step. Many teams will want both.",
+    "locale": "en"
+  },
+  {
     "id": "guide:compare-excel-and-copilot",
     "kind": "GUIDE",
     "title": "Pactlab compared with Excel and Copilot",
@@ -400,15 +408,15 @@ export const SITE_CORPUS: readonly HelpArticle[] = [
     "kind": "PRICING",
     "title": "Priced per deal. Unlimited users.",
     "url": "https://pactlab.ai/pricing/",
-    "text": "One deal is $5,000 plus a small share of its size, capped. Your whole team, and everyone you invite from the other side, is included.\nUnlimited users: No seat counting. Bring the whole deal team, your advisors and the reviewers.\nGuests are free: People you invite from the other side of the deal never need a plan.\nYour record stays yours: When a pact’s live period ends it becomes read-only, never deleted.\nPromo codes: Have a code from us? Enter it when you sign up for a discount or free pacts.\nPilots: Design partners run a live deal free while their pilot agreement runs.\nCurrency and tax: Prices shown are the US book, before tax. A deal in the UK, Germany, France, Japan, India, Canada or Australia is priced in its own market’s book and currency. UK and EU businesses account for VAT under the reverse charge.",
+    "text": "One deal is $5,000 plus a small share of its size, capped. Your whole team, and everyone you invite from the other side, is included.\nWhat counts as the size of a deal? The enterprise value you declare when you buy the deal. The price is worked out then and is not adjusted later.\nWhat happens after 12 months? The deal becomes read-only for good. Pactlab never deletes it: your team can still open it, read every finding and export the report.\nDoes the seller pay too? No. People you invite from the other side of the deal are guests, and guests are free.\nWhich currency am I charged in? A deal is priced in its own market’s book and currency: the United States, the UK, Germany, France, Japan, India, Canada or Australia. Subscriptions are priced in US dollars. Prices are before tax; UK and EU businesses account for VAT under the reverse charge.\nSingle sign-on: what does it cost? $2,500 once per organization, then $3,600 a year for each identity-provider connection, with SCIM provisioning included. It is optional: every plan works with passwordless sign-in and MFA.\nDo you run pilots or offer discounts? Design partners run a live deal free while their pilot agreement runs. If we gave you a promo code, enter it when you sign up for a discount or free deals.",
     "locale": "en"
   },
   {
     "id": "pricing:pact",
     "kind": "PRICING",
-    "title": "The Pact plan",
+    "title": "The One deal plan: one pact",
     "url": "https://pactlab.ai/pricing/",
-    "text": "Pact: One deal, start to close.\n$5,000 per deal, plus up to 0.05% of deal value on a declining scale, at most $50,000 more.\nA $100M deal: $32,500 in all\nEvery module, from evidence to close\nLive for 12 months, then read-only for good\nPactlab in your AI assistant\nUnlimited users; counterparty guests free",
+    "text": "One deal: For a buyer with a deal in hand.\n$5,000 per deal, plus up to 0.05% of deal value on a declining scale, at most $50,000 more.\nA $100M deal: $32,500 in all\nEvery module, from evidence to close\nLive for 12 months, then read-only for good\nPactlab in your AI assistant\nUnlimited users; counterparty guests free",
     "locale": "en"
   },
   {
@@ -416,7 +424,7 @@ export const SITE_CORPUS: readonly HelpArticle[] = [
     "kind": "PRICING",
     "title": "The Team plan",
     "url": "https://pactlab.ai/pricing/",
-    "text": "Team: Buyers running deals every quarter.\n$1,500 a month, billed yearly ($18,000).\nAlso: $1,800 billed monthly.\n10 pacts a year\nExtra pacts $1,500 each\nExecutive report across every deal\nEverything in Pact\nUnlimited users; counterparty guests free",
+    "text": "Team: For firms that buy often.\n$1,500 a month, billed yearly ($18,000).\nAlso: $1,800 billed monthly.\n10 deals a year\nExtra deals $1,500 each\nExecutive report across every deal\nEverything in One deal\nUnlimited users; counterparty guests free",
     "locale": "en"
   },
   {
@@ -424,7 +432,7 @@ export const SITE_CORPUS: readonly HelpArticle[] = [
     "kind": "PRICING",
     "title": "The Venture Raise plan",
     "url": "https://pactlab.ai/pricing/",
-    "text": "Venture Raise: Founders preparing a round.\n$99 a month.\nAlso: $990 a year; $500 per round.\nThe readiness screen is free\nSee what an investor will find, first\nCap table, SAFEs and investor views\nShare a view with nothing confidential in it",
+    "text": "Venture Raise: Founders raising a round.\n$99 a month.\nAlso: $990 a year; $500 per round.\nThe readiness screen is free\nSee what an investor will find, first\nCap table, SAFEs and investor views\nShare a view with nothing confidential in it",
     "locale": "en"
   },
   {
@@ -432,7 +440,7 @@ export const SITE_CORPUS: readonly HelpArticle[] = [
     "kind": "PRICING",
     "title": "The Firm and Enterprise plan",
     "url": "https://pactlab.ai/pricing/",
-    "text": "Firm and Enterprise: Funds, corporate development and advisors.\nPrice: talk to us.\nHigher pact volumes\nCompany single sign-on, set up on request\nSell-side pacts for running a sale\nInvoice billing and priority support\nConfidential data in your AI assistant",
+    "text": "Firm and Enterprise: Many deals, company sign-in, invoicing.\nPrice: talk to us.\nHigher deal volumes\nCompany single sign-on, set up on request\nSell-side pacts for running a sale\nInvoice billing and priority support\nConfidential data in your AI assistant",
     "locale": "en"
   },
   {

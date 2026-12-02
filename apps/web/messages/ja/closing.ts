@@ -5,7 +5,7 @@ import type { closing as source } from '../en/closing';
 export const closing: Localized<typeof source> = {
   sides: { BUYER: '買い手', SELLER: '売り手' },
   outcomes: {
-    'close-here': '条件は Pactlab 上で合意されたため、このディールはここでクローズします。双方が署名し、チェックリストを完了してから、ディールリードがクローズします。',
+    'close-here': '条件は Pactlab 上で合意されたため、このパクトはここでクローズします。双方が署名し、チェックリストを完了してから、ディールリードがクローズします。',
     'ok-signatory': '署名者を指名しました。',
     'ok-signed': '承認しました。',
     'ok-declined': '辞退しました。「提案された条件」で新しいバージョンに合意してください。',
@@ -28,7 +28,7 @@ export const closing: Localized<typeof source> = {
     'error-ESIGN_TEST_RECIPIENTS_ONLY': 'この環境ではテスト用の宛先にのみエンベロープを送信でき、署名者のアドレスはそれに該当しません。代わりに Pactlab 上で承認してください。',
     'error-ESIGN_RECONNECT': 'DocuSign の接続が期限切れです。管理者が設定で再接続します。',
   },
-  chooseDeal: { title: 'ディールを選択', description: 'ディールからクロージングを開いてください。' },
+  chooseDeal: { title: 'パクトを選択', description: 'パクトからクロージングを開いてください。' },
   signatories: {
     title: '署名者',
     description: '各側が自分の署名者を指名します。合意済みの条件を承認できるのは、その署名者のみです。',
@@ -110,7 +110,7 @@ export const closing: Localized<typeof source> = {
     postClose: 'クロージング後 →',
   },
   close: {
-    title: 'ディールをクローズ',
+    title: 'パクトをクローズ',
     description: '双方が合意済みの条件に署名し、チェックリストのすべての項目が完了するとクローズできます。クローズするのはディールリードです。',
     allIn: 'すべて整っています。',
   },

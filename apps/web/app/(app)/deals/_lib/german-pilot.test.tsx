@@ -4,27 +4,22 @@ import { describe, expect, it } from 'vitest';
 import { EN, i18nFor } from '../../../../lib/i18n';
 import { directionText, formatPricedRisk } from '../../findings/_lib/view';
 import { pagerLinks } from '../../../_components/pager';
-import { PipelineCard, pipelineSteps } from './pipeline';
+import { nextStep, type PactState } from './next-step';
 import { SellerClaims } from './seller-claims';
 import { ApiState } from './states';
 
 /** The pilot surface's shared pieces render in German when the reader chose German (T-172), and in English otherwise. */
 const de = i18nFor('de');
-const counts = { documents: 1, drafts: 3, accepted: 0, scenarios: 2, staleScenarios: 1 };
+const state: PactState = { dealId: 'd', role: 'DEAL_LEAD', sellerLed: false, stage: 'DILIGENCE', team: 2, sellerInvited: true, documents: 1, connectedSources: 0, draftFindings: 3, askingPrice: true, scenarios: 2, staleScenarios: 1, openRequestItems: 0, buyerName: null };
 
 describe('the German pilot', () => {
-  it('writes the pipeline in German, with German plurals', () => {
-    const html = renderToStaticMarkup(<PipelineCard steps={pipelineSteps('d', counts, de)} t={de} />);
-    expect(html).toContain('Dokumente eingegangen');
-    expect(html).toContain('1 Dokument; die KI-Extraktion beginnt beim Hochladen');
-    expect(html).toContain('3 KI-Entwürfe warten auf eine Person');
-    expect(html).toContain('1 Szenario muss nach neuen Befunden erneut berechnet werden');
-    expect(html).not.toContain('Documents in');
+  it('writes the next step in German, with German plurals', () => {
+    expect(nextStep(state, de)?.title).toBe('3 Befundentwürfe prüfen');
+    expect(nextStep({ ...state, draftFindings: 0 }, de)?.title).toBe('1 veraltetes Szenario neu berechnen');
   });
 
   it('keeps English unchanged for English readers', () => {
-    const steps = pipelineSteps('d', counts);
-    expect(steps.map((step) => step.detail)).toEqual(['1 document; AI extraction starts on upload', '3 AI drafts waiting for a person', '0 accepted', '1 scenario needs a re-run after new findings']);
+    expect(nextStep(state)?.title).toBe('Review 3 draft findings');
     expect(renderToStaticMarkup(<ApiState result={{ kind: 'forbidden' }} />)).toContain('No access');
   });
 

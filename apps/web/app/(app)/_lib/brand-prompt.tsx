@@ -12,10 +12,15 @@ import { skipBrandPrompt } from './brand-prompt-actions';
  * The setup ask (T-123): an owner or admin of an organization still on the Pactlab look is asked
  * once for the company website, to brand Pactlab. Skippable; Settings → Brand has it later.
  */
-export async function BrandPrompt() {
-  if ((await cookies()).get(BRAND_PROMPT_COOKIE)?.value === 'skip') return null;
+/** Whether the setup ask is due for this person: the home shows one prompt at a time (T-213c), and this one first. */
+export async function brandPromptDue(): Promise<boolean> {
+  if ((await cookies()).get(BRAND_PROMPT_COOKIE)?.value === 'skip') return false;
   const result = await apiGet<BrandKitView>('/v1/organization/brand');
-  if (result.kind !== 'ok' || !result.data.canEdit || result.data.websiteUrl || result.data.source !== 'DEFAULT') return null;
+  return result.kind === 'ok' && result.data.canEdit && !result.data.websiteUrl && result.data.source === 'DEFAULT';
+}
+
+export async function BrandPrompt() {
+  if (!(await brandPromptDue())) return null;
   const { m } = await getI18n();
   return (
     <aside aria-label={m.notices.brand.label} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm">
@@ -24,7 +29,7 @@ export async function BrandPrompt() {
         {m.notices.brand.ask}
       </span>
       <span className="flex items-center gap-2">
-        <Link href="/settings#brand" className={buttonVariants({ size: 'sm' })}>
+        <Link href="/settings/organization#brand" className={buttonVariants({ size: 'sm' })}>
           {m.notices.brand.add}
         </Link>
         <form action={skipBrandPrompt}>

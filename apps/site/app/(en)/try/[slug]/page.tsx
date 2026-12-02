@@ -36,8 +36,15 @@ export default async function TryPackPage({ params }: { params: Promise<{ slug: 
           { label: pack.name, href: `/try/${pack.slug}` },
         ]}
       >
-        <div className="flex flex-wrap gap-4">
-          <SignUpLink tone="dark" />
+        {/* One way in for a layman (T-214d, item 15): the sample deal's files open in the browser, no account needed. */}
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-4">
+            <a href={pack.folderUrl} className="inline-flex items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-white">
+              Open the sample deal
+            </a>
+            <SignUpLink tone="dark" />
+          </div>
+          <p className="text-sm text-white/70">Opens the fictional company’s files in your browser, on GitHub; no account needed. Then follow the steps below.</p>
         </div>
       </PageHero>
       <Section title="The files" body="Synthetic: every company, person and figure is invented. Nothing here is a customer’s.">
@@ -52,9 +59,6 @@ export default async function TryPackPage({ params }: { params: Promise<{ slug: 
               </a>
             ))}
           </div>
-          <a href={pack.folderUrl} className="inline-flex min-h-6 w-fit items-center text-sm font-semibold text-indigo-ink underline-offset-4 hover:underline">
-            Browse every file on GitHub →
-          </a>
         </div>
       </Section>
       <Section title="Step by step" tone="mist">

@@ -14,7 +14,8 @@
     "LOG_LEVEL",
     "API_PORT",
     "WORKER_CONCURRENCY",
-    "NEXT_PUBLIC_*"
+    "NEXT_PUBLIC_*",
+    "PACTLAB_BUSY_HOST"
   ],
   "tasks": {
     "generate": {

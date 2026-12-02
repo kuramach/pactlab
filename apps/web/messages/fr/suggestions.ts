@@ -29,7 +29,7 @@ export const suggestions: Localized<typeof source> = {
     request: 'Demander à la contrepartie : {items}',
   },
   card: {
-    from: 'De {client} · {when} UTC',
+    from: 'De {client} · {when}',
     termLead: 'L’approbation ajoute à vos conditions provisoires une {lever} de {amount} — le risque chiffré du constat à son point médian. {link}',
     openFinding: 'Ouvrir le constat',
     notPriced: 'Le constat n’est plus un risque chiffré accepté : cette suggestion ne peut donc qu’être refusée.',

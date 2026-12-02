@@ -5,7 +5,7 @@ import { localeHref, type Locale } from '../lib/i18n/locales';
 import { LEGAL_ENTITY } from '../lib/legal';
 import { SEGMENT_PAGES } from '../lib/segments';
 import { TRAINING_LISTED } from '../lib/training';
-import { DEMO_PATH } from './cta';
+import { demoHref } from './cta';
 import { Lockup } from './lockup';
 
 /**
@@ -24,7 +24,7 @@ const PRODUCT_RESOURCES = ['/connectors', '/api', '/rinse'];
  * Company, Resources and Legal. Log in and Sign up are in the top bar and on Pricing, not here.
  */
 export function SiteFooter({ locale = 'en' }: { locale?: Locale }) {
-  const { contactHref } = siteConfig();
+  const { demoAvailable } = siteConfig();
   const { content, ui, modules, industries } = site(locale);
   const words = ui.footer;
   const href = (path: string) => localeHref(locale, path);
@@ -45,7 +45,7 @@ export function SiteFooter({ locale = 'en' }: { locale?: Locale }) {
         { href: href('/about'), label: words.about },
         { href: href('/about/story'), label: words.story },
         { href: href('/resellers'), label: words.resellers },
-        { href: contactHref ?? href(DEMO_PATH), label: ui.cta.bookDemo },
+        ...(demoAvailable ? [{ href: demoHref(locale), label: ui.cta.bookDemo }] : []),
       ],
     },
     {
@@ -58,6 +58,7 @@ export function SiteFooter({ locale = 'en' }: { locale?: Locale }) {
         ...resource('/guides'),
         ...resource('/faq'),
         { href: href('/compare/valuation-software'), label: words.compare },
+        { href: href('/compare/datasite'), label: words.compareDatasite },
         { href: href('/compare/excel-and-copilot'), label: words.compareExcel },
         // The Academy, once it is listed (T-185).
         ...(TRAINING_LISTED ? [{ href: '/training', label: words.academy }] : []),

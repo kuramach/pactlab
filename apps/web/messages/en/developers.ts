@@ -98,7 +98,7 @@ export const developers = {
     ask: 'What you can ask',
     askDescription: 'Built-in prompts appear in Claude’s prompt menu once connected.',
     prompts: {
-      screen: { title: 'Screen this deal', words: 'A GO / NO_GO read from the screening, findings and claims.' },
+      screen: { title: 'Screen this pact', words: 'A GO / NO_GO read from the screening, findings and claims.' },
       ic: { title: 'Prep me for IC', words: 'Findings, the valuation bridge and open claims, in order of materiality.' },
       investor: { title: 'What will the investor find?', words: 'Venture Raise self-diligence: the risks an investor will discover, in the order they would.' },
     },
@@ -111,7 +111,7 @@ export const developers = {
     },
     suggestions: 'Suggestions stay suggestions',
     suggestionsBody:
-      'With <code>mcp:propose</code>, Claude can suggest a deal term or a document request. Each one lands on the pact as a suggestion; a person reviews and approves it in Pactlab. Claude never approves, sends or prices anything itself.',
+      'With <code>mcp:propose</code>, Claude can suggest a pact term or a document request. Each one lands on the pact as a suggestion; a person reviews and approves it in Pactlab. Claude never approves, sends or prices anything itself.',
     audit: 'Every call Claude makes is in your organization’s audit log under your name.',
     troubleshooting: 'Disconnecting and troubleshooting',
     disconnect: 'Disconnect',

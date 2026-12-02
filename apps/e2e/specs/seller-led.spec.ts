@@ -40,7 +40,7 @@ async function startSellerLed(page: Page): Promise<string> {
   await page.getByRole('radio', { name: 'Not known yet' }).check();
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText(/Bid process — you invite buyers once the pact starts/)).toBeVisible();
-  await page.getByRole('button', { name: 'Start Pact' }).click();
+  await page.getByRole('button', { name: 'Start a Pact' }).click();
   await expect(page).toHaveURL(/\/deals\/[0-9a-f-]{36}\/bidders$/);
   return /\/deals\/([0-9a-f-]{36})\//.exec(page.url())?.[1] ?? '';
 }
@@ -49,6 +49,9 @@ async function startSellerLed(page: Page): Promise<string> {
 test('a seller-led pact: invite a bidder, answer their question, compare and award', { tag: '@regression' }, async ({ page, browser }) => {
   const dealId = await startSellerLed(page);
   await expect(page.getByRole('link', { name: 'Bidders' })).toBeVisible();
+  // The header reads as a sale (T-213b item 15): "For sale", and the stage in the seller's words.
+  await expect(page.getByText('For sale', { exact: true })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Stage' }).locator('[aria-current="step"]')).toHaveText('Preparing');
 
   await page.getByLabel(/Shared summary/).fill('Workflow software for logistics firms (synthetic). ARR 7.6m.');
   await page.getByLabel(/^NDA/).fill('Mutual NDA (synthetic): keep everything confidential.');
@@ -62,6 +65,18 @@ test('a seller-led pact: invite a bidder, answer their question, compare and awa
   await page.getByRole('button', { name: 'Upload', exact: true }).click();
   await expect(page.getByRole('list', { name: 'Files to upload' }).getByText(UPLOAD_FINISHED)).toBeVisible();
   await page.goto(`/deals/${dealId}/bidders`);
+
+  // A firm declined only after a confirmation (T-213b item 16).
+  await page.getByLabel('Bidding firm').fill('Atlas Partners (synthetic)');
+  await page.getByRole('button', { name: 'Add bidder' }).click();
+  await expect(page.getByText('Bidder added.')).toBeVisible();
+  await page.getByRole('button', { name: 'Decline', exact: true }).click();
+  const confirm = page.getByRole('group', { name: 'Decline Atlas Partners (synthetic)?' });
+  await confirm.getByRole('button', { name: 'Cancel' }).click();
+  await expect(confirm).toHaveCount(0);
+  await page.getByRole('button', { name: 'Decline', exact: true }).click();
+  await confirm.getByRole('button', { name: 'Decline', exact: true }).click();
+  await expect(page.getByText(/^Declined\. Their access has ended/)).toBeVisible();
 
   await page.getByLabel('Bidding firm').fill('Harbor Capital (synthetic)');
   await page.getByRole('button', { name: 'Add bidder' }).click();

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { pipelineSteps } from './pipeline';
 import { DEAL_SECTION_RULES } from '@pactlab/domain';
-import { DEAL_GROUPS, dealGroup, dealSection } from './deal-tabs';
+import { CONFIDENTIAL_SECTIONS, DEAL_GROUPS, dealGroup, dealSection, openSections } from './deal-tabs';
 
 const id = '01900000-0000-7000-8000-00000000c003';
 
@@ -42,11 +41,30 @@ describe('sections per pact (batch 2)', () => {
   });
 });
 
-describe('pipeline (T-094 B13)', () => {
-  it('reads live state: waiting drafts and stale scenarios need a person', () => {
-    const steps = pipelineSteps(id, { documents: 3, drafts: 5, accepted: 2, scenarios: 1, staleScenarios: 1 });
-    expect(steps.map((step) => step.state)).toEqual(['done', 'waiting', 'done', 'waiting']);
-    expect(steps[1]?.detail).toBe('5 AI drafts waiting for a person');
-    expect(pipelineSteps(id, { documents: 0, drafts: 0, accepted: 0, scenarios: 0, staleScenarios: 0 }).map((step) => step.state)).toEqual(['next', 'next', 'next', 'next']);
+describe('guests never see a tab they cannot open (T-213c)', () => {
+  const open = (role: Parameters<typeof openSections>[1]['role'], counterparty = false) =>
+    DEAL_GROUPS.flatMap((group) => openSections(group.sections, { companyType: 'SOFTWARE_SAAS', sellerLed: false, packModules: [], counterparty, role }).map((section) => section.path));
+
+  it('shows a seller guest only what the API lets them open', () => {
+    const seller = open('TARGET_CONTRIBUTOR', true);
+    for (const refused of ['/findings', '/valuation', '/foresight', '/screening', '/finances', '/engineering', '/regulatory', '/claims', '/post-close', '/ic', '/qoe', '/criticals']) expect(seller, refused).not.toContain(refused);
+    for (const allowed of ['', '/team', '/documents', '/sources', '/evidence', '/terms', '/loi', '/financing', '/structuring', '/closing']) expect(seller, allowed).toContain(allowed);
+  });
+
+  it('keeps every tab for the deal lead, and evidence but not the buyer’s analysis for an adviser', () => {
+    const lead = open('DEAL_LEAD');
+    for (const path of ['/findings', '/valuation', '/criticals', '/post-close']) expect(lead).toContain(path);
+    const adviser = open('ADVISER');
+    expect(adviser).toContain('/findings');
+    expect(adviser).not.toContain('/valuation');
+  });
+
+  it('hides nothing when the role cannot be read', () => {
+    expect(open(null)).toContain('/valuation');
+  });
+
+  it('marks the buyer’s analysis as confidential, never what both sides share', () => {
+    for (const path of ['/valuation', '/findings', '/criticals', '/ic']) expect(CONFIDENTIAL_SECTIONS.has(path), path).toBe(true);
+    for (const path of ['', '/documents', '/terms', '/closing', '/team']) expect(CONFIDENTIAL_SECTIONS.has(path), path).toBe(false);
   });
 });

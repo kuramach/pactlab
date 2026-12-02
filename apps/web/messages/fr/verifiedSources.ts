@@ -58,7 +58,7 @@ export const verifiedSources: Localized<typeof source> = {
     'ok-confirmationWithdrawn': 'Demande retirée. Son lien ne fonctionne plus.',
     consentRequired: 'Le vendeur n’a pas encore donné son accord à cette demande.',
     emailNotConfigured: 'L’e-mail n’est pas configuré dans cet environnement : la demande ne peut pas encore être envoyée.',
-    sellerLedNotYet: 'Pour l’instant, cela ne fonctionne que sur les pacts menés par l’acheteur.',
+    sellerLedNotYet: 'Pour l’instant, cela ne fonctionne que sur les pactes menés par l’acheteur.',
     error: "Cela n'a pas fonctionné. Rien n'a changé ; réessayez.",
   },
   connect: {
@@ -139,7 +139,7 @@ export const verifiedSources: Localized<typeof source> = {
     active: 'Active',
     revoked: 'Révoquée',
     viaRinse: 'Connectée depuis Rinse',
-    viaPact: 'Connectée depuis le pact',
+    viaPact: 'Connectée depuis le pacte',
     lastPull: 'Dernière récupération : {status}, {records} écritures',
     neverPulled: 'Pas encore récupérée.',
     provenanceTitle: "D'où viennent les données",
@@ -227,7 +227,7 @@ export const verifiedSources: Localized<typeof source> = {
   },
   confirmations: {
     title: 'Confirmations indépendantes',
-    help: 'Une banque ou un client clé confirme un montant directement à l’acheteur, sans passer par le vendeur. L’acheteur propose la demande et trouve lui-même l’adresse de la contrepartie ; le vendeur donne son accord à chaque demande ; Pactlab envoie un formulaire à usage unique, valable 14 jours, dans la langue de travail du pact. La réponse devient une preuve de niveau 4 pour l’acheteur.',
+    help: 'Une banque ou un client clé confirme un montant directement à l’acheteur, sans passer par le vendeur. L’acheteur propose la demande et trouve lui-même l’adresse de la contrepartie ; le vendeur donne son accord à chaque demande ; Pactlab envoie un formulaire à usage unique, valable 14 jours, dans la langue de travail du pacte. La réponse devient une preuve de niveau 4 pour l’acheteur.',
     sellerHelp: 'Vous voyez ce que chaque demande porte et comment elle avance. L’adresse trouvée par l’acheteur et la réponse restent chez l’acheteur.',
     empty: 'Aucune demande de confirmation pour l’instant.',
     noEmail: 'L’e-mail n’est pas configuré dans cet environnement : les demandes acceptées ne peuvent pas encore être envoyées.',
@@ -268,8 +268,8 @@ export const verifiedSources: Localized<typeof source> = {
     notFound: 'Ce lien n’est pas valide. Vérifiez que vous avez ouvert le lien complet de l’e-mail.',
   },
   rinseCallback: {
-    connected: 'QuickBooks est connecté au pact. Vous pouvez fermer cette fenêtre et revenir à Pactlab Rinse.',
-    already: 'Cette société QuickBooks était déjà connectée au pact. Vous pouvez fermer cette fenêtre et revenir à Pactlab Rinse.',
+    connected: 'QuickBooks est connecté au pacte. Vous pouvez fermer cette fenêtre et revenir à Pactlab Rinse.',
+    already: 'Cette société QuickBooks était déjà connectée au pacte. Vous pouvez fermer cette fenêtre et revenir à Pactlab Rinse.',
     cancelled: 'QuickBooks n’a pas été connecté : la connexion chez Intuit a été annulée. Recommencez depuis Pactlab Rinse.',
     expired: 'Cette connexion QuickBooks a expiré ou ne vous appartient plus. Recommencez depuis Pactlab Rinse.',
     failed: 'QuickBooks n’a pas pu être connecté. Rien n’a changé ; réessayez depuis Pactlab Rinse dans une minute.',

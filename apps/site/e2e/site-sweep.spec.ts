@@ -52,6 +52,36 @@ test.describe('on a phone @regression', () => {
   });
 });
 
+test.describe('the home page (T-214c) @smoke', () => {
+  test('on a phone: the one message and the main action show without scrolling, and nothing rotates', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    const title = page.getByRole('heading', { level: 1, name: 'Test the pact before you sign it.' });
+    await expect(title).toBeInViewport();
+    await expect(page.getByRole('link', { name: 'Request a pilot' }).first()).toBeInViewport();
+    await expect(page.getByRole('button', { name: /slide|rotation/i })).toHaveCount(0);
+    await expect(page.locator('video')).toHaveCount(0);
+  });
+
+  test('a real product screen, the proof strip and the doors, each a link', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('img', { name: /synthetic hotel deal/ })).toBeVisible();
+    await page.getByRole('link', { name: /Why Kroger–Albertsons failed/ }).click();
+    await expect(page).toHaveURL(/\/case-studies\/kroger-albertsons\/?$/);
+    await page.goto('/');
+    await page.getByRole('link', { name: /For founders/ }).click();
+    await expect(page).toHaveURL(/\/for\/founders\/?$/);
+  });
+
+  test('every inner page has a main action above the fold', async ({ page }) => {
+    for (const path of ['/how-it-works/', '/trust/', '/connectors/', '/guides/', '/faq/', '/product/']) {
+      await page.goto(path);
+      await expect(page.getByRole('link', { name: 'Request a pilot' }).first(), path).toBeInViewport();
+    }
+  });
+});
+
 test('a missing page offers the five main pages @smoke', async ({ page }) => {
   const response = await page.goto('/no-such-page/');
   expect(response?.status()).toBe(404);
@@ -64,13 +94,27 @@ test('a missing page offers the five main pages @smoke', async ({ page }) => {
 
 test('Pricing quotes the price book, not a typed price @smoke', async ({ page }) => {
   await page.goto('/pricing/');
-  await expect(page.getByText('$5,000', { exact: true })).toBeVisible();
-  await expect(page.getByText('A $100M deal: $32,500 in all')).toBeVisible();
-  await expect(page.getByText('$2,500', { exact: true })).toHaveCount(1); // the SSO add-on's setup fee only
+  const plans = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'One deal' }) });
+  await expect(plans.getByText('$5,000', { exact: true })).toBeVisible();
+  const table = page.getByRole('table');
+  await expect(table.getByRole('row', { name: /\$100M .*\$32,500/ })).toBeVisible();
+  await expect(page.getByText('$2,500', { exact: true })).toHaveCount(0);
   const offers = await page.evaluate(() =>
     [...document.querySelectorAll('script[type="application/ld+json"]')].map((script) => JSON.parse(script.textContent ?? '{}')).find((data) => data['@type'] === 'OfferCatalog'),
   );
   expect(offers.itemListElement.find((offer: { name: string }) => offer.name === 'Pact (US)')).toMatchObject({ price: '5000', priceCurrency: 'USD' });
+});
+
+test('Pricing switches market: the UK book in pounds, kept in the address @regression', async ({ page }) => {
+  await page.goto('/pricing/');
+  await page.getByRole('radio', { name: /^UK/ }).check({ force: true });
+  await expect(page).toHaveURL(/[?&]market=GB/);
+  const plans = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'One deal' }) });
+  await expect(plans.getByText('£4,000', { exact: true })).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Team' }) }).getByText('Subscriptions are priced in US dollars.')).toBeVisible();
+  await expect(page.getByRole('table').getByRole('row', { name: /£260M and above/ })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('radio', { name: /^UK/ })).toBeChecked();
 });
 
 test.describe('the speed budget, in the lab, on a phone @regression', () => {
@@ -140,7 +184,7 @@ test.describe('navigation and moved pages (T-214b) @smoke', () => {
   for (const { from, to, heading } of [
     { from: '/how-it-works/', to: '/product/', heading: 'How Pactlab works' },
     { from: '/trust/', to: '/security/', heading: 'Built for confidential deals' },
-    { from: '/pilot/', to: '/demo/', heading: 'See your next deal in Pactlab.' },
+    { from: '/pilot/', to: '/demo/', heading: 'See Pactlab on a deal like yours' },
     { from: '/about/vision/', to: '/about/', heading: 'An excellent business, at the right price. Then keep what you paid for.' },
     { from: '/de/how-it-works/', to: '/de/product/', heading: 'So funktioniert Pactlab' },
   ]) {

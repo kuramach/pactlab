@@ -35,7 +35,7 @@ async function startSellerLed(page: Page, tag: string): Promise<string> {
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('radio', { name: 'Not known yet' }).check();
   await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Start Pact' }).click();
+  await page.getByRole('button', { name: 'Start a Pact' }).click();
   await expect(page).toHaveURL(/\/deals\/[0-9a-f-]{36}\/bidders$/);
   return /\/deals\/([0-9a-f-]{36})\//.exec(page.url())?.[1] ?? '';
 }

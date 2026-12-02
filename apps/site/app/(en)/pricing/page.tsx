@@ -1,103 +1,95 @@
 import type { Metadata } from 'next';
-import { CtaBand, DemoButton, SignUpLink } from '../../../components/cta';
-import { FeatureGrid } from '../../../components/features';
-import { Icon, IconTile } from '../../../components/icon';
-import { PageHero, Section } from '../../../components/page-hero';
+import Link from 'next/link';
+import { CtaBand, demoHref, DemoButton, SignUpLink } from '../../../components/cta';
+import { Section } from '../../../components/page-hero';
+import { PricingPlans, type PlanCard } from '../../../components/pricing-plans';
 import { siteConfig } from '../../../lib/config';
-import { site } from '../../../lib/i18n/catalog';
 import { PILOT, PLANS, PRICING } from '../../../lib/content';
-import { SSO_ADD_ON, usd } from '../../../lib/price-books';
-import { jsonLdScript, offerCatalogJsonLd, pageMetadata } from '../../../lib/seo';
+import { MARKET_PRICING } from '../../../lib/pricing-page';
+import { faqPageJsonLd, jsonLdScript, offerCatalogJsonLd, pageMetadata } from '../../../lib/seo';
 
 export const metadata: Metadata = pageMetadata({ title: 'Pricing', description: PRICING.body, path: '/pricing' });
 
+/** Pricing (T-214 item 14): three plans under a market switch, a worked table of what one deal costs, then questions. */
 export default function PricingPage() {
-  const { contactHref } = siteConfig();
-  const sso = site('en').ui.pricingSso;
+  // Talk to us opens the Book a demo form (T-214g), never an email app.
+  const { demoAvailable } = siteConfig();
+  const plan = (id: (typeof PLANS)[number]['id']) => {
+    const found = PLANS.find((entry) => entry.id === id);
+    if (!found) throw new Error(`No ${id} plan`);
+    return found;
+  };
+  const pact = plan('pact');
+  const team = plan('team');
+  const firm = plan('firm');
+  const venture = plan('venture-raise');
+  const talk = demoAvailable ? (
+    <Link href={demoHref('en')} className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-navy/25 px-5 py-3 font-bold text-navy hover:border-navy">
+      Talk to us
+    </Link>
+  ) : null;
+  const cards: PlanCard[] = [
+    {
+      id: pact.id,
+      name: pact.name,
+      audience: pact.audience,
+      price: pact.price ?? '',
+      note: 'plus a share of deal size, capped',
+      includes: pact.includes.slice(1),
+      action: <SignUpLink />,
+    },
+    {
+      id: team.id,
+      name: team.name,
+      audience: team.audience,
+      price: team.price ?? '',
+      note: `${team.cadence}, or ${team.alternatives.join(' · ')}`,
+      includes: team.includes,
+      action: <DemoButton />,
+      highlighted: true,
+      usdNote: 'Subscriptions are priced in US dollars.',
+    },
+    { id: firm.id, name: firm.name, audience: firm.audience, price: 'Talk to us', note: 'Annual contract', includes: firm.includes, action: talk },
+  ];
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(offerCatalogJsonLd()) }} />
-      <PageHero eyebrow="Pricing" title={PRICING.title} body={PRICING.body} icon="Receipt">
-        <div className="flex flex-wrap gap-4">
-          <SignUpLink tone="dark" />
-          <DemoButton />
-        </div>
-      </PageHero>
-      <Section title="Plans">
-        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {PLANS.map((plan) => (
-            <li
-              key={plan.id}
-              className={`flex flex-col gap-5 rounded-2xl p-6 ${plan.highlighted ? 'border-2 border-indigo bg-white shadow-lg' : 'border border-navy/10 bg-white'}`}
-            >
-              <div className="flex items-center gap-3">
-                <IconTile name={plan.icon} />
-                <div>
-                  <h3 className="text-lg font-extrabold text-navy">{plan.name}</h3>
-                  <p className="text-sm text-slate-text">{plan.audience}</p>
-                </div>
-              </div>
-              <div>
-                {plan.price ? (
-                  <p className="text-4xl font-extrabold tracking-tight text-navy">{plan.price}</p>
-                ) : (
-                  <p className="text-2xl font-extrabold tracking-tight text-navy">Talk to us</p>
-                )}
-                {plan.price ? <p className="text-sm text-slate-text">{plan.cadence}</p> : null}
-                {plan.alternatives.length > 0 ? <p className="mt-1 text-sm text-slate-text">or {plan.alternatives.join(' · ')}</p> : null}
-              </div>
-              <ul className="flex flex-col gap-2 text-sm">
-                {plan.includes.map((line) => (
-                  <li key={line} className="flex items-start gap-2">
-                    <span className="mt-0.5 text-indigo-ink">
-                      <Icon name="BadgeCheck" className="h-4 w-4" />
-                    </span>
-                    <span>{line}</span>
-                  </li>
-                ))}
-              </ul>
-              {plan.price === null && contactHref ? (
-                <a href={contactHref} className="mt-auto font-semibold text-indigo-ink underline-offset-4 hover:underline">
-                  Talk to us →
-                </a>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      </Section>
-      <Section title={sso.title} body={sso.body} tone="cloud">
-        <div className="flex flex-col gap-6 rounded-2xl border border-navy/10 bg-white p-6 md:flex-row md:gap-10">
-          <dl className="flex flex-col gap-6 sm:flex-row md:flex-col">
-            <div>
-              <dd className="text-4xl font-extrabold tracking-tight text-navy">{usd(SSO_ADD_ON.setup)}</dd>
-              <dt className="text-sm text-slate-text">{sso.setupLabel}</dt>
-            </div>
-            <div>
-              <dd className="text-4xl font-extrabold tracking-tight text-navy">{usd(SSO_ADD_ON.perConnectionYearly)}</dd>
-              <dt className="text-sm text-slate-text">{sso.connectionLabel}</dt>
-            </div>
-          </dl>
-          <div className="flex flex-col gap-4">
-            <ul className="flex flex-col gap-2 text-sm">
-              {sso.points.map((line) => (
-                <li key={line} className="flex items-start gap-2">
-                  <span className="mt-0.5 text-indigo-ink">
-                    <Icon name="BadgeCheck" className="h-4 w-4" />
-                  </span>
-                  <span>{line}</span>
-                </li>
-              ))}
-            </ul>
-            {contactHref ? (
-              <a href={contactHref} className="font-semibold text-indigo-ink underline-offset-4 hover:underline">
-                {sso.cta}
-              </a>
-            ) : null}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqPageJsonLd(PRICING.questions)) }} />
+      <section className="bg-white">
+        <div className="mx-auto flex max-w-6xl flex-col gap-10 px-6 pb-16 pt-12 md:pt-16">
+          <div className="mx-auto max-w-3xl text-center">
+            <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-navy md:text-5xl">{PRICING.title}</h1>
+            <p className="mt-4 text-lg leading-relaxed text-slate-text md:text-xl">{PRICING.subhead}</p>
           </div>
+          <PricingPlans
+            markets={MARKET_PRICING}
+            plans={cards}
+            marketLabel="Show prices for"
+            dealCostTitle="What one deal costs"
+            columns={{ size: 'Deal size (enterprise value)', fixed: 'Fixed fee', share: 'Share of deal size', total: 'Price' }}
+            capNote="cap"
+          />
+          <p className="text-center text-slate-text">
+            Founders raising a round: <strong className="text-navy">{venture.name}</strong>, {venture.price} {venture.cadence} ({venture.alternatives.join(' or ')}).{' '}
+            {venture.includes[0]}.
+          </p>
         </div>
-      </Section>
-      <Section title="What every plan includes" tone="mist">
-        <FeatureGrid features={PRICING.notes} />
+      </section>
+      <Section title="Questions">
+        <div className="flex max-w-3xl flex-col divide-y divide-navy/10 rounded-2xl border border-navy/10">
+          {PRICING.questions.map((item) => (
+            <details key={item.q} className="group p-5 [&_summary::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-6 cursor-pointer list-none items-center justify-between gap-4 font-bold">
+                {item.q}
+                <span aria-hidden className="text-indigo-ink transition-transform group-open:rotate-45">
+                  +
+                </span>
+              </summary>
+              <p className="mt-3 leading-relaxed text-slate-text">{item.a}</p>
+            </details>
+          ))}
+        </div>
       </Section>
       <CtaBand title={PILOT.title} body={PILOT.body} />
     </>

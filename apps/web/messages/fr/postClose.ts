@@ -7,7 +7,7 @@ export const postClose: Localized<typeof source> = {
     'ok-updated': 'Élément mis à jour.',
     invalid: 'Vérifiez les champs de l’élément et réessayez.',
     conflict: 'Quelqu’un d’autre a modifié cet élément entre-temps — rechargez et réessayez.',
-    forbidden: 'Votre rôle ne peut pas modifier les éléments post-closing de ce deal.',
+    forbidden: 'Votre rôle ne peut pas modifier les éléments post-closing de ce pacte.',
   },
   refreshed: 'Registres actualisés à partir de la due diligence : {count} nouvel(s) élément(s).',
   registers: {

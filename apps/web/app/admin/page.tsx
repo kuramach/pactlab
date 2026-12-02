@@ -11,6 +11,7 @@ import { AiModels } from './ai-models';
 import { FeatureRequests } from './feature-requests';
 import { Resellers } from './resellers';
 import { Leads } from './leads';
+import { DemoRequests } from './demo-requests';
 import { HostingCost } from './hosting-cost';
 import { Pricing } from './pricing';
 import { fieldLabel } from './pricing-form';
@@ -161,7 +162,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         />
       ) : null}
       {tab === 'resellers' ? <Resellers search={search} /> : null}
-      {tab === 'leads' ? <Leads /> : null}
+      {tab === 'leads' ? (
+        <div className="flex flex-col gap-4">
+          <Leads />
+          <DemoRequests search={search} />
+        </div>
+      ) : null}
       {tab === 'requests' ? <FeatureRequests status={typeof search['status'] === 'string' ? search['status'] : ''} q={q} search={search} /> : null}
       {tab === 'bugs' ? <Bugs status={typeof search['status'] === 'string' ? search['status'] : ''} severity={typeof search['severity'] === 'string' ? search['severity'] : ''} search={search} /> : null}
     </>

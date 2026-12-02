@@ -42,7 +42,7 @@ export const bid: Localized<typeof source> = {
   },
   header: {
     round: 'Runde {round}',
-    due: 'Angebote fällig {when} UTC',
+    due: 'Angebote fällig {when}',
     financing: 'Ihre Finanzierung',
   },
   nda: {
@@ -99,6 +99,7 @@ export const bid: Localized<typeof source> = {
     reasonPlaceholder: 'Warum Sie absagen (optional, nur für den Verkäufer)',
     reasonAria: 'Grund der Absage',
     pass: 'Bei diesem Pact absagen',
+    passConfirm: { prompt: 'Bei diesem Pact absagen?', note: 'Nach der Absage können Sie kein Angebot mehr abgeben. Der Verkäufer sieht Ihre Absage und Ihren Grund.', confirm: 'Absagen', cancel: 'Abbrechen' },
     selected: 'Der Verkäufer hat Ihr Angebot ausgewählt.',
     startLead: 'Führen Sie Ihre eigene Due Diligence in einem eigenen Pact durch: Pactlab startet in {your} Organisation einen käufergeführten Pact, verknüpft mit diesem Verkauf, und lädt {name} als Verkäufer dazu ein. Ihre Analyse bleibt bei Ihrem Team — der Verkäufer sieht nur, was Sie teilen.',
     your: 'Ihrer',

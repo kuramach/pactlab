@@ -21,13 +21,13 @@ export const criticals = {
   rate: 'Rate the pact',
   org: {
     title: 'Org standard',
-    description: 'Your organization’s red lines for this type of pact. An override for this deal is shown next to the standard it replaces.',
+    description: 'Your organization’s red lines for this type of pact. An override for this pact is shown next to the standard it replaces.',
     empty: 'No org criticals for this type yet. An owner or admin writes them in {link}.',
-    link: 'Settings → Deal criticals',
+    link: 'Settings → Criticals',
   },
   pact: {
     title: 'This pact',
-    description: 'Red lines for this deal alone. They never apply to another pact unless you make one an org critical.',
+    description: 'Red lines for this pact alone. They never apply to another pact unless you make one an org critical.',
     wordsLabel: 'A critical for this pact, in your words',
     wordsPlaceholder: 'e.g. Anchor-tenant lease has at least 5 years remaining',
     propose: 'Propose the structure',

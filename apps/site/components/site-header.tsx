@@ -10,7 +10,6 @@ import type { Messages } from '../messages/en/ui';
 import { Icon } from './icon';
 import { LanguageSwitcher } from './language-switcher';
 import { Lockup } from './lockup';
-import { PilotRequest } from './pilot-request';
 
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
@@ -22,17 +21,15 @@ export type MenuItem = { href: string; label: string; detail: string; icon: Para
  */
 export type Menus = Readonly<Record<string, { title: string; items: readonly MenuItem[]; hub?: boolean }>>;
 
-/** Book a demo: the request email when a contact address is configured, otherwise the demo page. */
-export type DemoAction = { readonly href: string; readonly label: string; readonly email: boolean; readonly countryLabel: string; readonly language: string };
+/** Book a demo (T-214g): the form page, in the page's language; null when the site has no way to take the request. */
+export type DemoAction = { readonly href: string; readonly label: string } | null;
 
 function DemoLink({ demo, className }: { demo: DemoAction; className: string }) {
-  return demo.email ? (
-    <PilotRequest href={demo.href} className={className} label={demo.label} countryLabel={demo.countryLabel} language={demo.language} />
-  ) : (
+  return demo ? (
     <Link href={demo.href} className={className}>
       {demo.label}
     </Link>
-  );
+  ) : null;
 }
 
 /** <details> menu that closes on outside click, Escape and navigation. */

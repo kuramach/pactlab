@@ -17,7 +17,7 @@ export const SHOWCASE: Readonly<Record<string, ShowcaseEntry>> = {
   '': {
     title: 'The whole deal on one page',
     why: 'Where the pact stands, what is still open and what the evidence says so far: the page a partner opens before the investment committee.',
-    lookFor: ['The phase: Pre-Diligence, Diligence or Post-Close', 'Open findings and their priced impact', 'The asking price next to Sextant’s view'],
+    lookFor: ['The phase: Pre-Diligence, Diligence or Post-Close', 'Open findings and their priced impact', 'The asking price next to the valuation'],
   },
   '/bidders': {
     title: 'A sale run like a process, not an inbox',
@@ -155,7 +155,7 @@ export const SHOWCASE: Readonly<Record<string, ShowcaseEntry>> = {
     lookFor: ['The deck’s 0.9% churn contradicted by the billing export', 'The largest affiliate agreement ending nine months after the closing', 'One advertiser at 34% of ad revenue', 'Content cost per subscriber rising across three years while ARPU stays flat'],
   },
   '/valuation': {
-    title: 'Sextant: what to pay, and why',
+    title: 'Valuation (Sextant): what to pay, and why',
     why: 'Scenarios from stored inputs, accepted risks priced in, comparables and negotiation anchors: a price you can defend line by line.',
     lookFor: ['Downside, base and upside, moved by priced risks', 'The bridge from enterprise value to equity price', 'Comparables, anchors and the judgement of the ask'],
   },

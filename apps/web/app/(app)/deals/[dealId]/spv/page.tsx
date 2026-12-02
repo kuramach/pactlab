@@ -348,7 +348,7 @@ export default async function SpvPage({ params, searchParams }: { params: Promis
       <Section title={c.investorView.title}>
         <p>
           {c.investorView.body}{' '}
-          {view.published ? t.fill(c.investorView.published, { version: view.published.version, date: view.published.publishedAt.slice(0, 10) }) : c.investorView.notPublished}
+          {view.published ? t.fill(c.investorView.published, { version: view.published.version, date: t.date(view.published.publishedAt) }) : c.investorView.notPublished}
         </p>
         <div className="flex gap-2">
           <Link className="text-sm underline" href={preview ? base : `${base}?preview=1`}>
@@ -396,7 +396,7 @@ async function InvestorPage({ dealId, t }: { dealId: string; t: I18n }) {
       {view ? (
         <>
           <p className="text-sm text-muted-foreground">
-            {t.fill(c.mine.version, { version: view.version, date: view.publishedAt.slice(0, 10), vehicle: view.content.meta.vehicleName })}
+            {t.fill(c.mine.version, { version: view.version, date: t.date(view.publishedAt), vehicle: view.content.meta.vehicleName })}
           </p>
           <InvestorSections c={c} t={t} content={view.content} />
         </>

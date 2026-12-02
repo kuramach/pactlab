@@ -8,7 +8,7 @@ import { publicEnv } from '../../lib/env';
 import { visibleSections } from '../../lib/navigation';
 import { currentRelease, releaseLabel } from '../../lib/release';
 import { appBrand, themeCss } from '../../lib/brand';
-import { getSessionContext } from '../../lib/session';
+import { getSessionContext, shownOrganization } from '../../lib/session';
 import { getI18n } from '../../lib/i18n/server';
 import { apiGet } from './deals/_lib/api';
 import { Sidebar } from './_lib/sidebar';
@@ -23,6 +23,7 @@ import { EmailBanner } from './_lib/email-banner';
 import { PastDueBanner } from './_lib/past-due-banner';
 import { AppErrorCopyProvider } from './_lib/error-copy';
 import { VersionBanner } from './_lib/version-banner';
+import { HelpMenu } from './_lib/help-menu';
 
 /** The active organization's brand kit (T-123); null for a guest, signed out, or on Pactlab's kit. */
 const activeBrand = cache(async () => {
@@ -55,13 +56,15 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   // What's new (T-155): the cards dismissed from the home, behind an icon beside the bug icon. Not for guests.
   const featureCards = session.kind === 'signed-in' && !session.guest ? await loadFeatureCards() : null;
   const css = brand ? themeCss(brand.variables) : null;
+  // A guest sees their own organization as theirs, never the host's (T-213a).
+  const shown = shownOrganization(session);
   // The bell's unread count (T-145); hidden when it cannot be read.
   const unread = session.kind === 'signed-in' ? await apiGet<{ count: number }>('/v1/notifications/unread-count') : null;
   return (
     <AppShell
       environmentLabel={env.NEXT_PUBLIC_APP_ENV === 'production' ? undefined : env.NEXT_PUBLIC_APP_ENV}
       environmentNote={t.m.shell.nonProduction}
-      sidebar={<Sidebar copy={t.m.shell} sections={sections} organizationName={session.kind === 'signed-in' ? (session.organization?.name ?? null) : null} brand={brand} />}
+      sidebar={<Sidebar copy={t.m.shell} sections={sections} organizationName={shown.name} guestOf={shown.guestOf} brand={brand} />}
       topbar={<Topbar copy={t.m.shell} session={session} sections={sections} brand={brand} unread={unread?.kind === 'ok' ? unread.data.count : null} />}
     >
       {/* The organization's accent and font over Pactlab's theme (T-123): hex colors and fixed font stacks only. */}
@@ -102,6 +105,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       {/* Product help (T-175): how Pactlab works, from its guides; signed in only, never pact data. */}
       {session.kind === 'signed-in' ? <HelpChatLauncher /> : null}
       <BugReporter appVersion={version} environment={env.NEXT_PUBLIC_APP_ENV} copy={t.m.appShell.bugReporter} />
+      {/* On a phone the three corner buttons fold into one "?" (T-213a). */}
+      <HelpMenu copy={t.m.appShell.helpMenu} help={session.kind === 'signed-in'} whatsNew={(featureCards?.tray.length ?? 0) > 0} />
     </AppShell>
   );
 }

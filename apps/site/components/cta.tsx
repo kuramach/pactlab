@@ -1,33 +1,28 @@
 import Link from 'next/link';
 import { siteConfig } from '../lib/config';
 import { site } from '../lib/i18n/catalog';
-import { HTML_LANG, localeHref, type Locale } from '../lib/i18n/locales';
-import { PilotRequest } from './pilot-request';
+import { localeHref, type Locale } from '../lib/i18n/locales';
 
-/** Where Book a demo leads when no contact address is configured: the page that explains the demo (was /pilot). */
-export const DEMO_PATH = '/demo';
+/** The Book a demo page (T-214g): the form, in the page's language. Every main button opens it, never an email app. */
+export const demoHref = (locale: Locale) => `${localeHref(locale, '/demo')}#book`;
+
 /** Where Try a sample deal leads: the synthetic sample deals. */
 export const SAMPLE_PATH = '/try';
 
 const PRIMARY = 'inline-flex items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-white';
 
 /**
- * The primary call to action, named the same everywhere (T-214 item 2): Book a demo. It opens the demo request
- * email when a contact address is configured, and the demo page otherwise. `self` is the demo page itself, where
- * the email is the only thing a link could do.
+ * The primary call to action, named the same everywhere (T-214 item 2): Book a demo. It opens the Book a demo
+ * form (T-214g), and renders only when the site has a way to take the request (the app's address for the form,
+ * or a contact address for the fallback).
  */
-export function DemoButton({ label, locale = 'en', className = PRIMARY, self = false }: { label?: string; locale?: Locale; className?: string; self?: boolean }) {
-  const { contactHref } = siteConfig();
-  const words = site(locale).ui.cta;
-  const text = label ?? words.bookDemo;
-  if (!contactHref) {
-    return self ? null : (
-      <Link href={localeHref(locale, DEMO_PATH)} className={className}>
-        {text}
-      </Link>
-    );
-  }
-  return <PilotRequest href={contactHref} className={className} label={text} countryLabel={words.country} language={HTML_LANG[locale]} />;
+export function DemoButton({ label, locale = 'en', className = PRIMARY }: { label?: string; locale?: Locale; className?: string }) {
+  if (!siteConfig().demoAvailable) return null;
+  return (
+    <Link href={demoHref(locale)} className={className}>
+      {label ?? site(locale).ui.cta.bookDemo}
+    </Link>
+  );
 }
 
 /** The secondary call to action (T-214 item 2): Try a sample deal. */

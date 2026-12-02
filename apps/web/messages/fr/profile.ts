@@ -56,7 +56,7 @@ export const profile: Localized<typeof source> = {
   },
   shared: { connected: 'Connecté', verified: 'Vérifié', since: 'depuis le {date}', sendTest: 'Envoyer un message de test' },
   telegram: {
-    description: 'Gratuit. Pactlab vous écrit dans Telegram lorsqu’un pacte a besoin de vous, sans détail du deal, seulement un lien. Aucun numéro de téléphone n’est nécessaire.',
+    description: 'Gratuit. Pactlab vous écrit dans Telegram lorsqu’un pacte a besoin de vous, sans détail du pacte, seulement un lien. Aucun numéro de téléphone n’est nécessaire.',
     disconnect: 'Déconnecter Telegram',
     alsoDisconnect: 'Vous pouvez aussi vous déconnecter depuis Telegram : envoyez /stop au bot, ou bloquez-le.',
     connect: 'Connecter Telegram',
@@ -64,7 +64,7 @@ export const profile: Localized<typeof source> = {
     off: 'Telegram n’est pas encore configuré sur ce Pactlab.',
   },
   whatsapp: {
-    description: 'Facultatif. Pactlab vous écrit sur WhatsApp lorsqu’un pacte a besoin de vous, sans détail du deal, seulement un lien. Répondez STOP à tout moment pour les arrêter.',
+    description: 'Facultatif. Pactlab vous écrit sur WhatsApp lorsqu’un pacte a besoin de vous, sans détail du pacte, seulement un lien. Répondez STOP à tout moment pour les arrêter.',
     agreed: 'accepté le {date}',
     disconnect: 'Déconnecter WhatsApp',
     off: 'WhatsApp n’est pas activé sur ce Pactlab.',
@@ -75,7 +75,7 @@ export const profile: Localized<typeof source> = {
     sendCode: 'Envoyer un code sur WhatsApp',
   },
   chat: {
-    description: 'Un message direct du bot Pactlab lorsqu’un pacte a besoin de vous, sans détail du deal, seulement un lien qui exige une connexion. Jamais publié dans un canal.',
+    description: 'Un message direct du bot Pactlab lorsqu’un pacte a besoin de vous, sans détail du pacte, seulement un lien qui exige une connexion. Jamais publié dans un canal.',
     disconnect: 'Déconnecter {name}',
     alsoDisconnectSlack: 'Vous pouvez aussi vous déconnecter depuis l’onglet Accueil de l’application Pactlab dans Slack.',
     alsoDisconnectTeams: 'Vous pouvez aussi vous déconnecter en envoyant « stop » à l’application Pactlab dans Teams.',

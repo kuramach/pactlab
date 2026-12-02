@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { ChatMark, chatMarkFacing, AiBadge, AiMark, AppShell, Badge, Breadcrumbs, Button, cn, EmptyState, FileDrop, Glossed, HumanBadge, HumanMark, TabNav, Term } from './index';
+import { ChatMark, chatMarkFacing, AiBadge, AiMark, AppShell, Badge, Breadcrumbs, Button, cn, ConfirmButton, EmptyState, FileDrop, Glossed, HumanBadge, HumanMark, SideNav, StageTrack, StepPanel, TabNav, Term } from './index';
 
 describe('ui', () => {
   it('chat icon: one drawing, mirrored by placement (T-186)', () => {
@@ -37,6 +37,22 @@ describe('ui', () => {
     expect(html).toContain('Choose file');
     expect(html).toContain('drag and drop');
     expect(html).toContain('CSV');
+  });
+
+  it('upload control: several files, a smaller zone and an accessible name for a picker without a visible label (T-213b)', () => {
+    const html = renderToStaticMarkup(<FileDrop name="images" accept="image/png" multiple compact label="Add pictures" />);
+    const input = html.match(/<input[^>]*>/)?.[0] ?? '';
+    for (const attribute of ['multiple=""', 'aria-label="Add pictures"', 'name="images"']) expect(input).toContain(attribute);
+    expect(html).toContain('Choose files');
+    expect(html).toContain('py-4');
+  });
+
+  it('an irreversible action asks first: one click opens the question, nothing submits (T-213b)', () => {
+    const html = renderToStaticMarkup(<ConfirmButton label="Pass on this pact" prompt="Pass on this pact?" confirm="Pass" cancel="Cancel" />);
+    expect(html).toContain('Pass on this pact');
+    expect(html).toContain('type="button"');
+    expect(html).not.toContain('type="submit"');
+    expect(html).not.toContain('Pass on this pact?');
   });
 
   it('marks what AI drafted and what a person decided, accessibly and distinctly', () => {
@@ -96,7 +112,10 @@ describe('ui', () => {
 
   it('explains abbreviations on hover and focus', () => {
     const html = renderToStaticMarkup(<Term term="ARR" />);
-    expect(html).toContain('title="Annual recurring revenue');
+    expect(html).toContain('Annual recurring revenue');
+    // In every language; the page's own is the one shown and read (styles.css).
+    expect(html).toContain('data-gloss="de"');
+    expect(html).toContain('Jährlich wiederkehrender Umsatz');
     expect(html).toContain('tabindex="0"');
     expect(renderToStaticMarkup(<Term term="XYZ">XYZ</Term>)).toBe('XYZ');
   });
@@ -105,6 +124,13 @@ describe('ui', () => {
     const html = renderToStaticMarkup(<Glossed text="ARR, MRR and EV for an LBO; ARRANGE stays." />);
     expect(html.match(/<abbr/g)).toHaveLength(4);
     expect(html).toContain('ARRANGE stays.');
+  });
+
+  it('explains the product’s own words, in each language’s own spelling (T-213e)', () => {
+    for (const term of ['Drag', 'Cushion', 'Sextant', 'Pre-Diligence', 'Belastung', 'Coussin', 'ドラッグ']) {
+      expect(renderToStaticMarkup(<Term term={term} />), term).toContain('<abbr');
+    }
+    expect(renderToStaticMarkup(<Glossed text="Ein Polster, kein Preis." />)).toContain('Er erhöht nie den Preis.');
   });
 
   it('explains every abbreviation the product shows', () => {
@@ -121,5 +147,81 @@ describe('section accents', () => {
     const accented = renderToStaticMarkup(<Card section="billing">x</Card>);
     expect(accented).toContain(`--section-accent:${SECTION_ACCENTS[accentFor('billing')]}`);
     expect(renderToStaticMarkup(<Card>x</Card>)).not.toContain('--section-accent');
+  });
+});
+
+describe('StageTrack (T-213a)', () => {
+  const stages = [
+    { key: 'SCREENING', label: 'Screening' },
+    { key: 'DILIGENCE', label: 'Diligence' },
+    { key: 'CLOSED', label: 'Closed' },
+  ];
+
+  it('marks only the current stage, and is read only without a move', () => {
+    const html = renderToStaticMarkup(<StageTrack label="Stage" stages={stages} current="DILIGENCE" />);
+    expect(html).toContain('aria-label="Stage"');
+    expect(html.match(/aria-current="step"/g)).toHaveLength(1);
+    expect(html).toMatch(/aria-current="step"[^>]*>(?:<[^>]+>)*Diligence/);
+    expect(html).not.toContain('<button');
+  });
+
+  it('offers every other stage as a button when the person may move it; nothing moves until they confirm', () => {
+    const html = renderToStaticMarkup(
+      <StageTrack label="Stage" stages={stages} current="DILIGENCE" move={{ action: () => undefined, prompt: 'Move this pact to {stage}?', confirm: 'Move', cancel: 'Cancel' }} />,
+    );
+    expect(html.match(/<button/g)).toHaveLength(2);
+    // The confirmation only appears after a click.
+    expect(html).not.toContain('Move this pact to');
+    expect(html).not.toContain('<form');
+  });
+});
+
+describe('StepPanel on a phone (T-213a)', () => {
+  it('puts the controls in their own row under the text below 640 px', () => {
+    const html = renderToStaticMarkup(<StepPanel label="Tour" icon={null} title="Title" actions={<button type="button">Next</button>} />);
+    expect(html).toContain('flex-col gap-3 sm:flex-row');
+    expect(html).toMatch(/data-step-panel-actions/);
+  });
+});
+
+describe('NextStep and Visibility (T-213c)', () => {
+  it('draws one step with one button', async () => {
+    const { NextStep } = await import('./index');
+    const html = renderToStaticMarkup(<NextStep label="Next step" title="Review 3 findings" detail="Drafts wait for a person." action={{ href: '/deals/x/findings', label: 'Review' }} />);
+    expect(html).toContain('aria-label="Next step"');
+    expect(html).toContain('Review 3 findings');
+    expect(html.match(/<a /g)?.length).toBe(1);
+    expect(html).toContain('href="/deals/x/findings"');
+  });
+
+  it('says who can see, with a lock on a confidential tab', async () => {
+    const { Visibility } = await import('./index');
+    const open = renderToStaticMarkup(<Visibility link={{ href: '/team', label: 'Who sees what' }}>Visible to your team (2).</Visibility>);
+    expect(open).toContain('Visible to your team (2).');
+    expect(open).toContain('href="/team"');
+    expect(open).not.toContain('<rect');
+    const locked = renderToStaticMarkup(<Visibility confidential tone="light">Only your team sees this tab.</Visibility>);
+    expect(locked).toContain('<rect');
+  });
+});
+
+describe('SideNav (T-213d)', () => {
+  it('lists every page, marks the current one for assistive technology, and keeps the hint for wide screens', () => {
+    const html = renderToStaticMarkup(
+      <SideNav
+        label="Settings"
+        items={[
+          { href: '/settings', label: 'You', hint: 'Profile and sign-in', current: true },
+          { href: '/settings/organization', label: 'Your organization' },
+          { href: '/settings/billing', label: 'Billing' },
+        ]}
+      />,
+    );
+    expect(html).toContain('aria-label="Settings"');
+    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(html).toMatch(/href="\/settings"[^>]*aria-current="page"/);
+    expect(html).toContain('href="/settings/billing"');
+    expect(html).toContain('md:block');
+    expect(html).toContain('md:flex-col');
   });
 });

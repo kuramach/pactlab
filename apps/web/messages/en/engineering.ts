@@ -1,7 +1,7 @@
 /** A pact's Engineering screens (T-172g): the overview, a month's activity and one contributor. */
 export const engineering = {
   outcomes: {
-    'ok-names-on': 'Names are now shown on this deal. Every view is recorded in the audit log.',
+    'ok-names-on': 'Names are now shown on this pact. Every view is recorded in the audit log.',
     'ok-names-off': 'Names are hidden again.',
     basis: 'Give the basis in a sentence, e.g. “Seller agreed in the data-room terms; employees notified”.',
     forbidden: 'Only the deal lead can show or hide names.',
@@ -108,7 +108,7 @@ export const engineering = {
     hide: 'Hide names',
     show: 'Show names',
   },
-  footer: 'Profiles describe activity in these tools only — reviews, design, mentoring and work elsewhere don’t appear. They are never sent to AI and are visible only to the buyer’s deal team. Sources: {sources}.',
+  footer: 'Profiles describe activity in these tools only — reviews, design, mentoring and work elsewhere don’t appear. They are never sent to AI and are visible only to the buyer’s pact team. Sources: {sources}.',
   synthetic: ' (synthetic)',
   map: {
     find: 'Find a person',

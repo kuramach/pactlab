@@ -23,9 +23,9 @@ export const ic: Localized<typeof source> = {
     'error-IC_ALREADY_DECIDED': 'このパックはすでに判断済みです。',
     'invalid-decision': '判断を選び、理由を一文で記入してください。',
     'invalid-conditions': '条件は1行に1つずつ書いてください。',
-    forbidden: 'ディールリード、ディールチーム、または委員会のみが行えます。',
+    forbidden: 'ディールリード、パクトチーム、または委員会のみが行えます。',
   },
-  utc: '{when} UTC',
+  utc: '{when}',
   notAvailable: { title: '利用できません', description: 'パクトのこの部分は買い手チームのものです。' },
   closingFlags: {
     title: { one: 'クロージング・チェックリストが{count}件の項目を名指しで示しています。', other: 'クロージング・チェックリストが{count}件の項目を名指しで示しています。' },

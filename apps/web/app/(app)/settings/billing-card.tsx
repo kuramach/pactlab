@@ -51,7 +51,7 @@ export async function BillingCard({ outcome }: { outcome?: string }) {
           <dd className="flex flex-wrap items-center gap-2">
             {view.pilot ? <Badge variant="calculation">{c.pilot}</Badge> : view.plan ? view.plan.name : c.payPerPact}
             {!view.pilot ? <Badge variant={STATUS_VARIANT[view.status]}>{c.status[STATUS_KEY[view.status]]}</Badge> : null}
-            {view.periodEnd ? <span className="text-xs text-muted-foreground">{t.fill(c.renews, { date: view.periodEnd.slice(0, 10) })}</span> : null}
+            {view.periodEnd ? <span className="text-xs text-muted-foreground">{t.fill(c.renews, { date: t.date(view.periodEnd) })}</span> : null}
           </dd>
           <dt className="text-muted-foreground">{c.pactsLeft}</dt>
           <dd data-testid="pacts-left">

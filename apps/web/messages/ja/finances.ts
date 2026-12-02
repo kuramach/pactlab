@@ -21,7 +21,7 @@ export const finances: Localized<typeof source> = {
   asOfAria: '基準月を選択',
   apply: '適用',
   noBilling: '請求エビデンスがありません',
-  noBillingDescription: '請求ソースを接続して同期を実行すると、このディールの指標が算出されます。',
+  noBillingDescription: '請求ソースを接続して同期を実行すると、このパクトの指標が算出されます。',
   headlineAria: '主要指標',
   metric: {
     calculated: '計算値',

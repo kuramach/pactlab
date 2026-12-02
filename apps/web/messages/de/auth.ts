@@ -6,10 +6,11 @@ export const auth: Localized<typeof source> = {
   frame: {
     onPactlab: 'auf Pactlab',
     diligenceFor: 'Due Diligence für {term}',
+    tagline: 'Prüfen Sie den Pact, bevor Sie ihn unterschreiben.',
     pillars: {
-      rigor: { title: 'KI-Strenge. Menschliches Urteil.', body: 'Jede Rechnung, jeder Commit und jede Klausel gelesen und belegt — jede Entscheidung von einem Menschen gezeichnet.' },
-      view: { title: 'Ein 360°-Blick auf den Deal', body: 'Umsatz, Code, Lieferung, Verträge, Bewertung und Humankapital an einem Ort.' },
-      sextant: { title: 'Sextant für kluges M&A', body: 'Bepreiste Risiken, Szenarien und die Kaufpreisbrücke — gegen den Angebotspreis geprüft.' },
+      rigor: { title: 'Von KI gelesen, von Menschen entschieden.', body: 'Jede Rechnung, jeder Commit und jede Klausel gelesen und belegt — jede Entscheidung von einem Menschen gezeichnet.' },
+      view: { title: 'Ein 360°-Blick auf den Pact', body: 'Umsatz, Code, Lieferung, Verträge, Bewertung und Humankapital an einem Ort.' },
+      sextant: { title: 'Bewertung (Sextant) für kluges M&A', body: 'Bepreiste Risiken, Szenarien und die Kaufpreisbrücke — gegen den Angebotspreis geprüft.' },
       security: { title: 'Sicherheit zuerst, auf AWS gebaut', body: 'Jede Organisation in der Datenbank getrennt, jeder sensible Lesezugriff protokolliert.' },
     },
   },
@@ -35,7 +36,7 @@ export const auth: Localized<typeof source> = {
     differentAddress: 'Andere Adresse verwenden oder neuen Code anfordern',
     sso: 'Weiter mit Auth0 oder Firmen-SSO',
     or: 'oder',
-    stay: 'Auf diesem Gerät angemeldet bleiben?',
+    stay: 'Diesem Gerät vertrauen?',
     stayHint: 'Nur auf einem Computer oder Telefon, dem Sie vertrauen. Ihre Organisation kann eine kürzere Dauer festlegen.',
     trust: {
       '8h': 'Nein, 8 Stunden (gemeinsam oder öffentlich genutzter Computer)',
@@ -51,6 +52,7 @@ export const auth: Localized<typeof source> = {
       button: 'Mit Passkey anmelden',
       busy: 'Anmeldung läuft …',
       failed: 'Mit diesem Passkey hat die Anmeldung nicht geklappt. Versuchen Sie es erneut oder nutzen Sie unten einen E-Mail-Code.',
+      trust: 'Vertrautes Gerät? Mit Passkey länger angemeldet bleiben',
     },
   },
   signup: {
@@ -97,7 +99,7 @@ export const auth: Localized<typeof source> = {
       VIEWER: 'Leser — nur lesen',
       ANALYST: 'Analyst — die Due Diligence bearbeiten',
       REVIEWER: 'Prüfende Person — Befunde entscheiden',
-      INVESTMENT_COMMITTEE: 'Investitionskomitee — den Deal entscheiden',
+      INVESTMENT_COMMITTEE: 'Investitionskomitee — den Pact entscheiden',
     },
     status: { ACCEPTED: 'Bereits angenommen', REVOKED: 'Zurückgezogen', EXPIRED: 'Abgelaufen' },
     errors: {
@@ -185,7 +187,7 @@ export const auth: Localized<typeof source> = {
     title: 'Seite nicht gefunden',
     description: 'Diese Seite existiert nicht, oder Sie haben keinen Zugriff darauf.',
     goHome: 'Zur Startseite',
-    myDeals: 'Meine Deals',
+    myDeals: 'Meine Pacts',
   },
   demoEnded: {
     title: 'Diese Demo ist beendet',

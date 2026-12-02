@@ -7,7 +7,7 @@
 
 export const LEGAL_ENTITY = 'Pactlab LLC';
 export const LEGAL_CONTACT = 'support@pactlab.ai';
-export const LEGAL_UPDATED = '2026-11-24';
+export const LEGAL_UPDATED = '2026-12-01';
 
 export interface LegalSection {
   readonly heading: string;
@@ -42,6 +42,7 @@ export const PRIVACY: LegalDocument = {
         'Connected sources you choose to connect: read-only access to code repositories, delivery trackers, billing systems, OneDrive / SharePoint folders, and the Google Drive files you choose, limited to what you connect.',
         'Usage and security records: an audit trail of sensitive reads, decisions, exports, approvals and sign-ins, and technical logs needed to run and secure the service (for example the time, request identifier and outcome of a request).',
         'Messages you send us, such as support requests and pilot enquiries.',
+        'A Book a demo request on the website: your work email, name and company, whether you are buying, selling or advising, the industry you pick and any note you add. Nothing else is asked. To stop the form being misused we also keep one-way hashes of the address and of your connection’s IP address, and the hashes used for that are deleted after a day. We use the request only to reply to you; it never starts marketing emails.',
       ],
     },
     {
@@ -94,12 +95,12 @@ export const PRIVACY: LegalDocument = {
     {
       heading: 'How long we keep it',
       paragraphs: [
-        `Documents carry a retention setting chosen when they are added: kept for the life of the deal, kept for 90 days, or held for legal reasons. People with the right role can delete a document at any time. To delete a whole deal or account, an organization’s administrators ask us at ${LEGAL_CONTACT}. When a customer’s account ends, we delete its content after any period agreed with it, except records we must keep by law. Audit records are kept so that an organization’s decisions remain traceable.`,
+        `Documents carry a retention setting chosen when they are added: kept for the life of the deal, kept for 90 days, or held for legal reasons. People with the right role can delete a document at any time. To delete a whole deal or account, an organization’s administrators ask us at ${LEGAL_CONTACT}. When a customer’s account ends, we delete its content after any period agreed with it, except records we must keep by law. Audit records are kept so that an organization’s decisions remain traceable. A Book a demo request is deleted 12 months after you send it.`,
       ],
     },
     {
       heading: 'Cookies',
-      paragraphs: ['The platform uses cookies only to keep you signed in and to keep the service secure. The website uses no advertising or analytics cookies. It sets two functional cookies: the language you choose in the language menu, kept for a year, and the two-letter country our content delivery network reports for your connection, kept for a day so a pilot request can pre-fill it. Neither identifies you.'],
+      paragraphs: ['The platform uses cookies only to keep you signed in and to keep the service secure. The website uses no advertising or analytics cookies. It sets two functional cookies: the language you choose in the language menu, kept for a year, and the two-letter country our content delivery network reports for your connection, kept for a day (the website does not currently read it). Neither identifies you.'],
     },
     {
       heading: 'Your choices and rights',

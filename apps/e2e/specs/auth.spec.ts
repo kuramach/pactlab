@@ -17,7 +17,7 @@ test.describe('email-code sign-in', () => {
   test('the emailed code signs in, and signing out ends the session', { tag: '@smoke' }, async ({ page }) => {
     await signIn(page, LEAD);
     await page.goto('/deals');
-    await expect(page.getByRole('heading', { name: 'My deals' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'My pacts' })).toBeVisible();
     await page.goto('/settings');
     await page.getByRole('main').getByRole('button', { name: 'Sign out' }).click();
     await expect(page).toHaveURL(/\/login/);

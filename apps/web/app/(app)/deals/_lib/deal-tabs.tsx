@@ -1,7 +1,7 @@
 'use client';
 
-import { sectionApplies, type CompanyType } from '@pactlab/domain';
-import { TabNav } from '@pactlab/ui';
+import { permissionsForDealRole, sectionApplies, type CompanyType, type DealRole, type Permission } from '@pactlab/domain';
+import { TabNav, Visibility } from '@pactlab/ui';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { en, type Messages } from '../../../../messages/en';
@@ -136,12 +136,48 @@ export function dealGroup(section: string): DealGroup {
 const visible = (sections: readonly DealSection[], companyType: CompanyType | null, sellerLed = false, packModules: readonly string[] = []) =>
   sections.filter((section) => sectionApplies(section.path, { companyType, initiatedBy: sellerLed ? 'SELLER' : 'BUYER', packModules }));
 
-/** Four tabs across the deal, and the open tab's sections beneath them; sub-pages keep their section highlighted. */
-/** Sections only the pact's own side ever sees, not even as a tab name (T-118). */
 /** Sections only the seller's party sees (T-122): a buyer-led pact's contributors, or a seller-led pact's own side. */
 const SELLER_PARTY_ONLY = new Set(['/structuring']);
+/** Sections only the pact's own side ever sees, not even as a tab name (T-118). */
 const OWN_SIDE_ONLY = new Set(['/ic', '/confirmation', '/seller', '/criticals', '/suggestions', '/qoe', '/syndication', '/property', '/catalog', '/energy', '/fintech', '/healthcare', '/clinics', '/pharma', '/ecommerce', '/services', '/telecom', '/spv']);
 
+/**
+ * What a section's page needs from the reader's role (T-213c, item 4 of the December review): the permission its API
+ * checks. A tab the role cannot open is never shown, so a guest meets no "No access" dead end. The API still decides.
+ */
+export const SECTION_NEEDS: Readonly<Record<string, Permission>> = {
+  '/findings': 'EVIDENCE_READ',
+  '/screening': 'BUYER_ANALYSIS_READ',
+  '/finances': 'BUYER_ANALYSIS_READ',
+  '/engineering': 'BUYER_ANALYSIS_READ',
+  '/regulatory': 'BUYER_ANALYSIS_READ',
+  '/claims': 'BUYER_ANALYSIS_READ',
+  '/valuation': 'BUYER_ANALYSIS_READ',
+  '/foresight': 'BUYER_ANALYSIS_READ',
+  '/post-close': 'BUYER_ANALYSIS_READ',
+  ...Object.fromEntries([...OWN_SIDE_ONLY].filter((path) => path !== '/suggestions').map((path) => [path, 'BUYER_ANALYSIS_READ' as const])),
+};
+
+/** Sections whose content only the pact's own side sees: they carry the "only your team" line (T-213c). */
+export const CONFIDENTIAL_SECTIONS: ReadonlySet<string> = new Set([...OWN_SIDE_ONLY, ...Object.keys(SECTION_NEEDS)]);
+
+/** The sections of one tab a reader may open: the pact's pack, their side, and their role's permissions. */
+export function openSections(
+  sections: readonly DealSection[],
+  options: { companyType: CompanyType | null; sellerLed: boolean; packModules: readonly string[]; counterparty: boolean; role: DealRole | null },
+): DealSection[] {
+  const granted = options.role ? permissionsForDealRole(options.role) : null;
+  return visible(sections, options.companyType, options.sellerLed, options.packModules)
+    .filter((section) => !options.counterparty || !OWN_SIDE_ONLY.has(section.path))
+    .filter((section) => !SELLER_PARTY_ONLY.has(section.path) || (options.sellerLed ? !options.counterparty : options.counterparty))
+    .filter((section) => {
+      const needs = SECTION_NEEDS[section.path];
+      // An unread role hides nothing: the page says what it can.
+      return !needs || granted === null || granted.has(needs);
+    });
+}
+
+/** Four tabs across the deal, and the open tab's sections beneath them; sub-pages keep their section highlighted. */
 export function DealTabs({
   dealId,
   companyType = null,
@@ -149,6 +185,8 @@ export function DealTabs({
   sellerLed = false,
   counterparty = false,
   pendingSuggestions = null,
+  role = null,
+  confidentialNote = null,
   words = EN_TABS,
 }: {
   dealId: string;
@@ -159,25 +197,29 @@ export function DealTabs({
   counterparty?: boolean;
   /** Suggestions waiting; null hides the section (no app can connect, or not the caller's to decide). */
   pendingSuggestions?: number | null;
+  /** The reader's role on the pact: tabs it cannot open are not shown (T-213c). */
+  role?: DealRole | null;
+  /** The line on a confidential tab, in the reader's language; null for a counterparty. */
+  confidentialNote?: string | null;
   words?: DealTabWords;
 }) {
   const label = (section: DealSection) => words.sections[section.path as keyof DealTabWords['sections']] ?? section.label;
   const active = dealSection(dealId, usePathname());
   const group = dealGroup(active);
-  const sections = visible(group.sections, companyType, sellerLed, packModules)
-    .filter((section) => !counterparty || !OWN_SIDE_ONLY.has(section.path))
-    .filter((section) => !SELLER_PARTY_ONLY.has(section.path) || (sellerLed ? !counterparty : counterparty))
+  const options = { companyType, sellerLed, packModules, counterparty, role };
+  const sections = openSections(group.sections, options)
     .filter((section) => section.path !== '/suggestions' || pendingSuggestions !== null || active === '/suggestions')
     .map((section) => ({ ...section, label: section.path === '/suggestions' && pendingSuggestions ? words.suggestionsCount.replace('{count}', String(pendingSuggestions)) : label(section) }));
   return (
     <div className="flex flex-col gap-3">
       <TabNav
         label={words.label}
-        items={DEAL_GROUPS.map((entry) => ({
-          href: `/deals/${dealId}${visible(entry.sections, companyType, sellerLed, packModules)[0]?.path ?? ''}`,
-          label: words.groups[entry.key],
-          active: entry.key === group.key,
-        }))}
+        items={DEAL_GROUPS.flatMap((entry) => {
+          const open = openSections(entry.sections, options);
+          // A tab with nothing the reader can open is not shown at all (T-213c).
+          if (open.length === 0 && entry.key !== group.key) return [];
+          return [{ href: `/deals/${dealId}${open[0]?.path ?? ''}`, label: words.groups[entry.key], active: entry.key === group.key }];
+        })}
       />
       {sections.length > 1 ? (
         <nav aria-label={words.sectionsLabel.replace('{group}', words.groups[group.key])} className="flex flex-wrap gap-2 text-sm">
@@ -192,6 +234,11 @@ export function DealTabs({
             </Link>
           ))}
         </nav>
+      ) : null}
+      {confidentialNote && CONFIDENTIAL_SECTIONS.has(active) ? (
+        <Visibility confidential tone="light">
+          {confidentialNote}
+        </Visibility>
       ) : null}
     </div>
   );

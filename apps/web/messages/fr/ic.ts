@@ -23,9 +23,9 @@ export const ic: Localized<typeof source> = {
     'error-IC_ALREADY_DECIDED': 'Ce dossier a déjà fait l’objet d’une décision.',
     'invalid-decision': 'Choisissez une décision et justifiez-la en une phrase.',
     'invalid-conditions': 'Écrivez chaque condition sur sa propre ligne.',
-    forbidden: 'Cela relève du responsable du deal, de l’équipe du deal ou du comité.',
+    forbidden: 'Cela relève du responsable du deal, de l’équipe du pacte ou du comité.',
   },
-  utc: '{when} UTC',
+  utc: '{when}',
   notAvailable: { title: 'Indisponible', description: 'Cette partie du pacte appartient à l’équipe acquéreur.' },
   closingFlags: {
     title: { one: 'La liste de closing signale {count} point nommément.', other: 'La liste de closing signale {count} points nommément.' },

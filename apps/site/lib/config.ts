@@ -26,8 +26,12 @@ export interface SiteConfig {
   loginUrl: string | null;
   /** The app's /signup: a new organization is created and picks its sign-in method. */
   signUpUrl: string | null;
-  /** mailto: link for demo requests (Book a demo). */
+  /** mailto: link to Pactlab: the fallback on the Book a demo page when the form cannot post (no app address). */
   contactHref: string | null;
+  /** T-214g: where the Book a demo form posts (the app's /demo/request); null when the app's address is not set. */
+  demoRequestUrl: string | null;
+  /** T-214g: the site has a way to book a demo (the form, or the email fallback): the main button opens /demo. */
+  demoAvailable: boolean;
   /** False on an environment's copy of the site: robots.txt disallows everything and pages carry noindex. */
   indexed: boolean;
   /** The help chat (T-175), served by the app at /assistant; null when the app's address is not set. */
@@ -55,6 +59,8 @@ export function siteConfig(source: Record<string, string | undefined> = process.
     contactHref: parsed.NEXT_PUBLIC_CONTACT_EMAIL
       ? `mailto:${parsed.NEXT_PUBLIC_CONTACT_EMAIL}?subject=${encodeURIComponent('Pactlab pilot')}`
       : null,
+    demoRequestUrl: parsed.NEXT_PUBLIC_APP_URL ? new URL('/demo/request', parsed.NEXT_PUBLIC_APP_URL).toString() : null,
+    demoAvailable: Boolean(parsed.NEXT_PUBLIC_APP_URL || parsed.NEXT_PUBLIC_CONTACT_EMAIL),
     indexed: parsed.NEXT_PUBLIC_SITE_INDEXING === 'public',
     assistantUrl: parsed.NEXT_PUBLIC_APP_URL ? new URL('/assistant', parsed.NEXT_PUBLIC_APP_URL).toString() : null,
     analyticsToken: parsed.NEXT_PUBLIC_CF_BEACON_TOKEN ?? null,

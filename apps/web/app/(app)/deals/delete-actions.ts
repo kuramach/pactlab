@@ -14,7 +14,7 @@ export async function deleteDeal(dealId: string, confirmName: string): Promise<D
     revalidatePath('/deals');
     return { kind: 'ok', keptOnLegalHold: result.data.keptOnLegalHold };
   }
-  if (result.kind === 'invalid') return { kind: 'error', message: 'The name does not match. Type the deal name exactly as shown.' };
+  if (result.kind === 'invalid') return { kind: 'error', message: 'The name does not match. Type the pact name exactly as shown.' };
   if (result.kind === 'forbidden') return { kind: 'error', message: 'Only the deal lead can delete this deal.' };
   if (result.kind === 'unavailable') return { kind: 'error', message: 'Files could not be removed from storage, so nothing was deleted. Try again.' };
   return { kind: 'error', message: 'The deal was not deleted. Try again.' };
