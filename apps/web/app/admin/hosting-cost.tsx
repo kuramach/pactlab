@@ -188,7 +188,7 @@ function Section({ title, note, children }: { title: string; note?: string; chil
     <Card>
       <CardContent className="flex flex-col gap-2 p-0">
         <div className="px-4 pt-4">
-          <h3 className="text-sm font-semibold">{title}</h3>
+          <h3 className="text-body font-semibold">{title}</h3>
           {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}
         </div>
         <div className="overflow-x-auto pb-2">{children}</div>

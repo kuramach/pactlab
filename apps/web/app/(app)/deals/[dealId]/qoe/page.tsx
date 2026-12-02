@@ -1,5 +1,5 @@
 import { QOE_ADJUSTMENT_CATEGORIES, QOE_CATEGORY_REGISTRY, QOE_COMPONENT_REGISTRY, QOE_VERIFICATION_LABELS, QOE_WORKING_CAPITAL_COMPONENTS, type QoeVerificationStatus, formatAmount } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, DateField } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, DateField, DataTable, THead, Tr, Th, TBody, Td, Notice, EmptyState } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { getI18n } from '../../../../../lib/i18n/server';
@@ -137,31 +137,33 @@ export default async function QoePage({ params, searchParams }: { params: Promis
         {view.schedule.length === 0 ? <p className="text-muted-foreground"><Slots text={c.schedule.nothing} slots={{ link: <Link className="underline" href={`/deals/${dealId}/sources/upload`}>{c.schedule.sources}</Link> }} /></p> : null}
         {view.importedPnl.periods > 0 ? <p className="text-muted-foreground">{t.fill(c.schedule.basis, { version: view.importedPnl.readerVersion, basis: view.importedPnl.ebitdaBasis })}</p> : null}
         {view.conflicts.length > 0 ? (
-          <div role="alert" className="flex flex-col gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900">
-            <p>
-              <Slots text={t.fill(c.schedule.conflict, { periods: view.conflicts.map((conflict) => conflict.period).join(', ') })} slots={{ strong: <strong>{c.schedule.conflictStrong}</strong> }} />
-            </p>
-            {unraised.length > 0 && view.canEdit ? (
-              <form action={raisePnlConflicts.bind(null, dealId)}>
-                <Button type="submit" size="sm" variant="outline">
-                  {unraised.length === 1 ? c.schedule.raiseOne : c.schedule.raiseMany}
-                </Button>
-              </form>
-            ) : null}
-          </div>
+          <Notice
+            tone="error"
+            action={
+              unraised.length > 0 && view.canEdit ? (
+                <form action={raisePnlConflicts.bind(null, dealId)}>
+                  <Button type="submit" size="sm" variant="outline">
+                    {unraised.length === 1 ? c.schedule.raiseOne : c.schedule.raiseMany}
+                  </Button>
+                </form>
+              ) : undefined
+            }
+          >
+            <Slots text={t.fill(c.schedule.conflict, { periods: view.conflicts.map((conflict) => conflict.period).join(', ') })} slots={{ strong: <strong>{c.schedule.conflictStrong}</strong> }} />
+          </Notice>
         ) : null}
         {view.schedule.map((period) => (
           <div key={period.period} className="flex flex-col gap-2">
             <h3 className="font-medium">{period.period}</h3>
-            <table className="w-full text-left">
-              <thead className="text-xs text-muted-foreground">
-                <tr>
-                  <th className="py-1">{c.schedule.line}</th>
-                  <th className="py-1 text-right">{c.schedule.amount}</th>
-                  <th className="py-1 pl-4">{c.schedule.source}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable label={period.period}>
+              <THead>
+                <Tr>
+                  <Th>{c.schedule.line}</Th>
+                  <Th numeric>{c.schedule.amount}</Th>
+                  <Th>{c.schedule.source}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {period.pnl ? (
                   <>
                     <Row cells={[c.schedule.revenue, money(period.pnl.revenue), imported(period)]} />
@@ -190,8 +192,8 @@ export default async function QoePage({ params, searchParams }: { params: Promis
                 ))}
                 <Row cells={[<strong key="a">{c.schedule.adjusted}</strong>, <strong key="b">{money(period.adjustedEbitda)}</strong>, period.reportedEbitda ? t.fill(c.schedule.adjustedBasis, { from: c.reportedFrom[period.reportedEbitda.source] }) : c.schedule.adjustedBasisNone]} />
                 <Row cells={[c.schedule.sellerAdjusted, money(period.sellerAdjustedEbitda), c.schedule.sellerNote]} />
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             {period.flags.map((flag) => (
               <p key={flag} role="note" className="text-amber-900">
                 {flag}
@@ -203,7 +205,7 @@ export default async function QoePage({ params, searchParams }: { params: Promis
 
       <Section title={c.register.title}>
         <p className="text-muted-foreground">{c.register.intro}</p>
-        {view.register.length === 0 ? <p className="text-muted-foreground">{c.register.none}</p> : null}
+        {view.register.length === 0 ? <EmptyState title={c.register.none} description={c.register.noneNote} /> : null}
         {view.register.map((line) => (
           <div key={line.entryKey} className="flex flex-col gap-1 rounded-md border border-border p-3">
             <div className="flex flex-wrap items-center gap-2">
@@ -241,21 +243,21 @@ export default async function QoePage({ params, searchParams }: { params: Promis
           <p className="text-muted-foreground">{c.workingCapital.none}</p>
         ) : (
           <>
-            <table className="w-full text-left">
-              <thead className="text-xs text-muted-foreground">
-                <tr>
-                  <th className="py-1">{c.workingCapital.date}</th>
-                  <th className="py-1 text-right">{c.workingCapital.assets}</th>
-                  <th className="py-1 text-right">{c.workingCapital.liabilities}</th>
-                  <th className="py-1 text-right">{c.workingCapital.net}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable label={c.workingCapital.title}>
+              <THead>
+                <Tr>
+                  <Th>{c.workingCapital.date}</Th>
+                  <Th numeric>{c.workingCapital.assets}</Th>
+                  <Th numeric>{c.workingCapital.liabilities}</Th>
+                  <Th numeric>{c.workingCapital.net}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {view.workingCapital.periods.map((period) => (
                   <Row key={period.periodEnd} cells={[period.periodEnd, money(period.currentAssets), money(period.currentLiabilities), money(period.netWorkingCapital)]} />
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             <dl className="grid gap-1 sm:grid-cols-[12rem_1fr]">
               <dt className="text-muted-foreground">{c.workingCapital.average}</dt>
               <dd>{money(view.workingCapital.average)}</dd>
@@ -369,12 +371,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Row({ cells }: { cells: readonly ReactNode[] }) {
   return (
-    <tr className="border-t border-border align-top">
+    <Tr>
       {cells.map((cell, index) => (
-        <td key={index} className={`py-1 ${index === 1 ? 'text-right tabular-nums' : index > 1 ? 'pl-4' : ''}`}>
+        <Td key={index} numeric={index === 1}>
           {cell}
-        </td>
+        </Td>
       ))}
-    </tr>
+    </Tr>
   );
 }

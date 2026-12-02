@@ -2,7 +2,7 @@
 
 import type { ImportGuidanceBody } from '@pactlab/contracts';
 import { GUIDANCE_MAX_NOTE, GUIDANCE_MAX_TEXT, GUIDANCE_STARTERS, normalizeGuidance, rangeLabel } from '@pactlab/domain';
-import { Button } from '@pactlab/ui';
+import { Button, DataTable, TBody, Tr, Td } from '@pactlab/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { sources } from '../../../../../../../messages/en/sources';
@@ -121,19 +121,19 @@ export function GuidancePanel({
             <fieldset className="flex flex-col gap-2">
               <legend className="font-medium">{copy.notesLegend}</legend>
               <div className="max-h-56 overflow-auto rounded-md border border-border">
-                <table className="w-full text-left text-xs">
-                  <tbody>
+                <DataTable label={copy.notesLegend}>
+                  <TBody>
                     {rows.map((cells, index) => (
-                      <tr key={index} className={selected.has(index + 1) ? 'bg-sky-50' : undefined}>
-                        <td className="w-8 px-2 py-1">
+                      <Tr key={index} className={selected.has(index + 1) ? 'bg-sky-50' : undefined}>
+                        <Td className="w-8">
                           <input type="checkbox" aria-label={copy.selectRow.replace('{n}', String(index + 1))} checked={selected.has(index + 1)} onChange={() => toggle(index + 1)} />
-                        </td>
-                        <td className="w-14 px-1 py-1 text-muted-foreground">{copy.row.replace('{n}', String(index + 1))}</td>
-                        <td className="truncate px-1 py-1 font-mono">{gist(cells)}</td>
-                      </tr>
+                        </Td>
+                        <Td className="w-14 text-muted-foreground">{copy.row.replace('{n}', String(index + 1))}</Td>
+                        <Td className="truncate font-mono">{gist(cells)}</Td>
+                      </Tr>
                     ))}
-                  </tbody>
-                </table>
+                  </TBody>
+                </DataTable>
               </div>
               <div className="flex flex-wrap items-end gap-2">
                 <label className="flex min-w-60 flex-1 flex-col gap-1 font-medium">

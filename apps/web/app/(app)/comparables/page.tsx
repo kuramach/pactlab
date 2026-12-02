@@ -1,6 +1,6 @@
 import type { ComparableView, Page } from '@pactlab/contracts';
 import { COMPANY_TYPE_LABELS, COMPANY_TYPES } from '@pactlab/domain';
-import { Badge, Button, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle, DateField, EmptyState, Glossed, PageHeader, Stat, type DateFieldClock } from '@pactlab/ui';
+import { Badge, Button, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle, DateField, EmptyState, Glossed, PageHeader, Stat, type DateFieldClock, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import { Building2, Database, FlaskConical, Library, PenLine, Plug, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../_components/pager';
@@ -144,55 +144,55 @@ export default async function ComparablesPage({ searchParams }: { searchParams: 
                 <span className="text-sm text-muted-foreground">{t.fill(c.inUse, { count: result.data.total })}</span>
               </CardHeader>
               <CardContent className="overflow-x-auto">
-                <table className="w-full min-w-[56rem] text-left text-sm">
-                  <thead className="text-xs uppercase tracking-wide text-slate-text">
-                    <tr>
-                      <th className="py-2 font-bold">{c.columns.comparable}</th>
-                      <th className="py-2 font-bold">{c.columns.origin}</th>
-                      <th className="py-2 font-bold">{c.columns.date}</th>
-                      <th className="py-2 text-right font-bold">
+                <DataTable footer={<Pager label={c.pages} base="/comparables" links={pagerLinks({ ...result.data, itemCount: result.data.items.length }, position, keepParams(search))} />} className="min-w-[56rem]" label={c.allActive}>
+                  <THead>
+                    <Tr>
+                      <Th>{c.columns.comparable}</Th>
+                      <Th>{c.columns.origin}</Th>
+                      <Th>{c.columns.date}</Th>
+                      <Th numeric>
                         <Glossed text={c.columns.ev} />
-                      </th>
-                      <th className="py-2 text-right font-bold">
+                      </Th>
+                      <Th numeric>
                         <Glossed text={c.columns.arr} />
-                      </th>
-                      <th className="py-2 text-right font-bold">{c.columns.multiple}</th>
-                      <th className="py-2 text-right font-bold">
+                      </Th>
+                      <Th numeric>{c.columns.multiple}</Th>
+                      <Th numeric>
                         <Glossed text={c.columns.growth} />
-                      </th>
-                      <th className="py-2 font-bold">{c.columns.source}</th>
-                      {result.data.canWrite ? <th className="py-2" /> : null}
-                    </tr>
-                  </thead>
-                  <tbody>
+                      </Th>
+                      <Th>{c.columns.source}</Th>
+                      {result.data.canWrite ? <Th /> : null}
+                    </Tr>
+                  </THead>
+                  <TBody>
                     {result.data.items
                       .map((item) => (
-                        <tr key={item.id} className="border-t border-foreground/5 align-top">
-                          <td className="py-2">
+                        <Tr key={item.id} className="border-foreground/5">
+                          <Td>
                             <div className="font-semibold">{item.name}</div>
                             <div className="text-xs text-muted-foreground">
                               {KIND_LABELS[item.kind]} · {COMPANY_TYPE_LABELS[item.companyType]}
                               {item.acquirerName ? ` · ${t.fill(c.boughtBy, { acquirer: item.acquirerName })}` : ''}
                             </div>
-                          </td>
-                          <td className="py-2">
+                          </Td>
+                          <Td>
                             <Badge variant={item.origin === 'SYNTHETIC' ? 'draft' : item.origin === 'OWN_DEAL' ? 'reviewed' : 'evidence'}>{ORIGIN_LABELS[item.origin]}</Badge>
-                          </td>
-                          <td className="py-2 font-mono text-xs">{item.announcedOn ?? '—'}</td>
-                          <td className="py-2 text-right font-mono">{formatMoney({ amount: item.enterpriseValue, currency: item.currency })}</td>
-                          <td className="py-2 text-right font-mono">
+                          </Td>
+                          <Td className="font-mono">{item.announcedOn ?? '—'}</Td>
+                          <Td numeric className="font-mono">{formatMoney({ amount: item.enterpriseValue, currency: item.currency })}</Td>
+                          <Td numeric className="font-mono">
                             {formatMoney({ amount: item.arr, currency: item.currency })}
                             {item.arrBasis === 'REVENUE' ? <div className="text-xs font-sans text-muted-foreground">{c.revenue}</div> : null}
-                          </td>
-                          <td className="py-2 text-right font-mono font-bold">{formatMultiple(item.multiple)}</td>
-                          <td className="py-2 text-right font-mono text-xs">
+                          </Td>
+                          <Td numeric className="font-mono font-bold">{formatMultiple(item.multiple)}</Td>
+                          <Td numeric className="font-mono">
                             {fractionToPercentLabel(item.arrGrowth)} · {fractionToPercentLabel(item.nrr)} · {fractionToPercentLabel(item.grr)}
-                          </td>
-                          <td className="max-w-[16rem] py-2 text-xs">
+                          </Td>
+                          <Td className="max-w-[16rem]">
                             <SourceCell comparable={item} providerLabel={c.provider} />
-                          </td>
+                          </Td>
                           {result.data.canWrite ? (
-                            <td className="py-2">
+                            <Td>
                               {item.origin !== 'SYNTHETIC' ? (
                                 <form action={retireComparable.bind(null, item.id)}>
                                   <Button type="submit" size="sm" variant="outline">
@@ -200,13 +200,12 @@ export default async function ComparablesPage({ searchParams }: { searchParams: 
                                   </Button>
                                 </form>
                               ) : null}
-                            </td>
+                            </Td>
                           ) : null}
-                        </tr>
+                        </Tr>
                       ))}
-                  </tbody>
-                </table>
-                <Pager label={c.pages} base="/comparables" links={pagerLinks({ ...result.data, itemCount: result.data.items.length }, position, keepParams(search))} />
+                  </TBody>
+                </DataTable>
               </CardContent>
             </Card>
           ) : null}

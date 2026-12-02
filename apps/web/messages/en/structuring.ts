@@ -127,7 +127,8 @@ export const structuring = {
   advisors: {
     title: 'Advisor seats',
     description: 'Seat your CPA and your estate attorney from the people on your side of the pact. Only they confirm steps.',
-    empty: 'No advisors seated yet.',
+    empty: 'No advisors seated yet',
+    emptyNote: 'Once a CPA or estate attorney is seated, they confirm the steps that need them.',
     person: 'Person',
     capacity: 'Seat',
     seat: 'Seat the advisor',

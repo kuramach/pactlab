@@ -1,4 +1,4 @@
-import { Badge, Card, CardContent, EmptyState, Button } from '@pactlab/ui';
+import { Badge, Card, CardContent, EmptyState, Button, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { dealsApi } from '../../_lib/api';
@@ -97,39 +97,39 @@ export default async function EvidenceBrowserPage({
             <p className="border-b border-border px-4 py-2 text-sm font-medium" data-numeric>
               {pager?.totalLabel}
             </p>
-            <table className="w-full text-sm">
-              <thead className="text-left text-muted-foreground">
-                <tr className="border-b border-border">
-                  <th className="px-4 py-2 font-medium">{c.table.sourceRecord}</th>
-                  <th className="px-4 py-2 font-medium">{c.table.type}</th>
-                  <th className="px-4 py-2 font-medium">{c.table.source}</th>
-                  <th className="px-4 py-2 font-medium">{c.table.observed}</th>
-                  <th className="px-4 py-2 font-medium">{c.table.visibility}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
+            <DataTable label={c.title}>
+              <THead>
+                <Tr>
+                  <Th>{c.table.sourceRecord}</Th>
+                  <Th>{c.table.type}</Th>
+                  <Th>{c.table.source}</Th>
+                  <Th>{c.table.observed}</Th>
+                  <Th>{c.table.visibility}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {result.data.items.map((item) => (
-                  <tr key={item.id}>
-                    <td className="px-4 py-2 font-mono">
+                  <Tr key={item.id}>
+                    <Td className="font-mono">
                       <Link
                         href={withReturn(`/deals/${dealId}/evidence/${item.id}`, here)}
                         className="hover:underline"
                       >
                         {item.sourceRecordId}
                       </Link>
-                    </td>
-                    <td className="px-4 py-2">
+                    </Td>
+                    <Td>
                       <Badge variant="evidence">{item.evidenceType}</Badge>
-                    </td>
-                    <td className="px-4 py-2">{item.sourceSystem}</td>
-                    <td className="px-4 py-2">{(item.observedAt ? t.date(item.observedAt) : '—')}</td>
-                    <td className="px-4 py-2">
+                    </Td>
+                    <Td>{item.sourceSystem}</Td>
+                    <Td>{(item.observedAt ? t.date(item.observedAt) : '—')}</Td>
+                    <Td>
                       {item.visibility === 'SHARED' ? c.table.sharedShort : c.filter.buyerOnly}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           </CardContent>
         </Card>
       )}

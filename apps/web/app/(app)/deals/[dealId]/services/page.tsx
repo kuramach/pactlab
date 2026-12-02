@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, type SectionAccent } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, type SectionAccent, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { getI18n } from '../../../../../lib/i18n/server';
@@ -97,25 +97,24 @@ export default async function ServicesPage({ params, searchParams }: { params: P
   const usage = view.fees.utilization;
   const shareTable = (caption: string, heading: string, rows: Share[], total: number) => (
     <>
-      <table className="w-full text-left">
-        <caption className="sr-only">{caption}</caption>
-        <thead>
-          <tr className="text-xs text-muted-foreground">
-            <th scope="col">{heading}</th>
-            <th scope="col" className="text-right">{c.fees.feesBilledShort}</th>
-            <th scope="col" className="text-right">{c.concentration.share}</th>
-          </tr>
-        </thead>
-        <tbody>
+      <DataTable label={caption}>
+        <THead>
+          <Tr>
+            <Th>{heading}</Th>
+            <Th numeric>{c.fees.feesBilledShort}</Th>
+            <Th numeric>{c.concentration.share}</Th>
+          </Tr>
+        </THead>
+        <TBody>
           {rows.map((row) => (
-            <tr key={row.key} className="border-t border-border">
-              <td>{row.key}</td>
-              <td className="text-right" data-numeric>{money(row.billed)}</td>
-              <td className="text-right" data-numeric>{percentOf(row.share, 1)}</td>
-            </tr>
+            <Tr key={row.key}>
+              <Td>{row.key}</Td>
+              <Td numeric>{money(row.billed)}</Td>
+              <Td numeric>{percentOf(row.share, 1)}</Td>
+            </Tr>
           ))}
-        </tbody>
-      </table>
+        </TBody>
+      </DataTable>
       {total > rows.length ? <p className="text-muted-foreground">{t.fill(c.concentration.showing, { count: rows.length, total })}</p> : null}
     </>
   );
@@ -148,29 +147,28 @@ export default async function ServicesPage({ params, searchParams }: { params: P
         {view.years.length === 0 ? (
           <p className="text-muted-foreground">{c.fees.noYear}</p>
         ) : (
-          <table className="w-full text-left">
-            <caption className="sr-only">{c.fees.byYearCaption}</caption>
-            <thead>
-              <tr className="text-xs text-muted-foreground">
-                <th scope="col">{c.fees.year}</th>
-                <th scope="col" className="text-right">{c.fees.feesBilledShort}</th>
-                <th scope="col" className="text-right">{c.fees.standardValue}</th>
-                <th scope="col" className="text-right">{c.fees.realizationShort}</th>
-                <th scope="col" className="text-right">{c.fees.collectionShort}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <DataTable label={c.fees.byYearCaption}>
+            <THead>
+              <Tr>
+                <Th>{c.fees.year}</Th>
+                <Th numeric>{c.fees.feesBilledShort}</Th>
+                <Th numeric>{c.fees.standardValue}</Th>
+                <Th numeric>{c.fees.realizationShort}</Th>
+                <Th numeric>{c.fees.collectionShort}</Th>
+              </Tr>
+            </THead>
+            <TBody>
               {view.years.map((year) => (
-                <tr key={year.year} className="border-t border-border">
-                  <td>{year.year}</td>
-                  <td className="text-right" data-numeric>{money(year.billed)}</td>
-                  <td className="text-right" data-numeric>{money(year.standard)}</td>
-                  <td className="text-right" data-numeric>{percentOf(year.realization, 1)}</td>
-                  <td className="text-right" data-numeric>{percentOf(year.collection, 1)}</td>
-                </tr>
+                <Tr key={year.year}>
+                  <Td>{year.year}</Td>
+                  <Td numeric>{money(year.billed)}</Td>
+                  <Td numeric>{money(year.standard)}</Td>
+                  <Td numeric>{percentOf(year.realization, 1)}</Td>
+                  <Td numeric>{percentOf(year.collection, 1)}</Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
         )}
         {view.reconciliation.years.length ? (
           <ul className="flex flex-col gap-1">
@@ -225,31 +223,30 @@ export default async function ServicesPage({ params, searchParams }: { params: P
         {view.partners.length === 0 ? (
           <p className="text-muted-foreground">{c.rainmakers.none}</p>
         ) : (
-          <table className="w-full text-left">
-            <caption className="sr-only">{c.rainmakers.caption}</caption>
-            <thead>
-              <tr className="text-xs text-muted-foreground">
-                <th scope="col">{c.rainmakers.reference}</th>
-                <th scope="col" className="text-right">{c.rainmakers.clients}</th>
-                <th scope="col" className="text-right">{c.rainmakers.shareOfFees}</th>
-                <th scope="col">{c.rainmakers.covenant}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <DataTable label={c.rainmakers.caption}>
+            <THead>
+              <Tr>
+                <Th>{c.rainmakers.reference}</Th>
+                <Th numeric>{c.rainmakers.clients}</Th>
+                <Th numeric>{c.rainmakers.shareOfFees}</Th>
+                <Th>{c.rainmakers.covenant}</Th>
+              </Tr>
+            </THead>
+            <TBody>
               {view.partners.map((partner) => (
-                <tr key={partner.key} className="border-t border-border align-top">
-                  <td>
+                <Tr key={partner.key}>
+                  <Td>
                     {partner.key} {partner.rainmaker ? <Badge variant="draft">{c.rainmakers.revenueCarrying}</Badge> : null}
-                  </td>
-                  <td className="text-right" data-numeric>{partner.clients}</td>
-                  <td className="text-right" data-numeric>{percentOf(partner.share, 1)}</td>
-                  <td>
+                  </Td>
+                  <Td numeric>{partner.clients}</Td>
+                  <Td numeric>{percentOf(partner.share, 1)}</Td>
+                  <Td>
                     {partner.coverage === 'COVERED' ? partner.coverageLabel : <Badge variant={partner.rainmaker ? 'danger' : 'draft'}>{partner.coverageLabel}</Badge>} {partner.source ? <span className="text-xs">({cite(partner.source)})</span> : null}
-                  </td>
-                </tr>
+                  </Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
         )}
       </Section>
 
@@ -258,33 +255,33 @@ export default async function ServicesPage({ params, searchParams }: { params: P
           <p className="text-muted-foreground">{c.ageing.none}</p>
         ) : (
           view.ageing.map((ledger) => (
-            <table key={ledger.ledger} className="w-full text-left">
+            <DataTable label={ledger.label} key={ledger.ledger}>
               <caption className="text-left font-semibold">{ledger.label}</caption>
-              <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th scope="col">{c.ageing.report}</th>
+              <THead>
+                <Tr>
+                  <Th>{c.ageing.report}</Th>
                   {ledger.years[0]?.bands.map((band) => (
-                    <th key={band.band} scope="col" className="text-right">
+                    <Th numeric key={band.band}>
                       {band.label}
-                    </th>
+                    </Th>
                   ))}
-                  <th scope="col" className="text-right">{c.ageing.over90}</th>
-                </tr>
-              </thead>
-              <tbody>
+                  <Th numeric>{c.ageing.over90}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {ledger.years.map((year) => (
-                  <tr key={year.asOf} className="border-t border-border">
-                    <td>{year.asOf}</td>
+                  <Tr key={year.asOf}>
+                    <Td>{year.asOf}</Td>
                     {year.bands.map((band) => (
-                      <td key={band.band} className="text-right" data-numeric>{money(band.amount)}</td>
+                      <Td numeric key={band.band}>{money(band.amount)}</Td>
                     ))}
-                    <td className="text-right" data-numeric>
+                    <Td numeric>
                       {money(year.over90)} ({percentOf(year.over90Share, 1)})
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           ))
         )}
       </Section>
@@ -294,41 +291,40 @@ export default async function ServicesPage({ params, searchParams }: { params: P
           <p className="text-muted-foreground">{c.pnl.none}</p>
         ) : (
           <>
-            <table className="w-full text-left">
-              <caption className="sr-only">{c.pnl.caption}</caption>
-              <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th scope="col">{c.fees.year}</th>
-                  <th scope="col" className="text-right">{c.pnl.revenue}</th>
-                  <th scope="col" className="text-right">{c.pnl.growth}</th>
-                  <th scope="col" className="text-right">{c.pnl.grossMargin}</th>
-                  <th scope="col" className="text-right">{c.pnl.operatingMargin}</th>
+            <DataTable label={c.pnl.caption}>
+              <THead>
+                <Tr>
+                  <Th>{c.fees.year}</Th>
+                  <Th numeric>{c.pnl.revenue}</Th>
+                  <Th numeric>{c.pnl.growth}</Th>
+                  <Th numeric>{c.pnl.grossMargin}</Th>
+                  <Th numeric>{c.pnl.operatingMargin}</Th>
                   {view.trend.years[0]?.ratios.map((ratio) => (
-                    <th key={ratio.key} scope="col" className="text-right">
+                    <Th numeric key={ratio.key}>
                       {t.fill(c.pnl.overRevenue, { label: ratio.label })}
-                    </th>
+                    </Th>
                   ))}
-                  <th scope="col">{c.pnl.from}</th>
-                </tr>
-              </thead>
-              <tbody>
+                  <Th>{c.pnl.from}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {view.trend.years.map((year) => (
-                  <tr key={year.year} className="border-t border-border">
-                    <td>{year.year}</td>
-                    <td className="text-right" data-numeric>{money(year.revenue)}</td>
-                    <td className="text-right" data-numeric>{percentOf(year.revenueGrowth, 1)}</td>
-                    <td className="text-right" data-numeric>{percentOf(year.grossMargin, 1)}</td>
-                    <td className="text-right" data-numeric>{percentOf(year.operatingMargin, 1)}</td>
+                  <Tr key={year.year}>
+                    <Td>{year.year}</Td>
+                    <Td numeric>{money(year.revenue)}</Td>
+                    <Td numeric>{percentOf(year.revenueGrowth, 1)}</Td>
+                    <Td numeric>{percentOf(year.grossMargin, 1)}</Td>
+                    <Td numeric>{percentOf(year.operatingMargin, 1)}</Td>
                     {year.ratios.map((ratio) => (
-                      <td key={ratio.key} className="text-right" data-numeric>{percentOf(ratio.ratio, 1)}</td>
+                      <Td numeric key={ratio.key}>{percentOf(ratio.ratio, 1)}</Td>
                     ))}
-                    <td className="text-xs text-muted-foreground">
+                    <Td className="text-muted-foreground">
                       {t.fill(c.pnl.rows, { rows: year.lines, files: year.files.map((file) => file.fileName).join(', ') || c.pnl.noFile })}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             {view.trend.years.length === 1 ? <p className="text-muted-foreground">{c.pnl.oneYear}</p> : null}
             {view.trend.partialYears.length ? <p className="text-muted-foreground">{t.fill(c.pnl.partial, { years: view.trend.partialYears.join(', ') })}</p> : null}
           </>

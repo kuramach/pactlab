@@ -1,5 +1,5 @@
 import { OFFERING_EXEMPTION_LABELS, OFFERING_EXEMPTIONS, OFFERING_ITEM_KINDS, OFFERING_KIND_REGISTRY, OFFERING_SOURCE_LABELS, OFFERING_SOURCES, type OfferingItemKind, type OfferingSource, formatAmount } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { I18n } from '../../../../../lib/i18n';
@@ -222,19 +222,19 @@ export default async function SyndicationPage({ params, searchParams }: { params
                 unmodelled: view.waterfall.unmodelled.length > 0 ? t.fill(c.waterfall.unmodelled, { list: view.waterfall.unmodelled.join(', ') }) : '',
               })}
             </p>
-            <table className="w-full text-left">
-              <thead className="text-xs text-muted-foreground">
-                <tr>
-                  <th className="py-1">{c.waterfall.investorReturn}</th>
-                  <th className="py-1">{c.waterfall.stated}</th>
+            <DataTable label={c.waterfall.title}>
+              <THead>
+                <Tr>
+                  <Th>{c.waterfall.investorReturn}</Th>
+                  <Th>{c.waterfall.stated}</Th>
                   {view.waterfall.scenarios.map((scenario) => (
-                    <th key={scenario.scenario} className="py-1 text-right">
+                    <Th numeric key={scenario.scenario}>
                       {t.fill(c.waterfall.scenario, { name: c.scenarioNames[scenario.scenario], growth: scenario.noiGrowthPct, cap: scenario.exitCapPct })}
-                    </th>
+                    </Th>
                   ))}
-                </tr>
-              </thead>
-              <tbody>
+                </Tr>
+              </THead>
+              <TBody>
                 {(
                   [
                     [c.waterfall.irr, 'PROJECTED_IRR', (r: Returns) => (r.irr === null ? '—' : t.fill(c.figure.percent, { value: r.irr }))],
@@ -242,9 +242,9 @@ export default async function SyndicationPage({ params, searchParams }: { params
                     [c.waterfall.cashOnCash, 'CASH_ON_CASH', (r: Returns) => t.fill(c.figure.percent, { value: r.averageCashOnCash })],
                   ] as const
                 ).map(([label, kind, show]) => (
-                  <tr key={kind} className="border-t border-border align-top">
-                    <td className="py-1">{label}</td>
-                    <td className="py-1">
+                  <Tr key={kind}>
+                    <Td>{label}</Td>
+                    <Td>
                       {stated(kind).length === 0
                         ? '—'
                         : stated(kind).map((item) => (
@@ -252,16 +252,16 @@ export default async function SyndicationPage({ params, searchParams }: { params
                               {figure(item, t)} ({item.sourceLabel}) {item.check ? <Badge variant={CLAIM_TONE[item.check.status]}>{c.statuses[item.check.status]}</Badge> : null}
                             </div>
                           ))}
-                    </td>
+                    </Td>
                     {view.waterfall.scenarios.map((scenario) => (
-                      <td key={scenario.scenario} className="py-1 text-right tabular-nums">
+                      <Td numeric key={scenario.scenario}>
                         {scenario.result ? show(scenario.result.limitedPartners) : <span className="text-muted-foreground">{scenario.error}</span>}
-                      </td>
+                      </Td>
                     ))}
-                  </tr>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             {base?.result ? (
               <details className="text-xs">
                 <summary className="cursor-pointer">{c.waterfall.conventions}</summary>
@@ -302,34 +302,34 @@ export default async function SyndicationPage({ params, searchParams }: { params
         {view.trackRecord.length === 0 ? (
           <p className="text-muted-foreground">{c.track.none}</p>
         ) : (
-          <table className="w-full text-left">
-            <thead className="text-xs text-muted-foreground">
-              <tr>
-                <th className="py-1">{c.track.priorDeal}</th>
-                <th className="py-1">{c.track.status}</th>
-                <th className="py-1 text-right">{c.track.projectedIrr}</th>
-                <th className="py-1 text-right">{c.track.actualIrr}</th>
-                <th className="py-1 text-right">{c.track.projectedMultiple}</th>
-                <th className="py-1 text-right">{c.track.actualMultiple}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <DataTable label={c.track.title}>
+            <THead>
+              <Tr>
+                <Th>{c.track.priorDeal}</Th>
+                <Th>{c.track.status}</Th>
+                <Th numeric>{c.track.projectedIrr}</Th>
+                <Th numeric>{c.track.actualIrr}</Th>
+                <Th numeric>{c.track.projectedMultiple}</Th>
+                <Th numeric>{c.track.actualMultiple}</Th>
+              </Tr>
+            </THead>
+            <TBody>
               {view.trackRecord.map((row) => (
-                <tr key={row.evidenceId} className="border-t border-border">
-                  <td className="py-1">
+                <Tr key={row.evidenceId}>
+                  <Td>
                     <Link className="underline" href={`/deals/${dealId}/evidence/${row.evidenceId}`}>
                       {row.deal}
                     </Link>
-                  </td>
-                  <td className="py-1">{row.status ?? '—'}</td>
-                  <td className="py-1 text-right tabular-nums">{row.projectedIrrPct ? t.fill(c.figure.percent, { value: row.projectedIrrPct }) : '—'}</td>
-                  <td className="py-1 text-right tabular-nums">{row.actualIrrPct ? t.fill(c.figure.percent, { value: row.actualIrrPct }) : <span className="text-muted-foreground">{c.track.notDocumented}</span>}</td>
-                  <td className="py-1 text-right tabular-nums">{row.projectedMultiple ? t.fill(c.figure.multiple, { value: row.projectedMultiple }) : '—'}</td>
-                  <td className="py-1 text-right tabular-nums">{row.actualMultiple ? t.fill(c.figure.multiple, { value: row.actualMultiple }) : <span className="text-muted-foreground">{c.track.notDocumented}</span>}</td>
-                </tr>
+                  </Td>
+                  <Td>{row.status ?? '—'}</Td>
+                  <Td numeric>{row.projectedIrrPct ? t.fill(c.figure.percent, { value: row.projectedIrrPct }) : '—'}</Td>
+                  <Td numeric>{row.actualIrrPct ? t.fill(c.figure.percent, { value: row.actualIrrPct }) : <span className="text-muted-foreground">{c.track.notDocumented}</span>}</Td>
+                  <Td numeric>{row.projectedMultiple ? t.fill(c.figure.multiple, { value: row.projectedMultiple }) : '—'}</Td>
+                  <Td numeric>{row.actualMultiple ? t.fill(c.figure.multiple, { value: row.actualMultiple }) : <span className="text-muted-foreground">{c.track.notDocumented}</span>}</Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
         )}
       </Section>
 
@@ -339,32 +339,32 @@ export default async function SyndicationPage({ params, searchParams }: { params
           const rows = decided.filter((item) => item.group === group);
           if (rows.length === 0) return null;
           return (
-            <table key={group} className="w-full text-left">
-              <thead className="text-xs text-muted-foreground">
-                <tr>
-                  <th className="py-1">{group === 'TERM' ? c.terms.term : c.terms.claim}</th>
-                  <th className="py-1">{c.terms.figure}</th>
-                  <th className="py-1">{c.terms.where}</th>
-                  <th className="py-1">{c.terms.status}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable label={group === 'TERM' ? c.terms.term : c.terms.claim} key={group}>
+              <THead>
+                <Tr>
+                  <Th>{group === 'TERM' ? c.terms.term : c.terms.claim}</Th>
+                  <Th>{c.terms.figure}</Th>
+                  <Th>{c.terms.where}</Th>
+                  <Th>{c.terms.status}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {rows.map((item) => (
-                  <tr key={item.id} className="border-t border-border align-top">
-                    <td className="py-1">
+                  <Tr key={item.id}>
+                    <Td>
                       {item.kindLabel}
                       {item.label ? `: ${item.label}` : ''}
-                    </td>
-                    <td className="py-1">{figure(item, t)}</td>
-                    <td className="py-1">{source(item)}</td>
-                    <td className="py-1">
+                    </Td>
+                    <Td>{figure(item, t)}</Td>
+                    <Td>{source(item)}</Td>
+                    <Td>
                       {item.status === 'REJECTED' ? <Badge variant="neutral">{c.terms.rejected}</Badge> : item.check ? <Badge variant={CLAIM_TONE[item.check.status]}>{c.statuses[item.check.status]}</Badge> : <Badge variant="calculation">{c.terms.confirmed}</Badge>}
                       {item.check && item.status !== 'REJECTED' ? <div className="text-xs text-muted-foreground">{item.check.rationale}</div> : null}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           );
         })}
       </Section>

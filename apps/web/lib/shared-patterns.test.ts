@@ -1,12 +1,10 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import baseline from './shared-patterns-baseline.json';
 
 /**
  * The shared table, notice, chips, empty state and type scale (T-213f, review items 20–23; docs/ui-patterns.md).
- * The operator console is built on them entirely. Other screens move over slice by slice (T-213f2): a file in the
- * baseline may still draw its own table or amber box, the list may only shrink, and no new file may join it.
+ * Every screen is built on them (T-213f2 moved the last ones): no screen draws a table or amber box of its own.
  */
 const ROOT = join(__dirname, '..');
 
@@ -26,21 +24,12 @@ const BELOW_SCALE = /text-\[\d+(?:\.\d+)?(?:px|rem)\]/;
 const sources = files(join(ROOT, 'app')).map((file) => ({ path: relative(ROOT, file), text: readFileSync(file, 'utf8') }));
 
 describe('shared table, notice, chips and type scale', () => {
-  it('the operator console draws no table, amber box or chip of its own', () => {
-    const own = sources.filter((source) => source.path.startsWith('app/admin/') && (OWN_TABLE.test(source.text) || OWN_NOTICE.test(source.text) || OWN_CHIP.test(source.text)));
-    expect(own.map((source) => source.path), 'Use DataTable, Notice and SectionChips (@pactlab/ui)').toEqual([]);
+  it('no screen draws its own table', () => {
+    expect(sources.filter((source) => OWN_TABLE.test(source.text)).map((source) => source.path), 'Build it from DataTable (@pactlab/ui)').toEqual([]);
   });
 
-  it('no new screen draws its own table; the list of screens still to move only shrinks', () => {
-    const own = sources.filter((source) => OWN_TABLE.test(source.text)).map((source) => source.path).sort();
-    expect(own.filter((path) => !baseline.tables.includes(path)), 'Build it from DataTable (@pactlab/ui)').toEqual([]);
-    expect(baseline.tables.filter((path) => !own.includes(path)), 'Moved to DataTable: take it off shared-patterns-baseline.json').toEqual([]);
-  });
-
-  it('no new screen draws its own amber box; the list only shrinks', () => {
-    const own = sources.filter((source) => OWN_NOTICE.test(source.text)).map((source) => source.path).sort();
-    expect(own.filter((path) => !baseline.notices.includes(path)), 'Use Notice (@pactlab/ui)').toEqual([]);
-    expect(baseline.notices.filter((path) => !own.includes(path)), 'Moved to Notice: take it off shared-patterns-baseline.json').toEqual([]);
+  it('no screen draws its own amber box', () => {
+    expect(sources.filter((source) => OWN_NOTICE.test(source.text)).map((source) => source.path), 'Use Notice (@pactlab/ui)').toEqual([]);
   });
 
   it('section chips are only ever the shared SectionChips', () => {

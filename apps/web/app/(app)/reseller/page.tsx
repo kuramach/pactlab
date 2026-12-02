@@ -1,5 +1,5 @@
 import type { CertificationView, Page, ResellerCustomerView, ResellerLedgerLineView, ResellerPayoutView, ResellerPortalView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, PageHeader, ProviderButton } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, PageHeader, ProviderButton, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import { getI18n } from '../../../lib/i18n/server';
 import { keepParams, Pager, pageApiQuery, pagerLinks, readPage } from '../../_components/pager';
 import { CopyButton } from '../_lib/copy-button';
@@ -155,7 +155,7 @@ export default async function ResellerPortal({ searchParams }: { searchParams: P
                 </li>
               ))}
             </ul>
-          ) : <p>{words.payouts.none}</p>}
+          ) : <EmptyState title={words.payouts.none} description={words.payouts.noneNote} />}
         </CardContent>
       </Card>
 
@@ -186,20 +186,20 @@ export default async function ResellerPortal({ searchParams }: { searchParams: P
           <CardHeader><CardTitle>{t.fill(words.statement.title, { period: statement.data.period })}</CardTitle></CardHeader>
           <CardContent className="overflow-x-auto text-sm">
             {statement.data.lines.length === 0 ? <p>{words.statement.empty}</p> : (
-              <table className="w-full text-left">
-                <thead><tr><th>{words.statement.customer}</th><th>{words.statement.charge}</th><th>{words.statement.rate}</th><th>{words.statement.amount}</th><th>{words.statement.state}</th></tr></thead>
-                <tbody>
+              <DataTable label={t.fill(words.statement.title, { period: statement.data.period })}>
+                <THead><Tr><Th>{words.statement.customer}</Th><Th>{words.statement.charge}</Th><Th>{words.statement.rate}</Th><Th>{words.statement.amount}</Th><Th>{words.statement.state}</Th></Tr></THead>
+                <TBody>
                   {statement.data.lines.map((line) => (
-                    <tr key={line.id} className="border-t border-border">
-                      <td>{line.customer} · {words.statement.kinds[line.kind]}</td>
-                      <td>{line.charge ? money(line.charge.amount, line.charge.currency) : ''}</td>
-                      <td>{line.rate}%</td>
-                      <td>{money(line.amount.amount, line.amount.currency)}</td>
-                      <td>{words.statement.states[line.state]}</td>
-                    </tr>
+                    <Tr key={line.id}>
+                      <Td>{line.customer} · {words.statement.kinds[line.kind]}</Td>
+                      <Td>{line.charge ? money(line.charge.amount, line.charge.currency) : ''}</Td>
+                      <Td>{line.rate}%</Td>
+                      <Td>{money(line.amount.amount, line.amount.currency)}</Td>
+                      <Td>{words.statement.states[line.state]}</Td>
+                    </Tr>
                   ))}
-                </tbody>
-              </table>
+                </TBody>
+              </DataTable>
             )}
           </CardContent>
         </Card>

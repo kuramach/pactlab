@@ -1,4 +1,4 @@
-import { Badge, buttonVariants, Card, EmptyState, Glossed, PageHeader } from '@pactlab/ui';
+import { Badge, buttonVariants, Card, EmptyState, Glossed, PageHeader, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import Link from 'next/link';
 import { apiGet } from '../deals/_lib/api';
 import { ApiState } from '../deals/_lib/states';
@@ -63,28 +63,28 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       ) : (
         <>
           <Card className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border bg-muted text-xs uppercase tracking-wide text-muted-foreground">
-                <tr>
-                  <th scope="col" className="whitespace-nowrap px-4 py-3 font-medium">{c.columns.when}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{c.columns.who}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{c.columns.what}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{c.columns.deal}</th>
-                  <th scope="col" className="px-4 py-3 font-medium">{c.columns.outcome}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
+            <DataTable label={c.title}>
+              <THead>
+                <Tr>
+                  <Th className="whitespace-nowrap">{c.columns.when}</Th>
+                  <Th>{c.columns.who}</Th>
+                  <Th>{c.columns.what}</Th>
+                  <Th>{c.columns.deal}</Th>
+                  <Th>{c.columns.outcome}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {result.data.items.map((item) => (
-                  <tr key={item.id} className="align-top">
-                    <td className="whitespace-nowrap px-4 py-3 text-muted-foreground" data-numeric>
+                  <Tr key={item.id}>
+                    <Td className="whitespace-nowrap text-muted-foreground" data-numeric>
                       {when.format(new Date(item.occurredAt))}
-                    </td>
-                    <td className="px-4 py-3">{item.actorName ?? c.system}</td>
-                    <td className="px-4 py-3">
+                    </Td>
+                    <Td>{item.actorName ?? c.system}</Td>
+                    <Td>
                       <span className="block">{describeAction(item.action)}</span>
                       <span className="font-mono text-xs text-muted-foreground">{item.action}</span>
-                    </td>
-                    <td className="px-4 py-3">
+                    </Td>
+                    <Td>
                       {item.dealId && item.dealName ? (
                         <Link href={`/deals/${item.dealId}`} className="text-indigo-ink hover:underline">
                           {item.dealName}
@@ -92,14 +92,14 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                       ) : (
                         <span className="text-muted-foreground">{c.organization}</span>
                       )}
-                    </td>
-                    <td className="px-4 py-3">
+                    </Td>
+                    <Td>
                       <Badge variant={OUTCOME_VARIANT[item.outcome] ?? 'neutral'}>{(c.outcomes as Record<string, string>)[item.outcome] ?? item.outcome.toLowerCase()}</Badge>
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           </Card>
           <div className="flex justify-between text-sm">
             {cursor ? (

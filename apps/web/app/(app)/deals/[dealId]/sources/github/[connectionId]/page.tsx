@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getI18n } from '../../../../../../../lib/i18n/server';
@@ -109,38 +109,37 @@ export default async function RepositoriesPage({
             <p className="text-sm text-muted-foreground">{r.empty}</p>
           ) : (
             <div className="overflow-x-auto rounded-md border border-border">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
-                  <tr>
-                    <th className="px-3 py-2">{r.columns.repository}</th>
-                    <th className="px-3 py-2">{r.columns.state}</th>
-                    <th className="px-3 py-2">{r.columns.lastSync}</th>
-                    <th className="px-3 py-2 text-right">{r.columns.records}</th>
-                    <th className="px-3 py-2">{r.columns.issues}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
+              <DataTable footer={<Pager label={r.pagerLabel} base={base} links={pagerLinks({ ...result.data.repositories, itemCount: result.data.repositories.items.length }, at, keepParams(search), '', t)} t={t} />} label={t.fill(r.title, { owner: result.data.owner })}>
+                <THead>
+                  <Tr>
+                    <Th>{r.columns.repository}</Th>
+                    <Th>{r.columns.state}</Th>
+                    <Th>{r.columns.lastSync}</Th>
+                    <Th numeric>{r.columns.records}</Th>
+                    <Th>{r.columns.issues}</Th>
+                  </Tr>
+                </THead>
+                <TBody>
                   {result.data.repositories.items.map((entry) => (
-                    <tr key={entry.connectionId}>
-                      <td className="px-3 py-2 font-mono">{entry.repository}</td>
-                      <td className="px-3 py-2">
+                    <Tr key={entry.connectionId}>
+                      <Td className="font-mono">{entry.repository}</Td>
+                      <Td>
                         <Badge variant={STATE_VARIANT[entry.state]}>{r.states[entry.state]}</Badge>
-                      </td>
-                      <td className="px-3 py-2 text-muted-foreground">{entry.lastRun?.completedAt ? t.dateTime(entry.lastRun.completedAt) : '—'}</td>
-                      <td className="px-3 py-2 text-right font-mono" data-numeric>
+                      </Td>
+                      <Td className="text-muted-foreground">{entry.lastRun?.completedAt ? t.dateTime(entry.lastRun.completedAt) : '—'}</Td>
+                      <Td numeric className="font-mono">
                         {entry.lastRun ? t.number(entry.lastRun.recordsSeen) : '—'}
-                      </td>
-                      <td className="px-3 py-2 text-muted-foreground">
+                      </Td>
+                      <Td className="text-muted-foreground">
                         {entry.state === 'FAILED' ? <p>{failureHint(entry.lastRun?.errorClass ?? null)}</p> : null}
                         {entry.issues.map((issue) => (
                           <p key={`${issue.code}:${issue.detail}`}>{issue.detail}</p>
                         ))}
-                      </td>
-                    </tr>
+                      </Td>
+                    </Tr>
                   ))}
-                </tbody>
-              </table>
-              <Pager label={r.pagerLabel} base={base} links={pagerLinks({ ...result.data.repositories, itemCount: result.data.repositories.items.length }, at, keepParams(search), '', t)} t={t} />
+                </TBody>
+              </DataTable>
             </div>
           )}
         </>

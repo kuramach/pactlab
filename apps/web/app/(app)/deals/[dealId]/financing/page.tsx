@@ -1,5 +1,5 @@
 import type { FinancingPlanView, FinancingView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, FileDrop, DateField } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, FileDrop, DateField, DataTable, THead, Tr, Th, TBody, Td, Notice } from '@pactlab/ui';
 import type { I18n } from '../../../../../lib/i18n';
 import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet } from '../../_lib/api';
@@ -166,7 +166,7 @@ function Escrow({ dealId, plan, side, canEdit, currency, t }: { dealId: string; 
               </dd>
             </div>
           ) : null}
-          {escrow.dispute ? <p role="note" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-1.5 text-amber-950 sm:col-span-2">{t.fill(c.disputed, { note: escrow.dispute.note })}</p> : null}
+          {escrow.dispute ? <Notice tone="warning" className="sm:col-span-2">{t.fill(c.disputed, { note: escrow.dispute.note })}</Notice> : null}
         </dl>
       ) : (
         <p className="text-muted-foreground">{side === 'SELLER' ? c.noneSeller : c.none}</p>
@@ -257,18 +257,18 @@ export default async function FinancingPage({ params, searchParams }: { params: 
             <CardDescription>{c.page.biddersDescription}</CardDescription>
           </CardHeader>
           <CardContent>
-            <table className="w-full text-left text-sm">
-              <thead className="text-xs uppercase text-muted-foreground"><tr><th className="py-2 pr-4">{c.page.bidder}</th><th className="py-2 pr-4">{c.page.posture}</th><th className="py-2">{c.page.coverage}</th></tr></thead>
-              <tbody className="divide-y divide-border">
+            <DataTable label={c.page.biddersTitle}>
+              <THead><Tr><Th>{c.page.bidder}</Th><Th>{c.page.posture}</Th><Th>{c.page.coverage}</Th></Tr></THead>
+              <TBody>
                 {plans.map((plan) => (
-                  <tr key={plan.bidId ?? 'plan'}>
-                    <td className="py-2 pr-4 font-medium">{plan.firmName}</td>
-                    <td className="py-2 pr-4"><FinancingPosture posture={plan.posture} compact /></td>
-                    <td className="py-2">{plan.posture.coverage.against ? t.fill(c.page.coverageOf, { total: money(plan.posture.coverage.total, plan.posture.coverage.currency), price: money(plan.posture.coverage.against.price, plan.posture.coverage.currency) }) : '—'}</td>
-                  </tr>
+                  <Tr key={plan.bidId ?? 'plan'}>
+                    <Td className="font-medium">{plan.firmName}</Td>
+                    <Td><FinancingPosture posture={plan.posture} compact /></Td>
+                    <Td>{plan.posture.coverage.against ? t.fill(c.page.coverageOf, { total: money(plan.posture.coverage.total, plan.posture.coverage.currency), price: money(plan.posture.coverage.against.price, plan.posture.coverage.currency) }) : '—'}</Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           </CardContent>
         </Card>
       ) : null}
@@ -317,11 +317,11 @@ export default async function FinancingPage({ params, searchParams }: { params: 
               </>
             )}
             <section aria-label={c.documents.title} className="flex flex-col gap-2">
-              <h3 className="text-sm font-bold text-foreground">{c.documents.title}</h3>
+              <h3 className="text-body font-semibold">{c.documents.title}</h3>
               <Documents dealId={dealId} plan={plan} side={side} canEdit={canEdit} t={t} />
             </section>
             <section aria-label={c.escrow.title} className="flex flex-col gap-2">
-              <h3 className="text-sm font-bold text-foreground">{c.escrow.title}</h3>
+              <h3 className="text-body font-semibold">{c.escrow.title}</h3>
               <Escrow dealId={dealId} plan={plan} side={side} canEdit={canEdit} currency={currency} t={t} />
             </section>
           </CardContent>

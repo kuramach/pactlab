@@ -1,5 +1,5 @@
 import type { FinancingPlanView, FinancingPostureView, TrancheKindView, TrancheStatusView } from '@pactlab/contracts';
-import { Badge } from '@pactlab/ui';
+import { Badge, DataTable, THead, Tr, Th, TBody, Td, Notice } from '@pactlab/ui';
 import { formatAmount } from '@pactlab/domain';
 import { EN, type I18n } from '../../../../lib/i18n';
 
@@ -64,9 +64,9 @@ export function FinancingPosture({ posture, compact = false, t = EN }: { posture
       ) : null}
       {!compact
         ? posture.blockers.map((blocker) => (
-            <p key={blocker} role="note" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-1.5 text-sm text-amber-950">
+            <Notice key={blocker} tone="warning">
               {blocker}
-            </p>
+            </Notice>
           ))
         : null}
     </div>
@@ -78,30 +78,30 @@ export function TrancheTable({ plan, t = EN }: { plan: FinancingPlanView; t?: I1
   const c = t.m.dealsHub.financing;
   if (plan.tranches.length === 0) return <p className="text-sm text-muted-foreground">{c.none}</p>;
   return (
-    <table className="w-full text-left text-sm">
-      <thead className="text-xs uppercase text-muted-foreground">
-        <tr>
-          <th className="py-2 pr-4">{c.source}</th>
-          <th className="py-2 pr-4 text-right">{c.amount}</th>
-          <th className="py-2 pr-4">{c.status}</th>
-          <th className="py-2">{c.backing}</th>
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-border">
+    <DataTable label={c.sourcesAria}>
+      <THead>
+        <Tr>
+          <Th>{c.source}</Th>
+          <Th numeric>{c.amount}</Th>
+          <Th>{c.status}</Th>
+          <Th>{c.backing}</Th>
+        </Tr>
+      </THead>
+      <TBody>
         {plan.tranches.map((tranche) => (
-          <tr key={tranche.id}>
-            <td className="py-2 pr-4 font-medium">
+          <Tr key={tranche.id}>
+            <Td className="font-medium">
               {TRANCHE_KIND_LABELS[tranche.kind]}
               {tranche.label ? <span className="block text-xs font-normal text-muted-foreground">{tranche.label}</span> : null}
-            </td>
-            <td className="py-2 pr-4 text-right tabular-nums">{t.amount(tranche.amount, tranche.currency, { fraction: 'minor' })}</td>
-            <td className="py-2 pr-4">{TRANCHE_STATUS_LABELS[tranche.status]}</td>
-            <td className="py-2">
+            </Td>
+            <Td numeric>{t.amount(tranche.amount, tranche.currency, { fraction: 'minor' })}</Td>
+            <Td>{TRANCHE_STATUS_LABELS[tranche.status]}</Td>
+            <Td>
               {tranche.documented ? <Badge variant="reviewed">{c.documented}</Badge> : tranche.needsDocument ? <Badge variant="draft">{c.attestedNoDocument}</Badge> : <span className="text-muted-foreground">{c.attested}</span>}
-            </td>
-          </tr>
+            </Td>
+          </Tr>
         ))}
-      </tbody>
-    </table>
+      </TBody>
+    </DataTable>
   );
 }

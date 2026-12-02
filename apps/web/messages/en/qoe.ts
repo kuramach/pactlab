@@ -54,7 +54,8 @@ export const qoe = {
   register: {
     title: 'Add-back register',
     intro: 'What the seller claims (said) and what the evidence supports (observed) stay in separate columns. Unverified add-backs are excluded unless a reviewer includes one, with a reason.',
-    none: 'No add-backs claimed yet.',
+    none: 'No add-backs claimed yet',
+    noneNote: 'Each add-back the seller claims is listed here beside what the evidence supports.',
     oneOff: 'one-off',
     recurring: 'recurring',
     meta: '{period} · {recurrence} · claimed {claimed}',

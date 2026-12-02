@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, Notice } from '@pactlab/ui';
 import type { Page } from '@pactlab/contracts';
 import Link from 'next/link';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../../../_components/pager';
@@ -60,7 +60,7 @@ export default async function SuggestionsPage({ params, searchParams }: { params
 
       {decided.length > 0 ? (
         <section className="flex flex-col gap-2" aria-label={c.decided}>
-          <h3 className="text-sm font-semibold">{c.decided}</h3>
+          <h3 className="text-body font-semibold">{c.decided}</h3>
           <ul className="divide-y divide-border rounded-lg border border-border">
             {decided.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
@@ -115,9 +115,7 @@ function Suggestion({ dealId, item, t }: { dealId: string; item: SuggestionView;
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
         {item.problem ? (
-          <p role="status" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">
-            {item.problem}
-          </p>
+          <Notice tone="warning">{item.problem}</Notice>
         ) : null}
         {detail?.kind === 'TERM' ? (
           <p>

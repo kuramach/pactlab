@@ -1,5 +1,6 @@
 import type { I18n } from '../../../../lib/i18n';
 import type { DealListItem } from './api';
+import { Notice } from '@pactlab/ui';
 
 /**
  * A pact past its live period (T-087b) is read-only: reads and exports work, every change is refused by
@@ -9,8 +10,10 @@ export function LivePeriodBanner({ deal, t }: { deal: Pick<DealListItem, 'liveUn
   if (!deal.readOnly) return null;
   const words = t.m.notices.livePeriod;
   return (
-    <aside aria-label={words.label} className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
-      <span className="font-semibold">{deal.liveUntil ? t.fill(words.title, { date: t.date(deal.liveUntil) }) : words.label}</span> {words.body}
+    <aside aria-label={words.label}>
+      <Notice tone="warning" title={deal.liveUntil ? t.fill(words.title, { date: t.date(deal.liveUntil) }) : words.label}>
+        {words.body}
+      </Notice>
     </aside>
   );
 }

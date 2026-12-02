@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, type SectionAccent } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, type SectionAccent, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { I18n } from '../../../../../lib/i18n';
@@ -108,38 +108,37 @@ export default async function PharmaPage({ params, searchParams }: { params: Pro
           <p className="text-muted-foreground">{c.claims.none}</p>
         ) : (
           <>
-            <table className="w-full text-left">
-              <caption className="sr-only">{c.claims.caption}</caption>
-              <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th scope="col">{c.claims.claim}</th>
-                  <th scope="col">{c.claims.status}</th>
-                  <th scope="col">{c.claims.evidence}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable label={c.claims.caption}>
+              <THead>
+                <Tr>
+                  <Th>{c.claims.claim}</Th>
+                  <Th>{c.claims.status}</Th>
+                  <Th>{c.claims.evidence}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {claims.items.map((claim) => (
-                  <tr key={`${claim.programme}:${claim.aspect}`} className="border-t border-border align-top">
-                    <td>
+                  <Tr key={`${claim.programme}:${claim.aspect}`}>
+                    <Td>
                       <span className="text-xs text-muted-foreground">{claims.aspects[claim.aspect]}</span>
                       <br />
                       {claim.statement}
-                    </td>
-                    <td>
+                    </Td>
+                    <Td>
                       <Badge variant={STATUS_BADGE[claim.status]}>{c.statuses[claim.status]}</Badge>
-                    </td>
-                    <td>
+                    </Td>
+                    <Td>
                       {claim.rationale}
                       {claim.sources.filter((source): source is Source => source !== null).map((source) => (
                         <span key={`${source.documentId}:${source.pageNumber}:${source.quote}`} className="block text-xs">
                           <Slots text={c.quoted} slots={{ quote: source.quote, source: cite(source) }} />
                         </span>
                       ))}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             <p className="text-xs text-muted-foreground">
               {t.fill(c.claims.footer, { programmes: t.plural(claims.programmes, c.claims.programmes), records: t.plural(claims.registeredTrials, c.claims.records), hint: claims.registeredTrials === 0 ? c.claims.importHint : '' })}
             </p>
@@ -168,31 +167,30 @@ export default async function PharmaPage({ params, searchParams }: { params: Pro
                 c.patents.noHold
               )}
             </p>
-            <table className="w-full text-left">
-              <caption className="sr-only">{c.patents.caption}</caption>
-              <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th scope="col">{c.patents.product}</th>
-                  <th scope="col">{c.patents.firstEnds}</th>
-                  <th scope="col" className="text-right">{c.patents.monthsAfter}</th>
-                  <th scope="col" className="text-right">{c.patents.revenue}</th>
-                  <th scope="col">{c.patents.againstHold}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable label={c.patents.caption}>
+              <THead>
+                <Tr>
+                  <Th>{c.patents.product}</Th>
+                  <Th>{c.patents.firstEnds}</Th>
+                  <Th numeric>{c.patents.monthsAfter}</Th>
+                  <Th numeric>{c.patents.revenue}</Th>
+                  <Th>{c.patents.againstHold}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {patents.cliffs.map((cliff) => (
-                  <tr key={cliff.product} className="border-t border-border">
-                    <td>{cliff.product}</td>
-                    <td>
+                  <Tr key={cliff.product}>
+                    <Td>{cliff.product}</Td>
+                    <Td>
                       {cliff.cliff ?? '—'} {cliff.jurisdiction ? t.fill(c.patents.cliffWhere, { jurisdiction: cliff.jurisdiction, basis: cliff.coreBasis ? c.patents.coreBasis : c.patents.latestListed }) : ''}
-                    </td>
-                    <td className="text-right" data-numeric>{cliff.monthsAfterClosing ?? '—'}</td>
-                    <td className="text-right" data-numeric>{cliff.revenue ? money(cliff.revenue.annual, cliff.revenue.currency) : '—'}</td>
-                    <td>{cliff.state === 'IN_HOLD' ? <Badge variant="danger">{c.patents.states[cliff.state]}</Badge> : c.patents.states[cliff.state]}</td>
-                  </tr>
+                    </Td>
+                    <Td numeric>{cliff.monthsAfterClosing ?? '—'}</Td>
+                    <Td numeric>{cliff.revenue ? money(cliff.revenue.annual, cliff.revenue.currency) : '—'}</Td>
+                    <Td>{cliff.state === 'IN_HOLD' ? <Badge variant="danger">{c.patents.states[cliff.state]}</Badge> : c.patents.states[cliff.state]}</Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             <ul className="flex flex-col gap-1 text-xs">
               {patents.estate.map((entry) => (
                 <li key={`${entry.family}:${entry.jurisdiction}`}>
@@ -229,18 +227,17 @@ export default async function PharmaPage({ params, searchParams }: { params: Pro
         ) : (
           <>
             {!obligations.modelImported ? <p className="text-muted-foreground">{c.obligations.noModel}</p> : null}
-            <table className="w-full text-left">
-              <caption className="sr-only">{c.obligations.caption}</caption>
-              <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th scope="col">{c.obligations.stated}</th>
-                  <th scope="col">{c.obligations.model}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable label={c.obligations.caption}>
+              <THead>
+                <Tr>
+                  <Th>{c.obligations.stated}</Th>
+                  <Th>{c.obligations.model}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {obligations.checks.map((check) => (
-                  <tr key={`${check.kind}:${check.payee}:${check.trigger ?? ''}:${check.amount ?? check.rate ?? ''}`} className="border-t border-border align-top">
-                    <td>
+                  <Tr key={`${check.kind}:${check.payee}:${check.trigger ?? ''}:${check.amount ?? check.rate ?? ''}`}>
+                    <Td>
                       <Slots
                         text={c.obligations.line}
                         slots={{
@@ -256,16 +253,16 @@ export default async function PharmaPage({ params, searchParams }: { params: Pro
                       {check.source ? <span className="block text-xs">
                           <Slots text={c.quoted} slots={{ quote: check.source.quote, source: cite(check.source) }} />
                         </span> : null}
-                    </td>
-                    <td>
+                    </Td>
+                    <Td>
                       {check.state === null ? '—' : check.state === 'IN_MODEL' ? <Badge variant="evidence">{c.obligations.states.IN_MODEL}</Badge> : <Badge variant="danger">{c.obligations.states[check.state]}</Badge>}
                       {check.model ? <span className="block text-xs">{check.model.obligationId}: {check.kind === 'royalty' ? percentOf(check.model.rate, 2) : money(check.model.amount)}</span> : null}
                       {check.gap ? <span className="block text-xs">{t.fill(c.obligations.gap, { amount: money(check.gap, check.currency) })}</span> : null}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             {obligations.unmatched.length > 0 ? (
               <p className="text-xs text-muted-foreground">
                 {t.fill(c.obligations.unmatched, { list: obligations.unmatched.map((row) => t.fill(c.obligations.unmatchedItem, { id: row.obligationId, counterparty: row.counterparty, kind: row.kind })).join('; ') })}

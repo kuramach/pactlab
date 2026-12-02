@@ -120,6 +120,7 @@ export const documents: Localized<typeof source> = {
     note: 'Avec l’IA activée, Pactlab lit chaque fichier à son arrivée et le classe : les contrats passent à l’extraction, les exports à leur import, les bilans au lecteur dette et trésorerie. En cas de doute, elle vous demande. Les documents RH, de rémunération et de performance ne sont jamais envoyés à un modèle.',
   },
   library: {
+    tableAria: 'Documents de ce pacte',
     malware: {
       checking: 'Recherche de logiciels malveillants…',
       slow: 'Cela prend plus de temps que d’habitude. Aucun fichier n’est conservé sans verdict : il sera prêt, ou refusé, d’ici 10 minutes. Actualisez la page pour voir.',

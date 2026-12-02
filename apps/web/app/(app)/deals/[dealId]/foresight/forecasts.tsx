@@ -1,5 +1,5 @@
 import type { ForesightForecastsView, ForesightMetricView } from '@pactlab/contracts';
-import { AiBadge, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, HumanMark, Notice } from '@pactlab/ui';
+import { AiBadge, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, HumanMark, Notice, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import { LineChart } from '../../../_lib/charts';
 import { formatMoney } from '../../../metrics/_lib/format';
 import { EN, type I18n } from '../../../../../lib/i18n';
@@ -244,35 +244,35 @@ export function ForecastsSection({ dealId, forecasts, canEdit, aiEnabled = true,
                 { name: c.yours, values: outcomes.user.path.map((point) => point.value) },
               ]}
             />
-            <table className="w-full text-left text-sm" aria-label={c.tableAria} data-numeric>
-              <thead className="text-xs uppercase text-muted-foreground">
-                <tr>
-                  <th className="py-1 pr-3">{c.set}</th>
+            <DataTable label={c.tableAria}>
+              <THead>
+                <Tr>
+                  <Th>{c.set}</Th>
                   {outcomes.reference.path.slice(1).map((point) => (
-                    <th key={point.year} className="py-1 pr-3">
+                    <Th key={point.year} numeric>
                       {point.calendarYear}
-                    </th>
+                    </Th>
                   ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
+                </Tr>
+              </THead>
+              <TBody>
                 {[
                   { name: c.publishedAi, set: outcomes.reference },
                   { name: c.yours, set: outcomes.user },
                 ].map((row) => (
-                  <tr key={row.name}>
-                    <th scope="row" className="py-1.5 pr-3 font-medium">
+                  <Tr key={row.name}>
+                    <Th scope="row">
                       {row.name}
-                    </th>
+                    </Th>
                     {row.set.path.slice(1).map((point) => (
-                      <td key={point.year} className={cell}>
+                      <Td key={point.year} numeric className="font-mono">
                         {formatMoney({ amount: point.value, currency })}
-                      </td>
+                      </Td>
                     ))}
-                  </tr>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             <div className="grid gap-4 text-xs sm:grid-cols-2">
               {[
                 { name: c.publishedAi, set: outcomes.reference },

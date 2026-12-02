@@ -1,6 +1,6 @@
 import type { Page } from '@pactlab/contracts';
 import { ENERGY_ITEM_KINDS, ENERGY_ITEM_REGISTRY, type EnergyItemKind, formatAmount } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { I18n } from '../../../../../lib/i18n';
@@ -166,27 +166,26 @@ export default async function EnergyPage({ params, searchParams }: { params: Pro
             <Badge variant="danger">{c.reserves.noReport}</Badge> {c.reserves.noReportBody}
           </p>
         ) : null}
-        <table className="w-full text-left">
-          <caption className="sr-only">{c.reserves.caption}</caption>
-          <thead>
-            <tr className="text-xs text-muted-foreground">
-              <th scope="col">{c.reserves.category}</th>
-              <th scope="col" className="text-right">{c.reserves.net}</th>
-              <th scope="col" className="text-right">{c.reserves.discounted}</th>
-            </tr>
-          </thead>
-          <tbody>
+        <DataTable label={c.reserves.caption}>
+          <THead>
+            <Tr>
+              <Th>{c.reserves.category}</Th>
+              <Th numeric>{c.reserves.net}</Th>
+              <Th numeric>{c.reserves.discounted}</Th>
+            </Tr>
+          </THead>
+          <TBody>
             {view.reserves.categories.map((category) => (
-              <tr key={category.category} className="border-t border-border">
-                <td>
+              <Tr key={category.category}>
+                <Td>
                   {category.category} <span className="text-xs text-muted-foreground">{category.label}</span>
-                </td>
-                <td className="text-right" data-numeric>{category.volume === null ? c.reserves.notConfirmed : t.fill(c.units.mboe, { value: grouped(category.volume) })}</td>
-                <td className="text-right" data-numeric>{category.value === null ? c.reserves.notConfirmed : money(category.value)}</td>
-              </tr>
+                </Td>
+                <Td numeric>{category.volume === null ? c.reserves.notConfirmed : t.fill(c.units.mboe, { value: grouped(category.volume) })}</Td>
+                <Td numeric>{category.value === null ? c.reserves.notConfirmed : money(category.value)}</Td>
+              </Tr>
             ))}
-          </tbody>
-        </table>
+          </TBody>
+        </DataTable>
         <p>
           <Slots
             text={c.reserves.decline}
@@ -203,33 +202,32 @@ export default async function EnergyPage({ params, searchParams }: { params: Pro
       <Section title={c.liabilities.title}>
         {view.liabilities.lines.length === 0 ? <p className="text-muted-foreground">{c.liabilities.none}</p> : null}
         {view.liabilities.lines.length ? (
-          <table className="w-full text-left">
-            <caption className="sr-only">{c.liabilities.caption}</caption>
-            <thead>
-              <tr className="text-xs text-muted-foreground">
-                <th scope="col">{c.liabilities.obligation}</th>
-                <th scope="col" className="text-right">{c.liabilities.estimate}</th>
-                <th scope="col" className="text-right">{c.liabilities.booked}</th>
-                <th scope="col" className="text-right">{c.liabilities.gap}</th>
-                <th scope="col">{c.liabilities.status}</th>
-                <th scope="col">{c.liabilities.source}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <DataTable label={c.liabilities.caption}>
+            <THead>
+              <Tr>
+                <Th>{c.liabilities.obligation}</Th>
+                <Th numeric>{c.liabilities.estimate}</Th>
+                <Th numeric>{c.liabilities.booked}</Th>
+                <Th numeric>{c.liabilities.gap}</Th>
+                <Th>{c.liabilities.status}</Th>
+                <Th>{c.liabilities.source}</Th>
+              </Tr>
+            </THead>
+            <TBody>
               {view.liabilities.lines.map((line) => (
-                <tr key={`${line.kind}:${line.assetId ?? ''}`} className="border-t border-border align-top">
-                  <td>
+                <Tr key={`${line.kind}:${line.assetId ?? ''}`}>
+                  <Td>
                     {line.label} <span className="text-xs text-muted-foreground">{line.assetName ?? c.liabilities.portfolio}</span>
-                  </td>
-                  <td className="text-right" data-numeric>{money(line.estimate)}</td>
-                  <td className="text-right" data-numeric>{money(line.booked)}</td>
-                  <td className="text-right" data-numeric>{money(line.gap)}</td>
-                  <td>{line.status === 'COVERED' ? c.liabilities.statuses.COVERED : <Badge variant="danger">{c.liabilities.statuses[line.status]}</Badge>}</td>
-                  <td className="flex flex-wrap gap-2 text-xs">{line.sources.map(cite)}</td>
-                </tr>
+                  </Td>
+                  <Td numeric>{money(line.estimate)}</Td>
+                  <Td numeric>{money(line.booked)}</Td>
+                  <Td numeric>{money(line.gap)}</Td>
+                  <Td>{line.status === 'COVERED' ? c.liabilities.statuses.COVERED : <Badge variant="danger">{c.liabilities.statuses[line.status]}</Badge>}</Td>
+                  <Td className="flex flex-wrap gap-2">{line.sources.map(cite)}</Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
         ) : null}
         <p className="text-muted-foreground">
           {t.fill(c.liabilities.summary, { booked: money(view.liabilities.bookedTotal), lines: view.register.scheduleLines, unestimated: view.liabilities.bookedOnly.length, margin: percent(view.liabilities.aroMargin) })}
@@ -262,33 +260,33 @@ export default async function EnergyPage({ params, searchParams }: { params: Pro
           />
         </p>
         {view.decimals.errors.length ? (
-          <table className="w-full text-left">
+          <DataTable label={t.fill(c.leases.decimalsCaption, { errors: view.decimals.errors.length, checked: view.decimals.checked })}>
             <caption className="text-left text-xs font-bold uppercase tracking-wide text-muted-foreground">{t.fill(c.leases.decimalsCaption, { errors: view.decimals.errors.length, checked: view.decimals.checked })}</caption>
-            <thead>
-              <tr className="text-xs text-muted-foreground">
-                <th scope="col">{c.leases.interest}</th>
-                <th scope="col" className="text-right">{c.leases.divisionOrder}</th>
-                <th scope="col" className="text-right">{c.leases.leaseChain}</th>
-                <th scope="col">{c.leases.direction}</th>
-                <th scope="col" className="text-right">{c.leases.aYear}</th>
-              </tr>
-            </thead>
-            <tbody>
+            <THead>
+              <Tr>
+                <Th>{c.leases.interest}</Th>
+                <Th numeric>{c.leases.divisionOrder}</Th>
+                <Th numeric>{c.leases.leaseChain}</Th>
+                <Th>{c.leases.direction}</Th>
+                <Th numeric>{c.leases.aYear}</Th>
+              </Tr>
+            </THead>
+            <TBody>
               {view.decimals.errors.map((check) => (
-                <tr key={check.interestId} className="border-t border-border">
-                  <td>
+                <Tr key={check.interestId}>
+                  <Td>
                     {check.name} <span className="text-xs text-muted-foreground">{check.interestId} · {check.leaseId}</span>
-                  </td>
-                  <td className="text-right" data-numeric>{check.stated}</td>
-                  <td className="text-right" data-numeric>{check.computed}</td>
-                  <td>
+                  </Td>
+                  <Td numeric>{check.stated}</Td>
+                  <Td numeric>{check.computed}</Td>
+                  <Td>
                     <Badge variant={check.direction === 'OVERPAID' ? 'danger' : 'draft'}>{check.direction === 'OVERPAID' ? c.leases.overpaid : c.leases.underpaid}</Badge>
-                  </td>
-                  <td className="text-right" data-numeric>{money(check.yearly)}</td>
-                </tr>
+                  </Td>
+                  <Td numeric>{money(check.yearly)}</Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
         ) : (
           <p className="text-muted-foreground">{t.fill(c.leases.allAgree, { checked: view.decimals.checked })}</p>
         )}
@@ -302,23 +300,22 @@ export default async function EnergyPage({ params, searchParams }: { params: Pro
           <p className="text-muted-foreground">{c.register.none}</p>
         ) : (
           <>
-            <table className="w-full text-left">
-              <caption className="sr-only">{c.register.caption}</caption>
-              <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th scope="col">{c.register.asset}</th>
-                  <th scope="col">{c.register.detail}</th>
-                  <th scope="col" className="text-right">{c.register.revenue}</th>
-                  <th scope="col">{c.register.checks}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable footer={<Pager label={c.register.pages} base={base} links={pagerLinks({ ...assets.data, itemCount: assets.data.items.length }, assetsAt, keepParams(search), 'assets')} />} label={c.register.caption}>
+              <THead>
+                <Tr>
+                  <Th>{c.register.asset}</Th>
+                  <Th>{c.register.detail}</Th>
+                  <Th numeric>{c.register.revenue}</Th>
+                  <Th>{c.register.checks}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {assets.data.items.map((asset) => (
-                  <tr key={asset.assetId} className="border-t border-border align-top">
-                    <td>
+                  <Tr key={asset.assetId}>
+                    <Td>
                       {asset.name} <span className="text-xs text-muted-foreground">{asset.assetId}</span>
-                    </td>
-                    <td>
+                    </Td>
+                    <Td>
                       {asset.plant
                         ? t.fill(c.register.plant, {
                             fuel: asset.plant.fuel,
@@ -330,17 +327,16 @@ export default async function EnergyPage({ params, searchParams }: { params: Pro
                         : asset.interest
                           ? t.fill(c.register.interest, { type: asset.interest.type, share: asset.interest.share, leaseId: asset.interest.leaseId, boe: grouped(asset.interest.trailingBoe), decline: percent(asset.interest.decline) })
                           : null}
-                    </td>
-                    <td className="text-right" data-numeric>{money(asset.trailingRevenue)}</td>
-                    <td>
+                    </Td>
+                    <Td numeric>{money(asset.trailingRevenue)}</Td>
+                    <Td>
                       {asset.interest?.decimalOff ? <Badge variant="danger">{t.fill(c.register.decimalOff, { stated: asset.interest.divisionOrderNri ?? '', recomputed: asset.interest.recomputedNri ?? '' })}</Badge> : null}{' '}
                       {asset.interest && asset.interest.heldByProduction === false ? <Badge variant="draft">{t.fill(c.register.notHeld, { until: asset.interest.leaseExpiresOn ? t.fill(c.register.notHeldUntil, { date: asset.interest.leaseExpiresOn }) : '' })}</Badge> : null}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
-            <Pager label={c.register.pages} base={base} links={pagerLinks({ ...assets.data, itemCount: assets.data.items.length }, assetsAt, keepParams(search), 'assets')} />
+              </TBody>
+            </DataTable>
           </>
         )}
       </Section>

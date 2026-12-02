@@ -280,6 +280,7 @@ export const sources: Localized<typeof source> = {
     steers: 'Les instructions n’orientent que la correspondance. Les valeurs sont lues dans les cellules, et les totaux sont toujours vérifiés.',
   },
   mapping: {
+    sampleAria: 'Les premières lignes telles que Pactlab les lit',
     kinds: {
       REVENUE: 'Chiffre d’affaires',
       COGS: 'Coût des ventes',

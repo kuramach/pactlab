@@ -1,7 +1,7 @@
 'use client';
 
 import { COMPARABLE_BATCH_MAX_ROWS, csvCell, type ComparableBatchPreviewView, type ComparableBatchRowView } from '@pactlab/contracts';
-import { Badge, Button, buttonVariants, FileDrop, type FileDropCopy, Notice } from '@pactlab/ui';
+import { Badge, Button, buttonVariants, FileDrop, type FileDropCopy, Notice, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import { useActionState, useState } from 'react';
 import { formatMoney } from '../metrics/_lib/format';
 import type { Messages } from '../../../lib/i18n';
@@ -100,26 +100,26 @@ export function BatchImport({ copy, lang, fileDrop }: { copy: Copy; lang: string
             {preview.missingColumns.length > 0 ? ` ${fill(copy.missing, { columns: preview.missingColumns.join(', ') })}` : ''}
           </p>
           <div className="max-h-[28rem] overflow-auto rounded-lg border border-border">
-            <table className="w-full min-w-[48rem] text-left text-sm">
-              <thead className="sticky top-0 bg-background text-xs uppercase tracking-wide text-slate-text">
-                <tr>
-                  <th className="px-3 py-2 font-bold">{copy.columns.row}</th>
-                  <th className="px-3 py-2 font-bold">{copy.columns.status}</th>
-                  <th className="px-3 py-2 font-bold">{copy.columns.comparable}</th>
-                  <th className="px-3 py-2 text-right font-bold">{copy.columns.ev}</th>
-                  <th className="px-3 py-2 text-right font-bold">{copy.columns.arr}</th>
-                  <th className="px-3 py-2 text-right font-bold">{copy.columns.multiple}</th>
-                  <th className="px-3 py-2 font-bold">{copy.columns.problems}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable className="min-w-[48rem]" label={copy.rows}>
+              <THead>
+                <Tr>
+                  <Th>{copy.columns.row}</Th>
+                  <Th>{copy.columns.status}</Th>
+                  <Th>{copy.columns.comparable}</Th>
+                  <Th numeric>{copy.columns.ev}</Th>
+                  <Th numeric>{copy.columns.arr}</Th>
+                  <Th numeric>{copy.columns.multiple}</Th>
+                  <Th>{copy.columns.problems}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {preview.rows.map((row) => (
-                  <tr key={row.line} className="border-t border-foreground/5 align-top">
-                    <td className="px-3 py-2 font-mono text-xs">{row.line}</td>
-                    <td className="px-3 py-2">
+                  <Tr key={row.line} className="border-foreground/5">
+                    <Td className="font-mono">{row.line}</Td>
+                    <Td>
                       <Badge variant={STATUS[row.status].variant}>{copy.status[STATUS[row.status].key]}</Badge>
-                    </td>
-                    <td className="px-3 py-2">
+                    </Td>
+                    <Td>
                       {row.summary ? (
                         <>
                           <div className="font-semibold">{row.summary.name}</div>
@@ -131,11 +131,11 @@ export function BatchImport({ copy, lang, fileDrop }: { copy: Copy; lang: string
                       ) : (
                         <span className="text-muted-foreground">{Object.values(row.cells).slice(0, 3).filter(Boolean).join(' · ') || '—'}</span>
                       )}
-                    </td>
-                    <td className="px-3 py-2 text-right font-mono">{row.summary ? formatMoney({ amount: row.summary.enterpriseValue, currency: row.summary.currency }) : '—'}</td>
-                    <td className="px-3 py-2 text-right font-mono">{row.summary ? formatMoney({ amount: row.summary.arr, currency: row.summary.currency }) : '—'}</td>
-                    <td className="px-3 py-2 text-right font-mono">{row.summary ? formatMultiple(row.summary.multiple) : '—'}</td>
-                    <td className="px-3 py-2 text-xs">
+                    </Td>
+                    <Td numeric className="font-mono">{row.summary ? formatMoney({ amount: row.summary.enterpriseValue, currency: row.summary.currency }) : '—'}</Td>
+                    <Td numeric className="font-mono">{row.summary ? formatMoney({ amount: row.summary.arr, currency: row.summary.currency }) : '—'}</Td>
+                    <Td numeric className="font-mono">{row.summary ? formatMultiple(row.summary.multiple) : '—'}</Td>
+                    <Td>
                       {row.status === 'PROBLEM' ? (
                         <ul className="flex flex-col gap-0.5">
                           {row.problems.map((problem) => (
@@ -154,11 +154,11 @@ export function BatchImport({ copy, lang, fileDrop }: { copy: Copy; lang: string
                           copy.leftOutDuplicate
                         )
                       ) : null}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           </div>
         </div>
       ) : null}

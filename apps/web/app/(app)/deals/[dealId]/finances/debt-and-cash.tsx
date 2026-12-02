@@ -1,5 +1,5 @@
 import type { BalanceSheetView } from '@pactlab/contracts';
-import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, IconTile } from '@pactlab/ui';
+import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, IconTile, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import { Landmark } from 'lucide-react';
 import Link from 'next/link';
 import { EN, type I18n } from '../../../../../lib/i18n';
@@ -67,51 +67,51 @@ export function DebtAndCashCard({ dealId, view, t = EN }: { dealId: string; view
             )}
             {debt.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-left" aria-label={c.scheduleAria}>
-                  <thead className="text-xs uppercase tracking-wide text-muted-foreground">
-                    <tr>
-                      <th className="py-2 pr-3 font-medium">{c.debt}</th>
-                      <th className="py-2 pr-3 font-medium">{c.lender}</th>
-                      <th className="py-2 pr-3 text-right font-medium">{c.amount}</th>
-                      <th className="py-2 pr-3 font-medium">{c.rate}</th>
-                      <th className="py-2 pr-3 font-medium">{c.maturity}</th>
-                      <th className="py-2 pr-3 font-medium">{c.repayment}</th>
-                      <th className="py-2 font-medium">{c.source}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
+                <DataTable label={c.scheduleAria}>
+                  <THead>
+                    <Tr>
+                      <Th>{c.debt}</Th>
+                      <Th>{c.lender}</Th>
+                      <Th numeric>{c.amount}</Th>
+                      <Th>{c.rate}</Th>
+                      <Th>{c.maturity}</Th>
+                      <Th>{c.repayment}</Th>
+                      <Th>{c.source}</Th>
+                    </Tr>
+                  </THead>
+                  <TBody>
                     {debt.map((item) => {
                       const soon = item.terms.maturityDate !== null && daysBetween(item.asOf, item.terms.maturityDate) <= 365;
                       return (
-                        <tr key={item.id} className="align-top">
-                          <td className="py-2 pr-3">
+                        <Tr key={item.id}>
+                          <Td>
                             <span className="font-medium">{item.label}</span>
                             <span className="block text-xs text-muted-foreground">{CATEGORY_LABELS[item.category]}</span>
                             {item.terms.covenantNote ? <span className="block text-xs text-muted-foreground">{t.fill(c.covenants, { note: item.terms.covenantNote })}</span> : null}
-                          </td>
-                          <td className="py-2 pr-3">{item.terms.lender ?? '—'}</td>
-                          <td className="py-2 pr-3 text-right font-mono">{formatMoney({ amount: item.amount, currency: item.currency })}</td>
-                          <td className="py-2 pr-3">
+                          </Td>
+                          <Td>{item.terms.lender ?? '—'}</Td>
+                          <Td numeric className="font-mono">{formatMoney({ amount: item.amount, currency: item.currency })}</Td>
+                          <Td>
                             {item.terms.interestRate !== null ? percentOf(item.terms.interestRate) : '—'}
                             {item.terms.rateType ? <span className="block text-xs text-muted-foreground">{item.terms.rateType === 'FIXED' ? c.fixed : c.floating}{item.terms.rateReference ? ` · ${item.terms.rateReference}` : ''}</span> : null}
-                          </td>
-                          <td className="py-2 pr-3">
+                          </Td>
+                          <Td>
                             {item.terms.maturityDate ?? '—'}
                             {soon ? <Badge variant="danger" className="ml-2">{c.within12}</Badge> : null}
-                          </td>
-                          <td className="py-2 pr-3">{item.terms.repayment ? REPAYMENT_LABELS[item.terms.repayment] : '—'}</td>
-                          <td className="py-2">
+                          </Td>
+                          <Td>{item.terms.repayment ? REPAYMENT_LABELS[item.terms.repayment] : '—'}</Td>
+                          <Td>
                             <Link href={citationHref(dealId, item.citation)}>
                               <Badge variant={item.citationValid ? 'evidence' : 'danger'}>
                                 {t.fill(c.page, { name: item.citation.documentName ?? c.document, page: item.citation.pageNumber })}
                               </Badge>
                             </Link>
-                          </td>
-                        </tr>
+                          </Td>
+                        </Tr>
                       );
                     })}
-                  </tbody>
-                </table>
+                  </TBody>
+                </DataTable>
               </div>
             ) : null}
           </>

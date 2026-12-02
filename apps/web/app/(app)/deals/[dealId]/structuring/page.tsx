@@ -1,6 +1,6 @@
 import type { Page, StructuringEventView, StructuringStepView, StructuringView } from '@pactlab/contracts';
 import { ADVISOR_CAPACITIES, STRUCTURING_REFERENCES } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, FileDrop, DateField } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, FileDrop, DateField, Notice } from '@pactlab/ui';
 import { Landmark } from 'lucide-react';
 import { getI18n } from '../../../../../lib/i18n/server';
 import type { I18n } from '../../../../../lib/i18n';
@@ -18,12 +18,8 @@ const WINDOW_VARIANT = { OPEN: 'calculation', AT_RISK: 'draft', CLOSED: 'danger'
 const REFERENCE_VARIANT = { SETTLED: 'reviewed', AUTHORITY: 'evidence', PRACTITIONER: 'neutral' } as const;
 
 /** The notice every structuring surface carries (T-122). */
-function Notice({ text }: { text: string }) {
-  return (
-    <p role="note" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-950">
-      {text}
-    </p>
-  );
+function StructuringNotice({ text }: { text: string }) {
+  return <Notice tone="warning">{text}</Notice>;
 }
 
 /** The fields a step's "done" record holds, by the kind of record the step keeps. */
@@ -280,7 +276,7 @@ export default async function StructuringPage({ params, searchParams }: { params
           </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 text-sm">
-          <Notice text={s.notice} />
+          <StructuringNotice text={s.notice} />
           <p>{t.fill(s.header.youAre, { capacity: s.capacities[view.me.capacity] })}</p>
         </CardContent>
       </Card>
@@ -309,7 +305,7 @@ export default async function StructuringPage({ params, searchParams }: { params
               </ul>
             </div>
           ) : null}
-          <Notice text={s.notice} />
+          <StructuringNotice text={s.notice} />
         </CardContent>
       </Card>
 
@@ -319,7 +315,7 @@ export default async function StructuringPage({ params, searchParams }: { params
           <CardDescription>{s.tracks.description}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-6 text-sm">
-          <Notice text={s.notice} />
+          <StructuringNotice text={s.notice} />
           {view.tracks.map((track) => {
             const done = track.steps.filter((step) => step.done).length;
             const confirmed = track.steps.filter((step) => step.done && step.confirmed).length;
@@ -362,7 +358,7 @@ export default async function StructuringPage({ params, searchParams }: { params
         </CardHeader>
         <CardContent className="flex flex-col gap-3 text-sm">
           {view.advisors.length === 0 ? (
-            <p className="text-muted-foreground">{s.advisors.empty}</p>
+            <EmptyState title={s.advisors.empty} description={s.advisors.emptyNote} />
           ) : (
             <ul className="flex flex-col gap-2">
               {view.advisors.map((advisor) => (
@@ -444,7 +440,7 @@ export default async function StructuringPage({ params, searchParams }: { params
               </Button>
             </div>
           </form>
-          <Notice text={s.notice} />
+          <StructuringNotice text={s.notice} />
         </CardContent>
       </Card>
 
@@ -463,7 +459,7 @@ export default async function StructuringPage({ params, searchParams }: { params
           <CardDescription>{s.references.description}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 text-sm">
-          <Notice text={s.notice} />
+          <StructuringNotice text={s.notice} />
           <ul className="flex flex-col gap-2">
             {STRUCTURING_REFERENCES.map((reference) => (
               <li key={reference.key} className="flex flex-wrap items-center gap-2">

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@pactlab/ui';
+import { Button, Notice } from '@pactlab/ui';
 import { unstable_isUnrecognizedActionError } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { Release } from '../../../lib/release';
@@ -14,12 +14,18 @@ export type VersionState = 'current' | 'ready' | 'updated';
 export function VersionNotice({ state, copy, onRefresh }: { state: VersionState; copy: VersionBannerCopy; onRefresh: () => void }) {
   if (state === 'current') return null;
   return (
-    <aside role="status" aria-label={copy.label} className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
-      <span className="font-semibold">{state === 'updated' ? copy.updated : copy.ready}</span>{' '}
-      <Button size="sm" variant="outline" type="button" onClick={onRefresh}>
-        {copy.refresh}
-      </Button>{' '}
-      <span className="text-xs">{copy.note}</span>
+    <aside aria-label={copy.label} className="mb-4">
+      <Notice
+        tone={state === 'updated' ? 'warning' : 'info'}
+        title={state === 'updated' ? copy.updated : copy.ready}
+        action={
+          <Button size="sm" variant="outline" type="button" onClick={onRefresh}>
+            {copy.refresh}
+          </Button>
+        }
+      >
+        {copy.note}
+      </Notice>
     </aside>
   );
 }
