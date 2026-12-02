@@ -181,7 +181,7 @@ function ReviewItem({ file, actions }: { file: FileView; actions: RinseScreenAct
 export function RinseScreen({ name, view, running, destination = { kind: 'FOLDER', signedInAs: null }, actions = {} }: { name: string; view: View; running: boolean; destination?: DestinationChoice; actions?: RinseScreenActions }) {
   const state: FlaskState = running ? 'working' : view.readiness.ready ? 'clean' : 'launch';
   return (
-    <main className="mx-auto max-w-4xl px-10 py-12 font-[Manrope] text-navy">
+    <main className="mx-auto max-w-4xl px-10 py-12 font-sans text-navy">
       <header className="flex items-center gap-6">
         <FlaskMark state={state} size={96} />
         <div>

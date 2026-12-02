@@ -52,6 +52,7 @@ export const bidders: Localized<typeof source> = {
     award: 'Zuschlag an {firm}',
     addToComparison: 'Zum Rundenvergleich hinzufügen',
     decline: 'Ablehnen',
+    declineConfirm: { prompt: '{firm} ablehnen?', note: 'Der Zugang endet sofort; die Unterlagen bleiben erhalten.', confirm: 'Ablehnen', cancel: 'Abbrechen' },
     firmPlaceholder: 'Bietende Firma, z. B. Harbor Capital',
     firmAria: 'Bietende Firma',
     add: 'Bieter hinzufügen',

@@ -32,7 +32,7 @@ export const auth = {
     differentAddress: 'Use a different address or request a new code',
     sso: 'Continue with Auth0 or company SSO',
     or: 'or',
-    stay: 'Stay signed in on this device?',
+    stay: 'Trust this device?',
     stayHint: 'Only on a computer or phone you trust. Your organization may set a shorter limit.',
     trust: {
       '8h': 'No, 8 hours (shared or public computer)',
@@ -48,6 +48,7 @@ export const auth = {
       button: 'Sign in with a passkey',
       busy: 'Signing in…',
       failed: 'That passkey didn’t sign you in. Try again, or use an email code below.',
+      trust: 'On a device you trust? Stay signed in longer with a passkey',
     },
   },
   signup: {

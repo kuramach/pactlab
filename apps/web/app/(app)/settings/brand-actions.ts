@@ -12,7 +12,7 @@ const done = (outcome?: string) => {
   revalidatePath('/', 'layout');
   // A fetch carries when it started, so the page knows which suggestions are new and when to stop waiting.
   const since = outcome === 'fetching' ? `&since=${encodeURIComponent(new Date().toISOString())}` : '';
-  redirect(`/settings${outcome ? `?brand=${outcome}${since}` : ''}#brand`);
+  redirect(`/settings/organization${outcome ? `?brand=${outcome}${since}` : ''}#brand`);
 };
 
 const hex = z

@@ -1,20 +1,18 @@
 import { AiBadge, Card, CardContent, CardHeader, CardTitle, EmptyState, Glossed } from '@pactlab/ui';
-import type { DocumentProvenanceView, Page, PrepInviteView, RinseSetView } from '@pactlab/contracts';
+import type { DocumentProvenanceView, Page } from '@pactlab/contracts';
 import Link from 'next/link';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../../../_components/pager';
 import type { I18n } from '../../../../../lib/i18n';
 import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet, dealsApi } from '../../_lib/api';
-import { PrepInvites } from './prep-invites';
-import { RinseImport } from './rinse-import';
-import { RinseProvenance, RinseSets } from './rinse-provenance';
+import { RinseProvenance } from './rinse-provenance';
+import { Slots } from '../../_lib/slots';
 import { OutcomeBanner } from '../../_lib/outcome';
 import { ApiState } from '../../_lib/states';
 import { can, dealViewer } from '../../_lib/viewer';
 import { ExtractionAssistant, ReadSpreadsheet } from './extraction-assistant';
 import { IntakePanel, type IntakeView } from './intake-panel';
 import { RequestsCard, type DocumentRequestView } from './requests-card';
-import { SourcesPanel, type SourcesView } from './sources-panel';
 import { DocumentLibrary } from './library';
 import { Pending } from '../../../../_components/pending';
 import { importTargetOf, TABLE_TYPES } from './spreadsheets';
@@ -47,6 +45,10 @@ interface AiStatus {
  * Document review: page on the left, AI drafts and decisions on the right.
  * Every draft shows its model label and prompt version; citation chips open
  * the exact page. Decisions are made through the review API by a named human.
+ * Documents does one job (T-213d, the UX review's item 7): upload and ask on top,
+ * then the library, the page and the review queue. What the pact still needs,
+ * the data room and Pactlab Rinse sit on Sources with every other way evidence
+ * arrives; one line here says how much is missing and links there.
  */
 export default async function DocumentsPage({
   params,
@@ -64,8 +66,6 @@ export default async function DocumentsPage({
   const library = libraryQuery(search);
   const docsAt = readPage(search, 'docs');
   const queueAt = readPage(search, 'queue');
-  const setsAt = readPage(search, 'sets');
-  const invitesAt = readPage(search, 'invites');
   const decidedTab = search['queue'] === 'decided';
   if (!view.dealId) {
     return (
@@ -81,7 +81,7 @@ export default async function DocumentsPage({
   const outcomeParam = (await searchParams)['outcome'];
   const outcome = typeof outcomeParam === 'string' ? outcomeParam : undefined;
   const drafted = outcome?.match(/^ok-drafted-(\d+)$/)?.[1];
-  const [documents, findings, page, viewer, ai, intake, sources, requests, pact] = await Promise.all([
+  const [documents, findings, page, viewer, ai, intake, requests, pact] = await Promise.all([
     apiGet<Page<DocumentListItem & { findings: number; pending: number }>>(`${deal(dealId)}/documents?${[library.api, pageApiQuery(docsAt)].filter(Boolean).join('&')}`),
     apiGet<Page<DocumentFindingItem & { documentName: string }>>(`${deal(dealId)}/document-findings?decided=${decidedTab}${docsQuery(pageApiQuery(queueAt))}`),
     view.documentId
@@ -92,18 +92,14 @@ export default async function DocumentsPage({
     dealViewer(dealId),
     apiGet<AiStatus>('/v1/ai/status'),
     apiGet<IntakeView>(`${deal(dealId)}/intake`),
-    apiGet<SourcesView>(`${deal(dealId)}/document-sources`),
     apiGet<{ items: DocumentRequestView[] }>(`${deal(dealId)}/document-requests`),
     dealsApi.get(dealId),
   ]);
   // The open document, wherever it sits in the library's pages.
-  const [opened, provenance, rinseSets, prepInvites] = await Promise.all([
+  const [opened, provenance] = await Promise.all([
     view.documentId ? apiGet<DocumentListItem>(`${deal(dealId)}/documents/${encodeURIComponent(view.documentId)}`) : null,
     // Where it came from, when it arrived in a set finished in Pactlab Rinse (T-178d).
     view.documentId ? apiGet<{ items: DocumentProvenanceView[] }>(`${deal(dealId)}/document-provenance?documentId=${encodeURIComponent(view.documentId)}`) : null,
-    apiGet<Page<RinseSetView>>(`${deal(dealId)}/rinse-sets?${pageApiQuery(setsAt)}`),
-    // Prep invites for Pactlab Rinse preparers (T-178b): the pact's own side only.
-    sources.kind === 'ok' && !sources.data.seller ? apiGet<Page<PrepInviteView>>(`${deal(dealId)}/rinse/prep-invites?${pageApiQuery(invitesAt)}`) : null,
   ]);
   const hasSeller = viewer.members.some((member) => member.role === 'TARGET_CONTRIBUTOR' && member.status === 'ACTIVE');
   const categoryLabels = intake.kind === 'ok' ? Object.fromEntries(intake.data.categories.map((category) => [category.id, category.label])) : {};
@@ -127,6 +123,8 @@ export default async function DocumentsPage({
   const names = new Map<string, string>(queue.flatMap((finding) => (finding.documentName ? [[finding.documentId, finding.documentName] as const] : [])));
   if (openDocument) names.set(openDocument.id, openDocument.fileName);
   const documentName = (id: string) => names.get(id) ?? p.anotherDocument;
+  // The one line about the checklist (the review's A-4): its required items still missing, and where the rest lives.
+  const stillMissing = intake.kind === 'ok' ? intake.data.checklist.filter((item) => (item.state === 'MISSING' || item.state === 'PARTIAL') && item.need === 'REQUIRED').length : null;
 
   return (
     <div className="flex max-w-7xl flex-col gap-6">
@@ -173,6 +171,7 @@ export default async function DocumentsPage({
               aiOn={aiOn}
               shareLabel={viewer.role === 'TARGET_CONTRIBUTOR' || viewer.role === 'BIDDER' ? null : pact.kind === 'ok' && pact.data.initiatedBy === 'SELLER' ? p.shareWithBidders : p.shareWithSeller}
               copy={c.uploader}
+              fileDrop={t.m.common.fileDrop}
             />
           </CardContent>
         </Card>
@@ -194,53 +193,23 @@ export default async function DocumentsPage({
         </Card>
       ) : null}
 
-      {sources.kind === 'ok' ? (
-        <Card id="data-room">
-          <CardHeader>
-            <CardTitle className="text-base">{sources.data.seller ? p.driveFolders : p.dataRoom}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <SourcesPanel copy={c.sourcesPanel} folderCopy={c.folder} dealId={dealId} sources={sources.data} aiOn={aiOn} justConnected={typeof search['source'] === 'string' ? search['source'] : null} />
-          </CardContent>
-        </Card>
+      {stillMissing !== null ? (
+        <p className="text-sm text-muted-foreground">
+          {stillMissing > 0 ? t.plural(stillMissing, p.collectMissing) : p.collectAllIn}{' '}
+          <Slots
+            text={p.collectWhere}
+            slots={{
+              link: (
+                <Link href={`/deals/${dealId}/sources#checklist`} className="font-semibold text-indigo-ink hover:underline">
+                  {p.collectLink}
+                </Link>
+              ),
+            }}
+          />
+        </p>
       ) : null}
 
-      {sources.kind === 'ok' && (writer || sources.data.seller) ? (
-        <Card id="rinse">
-          <CardHeader>
-            <CardTitle className="text-base">{p.rinseTitle}</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-6">
-            {rinseSets.kind === 'ok' ? (
-              <div className="flex flex-col gap-2">
-                <RinseSets dealId={dealId} sets={rinseSets.data.items} t={t} />
-                <Pager label={p.rinsedPages} base={`/deals/${dealId}/documents`} links={pagerLinks({ ...rinseSets.data, itemCount: rinseSets.data.items.length }, setsAt, keepParams(search), 'sets')} />
-              </div>
-            ) : (
-              <ApiState result={rinseSets} />
-            )}
-            <RinseImport dealId={dealId} seller={sources.data.seller ?? false} copy={c.rinseImport} panelCopy={c.sourcesPanel} />
-            {writer && prepInvites?.kind === 'ok' ? (
-              <div className="flex flex-col gap-2 border-t border-border pt-4">
-                <h3 className="text-sm font-semibold">{p.preparers}</h3>
-                <PrepInvites dealId={dealId} invites={prepInvites.data.items} copy={c.prep} />
-                <Pager label={p.prepPages} base={`/deals/${dealId}/documents`} links={pagerLinks({ ...prepInvites.data, itemCount: prepInvites.data.items.length }, invitesAt, keepParams(search), 'invites')} />
-              </div>
-            ) : null}
-          </CardContent>
-        </Card>
-      ) : null}
-
-      {intake.kind === 'ok' ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">{p.intake}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <IntakePanel copy={c.intake} dealId={dealId} intake={intake.data} writer={writer} aiOn={aiOn} hasSeller={hasSeller} />
-          </CardContent>
-        </Card>
-      ) : null}
+      {intake.kind === 'ok' ? <IntakePanel copy={c.intake} dealId={dealId} intake={intake.data} writer={writer} aiOn={aiOn} hasSeller={hasSeller} part="review" /> : null}
 
       {documents.kind !== 'ok' ? (
         <ApiState result={documents} />

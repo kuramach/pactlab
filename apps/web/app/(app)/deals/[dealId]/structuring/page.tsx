@@ -1,6 +1,6 @@
 import type { Page, StructuringEventView, StructuringStepView, StructuringView } from '@pactlab/contracts';
 import { ADVISOR_CAPACITIES, STRUCTURING_REFERENCES } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, FileDrop } from '@pactlab/ui';
 import { Landmark } from 'lucide-react';
 import { getI18n } from '../../../../../lib/i18n/server';
 import type { I18n } from '../../../../../lib/i18n';
@@ -151,10 +151,10 @@ function StepCard({ dealId, track, step, view, t }: { dealId: string; track: str
           )}
           <form action={attachDocument.bind(null, dealId)} className="flex flex-wrap items-end gap-2">
             {hidden}
-            <label className={label}>
+            <div className={label}>
               {s.step.attach}
-              <input name="file" type="file" accept="application/pdf" required className="text-sm" />
-            </label>
+              <FileDrop name="file" accept="application/pdf" required compact formats={['PDF']} label={s.step.attach} copy={t.m.common.fileDrop} />
+            </div>
             <Button type="submit" size="sm" variant="outline">
               {s.step.attachButton}
             </Button>

@@ -29,7 +29,7 @@ export async function BrandPrompt() {
         {m.notices.brand.ask}
       </span>
       <span className="flex items-center gap-2">
-        <Link href="/settings#brand" className={buttonVariants({ size: 'sm' })}>
+        <Link href="/settings/organization#brand" className={buttonVariants({ size: 'sm' })}>
           {m.notices.brand.add}
         </Link>
         <form action={skipBrandPrompt}>

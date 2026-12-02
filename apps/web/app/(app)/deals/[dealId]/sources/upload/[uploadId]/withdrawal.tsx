@@ -1,5 +1,5 @@
 import { WITHDRAWAL_CONSEQUENCES, WITHDRAWAL_REASON_MAX, WITHDRAWAL_REASON_MIN, type ImportLineageEntry, formatDateTime, formatNumber } from '@pactlab/domain';
-import { Badge, Button } from '@pactlab/ui';
+import { Badge, Button, FileDrop } from '@pactlab/ui';
 import Link from 'next/link';
 import { EN, type I18n } from '../../../../../../../lib/i18n';
 import { Slots } from '../../../../_lib/slots';
@@ -104,7 +104,7 @@ export function WithdrawnPanel({
         <form action={reimportImport.bind(null, dealId, uploadId)} className="flex flex-col gap-2 rounded-md border border-border px-3 py-2 text-sm">
           <p className="font-medium">{c.importAgain}</p>
           <p className="text-muted-foreground">{c.importAgainNote}</p>
-          <input type="file" name="file" accept=".csv,.tsv,.txt,.xlsx" aria-label={c.correctedFile} className="text-sm" />
+          <FileDrop name="file" accept=".csv,.tsv,.txt,.xlsx" compact formats={['CSV', 'TSV', 'Excel']} label={c.correctedFile} copy={t.m.common.fileDrop} />
           <div>
             <Button type="submit" size="sm">
               {c.importAgainButton}

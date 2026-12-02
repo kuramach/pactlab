@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, ConfirmButton, EmptyState } from '@pactlab/ui';
 import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet } from '../../_lib/api';
 import { OutcomeBanner } from '../../_lib/outcome';
@@ -156,10 +156,15 @@ export default async function BiddersPage({ params, searchParams }: { params: Pr
                         </Button>
                       </form>
                     ) : null}
+                    {/* Declining ends the firm's access at once: confirmed first (T-213b item 16). */}
                     <form action={bidAction.bind(null, dealId, bid.id, 'decline')}>
-                      <Button type="submit" size="sm" variant="ghost">
-                        {c.board.decline}
-                      </Button>
+                      <ConfirmButton
+                        label={c.board.decline}
+                        prompt={t.fill(c.board.declineConfirm.prompt, { firm: bid.firmName })}
+                        note={c.board.declineConfirm.note}
+                        confirm={c.board.declineConfirm.confirm}
+                        cancel={c.board.declineConfirm.cancel}
+                      />
                     </form>
                   </div>
                 ) : null}

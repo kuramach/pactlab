@@ -29,11 +29,11 @@ import { marketRentsOffer } from '../_lib/market-rents';
 import { marketRentsStatus } from '../_lib/market-rents-actions';
 import { BASIS_LABELS, describeGap, type ScenarioView } from '../../valuation/_lib/view';
 import type { Finding } from '@pactlab/domain';
-import type { AnchorsView, BenchmarkView } from '@pactlab/contracts';
+import type { BenchmarkView } from '@pactlab/contracts';
 import { apiGet, apiGetAll, dealsApi } from '../_lib/api';
 import { FinancingPosture } from '../_lib/financing';
 import { BENCHMARK_OUTCOMES, MultipleContext } from '../_lib/multiple-context';
-import { ANCHOR_OUTCOMES, NegotiationAnchors } from '../_lib/negotiation-anchors';
+import { ANCHOR_OUTCOMES } from '../_lib/negotiation-anchors';
 import { OutcomeBanner } from '../_lib/outcome';
 import { SextantExplanation } from '../_lib/sextant-explanation';
 import { can, dealViewer } from '../_lib/viewer';
@@ -95,13 +95,8 @@ export default async function DealOverviewPage({
   const compared = (scenarios.kind === 'ok' ? scenarios.data.items : []).filter((view) => view.askingComparison?.comparable);
   const headline = compared.find((view) => view.scenario.status === 'APPROVED') ?? compared[0];
   const comparison = headline?.askingComparison?.comparable ? headline.askingComparison : null;
-  const [benchmark, anchors] =
-    scenarios.kind === 'ok'
-      ? await Promise.all([
-          apiGet<BenchmarkView>(`/v1/deals/${dealId}/benchmark${headline ? `?scenarioId=${headline.scenario.id}` : ''}`),
-          apiGet<AnchorsView>(`/v1/deals/${dealId}/anchors`),
-        ])
-      : [null, null];
+  // Negotiation anchors live on Valuation only (T-213b item 14).
+  const benchmark = scenarios.kind === 'ok' ? await apiGet<BenchmarkView>(`/v1/deals/${dealId}/benchmark${headline ? `?scenarioId=${headline.scenario.id}` : ''}`) : null;
   const planned = plan.kind === 'ok' ? plan.data.sources : [];
   const connected = planned.filter((source) => source.status === 'CONNECTED').length;
   const evidence = sources.kind === 'ok' ? sources.data.items.reduce((total, source) => total + source.evidenceCount, 0) : 0;
@@ -181,10 +176,6 @@ export default async function DealOverviewPage({
 
       {benchmark?.kind === 'ok' && (current || benchmark.data.scenario) ? (
         <MultipleContext dealId={dealId} benchmark={benchmark.data} returnTo={`/deals/${dealId}`} />
-      ) : null}
-
-      {anchors?.kind === 'ok' && (anchors.data.items.length > 0 || anchors.data.canEdit) ? (
-        <NegotiationAnchors dealId={dealId} view={anchors.data} returnTo={`/deals/${dealId}`} />
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-3">

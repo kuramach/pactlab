@@ -45,7 +45,6 @@ export const pactWizard: Localized<typeof source> = {
     website: 'ウェブサイト',
     kind: 'どのような会社ですか?',
     preview: 'プレビュー',
-    fullPack: 'フルパック',
     packPlanned: 'パック予定',
     modules: 'オプションのモジュール',
     aiPlatform: 'AIプラットフォーム',

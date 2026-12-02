@@ -14,6 +14,13 @@ export const pact: Localized<typeof source> = {
     acquiring: '買収中',
   },
   report: 'レポート',
+  sellerSide: {
+    forSale: '売却中',
+    raising: '資金調達中',
+    sale: { SCREENING: '準備中', DILIGENCE: '買い手が確認中', NEGOTIATION: 'オファー', SIGNED: '署名済み', CLOSED: '売却済み' },
+    raise: { SCREENING: '準備中', DILIGENCE: '投資家が確認中', NEGOTIATION: 'タームシート', SIGNED: '署名済み', CLOSED: 'クローズ済み' },
+    phases: { PRE: '準備', DILIGENCE: '買い手の確認', POST: '売却後' },
+  },
   stageTrack: {
     label: 'ステージ',
     phase: 'フェーズ:{phase}',
