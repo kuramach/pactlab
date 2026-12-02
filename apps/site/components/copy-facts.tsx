@@ -13,7 +13,7 @@ export function CopyFacts({ text, label, copied }: { text: string; label: string
     <button
       type="button"
       onClick={copy}
-      className="inline-flex min-h-11 items-center rounded-lg border border-navy/20 px-4 font-semibold text-navy hover:border-indigo hover:text-indigo-ink"
+      className="inline-flex min-h-11 items-center rounded-lg border border-foreground/20 px-4 font-semibold text-foreground hover:border-indigo hover:text-indigo-ink"
     >
       <span aria-live="polite">{done ? copied : label}</span>
     </button>

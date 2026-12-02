@@ -30,7 +30,7 @@ export default async function SegmentLandingPage({ params }: { params: Promise<{
     <>
       <PageHero eyebrow={page.eyebrow} title={page.title} body={page.body} icon="Target">
         <div className="flex flex-wrap items-center gap-4">
-          <Link href="/try" className="inline-flex items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-white">
+          <Link href="/try" className="inline-flex items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-indigo-soft">
             Try a sample deal
           </Link>
           <Link href="/pricing" className="inline-flex items-center rounded-lg border border-white/40 px-5 py-3 font-bold text-white hover:border-white">
@@ -45,12 +45,12 @@ export default async function SegmentLandingPage({ params }: { params: Promise<{
         <ul className="grid gap-4 sm:grid-cols-2">
           {page.truths.map((truth) => (
             <li key={truth.title}>
-              <Link href={truth.href} className="flex h-full gap-4 rounded-2xl border border-navy/10 bg-white p-6 hover:border-indigo">
+              <Link href={truth.href} className="flex h-full gap-4 rounded-2xl border border-foreground/10 bg-card p-6 hover:border-indigo">
                 <span className="mt-0.5 text-indigo-ink">
                   <Icon name={truth.icon} className="h-5 w-5" />
                 </span>
                 <span>
-                  <span className="block font-bold text-navy">{truth.title}</span>
+                  <span className="block font-bold text-foreground">{truth.title}</span>
                   <span className="mt-1 block text-sm leading-relaxed text-slate-text">{truth.body}</span>
                 </span>
               </Link>
@@ -60,7 +60,7 @@ export default async function SegmentLandingPage({ params }: { params: Promise<{
       </Section>
       <Section title="Try a sample deal on synthetic data" body="Pick a fictional company, download its data room and extracts, and follow the steps from evidence to deal terms. Every name and figure is invented.">
         <div className="flex flex-wrap items-center gap-4">
-          <Link href="/try" className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white hover:bg-navy/90">
+          <Link href="/try" className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white dark:ring-1 dark:ring-white/25 hover:bg-navy/90">
             Try a sample deal
           </Link>
           <Link href="/pricing" className="font-semibold text-indigo-ink underline-offset-4 hover:underline">

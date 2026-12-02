@@ -25,7 +25,7 @@ const DOOR_LINKS = ['/for/pe-firms', '/for/corp-dev', '/for/founders'] as const;
 
 /** The page's one primary action: the Book a demo form (T-214g). */
 function PrimaryAction({ locale }: { locale: Locale }) {
-  return <DemoButton locale={locale} className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white transition-colors hover:bg-indigo hover:text-navy" />;
+  return <DemoButton locale={locale} className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white dark:ring-1 dark:ring-white/25 transition-colors hover:bg-indigo hover:text-navy" />;
 }
 
 function SampleLink({ locale }: { locale: Locale }) {
@@ -75,7 +75,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section aria-labelledby="proof-title" className="border-b border-navy/10 bg-white">
+      <section aria-labelledby="proof-title" className="border-b border-foreground/10 bg-card">
         <h2 id="proof-title" className="sr-only">
           {words.proofTitle}
         </h2>
@@ -84,7 +84,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             <li key={fact.label}>
               <Link href={href(PROOF_LINKS[index] ?? '/')} className="group flex h-full flex-col gap-1 rounded-xl p-2 hover:bg-mist">
                 <span className="text-2xl font-extrabold tracking-tight">{fill(fact.figure, { count })}</span>
-                <span className="text-sm text-slate-text group-hover:text-navy">{fact.label}{'\u00a0→'}</span>
+                <span className="text-sm text-slate-text group-hover:text-foreground">{fact.label}{'\u00a0→'}</span>
               </Link>
             </li>
           ))}
@@ -102,7 +102,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section aria-labelledby="doors-title" className="bg-white">
+      <section aria-labelledby="doors-title" className="bg-card">
         <div className="mx-auto max-w-6xl px-6 py-16 md:py-20">
           <h2 id="doors-title" className="text-3xl font-extrabold tracking-tight">
             {words.doorsTitle}
@@ -112,7 +112,7 @@ export function HomePage({ locale }: { locale: Locale }) {
               <li key={door.title}>
                 <Link
                   href={href(DOOR_LINKS[index] ?? '/')}
-                  className="flex h-full flex-col gap-3 rounded-2xl border border-navy/10 bg-mist p-7 transition-colors hover:border-indigo"
+                  className="flex h-full flex-col gap-3 rounded-2xl border border-foreground/10 bg-mist p-7 transition-colors hover:border-indigo"
                 >
                   <h3 className="text-xl font-bold">{door.title}</h3>
                   <span className="mt-auto pt-3 text-sm font-bold text-indigo-ink">{door.link}</span>
@@ -142,7 +142,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section aria-labelledby="industries-title" className="bg-white">
+      <section aria-labelledby="industries-title" className="bg-card">
         <div className="mx-auto max-w-6xl px-6 py-16 md:py-20">
           <h2 id="industries-title" className="text-3xl font-extrabold tracking-tight">
             {words.industriesTitle}

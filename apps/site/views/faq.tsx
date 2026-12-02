@@ -32,7 +32,7 @@ export function FaqIndexPage({ locale }: { locale: Locale }) {
         <ul className="grid gap-4 md:grid-cols-3">
           {faqs.map((page) => (
             <li key={page.slug}>
-              <Link href={localeHref(locale, `/faq/${page.slug}`)} className="flex h-full flex-col gap-2 rounded-2xl border border-navy/10 p-6 hover:border-indigo hover:bg-mist">
+              <Link href={localeHref(locale, `/faq/${page.slug}`)} className="flex h-full flex-col gap-2 rounded-2xl border border-foreground/10 p-6 hover:border-indigo hover:bg-mist">
                 <span className="text-sm font-bold uppercase tracking-widest text-indigo-ink">{page.audience}</span>
                 <span className="text-lg font-bold">{page.title}</span>
                 <span className="text-sm text-slate-text">{page.description}</span>

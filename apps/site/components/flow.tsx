@@ -30,7 +30,7 @@ export function Flow({ tone = 'light', highlight = [], locale = 'en' }: { tone?:
                     : 'border-indigo bg-indigo text-navy'
                   : dark
                     ? 'border-white/25 bg-navy text-white/60'
-                    : 'border-indigo/30 bg-white text-indigo-ink'
+                    : 'border-indigo/30 bg-card text-indigo-ink'
               }`}
             >
               <Icon name={step.icon} className="h-5 w-5" />
@@ -39,7 +39,7 @@ export function Flow({ tone = 'light', highlight = [], locale = 'en' }: { tone?:
               <p className={`text-xs font-bold uppercase tracking-widest ${dark ? 'text-indigo' : 'text-indigo-ink'}`}>
                 {String(index + 1).padStart(2, '0')} · {ui.steps[step.step as keyof typeof ui.steps]}
               </p>
-              <h3 className={`mt-1 font-bold ${dark ? 'text-white' : 'text-navy'}`}>{step.title}</h3>
+              <h3 className={`mt-1 font-bold ${dark ? 'text-white' : 'text-foreground'}`}>{step.title}</h3>
               <p className={`mt-1 text-sm leading-relaxed ${dark ? 'text-white/75' : 'text-slate-text'}`}>{step.body}</p>
             </div>
           </li>

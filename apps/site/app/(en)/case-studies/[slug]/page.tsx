@@ -62,7 +62,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           { label: study.title, href: `/case-studies/${study.slug}` },
         ]}
       />
-      <section className="bg-white">
+      <section className="bg-card">
         <div className="mx-auto flex max-w-3xl flex-col gap-4 px-6 py-16">
           <h2 className="text-2xl font-extrabold tracking-tight">What Pactlab learns</h2>
           <p className="leading-relaxed text-slate-text">{study.lesson}</p>
@@ -79,13 +79,13 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
       >
         <ol className="mt-8 flex flex-col gap-6">
           {study.defects.map((defect, index) => (
-            <li key={defect.name} className="grid gap-6 rounded-2xl border border-navy/10 bg-white p-6 md:grid-cols-2">
+            <li key={defect.name} className="grid gap-6 rounded-2xl border border-foreground/10 bg-card p-6 md:grid-cols-2">
               <div className="flex flex-col gap-2">
                 <span className="text-sm font-bold uppercase tracking-widest text-slate-text">Lesson {index + 1}</span>
                 <h3 className="text-lg font-bold">{defect.name}</h3>
                 <Fact fact={defect.record} />
               </div>
-              <div className="flex flex-col gap-2 border-navy/10 md:border-l md:pl-6">
+              <div className="flex flex-col gap-2 border-foreground/10 md:border-l md:pl-6">
                 <span className="text-sm font-bold uppercase tracking-widest text-slate-text">{defect.phase}</span>
                 <h3 className="text-lg font-bold">
                   <Link href={defect.href} className="hover:text-indigo">
@@ -98,7 +98,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           ))}
         </ol>
       </Section>
-      <section className="bg-white">
+      <section className="bg-card">
         <div className="mx-auto flex max-w-3xl flex-col gap-4 px-6 py-16">
           <h2 className="text-2xl font-extrabold tracking-tight">Where it stands</h2>
           <p className="text-sm font-bold uppercase tracking-widest text-slate-text">Status as of {study.status.asOf}</p>
@@ -119,7 +119,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
             {study.sources.map((source) => (
               <li key={source.id} id={`source-${source.id}`}>
                 [{source.id}]{' '}
-                <a href={source.url} rel="noopener" className="font-bold text-navy hover:text-indigo hover:underline">
+                <a href={source.url} rel="noopener" className="font-bold text-foreground hover:text-indigo hover:underline">
                   {source.title}
                 </a>
                 , {source.publisher}, {source.date}.

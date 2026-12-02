@@ -14,6 +14,34 @@
   --color-mist: #f8faff;
   --color-cloud: #f7f9fc;
   --color-slate-text: #4b5568;
+  /*
+   * Dark mode (T-213h2): text, borders and lines are `foreground`, a white surface is `card`; both change with the
+   * device's setting below. Navy stays a fill (the dark bands, buttons) and the colour of text on an indigo fill.
+   */
+  --color-foreground: #081127;
+  --color-card: #ffffff;
+  /* Fills that keep their colour in both themes: white text on the deep one (5.45:1), navy on the soft one. */
+  --color-indigo-deep: #4a58e8;
+  --color-indigo-soft: #b4bcff;
+}
+
+/*
+ * The site follows the device's setting (`prefers-color-scheme`): it is a static export, so there is no stored
+ * choice. The same tokens on navy as the app (`@pactlab/ui` styles.css, mock A6). WCAG 2.2 AA on the card #0e1733:
+ * foreground 16:1, slate text 7.9:1, indigo-ink text 8.0:1, brand indigo 4.8:1; on mist #121c3d the same pass.
+ * Screens and illustrations keep their light captures, framed (decision recorded in docs/ui-patterns.md).
+ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-foreground: #f2f4fb;
+    --color-card: #0e1733;
+    --color-mist: #121c3d;
+    --color-cloud: #0a1229;
+    --color-slate-text: #a5adc7;
+    --color-indigo-ink: #9fa8ff;
+    --color-amber-50: #2a1d05;
+  }
 }
 
 @layer base {

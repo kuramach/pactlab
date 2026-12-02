@@ -31,7 +31,7 @@ export function GuidesIndexPage({ locale }: { locale: Locale }) {
         <ul className="grid gap-4 md:grid-cols-3">
           {guides.map((guide) => (
             <li key={guide.slug}>
-              <Link href={localeHref(locale, `/guides/${guide.slug}`)} className="flex h-full flex-col gap-2 rounded-2xl border border-navy/10 p-6 hover:border-indigo hover:bg-mist">
+              <Link href={localeHref(locale, `/guides/${guide.slug}`)} className="flex h-full flex-col gap-2 rounded-2xl border border-foreground/10 p-6 hover:border-indigo hover:bg-mist">
                 <span className="text-lg font-bold">{guide.title}</span>
                 <span className="text-sm text-slate-text">{guide.description}</span>
               </Link>
@@ -80,7 +80,7 @@ export function GuidePage({ locale, slug }: { locale: Locale; slug: string }) {
           { label: guide.title, href: `/guides/${guide.slug}` },
         ]}
       />
-      <section className="bg-white">
+      <section className="bg-card">
         <div className="mx-auto flex max-w-3xl flex-col gap-10 px-6 py-16">
           {guide.sections.map((section) => (
             <div key={section.heading} className="flex flex-col gap-3">

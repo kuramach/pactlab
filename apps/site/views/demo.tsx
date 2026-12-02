@@ -18,8 +18,8 @@ export function demoMetadata(locale: Locale) {
   return pageMetadata({ title: words.metaTitle, description: words.metaDescription, path: '/demo', locale });
 }
 
-const field = 'mt-1 w-full rounded-lg border border-navy/20 bg-white px-3 py-2 text-navy';
-const label = 'block text-sm font-semibold text-navy';
+const field = 'mt-1 w-full rounded-lg border border-foreground/20 bg-card px-3 py-2 text-foreground';
+const label = 'block text-sm font-semibold text-foreground';
 
 export function DemoPage({ locale }: { locale: Locale }) {
   const { ui, industries } = site(locale);
@@ -79,7 +79,7 @@ export function DemoPage({ locale }: { locale: Locale }) {
                   {ui.footer.privacy}
                 </Link>
               </p>
-              <button type="submit" className="inline-flex items-center justify-center rounded-lg bg-navy px-5 py-3 font-bold text-white hover:bg-navy/90 sm:col-span-2 sm:justify-self-start">
+              <button type="submit" className="inline-flex items-center justify-center rounded-lg bg-navy px-5 py-3 font-bold text-white dark:ring-1 dark:ring-white/25 hover:bg-navy/90 sm:col-span-2 sm:justify-self-start">
                 {words.submit}
               </button>
             </form>

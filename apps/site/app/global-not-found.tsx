@@ -19,9 +19,12 @@ const MAIN_LINKS = MAIN.map((href) => [...NAV, ...RESOURCES].find((item) => item
 export default function GlobalNotFound() {
   return (
     <html lang="en">
-      <body className="bg-white font-sans text-navy antialiased">
+      <body className="bg-card font-sans text-foreground antialiased">
         <main className="mx-auto flex min-h-screen max-w-2xl flex-col items-start justify-center gap-6 px-6 py-12">
-          <img src="/brand/pactlab-logo.svg" alt="Pactlab" width={157} height={60} />
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcSet="/brand/pactlab-logo-light.svg" />
+            <img src="/brand/pactlab-logo.svg" alt="Pactlab" width={157} height={60} />
+          </picture>
           <h1 className="text-4xl font-extrabold tracking-tight">Page not found</h1>
           <p className="text-lg text-slate-text">The page you asked for is not here. One of these may be what you were looking for.</p>
           <nav aria-label="Main pages">
@@ -36,7 +39,7 @@ export default function GlobalNotFound() {
             </ul>
           </nav>
           <div className="flex flex-wrap items-center gap-4">
-            <Link href="/" className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white hover:bg-indigo hover:text-navy">
+            <Link href="/" className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white dark:ring-1 dark:ring-white/25 hover:bg-indigo hover:text-navy">
               Pactlab home
             </Link>
             {PUBLISHED_LOCALES.filter((locale) => locale !== 'en').map((locale) => (
