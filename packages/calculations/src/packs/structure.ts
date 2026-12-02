@@ -1,9 +1,10 @@
+import { parseDecimal, type D } from '../metrics/decimal';
 import { MAX_CITED, type PackRule, type PackRuleEvidence, type PackRuleProposal } from './rule-types';
 
 /**
  * Two-entity structure evidence (T-210), for any pack whose buyer cannot own the licensed practice: a DSO beside
- * a dentist-owned practice, an MSO beside a lawyer-owned firm (T-209 moves onto it in T-210c). The structure register says
- * which entity holds each asset, contract, staff group, economic flow and the services agreement between them;
+ * a dentist-owned practice, an MSO beside a lawyer-owned firm (T-210c). The structure register says which entity holds
+ * each asset, contract, staff group (as a headcount), economic flow (with its annual amount) and the services agreement between them;
  * the ownership regime register says, per state and as counsel states it, whether lay ownership is permitted,
  * what only the licensed entity may hold and whether fee splitting is restricted. Pactlab never decides what a
  * state's law is: the rules compare the two registers, cite both, and ask for the regime where a state has none.
@@ -15,6 +16,7 @@ export const STRUCTURE_REGIME = 'structure.regime';
 
 export type StructureSide = 'MANAGEMENT' | 'LICENSED';
 export type RegimeLevel = 'PROHIBITED' | 'RESTRICTED' | 'PERMITTED';
+type Decimal = InstanceType<typeof D>;
 
 export interface StructureItem {
   readonly id: string;
@@ -26,6 +28,10 @@ export interface StructureItem {
   readonly state: string;
   readonly feeBasis: string | null;
   readonly termEndsOn: string | null;
+  /** Revenue or cost a year, where the item has one (in the pact's base currency). */
+  readonly annualAmount: Decimal | null;
+  /** For a staff group: how many (a count, never names). */
+  readonly headcount: Decimal | null;
   readonly notes: string;
 }
 
@@ -65,6 +71,8 @@ export function structureItems(evidence: readonly PackRuleEvidence[]): Structure
       state: text(row, 'state'),
       feeBasis: text(row, 'fee_basis') ? code(text(row, 'fee_basis')) : null,
       termEndsOn: date(text(row, 'term_ends_on')),
+      annualAmount: parseDecimal(row.canonical['annual_amount']),
+      headcount: parseDecimal(row.canonical['headcount']),
       notes: text(row, 'notes'),
     }))
     .sort((a, b) => a.ref.localeCompare(b.ref));
@@ -95,8 +103,20 @@ export function structureSides(evidence: readonly PackRuleEvidence[]): { managem
   return { management: items.filter((item) => item.heldBy === 'MANAGEMENT'), licensed: items.filter((item) => item.heldBy === 'LICENSED'), unread: items.filter((item) => item.heldBy === null) };
 }
 
-const regimeWords = (regime: StateOwnershipRegime) => `${regime.regulator || 'the regulator'}; ${regime.source || 'no source given'}`;
+/** The regime counsel states for an item's (or office's) state, matched as the registers write it; undefined when none is on file. */
+export const regimeFor = (regimes: ReadonlyMap<string, StateOwnershipRegime>, state: string) => regimes.get(stateKey(state));
+
+export const regimeWords = (regime: StateOwnershipRegime) => `${regime.regulator || 'the regulator'}; ${regime.source || 'no source given'}`;
 const reserved = (regime: StateOwnershipRegime, item: StructureItem) => regime.licensedOnly.includes(item.kind) || (item.kind === 'ownership' && regime.layOwnership === 'PROHIBITED');
+
+/** Items the services company holds in a state whose regime, as counsel states it, reserves their kind to the licensed entity. */
+export function itemsAcrossTheLine(evidence: readonly PackRuleEvidence[]): StructureItem[] {
+  const regimes = ownershipRegimes(evidence);
+  return structureItems(evidence).filter((item) => {
+    const regime = regimeFor(regimes, item.state);
+    return item.heldBy === 'MANAGEMENT' && regime !== undefined && regime.layOwnership !== 'PERMITTED' && reserved(regime, item);
+  });
+}
 
 /**
  * `structure-across-the-line`: an item the services company holds in a state whose regime, as counsel states it,
@@ -110,10 +130,7 @@ export const STRUCTURE_ACROSS_THE_LINE: PackRule = {
   evidenceTypes: [STRUCTURE_ITEM, STRUCTURE_REGIME],
   detect: ({ evidence }) => {
     const regimes = ownershipRegimes(evidence);
-    const crossed = structureItems(evidence).filter((item) => {
-      const regime = regimes.get(stateKey(item.state));
-      return item.heldBy === 'MANAGEMENT' && regime && regime.layOwnership !== 'PERMITTED' && reserved(regime, item);
-    });
+    const crossed = itemsAcrossTheLine(evidence);
     const states = [...new Set(crossed.map((item) => stateKey(item.state)))].sort();
     return states.map((key): PackRuleProposal => {
       const regime = regimes.get(key) as StateOwnershipRegime;

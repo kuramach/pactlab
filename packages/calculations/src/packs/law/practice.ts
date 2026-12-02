@@ -1,5 +1,6 @@
 import { D, parseDecimal } from '../../metrics/decimal';
 import type { PackRuleEvidence } from '../rule-types';
+import { STRUCTURE_ITEM } from '../structure';
 
 /**
  * The law firm pack's model (T-209, ADR 0081): deterministic reads of the imported rows, decimal-only. The two
@@ -31,7 +32,16 @@ const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 // ---- The two-entity structure ----
 
 /**
- * Who may own a law practice, by the office's state, as this pack records it (Kumar, 2026-11-30): most states keep
+ * One structure pattern (T-210c): the law pack reads the shared structure register (`../structure`) against counsel's
+ * ownership regime register. A pact that imported the law pack's own two-entity map (`LAW_ENTITY_MAP`) before then
+ * keeps reading it, with the regimes below, until the structure register is imported; then the shared rules take over
+ * and the map is ignored. The map, `regimeOf` and the leak reads are retired in a later contract step.
+ */
+export const onSharedRegister = (evidence: readonly PackRuleEvidence[]) => evidence.some((row) => row.evidenceType === STRUCTURE_ITEM);
+
+/**
+ * Legacy (pacts on `LAW_ENTITY_MAP` only, T-210c). Who may own a law practice, by the office's state, as this pack
+ * recorded it (Kumar, 2026-11-30): most states keep
  * a version of ABA Model Rule 5.4, under which nonlawyers may not own a practice or share its legal fees; Arizona
  * licenses alternative business structures; Utah's Supreme Court runs a regulatory sandbox. Counsel confirms each.
  */
