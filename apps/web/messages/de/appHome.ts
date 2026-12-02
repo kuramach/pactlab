@@ -32,6 +32,11 @@ export const appHome: Localized<typeof source> = {
   noDealsDescription: 'Starten Sie einen Pact: Beschreiben Sie Käufer und Verkäufer, und Pactlab schaltet die zu sammelnden Quellen ein.',
   asking: 'Angebot',
   noAskingPrice: 'Kein Angebotspreis',
+  needsYou: 'Heute für Sie',
+  needsYouCount: { one: '{count} Sache braucht Sie heute.', other: '{count} Dinge brauchen Sie heute.' },
+  nothingNeedsYou: 'Heute braucht Sie nichts. Ihre Pacts sind auf dem neuesten Stand.',
+  acrossPacts: 'Über alle Ihre Pacts',
+  noDealsGuest: 'Pacts, zu denen Sie eingeladen sind, erscheinen hier.',
   how: 'So funktioniert Pactlab',
   howDescription: 'Jedes Ergebnis bleibt auf Quellennachweise und eine Entscheidung der prüfenden Person zurückführbar.',
   loop: {

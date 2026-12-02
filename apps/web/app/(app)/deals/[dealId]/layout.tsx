@@ -1,5 +1,5 @@
 import { DEAL_STAGES, type CompanyType } from '@pactlab/domain';
-import { Badge, Button, PageHeader, StageTrack } from '@pactlab/ui';
+import { Badge, Button, NextStep, PageHeader, StageTrack, Visibility } from '@pactlab/ui';
 import { FileText } from 'lucide-react';
 import { generateReport } from '../../reports/actions';
 import { notFound } from 'next/navigation';
@@ -16,6 +16,8 @@ import { TeamButton } from '../_lib/team-button';
 import { LivePeriodBanner } from '../_lib/live-period-banner';
 import { can, dealViewer } from '../_lib/viewer';
 import { moveStage } from './stage-actions';
+import { nextStep, visibilityLine } from '../_lib/next-step';
+import { loadPactState } from '../_lib/pact-state';
 
 /**
  * Deal workspace: who is buying whom, the deal type and stage, and tabs for
@@ -79,6 +81,18 @@ export default async function DealLayout({ children, params }: { children: React
     );
   }
 
+  // One next step and who can see this pact (T-213c, mock A2): read from the pact's state, changing nothing.
+  const state = await loadPactState({
+    dealId,
+    role: viewer.role,
+    sellerLed,
+    stage: deal.data.stage,
+    members: members.kind === 'ok' ? members.data.items : [],
+    buyerName: buyer ? partyLabel(buyer) : null,
+  });
+  const step = nextStep(state, t);
+  const counterparty = viewer.role === 'TARGET_CONTRIBUTOR';
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -106,7 +120,8 @@ export default async function DealLayout({ children, params }: { children: React
             )
           }
           actions={
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-col items-stretch gap-3 sm:items-end">
+              <div className="flex flex-wrap items-center gap-2 sm:justify-end">
               {/* The complete record of this pact as a versioned PDF (T-110). */}
               <form action={generateReport.bind(null, 'PACT', dealId)}>
                 <Button type="submit" variant="outline" size="sm">
@@ -114,6 +129,8 @@ export default async function DealLayout({ children, params }: { children: React
                 </Button>
               </form>
               {members.kind === 'ok' ? <TeamButton dealId={dealId} members={members.data.items.filter((member) => member.status === 'ACTIVE')} /> : null}
+              </div>
+              {step ? <NextStep label={words.nextStep.label} title={step.title} detail={step.detail} action={{ href: step.href, label: step.action }} /> : null}
             </div>
           }
           meta={
@@ -136,15 +153,18 @@ export default async function DealLayout({ children, params }: { children: React
                     : undefined
                 }
               />
+              <Visibility className="w-full" link={{ href: `/deals/${dealId}/team`, label: words.visibility.whoSees }}>
+                {visibilityLine(state, t)}
+              </Visibility>
             </>
           }
         />
-        <DealTabs dealId={dealId} companyType={(seller?.companyType as CompanyType | null | undefined) ?? null} packModules={deal.data.packModules ?? []} sellerLed={sellerLed} counterparty={viewer.role === 'TARGET_CONTRIBUTOR'} pendingSuggestions={pendingSuggestions} words={words.tabs} />
+        <DealTabs dealId={dealId} companyType={(seller?.companyType as CompanyType | null | undefined) ?? null} packModules={deal.data.packModules ?? []} sellerLed={sellerLed} counterparty={counterparty} role={viewer.role} confidentialNote={counterparty ? null : sellerLed ? words.visibility.tabBidders : words.visibility.tab} pendingSuggestions={pendingSuggestions} words={words.tabs} />
       </div>
       {/* Past its live period the pact is read-only (T-087b). */}
       <LivePeriodBanner deal={deal.data} t={t} />
       {/* The guided tour and "Why this matters" (2026-11-13); each person can hide it. */}
-      {(await guideHidden()) ? null : <Showcase dealId={dealId} companyType={(seller?.companyType as CompanyType | null | undefined) ?? null} sellerLed={sellerLed} />}
+      {(await guideHidden()) ? null : <Showcase dealId={dealId} companyType={(seller?.companyType as CompanyType | null | undefined) ?? null} sellerLed={sellerLed} role={viewer.role} packModules={deal.data.packModules ?? []} />}
       {children}
     </div>
   );

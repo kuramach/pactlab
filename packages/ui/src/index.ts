@@ -13,6 +13,7 @@ export * from './components/file-drop';
 export * from './components/marks';
 export * from './components/step-panel';
 export * from './components/stage-track';
+export * from './components/next-step';
 export * from './components/side-nav';
 export * from './components/provider-button';
 export * from './section-accents';

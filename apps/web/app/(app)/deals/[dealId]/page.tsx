@@ -5,6 +5,8 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
+  Handshake,
+  PenLine,
   Circle,
   Compass,
   Database,
@@ -20,7 +22,8 @@ import {
 import { BarChart, CHART_COLORS, DonutChart } from '../../_lib/charts';
 import Link from 'next/link';
 import { metricsApi } from '../../metrics/_lib/api';
-import type { DocumentRequestView } from './documents/requests-card';
+import { RequestsCard, type DocumentRequestView } from './documents/requests-card';
+import type { I18n } from '../../../../lib/i18n';
 import { PropertyMetricsCard } from '../_lib/property-metrics';
 import { marketRentsOffer } from '../_lib/market-rents';
 import { marketRentsStatus } from '../_lib/market-rents-actions';
@@ -35,7 +38,6 @@ import { OutcomeBanner } from '../_lib/outcome';
 import { SextantExplanation } from '../_lib/sextant-explanation';
 import { can, dealViewer } from '../_lib/viewer';
 import { partyLabel } from '../_lib/labels';
-import { PipelineCard, pipelineSteps } from '../_lib/pipeline';
 import { getI18n } from '../../../../lib/i18n/server';
 
 // Per-user data: never prerender.
@@ -67,7 +69,9 @@ export default async function DealOverviewPage({
   if (role === 'BIDDER') redirect(`/deals/${dealId}/bid`);
   // An investor in a pooled vehicle (T-141) sees their own seat and the published investor view only.
   if (role === 'INVESTOR') redirect(`/deals/${dealId}/spv`);
-  const [plan, sources, parties, asking, scenarios, viewer, accepted, documentList, documentFindings, financing] = await Promise.all([
+  // A seller guest (T-213c, item 4): what the buyer has asked for and their own part of the pact, never the buyer's analysis.
+  if (role === 'TARGET_CONTRIBUTOR') return <SellerSummary dealId={dealId} t={t} />;
+  const [plan, sources, parties, asking, scenarios, viewer, accepted, financing] = await Promise.all([
     dealsApi.sourcePlan(dealId),
     dealsApi.sources(dealId),
     dealsApi.parties(dealId),
@@ -76,9 +80,6 @@ export default async function DealOverviewPage({
     dealViewer(dealId),
     // Accepted findings are each reviewed by a person, so the set stays small: read every page (T-126).
     apiGetAll<Finding>(`/v1/deals/${dealId}/findings?status=ACCEPTED`),
-    // Counts only: one row each, and the totals (T-126).
-    apiGet<{ total: number }>(`/v1/deals/${dealId}/documents?limit=1`),
-    apiGet<{ total: number }>(`/v1/deals/${dealId}/document-findings?status=DRAFT&limit=1`),
     apiGet<FinancingView>(`/v1/deals/${dealId}/financing`),
   ]);
   // The pack's metrics on Home, and what has already been asked of the seller (Kumar, 2026-11-25). The buyer side only:
@@ -89,14 +90,6 @@ export default async function DealOverviewPage({
   const marketStatus = packMetrics.kind === 'ok' && packMetrics.data.metrics.some((metric) => metric.key === 'market_rent_annual') && can.draft(viewer.role) ? await marketRentsStatus(dealId) : null;
   const marketRents = marketStatus?.kind === 'ok' ? marketRentsOffer(marketStatus.data) : null;
   const hasSeller = viewer.members.some((member) => member.role === 'TARGET_CONTRIBUTOR' && member.status === 'ACTIVE');
-  const scenarioItems = scenarios.kind === 'ok' ? scenarios.data.items : [];
-  const pipeline = pipelineSteps(dealId, {
-    documents: documentList.kind === 'ok' ? documentList.data.total : 0,
-    drafts: documentFindings.kind === 'ok' ? documentFindings.data.total : 0,
-    accepted: accepted.kind === 'ok' ? accepted.data.items.length : 0,
-    scenarios: scenarioItems.length,
-    staleScenarios: scenarioItems.filter((view) => view.stale === true).length,
-  }, t);
   const current = asking.kind === 'ok' ? asking.data.current : null;
   // Headline scenario: the approved one if there is one, else the latest that has run.
   const compared = (scenarios.kind === 'ok' ? scenarios.data.items : []).filter((view) => view.askingComparison?.comparable);
@@ -116,7 +109,6 @@ export default async function DealOverviewPage({
         messages={{ ...BENCHMARK_OUTCOMES, ...ANCHOR_OUTCOMES, ...words.outcomes }}
         t={t}
       />
-      <PipelineCard steps={pipeline} t={t} />
       {packMetrics.kind === 'ok' ? <PropertyMetricsCard dealId={dealId} report={packMetrics.data} canAsk={can.draft(viewer.role) && hasSeller} requested={requested} marketRents={marketRents} /> : null}
       {/* Certainty of close (T-117): how the buyer funds the deal, as attested; the seller's first question. */}
       {financing.kind === 'ok' && financing.data.side && financing.data.plans.some((entry) => entry.tranches.length > 0 || entry.escrow) ? (
@@ -375,6 +367,52 @@ export default async function DealOverviewPage({
                   <p className="text-sm text-muted-foreground">
                     <Glossed text={words.diligence[item.path].body} />
                   </p>
+                </CardHeader>
+              </Card>
+            </Link>
+          ))}
+        </div>
+      </Section>
+    </div>
+  );
+}
+
+/** The seller's links: the parts of a buyer-led pact a seller works in (T-213c). */
+const SELLER_AREAS = [
+  { path: 'documents', icon: FileText, accent: 'amber' },
+  { path: 'terms', icon: Handshake, accent: 'indigo' },
+  { path: 'closing', icon: PenLine, accent: 'teal' },
+] as const satisfies readonly { path: string; icon: typeof FileText; accent: Accent }[];
+
+/** A seller guest's summary (T-213c): the buyer's open requests first, then their part of the pact. */
+async function SellerSummary({ dealId, t }: { dealId: string; t: I18n }) {
+  const words = t.m.pact.sellerHome;
+  const requests = await apiGet<{ items: DocumentRequestView[] }>(`/v1/deals/${dealId}/document-requests`);
+  const items = requests.kind === 'ok' ? requests.data.items : [];
+  const open = items.filter((request) => request.status === 'OPEN');
+  return (
+    <div className="flex flex-col gap-8">
+      <Section title={words.asked}>
+        <Card>
+          <CardContent className="p-5">
+            {open.length > 0 ? <RequestsCard dealId={dealId} requests={items} buyer={false} copy={t.m.documents.requests} /> : <p className="text-sm text-muted-foreground">{words.nothingAsked}</p>}
+          </CardContent>
+        </Card>
+      </Section>
+      <Section title={words.yourPart}>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {SELLER_AREAS.map((item) => (
+            <Link key={item.path} href={`/deals/${dealId}/${item.path}`} className="group">
+              <Card className="h-full transition hover:-translate-y-0.5 hover:border-indigo hover:shadow-lg hover:shadow-indigo/10">
+                <CardHeader className="gap-3">
+                  <IconTile accent={item.accent}>
+                    <item.icon />
+                  </IconTile>
+                  <CardTitle className="flex items-center justify-between text-base">
+                    {words[item.path].title}
+                    <ArrowRight aria-hidden className="h-4 w-4 text-muted-foreground group-hover:text-indigo-ink" />
+                  </CardTitle>
+                  <p className="text-sm text-muted-foreground">{words[item.path].body}</p>
                 </CardHeader>
               </Card>
             </Link>

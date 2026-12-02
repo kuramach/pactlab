@@ -84,10 +84,10 @@ describe('the app catalogs (T-172)', { timeout: 30_000 }, () => {
 
   it('chooses plural forms by the language’s rules', () => {
     const de = i18nFor('de');
-    expect(de.plural(1, de.m.home.pipeline.drafts)).toBe('1 KI-Entwurf wartet auf eine Person');
-    expect(de.plural(1200, de.m.home.pipeline.drafts)).toBe('1.200 KI-Entwürfe warten auf eine Person');
-    expect(EN.plural(1, EN.m.home.pipeline.documents)).toBe('1 document; AI extraction starts on upload');
-    expect(EN.plural(0, EN.m.home.pipeline.documents)).toBe('0 documents; AI extraction starts on upload');
+    expect(de.plural(1, de.m.pact.nextStep.steps.stale.title)).toBe('1 veraltetes Szenario neu berechnen');
+    expect(de.plural(1200, de.m.pact.nextStep.steps.stale.title)).toBe('1.200 veraltete Szenarien neu berechnen');
+    expect(EN.plural(1, EN.m.pact.nextStep.steps.review.title)).toBe('Review 1 draft finding');
+    expect(EN.plural(0, EN.m.pact.nextStep.steps.review.title)).toBe('Review 0 draft findings');
   });
 
   it('keeps names as German writes them and lower-cases them in English running text', () => {

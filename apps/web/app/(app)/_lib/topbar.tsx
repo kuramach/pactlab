@@ -1,10 +1,11 @@
 import { buttonVariants, fill, PactlabLockup } from '@pactlab/ui';
-import { ArrowLeftRight, Bell, Bug, LogOut, Menu, Plus, Settings } from 'lucide-react';
+import { ArrowLeftRight, Bell, Bug, LogOut, Menu, Settings } from 'lucide-react';
 import Link from 'next/link';
 import type { NavSection } from '../../../lib/navigation';
 import { shownOrganization, type SessionContext } from '../../../lib/session';
 import { signOut } from '../../_actions/sign-out';
 import { Dropdown } from './dropdown';
+import { StartPactLink } from './start-pact-link';
 import { NavLinks, OrgMark, type ShellBrand, type ShellCopy } from './sidebar';
 
 const menuItem = 'flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm hover:bg-muted';
@@ -58,10 +59,7 @@ export function Topbar({ copy, session, sections, brand = null, unread = null }:
       ) : (
         <div className="flex items-center gap-2">
           {session.guest ? null : (
-            <Link href="/pacts/new" className={`${buttonVariants({ size: 'sm' })} hidden whitespace-nowrap sm:inline-flex`}>
-              <Plus aria-hidden className="h-4 w-4" />
-              {copy.startPact}
-            </Link>
+            <StartPactLink label={copy.startPact} />
           )}
           {unread === null ? null : <NotificationsBell unread={unread} copy={copy} />}
           <Link href="/settings" aria-label={copy.settings} title={copy.settings} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>

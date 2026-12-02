@@ -32,6 +32,11 @@ export const appHome: Localized<typeof source> = {
   noDealsDescription: 'Démarrez un pacte : décrivez l’acheteur et le vendeur, et Pactlab active les sources à collecter.',
   asking: 'Demandé',
   noAskingPrice: 'Pas de prix demandé',
+  needsYou: 'À faire aujourd’hui',
+  needsYouCount: { one: '{count} point vous attend aujourd’hui.', other: '{count} points vous attendent aujourd’hui.' },
+  nothingNeedsYou: 'Rien ne vous attend aujourd’hui. Vos pacts sont à jour.',
+  acrossPacts: 'Sur l’ensemble de vos pacts',
+  noDealsGuest: 'Les pacts auxquels vous êtes invité apparaissent ici.',
   how: 'Comment fonctionne Pactlab',
   howDescription: 'Chaque résultat reste traçable jusqu’aux éléments de preuve sources et à une décision du réviseur.',
   loop: {
