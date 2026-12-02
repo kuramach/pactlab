@@ -66,6 +66,13 @@ describe('pactFromForm', () => {
     expect(pactFromForm(form({ ...VALID, packModules: 'AI_PLATFORM' }))).toMatchObject({ ok: false, field: 'packModules' });
   });
 
+  it('carries the dental module for a small clinics seller under its own id, never the AI platform (T-210b)', () => {
+    const clinics = { ...VALID, 'seller.companyType': 'SMALL_CLINICS' };
+    expect(pactFromForm(form({ ...clinics, packModules: 'DENTAL' }))).toMatchObject({ ok: true, command: { packModules: ['DENTAL'] } });
+    expect(pactFromForm(form({ ...clinics, packModules: 'AI_PLATFORM' }))).toMatchObject({ ok: false, field: 'packModules', message: 'That module does not apply to this kind of company.' });
+    expect(pactFromForm(form({ ...VALID, 'seller.companyType': 'PHARMA_BIOTECH', packModules: 'DENTAL' }))).toMatchObject({ ok: false, field: 'packModules' });
+  });
+
   it('drops a ticker typed for a company later marked private', () => {
     const result = pactFromForm(form({ ...VALID, 'seller.ownership': 'PRIVATE' }));
     expect(result.ok && result.command.seller).toMatchObject({ ticker: null, exchange: null });

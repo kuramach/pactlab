@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { addSyntheticDealMember, createSyntheticTenant, startTestDatabase, type SyntheticTenant, type TestDatabase } from '@pactlab/db/testing';
-import { IMPORT_TARGET_DEFINITIONS, newId, PACK_IDS, PACKS, packWithModules, type PackId, type PackModuleId } from '@pactlab/domain';
+import { IMPORT_TARGET_DEFINITIONS, newId, PACK_IDS, PACKS, packWithModules, type ImportTarget, type PackId, type PackModuleId } from '@pactlab/domain';
 import type { ClaudeGateway } from '@pactlab/ai';
 import type { MarketRentProvider, PropertyPhotoProvider, PropertyRecordProvider } from '@pactlab/connectors';
 import { createLogger } from '@pactlab/observability';
@@ -70,7 +70,7 @@ export function pdfOf(markdown: string): Buffer {
   return Buffer.from(syntheticPdf(markdown.split(/^---page---$/m).map((page) => wrap(page.trim()))));
 }
 
-export async function startAcceptanceDeal(packId: PackId, currency: string, options: { dataClasses?: Record<string, string>; gateway?: ClaudeGateway; marketRents?: MarketRentProvider | null; propertyRecords?: PropertyRecordProvider | null; propertyPhotos?: PropertyPhotoProvider | null; initiatedBy?: 'SELLER'; variant?: string; packModules?: PackModuleId[] } = {}): Promise<AcceptanceDeal> {
+export async function startAcceptanceDeal(packId: PackId, currency: string, options: { dataClasses?: Record<string, string>; gateway?: ClaudeGateway; marketRents?: MarketRentProvider | null; propertyRecords?: PropertyRecordProvider | null; propertyPhotos?: PropertyPhotoProvider | null; initiatedBy?: 'SELLER'; variant?: string; packModules?: PackModuleId[]; importFirst?: ImportTarget[] } = {}): Promise<AcceptanceDeal> {
   const repo = resolve(import.meta.dirname, '../../../..');
   const out = mkdtempSync(join(tmpdir(), `pactlab-${packId.toLowerCase()}-`));
   const run = spawnSync('python3', [join(repo, 'scripts/demo-data/generate.py'), out], { encoding: 'utf8' });
@@ -139,7 +139,10 @@ export async function startAcceptanceDeal(packId: PackId, currency: string, opti
     expect(imported.status, `${file}: ${JSON.stringify(imported.body)}`).toBe(200);
     expect(imported.body['syncRun'], file).toMatchObject({ status: 'SUCCEEDED', issuesCount: 0 });
   };
-  for (const target of packWithModules(packId, options.packModules ?? []).importTargets) await importCsv(IMPORT_TARGET_DEFINITIONS[target].fileName, target);
+  // A folder's README may import some files first (`importFirst`, in its order): the rest follow in the pack's order.
+  const targets = packWithModules(packId, options.packModules ?? []).importTargets;
+  const first = (options.importFirst ?? []).filter((target) => targets.includes(target));
+  for (const target of [...first, ...targets.filter((target) => !first.includes(target))]) await importCsv(IMPORT_TARGET_DEFINITIONS[target].fileName, target);
   const documents: Record<string, string> = {};
   for (const file of readdirSync(join(folder, 'documents')).filter((name) => name.endsWith('.md'))) {
     const uploaded = await call('POST', `/v1/deals/${dealId}/documents`, 'lead', {
