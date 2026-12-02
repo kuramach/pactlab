@@ -49,6 +49,7 @@ export const bidders = {
     award: 'Award to {firm}',
     addToComparison: 'Add to round comparison',
     decline: 'Decline',
+    declineConfirm: { prompt: 'Decline {firm}?', note: 'Their access ends at once; their records stay.', confirm: 'Decline', cancel: 'Cancel' },
     firmPlaceholder: 'Bidding firm, e.g. Harbor Capital',
     firmAria: 'Bidding firm',
     add: 'Add bidder',

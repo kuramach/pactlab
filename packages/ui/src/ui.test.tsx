@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { ChatMark, chatMarkFacing, AiBadge, AiMark, AppShell, Badge, Breadcrumbs, Button, cn, EmptyState, FileDrop, Glossed, HumanBadge, HumanMark, StageTrack, StepPanel, TabNav, Term } from './index';
+import { ChatMark, chatMarkFacing, AiBadge, AiMark, AppShell, Badge, Breadcrumbs, Button, cn, ConfirmButton, EmptyState, FileDrop, Glossed, HumanBadge, HumanMark, StageTrack, StepPanel, TabNav, Term } from './index';
 
 describe('ui', () => {
   it('chat icon: one drawing, mirrored by placement (T-186)', () => {
@@ -37,6 +37,22 @@ describe('ui', () => {
     expect(html).toContain('Choose file');
     expect(html).toContain('drag and drop');
     expect(html).toContain('CSV');
+  });
+
+  it('upload control: several files, a smaller zone and an accessible name for a picker without a visible label (T-213b)', () => {
+    const html = renderToStaticMarkup(<FileDrop name="images" accept="image/png" multiple compact label="Add pictures" />);
+    const input = html.match(/<input[^>]*>/)?.[0] ?? '';
+    for (const attribute of ['multiple=""', 'aria-label="Add pictures"', 'name="images"']) expect(input).toContain(attribute);
+    expect(html).toContain('Choose files');
+    expect(html).toContain('py-4');
+  });
+
+  it('an irreversible action asks first: one click opens the question, nothing submits (T-213b)', () => {
+    const html = renderToStaticMarkup(<ConfirmButton label="Pass on this pact" prompt="Pass on this pact?" confirm="Pass" cancel="Cancel" />);
+    expect(html).toContain('Pass on this pact');
+    expect(html).toContain('type="button"');
+    expect(html).not.toContain('type="submit"');
+    expect(html).not.toContain('Pass on this pact?');
   });
 
   it('marks what AI drafted and what a person decided, accessibly and distinctly', () => {

@@ -35,7 +35,7 @@ export const auth: Localized<typeof source> = {
     differentAddress: 'Andere Adresse verwenden oder neuen Code anfordern',
     sso: 'Weiter mit Auth0 oder Firmen-SSO',
     or: 'oder',
-    stay: 'Auf diesem Gerät angemeldet bleiben?',
+    stay: 'Diesem Gerät vertrauen?',
     stayHint: 'Nur auf einem Computer oder Telefon, dem Sie vertrauen. Ihre Organisation kann eine kürzere Dauer festlegen.',
     trust: {
       '8h': 'Nein, 8 Stunden (gemeinsam oder öffentlich genutzter Computer)',
@@ -51,6 +51,7 @@ export const auth: Localized<typeof source> = {
       button: 'Mit Passkey anmelden',
       busy: 'Anmeldung läuft …',
       failed: 'Mit diesem Passkey hat die Anmeldung nicht geklappt. Versuchen Sie es erneut oder nutzen Sie unten einen E-Mail-Code.',
+      trust: 'Vertrautes Gerät? Mit Passkey länger angemeldet bleiben',
     },
   },
   signup: {

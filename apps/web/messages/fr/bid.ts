@@ -99,6 +99,7 @@ export const bid: Localized<typeof source> = {
     reasonPlaceholder: 'Pourquoi vous renoncez (facultatif, vendeur uniquement)',
     reasonAria: 'Motif du renoncement',
     pass: 'Renoncer à ce pacte',
+    passConfirm: { prompt: 'Renoncer à ce pacte ?', note: 'Après avoir renoncé, vous ne pourrez plus faire d’offre. Le vendeur voit que vous avez renoncé, avec votre raison.', confirm: 'Renoncer', cancel: 'Annuler' },
     selected: 'Le vendeur a retenu votre offre.',
     startLead: 'Faites votre propre due diligence dans un pacte à vous : Pactlab démarre dans {your} organisation un pacte mené par l’acquéreur, lié à cette vente, et y invite {name} comme vendeur. Votre analyse reste avec votre équipe — le vendeur ne voit que ce que vous partagez.',
     your: 'votre',

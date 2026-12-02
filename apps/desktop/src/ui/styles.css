@@ -3,3 +3,8 @@
 @import '@pactlab/ui/styles.css';
 @source '.';
 @source '../../../../packages/ui/src';
+
+/* The shared font stack (--font-sans) names Manrope through this variable; the build bundles its files (T-213b). */
+:root {
+  --font-manrope: 'Manrope';
+}

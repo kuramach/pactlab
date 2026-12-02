@@ -1,8 +1,9 @@
 'use client';
 
-import { Badge, Button } from '@pactlab/ui';
+import { Badge, Button, FileDrop, type FileDropCopy } from '@pactlab/ui';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { common } from '../../../../../messages/en/common';
 import { documents } from '../../../../../messages/en/documents';
 import { fill } from '@pactlab/ui';
 import { uploadArchive, uploadOne, type ArchiveFile } from './actions';
@@ -63,12 +64,22 @@ const STATUS_TONE: Record<Status, 'neutral' | 'calculation' | 'danger' | 'review
  * exports to their import, balance sheets to the debt-and-cash reader. When
  * it is unsure it asks, under "Pactlab needs you". Nothing is dropped silently.
  */
-export function DocumentUploader({ dealId, aiOn, shareLabel = null, copy = documents.uploader }: { dealId: string; aiOn: boolean; shareLabel?: string | null; copy?: typeof documents.uploader }) {
+export function DocumentUploader({
+  dealId,
+  aiOn,
+  shareLabel = null,
+  copy = documents.uploader,
+  fileDrop = common.fileDrop,
+}: {
+  dealId: string;
+  aiOn: boolean;
+  shareLabel?: string | null;
+  copy?: typeof documents.uploader;
+  fileDrop?: FileDropCopy;
+}) {
   const router = useRouter();
-  const input = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [busy, setBusy] = useState(false);
-  const [over, setOver] = useState(false);
   const waiting = items.filter((item) => item.status === 'ready').length;
 
   useEffect(() => {
@@ -94,7 +105,6 @@ export function DocumentUploader({ dealId, aiOn, shareLabel = null, copy = docum
       };
     });
     setItems((current) => [...current, ...added]);
-    if (input.current) input.current.value = '';
   };
 
   const update = (key: string, change: Partial<Item>) => setItems((current) => current.map((item) => (item.key === key ? { ...item, ...change } : item)));
@@ -185,23 +195,8 @@ export function DocumentUploader({ dealId, aiOn, shareLabel = null, copy = docum
 
   return (
     <div className="flex flex-col gap-3 text-sm">
-      <label
-        onDragOver={(event) => {
-          event.preventDefault();
-          setOver(true);
-        }}
-        onDragLeave={() => setOver(false)}
-        onDrop={(event) => {
-          event.preventDefault();
-          setOver(false);
-          add(event.dataTransfer.files);
-        }}
-        className={`flex cursor-pointer flex-col items-center gap-1 rounded-lg border-2 border-dashed p-6 text-center ${over ? 'border-primary bg-muted' : 'border-border'}`}
-      >
-        <span className="font-medium">{copy.drop}</span>
-        <span className="text-xs text-muted-foreground">{copy.dropHint}</span>
-        <input ref={input} type="file" multiple accept={ACCEPT} className="sr-only" aria-label={copy.chooseAria} onChange={(event) => add(event.target.files)} />
-      </label>
+      {/* The shared picker (T-213b); this list below keeps the chosen files. */}
+      <FileDrop accept={ACCEPT} multiple onFiles={add} hint={copy.dropHint} label={copy.chooseAria} copy={{ ...fileDrop, drop: copy.drop }} />
 
       {items.length > 0 ? (
         <ul className="flex flex-col divide-y divide-border rounded-md border border-border" aria-label={copy.filesAria} aria-live="polite">

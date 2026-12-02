@@ -8,51 +8,90 @@ export interface FileDropCopy {
   /** After the file's size, once one is chosen. */
   replace: string;
   choose: string;
+  /** The button when several files may be chosen. */
+  chooseMany: string;
+  /** Several files chosen: "{count} files". */
+  many: string;
   drop: string;
 }
 
-const ENGLISH: FileDropCopy = { replace: 'click or drop to replace', choose: 'Choose file', drop: 'or drag and drop it here' };
+const ENGLISH: FileDropCopy = {
+  replace: 'click or drop to replace',
+  choose: 'Choose file',
+  chooseMany: 'Choose files',
+  many: '{count} files',
+  drop: 'or drag and drop it here',
+};
+
+const size = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`);
 
 /**
  * An obvious file picker: a drop zone with a "Choose file" button that shows
  * the chosen file's name and size. It wraps a real `<input type="file">` (same
- * `name`, `accept` and `required`), so plain server-action forms keep working.
+ * `name`, `accept`, `multiple` and `required`), so plain server-action forms keep
+ * working. Every file picker in the app is one of these (T-213b; docs/ui-patterns.md).
+ *
+ * With `onFiles`, the host keeps the chosen files itself (a client-side list or
+ * a parser): the zone hands them over and stays ready for more.
  */
 export function FileDrop({
   name,
   accept,
   required,
+  multiple,
   hint,
   formats,
+  label,
+  compact,
+  onFiles,
   className,
   copy = ENGLISH,
 }: {
-  name: string;
+  name?: string;
   /** Passed to the input, e.g. ".csv,text/csv". */
   accept: string;
   required?: boolean;
+  multiple?: boolean;
   /** One line under the button, e.g. "CSV (UTF-8), up to 10 MB". */
-  hint: string;
+  hint?: string;
   /** Short format badges, e.g. ["CSV"] or ["PDF", "Word", "Text"]. */
   formats?: readonly string[];
+  /** The input's accessible name when the zone sits without a visible label. */
+  label?: string;
+  /** A smaller zone for a picker inside a short form (a row of fields). */
+  compact?: boolean;
+  /** The host takes the files (it lists or reads them); the zone does not show them. */
+  onFiles?: (files: FileList) => void;
   className?: string;
   copy?: FileDropCopy;
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
-  const [file, setFile] = useState<{ name: string; size: number } | null>(null);
+  const [chosen, setChosen] = useState<{ name: string; size: number }[]>([]);
   const [over, setOver] = useState(false);
 
-  const describe = (chosen: File | undefined) => setFile(chosen ? { name: chosen.name, size: chosen.size } : null);
+  const take = (files: FileList | null | undefined) => {
+    if (!files || files.length === 0) {
+      setChosen([]);
+      return;
+    }
+    if (onFiles) {
+      onFiles(files);
+      // The host keeps them; the same file can be chosen again.
+      if (input.current) input.current.value = '';
+      return;
+    }
+    setChosen(Array.from(files, (file) => ({ name: file.name, size: file.size })));
+  };
   const onDrop = (event: DragEvent<HTMLLabelElement>) => {
     event.preventDefault();
     setOver(false);
     const dropped = event.dataTransfer.files;
     if (!input.current || dropped.length === 0) return;
-    input.current.files = dropped;
-    describe(dropped[0]);
+    if (!onFiles) input.current.files = multiple ? dropped : single(dropped);
+    take(multiple || onFiles ? dropped : single(dropped));
   };
-  const size = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`);
+  const total = chosen.reduce((sum, file) => sum + file.size, 0);
 
   return (
     <label
@@ -65,8 +104,9 @@ export function FileDrop({
       onDragLeave={() => setOver(false)}
       onDrop={onDrop}
       className={cn(
-        'flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed px-6 py-8 text-center text-sm transition-colors',
-        over ? 'border-indigo-ink bg-indigo/10' : file ? 'border-emerald-400 bg-emerald-50' : 'border-navy/20 bg-mist hover:border-indigo-ink',
+        'flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed text-center text-sm transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2',
+        compact ? 'px-4 py-4' : 'px-6 py-8',
+        over ? 'border-indigo-ink bg-indigo/10' : chosen.length > 0 ? 'border-emerald-400 bg-emerald-50' : 'border-navy/20 bg-mist hover:border-indigo-ink',
         className,
       )}
     >
@@ -77,28 +117,46 @@ export function FileDrop({
         type="file"
         accept={accept}
         required={required}
+        multiple={multiple}
+        aria-label={label}
         className="sr-only"
-        onChange={(event) => describe(event.target.files?.[0])}
+        onChange={(event) => take(event.target.files)}
       />
-      {file ? (
+      {chosen.length === 1 ? (
         <>
-          <span className="font-semibold text-navy">{file.name}</span>
-          <span className="text-xs text-slate-text">{size(file.size)} · {copy.replace}</span>
+          <span className="font-semibold text-navy">{chosen[0]?.name}</span>
+          <span className="text-xs text-slate-text">{size(total)} · {copy.replace}</span>
+        </>
+      ) : chosen.length > 1 ? (
+        <>
+          <span className="font-semibold text-navy">{copy.many.replace('{count}', String(chosen.length))}</span>
+          <span className="text-xs text-slate-text">{size(total)} · {copy.replace}</span>
         </>
       ) : (
         <>
-          <span className="rounded-lg bg-navy px-4 py-2 font-semibold text-white">{copy.choose}</span>
+          <span className="rounded-lg bg-navy px-4 py-2 font-semibold text-white">{multiple ? copy.chooseMany : copy.choose}</span>
           <span className="text-slate-text">{copy.drop}</span>
         </>
       )}
-      <span className="flex flex-wrap items-center justify-center gap-1.5 text-xs text-muted-foreground">
-        {formats?.map((format) => (
-          <span key={format} className="rounded-full border border-navy/15 px-2 py-0.5 font-semibold">
-            {format}
-          </span>
-        ))}
-        <span>{hint}</span>
-      </span>
+      {formats?.length || hint ? (
+        <span className="flex flex-wrap items-center justify-center gap-1.5 text-xs text-muted-foreground">
+          {formats?.map((format) => (
+            <span key={format} className="rounded-full border border-navy/15 px-2 py-0.5 font-semibold">
+              {format}
+            </span>
+          ))}
+          {hint ? <span>{hint}</span> : null}
+        </span>
+      ) : null}
     </label>
   );
+}
+
+/** Only the first dropped file, for a single-file zone. */
+function single(files: FileList): FileList {
+  if (files.length <= 1 || typeof DataTransfer === 'undefined') return files;
+  const transfer = new DataTransfer();
+  const first = files[0];
+  if (first) transfer.items.add(first);
+  return transfer.files;
 }

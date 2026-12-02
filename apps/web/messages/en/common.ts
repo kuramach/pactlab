@@ -68,5 +68,5 @@ export const common = {
     item: 'withdrawn {date}: “{reason}”',
   },
   evidence: { documentPage: 'document p. {page}', record: 'evidence', open: 'open evidence' },
-  fileDrop: { replace: 'click or drop to replace', choose: 'Choose file', drop: 'or drag and drop it here' },
+  fileDrop: { replace: 'click or drop to replace', choose: 'Choose file', chooseMany: 'Choose files', many: '{count} files', drop: 'or drag and drop it here' },
 };

@@ -629,7 +629,8 @@ export default async function ValuationPage({
 
       {dealId && leadBenchmark ? <MultipleContext dealId={dealId} benchmark={leadBenchmark} returnTo={`/deals/${dealId}/valuation`} /> : null}
 
-      {dealId && anchors?.kind === 'ok' && (anchors.data.items.length > 0 || anchors.data.canEdit) ? (
+      {/* Anchors only once there's an asking price to argue against (T-213b item 14); anchors already recorded stay visible. */}
+      {dealId && anchors?.kind === 'ok' && (anchors.data.items.length > 0 || (anchors.data.canEdit && anchors.data.asking !== null)) ? (
         <NegotiationAnchors dealId={dealId} view={anchors.data} returnTo={`/deals/${dealId}/valuation`} />
       ) : null}
 
