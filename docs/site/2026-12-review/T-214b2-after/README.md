@@ -15,6 +15,8 @@ Taken with:
 - **In-app names the site points at:** the app's **Start a Pact** button (`lib/try.ts` `where`) and the **Pact report** (Product → Reports). Renaming them on the site alone would send people to a button that does not exist.
 - **The help-corpus plan title** reads "the price of one deal (a pact in the app)", so a question about "a pact" still finds the price.
 - **Connector one-liners for Pactlab MCP, Slack, Teams, LINE and Telegram** ("Pact activity …"): their English source lives in `packages/ui/src/components/provider-button/catalog.ts`, outside this task's paths; the de/fr/ja overlays stay matched to it. Follow-up: change all four together.
-- **Code identifiers** (`plan.id === 'pact'`, slide `group: 'pact'`, route `/pacts/new`) are not copy.
+- **Code identifiers** (`plan.id === 'pact'`, route `/pacts/new`) are not copy.
 
 Translations are machine-made and flagged for native review (`docs/runbooks/site-translations.md`).
+
+After merging main (T-214c2 removed the home page's carousel and slide copy), the carousel, slide and demo copy this task had changed is gone; the rest stands as pictured.
