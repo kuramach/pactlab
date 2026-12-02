@@ -256,13 +256,13 @@ describe('property-management connectors: Buildium (T-201)', { timeout: 300_000 
     const cited = await call('lead', 'GET', deal('planted', `/evidence/${findings.rows[0]?.evidence_item_id}`));
     expect(cited.status, cited.text).toBe(200);
     // The concession draft cites the lease file's clause, verified on its page, and names no one.
-    const quoted = await db.owner.query<{ title: string; description: string; citation: { documentId: string; pageNumber: number; quote: string } }>(
-      `SELECT f.title, f.description, l.document_citation AS citation FROM findings f JOIN finding_evidence_links l ON l.finding_id = f.id WHERE f.deal_id = $1 AND f.fingerprint LIKE 'forensics:%' AND l.document_citation IS NOT NULL`,
+    const quoted = await db.owner.query<{ title: string; description: string; direction: number; citation: { documentId: string; pageNumber: number; quote: string } }>(
+      `SELECT f.title, f.description, f.direction, l.document_citation AS citation FROM findings f JOIN finding_evidence_links l ON l.finding_id = f.id WHERE f.deal_id = $1 AND f.fingerprint LIKE 'forensics:%' AND l.document_citation IS NOT NULL`,
       [pacts.planted],
     );
     expect(quoted.rows).toHaveLength(1);
     const plantedFile = leaseFiles.files.find((f) => f.markdown.includes(`$${PLANTED_CONCESSION}`))!;
-    expect(quoted.rows[0]).toMatchObject({ title: '1 concession in the signed leases missing from the system', citation: { documentId: leaseFiles.ids[plantedFile.fileName], pageNumber: 2, quote: `rent concession of $${PLANTED_CONCESSION} a month for the term.` } });
+    expect(quoted.rows[0]).toMatchObject({ title: '1 concession in the signed leases missing from the system', direction: -1, citation: { documentId: leaseFiles.ids[plantedFile.fileName], pageNumber: 2, quote: `rent concession of $${PLANTED_CONCESSION} a month for the term.` } });
     expect(quoted.rows[0]?.description).toContain('against the signed lease files in the data room');
     expect(JSON.stringify(quoted.rows)).not.toMatch(/\(synthetic\)|[A-D]-1\d\d/);
     expect((await call('lead', 'POST', deal('planted', `/verified-sources/${sources.planted}/forensics`))).body['drafted']).toBe(0);

@@ -416,8 +416,6 @@ The two T-201 checks that waited on the signed lease files now run with every mu
 5. **One check name, two keys.** Both comparisons record under `CONCESSION_MISMATCH`, the name `forensic_results_check_check` already allows, keyed `lease-file-terms` and `concession-mismatch`. No migration.
 6. **Planted defect (e).** `briarwood-planted`'s signed lease files (`apps/api/src/verified-sources/briarwood-lease-files.ts`, the current renewal of eight Commons leases) include one granting a rent concession of 150.00 a month that the system records as none; it surfaces as one cited draft. The clean twin's files agree with the system on rent, dates and concessions.
 
-**Open (T-201f):** the valuation direction rule for the `concession-mismatch` signal (`packages/connectors/src/valuation-direction.ts`) still reads 0 / informational, written for "never drafted"; until it reads −1 the draft carries the rule's direction, not the result's. Changing it is outside T-201d's paths.
-
 ## As built (T-201b, 2026-12-01): live Buildium with a read-only API key
 
 **Verified first** (official document, through a public mirror of Buildium's SDK generator input): the OpenAPI document

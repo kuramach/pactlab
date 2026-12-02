@@ -142,13 +142,7 @@ const PM_PROPERTY_ADDED_LATE: DirectionRule = { signal: 'property-added-late', f
 const PM_LEASE_BACKDATING: DirectionRule = { signal: 'lease-backdating', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' };
 const PM_OCCUPIED_NO_PAYMENTS: DirectionRule = { signal: 'occupied-no-payments', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' };
 const PM_RENT_BUMP_CLUSTER: DirectionRule = { signal: 'rent-bump-cluster', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' };
-const PM_CONCESSION_MISMATCH: DirectionRule = {
-  signal: 'concession-mismatch',
-  findingDomain: 'FINANCIAL',
-  defaultDirection: 0,
-  channel: 'INFORMATIONAL',
-  rationale: 'Needs the signed lease files read against the system; until that reading exists the check is never drafted.',
-};
+const PM_CONCESSION_MISMATCH: DirectionRule = { signal: 'concession-mismatch', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' };
 const PM_FORENSIC_RULES: readonly DirectionRule[] = [
   PM_PROPERTY_ADDED_LATE,
   PM_LEASE_BACKDATING,
