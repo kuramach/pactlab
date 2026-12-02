@@ -48,7 +48,7 @@ describe('moved pages (T-214b)', () => {
   it('keep the language where the page is translated', () => {
     expect(redirectMap()['/de/how-it-works']).toBe('/de/product/');
     expect(redirectMap()['/ja/about/vision']).toBe('/ja/about/');
-    expect(redirectMap()['/fr/trust']).toBe('/security/');
+    expect(redirectMap()['/fr/trust']).toBe('/fr/security/');
     expect(redirectMap()['/pilot']).toBe('/demo/');
   });
 

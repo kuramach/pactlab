@@ -1,5 +1,5 @@
 import { DEAL_ROLES } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Notice } from '@pactlab/ui';
 import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet, dealsApi } from '../../_lib/api';
 import { OutcomeBanner } from '../../_lib/outcome';
@@ -57,15 +57,12 @@ export default async function TeamPage({
       </div>
       {unsent ? (
         // T-125: the invitation exists, but its email did not go out. Say why, and hand over the link.
-        <div role="alert" className="flex flex-col gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
-          <p>
-            {t.fill(c.unsent.lead, { email: unsent.email, problem: c.emailProblem[unsent.problem] })}
-          </p>
+        <Notice tone="error" title={t.fill(c.unsent.lead, { email: unsent.email, problem: c.emailProblem[unsent.problem] })}>
           <div className="flex flex-wrap items-center gap-2">
             <code className="break-all rounded bg-card px-2 py-1 text-xs">{unsent.link}</code>
             <CopyButton text={unsent.link} label={c.unsent.copy} />
           </div>
-        </div>
+        </Notice>
       ) : null}
       <OutcomeBanner
         outcome={outcome}

@@ -1,6 +1,6 @@
 import type { Page } from '@pactlab/contracts';
 import { ACCREDITATION_STATUS_LABELS, ACCREDITATION_STATUSES, type AccreditationStatus, formatAmount } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { I18n } from '../../../../../lib/i18n';
@@ -251,24 +251,23 @@ export default async function SpvPage({ params, searchParams }: { params: Promis
           <p className="text-muted-foreground">{c.seats.none}</p>
         ) : (
           <>
-            <table className="w-full text-left">
-              <caption className="sr-only">{c.seats.title}</caption>
-              <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th scope="col">{c.seats.investor}</th>
-                  <th scope="col" className="text-right">{c.seats.commitment}</th>
-                  <th scope="col">{c.seats.accreditation}</th>
-                  <th scope="col">{c.seats.onThePact}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable footer={<Pager label={c.seats.pages} base={base} links={pagerLinks({ ...seats.data, itemCount: seats.data.items.length }, seatsAt, keepParams(search), 'seats')} />} label={c.seats.title}>
+              <THead>
+                <Tr>
+                  <Th>{c.seats.investor}</Th>
+                  <Th numeric>{c.seats.commitment}</Th>
+                  <Th>{c.seats.accreditation}</Th>
+                  <Th>{c.seats.onThePact}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {seats.data.items.map((seat) => (
-                  <tr key={seat.id} className="border-t border-border align-top">
-                    <td>
+                  <Tr key={seat.id}>
+                    <Td>
                       {seat.label} <span className="text-xs text-muted-foreground">{seat.reference}</span> {seat.status === 'WITHDRAWN' ? <Badge variant="draft">{c.seats.withdrawn}</Badge> : null}
-                    </td>
-                    <td className="text-right" data-numeric>{seat.commitment ? formatAmount(seat.commitment, seat.currency, { fraction: 'trim' }) : '—'}</td>
-                    <td>
+                    </Td>
+                    <Td numeric>{seat.commitment ? formatAmount(seat.commitment, seat.currency, { fraction: 'trim' }) : '—'}</Td>
+                    <Td>
                       {seat.accreditationLabel} {seat.sufficient === false ? <Badge variant="danger">{c.seats.notEnough}</Badge> : null}
                       {seat.accreditationUrl ? (
                         <>
@@ -298,8 +297,8 @@ export default async function SpvPage({ params, searchParams }: { params: Promis
                           </form>
                         </details>
                       ) : null}
-                    </td>
-                    <td>
+                    </Td>
+                    <Td>
                       {c.seats.member[seat.member]}
                       {view.canEdit && seat.status === 'ACTIVE' ? (
                         <>
@@ -316,12 +315,11 @@ export default async function SpvPage({ params, searchParams }: { params: Promis
                           </form>
                         </>
                       ) : null}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
-            <Pager label={c.seats.pages} base={base} links={pagerLinks({ ...seats.data, itemCount: seats.data.items.length }, seatsAt, keepParams(search), 'seats')} />
+              </TBody>
+            </DataTable>
           </>
         )}
         {view.canEdit ? (
@@ -427,71 +425,70 @@ function RoundSection({ check, money, citations, c: all, t }: { check: RoundChec
         <p className="text-muted-foreground">{c.none}</p>
       ) : (
         <>
-          <table className="w-full text-left">
-            <caption className="sr-only">{c.caption}</caption>
-            <thead>
-              <tr className="text-xs text-muted-foreground">
-                <th scope="col">{c.figure}</th>
-                <th scope="col" className="text-right">{c.stated}</th>
-                <th scope="col" className="text-right">{c.recomputed}</th>
-                <th scope="col">{c.check}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="border-t border-border">
-                <td>{c.preMoney}</td>
-                <td className="text-right" data-numeric>{money(check.preMoney.stated)}</td>
-                <td className="text-right" data-numeric>{money(check.preMoney.recomputed)}</td>
-                <td>{tie(check.preMoney.ties, c)}</td>
-              </tr>
-              <tr className="border-t border-border">
-                <td>{c.roundSize}</td>
-                <td className="text-right" data-numeric>{money(check.roundSize.stated)}</td>
-                <td className="text-right" data-numeric>{money(check.roundSize.recomputed)}</td>
-                <td>{tie(check.roundSize.ties, c)}</td>
-              </tr>
-              <tr className="border-t border-border">
-                <td>{c.postShares}</td>
-                <td className="text-right" data-numeric>{grouped(check.postRoundShares.stated)}</td>
-                <td className="text-right" data-numeric>{grouped(check.postRoundShares.recomputed)}</td>
-                <td>
+          <DataTable label={c.caption}>
+            <THead>
+              <Tr>
+                <Th>{c.figure}</Th>
+                <Th numeric>{c.stated}</Th>
+                <Th numeric>{c.recomputed}</Th>
+                <Th>{c.check}</Th>
+              </Tr>
+            </THead>
+            <TBody>
+              <Tr>
+                <Td>{c.preMoney}</Td>
+                <Td numeric>{money(check.preMoney.stated)}</Td>
+                <Td numeric>{money(check.preMoney.recomputed)}</Td>
+                <Td>{tie(check.preMoney.ties, c)}</Td>
+              </Tr>
+              <Tr>
+                <Td>{c.roundSize}</Td>
+                <Td numeric>{money(check.roundSize.stated)}</Td>
+                <Td numeric>{money(check.roundSize.recomputed)}</Td>
+                <Td>{tie(check.roundSize.ties, c)}</Td>
+              </Tr>
+              <Tr>
+                <Td>{c.postShares}</Td>
+                <Td numeric>{grouped(check.postRoundShares.stated)}</Td>
+                <Td numeric>{grouped(check.postRoundShares.recomputed)}</Td>
+                <Td>
                   {tie(check.postRoundShares.ties, c)} {check.explainedBy ? <span className="text-xs">{t.fill(c.offBy, { names: check.explainedBy.join(all.listAnd) })}</span> : null}
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                </Td>
+              </Tr>
+            </TBody>
+          </DataTable>
           {citations}
           {check.conversions.length ? (
-            <table className="w-full text-left">
+            <DataTable label={c.conversions}>
               <caption className="text-left text-xs font-bold uppercase tracking-wide text-muted-foreground">{c.conversions}</caption>
-              <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th scope="col">{c.instrument}</th>
-                  <th scope="col" className="text-right">{c.principal}</th>
-                  <th scope="col">{c.terms}</th>
-                  <th scope="col" className="text-right">{c.price}</th>
-                  <th scope="col" className="text-right">{c.shares}</th>
-                  <th scope="col">{c.proRata}</th>
-                </tr>
-              </thead>
-              <tbody>
+              <THead>
+                <Tr>
+                  <Th>{c.instrument}</Th>
+                  <Th numeric>{c.principal}</Th>
+                  <Th>{c.terms}</Th>
+                  <Th numeric>{c.price}</Th>
+                  <Th numeric>{c.shares}</Th>
+                  <Th>{c.proRata}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {check.conversions.map((entry) => (
-                  <tr key={entry.securityId} className="border-t border-border">
-                    <td>{entry.securityId}</td>
-                    <td className="text-right" data-numeric>{money(entry.principal)}</td>
-                    <td>
+                  <Tr key={entry.securityId}>
+                    <Td>{entry.securityId}</Td>
+                    <Td numeric>{money(entry.principal)}</Td>
+                    <Td>
                       {t.fill(c.convertsOn, {
                         terms: [entry.cap ? t.fill(c.cap, { amount: money(entry.cap) }) : null, entry.discount ? t.fill(c.discount, { ratio: formatRatio(entry.discount) }) : null, entry.mfnFrom ? t.fill(c.mfn, { from: entry.mfnFrom }) : null].filter(Boolean).join(', ') || '—',
                         basis: c.bases[entry.basis === 'CAP' ? 'CAP' : entry.basis === 'DISCOUNT' ? 'DISCOUNT' : 'ROUND'],
                       })}
-                    </td>
-                    <td className="text-right" data-numeric>{entry.price}</td>
-                    <td className="text-right" data-numeric>{grouped(entry.shares)}</td>
-                    <td>{entry.proRata ? c.yes : c.no}</td>
-                  </tr>
+                    </Td>
+                    <Td numeric>{entry.price}</Td>
+                    <Td numeric>{grouped(entry.shares)}</Td>
+                    <Td>{entry.proRata ? c.yes : c.no}</Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           ) : null}
           <Conventions label={all.conventions} items={check.conventions} />
         </>
@@ -528,27 +525,26 @@ function EconomicsSection({ economics, money, c, conventions }: { economics: Eco
         <Figure label={c.invested} value={money(economics.invested)} />
         <Figure label={c.feeLoad} value={formatRatio(economics.feeLoad)} />
       </dl>
-      <table className="w-full text-left">
-        <caption className="sr-only">{c.caption}</caption>
-        <thead>
-          <tr className="text-xs text-muted-foreground">
-            <th scope="col">{c.term}</th>
-            <th scope="col">{c.agreement}</th>
-            <th scope="col">{c.summary}</th>
-            <th scope="col">{c.check}</th>
-          </tr>
-        </thead>
-        <tbody>
+      <DataTable label={c.caption}>
+        <THead>
+          <Tr>
+            <Th>{c.term}</Th>
+            <Th>{c.agreement}</Th>
+            <Th>{c.summary}</Th>
+            <Th>{c.check}</Th>
+          </Tr>
+        </THead>
+        <TBody>
           {economics.comparisons.map((comparison) => (
-            <tr key={comparison.term} className="border-t border-border">
-              <td>{comparison.label}</td>
-              <td>{comparison.agreement ?? '—'}</td>
-              <td>{comparison.summary ?? '—'}</td>
-              <td>{comparison.matches === null ? <Badge variant="draft">{c.notStated}</Badge> : comparison.matches ? <Badge variant="reviewed">{c.matches}</Badge> : <Badge variant="danger">{c.differs}</Badge>}</td>
-            </tr>
+            <Tr key={comparison.term}>
+              <Td>{comparison.label}</Td>
+              <Td>{comparison.agreement ?? '—'}</Td>
+              <Td>{comparison.summary ?? '—'}</Td>
+              <Td>{comparison.matches === null ? <Badge variant="draft">{c.notStated}</Badge> : comparison.matches ? <Badge variant="reviewed">{c.matches}</Badge> : <Badge variant="danger">{c.differs}</Badge>}</Td>
+            </Tr>
           ))}
-        </tbody>
-      </table>
+        </TBody>
+      </DataTable>
       <Conventions label={conventions} items={economics.conventions} />
     </Section>
   );
@@ -563,33 +559,32 @@ function ScenariosSection({ scenarios, money, label, c }: { scenarios: Scenarios
       {scenarios.unavailable ? (
         <p className="text-muted-foreground">{scenarios.unavailable}</p>
       ) : (
-        <table className="w-full text-left">
-          <caption className="sr-only">{c.caption}</caption>
-          <thead>
-            <tr className="text-xs text-muted-foreground">
-              <th scope="col">{c.scenario}</th>
-              <th scope="col" className="text-right">{c.exit}</th>
-              <th scope="col" className="text-right">{c.share}</th>
-              <th scope="col" className="text-right">{c.proceeds}</th>
-              <th scope="col" className="text-right">{c.carry}</th>
-              <th scope="col" className="text-right">{c.net}</th>
-              <th scope="col" className="text-right">{c.netMultiple}</th>
-            </tr>
-          </thead>
-          <tbody>
+        <DataTable label={c.caption}>
+          <THead>
+            <Tr>
+              <Th>{c.scenario}</Th>
+              <Th numeric>{c.exit}</Th>
+              <Th numeric>{c.share}</Th>
+              <Th numeric>{c.proceeds}</Th>
+              <Th numeric>{c.carry}</Th>
+              <Th numeric>{c.net}</Th>
+              <Th numeric>{c.netMultiple}</Th>
+            </Tr>
+          </THead>
+          <TBody>
             {scenarios.items.map((item) => (
-              <tr key={item.scenario} className="border-t border-border">
-                <td>{(c.names as Record<string, string>)[item.scenario] ?? item.scenario.charAt(0) + item.scenario.slice(1).toLowerCase()}</td>
-                <td className="text-right" data-numeric>{item.exitMultiple}×</td>
-                <td className="text-right" data-numeric>{formatRatio(item.ownership)}</td>
-                <td className="text-right" data-numeric>{money(item.proceeds)}</td>
-                <td className="text-right" data-numeric>{money(item.carry)}</td>
-                <td className="text-right" data-numeric>{money(item.netToInvestors)}</td>
-                <td className="text-right" data-numeric>{item.netMultiple}×</td>
-              </tr>
+              <Tr key={item.scenario}>
+                <Td>{(c.names as Record<string, string>)[item.scenario] ?? item.scenario.charAt(0) + item.scenario.slice(1).toLowerCase()}</Td>
+                <Td numeric>{item.exitMultiple}×</Td>
+                <Td numeric>{formatRatio(item.ownership)}</Td>
+                <Td numeric>{money(item.proceeds)}</Td>
+                <Td numeric>{money(item.carry)}</Td>
+                <Td numeric>{money(item.netToInvestors)}</Td>
+                <Td numeric>{item.netMultiple}×</Td>
+              </Tr>
             ))}
-          </tbody>
-        </table>
+          </TBody>
+        </DataTable>
       )}
     </Section>
   );

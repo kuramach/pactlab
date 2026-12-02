@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, type SectionAccent } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, type SectionAccent, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { getI18n } from '../../../../../lib/i18n/server';
@@ -145,31 +145,30 @@ export default async function FintechPage({ params, searchParams }: { params: Pr
           <p className="text-muted-foreground">{c.losses.none}</p>
         )}
         {view.quarters.length ? (
-          <table className="w-full text-left">
-            <caption className="sr-only">{t.fill(c.losses.caption, { count: view.quartersShown })}</caption>
-            <thead>
-              <tr className="text-xs text-muted-foreground">
-                <th scope="col">{c.losses.quarter}</th>
-                <th scope="col" className="text-right">{c.losses.volume}</th>
-                <th scope="col" className="text-right">{c.losses.transactions}</th>
-                <th scope="col" className="text-right">{c.losses.chargebacks}</th>
-                <th scope="col" className="text-right">{c.losses.chargebackRate}</th>
-                <th scope="col" className="text-right">{c.losses.fraudRate}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <DataTable label={t.fill(c.losses.caption, { count: view.quartersShown })}>
+            <THead>
+              <Tr>
+                <Th>{c.losses.quarter}</Th>
+                <Th numeric>{c.losses.volume}</Th>
+                <Th numeric>{c.losses.transactions}</Th>
+                <Th numeric>{c.losses.chargebacks}</Th>
+                <Th numeric>{c.losses.chargebackRate}</Th>
+                <Th numeric>{c.losses.fraudRate}</Th>
+              </Tr>
+            </THead>
+            <TBody>
               {view.quarters.map((quarter) => (
-                <tr key={quarter.quarter} className="border-t border-border">
-                  <td>{quarter.quarter}</td>
-                  <td className="text-right" data-numeric>{money(quarter.volume)}</td>
-                  <td className="text-right" data-numeric>{grouped(quarter.transactions)}</td>
-                  <td className="text-right" data-numeric>{grouped(quarter.chargebacks)}</td>
-                  <td className="text-right" data-numeric>{percentOf(quarter.chargebackRate, 2)}</td>
-                  <td className="text-right" data-numeric>{percentOf(quarter.fraudRate, 3)}</td>
-                </tr>
+                <Tr key={quarter.quarter}>
+                  <Td>{quarter.quarter}</Td>
+                  <Td numeric>{money(quarter.volume)}</Td>
+                  <Td numeric>{grouped(quarter.transactions)}</Td>
+                  <Td numeric>{grouped(quarter.chargebacks)}</Td>
+                  <Td numeric>{percentOf(quarter.chargebackRate, 2)}</Td>
+                  <Td numeric>{percentOf(quarter.fraudRate, 3)}</Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
         ) : null}
       </Section>
 
@@ -180,37 +179,36 @@ export default async function FintechPage({ params, searchParams }: { params: Pr
         {view.licences.length === 0 ? (
           <p className="text-muted-foreground">{c.licences.none}</p>
         ) : (
-          <table className="w-full text-left">
-            <caption className="sr-only">{c.licences.caption}</caption>
-            <thead>
-              <tr className="text-xs text-muted-foreground">
-                <th scope="col">{c.licences.licence}</th>
-                <th scope="col">{c.licences.issuedBy}</th>
-                <th scope="col">{c.licences.register}</th>
-                <th scope="col">{c.licences.expires}</th>
-                <th scope="col">{c.licences.statusHeading}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <DataTable label={c.licences.caption}>
+            <THead>
+              <Tr>
+                <Th>{c.licences.licence}</Th>
+                <Th>{c.licences.issuedBy}</Th>
+                <Th>{c.licences.register}</Th>
+                <Th>{c.licences.expires}</Th>
+                <Th>{c.licences.statusHeading}</Th>
+              </Tr>
+            </THead>
+            <TBody>
               {view.licences.map((licence) => (
-                <tr key={licence.evidenceId} className="border-t border-border align-top">
-                  <td>
+                <Tr key={licence.evidenceId}>
+                  <Td>
                     {licence.jurisdiction} {licence.kindLabel.toLowerCase()} <span className="text-xs text-muted-foreground">{licence.licenceId}</span>
-                  </td>
-                  <td>{licence.authority}</td>
-                  <td>
+                  </Td>
+                  <Td>{licence.authority}</Td>
+                  <Td>
                     {licence.registerStatus}
                     {licence.registerExpiresOn ? t.fill(c.licences.registerTo, { date: licence.registerExpiresOn }) : ''}
-                  </td>
-                  <td>
+                  </Td>
+                  <Td>
                     {licence.expiresOn ?? '—'} {licence.source ? <span className="text-xs">({cite(licence.source)})</span> : null}
                     {licence.registerDiffers ? <span className="block text-xs text-muted-foreground">{c.licences.registerDiffers}</span> : null}
-                  </td>
-                  <td>{licence.state === 'LAPSED' ? <Badge variant="danger">{c.licences.states[licence.state]}</Badge> : licence.state === 'NEAR_EXPIRY' ? <Badge variant="draft">{c.licences.states[licence.state]}</Badge> : c.licences.states[licence.state]}</td>
-                </tr>
+                  </Td>
+                  <Td>{licence.state === 'LAPSED' ? <Badge variant="danger">{c.licences.states[licence.state]}</Badge> : licence.state === 'NEAR_EXPIRY' ? <Badge variant="draft">{c.licences.states[licence.state]}</Badge> : c.licences.states[licence.state]}</Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
         )}
       </Section>
 
@@ -243,41 +241,40 @@ export default async function FintechPage({ params, searchParams }: { params: Pr
           <p className="text-muted-foreground">{c.pnl.none}</p>
         ) : (
           <>
-            <table className="w-full text-left">
-              <caption className="sr-only">{c.pnl.caption}</caption>
-              <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th scope="col">{c.pnl.year}</th>
-                  <th scope="col" className="text-right">{c.pnl.revenue}</th>
-                  <th scope="col" className="text-right">{c.pnl.growth}</th>
-                  <th scope="col" className="text-right">{c.pnl.grossMargin}</th>
-                  <th scope="col" className="text-right">{c.pnl.operatingMargin}</th>
+            <DataTable label={c.pnl.caption}>
+              <THead>
+                <Tr>
+                  <Th>{c.pnl.year}</Th>
+                  <Th numeric>{c.pnl.revenue}</Th>
+                  <Th numeric>{c.pnl.growth}</Th>
+                  <Th numeric>{c.pnl.grossMargin}</Th>
+                  <Th numeric>{c.pnl.operatingMargin}</Th>
                   {view.trend.years[0]?.ratios.map((ratio) => (
-                    <th key={ratio.key} scope="col" className="text-right">
+                    <Th numeric key={ratio.key}>
                       {t.fill(c.pnl.overRevenue, { label: ratio.label })}
-                    </th>
+                    </Th>
                   ))}
-                  <th scope="col">{c.pnl.from}</th>
-                </tr>
-              </thead>
-              <tbody>
+                  <Th>{c.pnl.from}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {view.trend.years.map((year) => (
-                  <tr key={year.year} className="border-t border-border">
-                    <td>{year.year}</td>
-                    <td className="text-right" data-numeric>{money(year.revenue)}</td>
-                    <td className="text-right" data-numeric>{percentOf(year.revenueGrowth, 1)}</td>
-                    <td className="text-right" data-numeric>{percentOf(year.grossMargin, 1)}</td>
-                    <td className="text-right" data-numeric>{percentOf(year.operatingMargin, 1)}</td>
+                  <Tr key={year.year}>
+                    <Td>{year.year}</Td>
+                    <Td numeric>{money(year.revenue)}</Td>
+                    <Td numeric>{percentOf(year.revenueGrowth, 1)}</Td>
+                    <Td numeric>{percentOf(year.grossMargin, 1)}</Td>
+                    <Td numeric>{percentOf(year.operatingMargin, 1)}</Td>
                     {year.ratios.map((ratio) => (
-                      <td key={ratio.key} className="text-right" data-numeric>{percentOf(ratio.ratio, 2)}</td>
+                      <Td numeric key={ratio.key}>{percentOf(ratio.ratio, 2)}</Td>
                     ))}
-                    <td className="text-xs text-muted-foreground">
+                    <Td className="text-muted-foreground">
                       {t.fill(c.pnl.rows, { rows: year.lines, files: year.files.map((file) => file.fileName).join(', ') || c.pnl.noFile })}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             {view.trend.years.length === 1 ? <p className="text-muted-foreground">{c.pnl.oneYear}</p> : null}
             {view.trend.partialYears.length ? <p className="text-muted-foreground">{t.fill(c.pnl.partial, { years: view.trend.partialYears.join(', ') })}</p> : null}
           </>

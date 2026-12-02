@@ -492,7 +492,7 @@ export const EN_DOCUMENTS = {
       driver: (label, range) => `${label}: swings ${range}`,
       peg: 'Proposed peg',
       derivation: 'Derivation',
-      pegNote: 'The peg reaches the deal only as a proposed term (a working-capital true-up); it never moves the purchase-price bridge.',
+      pegNote: 'The peg reaches the pact only as a proposed term (a working-capital true-up); it never moves the purchase-price bridge.',
       page: (document, page, quote) => `${document} p.${page}: “${quote}”`,
       document: 'document',
       categories: {

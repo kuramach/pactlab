@@ -27,13 +27,9 @@ describe('brand voice', () => {
   });
 
   it('says who it is for and what it does, first, wherever it is positioned (T-120, T-214 item 2)', () => {
-    for (const copy of [content.HOME.eyebrow, content.HERO.eyebrow]) expect(copy).toBe(content.DESCRIPTOR);
-    expect(content.POSITIONING.startsWith(content.DESCRIPTOR)).toBe(true);
-    for (const copy of [content.HOME.body, content.HERO.body]) {
-      expect(copy.startsWith(content.POSITIONING)).toBe(true);
-      for (const word of ['diligence', 'buyers', 'sellers', 'price', 'terms']) expect(copy).toContain(word);
-    }
-    expect(JSON.stringify([content.HOME, content.HERO])).not.toMatch(/software and saas acquisitions/i);
+        expect(content.POSITIONING.startsWith(content.DESCRIPTOR)).toBe(true);
+    for (const word of ['diligence', 'buyers', 'sellers', 'price', 'terms']) expect(content.POSITIONING).toContain(word);
+    expect(content.POSITIONING).not.toMatch(/software and saas acquisitions/i);
   });
 
   it('never uses banned pitch-deck words', () => {
@@ -270,7 +266,7 @@ describe('industry stories', () => {
   });
 });
 
-describe('pacts carousel (T-086)', () => {
+describe('pact cards (T-086)', () => {
   const publicDir = join(APP, '../../public');
 
   it('shows 17 pacts in order: the core deal first, every pack, the founder side last', () => {
@@ -298,43 +294,11 @@ describe('pacts carousel (T-086)', () => {
       expect(existsSync(join(publicDir, `illustrations/${industry.slug}.webp`)), industry.slug).toBe(true);
     }
   });
-
-  it('gives every shown pact a full slide in the top slider', () => {
-    for (const card of content.PACT_CARDS.filter((pact) => isPublishedHref(pact.href))) {
-      const slide = content.pactSlide(card);
-      expect(slide.link.href).toBe(card.href);
-      expect(slide.image).toBe(card.image);
-      expect(slide.points.length, card.id).toBeGreaterThanOrEqual(3);
-      expect(content.CAROUSEL.map((message) => message.id)).not.toContain(slide.id);
-      expect(slide.group).toBe('pact');
-    }
-  });
-
-  it('features at most three published pacts, all with written slide copy', () => {
-    expect(content.FEATURED_PACTS.length).toBeGreaterThan(0);
-    for (const id of content.FEATURED_PACTS) expect(content.PACT_CARDS.map((card) => card.id)).toContain(id);
-    const shown = content.FEATURED_PACTS.filter((id) => isPublishedHref(content.PACT_CARDS.find((card) => card.id === id)!.href));
-    expect(shown.length).toBeGreaterThan(0);
-    expect(content.MAX_FEATURED_PACTS).toBe(3);
-    expect(routeExists('/industries')).toBe(true);
-  });
-
-  it('alternates platform and pact slides in the top slider, keeping every slide once', () => {
-    const pacts = content.PACT_CARDS.filter((pact) => isPublishedHref(pact.href)).map(content.pactSlide);
-    const slides = content.heroSlides(pacts);
-    expect(slides).toHaveLength(content.CAROUSEL.length + pacts.length);
-    expect(slides[0]?.group).toBe('platform');
-    if (pacts.length > 0) expect(slides[1]?.group).toBe('pact');
-    expect(slides.filter((slide) => slide.group === 'platform').map((slide) => slide.id)).toEqual(content.CAROUSEL.map((slide) => slide.id));
-    for (const slide of slides) expect(slide.short.length, slide.id).toBeLessThanOrEqual(14);
-  });
 });
 
 describe('new features and pricing (2026-11-09)', () => {
   it('presents close, reports and the AI assistant as product modules', () => {
     expect(content.MODULES.map((module) => module.slug)).toEqual(['revenue', 'technology', 'delivery', 'documents', 'findings', 'valuation', 'close', 'reports', 'assistant']);
-    expect(content.CAROUSEL.map((slide) => slide.id)).toContain('assistant');
-    expect(existsSync(join(APP, '../../public/illustrations/slide-assistant.svg'))).toBe(true);
     expect(content.SECURITY.facts.find((fact) => fact.label === 'Sign-in')?.value).toContain('passkeys');
   });
 

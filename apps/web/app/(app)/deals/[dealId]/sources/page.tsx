@@ -360,7 +360,7 @@ export default async function DealSourcesPage({
             <RinseImport dealId={dealId} seller={documentSources.data.seller ?? false} copy={docs.rinseImport} panelCopy={docs.sourcesPanel} fileDrop={t.m.common.fileDrop} />
             {writer && prepInvites?.kind === 'ok' ? (
               <div className="flex flex-col gap-2 border-t border-border pt-4">
-                <h3 className="text-sm font-semibold">{docs.page.preparers}</h3>
+                <h3 className="text-body font-semibold">{docs.page.preparers}</h3>
                 <PrepInvites dealId={dealId} invites={prepInvites.data.items} copy={docs.prep} />
                 <Pager label={docs.page.prepPages} base={`/deals/${dealId}/sources`} links={pagerLinks({ ...prepInvites.data, itemCount: prepInvites.data.items.length }, invitesAt, keepParams(search), 'invites')} />
               </div>

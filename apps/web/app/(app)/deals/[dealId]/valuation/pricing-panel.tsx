@@ -1,4 +1,4 @@
-import { AiBadge, Badge, Button, Card, CardContent, CardHeader, CardTitle, HumanBadge } from '@pactlab/ui';
+import { AiBadge, Badge, Button, Card, CardContent, CardHeader, CardTitle, HumanBadge, DateField, DataTable, THead, Tr, Th, TBody, Td, Notice } from '@pactlab/ui';
 import Link from 'next/link';
 import { getI18n } from '../../../../../lib/i18n/server';
 import type { I18n } from '../../../../../lib/i18n';
@@ -23,14 +23,10 @@ import { acceptCounters, addFinancingContingency, adoptEvaluation, draftBrief, d
 const inputClass = 'w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring';
 
 /** The result of the last action, shown inside the section it came from (batch 1: never only at the top of the page). */
-function Notice({ outcome, section }: { outcome: string | undefined; section: 'evaluate' | 'terms' | 'brief' }) {
+function SectionOutcome({ outcome, section }: { outcome: string | undefined; section: 'evaluate' | 'terms' | 'brief' }) {
   const message = pricingMessage(outcome, section);
   if (!message) return null;
-  return (
-    <p role={message.tone === 'ok' ? 'status' : 'alert'} className={`rounded-md border px-3 py-2 text-sm ${message.tone === 'ok' ? 'border-teal/40 bg-teal/10' : 'border-amber-300 bg-amber-50 text-amber-900'}`}>
-      {message.text}
-    </p>
-  );
+  return <Notice tone={message.tone === 'ok' ? 'success' : 'error'}>{message.text}</Notice>;
 }
 
 const leverTotal = (evaluation: EvaluationView, lever: TermLever) =>
@@ -56,14 +52,14 @@ function Compare({ dealId, view, writer, t }: { dealId: string; view: PricingVie
   ];
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-border text-left">
-            <th className="py-2 pr-4 font-medium text-muted-foreground">{c.compare}</th>
+      <DataTable label={c.compare}>
+        <THead>
+          <Tr>
+            <Th>{c.compare}</Th>
             {columns.map((column) => {
               const persona = option(column.persona);
               return (
-                <th key={column.id} className="py-2 pr-4 align-bottom">
+                <Th key={column.id}>
                   <span className="flex items-center gap-2 font-semibold">
                     {persona ? <PersonaIcon icon={persona.icon} className="h-4 w-4" /> : null}
                     {column.personaLabel}
@@ -80,36 +76,36 @@ function Compare({ dealId, view, writer, t }: { dealId: string; view: PricingVie
                       </Button>
                     </form>
                   ) : null}
-                </th>
+                </Th>
               );
             })}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
+          </Tr>
+        </THead>
+        <TBody>
           {rows.map((row) => (
-            <tr key={row.label} className={row.strong ? 'font-medium' : ''}>
-              <td className="py-1.5 pr-4">{row.label}</td>
+            <Tr key={row.label} className={row.strong ? 'font-medium' : ''}>
+              <Td>{row.label}</Td>
               {columns.map((column) => (
-                <td key={column.id} className="py-1.5 pr-4">
+                <Td key={column.id}>
                   {row.value(column)}
                   <Delta value={row.delta(column)} t={t} />
-                </td>
+                </Td>
               ))}
-            </tr>
+            </Tr>
           ))}
           {levers.map((lever) => (
-            <tr key={lever} className="text-muted-foreground">
-              <td className="py-1.5 pr-4 pl-3">↳ {LEVER_LABELS[lever]}</td>
+            <Tr key={lever}>
+              <Td>↳ {LEVER_LABELS[lever]}</Td>
               {columns.map((column) => (
-                <td key={column.id} className="py-1.5 pr-4">
+                <Td key={column.id}>
                   {leverTotal(column, lever) > 0 ? formatMoney({ amount: leverTotal(column, lever).toFixed(2), currency: column.termMix.currency }) : '—'}
                   <Delta value={column.deltaToActive?.levers[lever]} t={t} />
-                </td>
+                </Td>
               ))}
-            </tr>
+            </Tr>
           ))}
-        </tbody>
-      </table>
+        </TBody>
+      </DataTable>
     </div>
   );
 }
@@ -144,7 +140,7 @@ function Terms({ dealId, view, writer, titles, outcome, t }: { dealId: string; v
           </Link>
         ) : proposed ? <Badge variant="evidence">{t.fill(c.sellerSees, { version: proposed.version })}</Badge> : <Badge variant="draft">{c.nothingProposed}</Badge>}
       </div>
-      <Notice outcome={outcome} section="terms" />
+      <SectionOutcome outcome={outcome} section="terms" />
       {view.sellerSeesOtherPricing && !agreed ? (
         <p role="status" className="rounded-md border border-border bg-muted px-3 py-2 text-sm">
           {t.fill(c.staleSeller, { version: proposed?.version ?? '' })}
@@ -165,19 +161,19 @@ function Terms({ dealId, view, writer, titles, outcome, t }: { dealId: string; v
             {proposed.agreedAt ? t.fill(c.agreedOn, { date: t.date(proposed.agreedAt) }) : ''}
             {c.sellerAnswers}
           </p>
-          <table className="w-full text-sm">
-            <tbody className="divide-y divide-border">
+          <DataTable label={c.proposedTerms}>
+            <TBody>
               {proposed.terms.map((term) => (
-                <tr key={term.ordinal}>
-                  <td className="w-48 py-2 pr-3 font-medium">{LEVER_LABELS[term.lever]}</td>
-                  <td className="w-40 py-2 pr-3">{formatMoney({ amount: term.amount, currency: term.currency })}</td>
-                  <td className="py-2">
+                <Tr key={term.ordinal}>
+                  <Td className="w-48 font-medium">{LEVER_LABELS[term.lever]}</Td>
+                  <Td className="w-40">{formatMoney({ amount: term.amount, currency: term.currency })}</Td>
+                  <Td>
                     <SellerAnswer response={term.response} currency={term.currency} t={t} />
-                  </td>
-                </tr>
+                  </Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
           {writer && countered ? (
             <form action={acceptCounters.bind(null, dealId, proposed.id)}>
               <Button size="sm" type="submit">
@@ -194,7 +190,7 @@ function Terms({ dealId, view, writer, titles, outcome, t }: { dealId: string; v
           <summary className="cursor-pointer font-semibold">{c.addContingency}</summary>
           <form action={addFinancingContingency.bind(null, dealId, latest.id)} className="mt-3 grid gap-2 sm:grid-cols-[10rem_10rem_1fr_auto]">
             <input name="amount" inputMode="decimal" required placeholder={t.fill(c.financedAmount, { currency: latest.currency })} aria-label={c.financedAmountLabel} className={inputClass} />
-            <input name="dueOn" type="date" required aria-label={c.inPlaceBy} className={inputClass} />
+            <DateField name="dueOn" required aria-label={c.inPlaceBy} className={inputClass} clock={t.clock} />
             <input name="note" maxLength={1000} placeholder={c.contingencyNote} aria-label={c.noteForSeller} className={inputClass} />
             <Button size="sm" variant="outline" type="submit">{c.add}</Button>
           </form>
@@ -203,23 +199,23 @@ function Terms({ dealId, view, writer, titles, outcome, t }: { dealId: string; v
       {latest && !latest.proposedAt ? (
         <form action={saveSellerNotes.bind(null, dealId, latest.id)} className="flex flex-col gap-3">
           <p className="text-sm text-muted-foreground">{t.fill(c.draftNote, { version: latest.version })}</p>
-          <table className="w-full text-sm">
-            <tbody className="divide-y divide-border">
+          <DataTable label={c.proposedTerms}>
+            <TBody>
               {latest.terms.map((term) => (
-                <tr key={term.ordinal}>
-                  <td className="w-48 py-2 pr-3 font-medium">{LEVER_LABELS[term.lever]}</td>
-                  <td className="w-40 py-2 pr-3">
+                <Tr key={term.ordinal}>
+                  <Td className="w-48 font-medium">{LEVER_LABELS[term.lever]}</Td>
+                  <Td className="w-40">
                     {formatMoney({ amount: term.amount, currency: term.currency })}
                     {term.dueOn ? <span className="block text-xs text-muted-foreground">{t.fill(c.inPlace, { date: term.dueOn })}</span> : null}
-                  </td>
-                  <td className="py-2">
+                  </Td>
+                  <Td>
                     <input name={`note-${term.ordinal}`} defaultValue={term.sellerNote} maxLength={1000} placeholder={c.noteOptional} className={inputClass} disabled={!writer} />
                     {term.findingId ? <span className="mt-1 block text-xs text-muted-foreground">{t.fill(c.carries, { title: titles.get(term.findingId) ?? c.findingFallback })}</span> : null}
-                  </td>
-                </tr>
+                  </Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
           {writer ? (
             <div className="flex flex-wrap gap-2">
               <Button size="sm" type="submit" formAction={proposeTerms.bind(null, dealId, latest.id)}>
@@ -258,7 +254,7 @@ function Brief({ dealId, view, writer, titles, outcome, aiEnabled, t }: { dealId
           </form>
         ) : null}
       </div>
-      <Notice outcome={outcome} section="brief" />
+      <SectionOutcome outcome={outcome} section="brief" />
       {!aiEnabled ? <p className="text-sm text-muted-foreground">{c.aiOff}</p> : null}
       {view.brief ? (
         <ol className="flex flex-col gap-3 text-sm">
@@ -312,7 +308,7 @@ export async function PricingPanel({ dealId, viewer, outcome }: { dealId: string
         <p className="text-muted-foreground">
           {c.intro}
         </p>
-        <Notice outcome={outcome} section="evaluate" />
+        <SectionOutcome outcome={outcome} section="evaluate" />
         {writer ? (
           <div className="flex flex-col gap-2">
             <p className="text-xs text-muted-foreground">{c.chooseHint}</p>

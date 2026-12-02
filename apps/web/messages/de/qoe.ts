@@ -57,7 +57,8 @@ export const qoe: Localized<typeof source> = {
   register: {
     title: 'Add-back-Register',
     intro: 'Was der Verkäufer behauptet (gesagt) und was die Nachweise stützen (beobachtet), bleibt in getrennten Spalten. Nicht verifizierte Add-backs sind ausgeschlossen, sofern eine prüfende Person sie nicht mit Begründung einbezieht.',
-    none: 'Noch keine Add-backs geltend gemacht.',
+    none: 'Noch keine Add-backs geltend gemacht',
+    noneNote: 'Jedes vom Verkäufer geltend gemachte Add-back steht hier neben dem, was die Belege stützen.',
     oneOff: 'einmalig',
     recurring: 'wiederkehrend',
     meta: '{period} · {recurrence} · geltend gemacht {claimed}',
@@ -96,7 +97,6 @@ export const qoe: Localized<typeof source> = {
     title: 'Eine belegte Zahl erfassen',
     intro: 'Jede Zahl zitiert die genaue Stelle, aus der sie stammt. Beträge sind in {currency}; eine Anpassung, die das EBITDA senkt, ist negativ.',
     kinds: { REPORTED_EBITDA: 'Berichtetes EBITDA', ADJUSTMENT: 'Normalisierungsanpassung', ADD_BACK: 'Vom Verkäufer geltend gemachtes Add-back', WORKING_CAPITAL: 'Working-Capital-Position' },
-    periodEndPlaceholder: 'Bilanzstichtag (JJJJ-MM-TT)',
     periodEndLabel: 'Bilanzstichtag',
     periodPlaceholder: 'Zeitraum, z. B. GJ2025',
     periodLabel: 'Zeitraum',

@@ -119,7 +119,7 @@ test('a new release shows the banner and never reloads the page by itself', { ta
   api.sha = newRelease();
   await page.clock.fastForward('03:01');
 
-  const banner = page.getByRole('status', { name: 'A new version of Pactlab' });
+  const banner = page.getByRole('complementary', { name: 'A new version of Pactlab' });
   await expect(banner).toContainText('A new version of Pactlab is ready.');
   await expect(banner.getByRole('button', { name: 'Refresh' })).toBeVisible();
   await expect(page.getByLabel('Pact name')).toHaveValue(typed);

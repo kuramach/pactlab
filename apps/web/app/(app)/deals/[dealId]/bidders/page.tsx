@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, ConfirmButton, EmptyState } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, ConfirmButton, EmptyState, DateField, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet } from '../../_lib/api';
 import { OutcomeBanner } from '../../_lib/outcome';
@@ -190,20 +190,20 @@ export default async function BiddersPage({ params, searchParams }: { params: Pr
           <CardContent className="flex flex-col gap-2 text-sm">
             <p className="text-xs text-muted-foreground">{c.offers.note}</p>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[40rem] border-collapse text-left">
-                <thead className="text-xs text-muted-foreground">
-                  <tr>
-                    <th className="py-1 pr-3 font-medium" scope="col">
+              <DataTable className="min-w-[40rem]" label={c.offers.title}>
+                <THead>
+                  <Tr>
+                    <Th>
                       {c.offers.term}
-                    </th>
+                    </Th>
                     {offers.map((bid) => (
-                      <th key={bid.id} className="py-1 pr-3 font-medium" scope="col">
+                      <Th key={bid.id}>
                         {bid.firmName}
-                      </th>
+                      </Th>
                     ))}
-                  </tr>
-                </thead>
-                <tbody>
+                  </Tr>
+                </THead>
+                <TBody>
                   {(
                     [
                       [c.offers.price, (offer: OfferView) => money(offer)],
@@ -214,19 +214,19 @@ export default async function BiddersPage({ params, searchParams }: { params: Pr
                       [c.offers.version, (offer: OfferView) => t.fill(c.offers.versionValue, { version: offer.version, round: offer.round, date: t.date(offer.submittedAt) })],
                     ] as const
                   ).map(([label, value]) => (
-                    <tr key={label} className="border-t border-border align-top">
-                      <th scope="row" className="py-2 pr-3 text-xs font-medium text-muted-foreground">
+                    <Tr key={label}>
+                      <Th scope="row">
                         {label}
-                      </th>
+                      </Th>
                       {offers.map((bid) => (
-                        <td key={bid.id} className="py-2 pr-3">
+                        <Td key={bid.id}>
                           {value(bid.latestOffer as OfferView)}
-                        </td>
+                        </Td>
                       ))}
-                    </tr>
+                    </Tr>
                   ))}
-                </tbody>
-              </table>
+                </TBody>
+              </DataTable>
             </div>
           </CardContent>
         </Card>
@@ -291,7 +291,7 @@ export default async function BiddersPage({ params, searchParams }: { params: Pr
               </label>
               <label className="flex flex-col gap-1">
                 {c.process.deadline}
-                <input name="offerDeadline" type="datetime-local" defaultValue={process.offerDeadline ? t.toLocalInput(process.offerDeadline) : ''} className={`${inputClass} w-64`} />
+                <DateField name="offerDeadline" type="datetime-local" defaultValue={process.offerDeadline ? t.toLocalInput(process.offerDeadline) : ''} className={`${inputClass} w-64`} clock={t.clock} />
               </label>
               <p className="text-xs text-muted-foreground">{c.process.documents}</p>
               <div>

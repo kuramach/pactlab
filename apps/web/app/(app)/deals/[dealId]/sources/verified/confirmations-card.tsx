@@ -1,5 +1,5 @@
 import type { ThirdPartyConfirmationsList, ThirdPartyConfirmationView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DateField, EmptyState } from '@pactlab/ui';
 import Link from 'next/link';
 import type { I18n } from '../../../../../../lib/i18n';
 import { Pager, type PagerLinks } from '../../../../../_components/pager';
@@ -25,7 +25,7 @@ export function ConfirmationsCard({ dealId, list, links, seller, t }: { dealId: 
       <CardContent className="flex flex-col gap-4 text-sm">
         {list.canPropose && !list.canEmail ? <p className="text-muted-foreground">{c.noEmail}</p> : null}
         {list.items.length === 0 ? (
-          <p className="text-muted-foreground">{c.empty}</p>
+          <EmptyState title={c.empty} description={c.emptyNote} />
         ) : (
           <ul className="divide-y divide-border rounded-md border border-border">
             {list.items.map((item) => (
@@ -152,16 +152,16 @@ function Propose({ dealId, t }: { dealId: string; t: I18n }) {
       </label>
       <label className={LABEL}>
         {c.fieldAsOf}
-        <input name="asOf" type="date" className={FIELD} />
+        <DateField name="asOf" className={FIELD} clock={t.clock} />
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label className={LABEL}>
           {c.fieldStart}
-          <input name="periodStart" type="date" className={FIELD} />
+          <DateField name="periodStart" className={FIELD} clock={t.clock} />
         </label>
         <label className={LABEL}>
           {c.fieldEnd}
-          <input name="periodEnd" type="date" className={FIELD} />
+          <DateField name="periodEnd" className={FIELD} clock={t.clock} />
         </label>
       </div>
       <div className="sm:col-span-2">

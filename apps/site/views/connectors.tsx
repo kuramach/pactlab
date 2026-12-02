@@ -2,8 +2,8 @@ import Link from 'next/link';
 import { ConnectorList } from '../components/connector-list';
 import { CtaBand } from '../components/cta';
 import { TrustLadderDiagram } from '../components/diagrams';
-import { IconTile } from '../components/icon';
 import { PageHero, Section } from '../components/page-hero';
+import { StepsDiagram } from '../components/sections';
 import { IconRow, ScreenFigure } from '../components/visuals';
 import { hasScreen } from '../lib/screens';
 import { connectorGroups } from '../lib/connectors';
@@ -14,7 +14,6 @@ import { absolute, jsonLdScript, pageMetadata } from '../lib/seo';
 
 const SELLER_ICONS = ['Plug', 'KeyRound', 'EyeOff', 'Repeat'] as const satisfies readonly IconName[];
 const BUYER_ICONS = ['Database', 'BadgeCheck', 'ArrowLeftRight'] as const satisfies readonly IconName[];
-const STEP_ICONS = ['Plug', 'Link2', 'FileCheck', 'ScanSearch', 'Lock'] as const satisfies readonly IconName[];
 
 export function connectorsMetadata(locale: Locale) {
   const words = site(locale).ui.connectors;
@@ -55,19 +54,8 @@ export function ConnectorsPage({ locale }: { locale: Locale }) {
       <Section title={words.buyerTitle}>
         <IconRow items={withIcons(words.buyer, BUYER_ICONS)} />
       </Section>
-      <Section title={words.flowTitle} body={words.flowBody} tone="mist">
-        <ol className="grid gap-4 md:grid-cols-5">
-          {words.steps.map((step, index) => (
-            <li key={step.title} className="flex flex-col gap-3 rounded-2xl border border-navy/10 bg-white p-6">
-              <div className="flex items-center gap-3">
-                <IconTile name={STEP_ICONS[index] ?? 'FileCheck'} />
-                <span className="text-xs font-bold uppercase tracking-widest text-indigo-ink">{String(index + 1).padStart(2, '0')}</span>
-              </div>
-              <h3 className="text-lg font-bold text-navy">{step.title}</h3>
-              <p className="text-sm leading-relaxed text-slate-text">{step.body}</p>
-            </li>
-          ))}
-        </ol>
+      <Section title={words.flowTitle} body={words.flowBody} tone="navy">
+        <StepsDiagram steps={words.steps} />
       </Section>
       <Section id="all-connectors" title={words.listTitle} body={words.listBody}>
         <ConnectorList groups={connectorGroups(locale)} labels={{ filterLabel: words.filterLabel, all: words.all, methods: words.methods, statuses: words.statuses }} />

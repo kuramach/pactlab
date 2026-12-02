@@ -1,5 +1,5 @@
 import { DEAL_PHASE_LABELS, DEAL_PHASES, type DealPhase } from '@pactlab/domain';
-import { Badge, Button, buttonVariants, Card, EmptyState, IconTile, PageHeader, SectionChips } from '@pactlab/ui';
+import { Badge, Button, buttonVariants, Card, EmptyState, IconTile, PageHeader, SectionChips, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import { ArrowRight, Building2, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { keepParams, Pager, pagerLinks, readPage } from '../../_components/pager';
@@ -109,22 +109,22 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
         />
       ) : (
         <Card className="overflow-hidden">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-border bg-muted text-xs uppercase tracking-wide text-muted-foreground">
-              <tr>
-                <th scope="col" className="px-4 py-3 font-medium">{c.columns.deal}</th>
-                <th scope="col" className="hidden px-4 py-3 text-right font-medium lg:table-cell">{c.columns.askingPrice}</th>
-                <th scope="col" className="hidden px-4 py-3 font-medium md:table-cell">{c.columns.type}</th>
-                <th scope="col" className="hidden px-4 py-3 font-medium sm:table-cell">{c.columns.phaseStage}</th>
-                <th scope="col" className="px-4 py-3">
+          <DataTable footer={<Pager label={c.pages} base="/deals" links={pagerLinks({ ...result.data, itemCount: result.data.items.length }, position, keepParams(params))} />} label={c.title}>
+            <THead>
+              <Tr>
+                <Th>{c.columns.deal}</Th>
+                <Th numeric className="hidden lg:table-cell">{c.columns.askingPrice}</Th>
+                <Th className="hidden md:table-cell">{c.columns.type}</Th>
+                <Th className="hidden sm:table-cell">{c.columns.phaseStage}</Th>
+                <Th>
                   <span className="sr-only">{c.columns.open}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
+                </Th>
+              </Tr>
+            </THead>
+            <TBody>
               {result.data.items.map((deal) => (
-                <tr key={deal.id} className="group hover:bg-muted/60">
-                  <td className="px-4 py-3">
+                <Tr key={deal.id} className="group hover:bg-muted/60">
+                  <Td>
                     <Link href={`/deals/${deal.id}`} className="flex items-center gap-3">
                       <IconTile accent="navy" className="h-10 w-10">
                         <Building2 />
@@ -134,33 +134,32 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
                         <span className="text-muted-foreground">{partiesLine(deal)}</span>
                       </span>
                     </Link>
-                  </td>
-                  <td className="hidden px-4 py-3 text-right font-mono lg:table-cell" data-numeric>
+                  </Td>
+                  <Td numeric className="hidden font-mono lg:table-cell">
                     {deal.askingPrice ? t.money({ amount: deal.askingPrice.amount, currency: deal.askingPrice.currency }) : '—'}
-                  </td>
-                  <td className="hidden px-4 py-3 md:table-cell">
+                  </Td>
+                  <Td className="hidden md:table-cell">
                     <Badge>{DEAL_TYPE_LABELS[deal.transactionType] ?? deal.transactionType}</Badge>
-                  </td>
-                  <td className="hidden px-4 py-3 sm:table-cell">
+                  </Td>
+                  <Td className="hidden sm:table-cell">
                     <span className="font-medium">{DEAL_PHASE_LABELS[deal.phase]}</span>
                     <span className="block text-xs text-muted-foreground">
                       {STAGE_LABELS[deal.stage] ?? deal.stage}
                       {deal.status === 'ARCHIVED' ? ` · ${c.archived}` : ''}
                     </span>
-                  </td>
-                  <td className="px-4 py-3 text-right">
+                  </Td>
+                  <Td numeric>
                     <span className="inline-flex items-center gap-3">
                       {deal.myRole === 'DEAL_LEAD' ? <DeleteDealButton dealId={deal.id} dealName={deal.name} copy={t.m.dealsHub.delete} /> : null}
                       <Link href={`/deals/${deal.id}`} aria-label={t.fill(c.openDeal, { name: deal.name })} className="inline-flex">
                         <ArrowRight aria-hidden className="h-4 w-4 text-muted-foreground group-hover:text-indigo-ink" />
                       </Link>
                     </span>
-                  </td>
-                </tr>
+                  </Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
-          <Pager label={c.pages} base="/deals" links={pagerLinks({ ...result.data, itemCount: result.data.items.length }, position, keepParams(params))} />
+            </TBody>
+          </DataTable>
         </Card>
       )}
     </div>

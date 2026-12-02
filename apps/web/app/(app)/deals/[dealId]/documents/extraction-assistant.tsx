@@ -1,6 +1,6 @@
 'use client';
 
-import { AiBadge, Badge, Button, fill } from '@pactlab/ui';
+import { AiBadge, Badge, Button, fill, Notice } from '@pactlab/ui';
 import { documents } from '../../../../../messages/en/documents';
 import { Slots } from '../../_lib/slots';
 import Link from 'next/link';
@@ -218,8 +218,9 @@ export function ExtractionAssistant({ dealId, documentId, copy = documents.extra
           </div>
         ) : null}
         {understanding.questions.length > 0 ? (
-          <fieldset className="flex flex-col gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2">
-            <legend className="px-1 font-medium text-amber-950">{copy.needsYou}</legend>
+          <fieldset className="flex flex-col gap-2 rounded-md border border-border px-3 py-2">
+            <legend className="sr-only">{copy.needsYou}</legend>
+            <Notice tone="warning" title={copy.needsYou} />
             {understanding.questions.map((entry, index) => (
               <label key={entry.question} className="flex flex-col gap-1">
                 <span>

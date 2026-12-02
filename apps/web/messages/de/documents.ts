@@ -120,6 +120,7 @@ export const documents: Localized<typeof source> = {
     note: 'Bei eingeschalteter KI liest Pactlab jede Datei beim Eintreffen und legt sie ab: Verträge gehen weiter zur Extraktion, Exporte zu ihrem Import, Bilanzen zum Schulden-und-Bargeld-Leser. Bei Unsicherheit fragt es Sie. Dokumente zu Personal, Vergütung und Leistung werden nie an ein Modell gesendet.',
   },
   library: {
+    tableAria: 'Dokumente in diesem Pact',
     malware: {
       checking: 'Prüfung auf Schadsoftware…',
       slow: 'Das dauert länger als üblich. Keine Datei wird ohne Ergebnis gespeichert: Sie ist innerhalb von 10 Minuten bereit oder abgelehnt. Aktualisieren Sie die Seite, um es zu sehen.',

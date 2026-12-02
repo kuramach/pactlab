@@ -54,7 +54,8 @@ export const qoe = {
   register: {
     title: 'Add-back register',
     intro: 'What the seller claims (said) and what the evidence supports (observed) stay in separate columns. Unverified add-backs are excluded unless a reviewer includes one, with a reason.',
-    none: 'No add-backs claimed yet.',
+    none: 'No add-backs claimed yet',
+    noneNote: 'Each add-back the seller claims is listed here beside what the evidence supports.',
     oneOff: 'one-off',
     recurring: 'recurring',
     meta: '{period} · {recurrence} · claimed {claimed}',
@@ -93,7 +94,6 @@ export const qoe = {
     title: 'Record a cited figure',
     intro: 'Every figure cites the exact passage it comes from. Amounts are in {currency}; an adjustment that lowers EBITDA is negative.',
     kinds: { REPORTED_EBITDA: 'Reported EBITDA', ADJUSTMENT: 'Normalization adjustment', ADD_BACK: 'Seller-claimed add-back', WORKING_CAPITAL: 'Working-capital line' },
-    periodEndPlaceholder: 'Balance-sheet date (YYYY-MM-DD)',
     periodEndLabel: 'Balance-sheet date',
     periodPlaceholder: 'Period, e.g. FY2025',
     periodLabel: 'Period',

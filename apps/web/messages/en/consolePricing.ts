@@ -17,7 +17,6 @@ export const consolePricing = {
   chipDetail: '{currency} · {state}',
   noBook: 'no book',
   version: 'v{version}',
-  at: '{time} UTC',
   noLimit: 'no limit',
   anOperator: 'An operator',
   live: {
@@ -75,7 +74,7 @@ export const consolePricing = {
     saveAndPreview: 'Save and preview',
     save: 'Save draft',
     publishForm: 'Publish {market} v{version}',
-    effectiveFrom: 'Effective from (UTC; blank is now)',
+    effectiveFrom: 'Effective from (your time; blank is now)',
     publish: 'Publish v{version}',
     publishNote: 'Publishing freezes the version. Fresh quotes use it from its effective time; quotes already made keep their price.',
     discard: 'Discard draft',

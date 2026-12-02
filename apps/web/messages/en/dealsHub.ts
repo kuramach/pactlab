@@ -51,6 +51,7 @@ const confirmed = {
 const evidencePager = { label: 'Evidence pages', previous: '← Previous', next: 'Next →' };
 
 const financing = {
+  sourcesAria: 'Sources of funds',
   buyerProvided: 'Buyer-provided',
   covers: 'Covers {total} of the {kind} price of {price}{gap}.',
   agreed: 'agreed',

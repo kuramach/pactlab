@@ -1,7 +1,7 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
-import { SCREEN_IDS, SCREEN_LOCALES, SCREEN_WIDTHS, type ScreenManifest } from '../lib/screens';
+import { SCREEN_IDS, SCREEN_LOCALES, SCREEN_MANIFEST, SCREEN_WIDTHS, screenFile, type ScreenManifest } from '../lib/screens';
 
 /**
  * The site's screen encoder (T-214h). Reads the raw captures the app walk wrote (apps/e2e/site-screens, raw PNGs at
@@ -11,6 +11,9 @@ import { SCREEN_IDS, SCREEN_LOCALES, SCREEN_WIDTHS, type ScreenManifest } from '
  *
  *   pnpm --filter @pactlab/site site:screens          # the app walk, then this
  *   pnpm --filter @pactlab/site site:screens:encode   # this alone, from the last walk
+ *
+ * A screen the walk did not take this time (a `SCREENS_ONLY` run, or a fresh checkout with no raw captures) keeps
+ * its encoded files and manifest entry; only the screens in the raw folder are replaced.
  *
  * sharp comes with Next.js (its image optimizer), so it is loaded from there rather than added as a dependency.
  */
@@ -33,12 +36,16 @@ const raw = JSON.parse(readFileSync(join(RAW, 'manifest.json'), 'utf8')) as Reco
 
 const manifest: ScreenManifest = {};
 const missing: string[] = [];
-rmSync(OUT, { recursive: true, force: true });
+let kept = 0;
 for (const id of SCREEN_IDS) {
   for (const locale of SCREEN_LOCALES) {
     const shot = raw[id]?.[locale];
     if (!shot) {
-      missing.push(`${id} (${locale})`);
+      const before = SCREEN_MANIFEST[id]?.[locale];
+      if (before && existsSync(join(SITE, 'public', screenFile(id, locale, SCREEN_WIDTHS[0], 'webp')))) {
+        (manifest[id] ??= {})[locale] = before;
+        kept += 1;
+      } else missing.push(`${id} (${locale})`);
       continue;
     }
     const source = readFileSync(join(RAW, shot.file));
@@ -52,6 +59,7 @@ for (const id of SCREEN_IDS) {
         // The PNG is only the fallback for a browser with neither AVIF nor WebP: one width is enough.
         ...(width === SCREEN_WIDTHS[0] ? { png: await sharp(source).resize(width).png({ compressionLevel: 9, palette: true, quality: 90 }).toBuffer() } : {}),
       };
+      for (const format of ['avif', 'webp', 'png']) rmSync(`${base}.${format}`, { force: true });
       for (const [format, buffer] of Object.entries(encoded)) {
         writeFileSync(`${base}.${format}`, buffer);
         bytes[`${format}-${width}`] = buffer.length;
@@ -61,5 +69,5 @@ for (const id of SCREEN_IDS) {
   }
 }
 writeFileSync(join(SITE, 'lib/screens.manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
-process.stdout.write(`screens: ${Object.keys(manifest).length} of ${SCREEN_IDS.length} encoded in ${SCREEN_LOCALES.length} languages\n`);
+process.stdout.write(`screens: ${Object.keys(manifest).length} of ${SCREEN_IDS.length} in ${SCREEN_LOCALES.length} languages (${kept} kept from before)\n`);
 if (missing.length > 0) process.stdout.write(`not captured (the site may not use these): ${missing.join(', ')}\n`);

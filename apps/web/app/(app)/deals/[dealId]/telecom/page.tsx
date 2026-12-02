@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, type SectionAccent } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, type SectionAccent, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { I18n } from '../../../../../lib/i18n';
@@ -138,29 +138,28 @@ export default async function TelecomPage({ params, searchParams }: { params: Pr
         {view.subscribers.years.length === 0 ? (
           <p className="text-muted-foreground">{c.subscribers.noYears}</p>
         ) : (
-          <table className="w-full text-left">
-            <caption className="sr-only">{c.subscribers.caption}</caption>
-            <thead>
-              <tr className="text-xs text-muted-foreground">
-                <th scope="col">{c.subscribers.year}</th>
-                <th scope="col" className="text-right">{c.subscribers.closingColumn}</th>
-                <th scope="col" className="text-right">{c.subscribers.churnColumn}</th>
-                <th scope="col" className="text-right">{c.subscribers.arpuColumn}</th>
-                <th scope="col" className="text-right">{c.subscribers.revenue}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <DataTable label={c.subscribers.caption}>
+            <THead>
+              <Tr>
+                <Th>{c.subscribers.year}</Th>
+                <Th numeric>{c.subscribers.closingColumn}</Th>
+                <Th numeric>{c.subscribers.churnColumn}</Th>
+                <Th numeric>{c.subscribers.arpuColumn}</Th>
+                <Th numeric>{c.subscribers.revenue}</Th>
+              </Tr>
+            </THead>
+            <TBody>
               {view.subscribers.years.map((year) => (
-                <tr key={year.year} className="border-t border-border">
-                  <td>{year.year}</td>
-                  <td className="text-right" data-numeric>{grouped(year.closing)}</td>
-                  <td className="text-right" data-numeric>{percentOf(year.churn, 2)}</td>
-                  <td className="text-right" data-numeric>{money(year.arpu)}</td>
-                  <td className="text-right" data-numeric>{money(year.revenue)}</td>
-                </tr>
+                <Tr key={year.year}>
+                  <Td>{year.year}</Td>
+                  <Td numeric>{grouped(year.closing)}</Td>
+                  <Td numeric>{percentOf(year.churn, 2)}</Td>
+                  <Td numeric>{money(year.arpu)}</Td>
+                  <Td numeric>{money(year.revenue)}</Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
         )}
       </Section>
 
@@ -208,31 +207,30 @@ export default async function TelecomPage({ params, searchParams }: { params: Pr
           <p className="text-muted-foreground">{c.rights.none}</p>
         ) : (
           <>
-            <table className="w-full text-left">
-              <caption className="sr-only">{c.rights.caption}</caption>
-              <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th scope="col">{c.rights.agreement}</th>
-                  <th scope="col">{c.rights.kind}</th>
-                  <th scope="col" className="text-right">{c.rights.annualValue}</th>
-                  <th scope="col" className="text-right">{c.rights.ofRevenue}</th>
-                  <th scope="col">{c.rights.ends}</th>
-                  <th scope="col">{c.rights.againstClosing}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable label={c.rights.caption}>
+              <THead>
+                <Tr>
+                  <Th>{c.rights.agreement}</Th>
+                  <Th>{c.rights.kind}</Th>
+                  <Th numeric>{c.rights.annualValue}</Th>
+                  <Th numeric>{c.rights.ofRevenue}</Th>
+                  <Th>{c.rights.ends}</Th>
+                  <Th>{c.rights.againstClosing}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {rights.agreements.map((agreement) => (
-                  <tr key={agreement.agreementId} className="border-t border-border align-top">
-                    <td>
+                  <Tr key={agreement.agreementId}>
+                    <Td>
                       {agreement.agreementId} · {agreement.counterparty} {agreement.material ? <Badge variant="draft">{c.rights.materialBadge}</Badge> : null}
-                    </td>
-                    <td>
+                    </Td>
+                    <Td>
                       {agreement.kind}
                       <span className="block text-xs text-muted-foreground">{agreement.flow}</span>
-                    </td>
-                    <td className="text-right" data-numeric>{money(agreement.annualValue)}</td>
-                    <td className="text-right" data-numeric>{percentOf(agreement.share, 1)}</td>
-                    <td>
+                    </Td>
+                    <Td numeric>{money(agreement.annualValue)}</Td>
+                    <Td numeric>{percentOf(agreement.share, 1)}</Td>
+                    <Td>
                       {agreement.endsOn ?? '—'}
                       {agreement.endBasis === 'DOCUMENT' && agreement.source ? (
                         <span className="block text-xs text-muted-foreground">
@@ -244,16 +242,16 @@ export default async function TelecomPage({ params, searchParams }: { params: Pr
                       ) : agreement.endBasis === 'REGISTER' ? (
                         <span className="block text-xs text-muted-foreground">{c.rights.fromRegister}</span>
                       ) : null}
-                    </td>
-                    <td>
+                    </Td>
+                    <Td>
                       <Badge variant={STATE_BADGE[agreement.state]}>{agreement.stateLabel}</Badge>
                       {agreement.monthsAfter !== null && agreement.state === 'ENDS_IN_WINDOW' ? <span className="block text-xs text-muted-foreground">{t.fill(c.rights.monthsAfter, { count: agreement.monthsAfter })}</span> : null}
                       {agreement.renewalSource ? <span className="block text-xs text-muted-foreground"><Slots text={c.rights.renewal} slots={{ source: cite(agreement.renewalSource) }} /></span> : null}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             {rights.agreementsTotal > rights.agreements.length ? <p className="text-muted-foreground">{t.fill(c.rights.showing, { shown: rights.agreements.length, total: rights.agreementsTotal })}</p> : null}
           </>
         )}
@@ -266,29 +264,29 @@ export default async function TelecomPage({ params, searchParams }: { params: Pr
           <div className="grid gap-4 md:grid-cols-2">
             {view.concentration.streams.map((stream) => (
               <div key={stream.stream} className="flex flex-col gap-2">
-                <table className="w-full text-left">
+                <DataTable label={t.fill(c.concentration.caption, { label: stream.label, from: stream.from, to: stream.to, total: money(stream.total), missing: stream.missing.length ? t.fill(c.concentration.captionMissing, { months: stream.missing.join(', ') }) : '' })}>
                   <caption className="text-left text-xs text-muted-foreground">
                     {t.fill(c.concentration.caption, { label: stream.label, from: stream.from, to: stream.to, total: money(stream.total), missing: stream.missing.length ? t.fill(c.concentration.captionMissing, { months: stream.missing.join(', ') }) : '' })}
                   </caption>
-                  <thead>
-                    <tr className="text-xs text-muted-foreground">
-                      <th scope="col">{c.concentration.counterparty}</th>
-                      <th scope="col" className="text-right">{c.concentration.revenue}</th>
-                      <th scope="col" className="text-right">{c.concentration.share}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                  <THead>
+                    <Tr>
+                      <Th>{c.concentration.counterparty}</Th>
+                      <Th numeric>{c.concentration.revenue}</Th>
+                      <Th numeric>{c.concentration.share}</Th>
+                    </Tr>
+                  </THead>
+                  <TBody>
                     {stream.counterparties.map((entry) => (
-                      <tr key={entry.counterparty} className="border-t border-border">
-                        <td>
+                      <Tr key={entry.counterparty}>
+                        <Td>
                           {entry.counterparty} {entry.share && Number(entry.share) >= Number(view.concentration.threshold) ? <Badge variant="danger">{c.concentration.dominant}</Badge> : null}
-                        </td>
-                        <td className="text-right" data-numeric>{money(entry.amount)}</td>
-                        <td className="text-right" data-numeric>{percentOf(entry.share, 1)}</td>
-                      </tr>
+                        </Td>
+                        <Td numeric>{money(entry.amount)}</Td>
+                        <Td numeric>{percentOf(entry.share, 1)}</Td>
+                      </Tr>
                     ))}
-                  </tbody>
-                </table>
+                  </TBody>
+                </DataTable>
                 {stream.counterpartiesTotal > stream.counterparties.length ? <p className="text-muted-foreground">{t.fill(c.concentration.showing, { shown: stream.counterparties.length, total: stream.counterpartiesTotal })}</p> : null}
               </div>
             ))}
@@ -302,29 +300,28 @@ export default async function TelecomPage({ params, searchParams }: { params: Pr
           <p className="text-muted-foreground">{c.squeeze.none}</p>
         ) : (
           <>
-            <table className="w-full text-left">
-              <caption className="sr-only">{c.squeeze.caption}</caption>
-              <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th scope="col">{c.squeeze.year}</th>
-                  <th scope="col" className="text-right">{c.squeeze.arpu}</th>
-                  <th scope="col" className="text-right">{c.squeeze.content}</th>
-                  <th scope="col" className="text-right">{c.squeeze.capex}</th>
-                  <th scope="col" className="text-right">{c.squeeze.intensity}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable label={c.squeeze.caption}>
+              <THead>
+                <Tr>
+                  <Th>{c.squeeze.year}</Th>
+                  <Th numeric>{c.squeeze.arpu}</Th>
+                  <Th numeric>{c.squeeze.content}</Th>
+                  <Th numeric>{c.squeeze.capex}</Th>
+                  <Th numeric>{c.squeeze.intensity}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {view.squeeze.years.map((year) => (
-                  <tr key={year.year} className="border-t border-border">
-                    <td>{year.year}</td>
-                    <td className="text-right" data-numeric>{money(year.arpu)}</td>
-                    <td className="text-right" data-numeric>{money(year.contentPerSubscriber)}</td>
-                    <td className="text-right" data-numeric>{money(year.capex)}</td>
-                    <td className="text-right" data-numeric>{percentOf(year.capexIntensity, 1)}</td>
-                  </tr>
+                  <Tr key={year.year}>
+                    <Td>{year.year}</Td>
+                    <Td numeric>{money(year.arpu)}</Td>
+                    <Td numeric>{money(year.contentPerSubscriber)}</Td>
+                    <Td numeric>{money(year.capex)}</Td>
+                    <Td numeric>{percentOf(year.capexIntensity, 1)}</Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             <p className="text-muted-foreground">{view.squeeze.arpuFlat ? c.squeeze.flat : c.squeeze.rose}</p>
           </>
         )}
@@ -335,41 +332,40 @@ export default async function TelecomPage({ params, searchParams }: { params: Pr
           <p className="text-muted-foreground">{c.pnl.none}</p>
         ) : (
           <>
-            <table className="w-full text-left">
-              <caption className="sr-only">{c.pnl.caption}</caption>
-              <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th scope="col">{c.pnl.year}</th>
-                  <th scope="col" className="text-right">{c.pnl.revenue}</th>
-                  <th scope="col" className="text-right">{c.pnl.growth}</th>
-                  <th scope="col" className="text-right">{c.pnl.grossMargin}</th>
-                  <th scope="col" className="text-right">{c.pnl.operatingMargin}</th>
+            <DataTable label={c.pnl.caption}>
+              <THead>
+                <Tr>
+                  <Th>{c.pnl.year}</Th>
+                  <Th numeric>{c.pnl.revenue}</Th>
+                  <Th numeric>{c.pnl.growth}</Th>
+                  <Th numeric>{c.pnl.grossMargin}</Th>
+                  <Th numeric>{c.pnl.operatingMargin}</Th>
                   {view.trend.years[0]?.ratios.map((ratio) => (
-                    <th key={ratio.key} scope="col" className="text-right">
+                    <Th numeric key={ratio.key}>
                       {t.fill(c.pnl.ratio, { label: ratio.label })}
-                    </th>
+                    </Th>
                   ))}
-                  <th scope="col">{c.pnl.from}</th>
-                </tr>
-              </thead>
-              <tbody>
+                  <Th>{c.pnl.from}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {view.trend.years.map((year) => (
-                  <tr key={year.year} className="border-t border-border">
-                    <td>{year.year}</td>
-                    <td className="text-right" data-numeric>{money(year.revenue)}</td>
-                    <td className="text-right" data-numeric>{percentOf(year.revenueGrowth, 1)}</td>
-                    <td className="text-right" data-numeric>{percentOf(year.grossMargin, 1)}</td>
-                    <td className="text-right" data-numeric>{percentOf(year.operatingMargin, 1)}</td>
+                  <Tr key={year.year}>
+                    <Td>{year.year}</Td>
+                    <Td numeric>{money(year.revenue)}</Td>
+                    <Td numeric>{percentOf(year.revenueGrowth, 1)}</Td>
+                    <Td numeric>{percentOf(year.grossMargin, 1)}</Td>
+                    <Td numeric>{percentOf(year.operatingMargin, 1)}</Td>
                     {year.ratios.map((ratio) => (
-                      <td key={ratio.key} className="text-right" data-numeric>{percentOf(ratio.ratio, 1)}</td>
+                      <Td numeric key={ratio.key}>{percentOf(ratio.ratio, 1)}</Td>
                     ))}
-                    <td className="text-xs text-muted-foreground">
+                    <Td className="text-muted-foreground">
                       {t.fill(c.pnl.rows, { rows: year.lines, files: year.files.map((file) => file.fileName).join(', ') || c.pnl.noFile })}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             {view.trend.years.length === 1 ? <p className="text-muted-foreground">{c.pnl.oneYear}</p> : null}
             {view.trend.partialYears.length ? <p className="text-muted-foreground">{t.fill(c.pnl.partial, { years: view.trend.partialYears.join(', ') })}</p> : null}
           </>

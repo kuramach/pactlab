@@ -1,5 +1,5 @@
 import type { CleanTeamView, ThirdPartyConfirmationsList, VerifiedSourceDisclosureView, VerifiedSourcesList, VerifiedSourceView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ProviderButton } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ProviderButton, DateField, Notice } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { I18n } from '../../../../../../lib/i18n';
@@ -183,7 +183,7 @@ function ConnectBank({ dealId, live, cap, used, t }: { dealId: string; live: boo
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
-        {used >= cap ? <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-amber-950">{t.fill(c.capReached, { cap })}</p> : null}
+        {used >= cap ? <Notice tone="warning">{t.fill(c.capReached, { cap })}</Notice> : null}
         {live ? (
           used < cap ? <BankLinkButton dealId={dealId} label={c.connect} busyLabel={c.opening} failedLabel={c.openFailed} locale={t.locale} /> : null
         ) : (
@@ -242,7 +242,7 @@ function SourceCard({ source, dealId, canManage, selected, t }: { source: Verifi
         <CardDescription>{source.connectedVia === 'RINSE' ? c.viaRinse : c.viaPact}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
-        {source.revokedLabel ? <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-amber-950">{source.revokedLabel}</p> : null}
+        {source.revokedLabel ? <Notice tone="warning">{source.revokedLabel}</Notice> : null}
         <p className="text-muted-foreground">
           {source.lastPull ? t.fill(c.lastPull, { status: source.lastPull.status, records: t.number(source.lastPull.records) }) : c.neverPulled}
         </p>
@@ -306,7 +306,7 @@ function Staged({ dealId, source, view, canManage, t }: { dealId: string; source
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-5 text-sm">
-        {view.revoked ? <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-amber-950">{view.revoked.label}</p> : null}
+        {view.revoked ? <Notice tone="warning">{view.revoked.label}</Notice> : null}
         {view.cleanTeam.member ? <p className="rounded-md border border-border bg-muted/40 px-3 py-2">{v.cleanTeamMember}</p> : null}
         {view.trust.triangulated.length > 0 ? <p className="text-muted-foreground">{t.fill(v.triangulated, { checks: view.trust.triangulated.join('; ') })}</p> : null}
 
@@ -454,7 +454,7 @@ function SellerControls({ dealId, source, view, sellerLed, t }: { dealId: string
           <span className="text-muted-foreground">{c.nda.help}</span>
           <label className="flex max-w-xs flex-col gap-1 text-xs font-medium">
             {c.nda.date}
-            <input type="date" name="signedOn" required className="rounded-md border border-border px-2 py-1 text-sm" />
+            <DateField name="signedOn" required className="rounded-md border border-border px-2 py-1 text-sm" clock={t.clock} />
           </label>
           <div>
             <Button type="submit" variant="outline" size="sm">

@@ -2,6 +2,7 @@ import type { ContactProfileView } from '@pactlab/contracts';
 import Link from 'next/link';
 import { apiGet } from '../deals/_lib/api';
 import { getI18n } from '../../../lib/i18n/server';
+import { Notice } from '@pactlab/ui';
 
 /**
  * The one-time ask (T-180): until the person has a verified email, every page says so once at the top,
@@ -12,11 +13,15 @@ export async function EmailBanner() {
   if (profile.kind !== 'ok' || !profile.data.askForEmail) return null;
   const { m } = await getI18n();
   return (
-    <aside aria-label={m.notices.email.label} className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
-      <span className="font-semibold">{m.notices.email.ask}</span>{' '}
-      <Link href="/settings/profile#email" className="font-medium underline">
-        {m.notices.email.link}
-      </Link>
+    <aside aria-label={m.notices.email.label} className="mb-4">
+      <Notice
+        title={m.notices.email.ask}
+        action={
+          <Link href="/settings/profile#email" className="font-medium underline">
+            {m.notices.email.link}
+          </Link>
+        }
+      />
     </aside>
   );
 }

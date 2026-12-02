@@ -165,7 +165,7 @@ export const JA_DOCUMENTS = {
       driver: (label, range) => `${label}：変動幅 ${range}`,
       peg: '提案する基準値',
       derivation: '算定根拠',
-      pegNote: '基準値は提案条件（運転資本の精算）としてのみ取引に反映され、買収価格へのブリッジを動かすことはありません。',
+      pegNote: '基準値は提案条件（運転資本の精算）としてのみパクトに反映され、買収価格へのブリッジを動かすことはありません。',
       page: (document, page, quote) => `${document} ${page}ページ：「${quote}」`,
       document: '文書',
       categories: {

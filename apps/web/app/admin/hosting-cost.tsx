@@ -1,5 +1,5 @@
 import type { EnvironmentPower, Page } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, DataTable, Notice, TBody, Td, Th, THead, Tr } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, DataTable, Notice, TBody, Td, Th, THead, Tr, DateField } from '@pactlab/ui';
 import { Suspense } from 'react';
 import { type I18n } from '../../lib/i18n';
 import { getI18n } from '../../lib/i18n/server';
@@ -7,7 +7,7 @@ import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../_compo
 import { apiGet } from '../(app)/deals/_lib/api';
 import { ApiState } from '../(app)/deals/_lib/states';
 import { deleteCostRate, refreshHostingCost, setCostRate } from './cost-actions';
-import { formatAmount } from '@pactlab/domain';
+import { formatAmount, formatMonth } from '@pactlab/domain';
 
 interface Row { key: string; label: string; amount: string }
 interface MeteredRow { key: string; label: string; detail?: string | null; ai: string; storage: string; total: string; runs: number; inputTokens: number; outputTokens: number; gbMonths: string }
@@ -188,7 +188,7 @@ function Section({ title, note, children }: { title: string; note?: string; chil
     <Card>
       <CardContent className="flex flex-col gap-2 p-0">
         <div className="px-4 pt-4">
-          <h3 className="text-sm font-semibold">{title}</h3>
+          <h3 className="text-body font-semibold">{title}</h3>
           {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}
         </div>
         <div className="overflow-x-auto pb-2">{children}</div>
@@ -232,11 +232,11 @@ export async function HostingCost({ preset: asked, from, to, environment, search
             </label>
             <label className="flex flex-col gap-1 font-medium">
               {c.fromCustom}
-              <input type="date" name="from" defaultValue={period.from} className={field} />
+              <DateField name="from" defaultValue={period.from} className={field} clock={t.clock} />
             </label>
             <label className="flex flex-col gap-1 font-medium">
               {c.toCustom}
-              <input type="date" name="to" defaultValue={period.to} className={field} />
+              <DateField name="to" defaultValue={period.to} className={field} clock={t.clock} />
             </label>
             <label className="flex flex-col gap-1 font-medium">
               {c.environment}
@@ -263,7 +263,7 @@ export async function HostingCost({ preset: asked, from, to, environment, search
             <p className="text-xs uppercase tracking-wide text-muted-foreground">{view.period.environment ? t.fill(c.awsBilledIn, { environment: envLabel(t, view.period.environment) }) : c.awsBilled}</p>
             <p className="font-mono text-2xl font-semibold">{usd(view.actual.total)}</p>
             <p className="text-xs text-muted-foreground">
-              {t.fill(c.rangeBy, { from: view.period.from, to: view.period.to, by: view.period.granularity === 'DAILY' ? c.byDay : c.byWholeMonth })}
+              {t.fill(c.rangeBy, { from: t.date(view.period.from), to: t.date(view.period.to), by: view.period.granularity === 'DAILY' ? c.byDay : c.byWholeMonth })}
             </p>
           </CardContent>
         </Card>
@@ -326,7 +326,7 @@ export async function HostingCost({ preset: asked, from, to, environment, search
               {months.map((row) => (
                 <Tr key={row.month} className="border-t border-border">
                   <Td>
-                    {row.month} {row.estimated ? <Badge variant="draft">{c.estimate}</Badge> : null}
+                    {formatMonth(row.month, { locale: t.clock.dateLocale })} {row.estimated ? <Badge variant="draft">{c.estimate}</Badge> : null}
                   </Td>
                   {view.actual.environments.map((entry) => (
                     <Td key={entry} numeric className="font-mono">
@@ -434,7 +434,7 @@ export async function HostingCost({ preset: asked, from, to, environment, search
           </label>
           <label className="flex flex-col gap-1 font-medium">
             {c.from}
-            <input type="date" name="effectiveFrom" required defaultValue={iso(new Date())} className={field} />
+            <DateField name="effectiveFrom" required defaultValue={iso(new Date())} className={field} clock={t.clock} />
           </label>
           <label className="flex flex-col gap-1 font-medium">
             {c.source}
@@ -458,7 +458,7 @@ function SourceStatus({ source, query, t }: { source: CostView['source']; query:
       </p>
     );
   }
-  const when = (value: string | null) => (value ? new Date(value).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : c.never);
+  const when = (value: string | null) => (value ? t.dateTime(value) : c.never);
   return (
     <div className="flex flex-wrap items-center gap-3">
       <span className="text-muted-foreground">

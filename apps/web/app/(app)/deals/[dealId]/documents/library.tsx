@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button } from '@pactlab/ui';
+import { Badge, Button, Th, DataTable, THead, Tr, TBody, Td } from '@pactlab/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { fill } from '@pactlab/ui';
@@ -120,12 +120,12 @@ export function DocumentLibrary({
     // A new column starts newest or largest first (names A to Z); the same column flips.
     const next = filters.sort === key ? (descending ? 'asc' : 'desc') : key === 'name' ? 'asc' : 'desc';
     return (
-      <th scope="col" aria-sort={filters.sort === key ? (descending ? 'descending' : 'ascending') : 'none'} className="px-2 py-2 font-medium">
+      <Th aria-sort={filters.sort === key ? (descending ? 'descending' : 'ascending') : 'none'}>
         <Link href={`/deals/${dealId}/documents?${libraryHref(params, { sort: key, dir: next })}`} className="hover:underline">
           {label}
           {filters.sort === key ? (descending ? ' ↓' : ' ↑') : ''}
         </Link>
-      </th>
+      </Th>
     );
   };
 
@@ -214,39 +214,39 @@ export function DocumentLibrary({
         </p>
       ) : null}
       <div className="overflow-x-auto rounded-md border border-border">
-        <table className="w-full min-w-[48rem] border-collapse text-left">
-          <thead className="bg-muted/50 text-xs text-muted-foreground">
-            <tr>
-              <th scope="col" className="w-8 px-2 py-2">
+        <DataTable className="min-w-[48rem]" label={copy.tableAria}>
+          <THead>
+            <Tr>
+              <Th className="w-8">
                 <input
                   type="checkbox"
                   aria-label={copy.selectAll}
                   checked={allShownSelected}
                   onChange={() => setSelected(allShownSelected ? new Set() : new Set(shown.map((row) => row.id)))}
                 />
-              </th>
+              </Th>
               {header('name', copy.name)}
-              <th scope="col" className="px-2 py-2 font-medium">
+              <Th>
                 {copy.categoryColumn}
-              </th>
-              <th scope="col" className="px-2 py-2 font-medium">
+              </Th>
+              <Th>
                 {copy.type}
-              </th>
+              </Th>
               {header('pages', copy.pages)}
               {header('uploaded', copy.uploaded)}
-              <th scope="col" className="px-2 py-2 font-medium">
+              <Th>
                 {copy.aiColumn}
-              </th>
-              <th scope="col" className="px-2 py-2 font-medium">{copy.findings}</th>
-            </tr>
-          </thead>
-          <tbody>
+              </Th>
+              <Th>{copy.findings}</Th>
+            </Tr>
+          </THead>
+          <TBody>
             {shown.map((row) => {
               const state = aiState(row, aiOn, copy.ai);
               const category = categoryCell(row, categoryLabels, copy.category);
               return (
-                <tr key={row.id} className={`border-t border-border ${row.id === openId ? 'bg-muted' : ''}`}>
-                  <td className="px-2 py-2">
+                <Tr key={row.id} className={row.id === openId ? 'bg-muted' : undefined}>
+                  <Td>
                     <input
                       type="checkbox"
                       aria-label={fill(copy.selectOne, { name: row.fileName })}
@@ -260,8 +260,8 @@ export function DocumentLibrary({
                         })
                       }
                     />
-                  </td>
-                  <td className="px-2 py-2">
+                  </Td>
+                  <Td>
                     {row.status === 'AVAILABLE' || row.status === 'PURGED' ? (
                       <Link href={citationHref(dealId, { documentId: row.id, pageNumber: 1 })} scroll={false} className="font-medium hover:underline" aria-current={row.id === openId ? 'page' : undefined}>
                         {row.fileName}
@@ -298,8 +298,8 @@ export function DocumentLibrary({
                         </span>
                       );
                     })()}
-                  </td>
-                  <td className="px-2 py-2">
+                  </Td>
+                  <Td>
                     <Badge variant={category.tone} title={category.title}>
                       {category.label}
                     </Badge>
@@ -321,19 +321,19 @@ export function DocumentLibrary({
                         {running === `import:${row.id}` ? copy.reading : copy.importData}
                       </Button>
                     ) : null}
-                  </td>
-                  <td className="px-2 py-2 text-muted-foreground">{kindOf(row.contentType)}</td>
-                  <td className="px-2 py-2 tabular-nums">{row.status === 'AVAILABLE' ? fill(copy.pp, { count: row.pageCount }) : '—'}</td>
-                  <td className="px-2 py-2 tabular-nums text-muted-foreground">{readerDate(row.createdAt, clock)}</td>
-                  <td className="px-2 py-2">
+                  </Td>
+                  <Td className="text-muted-foreground">{kindOf(row.contentType)}</Td>
+                  <Td>{row.status === 'AVAILABLE' ? fill(copy.pp, { count: row.pageCount }) : '—'}</Td>
+                  <Td className="text-muted-foreground">{readerDate(row.createdAt, clock)}</Td>
+                  <Td>
                     <Badge variant={state.tone}>{running === row.id ? copy.extracting : state.label}</Badge>
-                  </td>
-                  <td className="px-2 py-2 tabular-nums">{row.findings}</td>
-                </tr>
+                  </Td>
+                  <Td>{row.findings}</Td>
+                </Tr>
               );
             })}
-          </tbody>
-        </table>
+          </TBody>
+        </DataTable>
       </div>
     </nav>
   );

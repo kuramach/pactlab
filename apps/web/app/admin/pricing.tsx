@@ -1,6 +1,6 @@
 import { PRICING_CURRENCIES, previewSampleSizes, type Page, type PriceBookHistoryView, type PriceBookPreviewView, type PriceBookVersionView, type PricingPromoView } from '@pactlab/contracts';
 import { isPricingMarket, marketCurrency, PRICING_MARKETS, type PactQuote, type PricingMarket } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DataTable, Notice, SectionChips, TBody, Td, TEmpty, Th, THead, Tr } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DataTable, Notice, SectionChips, TBody, Td, TEmpty, Th, THead, Tr, DateField } from '@pactlab/ui';
 import Link from 'next/link';
 import { apiGet, apiPost } from '../(app)/deals/_lib/api';
 import { ApiState } from '../(app)/deals/_lib/states';
@@ -12,7 +12,7 @@ import { fieldLabel, MAX_BANDS } from './pricing-form';
 type Search = Record<string, string | string[] | undefined>;
 type Market = PricingMarket;
 const field = 'rounded-md border border-border bg-background px-2 py-1.5 text-sm';
-/** The reader's formats for this screen: amounts in the book's currency, times in UTC. */
+/** The reader's formats for this screen: amounts in the book's currency, times in the reader's zone (named). */
 function formats(t: I18n) {
   const words = t.m.consolePricing;
   return {
@@ -20,7 +20,7 @@ function formats(t: I18n) {
     money: (amount: string | null, currency: string) => (amount === null ? words.noLimit : t.money({ amount, currency })),
     /** A market by name ("Germany"); its currency is shown beside it where amounts are typed. */
     market: (code: string) => (isPricingMarket(code) ? words.marketNames[code] : code),
-    when: (at: string | null) => (at ? t.fill(words.at, { time: t.dateTime(at) }) : '—'),
+    when: (at: string | null) => (at ? t.dateTime(at) : '—'),
   };
 }
 type Formats = ReturnType<typeof formats>;
@@ -312,7 +312,7 @@ function StartDraft({ market, live, newest, lives, t, f }: { market: Market; liv
             </label>
             <label className="flex flex-col gap-1 font-medium">
               {words.rateDate}
-              <input name="rateDate" type="date" required className={field} />
+              <DateField name="rateDate" required className={field} clock={t.clock} />
             </label>
             <label className="flex flex-col gap-1 font-medium">
               {words.roundTo}
@@ -412,7 +412,7 @@ function DraftEditor({ market, draft, t, f }: { market: Market; draft: PriceBook
           <form action={publishDraft.bind(null, market, draft.id)} aria-label={t.fill(words.publishForm, { market: name, version: draft.version })} className="flex flex-wrap items-end gap-2">
             <label className="flex flex-col gap-1 font-medium">
               {words.effectiveFrom}
-              <input name="effectiveFrom" type="datetime-local" className={field} />
+              <DateField name="effectiveFrom" type="datetime-local" className={field} clock={t.clock} />
             </label>
             <Button type="submit">{t.fill(words.publish, { version: draft.version })}</Button>
             <span className="basis-full text-xs text-muted-foreground">{words.publishNote}</span>
@@ -587,11 +587,11 @@ async function PricingPromos({ search, t, f }: { search: Search; t: I18n; f: For
             </label>
             <label className="flex flex-col gap-1 font-medium">
               {words.validFrom}
-              <input name="validFrom" type="date" className={field} />
+              <DateField name="validFrom" className={field} clock={t.clock} />
             </label>
             <label className="flex flex-col gap-1 font-medium">
               {words.validUntil}
-              <input name="validUntil" type="date" className={field} />
+              <DateField name="validUntil" className={field} clock={t.clock} />
             </label>
             <label className="flex flex-col gap-1 font-medium">
               {words.maxRedemptions}

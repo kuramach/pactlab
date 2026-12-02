@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@pactlab/ui';
+import { Button, Notice } from '@pactlab/ui';
 import { useRef, useState, useTransition } from 'react';
 import { foresight } from '../../../../../messages/en/foresight';
 import { askForesight, askForesightByVoice, type AskOutcome } from './actions';
@@ -131,7 +131,7 @@ export function AskForesight({ dealId, lines, voice, copy = foresight.ask }: { d
             <span className="text-xs text-muted-foreground">{copy.relies.replace('{items}', outcome.answer.reliesOn.join(', '))}</span>
           </div>
         ) : (
-          <p role="alert" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2">{outcome.message}</p>
+          <Notice tone="error">{outcome.message}</Notice>
         )
       ) : null}
     </div>

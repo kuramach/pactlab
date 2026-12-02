@@ -6,6 +6,7 @@ import { apiGet } from '../../../(app)/deals/_lib/api';
 import { CopyButton } from '../../../(app)/_lib/copy-button';
 import { approveFeatureRequest, askFeatureRequest, linkFeatureRequestTask, mergeFeatureRequest, rejectFeatureRequest, reopenFeatureRequest, shipFeatureRequest, startFeatureRequest } from '../../feature-request-actions';
 import { detail as words, queue, STATUS_LABELS } from '../../feature-request-copy';
+import { getI18n } from '../../../../lib/i18n/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +17,7 @@ const MODELS = ['sonnet', 'opus'];
 
 export default async function FeatureRequestPage({ params, searchParams }: { params: Promise<{ requestId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { requestId } = await params;
+  const t = await getI18n();
   const outcome = (await searchParams)['outcome'];
   const result = await apiGet<FeatureRequestDetailView>(`/v1/admin/feature-requests/${encodeURIComponent(requestId)}`);
   if (result.kind !== 'ok') notFound();
@@ -30,7 +32,7 @@ export default async function FeatureRequestPage({ params, searchParams }: { par
       {typeof outcome === 'string' && words.outcomes[outcome] ? <Notice tone="success">{words.outcomes[outcome]}</Notice> : null}
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <Badge variant="draft">{STATUS_LABELS[request.status] ?? request.status}</Badge>
-        <span className="text-muted-foreground">{request.supporters} {request.supporters === 1 ? words.requester : words.requesters} · {where} · {request.page} · {request.locale} · {request.createdAt.slice(0, 10)}</span>
+        <span className="text-muted-foreground">{request.supporters} {request.supporters === 1 ? words.requester : words.requesters} · {where} · {request.page} · {request.locale} · {t.date(request.createdAt)}</span>
         {request.taskId ? <span className="font-mono text-xs">{request.taskId}</span> : null}
       </div>
 
@@ -66,7 +68,7 @@ export default async function FeatureRequestPage({ params, searchParams }: { par
           <CardContent>
             <ul className="divide-y divide-border text-sm" aria-label={words.requestersTitle}>
               {request.requesters.map((who, index) => (
-                <li key={index} className="py-1.5">{who.email ?? words.signedInUser} · {who.organizationName ?? words.siteVisitor}<span className="text-xs text-muted-foreground"> · {who.locale} · {who.askedAt.slice(0, 10)}</span></li>
+                <li key={index} className="py-1.5">{who.email ?? words.signedInUser} · {who.organizationName ?? words.siteVisitor}<span className="text-xs text-muted-foreground"> · {who.locale} · {t.date(who.askedAt)}</span></li>
               ))}
             </ul>
           </CardContent>

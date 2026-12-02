@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Notice } from '@pactlab/ui';
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Notice, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import { useActionState, useState } from 'react';
 import { valuation } from '../../../../../messages/en/valuation';
 import { fractionToPercent, MAX_PAYER_ROWS, MAX_YEARS, type ScenarioValues } from '../../../valuation/_lib/form';
@@ -140,30 +140,30 @@ export function ScenarioForm({
                 <Field label={copy.netPatientRevenue} name="netRevenue" defaultValue={payerMix?.netRevenue ?? ''} hint={copy.netPatientRevenueHint} />
                 <Field label={copy.ebitdaMultiple} name="ebitdaMultiple" defaultValue={payerMix?.multiple ?? ''} suffix="×" />
               </div>
-              <table className="w-full text-left text-sm">
-                <thead className="text-xs uppercase tracking-wide text-muted-foreground">
-                  <tr>
-                    <th className="py-1 pr-3 font-medium">{copy.payer}</th>
-                    <th className="py-1 pr-3 font-medium">{copy.payerShare}</th>
-                    <th className="py-1 font-medium">{copy.payerRate}</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <DataTable label={copy.methods.PAYER_MIX_EBITDA.label}>
+                <THead>
+                  <Tr>
+                    <Th>{copy.payer}</Th>
+                    <Th>{copy.payerShare}</Th>
+                    <Th>{copy.payerRate}</Th>
+                  </Tr>
+                </THead>
+                <TBody>
                   {Array.from({ length: MAX_PAYER_ROWS }, (_, index) => (
-                    <tr key={index}>
-                      <td className="py-1 pr-3">
+                    <Tr key={index}>
+                      <Td>
                         <input name={`payer_${index + 1}`} defaultValue={payerMix?.payers[index]?.payer ?? ''} aria-label={copy.payerN.replace('{n}', String(index + 1))} className={inputClass} autoComplete="off" />
-                      </td>
-                      <td className="py-1 pr-3">
+                      </Td>
+                      <Td>
                         <input name={`payerShare_${index + 1}`} defaultValue={pct(payerMix?.payers[index]?.share)} aria-label={copy.payerNShare.replace('{n}', String(index + 1))} inputMode="decimal" className={inputClass} />
-                      </td>
-                      <td className="py-1">
+                      </Td>
+                      <Td>
                         <input name={`payerRate_${index + 1}`} defaultValue={pct(payerMix?.payers[index]?.rateChange)} aria-label={copy.payerNRate.replace('{n}', String(index + 1))} inputMode="decimal" className={inputClass} />
-                      </td>
-                    </tr>
+                      </Td>
+                    </Tr>
                   ))}
-                </tbody>
-              </table>
+                </TBody>
+              </DataTable>
               <p className="text-xs text-muted-foreground">{copy.payerNote}</p>
             </div>
           ) : method === 'NOI_CAP_RATE' ? (
@@ -183,28 +183,28 @@ export function ScenarioForm({
                 <Field label={copy.discountRate} name="discountRate" defaultValue={pct(dcf?.discountRate)} suffix="%" />
               </div>
               <input type="hidden" name="yearCount" value={yearCount} />
-              <table className="w-full text-left text-sm">
-                <thead className="text-xs uppercase tracking-wide text-muted-foreground">
-                  <tr>
-                    <th className="py-1 pr-3 font-medium">{copy.year}</th>
-                    <th className="py-1 pr-3 font-medium">{copy.revenueGrowth}</th>
-                    <th className="py-1 font-medium">{copy.fcfMargin}</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <DataTable label={copy.methods.DCF.label}>
+                <THead>
+                  <Tr>
+                    <Th>{copy.year}</Th>
+                    <Th>{copy.revenueGrowth}</Th>
+                    <Th>{copy.fcfMargin}</Th>
+                  </Tr>
+                </THead>
+                <TBody>
                   {Array.from({ length: yearCount }, (_, index) => (
-                    <tr key={index}>
-                      <td className="py-1 pr-3 font-medium">{index + 1}</td>
-                      <td className="py-1 pr-3">
+                    <Tr key={index}>
+                      <Td className="font-medium">{index + 1}</Td>
+                      <Td>
                         <input name={`growth_${index + 1}`} defaultValue={pct(dcf?.years[index]?.growth)} inputMode="decimal" className={inputClass} />
-                      </td>
-                      <td className="py-1">
+                      </Td>
+                      <Td>
                         <input name={`margin_${index + 1}`} defaultValue={pct(dcf?.years[index]?.fcfMargin)} inputMode="decimal" className={inputClass} />
-                      </td>
-                    </tr>
+                      </Td>
+                    </Tr>
                   ))}
-                </tbody>
-              </table>
+                </TBody>
+              </DataTable>
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" disabled={yearCount >= MAX_YEARS} onClick={() => setYearCount((count) => Math.min(count + 1, MAX_YEARS))}>
                   {copy.addYear}

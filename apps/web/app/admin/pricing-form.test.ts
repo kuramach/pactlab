@@ -67,9 +67,11 @@ describe('fieldLabel', () => {
 });
 
 describe('effectiveFromInput', () => {
-  it('reads the console’s UTC time, and blank as now', () => {
+  it('reads the time in the operator’s own zone, and blank as now', () => {
     expect(effectiveFromInput('')).toEqual({ ok: true, at: null });
     expect(effectiveFromInput('2027-01-01T09:30')).toEqual({ ok: true, at: '2027-01-01T09:30:00.000Z' });
+    expect(effectiveFromInput('2027-01-01T09:30', 'Europe/Berlin')).toEqual({ ok: true, at: '2027-01-01T08:30:00.000Z' });
+    expect(effectiveFromInput('2027-02-30T09:30x')).toEqual({ ok: false });
     expect(effectiveFromInput('tomorrow')).toEqual({ ok: false });
   });
 });

@@ -6,7 +6,7 @@ export const regulatory: Localized<typeof source> = {
   outcomes: {
     'ok-entry': 'Eintrag mit Quellenangabe hinzugefügt.',
     citation: 'Dieses Zitat steht nicht auf der angegebenen Seite. Kopieren Sie es exakt aus dem Dokument.',
-    'entry-invalid': 'Einige Felder wurden nicht akzeptiert. Prüfen Sie Datumsangaben (JJJJ-MM-TT), Zahlen und Themen.',
+    'entry-invalid': 'Einige Felder wurden nicht akzeptiert. Prüfen Sie Datumsangaben, Zahlen und Themen.',
     nothing: 'Noch nichts zu erfassen: Importieren Sie den Standortbestand oder fügen Sie Einträge hinzu.',
     forbidden: 'Ihre Rolle darf diesen Pact nicht ändern.',
     'ok-scenario': 'Szenario gespeichert. Es wird unten mit den importierten Revisionen verglichen.',
@@ -168,8 +168,8 @@ export const regulatory: Localized<typeof source> = {
       TERMS: {
         label: 'Bedingungen zur Vertragssicherheit',
         fields: {
-          signedOn: 'Unterzeichnet am (JJJJ-MM-TT)',
-          outsideDate: 'Enddatum (JJJJ-MM-TT)',
+          signedOn: 'Unterzeichnet am',
+          outsideDate: 'Enddatum',
           effortsStandard: 'Bemühungen: REASONABLE_BEST_EFFORTS, HELL_OR_HIGH_WATER oder COMMERCIALLY_REASONABLE',
           divestitureCap: 'Veräußerungsobergrenze (Standorte)',
           currency: 'Währung',
@@ -191,11 +191,11 @@ export const regulatory: Localized<typeof source> = {
       },
       FEEDBACK: {
         label: 'Rückmeldung der Behörde',
-        fields: { round: 'Runde', date: 'Datum (JJJJ-MM-TT)', regulator: 'Behörde', topic: 'Thema (z. B. SIZE, COHERENCE, BUYER)', substance: 'Was sie gesagt haben' },
+        fields: { round: 'Runde', date: 'Datum', regulator: 'Behörde', topic: 'Thema (z. B. SIZE, COHERENCE, BUYER)', substance: 'Was sie gesagt haben' },
       },
       REVISION: {
         label: 'Paketrevision',
-        fields: { revision: 'Revision', date: 'Datum (JJJJ-MM-TT)', addresses: 'Themen, die sie beantwortet (durch Komma getrennt)' },
+        fields: { revision: 'Revision', date: 'Datum', addresses: 'Themen, die sie beantwortet (durch Komma getrennt)' },
       },
       COMMITMENT: {
         label: 'Zusage',
@@ -203,7 +203,7 @@ export const regulatory: Localized<typeof source> = {
       },
       POSTURE: {
         label: 'Haltungssignal',
-        fields: { date: 'Datum (JJJJ-MM-TT)', authority: 'Behörde', scope: 'Geltungsbereich: GUIDELINES, COMPARABLE_CASE oder SECTOR_SIGNAL', direction: 'Richtung: TIGHTENING, HOLDING oder LOOSENING', signal: 'Das Signal' },
+        fields: { date: 'Datum', authority: 'Behörde', scope: 'Geltungsbereich: GUIDELINES, COMPARABLE_CASE oder SECTOR_SIGNAL', direction: 'Richtung: TIGHTENING, HOLDING oder LOOSENING', signal: 'Das Signal' },
       },
     },
   },

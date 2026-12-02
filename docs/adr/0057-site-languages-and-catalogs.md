@@ -35,3 +35,7 @@
 ## Addendum (T-214b, 2026-12-01): the Product page is translated; moved pages answer a 301
 
 How it works was merged into the Product page (T-214 item 6), so `/product` is now a translated page in every language (its nine module pages stay English), and it replaces `/how-it-works` among the entry pages country detection may route from. About is one page (`/about/vision` merged into `/about`). Old addresses answer a permanent 301 at the edge before any language redirect (`apps/site/lib/redirects.ts`, `docs/runbooks/website.md`).
+
+## Addendum (T-214f2, 2026-12-02): Security is a translated page
+
+The security page (`/security`) is translated in every language from the same `FactTable` view (`apps/site/views/security.tsx`): its words are `content.security` in each catalog, machine-made and `noindex` until native review like every other translated page, and it is listed in hreflang, the sitemap and `llms.txt` (once a language is published). **Copy the table** writes the reader's language; the privacy policy a row links to stays English. Pricing, try, the module pages, the case-study bodies and the legal pages stay English only.

@@ -87,20 +87,6 @@ export const en = {
     portrait: 'Portrait of {name}',
     closingTitle: 'See your next deal in Pactlab.',
   },
-  carousel: {
-    label: 'Why Pactlab',
-    platform: 'Platform',
-    pacts: 'Deals you can run',
-    pactTag: 'Deal',
-    position: '{position} of {count}: {eyebrow}',
-    previous: 'Previous slide',
-    next: 'Next slide',
-    pause: 'Pause rotation',
-    play: 'Play rotation',
-    pactEyebrow: '{name} deal',
-    pactIllustration: '{name} illustration',
-    runPact: 'Run a {name|lower} deal',
-  },
   steps: {
     Evidence: 'Evidence',
     Finding: 'Finding',
@@ -467,6 +453,11 @@ export const en = {
         alt: 'A valuation scenario in Pactlab with its export to Excel.',
         caption: 'The valuation, exported as a workbook with live formulas.',
         callouts: ['Export to Excel'],
+      },
+      'raise-offers': {
+        alt: 'Two investors’ offers for a synthetic startup’s round in Pactlab, side by side: price per share, the founders’ stake after, and what each term does.',
+        caption: 'A synthetic founder’s raise: each offer run through the imported cap table.',
+        callouts: ['The founders’ stake after each offer', 'What the terms do, SAFE by SAFE'],
       },
       industry: {
         alt: 'Pactlab’s figures for a synthetic {name} deal, read from its imported records.',

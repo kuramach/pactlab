@@ -17,7 +17,10 @@ export type Seller =
   | 'Hotels & hospitality'
   | 'Small clinics'
   | 'Hospitals'
-  | 'Venture Raise';
+  | 'Venture Raise'
+  | 'Music rights'
+  | 'Energy generation & rights'
+  | 'Startup equity SPV';
 
 /**
  * Start a fresh Pact through the real five-step wizard, so every spec owns

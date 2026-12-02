@@ -34,13 +34,14 @@ A native speaker with deal experience completes this for the language; the PR th
 - [ ] Home, how it works, about, story and vision read naturally; no literal calques.
 - [ ] Industry pages: all 17 — headline, deal shape, questions, walkthrough, example findings, deliverables, FAQ.
 - [ ] Guides, questions and answers, the comparison and the case-studies index.
+- [ ] Security (T-214f2): every row of the facts table and what **Copy the table** writes; the region, the scanner (GuardDuty), the 35-day backups and the service providers exactly as the English; no word for certified, compliant or guaranteed.
 - [ ] Deal vocabulary consistent and as practitioners use it (see the glossary below); register consistent (Sie / vous / です・ます).
 - [ ] No claim stronger than the English: "available", "pilot", "never", "only" kept as strong as, and no stronger than, the source; no invented figures or customers.
 - [ ] Regulatory names left as the source states them (Rule 506(b)/(c), §203/§304, HIPAA, Form D, Medicare) and not localized into a different regime.
 - [ ] Links marked as English-only where they lead to an English page.
 - [ ] Layout checked at 390 px and 1,280 px on home and two industry pages (screenshots in the PR): no clipped or overflowing text, sensible line breaks (Japanese phrases, German compounds).
 - [ ] Pricing page Enterprise SSO add-on block (`ui.pricingSso`): prices, "per organization, not per deal", SCIM included, and "always optional" kept as strong as the English.
-- [ ] Interface words: header, footer, switcher, buttons, carousel controls and their screen-reader labels.
+- [ ] Interface words: header, footer, switcher, buttons and their screen-reader labels.
 
 ### Tagline renderings (for Kumar's approval)
 

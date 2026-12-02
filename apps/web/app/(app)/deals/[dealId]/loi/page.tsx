@@ -1,5 +1,5 @@
 import type { LoiSectionView, LoiStatusView, LoiView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, DateField } from '@pactlab/ui';
 import { FileSignature } from 'lucide-react';
 import Link from 'next/link';
 import { getI18n } from '../../../../../lib/i18n/server';
@@ -121,7 +121,7 @@ export default async function LoiPage({ params, searchParams }: { params: Promis
               </label>
               <label className="flex flex-col gap-1 font-medium">
                 {c.values.targetDate}
-                <input name="targetSigningDate" type="date" defaultValue={current.fields.targetSigningDate ?? ''} className={field} />
+                <DateField name="targetSigningDate" defaultValue={current.fields.targetSigningDate ?? ''} className={field} clock={t.clock} />
               </label>
               <label className="flex flex-col gap-1 font-medium">
                 {c.values.responseDays}

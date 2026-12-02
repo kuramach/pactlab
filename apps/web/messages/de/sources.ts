@@ -280,6 +280,7 @@ export const sources: Localized<typeof source> = {
     steers: 'Anweisungen steuern nur die Zuordnung. Werte werden aus den Zellen gelesen, und Summen werden weiterhin geprüft.',
   },
   mapping: {
+    sampleAria: 'Die ersten Zeilen, wie Pactlab sie liest',
     kinds: {
       REVENUE: 'Umsatz',
       COGS: 'Umsatzkosten',

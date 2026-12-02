@@ -1,5 +1,5 @@
 import type { BenchmarkView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Glossed, IconTile, Term } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Glossed, IconTile, Term, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import { ArrowDownRight, ArrowUpRight, Gavel, Library, Minus, Scale } from 'lucide-react';
 import Link from 'next/link';
 import {
@@ -162,24 +162,24 @@ export function MultipleContext({ dealId, benchmark, returnTo, t = EN }: { dealI
                 <p className="text-muted-foreground">{c.recordAsking}</p>
               )}
 
-              <table className="w-full text-left">
-                <thead className="text-xs uppercase tracking-wide text-slate-text">
-                  <tr>
-                    <th className="py-1 font-bold">{c.driver}</th>
-                    <th className="py-1 font-bold">{c.target}</th>
-                    <th className="py-1 font-bold">{c.peersMedian}</th>
-                    <th className="py-1" />
-                  </tr>
-                </thead>
-                <tbody>
+              <DataTable label={c.title}>
+                <THead>
+                  <Tr>
+                    <Th>{c.driver}</Th>
+                    <Th>{c.target}</Th>
+                    <Th>{c.peersMedian}</Th>
+                    <Th />
+                  </Tr>
+                </THead>
+                <TBody>
                   {benchmark.drivers.map((driver) => (
-                    <tr key={driver.key} className="border-t border-foreground/5">
-                      <td className="py-1.5 font-semibold">
+                    <Tr key={driver.key} className="border-foreground/5">
+                      <Td className="font-semibold">
                         <Glossed text={DRIVER_LABELS[driver.key]} />
-                      </td>
-                      <td className="py-1.5 font-mono">{fractionToPercentLabel(driver.target)}</td>
-                      <td className="py-1.5 font-mono">{fractionToPercentLabel(driver.median)}</td>
-                      <td className="py-1.5" title={describeDriver(driver)}>
+                      </Td>
+                      <Td className="font-mono">{fractionToPercentLabel(driver.target)}</Td>
+                      <Td className="font-mono">{fractionToPercentLabel(driver.median)}</Td>
+                      <Td title={describeDriver(driver)}>
                         {driver.comparison === 'STRONGER' ? (
                           <ArrowUpRight aria-label={c.stronger} className="h-4 w-4 text-teal" />
                         ) : driver.comparison === 'WEAKER' ? (
@@ -189,11 +189,11 @@ export function MultipleContext({ dealId, benchmark, returnTo, t = EN }: { dealI
                         ) : (
                           <span className="text-xs text-muted-foreground">—</span>
                         )}
-                      </td>
-                    </tr>
+                      </Td>
+                    </Tr>
                   ))}
-                </tbody>
-              </table>
+                </TBody>
+              </DataTable>
               <p className="text-xs text-muted-foreground">
                 {signal ? c.signals[signal] : c.connectBilling}{' '}
                 {benchmark.target.asOfMonth ? t.fill(c.measuredAt, { month: benchmark.target.asOfMonth }) : ''}

@@ -80,7 +80,7 @@ export function WithdrawnPanel({
           })}
         </Notice>
       ) : null}
-      <h3 id="withdrawn" className="text-base font-semibold">
+      <h3 id="withdrawn" className="text-body font-semibold">
         {c.heading}
       </h3>
       <p className="text-sm text-muted-foreground">

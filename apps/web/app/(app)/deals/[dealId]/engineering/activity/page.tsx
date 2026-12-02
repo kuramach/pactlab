@@ -1,5 +1,5 @@
 import type { Page } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, DataTable, THead, Tr, Th, TBody, Td } from '@pactlab/ui';
 import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../../../../_components/pager';
@@ -95,7 +95,7 @@ export default async function EngineeringActivityPage({ params, searchParams }: 
           {c.back}
         </Link>
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="mr-auto text-lg font-semibold tracking-tight">
+          <h2 className="mr-auto text-section font-bold tracking-tight">
             {kind === 'delivery' ? c.deliveryTitle : c.codeTitle} · {monthLabel(month)}
           </h2>
           <nav aria-label={c.monthsAria} className="flex gap-3 text-sm">
@@ -199,32 +199,32 @@ export default async function EngineeringActivityPage({ params, searchParams }: 
               <EmptyState title={c.emptyTitle} description={kind === 'delivery' ? c.emptyDelivery : c.emptyCode} />
             </div>
           ) : kind === 'delivery' ? (
-            <table className="w-full text-left text-sm" aria-label={c.issuesAria}>
-              <thead className="text-xs uppercase text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-2">{c.issue}</th>
-                  <th className="px-4 py-2">{c.type}</th>
-                  <th className="px-4 py-2">{c.priority}</th>
-                  <th className="px-4 py-2">{c.status}</th>
-                  <th className="px-4 py-2">{c.created}</th>
-                  <th className="px-4 py-2">{c.resolved}</th>
-                  <th className="px-4 py-2">{c.reopened}</th>
-                  <th className="px-4 py-2">{c.code}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
+            <DataTable label={c.issuesAria}>
+              <THead>
+                <Tr>
+                  <Th>{c.issue}</Th>
+                  <Th>{c.type}</Th>
+                  <Th>{c.priority}</Th>
+                  <Th>{c.status}</Th>
+                  <Th>{c.created}</Th>
+                  <Th>{c.resolved}</Th>
+                  <Th>{c.reopened}</Th>
+                  <Th>{c.code}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {(items as IssueRow[]).map((issue) => (
-                  <tr key={issue.key}>
-                    <td className="px-4 py-2 font-mono">
+                  <Tr key={issue.key}>
+                    <Td className="font-mono">
                       <Out href={issue.url}>{issue.key}</Out>
-                    </td>
-                    <td className="px-4 py-2">{issue.providerType ?? issue.type ?? '—'}</td>
-                    <td className="px-4 py-2">{issue.priority ?? '—'}</td>
-                    <td className="px-4 py-2">{issue.statusCategory ? (STATUS[issue.statusCategory] ?? issue.statusCategory) : '—'}</td>
-                    <td className="px-4 py-2 text-xs">{day(issue.createdAt)}</td>
-                    <td className="px-4 py-2 text-xs">{day(issue.resolvedAt)}</td>
-                    <td className="px-4 py-2">{issue.reopenCount > 0 ? <Badge variant="danger">{issue.reopenCount}×</Badge> : '—'}</td>
-                    <td className="px-4 py-2 text-xs">
+                    </Td>
+                    <Td>{issue.providerType ?? issue.type ?? '—'}</Td>
+                    <Td>{issue.priority ?? '—'}</Td>
+                    <Td>{issue.statusCategory ? (STATUS[issue.statusCategory] ?? issue.statusCategory) : '—'}</Td>
+                    <Td>{day(issue.createdAt)}</Td>
+                    <Td>{day(issue.resolvedAt)}</Td>
+                    <Td>{issue.reopenCount > 0 ? <Badge variant="danger">{issue.reopenCount}×</Badge> : '—'}</Td>
+                    <Td>
                       {issue.code.length === 0 ? (
                         <span className="text-muted-foreground">{c.noneLinked}</span>
                       ) : (
@@ -237,44 +237,44 @@ export default async function EngineeringActivityPage({ params, searchParams }: 
                           {issue.code.length > 6 ? <span>{t.fill(c.more, { count: issue.code.length - 6 })}</span> : null}
                         </span>
                       )}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           ) : (
-            <table className="w-full text-left text-sm" aria-label={c.pullsAria}>
-              <thead className="text-xs uppercase text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-2">{c.pull}</th>
-                  <th className="px-4 py-2">{c.state}</th>
-                  <th className="px-4 py-2">{c.author}</th>
-                  <th className="px-4 py-2">{c.reviews}</th>
-                  <th className="px-4 py-2">{c.ci}</th>
-                  <th className="px-4 py-2">{c.opened}</th>
-                  <th className="px-4 py-2">{c.merged}</th>
-                  <th className="px-4 py-2">{c.issuesColumn}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
+            <DataTable label={c.pullsAria}>
+              <THead>
+                <Tr>
+                  <Th>{c.pull}</Th>
+                  <Th>{c.state}</Th>
+                  <Th>{c.author}</Th>
+                  <Th>{c.reviews}</Th>
+                  <Th>{c.ci}</Th>
+                  <Th>{c.opened}</Th>
+                  <Th>{c.merged}</Th>
+                  <Th>{c.issuesColumn}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {(items as PullRow[]).map((pull) => (
-                  <tr key={pull.number}>
-                    <td className="max-w-md px-4 py-2">
+                  <Tr key={pull.number}>
+                    <Td className="max-w-md">
                       <Out href={pull.url}>#{pull.number}</Out> <span className="text-slate-text">{pull.title ?? ''}</span>
-                    </td>
-                    <td className="px-4 py-2">
+                    </Td>
+                    <Td>
                       <Badge variant={pull.state === 'MERGED' ? 'reviewed' : 'neutral'}>{pull.state ?? '—'}</Badge>
-                    </td>
-                    <td className="px-4 py-2 text-xs">{pull.author ?? '—'}</td>
-                    <td className="px-4 py-2 text-xs">
+                    </Td>
+                    <Td>{pull.author ?? '—'}</Td>
+                    <Td>
                       {pull.approvals === null ? '—' : `${t.fill(c.approved, { count: pull.approvals })}${pull.changesRequested ? t.fill(c.changes, { count: pull.changesRequested }) : ''}`}
-                    </td>
-                    <td className="px-4 py-2 text-xs">
+                    </Td>
+                    <Td>
                       {pull.checksTotal === null || pull.checksTotal === 0 ? '—' : pull.checksFailed ? <Badge variant="danger">{t.fill(c.failed, { failed: pull.checksFailed, total: pull.checksTotal })}</Badge> : t.fill(c.passed, { count: pull.checksTotal })}
-                    </td>
-                    <td className="px-4 py-2 text-xs">{day(pull.createdAt)}</td>
-                    <td className="px-4 py-2 text-xs">{day(pull.mergedAt)}</td>
-                    <td className="px-4 py-2 text-xs">
+                    </Td>
+                    <Td>{day(pull.createdAt)}</Td>
+                    <Td>{day(pull.mergedAt)}</Td>
+                    <Td>
                       {pull.issues.length === 0 ? (
                         <span className="text-muted-foreground">—</span>
                       ) : (
@@ -284,11 +284,11 @@ export default async function EngineeringActivityPage({ params, searchParams }: 
                           ))}
                         </span>
                       )}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           )}
           <Pager label={kind === 'delivery' ? c.issuePages : c.pullPages} base={base} links={pagerLinks({ ...view.page, itemCount: items.length }, position, keepParams(search))} />
         </CardContent>

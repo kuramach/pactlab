@@ -25,7 +25,7 @@ test.describe('passkey sign-in', () => {
       await removeButtons.first().click();
       await expect(removeButtons).toHaveCount(left - 1);
     }
-    await expect(card).toContainText('No passkeys yet.');
+    await expect(card).toContainText('No passkeys yet');
     // The one-time offer shows right after an email sign-in, while there is no passkey.
     await expect(page.getByRole('complementary', { name: 'Add a passkey' })).toBeVisible();
     await card.getByLabel('Name').fill('E2E laptop');
@@ -46,6 +46,6 @@ test.describe('passkey sign-in', () => {
     await page.goto('/settings#sign-in');
     await expect(card).toContainText('last used');
     await card.getByRole('button', { name: 'Remove E2E laptop' }).click();
-    await expect(card).toContainText('No passkeys yet.');
+    await expect(card).toContainText('No passkeys yet');
   });
 });

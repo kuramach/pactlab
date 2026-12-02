@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, Glossed, IconTile, Stat } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, Glossed, IconTile, Stat, DataTable, THead, Tr, Th, TBody, Td, Notice } from '@pactlab/ui';
 import { EyeOff, GitBranch, HeartHandshake, ListChecks, Users } from 'lucide-react';
 import Link from 'next/link';
 import { BarChart, CHART_COLORS, LineChart } from '../../../_lib/charts';
@@ -107,14 +107,13 @@ export default async function EngineeringPage({
         </form>
       ) : null}
       {hasData && !view.completeness.complete ? (
-        <div role="note" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-          <span className="font-bold">{c.incomplete}</span>
-          <ul className="mt-1 list-disc pl-5">
+        <Notice tone="warning" title={c.incomplete}>
+          <ul className="list-disc pl-5">
             {view.completeness.notes.map((note) => (
               <li key={note}>{note}</li>
             ))}
           </ul>
-        </div>
+        </Notice>
       ) : null}
 
       {view.sources.length === 0 || !hasData ? (
@@ -355,29 +354,29 @@ export default async function EngineeringPage({
                       ) : (
                         <>
                           <div className="overflow-x-auto">
-                            <table className="w-full min-w-[56rem] text-left text-sm">
-                              <thead className="text-xs uppercase tracking-wide text-slate-text">
-                                <tr>
-                                  <th className="py-2 font-bold">{c.people.contributor}</th>
-                                  <th className="py-2 font-bold">{c.people.profile}</th>
-                                  <th className="py-2 text-right font-bold">{c.people.commits}</th>
-                                  <th className="py-2 font-bold">{c.people.areas}</th>
-                                  <th className="py-2 text-right font-bold">{c.people.resolved}</th>
-                                  <th className="py-2 text-right font-bold">{c.people.created}</th>
-                                  <th className="py-2 text-right font-bold">{c.people.comments}</th>
-                                  <th className="py-2 font-bold">{c.people.lastActive}</th>
-                                </tr>
-                              </thead>
-                              <tbody>
+                            <DataTable className="min-w-[56rem]" label={c.people.details}>
+                              <THead>
+                                <Tr>
+                                  <Th>{c.people.contributor}</Th>
+                                  <Th>{c.people.profile}</Th>
+                                  <Th numeric>{c.people.commits}</Th>
+                                  <Th>{c.people.areas}</Th>
+                                  <Th numeric>{c.people.resolved}</Th>
+                                  <Th numeric>{c.people.created}</Th>
+                                  <Th numeric>{c.people.comments}</Th>
+                                  <Th>{c.people.lastActive}</Th>
+                                </Tr>
+                              </THead>
+                              <TBody>
                                 {people.data.items.map((profile) => (
-                                  <tr key={profile.contributorKey} className="border-t border-foreground/5 align-top">
-                                    <td className="py-2">
+                                  <Tr key={profile.contributorKey} className="border-foreground/5">
+                                    <Td>
                                       <Link href={`/deals/${dealId}/engineering/contributors/${profile.contributorKey}`} className="font-semibold text-indigo-ink hover:underline">
                                         {displayName(profile)}
                                       </Link>
                                       {profile.status === 'DEPARTED' ? <div className="text-xs text-muted-foreground">{c.people.departed}</div> : null}
-                                    </td>
-                                    <td className="max-w-md py-2">
+                                    </Td>
+                                    <Td className="max-w-md">
                                       <div className="flex flex-wrap gap-1">
                                         {profile.tags.map((tag) => (
                                           <Badge key={tag} variant={TAG_LABELS[tag].variant} title={TAG_LABELS[tag].help}>
@@ -386,17 +385,17 @@ export default async function EngineeringPage({
                                         ))}
                                       </div>
                                       <div className="mt-1 text-xs text-slate-text">{profile.summary}</div>
-                                    </td>
-                                    <td className="py-2 text-right font-mono">{profile.commits}</td>
-                                    <td className="py-2 text-xs">{profile.areasActive.join(', ') || '—'}</td>
-                                    <td className="py-2 text-right font-mono">{profile.issuesResolved}</td>
-                                    <td className="py-2 text-right font-mono">{profile.issuesCreated}</td>
-                                    <td className="py-2 text-right font-mono">{profile.comments}</td>
-                                    <td className="py-2 font-mono text-xs">{profile.lastActiveMonth}</td>
-                                  </tr>
+                                    </Td>
+                                    <Td numeric className="font-mono">{profile.commits}</Td>
+                                    <Td>{profile.areasActive.join(', ') || '—'}</Td>
+                                    <Td numeric className="font-mono">{profile.issuesResolved}</Td>
+                                    <Td numeric className="font-mono">{profile.issuesCreated}</Td>
+                                    <Td numeric className="font-mono">{profile.comments}</Td>
+                                    <Td className="font-mono">{profile.lastActiveMonth}</Td>
+                                  </Tr>
                                 ))}
-                              </tbody>
-                            </table>
+                              </TBody>
+                            </DataTable>
                           </div>
                           <nav aria-label={c.people.pagesAria} className="flex items-center gap-3 text-sm">
                             <span className="text-muted-foreground">

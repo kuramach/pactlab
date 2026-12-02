@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, HumanBadge } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, HumanBadge, DateField, DataTable, TBody, Tr, Td, THead, Th } from '@pactlab/ui';
 import type { I18n } from '../../../../../lib/i18n';
 import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet } from '../../_lib/api';
@@ -27,17 +27,17 @@ function SellerVersion({ dealId, view, open, t }: { dealId: string; view: Seller
           <CardDescription>{c.onlyYours}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
-          <table className="w-full text-sm">
-            <tbody className="divide-y divide-border">
+          <DataTable label={t.fill(c.title, { version: view.draft.version })}>
+            <TBody>
               {view.draft.terms.map((term) => (
-                <tr key={term.ordinal}>
-                  <td className="py-2 pr-4 font-medium">{LEVER_LABELS[term.lever]}</td>
-                  <td className="py-2 pr-4">{formatMoney({ amount: term.amount, currency: term.currency })}</td>
-                  <td className="py-2 text-muted-foreground">{term.note || '—'}</td>
-                </tr>
+                <Tr key={term.ordinal}>
+                  <Td className="font-medium">{LEVER_LABELS[term.lever]}</Td>
+                  <Td>{formatMoney({ amount: term.amount, currency: term.currency })}</Td>
+                  <Td className="text-muted-foreground">{term.note || '—'}</Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
           <form action={proposeOwnTerms.bind(null, dealId, view.draft.id)}>
             <Button type="submit">{t.fill(c.propose, { version: view.draft.version })}</Button>
           </form>
@@ -65,7 +65,7 @@ function SellerVersion({ dealId, view, open, t }: { dealId: string; view: Seller
             {row === 0 ? <input type="hidden" name="lever-0" value="PURCHASE_PRICE" /> : null}
             <input name={`amount-${row}`} inputMode="decimal" required={row === 0} placeholder={row === 0 ? c.purchasePrice : c.amountOptional} className={inputClass} aria-label={t.fill(c.amountFor, { n: row + 1 })} />
             <input name={`note-${row}`} maxLength={1000} placeholder={c.noteOptional} className={inputClass} aria-label={t.fill(c.noteFor, { n: row + 1 })} />
-            {row > 0 ? <input name={`due-${row}`} type="date" className={`${inputClass} sm:col-start-2`} aria-label={t.fill(c.financingBy, { n: row + 1 })} /> : null}
+            {row > 0 ? <DateField name={`due-${row}`} className={inputClass} wrapperClassName="sm:col-start-2" aria-label={t.fill(c.financingBy, { n: row + 1 })} clock={t.clock} /> : null}
           </div>
         ))}
         <div>
@@ -128,25 +128,25 @@ export default async function ProposedTermsPage({ params, searchParams }: { para
         </CardHeader>
         <CardContent>
           <form action={respondToTerms.bind(null, dealId)} className="flex flex-col gap-4">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border text-left text-muted-foreground">
-                  <th className="py-2 pr-4 font-medium">{c.proposed.term}</th>
-                  <th className="py-2 pr-4 font-medium">{c.proposed.amount}</th>
-                  <th className="py-2 pr-4 font-medium">{c.proposed.note}</th>
-                  <th className="py-2 font-medium">{open ? c.proposed.yourAnswer : c.proposed.answer}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border align-top">
+            <DataTable label={c.proposed.title}>
+              <THead>
+                <Tr>
+                  <Th>{c.proposed.term}</Th>
+                  <Th>{c.proposed.amount}</Th>
+                  <Th>{c.proposed.note}</Th>
+                  <Th>{open ? c.proposed.yourAnswer : c.proposed.answer}</Th>
+                </Tr>
+              </THead>
+              <TBody>
                 {proposed.terms.map((term) => (
-                  <tr key={term.ordinal}>
-                    <td className="py-3 pr-4 font-medium">{LEVER_LABELS[term.lever]}</td>
-                    <td className="py-3 pr-4">
+                  <Tr key={term.ordinal}>
+                    <Td className="font-medium">{LEVER_LABELS[term.lever]}</Td>
+                    <Td>
                       {formatMoney({ amount: term.amount, currency: term.currency })}
                       {term.dueOn ? <span className="block text-xs text-muted-foreground">{t.fill(c.proposed.financingBy, { date: term.dueOn })}</span> : null}
-                    </td>
-                    <td className="py-3 pr-4 text-muted-foreground">{term.sellerNote || '—'}</td>
-                    <td className="py-3">
+                    </Td>
+                    <Td className="text-muted-foreground">{term.sellerNote || '—'}</Td>
+                    <Td>
                       {term.response ? (
                         <p className="mb-2 text-xs">
                           <Badge variant={term.response.decision === 'ACCEPT' ? 'reviewed' : term.response.decision === 'REJECT' ? 'danger' : 'draft'}>{DECISION_LABELS[term.response.decision]}</Badge>
@@ -171,11 +171,11 @@ export default async function ProposedTermsPage({ params, searchParams }: { para
                       ) : !term.response ? (
                         <span className="text-xs text-muted-foreground">{c.proposed.noAnswer}</span>
                       ) : null}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
             {open ? (
               <div className="flex flex-wrap gap-2">
                 <Button type="submit">{c.proposed.send}</Button>

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { TRY_PACKS } from './try';
-import { DESCRIPTOR, HOME, INDUSTRY_CORE, MODULES, PILOT, PLANS, PRICING, TAGLINE, SECURITY } from './content';
+import { DESCRIPTOR, INDUSTRY_CORE, MODULES, PILOT, PLANS, PRICING, TAGLINE, SECURITY } from './content';
 import { COMPARISONS, FAQS, GUIDES } from './answers';
 import { API_ORIGIN, API_PAGE } from './api-docs';
 import { CASE_STUDIES } from './cases';
@@ -10,7 +10,7 @@ import { PRICE_BOOKS } from './price-books';
 import { SEGMENT_PAGES, SEGMENT_ROUTES } from './segments';
 import { site } from './i18n/catalog';
 import { isPublished, TRAINING_LISTED, TRAINING_PAGE, TRAINING_SERIES } from './training';
-import { HTML_LANG, isLocalizedPath, isPublishedLocale, localeHref, OG_LOCALE, PUBLISHED_LOCALES, type Locale } from './i18n/locales';
+import { HTML_LANG, isLocalizedPath, LOCALE_NAMES, isPublishedLocale, localeHref, OG_LOCALE, PUBLISHED_LOCALES, type Locale } from './i18n/locales';
 
 /**
  * Machine-readable surfaces for search engines and AI assistants (T-085
@@ -143,11 +143,11 @@ export const organizationJsonLd = (locale: Locale = 'en') => ({
   url: SITE_URL,
   logo: absolute('/brand/pactlab-logo.svg').replace(/\/$/, ''),
   slogan: locale === 'en' ? TAGLINE : site(locale).content.tagline,
-  description: locale === 'en' ? HOME.body : site(locale).content.home.body,
+  description: site(locale).ui.home.line,
 });
 
 export const softwareApplicationJsonLd = (locale: Locale = 'en') => {
-  const { content, modules } = locale === 'en' ? { content: { descriptor: DESCRIPTOR, home: HOME }, modules: MODULES } : site(locale);
+  const { content, modules, ui } = locale === 'en' ? { content: { descriptor: DESCRIPTOR }, modules: MODULES, ui: site('en').ui } : site(locale);
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
@@ -157,7 +157,7 @@ export const softwareApplicationJsonLd = (locale: Locale = 'en') => {
     applicationSubCategory: content.descriptor,
     operatingSystem: 'Web',
     inLanguage: HTML_LANG[locale],
-    description: content.home.body,
+    description: ui.home.line,
     featureList: modules.map((module) => `${module.name}: ${module.summary}`),
   };
 };
@@ -208,13 +208,19 @@ function addAmounts(a: string, b: string): string {
 /** JSON for a <script type="application/ld+json">, with "<" escaped so content can never close the tag. */
 export const jsonLdScript = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');
 
+/** The published translations of a page, for llms.txt: the same languages hreflang lists, so neither runs ahead of native review. */
+function translationsNote(path: string): string {
+  const translated = PUBLISHED_LOCALES.filter((locale) => locale !== 'en');
+  return translated.length ? ` Also in ${translated.map((locale) => `${LOCALE_NAMES[locale]} (${absolute(localeHref(locale, path))})`).join(', ')}.` : '';
+}
+
 /** /llms.txt (llmstxt.org): what Pactlab is, in plain Markdown, with links to every page. */
 export function llmsText(): string {
   const lines = [
     '# Pactlab',
     '',
     // The positioning first (T-120): who it is for and that it runs the whole deal.
-    `> ${HOME.body} ${TAGLINE}`,
+    `> ${site('en').ui.home.line} ${TAGLINE}`,
     '',
     'Pactlab serves private equity firms, corporate development teams and their advisors running a deal from first look to close, and founders preparing a raise (Venture Raise) who want to see what an investor will find first. ' +
       'It runs one decision loop: source evidence, reviewable findings with citations, explicit assumptions, valuation scenarios, proposed deal terms. ' +
@@ -257,7 +263,7 @@ export function llmsText(): string {
     '',
     '## More',
     '',
-    `- [Security](${absolute('/security')}): ${SECURITY.intro}`,
+    `- [Security](${absolute('/security')}): ${SECURITY.intro}${translationsNote('/security')}`,
     `- [API and MCP server](${absolute('/api')}): ${API_PAGE.metaDescription} Per-person OAuth (device flow or authorization code with PKCE), no shared keys; reference at ${API_ORIGIN}/v1/openapi.json.`,
     `- [Try it with synthetic data](${absolute('/try')}): pick a deal (${TRY_PACKS.map((pack) => pack.name).join(', ')}), download a synthetic data room and extracts, and follow the steps.`,
     `- [Pricing](${absolute('/pricing')}): ${PRICING.title} ${PLANS.map((plan) => `${plan.name}: ${plan.price ? `${plan.price} ${plan.cadence}` : 'talk to us'}`).join('; ')}. Counterparty guests are free.`,

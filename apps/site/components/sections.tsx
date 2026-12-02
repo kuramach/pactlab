@@ -97,10 +97,16 @@ export function ExampleFinding({
   );
 }
 
-/** The four steps (the diagram): numbered, indigo-bordered, one line each, on a navy band. */
+/** A row on wide screens for each count the site uses; written out so Tailwind sees every class. */
+const STEP_COLUMNS: Readonly<Record<number, string>> = { 3: 'md:grid-cols-3', 4: 'md:grid-cols-4', 5: 'md:grid-cols-2 lg:grid-cols-5' };
+
+/**
+ * Numbered steps (the diagram): indigo-bordered, one line each, on a navy band. The home page's four steps, and since
+ * T-214f2 every numbered step list on the site (the connector flow's five, the partner program's three): one pattern.
+ */
 export function StepsDiagram({ steps }: { steps: readonly { title: string; body: string }[] }) {
   return (
-    <ol className="grid gap-5 md:grid-cols-4">
+    <ol className={`grid gap-5 ${STEP_COLUMNS[steps.length] ?? 'md:grid-cols-4'}`}>
       {steps.map((step, index) => (
         <li key={step.title} className="flex flex-col gap-2 rounded-2xl border border-indigo/60 bg-white/5 p-6">
           <span className="font-extrabold">

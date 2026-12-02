@@ -8,28 +8,25 @@ import { en as enUi } from '../../messages/en/ui';
 /**
  * The English source of every page that exists in every language (ADR 0057).
  * Only what the translated pages show is here: the product-module pages,
- * pricing, security, try, demo and the legal pages stay in English.
+ * pricing, try and the legal pages stay in English.
  */
 export const CONTENT_SOURCE = {
   tagline: content.TAGLINE,
   descriptor: content.DESCRIPTOR,
   positioning: content.POSITIONING,
   story: content.STORY,
-  pillar: content.PILLAR,
-  home: { eyebrow: content.HOME.eyebrow, body: content.HOME.body },
   flow: content.FLOW,
   principles: content.PRINCIPLES,
   sources: content.SOURCES,
   modelRouting: content.MODEL_ROUTING,
   pilot: { title: content.PILOT.title, body: content.PILOT.body },
+  /** The security page (T-214f2): the hero, the facts table and its copy button. */
+  security: content.SECURITY,
   industryCore: content.INDUSTRY_CORE,
   plannedNote: content.PLANNED_NOTE,
-  closing: content.CLOSING,
   announcement: content.ANNOUNCEMENT,
   nameStory: content.NAME_STORY,
   founder: content.FOUNDER,
-  demos: content.DEMOS,
-  carousel: content.CAROUSEL,
   nav: content.NAV,
   resources: content.RESOURCES,
   /** Names and one-liners only: the module pages themselves are English. */
@@ -39,7 +36,6 @@ export const CONTENT_SOURCE = {
   pactCards: Object.fromEntries(content.PACT_CARDS.map((card) => [card.id, { name: card.name, line: card.line }])) as Readonly<
     Record<string, { readonly name: string; readonly line: string }>
   >,
-  pactSlides: content.PACT_SLIDE_COPY,
 };
 export type ContentSource = typeof CONTENT_SOURCE;
 

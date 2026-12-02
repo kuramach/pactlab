@@ -45,17 +45,17 @@ describe('industry pages (T-214d, item 8)', () => {
     expect(html).toContain('href="/try/multifamily"');
   });
 
-  it('show their own product screen in the reader’s language where the walk took one, never an illustration in the hero', () => {
+  it('each show their own product screen in the reader’s language, never an illustration in the hero (T-214d2)', () => {
     for (const industry of PUBLISHED_INDUSTRIES) {
       const html = industryHtml('en', industry.slug);
       expect(html, industry.slug).not.toContain('/illustrations/');
       const screen = industryScreen(industry.slug);
-      if (screen) {
-        for (const locale of LOCALES) {
-          const src = screenFile(screen, locale, 800, 'avif');
-          expect(readFileSync(new URL(`../public${src}`, import.meta.url)).length).toBeLessThan(120_000);
-          expect(industryHtml(locale, industry.slug), `${locale} ${industry.slug}`).toContain(src);
-        }
+      expect(screen, `${industry.slug} has no screen: add its step to apps/e2e/site-screens and run site:screens`).not.toBeNull();
+      for (const locale of LOCALES) {
+        const src = screenFile(screen!, locale, 800, 'avif');
+        expect(readFileSync(new URL(`../public${src}`, import.meta.url)).length).toBeLessThan(120_000);
+        expect(readFileSync(new URL(`../public${screenFile(screen!, locale, 800, 'webp')}`, import.meta.url)).length, `${locale} ${industry.slug}`).toBeLessThan(60_000);
+        expect(industryHtml(locale, industry.slug), `${locale} ${industry.slug}`).toContain(src);
       }
     }
   });

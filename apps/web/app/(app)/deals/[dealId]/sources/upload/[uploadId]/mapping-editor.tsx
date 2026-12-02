@@ -2,7 +2,7 @@
 
 import type { ImportMappingBody, ImportPreviewView, ImportProgressView, UploadDetailView } from '@pactlab/contracts';
 import { AMOUNT_UNITS, DATE_FORMATS, guessLayout, layoutProblems, namesOnly, NUMBER_FORMATS, PERIOD_COLUMN, PNL_KINDS, reshapeTable, VALUE_COLUMN, type ImportMapping, type PnlKind, formatDate, formatNumber } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DataTable, TBody, Tr, Td, THead, Th, Notice } from '@pactlab/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, useTransition } from 'react';
 import { sources } from '../../../../../../../messages/en/sources';
@@ -181,14 +181,14 @@ export function MappingEditor({
   const needsLook = (account: string) => unsure.has(account) || !mapping.lineKinds?.[account] || (preview?.unclassified ?? []).includes(account);
   const lineRows = (list: readonly string[]) =>
     list.length === 0 ? null : (
-      <table className="w-full text-left text-sm">
-        <tbody className="divide-y divide-border">
+      <DataTable label={copy.whatEachLine}>
+        <TBody>
           {list.map((account) => {
             const kind = mapping.lineKinds?.[account] ?? '';
             return (
-              <tr key={account} className={needsLook(account) ? 'bg-amber-50' : undefined}>
-                <td className="py-1 pr-3">{account}</td>
-                <td className="py-1">
+              <Tr key={account} className={needsLook(account) ? 'bg-amber-50' : undefined}>
+                <Td>{account}</Td>
+                <Td>
                   <select aria-label={fill(copy.kindOfLine, { account })} className={inputClass} value={kind} onChange={(event) => setKind(account, event.target.value as PnlKind | '')}>
                     <option value="">{copy.chooseKind}</option>
                     {PNL_KINDS.map((option) => (
@@ -197,12 +197,12 @@ export function MappingEditor({
                       </option>
                     ))}
                   </select>
-                </td>
-              </tr>
+                </Td>
+              </Tr>
             );
           })}
-        </tbody>
-      </table>
+        </TBody>
+      </DataTable>
     );
   const check = () =>
     startTransition(async () => {
@@ -325,8 +325,8 @@ export function MappingEditor({
           {grid.length > 0 && !billing && needsReading ? <ReadingCard facts={facts} reading={assist?.reading ?? null} onExplain={() => setExplain((n) => n + 1)} copy={readingCopy} /> : null}
           {grid.length > 0 && !billing ? <GuidancePanel key={explain} dealId={dealId} uploadId={uploadId} guidance={guidance} grid={grid} disabled={pending || runId !== null} explaining={explain > 0} copy={guidanceCopy} /> : null}
           {openQuestions.length > 0 ? (
-            <section aria-label={copy.needsYouAria} className="flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-sm text-amber-950">
-              <span className="font-medium">{copy.needsYou}</span>
+            <section aria-label={copy.needsYouAria} className="flex flex-col gap-3 rounded-lg border border-border px-3 py-3 text-sm">
+              <Notice tone="warning" title={copy.needsYou} />
               {openQuestions.map((question) => {
                 const field = question.field ? definition.fields.find((entry) => entry.name === question.field) : null;
                 return (
@@ -453,21 +453,21 @@ export function MappingEditor({
             <summary className="cursor-pointer text-sm font-medium">
               {matchedAll ? fill(copy.matchedAll, { matched: matchedCount, total: definition.fields.length }) : copy.howRead}
             </summary>
-          <table className="mt-2 w-full text-left text-sm">
-            <thead className="text-xs uppercase tracking-wide text-muted-foreground">
-              <tr>
-                <th className="py-2 pr-3 font-medium">{copy.whatNeeds}</th>
-                <th className="py-2 pr-3 font-medium">{copy.columnInFile}</th>
-                <th className="py-2 font-medium">{copy.example}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
+          <DataTable label={copy.howRead}>
+            <THead>
+              <Tr>
+                <Th>{copy.whatNeeds}</Th>
+                <Th>{copy.columnInFile}</Th>
+                <Th>{copy.example}</Th>
+              </Tr>
+            </THead>
+            <TBody>
               {definition.fields.map((field) => {
                 const source = mapping.fields[field.name];
                 const choice = choiceOf(source);
                 return (
-                  <tr key={field.name} className="align-top">
-                    <td className="py-2 pr-3">
+                  <Tr key={field.name}>
+                    <Td>
                       <span className="font-medium">{field.label}</span>
                       {field.required ? <span className="ml-1 text-red-700">*</span> : null}
                       {(assist?.picks[field.name]?.by === 'AI' || assist?.picks[field.name]?.by === 'GUIDED') && choiceOf(source) === choiceOf(suggested.fields[field.name]) ? (
@@ -476,8 +476,8 @@ export function MappingEditor({
                         </Badge>
                       ) : null}
                       <span className="block text-xs text-muted-foreground">{field.hint}</span>
-                    </td>
-                    <td className="py-2 pr-3">
+                    </Td>
+                    <Td>
                       <select
                         aria-label={fill(copy.sourceFor, { label: field.label })}
                         className={inputClass}
@@ -504,18 +504,18 @@ export function MappingEditor({
                           }
                         />
                       ) : null}
-                    </td>
-                    <td className="py-2 font-mono text-xs text-muted-foreground">
+                    </Td>
+                    <Td className="font-mono text-muted-foreground">
                       {source?.kind === 'constant' ? source.value : columnSample(choice)}
                       {(assist?.picks[field.name]?.by === 'AI' || assist?.picks[field.name]?.by === 'GUIDED') && assist.picks[field.name]?.reason && choiceOf(source) === choiceOf(suggested.fields[field.name]) ? (
                         <span className="block font-sans">{assist.picks[field.name]?.reason}</span>
                       ) : null}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 );
               })}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
           </details>
           {definition.lineItems && accounts.length > 0 ? (
             <div className="flex flex-col gap-2">
@@ -647,28 +647,28 @@ export function MappingEditor({
             ) : null}
             {preview.sample.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-left font-mono text-xs">
-                  <thead className="text-muted-foreground">
-                    <tr>
+                <DataTable label={copy.sampleAria}>
+                  <THead>
+                    <Tr>
                       {definition.fields.map((field) => (
-                        <th key={field.name} className="whitespace-nowrap py-1 pr-3 font-medium">
+                        <Th key={field.name} className="whitespace-nowrap">
                           {field.name}
-                        </th>
+                        </Th>
                       ))}
-                    </tr>
-                  </thead>
-                  <tbody>
+                    </Tr>
+                  </THead>
+                  <TBody>
                     {preview.sample.map((row, index) => (
-                      <tr key={index} className="border-t border-border">
+                      <Tr key={index}>
                         {definition.fields.map((field) => (
-                          <td key={field.name} className="whitespace-nowrap py-1 pr-3">
+                          <Td key={field.name} className="whitespace-nowrap">
                             {row[field.name] ?? '—'}
-                          </td>
+                          </Td>
                         ))}
-                      </tr>
+                      </Tr>
                     ))}
-                  </tbody>
-                </table>
+                  </TBody>
+                </DataTable>
               </div>
             ) : null}
             {runId ? (

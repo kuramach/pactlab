@@ -129,7 +129,8 @@ export const structuring: Localized<typeof source> = {
   advisors: {
     title: 'Beratersitze',
     description: 'Besetzen Sie die Sitze Ihres Steuerberaters und Ihres Nachlassanwalts mit Personen Ihrer Seite des Pacts. Nur sie bestätigen Schritte.',
-    empty: 'Noch keine Berater eingesetzt.',
+    empty: 'Noch keine Berater eingesetzt',
+    emptyNote: 'Sobald ein Steuerberater oder Nachlassanwalt eingesetzt ist, bestätigt er die Schritte, die ihn brauchen.',
     person: 'Person',
     capacity: 'Sitz',
     seat: 'Berater einsetzen',

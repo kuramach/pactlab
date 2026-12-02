@@ -57,7 +57,8 @@ export const qoe: Localized<typeof source> = {
   register: {
     title: 'アドバック台帳',
     intro: '売り手の主張(言われたこと)と、エビデンスが裏付けるもの(観察されたこと)は、別々の列に分けて表示します。未検証のアドバックは、レビュー担当者が理由を付けて含めない限り除外されます。',
-    none: '主張されたアドバックはまだありません。',
+    none: '主張されたアドバックはまだありません',
+    noneNote: '売り手が主張する各アドバックは、エビデンスが裏付けるものと並べてここに表示されます。',
     oneOff: '一時的',
     recurring: '経常的',
     meta: '{period} · {recurrence} · 主張額 {claimed}',
@@ -96,7 +97,6 @@ export const qoe: Localized<typeof source> = {
     title: '出典付きの数値を記録',
     intro: 'すべての数値は、元になった正確な箇所を引用します。金額は{currency}で入力します。EBITDA を減らす調整はマイナスにします。',
     kinds: { REPORTED_EBITDA: '報告された EBITDA', ADJUSTMENT: '正常化調整', ADD_BACK: '売り手が主張するアドバック', WORKING_CAPITAL: '運転資本の項目' },
-    periodEndPlaceholder: '貸借対照表の日付(YYYY-MM-DD)',
     periodEndLabel: '貸借対照表の日付',
     periodPlaceholder: '期間(例:FY2025)',
     periodLabel: '期間',

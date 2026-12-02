@@ -28,8 +28,8 @@ test('the regulatory screen reads Case 1 and records its drafts', { tag: '@regre
   // Cite the agreement's divestiture cap: the headroom check needs it.
   const terms = page.locator('details').filter({ has: page.locator('summary', { hasText: /^Agreement certainty terms$/ }) });
   await terms.locator('summary').click();
-  await terms.getByLabel('Signed on (YYYY-MM-DD)').fill('2022-10-14');
-  await terms.getByLabel('Outside date (YYYY-MM-DD)').fill('2025-01-14');
+  await terms.getByLabel('Signed on', { exact: true }).fill('2022-10-14');
+  await terms.getByLabel('Outside date', { exact: true }).fill('2025-01-14');
   await terms.getByLabel(/^Efforts:/).fill('REASONABLE_BEST_EFFORTS');
   await terms.getByLabel('Divestiture cap (sites)').fill('650');
   await terms.getByLabel('Currency').fill('USD');
@@ -50,7 +50,7 @@ test('the regulatory screen reads Case 1 and records its drafts', { tag: '@regre
   await page.goto(`/deals/${dealId}/regulatory`);
   const posture = page.locator('details').filter({ has: page.locator('summary', { hasText: /^Posture signal$/ }) });
   await posture.locator('summary').click();
-  await posture.getByLabel('Date (YYYY-MM-DD)').fill('2024-01-15');
+  await posture.getByLabel('Date', { exact: true }).fill('2024-01-15');
   await posture.getByLabel('Authority').fill('State attorney general (synthetic)');
   await posture.getByLabel(/^Scope:/).fill('SECTOR_SIGNAL');
   await posture.getByLabel(/^Direction:/).fill('TIGHTENING');

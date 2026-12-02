@@ -69,7 +69,7 @@ export function SiteFooter({ locale = 'en' }: { locale?: Locale }) {
       links: [
         { href: '/privacy', label: words.privacy },
         { href: '/terms', label: words.terms },
-        { href: '/security', label: words.security },
+        { href: href('/security'), label: words.security },
       ],
     },
   ];
