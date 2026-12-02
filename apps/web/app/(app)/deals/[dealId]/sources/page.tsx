@@ -25,6 +25,7 @@ import { RinseImport } from '../documents/rinse-import';
 import { RinseSets } from '../documents/rinse-provenance';
 import { catalogIdOf, collectConnectors } from '../../_lib/connector-collect';
 import { ConnectorCatalog } from './connector-catalog';
+import { ImportList } from '../../_lib/import-list';
 
 // Per-user data: never prerender.
 export const dynamic = 'force-dynamic';
@@ -532,24 +533,7 @@ export default async function DealSourcesPage({
           <EmptyState title={c.noFiles} description={c.noFilesDescription} />
         ) : (
           <div className="rounded-md border border-border">
-            <ul className="divide-y divide-border text-sm">
-              {uploads.data.items.map((upload) => (
-                <li key={upload.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
-                  <Link href={`/deals/${dealId}/sources/upload/${upload.id}`} className="font-medium hover:underline">
-                    {upload.fileName}
-                  </Link>
-                  <span className="text-muted-foreground">{t.fill(c.importRow, { label: IMPORT_TARGET_DEFINITIONS[upload.target].label, count: number.format(upload.rowCount) })}</span>
-                  <Badge variant={UPLOAD_STATUS[upload.status].variant}>{c.uploadStatus[upload.status]}</Badge>
-                  {upload.supersedesUploadId ? <Badge>{c.reimport}</Badge> : null}
-                  {upload.withdrawal ? <span className="text-muted-foreground">“{upload.withdrawal.reason}”</span> : null}
-                  {upload.canDelete && upload.status === 'IMPORTED' ? (
-                    <Link href={`/deals/${dealId}/sources/upload/${upload.id}?delete=1#delete`} className="ml-auto text-sm text-muted-foreground underline hover:text-foreground" aria-label={t.fill(c.deleteLabel, { name: upload.fileName })}>
-                      {c.delete}
-                    </Link>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
+            <ImportList uploads={uploads.data.items} dealId={dealId} t={t} />
             <Pager label={c.pagerLabel} base={`/deals/${dealId}/sources`} links={pagerLinks({ ...uploads.data, itemCount: uploads.data.items.length }, importsAt, keepParams(search), 'imp')} />
           </div>
         )}
@@ -558,10 +542,3 @@ export default async function DealSourcesPage({
   );
 }
 
-const UPLOAD_STATUS = {
-  UPLOADED: { variant: 'draft' },
-  IMPORTED: { variant: 'reviewed' },
-  WITHDRAWN: { variant: 'danger' },
-  PURGED: { variant: 'neutral' },
-  REJECTED: { variant: 'danger' },
-} as const;

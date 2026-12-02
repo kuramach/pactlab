@@ -192,6 +192,11 @@ test('UX review: every screen, every role we can reach', async ({ page, browser 
     await page.getByRole('link', { name: 'Upload operating history', exact: true }).click();
     await settle(page);
     await shoot(page, lead, 'hotel pact import upload step');
+    // Uploaded and not yet confirmed: Review lists it among the imports waiting for a person (T-213g2).
+    await page.locator('input[type="file"]').setInputFiles(demoFile('hotels', 'USD', 'operating-history.csv'));
+    await page.getByRole('button', { name: 'Upload and map columns' }).click();
+    await expect(page.getByText('2. Map columns to the operating history')).toBeVisible();
+    await visit(page, lead, 'hotel pact review waiting import', `/deals/${hotel}/documents`);
   });
 
   // The seller, invited into the empty buyer-led pact as a guest.

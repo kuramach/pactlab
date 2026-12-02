@@ -17,7 +17,7 @@ export const evidence: Localized<typeof source> = {
     apply: '適用',
   },
   empty: { title: 'エビデンスなし', description: 'これらの条件に一致するエビデンスはありません。接続から同期を実行して、ソースレコードを取り込んでください。' },
-  table: { sourceRecord: 'ソースレコード', type: '種類', source: 'ソース', observed: '観測日', visibility: '公開範囲', sharedShort: '共有' },
+  table: { sourceRecord: 'ソースレコード', type: '種類', source: 'ソース', observed: '観測日', visibility: '公開範囲', sharedShort: '共有', trust: '信頼度' },
   lineage: {
     sourceRecordCrumb: 'ソースレコード {id}',
     sourceRecord: 'ソースレコード',

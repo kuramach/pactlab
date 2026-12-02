@@ -7,6 +7,7 @@ import {
   GUIDANCE_MAX_NOTE,
   GUIDANCE_MAX_ROW,
   GUIDANCE_MAX_TEXT,
+  IMPORT_STATUSES,
   IMPORT_TARGET_DEFINITIONS,
   IMPORT_TARGETS,
   NUMBER_FORMATS,
@@ -14,6 +15,7 @@ import {
 } from '@pactlab/domain';
 import { z } from 'zod';
 import { isoCurrencySchema } from './common';
+import { pageQuerySchema } from './pagination';
 
 /** Every canonical field of every import target (billing and pack extracts). */
 const FIELD_NAMES = [...new Set(Object.values(IMPORT_TARGET_DEFINITIONS).flatMap((definition) => definition.fields.map((field) => field.name)))] as [string, ...string[]];
@@ -81,6 +83,10 @@ export const uploadQuerySchema = z.strictObject({
   instructions: z.string().max(GUIDANCE_MAX_TEXT).optional(),
 });
 export type UploadQuery = z.infer<typeof uploadQuerySchema>;
+
+/** A pact's uploads, a page at a time; `status=UPLOADED` keeps only the imports still waiting for a person. */
+export const uploadsQuerySchema = pageQuerySchema.extend({ status: z.enum(IMPORT_STATUSES).optional() }).strict();
+export type UploadsQuery = z.infer<typeof uploadsQuerySchema>;
 
 export const uploadParamsSchema = z.strictObject({ dealId: z.uuid(), uploadId: z.uuid() });
 /** Import a spreadsheet already filed in the pact's documents (no second upload). */

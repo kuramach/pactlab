@@ -17,7 +17,7 @@ export const evidence: Localized<typeof source> = {
     apply: 'Appliquer',
   },
   empty: { title: 'Aucune preuve', description: 'Aucune preuve ne correspond à ces filtres. Lancez une synchronisation depuis une connexion pour ingérer des enregistrements sources.' },
-  table: { sourceRecord: 'Enregistrement source', type: 'Type', source: 'Source', observed: 'Observé', visibility: 'Visibilité', sharedShort: 'Partagé' },
+  table: { sourceRecord: 'Enregistrement source', type: 'Type', source: 'Source', observed: 'Observé', visibility: 'Visibilité', sharedShort: 'Partagé', trust: 'Confiance' },
   lineage: {
     sourceRecordCrumb: 'Enregistrement source {id}',
     sourceRecord: 'Enregistrement source',

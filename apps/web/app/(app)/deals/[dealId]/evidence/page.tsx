@@ -103,6 +103,7 @@ export default async function EvidenceBrowserPage({
                   <Th>{c.table.sourceRecord}</Th>
                   <Th>{c.table.type}</Th>
                   <Th>{c.table.source}</Th>
+                  <Th>{c.table.trust}</Th>
                   <Th>{c.table.observed}</Th>
                   <Th>{c.table.visibility}</Th>
                 </Tr>
@@ -122,6 +123,10 @@ export default async function EvidenceBrowserPage({
                       <Badge variant="evidence">{item.evidenceType}</Badge>
                     </Td>
                     <Td>{item.sourceSystem}</Td>
+                    <Td>
+                      {/* The record's level on the trust ladder (T-200), in the words the connections and verified-sources screens use. */}
+                      <Badge variant="evidence">{t.m.connectionsOverview.trust[item.trustLevel]}</Badge>
+                    </Td>
                     <Td>{(item.observedAt ? t.date(item.observedAt) : '—')}</Td>
                     <Td>
                       {item.visibility === 'SHARED' ? c.table.sharedShort : c.filter.buyerOnly}

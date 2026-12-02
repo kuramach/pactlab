@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { figureTrustLevel, preferHighest, trustBadgeLabel, trustLevelOf } from '../evidence/trust';
+import { figureTrustLevel, preferHighest, storedTrustLevel, trustBadgeLabel, trustLevelOf } from '../evidence/trust';
 import { approvalOwed, assignPseudonyms, cleanTeamStatus, confirmationExpiry, confirmationOutcome, confirmationStatus, disclosureStage, isNameReleased, maskAccountNumber, pseudonymLetter, stageAtLeast } from './index';
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
@@ -15,6 +15,14 @@ describe('the trust ladder', () => {
   it('never reads a verified source without a recorded provider response as a pull', () => {
     expect(trustLevelOf({ kind: 'evidence', provider: 'quickbooks', origin: 'VERIFIED_SOURCE', providerPullId: null, rinsed: false })).toBe(2);
     expect(trustLevelOf({ kind: 'evidence', provider: 'stripe', origin: 'STANDARD', providerPullId: 'p1', rinsed: false })).toBe(2);
+  });
+
+  it('reads a record\'s stored level 1–4, and computes it from the source when none is stored or it is out of range', () => {
+    const pull = { kind: 'evidence', provider: 'quickbooks', origin: 'VERIFIED_SOURCE', providerPullId: 'p1', rinsed: false } as const;
+    expect(storedTrustLevel(3, pull)).toBe(3);
+    expect(storedTrustLevel(null, pull)).toBe(4);
+    expect(storedTrustLevel(5, pull)).toBe(4);
+    expect(storedTrustLevel(0, { ...pull, origin: 'STANDARD' })).toBe(2);
   });
 
   it('gives a figure its weakest source, and none without a source', () => {

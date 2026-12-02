@@ -146,11 +146,15 @@ export const sourceUploads = {
     return row ? toRecord(row) : null;
   },
 
-  /** A pact's uploads, newest first, a page at a time (T-126). */
-  async page(tx: TransactionClient, dealId: string, request: PageRequest): Promise<PageResult<SourceUploadRecord>> {
+  /**
+   * A pact's uploads, newest first, a page at a time (T-126); with `status`, only
+   * those in it (UPLOADED: the imports still waiting for a person), the total counting the same.
+   */
+  async page(tx: TransactionClient, dealId: string, request: PageRequest & { status?: ImportStatus | undefined }): Promise<PageResult<SourceUploadRecord>> {
+    const where = request.status ? { dealId, status: request.status } : { dealId };
     const [rows, total] = await Promise.all([
-      tx.sourceUpload.findMany({ where: { AND: [{ dealId }, afterCursor('createdAt', request.cursor, { asDate: true })] }, select: { ...uploadSelect, id: true, createdAt: true }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: request.limit + 1 }),
-      tx.sourceUpload.count({ where: { dealId } }),
+      tx.sourceUpload.findMany({ where: { AND: [where, afterCursor('createdAt', request.cursor, { asDate: true })] }, select: { ...uploadSelect, id: true, createdAt: true }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: request.limit + 1 }),
+      tx.sourceUpload.count({ where }),
     ]);
     return toPage(rows, request, total, (row) => row.createdAt, toRecord);
   },

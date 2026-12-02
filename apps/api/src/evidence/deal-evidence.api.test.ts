@@ -202,6 +202,10 @@ describe('deal/evidence spine API', () => {
     const body = lineage.body as unknown as EvidenceLineage;
     expect(body.evidence).toMatchObject({ sourceSystem: 'csv', evidenceType: 'management.kpi' });
     expect(body.connection).toMatchObject({ id: connectionId, mode: 'FIXTURE', provider: 'csv' });
+    // Each record carries its trust level (T-213g2): a connector without a recorded provider response reads as uploaded.
+    expect((filtered.body['items'] as { trustLevel: number }[]).map((item) => item.trustLevel)).toEqual([2, 2, 2]);
+    expect(body.evidence.trustLevel).toBe(2);
+    expect(body.connection).not.toHaveProperty('origin');
     expect(body.syncRun.status).toBe('SUCCEEDED');
     expect(body.citations[0]?.locator).toMatchObject({
       kind: 'csv_row',
