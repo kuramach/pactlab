@@ -36,6 +36,7 @@ import { CloseService } from '../close/close.service';
 import { CriticalsService } from '../criticals/criticals.service';
 import { DEFAULT_LOI_FIELDS } from '../close/loi-content';
 import { demoBuildVersion } from './demo-coverage';
+import type { EmailSender } from '../email-login/email-sender';
 import { buildVerifiedSourcePact, VERIFIED_DEMO_PACTS } from './demo-verified';
 import { LoiService } from '../close/loi.service';
 import { PropertyProfileService } from '../property-profile/property-profile.service';
@@ -112,6 +113,7 @@ const LABELS: Readonly<Record<string, string>> = {
   MUSIC_RIGHTS: 'Music rights',
   ENERGY_GENERATION: 'Energy generation & rights',
   STARTUP_SPV: 'Startup equity SPV',
+  LAW_FIRM: 'Law firm',
 };
 export const pactName = (type: CompanyType, closed = false) => `${LABELS[type] ?? type} demo${closed ? ', closed' : ''} (synthetic)`;
 /** A raise or an SPV has no buyer terms or close, so it gets one pact; every other pack gets a second, closed one for Post-Close. */
@@ -875,7 +877,7 @@ export async function runDemoOrg(
 }
 
 /** What a deployed demo run needs: the app wired for demos, the owner session and the packs to build. Shared with demo-pool.ts. */
-export async function openDemoRuntime(): Promise<{ app: App; owner: pg.Client; prisma: PrismaClient; types: CompanyType[]; environment: string; close: () => Promise<void> }> {
+export async function openDemoRuntime(options: { emailSender?: EmailSender } = {}): Promise<{ app: App; owner: pg.Client; prisma: PrismaClient; types: CompanyType[]; environment: string; close: () => Promise<void> }> {
   applyDatabaseUrls();
   const config = loadConfig(apiEnvSchema);
   const ownerUrl = process.env['DATABASE_MIGRATION_URL'];
@@ -908,6 +910,8 @@ export async function openDemoRuntime(): Promise<{ app: App; owner: pg.Client; p
     packPreview: true,
     property: new FixturePropertyProvider(),
     signing: { fixture: false, docusign: null },
+    // The showcase (T-202) passes a capturing sender: confirmation requests are kept in memory, never delivered.
+    ...(options.emailSender ? { emailLogin: { tokenSecret: config.AUTH_TOKEN_SECRET, emailSender: options.emailSender } } : {}),
   });
   return {
     app,

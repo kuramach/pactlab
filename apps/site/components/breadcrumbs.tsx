@@ -18,7 +18,7 @@ export function Breadcrumbs({ crumbs, tone = 'light', locale = 'en' }: { crumbs:
             {index === crumbs.length - 1 ? (
               <span aria-current="page">{crumb.label}</span>
             ) : (
-              <Link href={crumb.href} className="underline-offset-4 hover:underline">
+              <Link href={crumb.href} className="inline-flex min-h-6 items-center underline-offset-4 hover:underline">
                 {crumb.label}
               </Link>
             )}

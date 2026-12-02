@@ -115,7 +115,7 @@ export function BugReporter({ appVersion, environment, copy }: { appVersion: str
           setLogged(null);
           void open(detail);
         }}
-        className="fixed bottom-4 right-4 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-navy text-white shadow-lg ring-1 ring-white/20 hover:bg-navy/90 focus:outline-none focus:ring-2 focus:ring-indigo"
+        className="fixed bottom-4 right-4 z-30 hidden h-11 sm:flex w-11 items-center justify-center rounded-full bg-navy text-white shadow-lg ring-1 ring-white/20 hover:bg-navy/90 focus:outline-none focus:ring-2 focus:ring-indigo"
       >
         <Bug aria-hidden className="h-5 w-5" />
         {logged ? <span aria-hidden data-testid="bug-logged-dot" className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-amber ring-2 ring-background" /> : null}
@@ -123,7 +123,7 @@ export function BugReporter({ appVersion, environment, copy }: { appVersion: str
       <dialog ref={dialog} aria-labelledby="bug-report-title" className="w-full max-w-lg rounded-2xl border border-border bg-card p-0 text-sm shadow-2xl backdrop:bg-navy/40">
         {sent ? (
           <div className="flex flex-col gap-3 p-5">
-            <h2 id="bug-report-title" className="text-base font-semibold">{copy.sent.replace('{reference}', sent)}</h2>
+            <h2 id="bug-report-title" className="text-section font-bold tracking-tight">{copy.sent.replace('{reference}', sent)}</h2>
             <p className="text-muted-foreground">{copy.follow}</p>
             <Button variant="outline" size="sm" className="self-start" type="button" onClick={() => dialog.current?.close()}>
               {copy.close}
@@ -131,7 +131,7 @@ export function BugReporter({ appVersion, environment, copy }: { appVersion: str
           </div>
         ) : (
           <form action={submit} className="flex flex-col gap-3 p-5">
-            <h2 id="bug-report-title" className="text-base font-semibold">{error ? copy.titleError : copy.button}</h2>
+            <h2 id="bug-report-title" className="text-section font-bold tracking-tight">{error ? copy.titleError : copy.button}</h2>
             {message ? <p role="alert" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2">{message}</p> : null}
             <label className="flex flex-col gap-1 font-medium">
               {copy.fields.title}

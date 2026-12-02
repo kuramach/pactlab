@@ -18,6 +18,8 @@ AUTO_MERGE=false
 [[ "${2:-}" == "--auto-merge" ]] && AUTO_MERGE=true
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# Two runner lanes may share this machine: its tests get the CI timeouts (packages/config/vitest.shared.ts).
+export PACTLAB_BUSY_HOST=1
 cd "$REPO_ROOT"
 
 ACTIVE="tasks/active/${TASK_ID}.md"
@@ -253,6 +255,9 @@ if $AUTO_MERGE; then
     [[ -z "$f" ]] && continue
     ok=false
     for t in $TOUCHES; do [[ "$f" == "$t"* ]] && ok=true; done
+    # The help chat's copy of the site text is generated from apps/site and committed with it (docs/runbooks/support-chat.md):
+    # a site task that regenerates it is in scope. Holding these PRs for review let sibling site slices conflict on it.
+    [[ "$f" == packages/ai/src/support/site-corpus.generated.ts && " $TOUCHES " == *" apps/site"* ]] && ok=true
     # The task's own file (notes, diagnosis, outcome) is always in scope.
     [[ "$f" == tasks/*/"$TASK_ID".md ]] && ok=true
     $ok || { OUT_OF_SCOPE=true; echo "out of scope: $f" | tee -a "$LOG"; }

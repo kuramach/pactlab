@@ -84,13 +84,13 @@ export function OrgMark({ brand, tone, copy }: { brand: ShellBrand; tone: 'light
       ) : (
         <span className="truncate text-lg font-extrabold tracking-tight">{brand.name}</span>
       )}
-      <span className={cn('text-[0.7rem] font-medium', dark ? 'text-white/55' : 'text-muted-foreground')}>{copy.onPactlab}</span>
+      <span className={cn('text-label font-medium', dark ? 'text-white/55' : 'text-muted-foreground')}>{copy.onPactlab}</span>
     </span>
   );
 }
 
-/** Left sidebar: logo (always back to Home), main menu, active organization. */
-export function Sidebar({ copy, sections, organizationName, brand = null }: { copy: ShellCopy; sections: readonly NavSection[]; organizationName: string | null; brand?: ShellBrand | null }) {
+/** Left sidebar: logo (always back to Home), main menu, the person's own organization (a guest's, not the host's). */
+export function Sidebar({ copy, sections, organizationName, guestOf = null, brand = null }: { copy: ShellCopy; sections: readonly NavSection[]; organizationName: string | null; guestOf?: string | null; brand?: ShellBrand | null }) {
   return (
     <div className="flex h-full flex-col">
       <Link href="/" className="flex h-20 items-center border-b border-white/10 px-5" aria-label={brand ? fill(copy.brandHome, { name: brand.name }) : copy.home}>
@@ -99,14 +99,16 @@ export function Sidebar({ copy, sections, organizationName, brand = null }: { co
       <div className="flex-1 overflow-y-auto px-3 py-6">
         <NavLinks copy={copy} sections={sections} tone="dark" />
       </div>
-      {organizationName ? (
+      {organizationName || guestOf ? (
         <Link
           href="/select-organization"
           className="m-3 flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm hover:bg-white/10"
         >
           <span className="flex min-w-0 flex-col">
             <span className="text-xs text-white/55">{copy.organization}</span>
-            <span className="truncate font-medium">{organizationName}</span>
+            {organizationName ? <span className="truncate font-medium">{organizationName}</span> : null}
+            {/* A guest's own organization above; the host only as the one they are a guest of (T-213a). */}
+            {guestOf ? <span className="truncate text-xs text-white/55">{fill(copy.guestOf, { organization: guestOf })}</span> : null}
           </span>
           <ArrowLeftRight aria-label={copy.switchOrganization} className="h-4 w-4 shrink-0 text-white/60" />
         </Link>

@@ -55,6 +55,13 @@ export const IMPORT_TARGETS = [
   'CLINICS_CODING_SUMMARY',
   'CLINICS_SERVICE_LINES',
   'CLINICS_REFERRALS',
+  'DENTAL_PRODUCTION',
+  'DENTAL_COLLECTIONS',
+  'DENTAL_PATIENT_BASE',
+  'DENTAL_ASSOCIATES',
+  'DENTAL_COMPLIANCE',
+  'STRUCTURE_REGISTER',
+  'STRUCTURE_OWNERSHIP_REGIME',
   'HOSPITALS_CENSUS',
   'HOSPITALS_PAYER_MIX',
   'HOSPITALS_COST_REPORT',
@@ -71,6 +78,14 @@ export const IMPORT_TARGETS = [
   'ENERGY_LEASES',
   'ENERGY_PRODUCTION',
   'ENERGY_LIABILITIES',
+  'LAW_OFFICES',
+  'LAW_ENTITY_MAP',
+  'LAW_MATTER_BILLING',
+  'LAW_AGEING',
+  'LAW_PANEL_RATES',
+  'LAW_PARTNERS',
+  'LAW_CONFLICTS',
+  'LAW_TRUST_RECONCILIATIONS',
   'REGULATORY_FOOTPRINT',
   'REMEDY_PACKAGE',
   'FINANCIAL_PNL',
@@ -1293,6 +1308,185 @@ export const CLINICS_REFERRALS: TargetDefinition = {
   ],
 };
 
+/**
+ * The dental practice variant of small clinics (T-210): gross production by month, site and pseudonymous
+ * provider, with the provider's role — the owner dentist, associates and hygiene are split from it, and
+ * production per clinical day and per operatory recomputed. Never a name, a licence number or pay (rule 7).
+ */
+export const DENTAL_PRODUCTION: TargetDefinition = {
+  target: 'DENTAL_PRODUCTION',
+  label: 'Dental production by provider',
+  fileName: 'dental-production.csv',
+  people: 'PSEUDONYMOUS',
+  refusesPeopleColumns: true,
+  evidenceType: 'dental.production_month',
+  recordIdField: 'month',
+  recordIdFields: ['month', 'site', 'provider_ref'],
+  observedAtFields: [],
+  fields: [
+    { name: 'month', label: 'Month', kind: 'text', required: true, hint: 'YYYY-MM.' },
+    { name: 'site', label: 'Site', kind: 'text', required: true, hint: 'The practice location.' },
+    { name: 'provider_ref', label: 'Provider reference', kind: 'text', required: true, hint: 'A pseudonymous reference such as D-02 or H-05 — never a name or licence number.' },
+    { name: 'provider_role', label: 'Role', kind: 'code', required: true, hint: 'owner (a selling or owner dentist), associate (an employed or contracted dentist) or hygienist.' },
+    { name: 'gross_production', label: 'Gross production', kind: 'money', required: true, hint: `Procedures completed in the month at the practice’s full fee, before PPO write-offs and adjustments. ${IN_BASE_CURRENCY}` },
+    { name: 'clinical_days', label: 'Clinical days', kind: 'decimal', required: false, hint: 'Days the provider saw patients in the month (a count).' },
+  ],
+};
+
+/**
+ * Dental (T-210): production, adjustments and collections by month and payer — the PPO economics. The
+ * write-off rate (adjustments ÷ gross production), the collection ratio and the payer mix across PPO plans,
+ * fee-for-service and Medicaid are recomputed from it. Payers and plans, never patients.
+ */
+export const DENTAL_COLLECTIONS: TargetDefinition = {
+  target: 'DENTAL_COLLECTIONS',
+  label: 'Dental collections by payer',
+  fileName: 'dental-collections.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'dental.collections_month',
+  recordIdField: 'month',
+  recordIdFields: ['month', 'payer'],
+  observedAtFields: [],
+  fields: [
+    { name: 'month', label: 'Month', kind: 'text', required: true, hint: 'YYYY-MM.' },
+    { name: 'payer', label: 'Payer or plan', kind: 'text', required: true, hint: 'The PPO plan whose fee schedule applies, the Medicaid programme, or "Fee for service"; never a patient.' },
+    { name: 'payer_class', label: 'Payer class', kind: 'code', required: true, hint: 'ppo, fee_for_service, medicaid or other.' },
+    { name: 'gross_production', label: 'Gross production', kind: 'money', required: true, hint: `Production billed to this payer at the practice’s full fee. ${IN_BASE_CURRENCY}` },
+    { name: 'adjustments', label: 'Adjustments and write-offs', kind: 'money', required: true, hint: `Contractual write-offs to the plan’s fee schedule and other adjustments, as a positive amount. ${IN_BASE_CURRENCY}` },
+    { name: 'collected', label: 'Collected', kind: 'money', required: true, hint: `Cash collected from the payer and its patients in the month. ${IN_BASE_CURRENCY}` },
+  ],
+};
+
+/**
+ * Dental (T-210): the patient base by month and site, as the practice-management system reports it —
+ * active patients (seen within 18 months), new patients, hygiene recall and reappointment, and the
+ * operatories in use. Counts only; no patient detail.
+ */
+export const DENTAL_PATIENT_BASE: TargetDefinition = {
+  target: 'DENTAL_PATIENT_BASE',
+  label: 'Patient base and hygiene recall',
+  fileName: 'dental-patient-base.csv',
+  people: 'AGGREGATE',
+  refusesPeopleColumns: true,
+  evidenceType: 'dental.patient_month',
+  recordIdField: 'month',
+  recordIdFields: ['month', 'site'],
+  observedAtFields: [],
+  fields: [
+    { name: 'month', label: 'Month', kind: 'text', required: true, hint: 'YYYY-MM.' },
+    { name: 'site', label: 'Site', kind: 'text', required: true, hint: 'The practice location.' },
+    { name: 'active_patients', label: 'Active patients', kind: 'decimal', required: true, hint: 'Patients seen within the last 18 months, at month end (a count).' },
+    { name: 'new_patients', label: 'New patients', kind: 'decimal', required: false, hint: 'First visits in the month (a count).' },
+    { name: 'recall_due', label: 'Hygiene recalls due', kind: 'decimal', required: false, hint: 'Patients due a hygiene recall in the month (a count).' },
+    { name: 'recall_kept', label: 'Hygiene recalls kept', kind: 'decimal', required: false, hint: 'Of those, recalls seen in the month (a count).' },
+    { name: 'hygiene_visits', label: 'Hygiene visits', kind: 'decimal', required: false, hint: 'Hygiene appointments completed in the month (a count).' },
+    { name: 'reappointed', label: 'Reappointed', kind: 'decimal', required: false, hint: 'Of those, patients who left with their next hygiene appointment booked (a count).' },
+    { name: 'operatories', label: 'Operatories', kind: 'decimal', required: false, hint: 'Operatories (treatment rooms) in use at the site (a count).' },
+  ],
+};
+
+/**
+ * Dental (T-210): the associate register — each dentist and hygienist by pseudonymous reference, when they
+ * started, and what retains them (an employment agreement, equity, an earnout, a non-compete), with its end
+ * date. The instruments' pay terms are never part of it (rule 7).
+ */
+export const DENTAL_ASSOCIATES: TargetDefinition = {
+  target: 'DENTAL_ASSOCIATES',
+  label: 'Associate register',
+  fileName: 'dental-associates.csv',
+  people: 'PSEUDONYMOUS',
+  refusesPeopleColumns: true,
+  evidenceType: 'dental.associate',
+  recordIdField: 'provider_ref',
+  observedAtFields: [],
+  fields: [
+    { name: 'provider_ref', label: 'Provider reference', kind: 'text', required: true, hint: 'The production export’s pseudonymous reference such as D-02.' },
+    { name: 'provider_role', label: 'Role', kind: 'code', required: true, hint: 'owner, associate or hygienist.' },
+    { name: 'site', label: 'Site', kind: 'text', required: false, hint: 'The location they mostly work from.' },
+    { name: 'started_on', label: 'Started', kind: 'date', required: false, hint: 'When they joined the practice.' },
+    { name: 'retention_instrument', label: 'Retention instrument', kind: 'code', required: false, hint: 'none, employment_agreement, equity, earnout, non_compete or retention_agreement. Several: separate with a semicolon. Not the pay terms.' },
+    { name: 'instrument_ends_on', label: 'Instrument ends', kind: 'date', required: false, hint: 'When the retention instrument ends or can be terminated without cause; blank when it does not.' },
+  ],
+};
+
+/**
+ * Dental (T-210): each dentist's malpractice cover and state dental board standing, by pseudonymous
+ * reference, as the board's public lookup and the carrier's certificate record them. The board's action
+ * itself is read only as recorded (none, public action, pending), never assessed.
+ */
+export const DENTAL_COMPLIANCE: TargetDefinition = {
+  target: 'DENTAL_COMPLIANCE',
+  label: 'Malpractice cover and board standing',
+  fileName: 'dental-compliance.csv',
+  people: 'PSEUDONYMOUS',
+  refusesPeopleColumns: true,
+  evidenceType: 'dental.dentist_compliance',
+  recordIdField: 'provider_ref',
+  observedAtFields: [],
+  fields: [
+    { name: 'provider_ref', label: 'Provider reference', kind: 'text', required: true, hint: 'The production export’s pseudonymous reference such as D-02.' },
+    { name: 'state', label: 'State', kind: 'text', required: true, hint: 'The state whose dental board licenses them.' },
+    { name: 'malpractice_cover', label: 'Malpractice cover', kind: 'code', required: true, hint: 'yes or no, as the carrier’s certificate records it.' },
+    { name: 'malpractice_ends_on', label: 'Cover ends', kind: 'date', required: false, hint: 'The policy period’s end date on the certificate.' },
+    { name: 'board_actions', label: 'Board actions', kind: 'code', required: true, hint: 'none, public_action or pending, as the state dental board’s public lookup records it.' },
+    { name: 'board_checked_on', label: 'Board checked', kind: 'date', required: false, hint: 'When the board’s lookup was read.' },
+  ],
+};
+
+/**
+ * Two-entity structure evidence (T-210; written for any pack whose buyer cannot own the licensed practice —
+ * a DSO beside a dentist-owned practice, an MSO beside a lawyer-owned firm). One row per item: an asset, a
+ * contract, staff, a lease, a payer contract, an economic flow or the services agreement between the two
+ * entities, and which side holds it. What the law requires is never inferred: it is the ownership regime's
+ * register, as counsel states it.
+ */
+export const STRUCTURE_REGISTER: TargetDefinition = {
+  target: 'STRUCTURE_REGISTER',
+  label: 'Structure register (management and licensed entities)',
+  fileName: 'structure-register.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'structure.item',
+  recordIdField: 'item_ref',
+  observedAtFields: [],
+  fields: [
+    { name: 'item_ref', label: 'Item reference', kind: 'text', required: true, hint: 'The register’s own reference such as S-014.' },
+    { name: 'item', label: 'Item', kind: 'text', required: true, hint: 'What it is, e.g. "Patient records", "Lease, 12 Harbour Street", "Dental services agreement".' },
+    { name: 'kind', label: 'Kind', kind: 'code', required: true, hint: 'asset, contract, lease, payer_contract, clinical_staff, non_clinical_staff, patient_records, clinical_decisions, economics, ownership or services_agreement.' },
+    { name: 'held_by', label: 'Held by', kind: 'code', required: true, hint: 'management (the buyer-owned services company, a DSO or MSO) or licensed (the practice owned by licensed professionals).' },
+    { name: 'state', label: 'State', kind: 'text', required: true, hint: 'The state it sits in, as the ownership regime register names it.' },
+    { name: 'fee_basis', label: 'Fee basis', kind: 'code', required: false, hint: 'For the services agreement: fixed, cost_plus, percent_of_collections or percent_of_profit.' },
+    { name: 'term_ends_on', label: 'Term ends', kind: 'date', required: false, hint: 'For an agreement: when its term ends.' },
+    { name: 'notes', label: 'Notes', kind: 'text', required: false, hint: 'Where it is recorded, e.g. "Services agreement §4.2".' },
+  ],
+};
+
+/**
+ * Two-entity structure evidence (T-210): the ownership regime per state, as counsel's memo states it —
+ * whether lay ownership of the practice is permitted, which kinds of item must sit with the licensed entity,
+ * and whether fee splitting is restricted. Pactlab never decides what a state's law is; it reads this
+ * register, cites it, and asks for it when a state has none.
+ */
+export const STRUCTURE_OWNERSHIP_REGIME: TargetDefinition = {
+  target: 'STRUCTURE_OWNERSHIP_REGIME',
+  label: 'Ownership regime by state',
+  fileName: 'ownership-regime.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'structure.regime',
+  recordIdField: 'state',
+  observedAtFields: [],
+  fields: [
+    { name: 'state', label: 'State', kind: 'text', required: true, hint: 'As the structure register names it.' },
+    { name: 'regulator', label: 'Regulator', kind: 'text', required: true, hint: 'e.g. the state dental board, or the state bar.' },
+    { name: 'lay_ownership', label: 'Lay ownership', kind: 'code', required: true, hint: 'prohibited, restricted or permitted, as counsel states it.' },
+    { name: 'licensed_only', label: 'Must sit with the licensed entity', kind: 'text', required: false, hint: 'The kinds (as in the structure register) counsel says only the licensed entity may hold, separated by semicolons, e.g. "patient_records; clinical_decisions; clinical_staff".' },
+    { name: 'fee_splitting', label: 'Fee splitting', kind: 'code', required: false, hint: 'prohibited, restricted or permitted: whether a fee measured on the practice’s collections or profit is allowed, as counsel states it.' },
+    { name: 'source', label: 'Source', kind: 'text', required: true, hint: 'Counsel’s memo and section, e.g. "Regulatory memo §3.1". Pactlab never fills this in.' },
+  ],
+};
+
 /** Hospitals (T-069): admissions, patient days and average daily census by month and service line — aggregates. */
 export const HOSPITALS_CENSUS: TargetDefinition = {
   target: 'HOSPITALS_CENSUS',
@@ -1709,6 +1903,192 @@ export const REMEDY_PACKAGE: TargetDefinition = {
   ],
 };
 
+/**
+ * Law firm (T-209): the firm's offices and the state each is in. The ownership regime is read from the state
+ * (standard prohibition, Arizona's alternative business structures, Utah's regulatory sandbox); lawyers are a count.
+ */
+export const LAW_OFFICES: TargetDefinition = {
+  target: 'LAW_OFFICES',
+  label: 'Office register',
+  fileName: 'office-register.csv',
+  people: 'AGGREGATE',
+  refusesPeopleColumns: true,
+  evidenceType: 'law.office',
+  recordIdField: 'office',
+  observedAtFields: [],
+  fields: [
+    { name: 'office', label: 'Office', kind: 'text', required: true, hint: 'The office, e.g. Phoenix.' },
+    { name: 'state', label: 'State', kind: 'code', required: true, hint: 'The US state or district code, e.g. AZ, CA, DC.' },
+    { name: 'lawyers', label: 'Lawyers', kind: 'decimal', required: true, hint: 'Lawyers practising from the office (a count).' },
+    { name: 'annual_fees', label: 'Annual fees', kind: 'money', required: false, hint: `Fees billed from the office in the latest year. ${IN_BASE_CURRENCY}` },
+  ],
+};
+
+/**
+ * Law firm (T-209): the two-entity map. In most states only lawyers may own a practice, so a platform deal runs
+ * through a management services organization (MSO) that owns everything except the practice, beside a
+ * lawyer-owned professional entity (PC). One row per item — fee revenue, staff by role, contracts, assets, bank
+ * accounts — and the entity it sits in. Staff are counts by role, never people.
+ */
+export const LAW_ENTITY_MAP: TargetDefinition = {
+  target: 'LAW_ENTITY_MAP',
+  label: 'Two-entity map (MSO and practice)',
+  fileName: 'entity-map.csv',
+  people: 'AGGREGATE',
+  refusesPeopleColumns: true,
+  evidenceType: 'law.entity_item',
+  recordIdField: 'item',
+  observedAtFields: [],
+  fields: [
+    { name: 'item', label: 'Item', kind: 'text', required: true, hint: 'What it is, e.g. "Legal fee revenue — Phoenix" or "Associate attorneys".' },
+    { name: 'kind', label: 'Kind', kind: 'code', required: true, hint: 'legal_fees, lawyer_staff, client_trust_account, client_files, nonlawyer_staff, lease, technology, vendor_contract, management_fee or other.' },
+    { name: 'entity', label: 'Entity', kind: 'code', required: true, hint: 'MSO (the management company) or PC (the lawyer-owned practice).' },
+    { name: 'office', label: 'Office', kind: 'text', required: false, hint: 'The office from the office register; blank means firm-wide.' },
+    { name: 'annual_amount', label: 'Annual amount', kind: 'money', required: false, hint: `Revenue or cost a year, where the item has one. ${IN_BASE_CURRENCY}` },
+    { name: 'headcount', label: 'Headcount', kind: 'decimal', required: false, hint: 'For staff rows: how many (a count, never names).' },
+  ],
+};
+
+/**
+ * Law firm (T-209): fees by month, client, fee arrangement and originating partner — the standard value of the
+ * time worked, the amounts billed and collected. Originators appear only by pseudonymous reference (e.g. O-01).
+ * `panel` marks work billed under an insurance carrier's panel arrangement. Realization, collection, fee mix,
+ * origination and carrier concentration are recomputed from these rows.
+ */
+export const LAW_MATTER_BILLING: TargetDefinition = {
+  target: 'LAW_MATTER_BILLING',
+  label: 'Fees by client and originator',
+  fileName: 'matter-billing.csv',
+  people: 'PSEUDONYMOUS',
+  refusesPeopleColumns: true,
+  evidenceType: 'law.billing_month',
+  recordIdField: 'month',
+  recordIdFields: ['month', 'client', 'fee_arrangement', 'originator'],
+  observedAtFields: [],
+  fields: [
+    { name: 'month', label: 'Month', kind: 'text', required: true, hint: 'YYYY-MM.' },
+    { name: 'client', label: 'Client', kind: 'text', required: true, hint: 'The client billed; for insurance defence, the carrier.' },
+    { name: 'fee_arrangement', label: 'Fee arrangement', kind: 'code', required: true, hint: 'hourly, contingency, flat or subscription.' },
+    { name: 'originator', label: 'Originating partner reference', kind: 'text', required: true, hint: 'A pseudonymous reference such as O-01 — never a name, email or pay.' },
+    { name: 'panel', label: 'Carrier panel', kind: 'code', required: false, hint: 'yes when billed under an insurance carrier\'s panel arrangement.' },
+    { name: 'standard_value', label: 'Standard value', kind: 'money', required: true, hint: `Time worked at the firm's standard rates (contingency matters: the time recorded). ${IN_BASE_CURRENCY}` },
+    { name: 'billed', label: 'Billed', kind: 'money', required: true, hint: `Fees invoiced. ${IN_BASE_CURRENCY}` },
+    { name: 'collected', label: 'Collected', kind: 'money', required: false, hint: `Cash received against those fees. ${IN_BASE_CURRENCY}` },
+  ],
+};
+
+/** Law firm (T-209): unbilled work in progress and receivables by age band, at each report date (usually each year end). */
+export const LAW_AGEING: TargetDefinition = {
+  target: 'LAW_AGEING',
+  label: 'WIP, unbilled and receivables ageing',
+  fileName: 'wip-ar-ageing.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'law.ageing_band',
+  recordIdField: 'as_of',
+  recordIdFields: ['as_of', 'ledger', 'band'],
+  observedAtFields: [],
+  fields: [
+    { name: 'as_of', label: 'Report date', kind: 'date', required: true, hint: 'YYYY-MM-DD.' },
+    { name: 'ledger', label: 'Ledger', kind: 'code', required: true, hint: 'wip (unbilled time and costs) or ar (billed receivables).' },
+    { name: 'band', label: 'Age band', kind: 'code', required: true, hint: '0-30, 31-60, 61-90, 91-180 or 181+ days.' },
+    { name: 'amount', label: 'Balance', kind: 'money', required: true, hint: IN_BASE_CURRENCY },
+  ],
+};
+
+/** Law firm (T-209): the hourly rates each insurance carrier's panel pays, by year and timekeeper level. */
+export const LAW_PANEL_RATES: TargetDefinition = {
+  target: 'LAW_PANEL_RATES',
+  label: 'Carrier panel rates',
+  fileName: 'panel-rates.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'law.panel_rate',
+  recordIdField: 'year',
+  recordIdFields: ['year', 'carrier', 'timekeeper'],
+  observedAtFields: [],
+  fields: [
+    { name: 'year', label: 'Year', kind: 'text', required: true, hint: 'YYYY.' },
+    { name: 'carrier', label: 'Carrier', kind: 'text', required: true, hint: 'The insurance carrier whose panel sets the rate.' },
+    { name: 'timekeeper', label: 'Timekeeper level', kind: 'code', required: true, hint: 'partner, associate or paralegal — a level, never a person.' },
+    { name: 'hourly_rate', label: 'Hourly rate', kind: 'money', required: true, hint: IN_BASE_CURRENCY },
+  ],
+};
+
+/**
+ * Law firm (T-209): the partner register, by pseudonymous reference — age and tenure, what binds each partner to
+ * the platform (MSO equity, a compensation guarantee's years, a non-compete), bar status and public discipline.
+ * Never a name, bar number or pay.
+ */
+export const LAW_PARTNERS: TargetDefinition = {
+  target: 'LAW_PARTNERS',
+  label: 'Partner register',
+  fileName: 'partner-register.csv',
+  people: 'PSEUDONYMOUS',
+  refusesPeopleColumns: true,
+  evidenceType: 'law.partner',
+  recordIdField: 'partner_ref',
+  observedAtFields: [],
+  fields: [
+    { name: 'partner_ref', label: 'Partner reference', kind: 'text', required: true, hint: 'The pseudonymous reference used in the billing export, e.g. O-01.' },
+    { name: 'age', label: 'Age', kind: 'decimal', required: false, hint: 'In whole years.' },
+    { name: 'tenure_years', label: 'Tenure (years)', kind: 'decimal', required: false, hint: 'Years at the firm.' },
+    { name: 'mso_equity', label: 'MSO equity', kind: 'code', required: false, hint: 'yes when the partner holds or is granted equity in the MSO.' },
+    { name: 'guarantee_years', label: 'Compensation guarantee (years)', kind: 'decimal', required: false, hint: 'Years of guaranteed compensation after closing; 0 for none. The amount is never a column.' },
+    { name: 'non_compete', label: 'Non-compete', kind: 'code', required: false, hint: 'yes when the partner has signed a non-compete or non-solicitation covenant.' },
+    { name: 'bar_status', label: 'Bar status', kind: 'code', required: false, hint: 'active, inactive or suspended, as the state bar records it.' },
+    { name: 'discipline', label: 'Public discipline', kind: 'text', required: false, hint: 'none, or the public discipline on record and its year.' },
+  ],
+};
+
+/**
+ * Law firm (T-209): the conflicts-check record — the target's clients screened against the platform's. One row
+ * per hit, with how it relates and how it was resolved. The record itself is the evidence.
+ */
+export const LAW_CONFLICTS: TargetDefinition = {
+  target: 'LAW_CONFLICTS',
+  label: 'Conflicts check',
+  fileName: 'conflicts-check.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'law.conflict_hit',
+  recordIdField: 'hit_id',
+  observedAtFields: ['checked_on'],
+  fields: [
+    { name: 'hit_id', label: 'Hit id', kind: 'text', required: true, hint: 'The conflicts system\'s reference for the hit.' },
+    { name: 'checked_on', label: 'Checked on', kind: 'date', required: true, hint: 'YYYY-MM-DD.' },
+    { name: 'target_client', label: 'Target client', kind: 'text', required: true, hint: 'The target firm\'s client (a business or carrier).' },
+    { name: 'platform_client', label: 'Platform client', kind: 'text', required: true, hint: 'The platform\'s existing client it matched.' },
+    { name: 'relation', label: 'Relation', kind: 'code', required: true, hint: 'adverse (the target acts against the platform client), same_party or related.' },
+    { name: 'matter_status', label: 'Matter status', kind: 'code', required: true, hint: 'open or closed.' },
+    { name: 'resolution', label: 'Resolution', kind: 'code', required: true, hint: 'cleared, waiver (informed consent on file) or unresolved.' },
+  ],
+};
+
+/**
+ * Law firm (T-209): client trust (IOLTA) account reconciliations by month — the bank balance, the trust book
+ * balance and the total of the client ledgers, and when the three-way reconciliation was done. No client is named.
+ */
+export const LAW_TRUST_RECONCILIATIONS: TargetDefinition = {
+  target: 'LAW_TRUST_RECONCILIATIONS',
+  label: 'Trust account reconciliations',
+  fileName: 'trust-reconciliations.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'law.trust_reconciliation',
+  recordIdField: 'month',
+  recordIdFields: ['month', 'account'],
+  observedAtFields: [],
+  fields: [
+    { name: 'month', label: 'Month', kind: 'text', required: true, hint: 'YYYY-MM.' },
+    { name: 'account', label: 'Trust account', kind: 'text', required: true, hint: 'The account\'s label, e.g. IOLTA-1 — never its number.' },
+    { name: 'bank_balance', label: 'Bank balance', kind: 'money', required: true, hint: `Month-end bank statement balance. ${IN_BASE_CURRENCY}` },
+    { name: 'book_balance', label: 'Trust book balance', kind: 'money', required: true, hint: `Month-end trust journal balance. ${IN_BASE_CURRENCY}` },
+    { name: 'client_ledgers', label: 'Client ledgers total', kind: 'money', required: true, hint: `Σ the individual client ledgers. ${IN_BASE_CURRENCY}` },
+    { name: 'reconciled_on', label: 'Reconciled on', kind: 'date', required: false, hint: 'When the three-way reconciliation was done; blank when it was not.' },
+  ],
+};
+
 /** Imports every pack offers when its regulatory screen runs at full depth (T-091). */
 /**
  * A profit and loss statement, line by line (Kumar, 2026-11-21): every pact can import one, whatever
@@ -1791,6 +2171,13 @@ export const IMPORT_TARGET_DEFINITIONS: Readonly<Record<ImportTarget, TargetDefi
   CLINICS_CODING_SUMMARY,
   CLINICS_SERVICE_LINES,
   CLINICS_REFERRALS,
+  DENTAL_PRODUCTION,
+  DENTAL_COLLECTIONS,
+  DENTAL_PATIENT_BASE,
+  DENTAL_ASSOCIATES,
+  DENTAL_COMPLIANCE,
+  STRUCTURE_REGISTER,
+  STRUCTURE_OWNERSHIP_REGIME,
   HOSPITALS_CENSUS,
   HOSPITALS_PAYER_MIX,
   HOSPITALS_COST_REPORT,
@@ -1807,6 +2194,14 @@ export const IMPORT_TARGET_DEFINITIONS: Readonly<Record<ImportTarget, TargetDefi
   ENERGY_LEASES,
   ENERGY_PRODUCTION,
   ENERGY_LIABILITIES,
+  LAW_OFFICES,
+  LAW_ENTITY_MAP,
+  LAW_MATTER_BILLING,
+  LAW_AGEING,
+  LAW_PANEL_RATES,
+  LAW_PARTNERS,
+  LAW_CONFLICTS,
+  LAW_TRUST_RECONCILIATIONS,
   REGULATORY_FOOTPRINT,
   REMEDY_PACKAGE,
   FINANCIAL_PNL,

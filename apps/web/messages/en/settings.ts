@@ -62,7 +62,7 @@ export const settings = {
   /** Your profile → LINE (T-182): LINE Login, then the friend step; messages in English and Japanese. */
   line: {
     title: 'LINE',
-    description: 'Free. Pactlab messages you in LINE when a pact needs you, in English and Japanese, with no deal details, only a link.',
+    description: 'Free. Pactlab messages you in LINE when a pact needs you, in English and Japanese, with no pact details, only a link.',
     connect: 'Connect LINE',
     connectHint: 'Opens LINE Login. Sign in, then add the Pactlab account as a friend: Pactlab can only message its friends. The link works once, for 10 minutes.',
     connected: 'Connected',

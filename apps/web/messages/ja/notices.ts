@@ -21,7 +21,7 @@ export const notices: Localized<typeof source> = {
   },
   livePeriod: {
     label: '利用期間終了',
-    title: 'この Pact の利用期間は {date} に終了しました。',
+    title: 'この パクト の利用期間は {date} に終了しました。',
     body: '現在は閲覧専用です。すべての内容を閲覧・エクスポートできますが、変更はできません。',
   },
   newVersion: {
@@ -34,7 +34,7 @@ export const notices: Localized<typeof source> = {
   pastDue: {
     label: 'お支払いの遅延',
     title: 'Pactlab のお支払いが遅れています。',
-    body: '既存の Pact はそのまま使えますが、お支払いが済むまで新しい Pact は開始できません。',
+    body: '既存の パクト はそのまま使えますが、お支払いが済むまで新しい パクト は開始できません。',
     link: 'お支払い情報を更新',
   },
   featureCards: {

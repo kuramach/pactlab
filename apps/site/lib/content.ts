@@ -5,14 +5,16 @@
  * (founder decision, 2026-10-22: all packs are released together).
  */
 import type { IconName } from './icons';
+import { bpsPercent, PLAN_PRICES, SSO_ADD_ON, US_BOOK, usd, usQuote } from './price-books';
 
 export type { IconName };
 
-export const TAGLINE = 'AI rigor. Human judgment.';
-/** Who it is for and what it is (T-120, Kumar 2026-11-11): audience, category and scope, everywhere the positioning appears. */
-export const DESCRIPTOR = 'The deal platform for private equity and corporate development';
+/** The one tagline (T-214 item 2): under the logo and in the home hero, nowhere else. */
+export const TAGLINE = 'Test the pact before you sign it.';
+/** The one positioning line (T-214 item 2): who it is for and what it is, everywhere the positioning appears. */
+export const DESCRIPTOR = 'Due diligence for buyers and sellers';
 export const POSITIONING =
-  'The deal platform for private equity and corporate development: manage and execute acquisitions end to end, with diligence, valuation, terms and closing in one place.';
+  'Due diligence for buyers and sellers: Pactlab checks a seller’s numbers against their own records, cites every finding, and turns what it finds into price and terms.';
 export const STORY = 'A pact is a promise. A lab is where promises get tested.';
 
 export interface Feature {
@@ -23,7 +25,7 @@ export interface Feature {
 
 export const HOME = {
   title: TAGLINE,
-  eyebrow: 'Deal management and execution for private equity and corporate development',
+  eyebrow: DESCRIPTOR,
   body: `${POSITIONING} Every number traces back to its source. Every conclusion is signed off by a person.`,
 };
 
@@ -252,7 +254,7 @@ export const PRINCIPLES = {
   ],
 } as const satisfies { title: string; body: string; items: readonly Feature[] };
 
-export const TRUST = {
+export const SECURITY = {
   title: 'Built for confidential deals',
   intro:
     'Diligence data is among the most sensitive a company holds. Pactlab enforces its controls in the database and on the server, not in the interface.',
@@ -306,8 +308,8 @@ export const MODEL_ROUTING = {
 } as const satisfies { eyebrow: string; title: string; body: string; providers: string; items: readonly Feature[]; howItWorks: { title: string; body: string } };
 
 export const PILOT = {
-  title: 'Pilots with acquirers of software companies',
-  body: 'We are working with a small number of design partners on live deals. If you buy or invest in companies in any of these sectors, talk to us.',
+  title: 'Pilots on live deals, in every industry we cover',
+  body: 'We are working with a small number of design partners on live deals. If you buy, sell or invest in companies in any of these sectors, talk to us.',
   includes: [
     { icon: 'Building', title: 'One live deal', body: 'Pactlab runs alongside your existing diligence on a real target.' },
     { icon: 'Layers', title: 'Your sources', body: 'Billing, code, delivery and documents connected for that deal.' },
@@ -491,7 +493,7 @@ export const INDUSTRIES: readonly Industry[] = [
       ],
       valuation: ['No change to the valuation methods', 'Recomputed churn and ARPU as scenario inputs', 'Renewal and counterparty exposures priced by the reviewer on the purchase-price bridge'],
     },
-    summary: 'Subscriber businesses priced on churn, ARPU and the agreements their content and distribution run on. Pactlab checks the claims against the billing exports and the dates against the closing.',
+    summary: 'Subscriber businesses priced on churn, ARPU and the agreements their content runs on, each claim checked against the billing exports.',
     dealShape: 'Acquisitions of connectivity, cable, streaming and regional media businesses.',
     questions: [
       'Do the billing exports support the subscribers, churn and ARPU in the deck?',
@@ -794,8 +796,16 @@ export const INDUSTRIES: readonly Industry[] = [
         'Visits by referral source',
         'Patient volume, equipment schedule and coding summary',
         'The clinic lease, the memorandum and the P&L by year',
+        'For a dental practice: production by provider, collections by payer, the patient base and hygiene recall, the associate register, malpractice cover and board standing, and the DSO structure register with each state’s ownership rules as counsel states them',
       ],
-      findings: ['The selling owner as the only provider of a service line', 'One dominant referral source', 'A lease ending soon after closing with no renewal', 'Supplies and other costs outpacing revenue across years', 'Provider concentration, coding above policy and aged equipment'],
+      findings: [
+        'The selling owner as the only provider of a service line',
+        'One dominant referral source',
+        'A lease ending soon after closing with no renewal',
+        'Supplies and other costs outpacing revenue across years',
+        'Provider concentration, coding above policy and aged equipment',
+        'For a dental practice: write-offs rising every year as production outgrows collections, one associate carrying the practice with nothing retaining them, hygiene recall or active patients falling across the years, one PPO fee schedule the collections depend on, and items or fees on the wrong side of the DSO structure',
+      ],
       valuation: ['DCF, with owner and referral dependence as reviewer-priced haircuts', 'Relocation or renegotiation risk and equipment replacement on the purchase-price bridge'],
     },
     summary: 'Clinics of a few sites, where the risks concentrate: one owner-operator, one referral source, one lease.',
@@ -805,6 +815,7 @@ export const INDUSTRIES: readonly Industry[] = [
       'Does one referral source send most of the patients?',
       'How long does the lease run after closing, and can it be renewed or assigned?',
       'Are costs such as supplies growing faster than revenue across the years?',
+      'For a dental practice, do collections keep pace with production, and does one associate carry the practice?',
     ],
     transfers: [
       { icon: 'HeartPulse', title: 'The healthcare evidence, reused', body: 'Collections, denials, payer mix, credentials and payer contracts, read exactly as the healthcare pack reads them.' },
@@ -816,6 +827,7 @@ export const INDUSTRIES: readonly Industry[] = [
       { icon: 'Link2', title: 'Referral concentration', body: 'Visits by referral source recomputed from the schedule export.' },
       { icon: 'KeyRound', title: 'The lease as evidence', body: 'The term left after closing, the renewal option and assignment on a sale, each quoted from the lease.' },
       { icon: 'TrendingUp', title: 'Five years of history', body: 'Visits, the commercial share and the denial rate by year, beside the P&L, with how many years each figure rests on; a missing year is asked of the seller.' },
+      { icon: 'Layers', title: 'The dental practice variant', body: 'For a dental practice, switched on per pact: gross production by owner, associates and hygiene, per clinical day and per operatory; collections against production, the write-off rate and the payer mix across PPO plans, fee-for-service and Medicaid; active patients, hygiene recall and new patients; each associate’s share and what retains them; and the DSO and dentist-owned practice structure, read against each state’s rules as counsel states them. Every year side by side, each figure named by its import year.' },
     ],
   },
   {
@@ -972,7 +984,7 @@ export const INDUSTRIES: readonly Industry[] = [
       findings: ['Remediation or coal-ash obligations in the evidence but missing from the liability schedule', 'An asset-retirement obligation booked well below the decommissioning estimate', 'Production falling faster than the reserve report assumes', 'Acreage not held by production expiring inside the hold', 'A division-order decimal the lease royalty chain does not support', 'A PPA ending inside the hold, leaving merchant exposure', 'A break in the chain of title, and required controls missing from the capex plan'],
       valuation: ['A reserve-based DCF for the interests, from the third-party report’s categories', '$/kW of capacity plus contract coverage for the plants', 'Unbooked remediation and the ARO shortfall priced as remediation costs and escrows; clean title and over-booked ARO recorded as confirmed value only'],
     },
-    summary: 'A buyer acquiring power plants, energy businesses and oil & gas interests: title, production, reserves and every environmental and retirement obligation traced to its evidence.',
+    summary: 'Power plants and oil & gas interests: title, production, reserves and every environmental and retirement obligation traced to its evidence.',
     dealShape: 'Funds, utilities, independent power producers and mineral buyers acquiring plants and oil & gas interests from utilities, IPPs, E&P companies and mineral owners.',
     questions: [
       'Is every environmental and retirement obligation on the seller’s schedule, at the right size?',
@@ -1025,6 +1037,54 @@ export const INDUSTRIES: readonly Industry[] = [
       { icon: 'EyeOff', title: 'A published investor view', body: 'A frozen snapshot of what you choose to share; side letters and other investors never enter it.' },
     ],
   },
+  {
+    slug: 'law-firm',
+    icon: 'Scale',
+    name: 'Law firms',
+    status: 'AVAILABLE',
+    order: 17,
+    pack: {
+      cluster: 'services',
+      evidence: [
+        'The two-entity map: what sits with the management services organization (MSO) and what with the lawyer-owned practice',
+        'The office register, read for the ownership regime of each office’s state',
+        'Fees by month, client, fee arrangement and originating partner, by pseudonymous reference',
+        'WIP and receivables ageing, carrier panel rates and the partner register',
+        'The conflicts-check record against the platform’s clients, and the trust account reconciliations',
+        'The management services agreement, the malpractice policy and the P&L by year',
+      ],
+      findings: [
+        'Legal fees, lawyers or client money on the MSO’s side where the state keeps them with lawyers',
+        'An MSA fee set as a share of legal fees, or an MSA the practice can end on short notice',
+        'Revenue growing while realization falls year on year',
+        'The top originators carrying most of the work, and retention that rests on a non-compete',
+        'An open matter adverse to a platform client',
+        'A trust account month not reconciled three ways, a claims-made policy with no tail, public discipline on record',
+      ],
+      valuation: ['No change to the valuation methods', 'Realization, carrier concentration and origination as scenario inputs', 'Structure cures, conflict resolution and retention structures as closing conditions and terms'],
+    },
+    summary: 'A law practice bought by a PE-backed platform through a management company, where the evidence starts with who may own the practice at all.',
+    dealShape: 'Private equity platforms investing in law firms through a management services organization beside a lawyer-owned practice, then growing by acquisition.',
+    questions: [
+      'Does every legal fee, lawyer and client account sit on the practice’s side where the state requires it?',
+      'Is reported revenue growing while each hour of work bills for less?',
+      'How much of the work two originators bring, and what retains them beyond a non-compete?',
+      'Does the target act against any of the platform’s existing clients?',
+      'Are the trust accounts reconciled every month, and is there tail cover for past work?',
+    ],
+    transfers: [
+      { icon: 'ChartPie', title: 'Concentration', body: 'Fees by client, by carrier panel and by originating partner, from the fee export.' },
+      { icon: 'FileText', title: 'Contract review', body: 'The management services agreement and the malpractice policy, quoted to the page.' },
+      { icon: 'TrendingUp', title: 'The P&L across every year', body: 'Revenue, margins and the attorney, staff, malpractice and occupancy ratios, year by year, from the imported statements.' },
+    ],
+    adds: [
+      { icon: 'Landmark', title: 'The two-entity structure', body: 'Which assets, contracts, staff and economics sit with the MSO and which with the practice, against the regime of each office’s state.' },
+      { icon: 'Activity', title: 'Realization and collection by year', body: 'Recomputed from the fee export, beside fee mix and carrier panel rates, with every year’s rows cited.' },
+      { icon: 'UserRound', title: 'Rainmakers and what retains them', body: 'Origination by partner, with age and tenure, read against MSO equity and compensation commitments rather than covenants.' },
+      { icon: 'ScanSearch', title: 'Conflicts before close', body: 'The conflicts-check record against the platform’s clients, with every open adverse matter drafted.' },
+      { icon: 'ShieldCheck', title: 'Trust, malpractice and bar records', body: 'Three-way trust reconciliations month by month, tail cover on the malpractice policy and bar standing by partner.' },
+    ],
+  },
 ];
 
 export interface PactCard {
@@ -1042,6 +1102,17 @@ export interface PactCard {
  * The flat SVGs stay in public/ until the new set is proven live.
  */
 export const industryArt = (slug: string) => `/illustrations/${slug}.webp`;
+
+/** The same industry as a small flat icon (T-214d, item 12): the index and lists use it, a few kilobytes each. */
+export const industryIcon = (slug: string) => `/illustrations/${slug}.svg`;
+
+/**
+ * Real product screens on synthetic data (T-214d, item 12), cropped from the T-213 captures and never retouched.
+ * An industry with no capture yet shows none: illustrations do not stand in for the product (T-214d2 captures the rest).
+ */
+export const INDUSTRY_SCREENS: Readonly<Record<string, { readonly src: string; readonly width: number; readonly height: number }>> = {
+  hotels: { src: '/product/hotel-metrics.webp', width: 790, height: 235 },
+};
 
 const industryName = (slug: string) => INDUSTRIES.find((industry) => industry.slug === slug)?.name ?? slug;
 const packCard = (slug: string, line: string): PactCard => ({
@@ -1080,6 +1151,7 @@ export const PACT_CARDS: readonly PactCard[] = [
   packCard('music-rights', 'Trace each work’s income, title and termination windows before you buy the catalog.'),
   packCard('energy-generation', 'Check title, reserves and every environmental liability before you buy the assets.'),
   packCard('startup-spv', 'Check the round and your own vehicle before you pool the money.'),
+  packCard('law-firm', 'Check the two-entity structure, realization and who brings the work.'),
   packCard('venture-raise', 'You are the one being diligenced. See what the investor will find, first.'),
 ];
 
@@ -1236,23 +1308,31 @@ export function pactSlide(card: PactCard): Slide {
   };
 }
 
+/**
+ * The top bar (T-214 item 1, approved by Kumar 2026-12-01): five sections, then Log in and one Book a demo button.
+ * Product, Industries and Resources open menus; Resources has no page of its own, so its href is the menu's key only.
+ */
 export const NAV = [
   { href: '/product', label: 'Product' },
   { href: '/industries', label: 'Industries' },
-  { href: '/how-it-works', label: 'How it works' },
-  { href: '/case-studies', label: 'Case studies' },
-  { href: '/trust', label: 'Trust' },
   { href: '/pricing', label: 'Pricing' },
-  { href: '/try', label: 'Try it' },
-  { href: '/about', label: 'About' },
-  { href: '/pilot', label: 'Pilot' },
+  { href: '/security', label: 'Security' },
+  { href: '/resources', label: 'Resources' },
 ] as const;
 
-/** Pages under About. */
-export const ABOUT_PAGES = [
-  { href: '/about/story', label: 'The story of the pact', detail: 'Why a Roman handshake gave Pactlab its name.', icon: 'Handshake' },
-  { href: '/about/vision', label: 'Founder’s vision', detail: 'Price every asset. Protect every asset. Before, during and after the deal.', icon: 'Target' },
-  { href: '/trust', label: 'Security and trust', detail: 'How deal data is isolated, audited and protected on AWS.', icon: 'ShieldCheck' },
+/** The key of the Resources menu: a menu, not a page. */
+export const RESOURCES_MENU = '/resources';
+
+/** The Resources menu, and the Resources and Product groups of the footer. Every page here ships today. */
+export const RESOURCES = [
+  { href: '/try', label: 'Sample deals', detail: 'Open a synthetic deal and follow it from evidence to terms.', icon: 'Rocket' },
+  { href: '/case-studies', label: 'Case studies', detail: 'Real deals from the public record, every fact cited.', icon: 'History' },
+  { href: '/guides', label: 'Guides', detail: 'Checklists for the questions deal teams and founders ask.', icon: 'FileText' },
+  { href: '/faq', label: 'Questions and answers', detail: 'Answers for buyers, founders and advisors.', icon: 'MessagesSquare' },
+  { href: '/compare/valuation-software', label: 'Comparisons', detail: 'Pactlab beside valuation software, and beside Excel and Copilot.', icon: 'Scale' },
+  { href: '/connectors', label: 'Connectors', detail: 'Evidence pulled from the seller’s own systems.', icon: 'Plug' },
+  { href: '/api', label: 'API', detail: 'Your deals from your own tools and AI assistant.', icon: 'FileCode' },
+  { href: '/rinse', label: 'Pactlab Rinse', detail: 'A free desktop app that cleans deal documents before upload.', icon: 'FileCheck' },
 ] as const satisfies readonly { href: string; label: string; detail: string; icon: IconName }[];
 
 /** Words the brand never uses (`brand/BRAND.md`, Voice). */
@@ -1262,7 +1342,7 @@ export const BANNED_WORDS = ['revolutionary', 'game-changing', 'game changing', 
 export const PILLAR = 'AI diligence. Human instinct.';
 
 export const HERO = {
-  eyebrow: 'Deal management and execution for private equity and corporate development',
+  eyebrow: DESCRIPTOR,
   title: TAGLINE,
   body: `${POSITIONING} Every number traces back to its source. Every conclusion is signed off by a person.`,
 };
@@ -1281,8 +1361,8 @@ export const LOOP = {
 } as const;
 
 export const CLOSING = {
-  title: 'Pilots with acquirers of software companies',
-  body: 'We are working with a small number of design partners on live deals. If you buy or invest in companies in any of these sectors, talk to us.',
+  title: 'Pilots on live deals, in every industry we cover',
+  body: 'We are working with a small number of design partners on live deals. If you buy, sell or invest in companies in any of these sectors, talk to us.',
 };
 
 /** Words the brand never uses (`brand/BRAND.md`, Voice). */
@@ -1485,7 +1565,7 @@ export const CAROUSEL: readonly Slide[] = [
     points: ['Every invoice, commit and clause read', 'Every claim cited to its source', 'Every decision signed by a person'],
     image: '/illustrations/slide-rigor.svg',
     imageAlt: 'Streams of evidence flowing into a reviewer’s approval check mark',
-    link: { href: '/how-it-works', label: 'See how it works' },
+    link: { href: '/product', label: 'See how it works' },
   },
   {
     id: 'deal-360',
@@ -1527,7 +1607,7 @@ export const CAROUSEL: readonly Slide[] = [
     points: ['Tenant isolation enforced in the database', 'Encrypted credentials and audited access', 'Source code never stored'],
     image: '/illustrations/slide-security.svg',
     imageAlt: 'A shield with a lock in front of a cloud',
-    link: { href: '/trust', label: 'How we protect deal data' },
+    link: { href: '/security', label: 'How we protect deal data' },
   },
   {
     id: 'assistant',
@@ -1563,7 +1643,7 @@ export function heroSlides(pacts: readonly Slide[], platforms: readonly Slide[] 
 /** Promotion bar above the header. */
 export const ANNOUNCEMENT = {
   text: 'Now onboarding design partners for live deals.',
-  link: { href: '/pilot', label: 'Request a pilot' },
+  link: { href: '/demo', label: 'Book a demo' },
 };
 
 /** The name: where "pact" comes from, and why a lab. */
@@ -1695,26 +1775,37 @@ export interface Plan {
   readonly audience: string;
   /** Display price; null means "talk to us". */
   readonly price: string | null;
+  /** The same price as a decimal in US dollars, for structured data; null with no price. */
+  readonly amount: string | null;
   readonly cadence: string;
   readonly alternatives: readonly string[];
   readonly includes: readonly string[];
   readonly highlighted?: boolean;
 }
 
-/** The launch price book (ADR 0025), in US dollars. Mirrors the app's billing plans. */
+const [firstBand] = US_BOOK.bands;
+/** One worked example, from the engine: what a $100M deal costs. */
+const WORKED = usQuote('100000000');
+
+/**
+ * The plans, in US dollars (ADR 0025). Nothing here is a typed price: a pact is the US price book
+ * (lib/price-books.ts, read from the app at build time) and the subscriptions are PLAN_PRICES, the billing
+ * plans the app sells. A test fails on any price typed into the site's copy.
+ */
 export const PLANS: readonly Plan[] = [
   {
     id: 'pact',
     icon: 'Target',
-    name: 'Pact',
-    audience: 'One acquisition, start to close',
-    price: '$2,500',
-    cadence: 'per pact, one-time',
+    name: 'One deal',
+    audience: 'For a buyer with a deal in hand',
+    price: usd(US_BOOK.fixedFee),
+    amount: US_BOOK.fixedFee,
+    cadence: `per deal, plus up to ${bpsPercent(firstBand?.bps ?? '0')} of deal value on a declining scale, at most ${usd(US_BOOK.variableCap)} more`,
     alternatives: [],
     includes: [
+      `A ${WORKED.size} deal: ${WORKED.total} in all`,
       'Every module, from evidence to close',
       'Live for 12 months, then read-only for good',
-      'Reports, Sextant valuation and two-sided close',
       'Pactlab in your AI assistant',
       'Unlimited users; counterparty guests free',
     ],
@@ -1723,46 +1814,68 @@ export const PLANS: readonly Plan[] = [
     id: 'team',
     icon: 'Users',
     name: 'Team',
-    audience: 'Buyers running deals every quarter',
-    price: '$1,500',
-    cadence: 'a month, billed yearly ($18,000)',
-    alternatives: ['$1,800 billed monthly'],
-    includes: ['10 pacts a year', 'Extra pacts $1,500 each', 'Executive report across every deal', 'Everything in Pact', 'Unlimited users; counterparty guests free'],
+    audience: 'For firms that buy often',
+    price: usd(PLAN_PRICES.teamMonthlyBilledYearly),
+    amount: PLAN_PRICES.teamYearly,
+    cadence: `a month, billed yearly (${usd(PLAN_PRICES.teamYearly)})`,
+    alternatives: [`${usd(PLAN_PRICES.teamMonthly)} billed monthly`],
+    includes: ['10 deals a year', `Extra deals ${usd(PLAN_PRICES.extraPact)} each`, 'Executive report across every deal', 'Everything in One deal', 'Unlimited users; counterparty guests free'],
     highlighted: true,
   },
   {
     id: 'venture-raise',
     icon: 'Rocket',
     name: 'Venture Raise',
-    audience: 'Founders preparing a round',
-    price: '$99',
+    audience: 'Founders raising a round',
+    price: usd(PLAN_PRICES.ventureMonthly),
+    amount: PLAN_PRICES.ventureMonthly,
     cadence: 'a month',
-    alternatives: ['$990 a year', '$500 per round'],
+    alternatives: [`${usd(PLAN_PRICES.ventureYearly)} a year`, `${usd(PLAN_PRICES.ventureRound)} per round`],
     includes: ['The readiness screen is free', 'See what an investor will find, first', 'Cap table, SAFEs and investor views', 'Share a view with nothing confidential in it'],
   },
   {
     id: 'firm',
     icon: 'Landmark',
     name: 'Firm and Enterprise',
-    audience: 'Funds, corporate development and advisors',
+    audience: 'Many deals, company sign-in, invoicing',
     price: null,
+    amount: null,
     cadence: 'talk to us',
     alternatives: [],
-    includes: ['Higher pact volumes', 'Company single sign-on, set up on request', 'Sell-side pacts for running a sale', 'Invoice billing and priority support', 'Confidential data in your AI assistant'],
+    includes: ['Higher deal volumes', 'Company single sign-on, set up on request', 'Sell-side pacts for running a sale', 'Invoice billing and priority support', 'Confidential data in your AI assistant'],
   },
 ];
 
 export const PRICING = {
   title: 'Priced per deal. Unlimited users.',
+  /** The page's description and the help corpus's summary, with the price. */
   body:
-    'A buyer already spends tens of thousands on a quality-of-earnings report and far more on third-party diligence. Pactlab is priced per pact, ' +
-    'with a subscription for teams that buy often. Everyone on your team, and everyone you invite from the other side, is included.',
-  notes: [
-    { icon: 'Users', title: 'Unlimited users', body: 'No seat counting. Bring the whole deal team, your advisors and the reviewers.' },
-    { icon: 'Handshake', title: 'Guests are free', body: 'People you invite from the other side of the deal never need a plan.' },
-    { icon: 'Lock', title: 'Your record stays yours', body: 'When a pact’s live period ends it becomes read-only, never deleted.' },
-    { icon: 'Tag', title: 'Promo codes', body: 'Have a code from us? Enter it when you sign up for a discount or free pacts.' },
-    { icon: 'Gift', title: 'Pilots', body: 'Design partners run a live deal free while their pilot agreement runs.' },
-    { icon: 'Receipt', title: 'Currency and tax', body: 'Prices are in US dollars before tax. UK and EU businesses account for VAT under the reverse charge.' },
+    `One deal is ${usd(US_BOOK.fixedFee)} plus a small share of its size, capped. ` +
+    'Your whole team, and everyone you invite from the other side, is included.',
+  /** The line under the heading (T-214 item 14). */
+  subhead: 'Your whole team and everyone you invite from the other side are included.',
+  /** The questions under the plans, collapsed (the review's pricing mock), with the FAQ structured data. */
+  questions: [
+    {
+      q: 'What counts as the size of a deal?',
+      a: 'The enterprise value you declare when you buy the deal. The price is worked out then and is not adjusted later.',
+    },
+    {
+      q: 'What happens after 12 months?',
+      a: 'The deal becomes read-only for good. Pactlab never deletes it: your team can still open it, read every finding and export the report.',
+    },
+    { q: 'Does the seller pay too?', a: 'No. People you invite from the other side of the deal are guests, and guests are free.' },
+    {
+      q: 'Which currency am I charged in?',
+      a: 'A deal is priced in its own market’s book and currency: the United States, the UK, Germany, France, Japan, India, Canada or Australia. Subscriptions are priced in US dollars. Prices are before tax; UK and EU businesses account for VAT under the reverse charge.',
+    },
+    {
+      q: 'Single sign-on: what does it cost?',
+      a: `${usd(SSO_ADD_ON.setup)} once per organization, then ${usd(SSO_ADD_ON.perConnectionYearly)} a year for each identity-provider connection, with SCIM provisioning included. It is optional: every plan works with passwordless sign-in and MFA.`,
+    },
+    {
+      q: 'Do you run pilots or offer discounts?',
+      a: 'Design partners run a live deal free while their pilot agreement runs. If we gave you a promo code, enter it when you sign up for a discount or free deals.',
+    },
   ],
-} as const satisfies { title: string; body: string; notes: readonly Feature[] };
+} as const satisfies { title: string; body: string; subhead: string; questions: readonly { q: string; a: string }[] };

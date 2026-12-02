@@ -77,7 +77,7 @@ export const industries: Catalog['industries'] = {
   },
   'telecom-media': {
     name: 'Telekommunikation und Medien',
-    summary: 'Abonnementgeschäfte, bepreist nach Churn, ARPU und den Verträgen, auf denen Inhalte und Distribution beruhen. Pactlab prüft die Angaben an den Abrechnungsexporten und die Daten gegen das Closing.',
+    summary: 'Abonnementgeschäfte, bepreist nach Churn, ARPU und den Verträgen für Inhalte, jede Angabe an den Abrechnungsexporten geprüft.',
     dealShape: 'Übernahmen von Konnektivitäts-, Kabel-, Streaming- und regionalen Medienunternehmen.',
     questions: [
       'Stützen die Abrechnungsexporte die Abonnenten, den Churn und den ARPU in der Präsentation?',
@@ -203,7 +203,7 @@ export const industries: Catalog['industries'] = {
   },
   'commercial-property': {
     name: 'Gewerbeimmobilien',
-    summary: 'Büro-, Einzelhandels- und Industrieobjekte, bei denen die Mietverträge, die Nebenkostenumlagen und die Dauer der Erträge bestimmen, was die Mieterliste wert ist.',
+    summary: 'Büro-, Einzelhandels- und Industrieobjekte: Mietverträge, Nebenkostenumlagen und Ertragsdauer bestimmen, was die Mieterliste wert ist.',
     dealShape: 'Ankäufe von Einzelobjekten und Portfolios durch Immobilienfonds und REITs.',
     questions: [
       'Stimmt die Mieterliste mit dem überein, was die Mietverträge fällig stellen?',
@@ -225,7 +225,7 @@ export const industries: Catalog['industries'] = {
   },
   hotels: {
     name: 'Hotels und Gastgewerbe',
-    summary: 'Ein Betrieb auf einer Immobilie: die Marke, unter der er läuft, die Investitionen, die die Marke verlangt, und seine Leistung gegenüber dem Wettbewerbsumfeld.',
+    summary: 'Ein Betrieb auf einer Immobilie: die Marke, die Investitionen, die sie verlangt, und die Leistung gegenüber dem Wettbewerbsumfeld.',
     dealShape: 'Ankäufe von Marken- und Privathotels durch Hospitality-Fonds, Eigentümer-Betreiber und REITs.',
     questions: [
       'Stützt der STR-Bericht den RevPAR-Index, den die Präsentation angibt?',
@@ -254,6 +254,7 @@ export const industries: Catalog['industries'] = {
       'Schickt ein einzelner Zuweiser die meisten Patienten?',
       'Wie lange läuft der Mietvertrag nach dem Closing, und lässt er sich verlängern oder übertragen?',
       'Wachsen Kosten wie Material über die Jahre schneller als der Umsatz?',
+      'Halten bei einer Zahnarztpraxis die Einnahmen mit dem Leistungsvolumen Schritt, und trägt ein angestellter Zahnarzt die Praxis?',
     ],
     transfers: [
       { title: 'Die Gesundheitsevidenz, wiederverwendet', body: 'Einnahmen, Ablehnungen, Kostenträgermix, Zulassungen und Kostenträgerverträge, genau so gelesen wie im Paket für Gesundheitsdienstleistungen.' },
@@ -265,6 +266,7 @@ export const industries: Catalog['industries'] = {
       { title: 'Zuweiserkonzentration', body: 'Besuche je Zuweiser, neu berechnet aus dem Terminexport.' },
       { title: 'Der Mietvertrag als Evidenz', body: 'Die Restlaufzeit nach dem Closing, die Verlängerungsoption und die Übertragung bei einem Verkauf, jeweils aus dem Mietvertrag zitiert.' },
       { title: 'Fünf Jahre Historie', body: 'Besuche, der Anteil privater Kostenträger und die Ablehnungsquote je Jahr neben der GuV, jeweils mit der Zahl der Jahre, auf denen eine Zahl beruht; ein fehlendes Jahr wird beim Verkäufer angefragt.' },
+      { title: 'Die Variante für Zahnarztpraxen', body: 'Für eine Zahnarztpraxis, je Pact einschaltbar: das Bruttoleistungsvolumen von Inhaber, angestellten Zahnärzten und Prophylaxe, je Behandlungstag und je Behandlungszimmer; die Einnahmen gegenüber dem Leistungsvolumen, die Abschreibungsquote und der Kostenträgermix über PPO-Tarife, Selbstzahler und Medicaid; aktive Patienten, Recall und Neupatienten; der Anteil jedes angestellten Zahnarztes und was ihn bindet; und die Struktur aus DSO und zahnärztlich geführter Praxis, gelesen gegen die Regeln jedes Bundesstaats, wie Ihre Rechtsberatung sie darlegt. Alle Jahre nebeneinander, jede Zahl mit ihrem Importjahr.' },
     ],
   },
   hospitals: {
@@ -336,7 +338,7 @@ export const industries: Catalog['industries'] = {
   },
   'music-rights': {
     name: 'Musikrechte',
-    summary: 'Ein Käufer, der Musikverlags- oder Masterrechte erwirbt: Einnahmen, Rechtekette und Kündigungsfenster jedes Werks bis zu Abrechnungen und Registrierungen zurückverfolgt.',
+    summary: 'Musikverlags- oder Masterrechte: Einnahmen, Rechtekette und Kündigungsfenster jedes Werks bis zu Abrechnungen und Registrierungen.',
     dealShape: 'Fonds, Katalogkäufer und Labels, die Verlags- und Masterkataloge von Künstlern, Nachlässen, Verlagen oder früheren Fonds kaufen.',
     questions: [
       'Hält der Verkäufer die Rechte an den Werken, die das Geld verdienen?',
@@ -359,7 +361,7 @@ export const industries: Catalog['industries'] = {
   },
   'energy-generation': {
     name: 'Energieerzeugung und -rechte',
-    summary: 'Ein Käufer, der Kraftwerke, Energieunternehmen sowie Öl- und Gasbeteiligungen erwirbt: Eigentum, Förderung, Reserven und jede Umwelt- und Rückbauverpflichtung bis zu ihrer Evidenz zurückverfolgt.',
+    summary: 'Kraftwerke sowie Öl- und Gasbeteiligungen: Eigentum, Förderung, Reserven und jede Umwelt- und Rückbauverpflichtung mit ihrer Evidenz.',
     dealShape: 'Fonds, Versorger, unabhängige Stromerzeuger und Mineralrechtekäufer, die Anlagen sowie Öl- und Gasbeteiligungen von Versorgern, IPPs, E&P-Unternehmen und Mineralrechteinhabern erwerben.',
     questions: [
       'Steht jede Umwelt- und Rückbauverpflichtung in der Aufstellung des Verkäufers, in der richtigen Höhe?',
@@ -382,7 +384,7 @@ export const industries: Catalog['industries'] = {
   },
   'startup-spv': {
     name: 'Start-up-Beteiligungs-SPV',
-    summary: 'Ein Organisator, der Investoren für die Runde eines Start-ups in einem Vehikel bündelt: die Runde und die eigene Ökonomie des Vehikels, jeweils an ihren Dokumenten geprüft.',
+    summary: 'Ein Vehikel, das Investoren für die Runde eines Start-ups bündelt: die Runde und die Ökonomie des Vehikels, an ihren Dokumenten geprüft.',
     dealShape: 'Business Angels, Syndikatsführer und neue Manager, die ein Einzelunternehmens-SPV auflegen, das eine Position in einer Seed- oder Series-A-Runde übernimmt.',
     questions: [
       'Geht die Cap Table auf, sobald die SAFEs umgewandelt sind?',
@@ -400,6 +402,54 @@ export const industries: Catalog['industries'] = {
       { title: 'Ökonomie des Vehikels', body: 'Gebührenlast und Carry aus dem Gesellschaftsvertrag neu berechnet und gegen die Zusammenfassung geprüft.' },
       { title: 'Investorenplätze', body: 'Jeder Investor auf eigenem Platz, die Akkreditierung von einem Spezialisten nachverfolgt; nie einander gezeigt.' },
       { title: 'Eine veröffentlichte Investorenansicht', body: 'Eine eingefrorene Momentaufnahme dessen, was Sie teilen wollen; Side Letters und andere Investoren gelangen nie hinein.' },
+    ],
+  },
+  'law-firm': {
+    name: 'Anwaltskanzleien',
+    summary: 'Eine Kanzlei, gekauft von einer PE-finanzierten Plattform: die Evidenz beginnt mit der Frage, wer die Praxis besitzen darf.',
+    dealShape: 'Private-Equity-Plattformen, die über eine Management Services Organization neben einer von Anwälten gehaltenen Praxis in Kanzleien investieren und durch Zukäufe wachsen.',
+    questions: [
+      'Liegt jedes Anwaltshonorar, jeder Anwalt und jedes Mandantenkonto auf der Seite der Praxis, wo der Staat es verlangt?',
+      'Wächst der ausgewiesene Umsatz, während jede Arbeitsstunde weniger einbringt?',
+      'Wie viel der Arbeit bringen zwei Akquisiteure, und was hält sie außer einem Wettbewerbsverbot?',
+      'Vertritt das Zielunternehmen Mandate gegen bestehende Mandanten der Plattform?',
+      'Werden die Treuhandkonten jeden Monat abgestimmt, und gibt es Nachhaftungsdeckung für frühere Arbeit?',
+    ],
+    transfers: [
+      {
+        title: 'Konzentration',
+        body: 'Honorare je Mandant, je Versicherer-Panel und je akquirierendem Partner aus dem Honorarexport.',
+      },
+      {
+        title: 'Vertragsprüfung',
+        body: 'Der Management-Services-Vertrag und die Berufshaftpflichtpolice, seitengenau zitiert.',
+      },
+      {
+        title: 'Die GuV über alle Jahre',
+        body: 'Umsatz, Margen sowie Anwalts-, Personal-, Haftpflicht- und Raumkostenquoten Jahr für Jahr aus den importierten Abschlüssen.',
+      },
+    ],
+    adds: [
+      {
+        title: 'Die Zwei-Gesellschaften-Struktur',
+        body: 'Welche Vermögenswerte, Verträge, Mitarbeiter und Erträge bei der MSO und welche bei der Praxis liegen, gegen die Regelung im Staat jedes Standorts.',
+      },
+      {
+        title: 'Realisierung und Einzug je Jahr',
+        body: 'Aus dem Honorarexport neu berechnet, neben Honorarmix und Panel-Sätzen der Versicherer, mit den Zeilen jedes Jahres als Beleg.',
+      },
+      {
+        title: 'Akquisiteure und was sie hält',
+        body: 'Akquisition je Partner mit Alter und Zugehörigkeit, gelesen gegen MSO-Beteiligung und Garantien statt Wettbewerbsklauseln.',
+      },
+      {
+        title: 'Interessenkonflikte vor dem Closing',
+        body: 'Das Konfliktprüfungsprotokoll gegen die Mandanten der Plattform, mit jedem offenen gegnerischen Mandat als Entwurf.',
+      },
+      {
+        title: 'Treuhand-, Haftpflicht- und Kammerunterlagen',
+        body: 'Dreifache Treuhandabstimmungen Monat für Monat, Nachhaftung der Berufshaftpflichtpolice und der Kammerstatus je Partner.',
+      },
     ],
   },
 };

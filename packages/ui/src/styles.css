@@ -41,6 +41,22 @@
   --color-destructive: #c42b1c;
   --color-destructive-foreground: #ffffff;
 
+  /*
+   * The type scale (T-213f): five steps, nothing smaller than the label. Used by the shared components through
+   * TYPE_SCALE (components/type-scale.ts): title for a page's heading, section for a card or section, body for
+   * running text, small for hints and table cells, label for column heads and eyebrows.
+   */
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem;
+  --text-section: 1.125rem;
+  --text-section--line-height: 1.625rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5rem;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.25rem;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1rem;
+
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
@@ -52,6 +68,13 @@
   .font-mono,
   [data-numeric] {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Loading placeholders pulse gently; reduced motion stops it (below). */
+  @keyframes pactlab-pulse {
+    50% {
+      opacity: 0.55;
+    }
   }
 
   :focus-visible {
@@ -67,4 +90,18 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/*
+ * A term's explanation is written in every language; the page's own is the one shown and read (T-213e, review
+ * item 13). Any other page language falls back to English.
+ */
+[data-gloss] {
+  display: none;
+}
+html:not([lang='de']):not([lang='fr']):not([lang='ja']) [data-gloss='en'],
+html[lang='de'] [data-gloss='de'],
+html[lang='fr'] [data-gloss='fr'],
+html[lang='ja'] [data-gloss='ja'] {
+  display: inline;
 }

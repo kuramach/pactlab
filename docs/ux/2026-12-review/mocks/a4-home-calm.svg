@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" font-family="Manrope, system-ui, sans-serif">
+  <title>Mock A4 (after): a home that leads with the user's work; one prompt at a time</title>
+  <rect width="900" height="420" fill="#f7f9fc"/>
+  <text x="32" y="48" font-size="24" font-weight="800" fill="#081127">Good morning, Charlie</text>
+  <text x="32" y="72" font-size="13" fill="#4b5568">3 things need you today across 4 pacts.</text>
+  <rect x="740" y="30" width="128" height="36" rx="8" fill="#6978ff"/><text x="804" y="53" text-anchor="middle" font-size="13" font-weight="700" fill="#081127">Start a pact</text>
+  <rect x="32" y="92" width="836" height="150" rx="12" fill="#fff" stroke="#e3e8f2"/>
+  <text x="52" y="120" font-size="12" font-weight="700" fill="#4b5568" letter-spacing="1">NEEDS YOU</text>
+  <g font-size="13" fill="#081127">
+    <circle cx="58" cy="148" r="4" fill="#f59e0b"/><text x="72" y="152">Project Troubled: 2 findings are waiting for your decision</text><text x="840" y="152" text-anchor="end" fill="#4a58e8">Review</text>
+    <circle cx="58" cy="182" r="4" fill="#f59e0b"/><text x="72" y="186">Project Healthy: the seller answered your request for the billing export</text><text x="840" y="186" text-anchor="end" fill="#4a58e8">Open</text>
+    <circle cx="58" cy="216" r="4" fill="#14b8a6"/><text x="72" y="220">Project Sparse: the letter of intent was countersigned</text><text x="840" y="220" text-anchor="end" fill="#4a58e8">See</text>
+  </g>
+  <text x="32" y="276" font-size="15" font-weight="700" fill="#081127">Your pacts</text>
+  <g font-size="13" fill="#081127">
+    <rect x="32" y="288" width="836" height="112" rx="12" fill="#fff" stroke="#e3e8f2"/>
+    <text x="52" y="318">Project Troubled</text><text x="400" y="318" fill="#4b5568">Diligence</text><text x="560" y="318" fill="#4b5568">5 of 9 sources in</text><text x="840" y="318" text-anchor="end" fill="#4b5568">2 min ago</text>
+    <line x1="52" y1="330" x2="848" y2="330" stroke="#eef1f7"/>
+    <text x="52" y="354">Project Healthy</text><text x="400" y="354" fill="#4b5568">Screening</text><text x="560" y="354" fill="#4b5568">1 of 4 sources in</text><text x="840" y="354" text-anchor="end" fill="#4b5568">Yesterday</text>
+    <line x1="52" y1="366" x2="848" y2="366" stroke="#eef1f7"/>
+    <text x="52" y="390" fill="#4a58e8">All 4 pacts →</text>
+  </g>
+</svg>

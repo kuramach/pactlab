@@ -276,11 +276,20 @@ export function driverTrendRule(check: DriverTrendCheck, spec: PackHistorySpec):
           confidence: 'HIGH',
           direction: -1,
           pricedRisk: null,
-          evidenceIds: [...new Set(run.flatMap((year) => year.evidenceIds))].slice(0, MAX_CITED),
+          evidenceIds: citeEveryYear(run),
         },
       ];
     },
   };
+}
+
+/**
+ * A trend's citations (T-210): the rows of every year it reads, shared out so each year is cited — never the
+ * first year's rows alone when the years together exceed what one finding may cite.
+ */
+export function citeEveryYear(years: readonly { readonly evidenceIds: readonly string[] }[], limit = MAX_CITED): string[] {
+  const perYear = Math.max(1, Math.floor(limit / Math.max(1, years.length)));
+  return [...new Set(years.flatMap((year) => year.evidenceIds.slice(0, perYear)))].slice(0, limit);
 }
 
 // ---- The recent run against the long run (T-185) ----

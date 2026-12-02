@@ -49,7 +49,6 @@ interface ActivityView {
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const monthLabel = (value: string) => formatMonth(value, { style: 'long' });
-const day = (iso: string | null) => (iso ? iso.slice(0, 10) : '—');
 const STATUS_KEYS = { TO_DO: 'todo', IN_PROGRESS: 'inProgress', DONE: 'done' } as const;
 const shift = (value: string, months: number) => {
   const date = new Date(`${value}-01T00:00:00Z`);
@@ -72,6 +71,7 @@ const Out = ({ href, children }: { href: string | null; children: React.ReactNod
  */
 export default async function EngineeringActivityPage({ params, searchParams }: { params: Promise<{ dealId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const t = await getI18n();
+  const day = (iso: string | null) => (iso ? t.date(iso) : '—');
   const c = t.m.engineering.activity;
   const STATUS: Record<string, string> = { TO_DO: c.todo, IN_PROGRESS: c.inProgress, DONE: c.done };
   const { dealId } = await params;
@@ -126,7 +126,7 @@ export default async function EngineeringActivityPage({ params, searchParams }: 
       {kind === 'code' && view.committers ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.whoTitle}</CardTitle>
+            <CardTitle>{c.whoTitle}</CardTitle>
             <CardDescription>
               {t.fill(c.whoDescription, { who: view.committerCount > view.committers.length ? t.fill(c.whoMost, { shown: view.committers.length, total: view.committerCount }) : t.fill(c.whoAll, { total: view.committerCount }) })}
             </CardDescription>
@@ -158,7 +158,7 @@ export default async function EngineeringActivityPage({ params, searchParams }: 
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-end gap-3">
           <div className="mr-auto flex flex-col gap-1">
-            <CardTitle className="text-base">{kind === 'delivery' ? c.issuesTitle : c.pullsTitle}</CardTitle>
+            <CardTitle>{kind === 'delivery' ? c.issuesTitle : c.pullsTitle}</CardTitle>
             <CardDescription>
               {kind === 'delivery' ? c.issuesDescription : c.pullsDescription}
             </CardDescription>

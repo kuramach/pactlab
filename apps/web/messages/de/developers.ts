@@ -98,7 +98,7 @@ export const developers: Localized<typeof source> = {
     ask: 'Was Sie fragen können',
     askDescription: 'Integrierte Prompts erscheinen im Prompt-Menü von Claude, sobald verbunden.',
     prompts: {
-      screen: { title: 'Diesen Deal prüfen', words: 'Eine GO-/NO_GO-Einschätzung aus Screening, Befunden und Angaben.' },
+      screen: { title: 'Diesen Pact prüfen', words: 'Eine GO-/NO_GO-Einschätzung aus Screening, Befunden und Angaben.' },
       ic: { title: 'Auf das IC vorbereiten', words: 'Befunde, die Kaufpreisbrücke und offene Angaben, nach Wesentlichkeit geordnet.' },
       investor: { title: 'Was wird der Investor finden?', words: 'Venture-Raise-Selbstprüfung: die Risiken, die ein Investor entdecken wird, in der Reihenfolge, in der er sie fände.' },
     },
@@ -111,7 +111,7 @@ export const developers: Localized<typeof source> = {
     },
     suggestions: 'Vorschläge bleiben Vorschläge',
     suggestionsBody:
-      'Mit <code>mcp:propose</code> kann Claude eine Deal-Bedingung oder eine Dokumentanfrage vorschlagen. Jeder Vorschlag landet als Vorschlag im Pact; eine Person prüft und genehmigt ihn in Pactlab. Claude genehmigt, sendet oder bepreist nie selbst etwas.',
+      'Mit <code>mcp:propose</code> kann Claude eine Pact-Bedingung oder eine Dokumentanfrage vorschlagen. Jeder Vorschlag landet als Vorschlag im Pact; eine Person prüft und genehmigt ihn in Pactlab. Claude genehmigt, sendet oder bepreist nie selbst etwas.',
     audit: 'Jeder Aufruf von Claude steht unter Ihrem Namen im Prüfprotokoll Ihrer Organisation.',
     troubleshooting: 'Trennen und Fehlersuche',
     disconnect: 'Trennen',

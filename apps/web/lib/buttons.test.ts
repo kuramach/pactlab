@@ -14,6 +14,8 @@ const ALLOWED: Readonly<Record<string, number>> = {
   // The help chat's round launcher, beside What's new (T-175).
   'app/(app)/_lib/help-chat-launcher.tsx': 1,
   'app/(app)/_lib/feature-cards/tray.tsx': 1,
+  // On a phone, the one "?" button that holds help, What's new and the bug reporter (T-213a).
+  'app/(app)/_lib/help-menu.tsx': 1,
   'app/(app)/_lib/topbar.tsx': 1,
   'app/(app)/deals/[dealId]/documents/review-queue.tsx': 1,
   'app/(app)/deals/[dealId]/valuation/balance-sheet-form.tsx': 1,
@@ -39,8 +41,6 @@ const PROVIDER_VERB = /\b(Connect|Add to|Sign in (?:to|with)|Log in with|Install
 
 /** Not a provider's connect button, and why: listed deliberately, never to get round the rule. */
 const NOT_PROVIDER_BUTTONS: Readonly<Record<string, string>> = {
-  // "Connect {provider} API" opens Pactlab's own Sources page for it, not the provider.
-  'app/(app)/deals/[dealId]/sources/page.tsx': 'links to a Pactlab page',
   // The synthetic test room's Connect is Pactlab's own data room.
   'app/(app)/deals/[dealId]/documents/sources-panel.tsx': 'the synthetic room',
   // Connects Pactlab's synthetic companies, not a provider.
@@ -86,10 +86,13 @@ describe('provider buttons (T-203)', () => {
       'app/(app)/settings/profile/page.tsx',
       'app/(app)/settings/profile/line-card.tsx',
       'app/(app)/settings/document-sources-card.tsx',
-      'app/(app)/settings/page.tsx',
+      // DocuSign moved to Your organization (T-213d).
+      'app/(app)/settings/organization/page.tsx',
       'app/(app)/deals/[dealId]/documents/sources-panel.tsx',
       'app/(app)/deals/[dealId]/sources/github/connect-form.tsx',
       'app/(app)/deals/[dealId]/sources/github/page.tsx',
+      // "Connect GitHub API" on Sources (T-213b item 10).
+      'app/(app)/deals/[dealId]/sources/page.tsx',
       'app/(app)/deals/[dealId]/sources/verified/page.tsx',
       'app/(app)/reseller/page.tsx',
     ])

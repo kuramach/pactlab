@@ -29,7 +29,7 @@ export const suggestions: Localized<typeof source> = {
     request: 'Gegenpartei um {items} bitten',
   },
   card: {
-    from: 'Von {client} · {when} UTC',
+    from: 'Von {client} · {when}',
     termLead: 'Mit der Genehmigung wird Ihren Konditionsentwürfen eine {lever} von {amount} hinzugefügt — das bepreiste Risiko des Befunds in seiner Mitte. {link}',
     openFinding: 'Befund öffnen',
     notPriced: 'Der Befund ist kein akzeptiertes bepreistes Risiko mehr, daher kann dies nur abgelehnt werden.',

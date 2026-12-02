@@ -188,7 +188,7 @@ export default async function ForesightPage({ params, searchParams }: { params: 
   return (
     <div className="flex max-w-6xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">{c.title}</h2>
+        <h2 className="text-section font-bold tracking-tight">{c.title}</h2>
         <p className="text-sm text-muted-foreground">
           {c.description}
         </p>
@@ -200,7 +200,7 @@ export default async function ForesightPage({ params, searchParams }: { params: 
       {view.posture.signals.length > 0 ? (
         <Card aria-label={c.posture.aria}>
           <CardHeader>
-            <CardTitle className="text-base">{c.posture.title}</CardTitle>
+            <CardTitle>{c.posture.title}</CardTitle>
             <CardDescription>
               {c.posture.description}
             </CardDescription>
@@ -283,7 +283,7 @@ export default async function ForesightPage({ params, searchParams }: { params: 
             {view.lines.map((line) => (
               <Card key={line.id ?? 'baseline'} aria-label={line.name}>
                 <CardHeader>
-                  <CardTitle className="text-base">{line.name}</CardTitle>
+                  <CardTitle>{line.name}</CardTitle>
                   <CardDescription>
                     {t.fill(c.line.growth, { growth: fractionToPercent(line.baseGrowth), margin: fractionToPercent(line.baseMargin) })}
                   </CardDescription>
@@ -328,7 +328,7 @@ export default async function ForesightPage({ params, searchParams }: { params: 
           {view.canEdit && baseline && view.lines.length < 4 ? (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">{c.yourView.title}</CardTitle>
+                <CardTitle>{c.yourView.title}</CardTitle>
                 <CardDescription>{c.yourView.description}</CardDescription>
               </CardHeader>
               <CardContent>
@@ -339,7 +339,7 @@ export default async function ForesightPage({ params, searchParams }: { params: 
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{c.ask.title}</CardTitle>
+              <CardTitle>{c.ask.title}</CardTitle>
               <CardDescription>{c.ask.description}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
@@ -353,7 +353,7 @@ export default async function ForesightPage({ params, searchParams }: { params: 
                   {view.questions.map((question) => (
                     <li key={question.id} className="rounded-lg border border-border p-2">
                       <span className="text-xs text-muted-foreground">
-                        {t.fill(c.ask.meta, { via: question.via === 'VOICE' ? c.ask.spoken : c.ask.typed, date: question.askedAt.slice(0, 10) })}
+                        {t.fill(c.ask.meta, { via: question.via === 'VOICE' ? c.ask.spoken : c.ask.typed, date: t.date(question.askedAt) })}
                         {` · ${question.scenarioName ?? c.ask.aiBaseline}`}
                       </span>
                       <p className="font-medium">{question.question}</p>

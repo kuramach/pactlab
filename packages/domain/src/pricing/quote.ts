@@ -1,6 +1,6 @@
 import { currencyMinorUnits } from '../money/currencies';
 import { assertPriceBook, type PriceBook, type PriceBookAllowance } from './book';
-import { fromScaled, roundToUnit, toScaled } from './decimal';
+import { FACTOR, fromScaled, roundToUnit, toScaled } from './decimal';
 
 /** One band's line of the variable: the slice of enterprise value it priced, and what it added. */
 export interface QuoteBandLine {
@@ -101,4 +101,31 @@ export function quotePact(book: PriceBook, input: { enterpriseValue: string | nu
     total: show(fixed + variable),
     includes,
   };
+}
+
+/**
+ * The smallest enterprise value at which a book's variable reaches its cap, in whole units of the book's
+ * currency (rounded up), or null when no band ever reaches it. Above it, every deal costs the fixed fee plus
+ * the cap. The site's worked table ends here (T-214 item 14); quotes still come from `quotePact`.
+ */
+export function capReachedAt(book: PriceBook): string | null {
+  assertPriceBook(book);
+  const cap = toScaled(book.variableCap) ?? 0n;
+  const ceil = (n: bigint, d: bigint) => (n + d - 1n) / d;
+  let from = 0n;
+  let reached = 0n;
+  for (const band of book.bands) {
+    const bps = toScaled(band.bps) ?? 0n;
+    const upTo = band.upTo === null ? null : (toScaled(band.upTo) ?? 0n);
+    const remaining = cap - reached;
+    if (bps > 0n) {
+      // The slice of enterprise value this band needs to add what is left of the cap: remaining × 10,000 ÷ bps.
+      const needed = ceil(remaining * 10_000n * FACTOR, bps);
+      if (upTo === null || from + needed <= upTo) return fromScaled(ceil(from + needed, FACTOR) * FACTOR, 0);
+      reached += ((upTo - from) * bps) / (10_000n * FACTOR);
+    }
+    if (upTo === null) return null;
+    from = upTo;
+  }
+  return null;
 }

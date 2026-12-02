@@ -1,5 +1,5 @@
 import type { BugReportDetailView } from '@pactlab/contracts';
-import { Badge, Card, CardContent, CardHeader, CardTitle, Button } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Notice } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { apiGet } from '../../../(app)/deals/_lib/api';
@@ -25,10 +25,10 @@ export default async function BugDetailPage({ params, searchParams }: { params: 
   return (
     <div className="flex flex-col gap-4">
       <Link href="/admin?tab=bugs" className="text-sm text-muted-foreground hover:underline">{c.back}</Link>
-      <h1 className="text-xl font-bold">
+      <h1 className="text-title font-extrabold tracking-tight">
         <span className="font-mono">{view.reference}</span> {view.title}
       </h1>
-      {outcome === 'ok-triaged' ? <p role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">{c.saved}</p> : null}
+      {outcome === 'ok-triaged' ? <Notice tone="success">{c.saved}</Notice> : null}
       <div className="flex flex-wrap gap-2 text-sm">
         <Badge>{view.trigger.toLowerCase().replaceAll('_', ' ')}</Badge>
         <Badge variant={view.severity === 'BLOCKER' || view.severity === 'HIGH' ? 'danger' : 'neutral'}>{view.severity.toLowerCase()}</Badge>
@@ -37,7 +37,7 @@ export default async function BugDetailPage({ params, searchParams }: { params: 
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader><CardTitle className="text-base">{c.report}</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{c.report}</CardTitle></CardHeader>
           <CardContent className="flex flex-col gap-2 text-sm">
             <p><strong>{c.whatHappened}</strong> {view.whatHappened ?? '—'}</p>
             <p><strong>{c.expected}</strong> {view.expected ?? '—'}</p>
@@ -46,7 +46,7 @@ export default async function BugDetailPage({ params, searchParams }: { params: 
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle className="text-base">{c.screenshot}</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{c.screenshot}</CardTitle></CardHeader>
           <CardContent>
             {view.hasScreenshot ? (
               <img src={`/admin/bugs/${view.id}/screenshot`} alt={t.fill(c.screenshotAlt, { reference: view.reference })} className="w-full rounded border border-border" />
@@ -57,7 +57,7 @@ export default async function BugDetailPage({ params, searchParams }: { params: 
         </Card>
       </div>
       <Card>
-        <CardHeader><CardTitle className="text-base">{c.triage}</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{c.triage}</CardTitle></CardHeader>
         <CardContent>
           <form action={triageBug.bind(null, view.id)} className="grid gap-3 text-sm sm:grid-cols-[1fr_1fr_2fr_auto] sm:items-end">
             <label className="flex flex-col gap-1 font-medium">{c.status}
@@ -83,7 +83,7 @@ export default async function BugDetailPage({ params, searchParams }: { params: 
       {task.kind === 'ok' ? (
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <CardTitle className="text-base">{c.convert}</CardTitle>
+            <CardTitle>{c.convert}</CardTitle>
             <span className="flex gap-2">
               <CopyButton text={task.data.markdown} label={c.copyTask} />
               <a download={task.data.fileName} href={`data:text/markdown;charset=utf-8,${encodeURIComponent(task.data.markdown)}`} className="rounded-md border border-border px-3 py-1 text-sm">

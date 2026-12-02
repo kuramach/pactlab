@@ -13,6 +13,8 @@ export const appShell = {
     updatedBody: 'This page was opened on an earlier version, so that action could not run. Nothing was saved. Refresh, then try it again.',
     refresh: 'Refresh',
   },
+  /** On a phone, one "?" button holds help, What's new and the bug reporter (T-213a). */
+  helpMenu: { button: 'Help and feedback', help: 'Ask how Pactlab works', whatsNew: 'What’s new', bug: 'Report a bug' },
   bugReporter: {
     button: 'Report a bug',
     buttonLogged: 'Report a bug (an error was just logged)',

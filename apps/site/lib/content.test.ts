@@ -21,19 +21,17 @@ function routeExists(href: string): boolean {
 }
 
 describe('brand voice', () => {
-  it('uses the chosen tagline and descriptor', () => {
-    expect(content.TAGLINE).toBe('AI rigor. Human judgment.');
-    expect(content.DESCRIPTOR).toBe('The deal platform for private equity and corporate development');
+  it('uses one tagline and one positioning line (T-214 item 2)', () => {
+    expect(content.TAGLINE).toBe('Test the pact before you sign it.');
+    expect(content.DESCRIPTOR).toBe('Due diligence for buyers and sellers');
   });
 
-  it('says who it is for and that it runs the whole deal, first, wherever it is positioned (T-120)', () => {
-    for (const copy of [content.HOME.eyebrow, content.HERO.eyebrow, content.POSITIONING]) {
-      expect(copy.toLowerCase()).toContain('private equity');
-      expect(copy.toLowerCase()).toContain('corporate development');
-    }
+  it('says who it is for and what it does, first, wherever it is positioned (T-120, T-214 item 2)', () => {
+    for (const copy of [content.HOME.eyebrow, content.HERO.eyebrow]) expect(copy).toBe(content.DESCRIPTOR);
+    expect(content.POSITIONING.startsWith(content.DESCRIPTOR)).toBe(true);
     for (const copy of [content.HOME.body, content.HERO.body]) {
       expect(copy.startsWith(content.POSITIONING)).toBe(true);
-      for (const stage of ['diligence', 'valuation', 'terms', 'closing']) expect(copy).toContain(stage);
+      for (const word of ['diligence', 'buyers', 'sellers', 'price', 'terms']) expect(copy).toContain(word);
     }
     expect(JSON.stringify([content.HOME, content.HERO])).not.toMatch(/software and saas acquisitions/i);
   });
@@ -70,8 +68,9 @@ describe('industries', () => {
       'music-rights',
       'energy-generation',
       'startup-spv',
+      'law-firm',
     ]);
-    expect(packs.map((industry) => industry.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
+    expect(packs.map((industry) => industry.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
   });
 
   it('gives every industry a full value story', () => {
@@ -84,9 +83,9 @@ describe('industries', () => {
 });
 
 describe('pack registry', () => {
-  it('defines all sixteen packs with evidence, finding types and valuation notes', () => {
+  it('defines all seventeen packs with evidence, finding types and valuation notes', () => {
     const packs = content.INDUSTRIES.filter((industry) => industry.pack !== null);
-    expect(packs).toHaveLength(16);
+    expect(packs).toHaveLength(17);
     for (const industry of packs) {
       expect(industry.pack, industry.slug).not.toBeNull();
       expect(industry.pack!.evidence.length, industry.slug).toBeGreaterThan(0);
@@ -114,7 +113,8 @@ describe('navigation', () => {
   it('every nav, module and industry link has a page', () => {
     const hrefs = [
       '/',
-      ...content.NAV.map((item) => item.href),
+      ...content.NAV.map((item) => item.href).filter((href) => href !== content.RESOURCES_MENU),
+      ...content.RESOURCES.map((item) => item.href),
       ...content.MODULES.map((module) => `/product/${module.slug}`),
       ...PUBLISHED_INDUSTRIES.map((industry) => `/industries/${industry.slug}`),
     ];
@@ -144,8 +144,8 @@ describe('navigation', () => {
 
 describe('siteConfig', () => {
   it('hides calls to action that are not configured', () => {
-    expect(siteConfig({})).toEqual({ loginUrl: null, signUpUrl: null, contactHref: null, indexed: true, assistantUrl: null, analyticsToken: null, resellerApplyUrl: null, marketingPages: false, guideRequestUrl: null });
-    expect(siteConfig({ NEXT_PUBLIC_APP_URL: ' ', NEXT_PUBLIC_CONTACT_EMAIL: '' })).toEqual({ loginUrl: null, signUpUrl: null, contactHref: null, indexed: true, assistantUrl: null, analyticsToken: null, resellerApplyUrl: null, marketingPages: false, guideRequestUrl: null });
+    expect(siteConfig({})).toEqual({ loginUrl: null, signUpUrl: null, contactHref: null, demoRequestUrl: null, demoAvailable: false, indexed: true, assistantUrl: null, analyticsToken: null, resellerApplyUrl: null, guideRequestUrl: null });
+    expect(siteConfig({ NEXT_PUBLIC_APP_URL: ' ', NEXT_PUBLIC_CONTACT_EMAIL: '' })).toEqual({ loginUrl: null, signUpUrl: null, contactHref: null, demoRequestUrl: null, demoAvailable: false, indexed: true, assistantUrl: null, analyticsToken: null, resellerApplyUrl: null, guideRequestUrl: null });
   });
 
   it('builds sign-in and mailto links when configured', () => {
@@ -153,20 +153,25 @@ describe('siteConfig', () => {
       loginUrl: 'https://app.example.test/login',
       signUpUrl: 'https://app.example.test/signup',
       contactHref: 'mailto:pilots@example.test?subject=Pactlab%20pilot',
+      demoRequestUrl: 'https://app.example.test/demo/request',
+      demoAvailable: true,
       indexed: true,
       assistantUrl: 'https://app.example.test/assistant',
       analyticsToken: null,
       resellerApplyUrl: 'https://app.example.test/partners/apply',
-      marketingPages: false,
       guideRequestUrl: null,
     });
   });
 
-  it('keeps the audience pages unpublished and the guide form closed until each switch is on (T-088)', () => {
-    expect(siteConfig({ SITE_MARKETING_PAGES: 'on' }).marketingPages).toBe(true);
+  it('opens the Book a demo page with the app address or a contact address, and posts the form to the app (T-214g)', () => {
+    expect(siteConfig({ NEXT_PUBLIC_CONTACT_EMAIL: 'pilots@example.test' })).toMatchObject({ demoAvailable: true, demoRequestUrl: null });
+    expect(siteConfig({ NEXT_PUBLIC_APP_URL: 'https://app.example.test' })).toMatchObject({ demoAvailable: true, demoRequestUrl: 'https://app.example.test/demo/request' });
+  });
+
+  it('keeps the guide form closed until marketing is switched on (T-088)', () => {
     expect(siteConfig({ MARKETING_ENABLED: 'on' }).guideRequestUrl).toBeNull();
     expect(siteConfig({ NEXT_PUBLIC_APP_URL: 'https://app.example.test', MARKETING_ENABLED: 'on' }).guideRequestUrl).toBe('https://app.example.test/guides/request');
-    expect(() => siteConfig({ SITE_MARKETING_PAGES: 'yes' })).toThrow();
+    expect(() => siteConfig({ MARKETING_ENABLED: 'yes' })).toThrow();
   });
 
   it('turns on Cloudflare Web Analytics only with a well-formed token (T-085)', () => {
@@ -201,7 +206,7 @@ describe('siteConfig', () => {
 describe('industry stories', () => {
   it('every pack has a written page, and every story belongs to a listed industry', () => {
     expect(WRITTEN_INDUSTRIES.map((industry) => industry.slug)).toEqual(content.INDUSTRIES.map((industry) => industry.slug));
-    expect(WRITTEN_INDUSTRIES).toHaveLength(17);
+    expect(WRITTEN_INDUSTRIES).toHaveLength(18);
     for (const slug of Object.keys(INDUSTRY_STORIES)) {
       expect(content.INDUSTRIES.map((industry) => industry.slug), slug).toContain(slug);
       expect(routeExists(`/industries/${slug}`), slug).toBe(true);
@@ -229,7 +234,9 @@ describe('industry stories', () => {
     vi.stubEnv('NEXT_PUBLIC_PACK_PREVIEW', 'true');
     try {
       const preview = await import('./industry-stories');
-      expect(preview.PUBLISHED_INDUSTRIES).toHaveLength(17);
+      expect(preview.PUBLISHED_INDUSTRIES).toHaveLength(18);
+      // The law firm pack (T-209) is written and previewed, not released.
+      expect(preview.PUBLISHED_INDUSTRIES.map((industry) => industry.slug)).toContain('law-firm');
       const answers = await import('./answers');
       expect(answers.FAQS.map((page) => page.slug)).toContain('founders');
     } finally {
@@ -266,7 +273,7 @@ describe('industry stories', () => {
 describe('pacts carousel (T-086)', () => {
   const publicDir = join(APP, '../../public');
 
-  it('shows 16 pacts in order: the core deal first, every pack, the founder side last', () => {
+  it('shows 17 pacts in order: the core deal first, every pack, the founder side last', () => {
     expect(content.PACT_CARDS.map((card) => card.id)).toEqual([
       'technology',
       ...content.INDUSTRIES.filter((industry) => industry.pack !== null && industry.slug !== 'venture-raise').map((industry) => industry.slug),
@@ -328,12 +335,13 @@ describe('new features and pricing (2026-11-09)', () => {
     expect(content.MODULES.map((module) => module.slug)).toEqual(['revenue', 'technology', 'delivery', 'documents', 'findings', 'valuation', 'close', 'reports', 'assistant']);
     expect(content.CAROUSEL.map((slide) => slide.id)).toContain('assistant');
     expect(existsSync(join(APP, '../../public/illustrations/slide-assistant.svg'))).toBe(true);
-    expect(content.TRUST.items.map((item) => item.title)).toContain('Passkeys');
+    expect(content.SECURITY.items.map((item) => item.title)).toContain('Passkeys');
   });
 
-  it('shows the launch price book from ADR 0025, with Firm and Enterprise on request', () => {
+  it('shows the price book (ADR 0025, T-177 addendum), with Firm and Enterprise on request', () => {
+    // The committed books are the seeded ones: one deal from the US book's $5,000 fixed fee (T-214 item 5).
     expect(content.PLANS.map((plan) => [plan.name, plan.price])).toEqual([
-      ['Pact', '$2,500'],
+      ['One deal', '$5,000'],
       ['Team', '$1,500'],
       ['Venture Raise', '$99'],
       ['Firm and Enterprise', null],
@@ -354,7 +362,7 @@ describe('try it with synthetic data (2026-11-13)', async () => {
       expect(trySteps(pack).length).toBeGreaterThanOrEqual(6);
       expect(routeExists(`/try/${pack.slug}`) || existsSync(join(APP, 'try', '[slug]', 'page.tsx'))).toBe(true);
     }
-    expect(content.NAV.map((item) => item.href)).toContain('/try');
+    expect(content.RESOURCES.map((item) => item.href)).toContain('/try');
   });
 });
 

@@ -1,6 +1,6 @@
 import type { ClaimView } from '@pactlab/contracts';
 import { FINDING_DOMAINS, FINDING_STATUSES, PACKS, type Finding, type SourceWithdrawnFlag } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, Glossed, IconTile } from '@pactlab/ui';
+import { Badge, Button, buttonVariants, Card, CardContent, CardHeader, CardTitle, EmptyState, Glossed, IconTile, Notice } from '@pactlab/ui';
 import {
   AlertOctagon,
   Boxes,
@@ -26,9 +26,9 @@ import Link from 'next/link';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../../../_components/pager';
 import { apiGet, dealsApi } from '../../_lib/api';
 import { ApiState } from '../../_lib/states';
-import { FindingEvidenceChip } from '../../_lib/finding-evidence';
 import { bringInDocumentFindings, runIndustryChecks } from './actions';
 import { getI18n } from '../../../../../lib/i18n/server';
+import type { I18n } from '../../../../../lib/i18n';
 import {
   fromDocumentReview,
   needsPricing,
@@ -37,8 +37,8 @@ import {
   groupByDomain,
   parseFindingFilters,
   statusVariant,
-  directionText,
-  directionVariant,
+  directionEffect,
+  evidenceCounts,
 } from '../../../findings/_lib/view';
 import { ClaimVerdictBadge, claimsFor, HandSourcedBadge } from '../../_lib/seller-claims';
 import { SourceWithdrawnBadge } from '../../_lib/source-withdrawn';
@@ -79,6 +79,22 @@ function DomainIcon({ domain }: { domain: string }) {
   return <Icon />;
 }
 
+/**
+ * A finding's evidence as a count with one link to the records (T-213a): "60 records" rather than 60 chips. The records
+ * stay one click away, on the finding's own Evidence card, with their commits, rules and quotes.
+ */
+function EvidenceCount({ finding, dealId, t }: { finding: Finding; dealId: string; t: I18n }) {
+  const list = t.m.findings.list;
+  const { records, pages } = evidenceCounts(finding.evidence);
+  const parts = [records > 0 ? t.plural(records, list.evidenceCount.records) : null, pages > 0 ? t.plural(pages, list.evidenceCount.pages) : null].filter(Boolean);
+  return (
+    // Named by the count a person reads; the row's finding title describes it (its link's id), so a title is never a second link's name.
+    <Link href={`/deals/${dealId}/findings/${finding.id}#evidence`} aria-describedby={`finding-title-${finding.id}`} title={t.fill(list.evidenceCount.open, { title: finding.title })} className="font-medium text-indigo-ink underline-offset-4 hover:underline">
+      {parts.join(' · ')}
+    </Link>
+  );
+}
+
 export default async function FindingsPage({
   params,
   searchParams,
@@ -94,8 +110,6 @@ export default async function FindingsPage({
   const filters = parseFindingFilters({ ...search, deal: (await params).dealId });
   const dealId = filters.dealId;
   const query = findingsQuery(filters);
-  // Records opened from this list come back to it with the same filters.
-  const here = `/deals/${dealId ?? ''}/findings${query ? `?${query}` : ''}`;
   // The list is paged and every filter runs in the database (T-126); the charts read counts across all of it.
   const position = readPage(search);
   const listQuery = [query, filters.pricing === 'needed' ? 'pricing=needed' : '', pageApiQuery(position)].filter(Boolean).join('&');
@@ -125,7 +139,7 @@ export default async function FindingsPage({
   return (
     <div className="flex max-w-6xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">{list.title}</h2>
+        <h2 className="text-section font-bold tracking-tight">{list.title}</h2>
         {dealId ? (
           <Link href={`/deals/${dealId}/claims`} className="text-sm font-semibold text-indigo-ink hover:underline">
             {t.fill(list.sellerStatements, { count: t.number(claims.length) })}
@@ -153,15 +167,15 @@ export default async function FindingsPage({
         </div>
       ) : null}
       {broughtIn !== null ? (
-        <p role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+        <Notice tone="success">
           {t.plural(broughtIn, list.broughtIn)}
-        </p>
+        </Notice>
       ) : null}
       {checks === 'ok' ? (
-        <p role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+        <Notice tone="success">
           {t.plural(count('created'), list.checksRun, { existing: t.number(count('existing')) })}
           {count('unresolved') > 0 ? t.plural(count('unresolved'), list.unresolved) : ''}
-        </p>
+        </Notice>
       ) : checks ? (
         <p role="alert" className="rounded-md border border-border bg-muted px-3 py-2 text-sm">
           {checks === 'forbidden' ? list.checksForbidden : list.checksFailed}
@@ -238,7 +252,19 @@ export default async function FindingsPage({
           {result && result.kind !== 'ok' ? (
             <ApiState result={result} t={t} />
           ) : !result || result.data.items.length === 0 ? (
-            <EmptyState title={list.empty.title} description={list.empty.description} />
+            query || filters.pricing ? (
+              <EmptyState
+                title={list.emptyFiltered.title}
+                description={list.emptyFiltered.description}
+                action={<Link href={`/deals/${dealId}/findings`} className={buttonVariants({ variant: 'outline' })}>{list.emptyFiltered.action}</Link>}
+              />
+            ) : (
+              <EmptyState
+                title={list.empty.title}
+                description={list.empty.description}
+                action={<Link href={`/deals/${dealId}/sources`} className={buttonVariants()}>{list.empty.action}</Link>}
+              />
+            )
           ) : (
             <>
               <div className="grid gap-6 lg:grid-cols-2">
@@ -313,10 +339,12 @@ export default async function FindingsPage({
                       {items.map((finding) => (
                         <tr key={finding.id} className="align-top">
                           <td className="px-4 py-2">
-                            <Link href={`/deals/${dealId}/findings/${finding.id}`} className="font-medium text-indigo-ink hover:underline">
+                            <Link id={`finding-title-${finding.id}`} href={`/deals/${dealId}/findings/${finding.id}`} className="font-medium text-indigo-ink hover:underline">
                               {finding.title}
                             </Link>
-                            <div className="text-muted-foreground">{t.fill(list.meta, { origin: words.origins[finding.origin], confidence: words.confidences[finding.confidence] })}</div>
+                            <div className="text-muted-foreground">
+                              {t.fill(list.meta, { origin: list.originsPlain[finding.origin], confidence: words.confidences[finding.confidence], effect: directionEffect(finding.direction, t) })}
+                            </div>
                             <div className="mt-1">
                               <ClaimVerdictBadge claims={claimsFor(claims, finding.id)} t={t} />
                               <HandSourcedBadge claims={claimsFor(claims, finding.id)} t={t} />
@@ -333,7 +361,6 @@ export default async function FindingsPage({
                             <Badge variant={statusVariant(finding.status)}>
                               {words.statuses[finding.status]}
                             </Badge>{' '}
-                            <Badge variant={directionVariant(finding.direction)}>{directionText(finding.direction, t)}</Badge>
                             {needsPricing(finding) ? (
                               <Badge variant="danger" title={list.needsPricingTitle}>
                                 {list.filters.needsPricing}
@@ -344,23 +371,11 @@ export default async function FindingsPage({
                             {finding.evidence.length === 0 ? (
                               <span className="text-muted-foreground">{list.needsEvidence}</span>
                             ) : (
-                              <ul className="flex flex-col gap-1">
-                                {finding.evidence.map((link) => (
-                                  <li key={`${link.evidenceItemId ?? link.documentCitation?.quoteHash}-${link.toolName}`}>
-                                    <FindingEvidenceChip link={link} dealId={dealId} from={here} t={t} />{' '}
-                                    {link.commitSha ? <><span className="font-mono">{link.commitSha.slice(0, 12)}</span>{' '}</> : null}
-                                    <span className="text-muted-foreground">
-                                      {link.toolName}@{link.toolVersion}
-                                      {link.path ? ` · ${link.path}` : ''}
-                                      {link.lineStart ? `:${link.lineStart}` : ''}
-                                    </span>
-                                  </li>
-                                ))}
-                              </ul>
+                              <EvidenceCount finding={finding} dealId={dealId} t={t} />
                             )}
                           </td>
                           <td className="px-4 py-2">
-                            <div className="font-mono">{formatPricedRisk(finding.pricedRisk, t)}</div>
+                            <div className={finding.pricedRisk ? 'font-mono' : 'text-muted-foreground'}>{formatPricedRisk(finding.pricedRisk, t)}</div>
                             {finding.pricedRisk ? (
                               <div className="text-muted-foreground">
                                 {words.pricedRiskTypes[finding.pricedRisk.type]}

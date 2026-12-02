@@ -260,7 +260,7 @@ function Group({ title, description, children }: { title: string; description: s
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{title}</CardTitle>
+        <CardTitle>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">{children}</CardContent>

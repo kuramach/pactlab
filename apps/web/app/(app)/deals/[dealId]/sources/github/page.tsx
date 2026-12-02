@@ -30,7 +30,7 @@ export default async function ConnectGitHubPage({ params, searchParams }: { para
         <Link href={`/deals/${dealId}/sources`} className="text-sm text-muted-foreground hover:underline">
           {c.back}
         </Link>
-        <h2 className="text-lg font-semibold tracking-tight">{c.title}</h2>
+        <h2 className="text-section font-bold tracking-tight">{c.title}</h2>
         <p className="text-sm text-muted-foreground">{c.description}</p>
       </header>
       <Card>

@@ -3,13 +3,13 @@ import type { common as source } from '../en/common';
 
 export const common: Localized<typeof source> = {
   states: {
-    signedOut: { title: 'ログインが必要です', description: '参加しているディールとエビデンスを表示するには、ログインしてください。' },
-    forbidden: { title: 'アクセスできません', description: 'このディールでのあなたのロールには、エビデンスへのアクセスが含まれていません。' },
+    signedOut: { title: 'ログインが必要です', description: '参加しているパクトとエビデンスを表示するには、ログインしてください。' },
+    forbidden: { title: 'アクセスできません', description: 'このパクトでのあなたのロールには、エビデンスへのアクセスが含まれていません。' },
     notFound: { title: '見つかりません', description: 'この項目は存在しないか、アクセス権がありません。' },
     error: { title: '問題が発生しました', description: 'リクエストを完了できませんでした。', reference: '参照番号 {id}。' },
   },
   outcomes: {
-    forbidden: 'このディールでのあなたのロールでは実行できません。',
+    forbidden: 'このパクトでのあなたのロールでは実行できません。',
     conflict: '他の人が先に変更しました。再読み込みしてもう一度お試しください。',
     invalid: '受け付けられなかった内容があります。確認してもう一度お試しください。',
     unavailable: 'このサービスは現在利用できません。',
@@ -17,6 +17,7 @@ export const common: Localized<typeof source> = {
     'not-found': 'この項目はすでに存在しません。',
     error: '問題が発生しました。もう一度お試しください。',
   },
+  loading: { page: '読み込み中…', pact: 'パクトを読み込み中…', section: 'このセクションを読み込み中…', findings: '所見を読み込み中…', documents: '書類を読み込み中…' },
   pager: { window: '{start}–{end} / {total}', previous: '← 前へ', next: '次へ →' },
   phases: { PRE: 'デューデリジェンス前', DILIGENCE: 'デューデリジェンス', POST: 'クロージング後' },
   stages: { SCREENING: 'スクリーニング', DILIGENCE: 'デューデリジェンス', NEGOTIATION: '交渉', SIGNED: '署名済み', CLOSED: 'クローズ済み' },
@@ -39,6 +40,7 @@ export const common: Localized<typeof source> = {
     MUSIC_RIGHTS: '音楽権利',
     ENERGY_GENERATION: '発電・権利',
     STARTUP_SPV: 'スタートアップ出資SPV',
+    LAW_FIRM: '法律事務所',
     OTHER: 'その他',
   },
   claims: {
@@ -60,5 +62,5 @@ export const common: Localized<typeof source> = {
     item: '{date}に撤回:「{reason}」',
   },
   evidence: { documentPage: '文書 {page}ページ', record: 'エビデンス', open: 'エビデンスを開く' },
-  fileDrop: { replace: 'クリックまたはドロップして置き換え', choose: 'ファイルを選択', drop: 'またはここにドラッグ&ドロップ' },
+  fileDrop: { replace: 'クリックまたはドロップして置き換え', choose: 'ファイルを選択', chooseMany: 'ファイルを選択', many: '{count} 件のファイル', drop: 'またはここにドラッグ&ドロップ' },
 };

@@ -1,6 +1,6 @@
 'use server';
 
-import type { BankLinkStart, CrmConsentStart, NetSuiteConsentStart, QuickBooksConsentStart } from '@pactlab/contracts';
+import type { BankLinkStart, CrmConsentStart, NetSuiteConsentStart, QuickBooksConsentStart, XeroConsentStart } from '@pactlab/contracts';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { apiSend, type SendResult } from '../../../_lib/api';
@@ -19,6 +19,7 @@ function outcomeOf(result: SendResult<unknown>, ok: string): string {
     if (result.code === 'LIVE_CONSENT_NOT_CONFIGURED') return 'notConfigured';
     if (result.code === 'QUICKBOOKS_UNAVAILABLE') return 'unavailable';
     if (result.code === 'NETSUITE_UNAVAILABLE') return 'netSuiteUnavailable';
+    if (result.code === 'XERO_UNAVAILABLE') return 'xeroUnavailable';
     if (result.code === 'HUBSPOT_UNAVAILABLE' || result.code === 'SALESFORCE_UNAVAILABLE' || result.code === 'CRM_UNAVAILABLE') return 'crmUnavailable';
     if (result.code === 'BID_REQUIRED') return 'bidRequired';
     if (result.code === 'BANK_ACCOUNT_CAP') return 'bankCap';
@@ -28,6 +29,9 @@ function outcomeOf(result: SendResult<unknown>, ok: string): string {
     if (result.code === 'CONSENT_REQUIRED') return 'consentRequired';
     if (result.code === 'EMAIL_NOT_CONFIGURED') return 'emailNotConfigured';
     if (result.code === 'SELLER_LED_NOT_YET') return 'sellerLedNotYet';
+    if (result.code === 'BUILDIUM_KEY_REFUSED') return 'buildiumKeyRefused';
+    if (result.code === 'BUILDIUM_KEY_FORBIDDEN') return 'buildiumKeyForbidden';
+    if (result.code === 'BUILDIUM_UNAVAILABLE') return 'buildiumUnavailable';
   }
   return 'error';
 }
@@ -51,6 +55,14 @@ export async function startNetSuite(dealId: string): Promise<void> {
   redirect(`${base(dealId)}?outcome=${outcomeOf(result, 'error')}`);
 }
 
+/** The seller's sign-in at Xero (T-200j): Xero's own page, back to the registered callback. */
+export async function startXero(dealId: string): Promise<void> {
+  guard(dealId);
+  const result = await apiSend<XeroConsentStart>('POST', `${path(dealId)}/xero/start`, { via: 'PACT' });
+  if (result.kind === 'ok') redirect(result.data.authorizeUrl);
+  redirect(`${base(dealId)}?outcome=${outcomeOf(result, 'error')}`);
+}
+
 /** The seller's sign-in at HubSpot or Salesforce (T-200l): the provider's own page, back to its registered callback. */
 export async function startCrm(dealId: string, provider: 'hubspot' | 'salesforce'): Promise<void> {
   guard(dealId);
@@ -65,6 +77,30 @@ export async function connectSynthetic(dealId: string, formData: FormData): Prom
   const company = z.enum(['northwind-clean', 'northwind-cooked']).safeParse(formData.get('company'));
   if (!company.success) redirect(base(dealId));
   const result = await apiSend<{ id: string }>('POST', `${path(dealId)}/quickbooks`, { company: company.data, via: 'PACT' });
+  redirect(`${base(dealId)}?outcome=${outcomeOf(result, 'ok-connected')}${result.kind === 'ok' ? `&source=${result.data.id}` : ''}`);
+}
+
+/**
+ * A seller's own Buildium account (T-201b): the read-only API key goes straight to the API, which checks it at
+ * once and keeps it only in the credential store. It is never echoed back, logged or put in the redirect.
+ */
+export async function connectBuildium(dealId: string, formData: FormData): Promise<void> {
+  guard(dealId);
+  const key = z.object({ clientId: z.string().trim().min(1).max(200), clientSecret: z.string().trim().min(1).max(200) }).safeParse({ clientId: formData.get('clientId'), clientSecret: formData.get('clientSecret') });
+  if (!key.success) redirect(`${base(dealId)}?outcome=buildiumKeyRefused`);
+  const result = await apiSend<{ id: string; checked?: { properties: number | null } }>('POST', `${path(dealId)}/buildium`, { mode: 'LIVE', ...key.data, via: 'PACT' });
+  if (result.kind === 'ok') {
+    const properties = result.data.checked?.properties;
+    redirect(`${base(dealId)}?outcome=ok-buildium&source=${result.data.id}${typeof properties === 'number' ? `&properties=${properties}` : ''}`);
+  }
+  redirect(`${base(dealId)}?outcome=${outcomeOf(result, 'error')}`);
+}
+
+export async function connectSyntheticBuildium(dealId: string, formData: FormData): Promise<void> {
+  guard(dealId);
+  const account = z.enum(['briarwood-clean', 'briarwood-planted']).safeParse(formData.get('account'));
+  if (!account.success) redirect(base(dealId));
+  const result = await apiSend<{ id: string }>('POST', `${path(dealId)}/buildium`, { mode: 'FIXTURE', account: account.data, via: 'PACT' });
   redirect(`${base(dealId)}?outcome=${outcomeOf(result, 'ok-connected')}${result.kind === 'ok' ? `&source=${result.data.id}` : ''}`);
 }
 

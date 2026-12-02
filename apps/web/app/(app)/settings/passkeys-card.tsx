@@ -14,8 +14,6 @@ const WHERE: Record<string, 'device' | 'phone' | 'key'> = {
   nfc: 'key',
   ble: 'key',
 };
-const day = (iso: string) => iso.slice(0, 10);
-
 /** Settings → Sign-in (T-108): the person's passkeys, for email-code organizations. */
 export async function PasskeysCard() {
   const result = await apiGet<PasskeysView>('/v1/me/passkeys');
@@ -47,10 +45,10 @@ export async function PasskeysCard() {
                   <span className="flex flex-col">
                     <span className="font-medium">{key.name}</span>
                     <span className="text-xs text-muted-foreground">
-                      {t.fill(c.added, { date: day(key.createdAt) })}
+                      {t.fill(c.added, { date: t.date(key.createdAt) })}
                       {where ? ` ${c.where[where]}` : ''} ·{' '}
                       {key.lastUsedAt
-                        ? t.fill(c.lastUsed, { date: day(key.lastUsedAt) })
+                        ? t.fill(c.lastUsed, { date: t.date(key.lastUsedAt) })
                         : c.notUsed}
                     </span>
                   </span>

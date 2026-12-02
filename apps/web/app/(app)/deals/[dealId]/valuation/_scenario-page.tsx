@@ -48,7 +48,7 @@ export async function ScenarioEditor({
         <Link href={`/deals/${dealId}/valuation`} className="text-sm text-muted-foreground hover:underline">
           {c.back}
         </Link>
-        <h2 className="text-lg font-semibold tracking-tight">{scenario ? t.fill(c.edit, { name: scenario.name }) : c.new}</h2>
+        <h2 className="text-section font-bold tracking-tight">{scenario ? t.fill(c.edit, { name: scenario.name }) : c.new}</h2>
         <p className="text-sm text-muted-foreground">
           {scenario ? c.editNote : c.newNote}
         </p>

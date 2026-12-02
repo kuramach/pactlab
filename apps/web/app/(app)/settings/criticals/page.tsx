@@ -62,7 +62,7 @@ export default async function CriticalsLibraryPage({ searchParams }: { searchPar
       {library.canEdit ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.write}</CardTitle>
+            <CardTitle>{c.write}</CardTitle>
             <CardDescription>{c.writeDescription}</CardDescription>
           </CardHeader>
           <CardContent>
@@ -94,7 +94,7 @@ export default async function CriticalsLibraryPage({ searchParams }: { searchPar
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{c.library}</CardTitle>
+          <CardTitle>{c.library}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col divide-y divide-border p-0 text-sm">
           {library.items.length === 0 ? <p className="px-6 py-4 text-muted-foreground">{c.none}</p> : null}

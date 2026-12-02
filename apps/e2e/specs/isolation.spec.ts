@@ -45,6 +45,6 @@ test('a second organization cannot open another tenant’s deal', { tag: '@smoke
     await expect(page.getByText(CHARLIE_DEAL.name)).toHaveCount(0);
   }
   await page.goto('/deals');
-  await expect(page.getByRole('heading', { name: 'My deals' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'My pacts' })).toBeVisible();
   await expect(page.getByText(CHARLIE_DEAL.name)).toHaveCount(0);
 });

@@ -51,6 +51,7 @@ enum CompanyType {
   MUSIC_RIGHTS
   ENERGY_GENERATION
   STARTUP_SPV
+  LAW_FIRM
   OTHER
 
   @@map("company_type")
@@ -177,6 +178,13 @@ enum ImportTarget {
   CLINICS_CODING_SUMMARY
   CLINICS_SERVICE_LINES
   CLINICS_REFERRALS
+  DENTAL_PRODUCTION
+  DENTAL_COLLECTIONS
+  DENTAL_PATIENT_BASE
+  DENTAL_ASSOCIATES
+  DENTAL_COMPLIANCE
+  STRUCTURE_REGISTER
+  STRUCTURE_OWNERSHIP_REGIME
   HOSPITALS_CENSUS
   HOSPITALS_PAYER_MIX
   HOSPITALS_COST_REPORT
@@ -196,6 +204,14 @@ enum ImportTarget {
   REGULATORY_FOOTPRINT
   REMEDY_PACKAGE
   FINANCIAL_PNL
+  LAW_OFFICES
+  LAW_ENTITY_MAP
+  LAW_MATTER_BILLING
+  LAW_AGEING
+  LAW_PANEL_RATES
+  LAW_PARTNERS
+  LAW_CONFLICTS
+  LAW_TRUST_RECONCILIATIONS
 
   @@map("import_target")
 }
@@ -658,7 +674,7 @@ model Deal {
   historyStartYear     Int?            @map("history_start_year")
   /// T-174b: the language the pact's emails and documents are written in when the reader chose none; null follows the organization.
   workingLanguage      String?         @map("working_language")
-  /// T-199: optional pack modules switched on for this pact (`AI_PLATFORM` on a pharma pact); empty leaves the pack as it is. Audited.
+  /// T-199, T-210: optional pack modules switched on for this pact (`AI_PLATFORM` on a pharma pact, `DENTAL` on a small clinics pact); empty leaves the pack as it is. Audited.
   packModules          String[]        @default([]) @map("pack_modules")
   /// Set when the deal lead deletes the deal (status DELETED); one-way.
   deletedAt            DateTime?       @map("deleted_at") @db.Timestamptz(3)
@@ -984,6 +1000,7 @@ model EvidenceItem {
   @@unique([organizationId, dealId, id])
   @@unique([organizationId, dealId, connectionId, sourceRecordId, contentHash])
   @@index([organizationId, dealId, evidenceType])
+  @@index([organizationId, dealId, evidenceType, createdAt(sort: Desc)], map: "evidence_items_deal_type_created_idx")
   @@index([organizationId, dealId, connectionId, sourceRecordId])
   @@map("evidence_items")
 }
@@ -5197,6 +5214,42 @@ model MarketingLeadFiling {
   @@index([ipHash, at], map: "marketing_lead_filings_ip_idx")
   @@index([emailHash, at], map: "marketing_lead_filings_email_idx")
   @@map("marketing_lead_filings")
+}
+
+/// T-214g: a request from the website's Book a demo form. Not a tenant: no organization. Reached only through
+/// the app_demo_request_* (pactlab_public) and app_ops_demo_requests_page (pactlab_ops) functions; FORCE RLS,
+/// no app policy. Deleted 12 months after it was made.
+model DemoRequest {
+  id         String    @id @db.Uuid
+  email      String
+  emailHash  String    @map("email_hash") @db.Char(64)
+  name       String
+  company    String
+  /// BUYING | SELLING | ADVISING
+  role       String
+  /// An industry slug from the site, or null.
+  industry   String?
+  note       String?
+  /// en | de | fr | ja: the page the form was on.
+  locale     String
+  ipHash     String    @map("ip_hash") @db.Char(64)
+  notifiedAt DateTime? @map("notified_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt, id], map: "demo_requests_created_idx")
+  @@map("demo_requests")
+}
+
+/// T-214g: one Book a demo submission, hashed only, for the rate limits; kept a day.
+model DemoRequestFiling {
+  id        String   @id @db.Uuid
+  ipHash    String   @map("ip_hash") @db.Char(64)
+  emailHash String   @map("email_hash") @db.Char(64)
+  at        DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([ipHash, at], map: "demo_request_filings_ip_idx")
+  @@index([emailHash, at], map: "demo_request_filings_email_idx")
+  @@map("demo_request_filings")
 }
 
 /// T-200 (ADR 0078 §2): one provider response a verified-source pull read. Insert-only.

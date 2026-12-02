@@ -98,7 +98,7 @@ export const developers: Localized<typeof source> = {
     ask: 'Ce que vous pouvez demander',
     askDescription: 'Les invites intégrées apparaissent dans le menu d’invites de Claude une fois connecté.',
     prompts: {
-      screen: { title: 'Examiner ce deal', words: 'Un avis GO / NO_GO issu du screening, des constats et des affirmations.' },
+      screen: { title: 'Examiner ce pacte', words: 'Un avis GO / NO_GO issu du screening, des constats et des affirmations.' },
       ic: { title: 'Me préparer pour le comité', words: 'Les constats, le pont de valorisation et les affirmations ouvertes, par ordre d’importance.' },
       investor: { title: 'Que va trouver l’investisseur ?', words: 'Auto-diligence Venture Raise : les risques qu’un investisseur découvrira, dans l’ordre où il les découvrirait.' },
     },
@@ -111,7 +111,7 @@ export const developers: Localized<typeof source> = {
     },
     suggestions: 'Les suggestions restent des suggestions',
     suggestionsBody:
-      'Avec <code>mcp:propose</code>, Claude peut suggérer une condition du deal ou une demande de document. Chacune arrive dans le pacte comme suggestion ; une personne l’examine et l’approuve dans Pactlab. Claude n’approuve, n’envoie ni ne chiffre jamais rien lui-même.',
+      'Avec <code>mcp:propose</code>, Claude peut suggérer une condition du pacte ou une demande de document. Chacune arrive dans le pacte comme suggestion ; une personne l’examine et l’approuve dans Pactlab. Claude n’approuve, n’envoie ni ne chiffre jamais rien lui-même.',
     audit: 'Chaque appel de Claude figure dans le journal d’audit de votre organisation sous votre nom.',
     troubleshooting: 'Déconnexion et dépannage',
     disconnect: 'Déconnectez',

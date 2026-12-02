@@ -38,6 +38,8 @@ export interface EdgeLocales {
   /** ISO country → language. */
   readonly countries: Readonly<Record<string, string>>;
   readonly entryPaths: readonly string[];
+  /** Moved pages (T-214b): old path, no trailing slash → where it lives now. Absent in older builds. */
+  readonly redirects?: Readonly<Record<string, string>>;
 }
 
 /** A build without /locales.json (or an older one): no language routing, the directory index only. */
@@ -48,6 +50,7 @@ export const NO_LOCALES: EdgeLocales = {
   published: [],
   countries: {},
   entryPaths: [],
+  redirects: {},
 };
 
 /** The language configuration the static export was built with. */

@@ -5,8 +5,6 @@ import { apiGet } from '../deals/_lib/api';
 import { getI18n } from '../../../lib/i18n/server';
 import { disconnectApp } from './connected-apps-actions';
 
-const day = (iso: string) => iso.slice(0, 10);
-
 /** The path shown as a link's text: an address, not copy. */
 const DEVICE_PATH = '/device';
 
@@ -48,7 +46,7 @@ export async function ConnectedAppsCard({ mcpAddress }: { mcpAddress: string }) 
                   </span>
                   <span className="text-xs text-muted-foreground">
                     {app.clientHost ? `${app.clientHost} · ` : ''}
-                    {app.organizationName} · {t.fill(c.connected, { date: day(app.createdAt) })} · {app.lastUsedAt ? t.fill(c.lastUsed, { date: day(app.lastUsedAt) }) : c.notUsed}
+                    {app.organizationName} · {t.fill(c.connected, { date: t.date(app.createdAt) })} · {app.lastUsedAt ? t.fill(c.lastUsed, { date: t.date(app.lastUsedAt) }) : c.notUsed}
                   </span>
                 </span>
                 <form action={disconnectApp.bind(null, app.id)}>

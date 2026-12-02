@@ -20,7 +20,9 @@ pnpm --filter @pactlab/e2e test:e2e --ui        # watch and debug
 ```
 
 Needs Python 3 (for the demo data). Ports and database credentials can be
-overridden with the `E2E_*` variables in `.env.example`. CI runs the suite in
+overridden with the `E2E_*` variables in `.env.example`. To run two worktrees side by side on one
+Postgres, also give each its own `E2E_DATABASE_NAME` (default `pactlab_e2e`),
+`E2E_API_PORT`, `E2E_WEB_PORT` and `E2E_REDIS_URL` database. CI runs the suite in
 the `e2e` job and uploads traces and screenshots when it fails.
 
 Tests that take more than a few seconds are tagged `@slow` (`{ tag: '@slow' }`). They
@@ -58,4 +60,8 @@ Locally: `pnpm test:e2e` is the main suite; `pnpm --filter @pactlab/e2e exec pla
 - **Burn-in:** a new or fixed spec runs `pnpm --filter @pactlab/e2e test:e2e:burn-in specs/<file>` (20 repeats, no retries) and passes every time before it joins the gate.
 
 Every spec starts its own Pact through the wizard, so specs never share state.
+
+## Version skew (T-205b)
+
+`specs/version-skew.spec.ts` copies `apps/web` to `apps/e2e/.skew/web` (git-ignored, removed after the run), builds it twice with different `NEXT_DEPLOYMENT_ID`s and serves A, then B, on :3401 (`E2E_SKEW_WEB_PORT`), so the suite's own web server is never rebuilt. The copy talks to the API through a proxy on :4401 (`E2E_SKEW_API_PORT`) that reports the release a test sets on `/health`. Adds about two web builds to a run.
 Add a spec for every bug a manual test finds before fixing it.

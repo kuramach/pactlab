@@ -10,6 +10,7 @@ import { DELIVERY_CONTRIBUTOR_ACTIVITY_EVIDENCE_TYPE, JIRA_ISSUE_EVIDENCE_TYPE, 
 import { DEPENDENCY_ALERT_EVIDENCE_TYPE } from './mcp/evidence-types';
 import { BANK_ACCOUNT_EVIDENCE, BANK_TRANSACTION_EVIDENCE } from './bank/plaid';
 import { LEDGER_COMPANY_EVIDENCE, LEDGER_TRANSACTION_EVIDENCE } from './ledger/quickbooks';
+import { PM_BANK_DEPOSIT_EVIDENCE, PM_LEASE_EVIDENCE, PM_LEDGER_ENTRY_EVIDENCE, PM_PROPERTY_EVIDENCE } from './property-management/records';
 import { LEDGER_HISTORY_EVIDENCE } from './ledger/xero';
 import { CRM_ACCOUNT_EVIDENCE, CRM_DEAL_EVIDENCE, CRM_DEAL_HISTORY_EVIDENCE } from './crm/common';
 import { INVOICE_LINE_EVIDENCE_TYPE } from './stripe/invoice-line';
@@ -59,6 +60,15 @@ export const HEALTHCARE_PAYER_CONTRACT_EVIDENCE_TYPE = 'healthcare.payer_contrac
 /** Small clinics (T-161): collections and direct costs by service line and provider, and visits by referral source. */
 export const CLINICS_SERVICE_LINE_MONTH_EVIDENCE_TYPE = 'clinics.service_line_month';
 export const CLINICS_REFERRAL_MONTH_EVIDENCE_TYPE = 'clinics.referral_month';
+/** The dental variant of small clinics (T-210): production, collections, the patient base, associates and compliance. */
+export const DENTAL_PRODUCTION_MONTH_EVIDENCE_TYPE = 'dental.production_month';
+export const DENTAL_COLLECTIONS_MONTH_EVIDENCE_TYPE = 'dental.collections_month';
+export const DENTAL_PATIENT_MONTH_EVIDENCE_TYPE = 'dental.patient_month';
+export const DENTAL_ASSOCIATE_EVIDENCE_TYPE = 'dental.associate';
+export const DENTAL_COMPLIANCE_EVIDENCE_TYPE = 'dental.dentist_compliance';
+/** Two-entity structure evidence (T-210, shared with T-209): the structure register and the ownership regime by state. */
+export const STRUCTURE_ITEM_EVIDENCE_TYPE = 'structure.item';
+export const STRUCTURE_REGIME_EVIDENCE_TYPE = 'structure.regime';
 /** Hospitals (T-162): the filed cost reports, capital expenditure by year and the census by month. */
 export const HOSPITALS_COST_REPORT_YEAR_EVIDENCE_TYPE = 'hospitals.cost_report_year';
 export const HOSPITALS_CAPEX_YEAR_EVIDENCE_TYPE = 'hospitals.capex_year';
@@ -94,6 +104,15 @@ export const SERVICES_TIMESHEET_MONTH_EVIDENCE_TYPE = 'services.timesheet_month'
 export const SERVICES_HEADCOUNT_MONTH_EVIDENCE_TYPE = 'services.headcount_month';
 export const SERVICES_BILLING_MONTH_EVIDENCE_TYPE = 'services.billing_month';
 export const SERVICES_AGEING_BAND_EVIDENCE_TYPE = 'services.ageing_band';
+/** Law firm (T-209): offices, the two-entity map, fees by client and originator, ageing, panel rates, partners, conflicts and trust reconciliations. */
+export const LAW_OFFICE_EVIDENCE_TYPE = 'law.office';
+export const LAW_ENTITY_ITEM_EVIDENCE_TYPE = 'law.entity_item';
+export const LAW_BILLING_MONTH_EVIDENCE_TYPE = 'law.billing_month';
+export const LAW_AGEING_BAND_EVIDENCE_TYPE = 'law.ageing_band';
+export const LAW_PANEL_RATE_EVIDENCE_TYPE = 'law.panel_rate';
+export const LAW_PARTNER_EVIDENCE_TYPE = 'law.partner';
+export const LAW_CONFLICT_HIT_EVIDENCE_TYPE = 'law.conflict_hit';
+export const LAW_TRUST_RECONCILIATION_EVIDENCE_TYPE = 'law.trust_reconciliation';
 /** Telecom and media (T-062, T-168): subscribers by month, subscriber movements, the rights register, counterparty revenue and capex by year. */
 export const TELECOM_SUBSCRIBERS_MONTH_EVIDENCE_TYPE = 'telecom.subscribers_month';
 export const TELECOM_SUBSCRIBER_MOVEMENT_EVIDENCE_TYPE = 'telecom.subscriber_movement';
@@ -118,6 +137,28 @@ export const DRIVER_TREND_SIGNAL = 'driver-trend';
 export const CONFIRMATION_FIGURE_EVIDENCE_TYPE = 'confirmation.figure';
 export const CONFIRMATION_INCONSISTENT_SIGNAL = 'inconsistent';
 export const CONFIRMATION_FOOTING_SIGNAL = 'footing-failed';
+/** Multifamily forensics over a property-management pull (T-201, ADR 0078 addendum). */
+const PM_PROPERTY_ADDED_LATE: DirectionRule = { signal: 'property-added-late', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' };
+const PM_LEASE_BACKDATING: DirectionRule = { signal: 'lease-backdating', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' };
+const PM_OCCUPIED_NO_PAYMENTS: DirectionRule = { signal: 'occupied-no-payments', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' };
+const PM_RENT_BUMP_CLUSTER: DirectionRule = { signal: 'rent-bump-cluster', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' };
+const PM_CONCESSION_MISMATCH: DirectionRule = {
+  signal: 'concession-mismatch',
+  findingDomain: 'FINANCIAL',
+  defaultDirection: 0,
+  channel: 'INFORMATIONAL',
+  rationale: 'Needs the signed lease files read against the system; until that reading exists the check is never drafted.',
+};
+const PM_FORENSIC_RULES: readonly DirectionRule[] = [
+  PM_PROPERTY_ADDED_LATE,
+  PM_LEASE_BACKDATING,
+  PM_OCCUPIED_NO_PAYMENTS,
+  PM_RENT_BUMP_CLUSTER,
+  PM_CONCESSION_MISMATCH,
+  // The system's rent roll against the T-12 and its occupancy against the five-year history (cross-checks).
+  { signal: 'rent-roll-vs-t12', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+  { signal: 'occupancy-vs-history', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+];
 const driverTrend = (findingDomain: DirectionRule['findingDomain']): DirectionRule => ({ signal: DRIVER_TREND_SIGNAL, findingDomain, defaultDirection: -1, channel: 'ASSUMPTION' });
 
 /**
@@ -216,6 +257,20 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
     },
     // Two independent systems by period: a mismatch beyond tolerance is a drag; agreement raises the figure to level 5, never the price.
     { signal: 'triangulation-mismatch', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    // Multifamily forensics over a property-management pull (T-201): drafts a person decides, never a conclusion of fraud.
+    ...PM_FORENSIC_RULES,
+  ],
+  [PM_PROPERTY_EVIDENCE]: [PM_PROPERTY_ADDED_LATE],
+  [PM_LEASE_EVIDENCE]: [PM_LEASE_BACKDATING, PM_RENT_BUMP_CLUSTER, PM_CONCESSION_MISMATCH],
+  [PM_LEDGER_ENTRY_EVIDENCE]: [PM_OCCUPIED_NO_PAYMENTS, { signal: 'triangulation-mismatch', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' }],
+  [PM_BANK_DEPOSIT_EVIDENCE]: [
+    {
+      signal: 'same-system-deposits',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'Deposits as the property-management system records them are the same system as its ledger; only an independent bank or books source can confirm rent collected.',
+    },
   ],
   [REPOSITORY_HEAD_EVIDENCE_TYPE]: [
     { signal: 'ghost-commit', findingDomain: 'CODE_PROVENANCE', defaultDirection: -1, channel: 'PRICED_TERM' },
@@ -574,6 +629,46 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
     { signal: 'owner-no-succession', findingDomain: 'PEOPLE', defaultDirection: -1, channel: 'PRICED_TERM' },
   ],
   [CLINICS_REFERRAL_MONTH_EVIDENCE_TYPE]: [{ signal: 'referral-concentration', findingDomain: 'COMMERCIAL', defaultDirection: -1, channel: 'ASSUMPTION' }],
+  // The dental variant (T-210): PPO economics and the patient base read across years (assumption drags a person
+  // carries forward or not), an associate carrying the practice with nothing retaining them, fee-schedule dependence,
+  // and each dentist's cover and board standing. Arithmetic and registers only, never a clinical or legal view.
+  [DENTAL_PRODUCTION_MONTH_EVIDENCE_TYPE]: [{ signal: 'associate-concentration', findingDomain: 'PEOPLE', defaultDirection: -1, channel: 'PRICED_TERM' }, driverTrend('PEOPLE')],
+  [DENTAL_COLLECTIONS_MONTH_EVIDENCE_TYPE]: [{ signal: 'fee-schedule-concentration', findingDomain: 'COMMERCIAL', defaultDirection: -1, channel: 'ASSUMPTION' }, driverTrend('FINANCIAL')],
+  [DENTAL_PATIENT_MONTH_EVIDENCE_TYPE]: [driverTrend('COMMERCIAL')],
+  [DENTAL_ASSOCIATE_EVIDENCE_TYPE]: [{ signal: 'associate-concentration', findingDomain: 'PEOPLE', defaultDirection: -1, channel: 'PRICED_TERM' }],
+  [DENTAL_COMPLIANCE_EVIDENCE_TYPE]: [
+    { signal: 'no-malpractice-cover', findingDomain: 'REGULATORY', defaultDirection: -1, channel: 'PRICED_TERM' },
+    { signal: 'board-action', findingDomain: 'REGULATORY', defaultDirection: -1, channel: 'PRICED_TERM' },
+    {
+      signal: 'compliance-record-missing',
+      findingDomain: 'REGULATORY',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A dentist with no certificate or board lookup on file is a gap to close, neither priced nor relied on.',
+    },
+  ],
+  // Two-entity structure (T-210): items and fees on the wrong side of the line the structure depends on, as counsel's
+  // regime register states it; a state with no regime, or no services agreement, is a gap. Never a legal conclusion.
+  [STRUCTURE_ITEM_EVIDENCE_TYPE]: [
+    { signal: 'across-the-line', findingDomain: 'LEGAL', defaultDirection: -1, channel: 'PRICED_TERM' },
+    { signal: 'fee-basis', findingDomain: 'LEGAL', defaultDirection: -1, channel: 'PRICED_TERM' },
+    {
+      signal: 'structure-gap',
+      findingDomain: 'REGULATORY',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A state with no regime on file, or no services agreement, is a gap to close with counsel, neither priced nor relied on.',
+    },
+  ],
+  [STRUCTURE_REGIME_EVIDENCE_TYPE]: [
+    {
+      signal: 'regime-read',
+      findingDomain: 'LEGAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'Counsel’s regime is the yardstick the structure is read against; it is cited by the structure findings, never a finding on its own.',
+    },
+  ],
   // Pharma and biotech (T-163, ADR 0053): consistency between the pipeline's claims and the filings, patent dates
   // against the hold, the agreements' payments against the seller's model. Never a view on efficacy or approvability.
   [PHARMA_PROGRAMME_EVIDENCE_TYPE]: [
@@ -720,6 +815,74 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
     },
   ],
   [SERVICES_AGEING_BAND_EVIDENCE_TYPE]: [{ signal: 'ageing-drift', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'PRICED_TERM' }],
+  // Law firm (T-209, ADR 0081): the two-entity structure, revenue quality, origination and retention, conflicts and
+  // compliance. Documents, rows and arithmetic only; never a legal conclusion on the structure or a covenant.
+  [LAW_ENTITY_ITEM_EVIDENCE_TYPE]: [
+    {
+      signal: 'structure-record',
+      findingDomain: 'LEGAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'Which side of the MSO line each item sits on, and each office\'s regime, is a record for counsel and the reviewer, not a defect.',
+    },
+    { signal: 'practice-on-mso-side', findingDomain: 'LEGAL', defaultDirection: -1, channel: 'PRICED_TERM' },
+    { signal: 'msa-fee-on-legal-fees', findingDomain: 'LEGAL', defaultDirection: -1, channel: 'PRICED_TERM' },
+    { signal: 'msa-terminable', findingDomain: 'LEGAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+  ],
+  [LAW_OFFICE_EVIDENCE_TYPE]: [
+    {
+      signal: 'structure-record',
+      findingDomain: 'LEGAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'The ownership regime each office\'s state sets is a record for counsel; leaks across the line are drafted on their own.',
+    },
+  ],
+  [LAW_BILLING_MONTH_EVIDENCE_TYPE]: [
+    { signal: 'realization-falling', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    driverTrend('FINANCIAL'),
+    {
+      signal: 'fee-mix',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'The hourly, contingency, flat and subscription split is a record for the scenarios; its risk read is stated, not priced.',
+    },
+    { signal: 'panel-concentration', findingDomain: 'COMMERCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'origination-concentration', findingDomain: 'PEOPLE', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'retention-rests-on-covenant', findingDomain: 'PEOPLE', defaultDirection: -1, channel: 'PRICED_TERM' },
+  ],
+  [LAW_AGEING_BAND_EVIDENCE_TYPE]: [{ signal: 'ageing-drift', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'PRICED_TERM' }],
+  [LAW_PANEL_RATE_EVIDENCE_TYPE]: [
+    { signal: 'panel-rate-cut', findingDomain: 'COMMERCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    {
+      signal: 'panel-rate-flat',
+      findingDomain: 'COMMERCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A carrier rate held flat is a watch item for the growth assumption; the reviewer decides whether to haircut it.',
+    },
+  ],
+  [LAW_PARTNER_EVIDENCE_TYPE]: [
+    {
+      signal: 'bar-record',
+      findingDomain: 'REGULATORY',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'Public discipline or an inactive status is put to the seller and counsel; it moves value only when they say it does.',
+    },
+    { signal: 'bar-suspended', findingDomain: 'REGULATORY', defaultDirection: -1, channel: 'PRICED_TERM' },
+  ],
+  [LAW_CONFLICT_HIT_EVIDENCE_TYPE]: [{ signal: 'unresolved-adverse-matter', findingDomain: 'LEGAL', defaultDirection: -1, channel: 'PRICED_TERM' }],
+  [LAW_TRUST_RECONCILIATION_EVIDENCE_TYPE]: [
+    {
+      signal: 'reconciliation-gap',
+      findingDomain: 'REGULATORY',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A trust reconciliation gap is a noted gap the seller closes before signing, not a clean pass and not a price; a shortfall it uncovers is priced on its own.',
+    },
+  ],
   // Telecom and media (T-062, T-168, ADR 0056): subscribers, churn and ARPU recomputed from the billing exports, agreement
   // end dates read against the expected closing, revenue by counterparty, content cost and capex against ARPU by year.
   // Documents, dates and arithmetic only; never a content or market judgment.
@@ -746,6 +909,14 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
   [MUSIC_ROYALTY_LINE_EVIDENCE_TYPE]: [driverTrend('FINANCIAL')],
   [ENERGY_PRODUCTION_EVIDENCE_TYPE]: [driverTrend('OPERATIONAL')],
   [DOCUMENT_FINDING_EVIDENCE_TYPE]: [
+    // A law firm's claims-made malpractice policy with no tail on file, or ending near the closing (T-209).
+    {
+      signal: 'malpractice-tail-missing',
+      findingDomain: 'REGULATORY',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'Tail coverage is bought or confirmed as a closing condition; its premium is a cost the reviewer adds if the seller will not.',
+    },
     // Compute credits or a committed rate ending inside the hold (T-199): a cost step-up the reviewer prices in the scenarios.
     { signal: 'compute-ending-in-hold', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
     // A product one manufacturer makes, with no second source described (T-163).
@@ -796,6 +967,10 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
 export const ADAPTER_EVIDENCE_TYPES = [
   LEDGER_COMPANY_EVIDENCE,
   LEDGER_TRANSACTION_EVIDENCE,
+  PM_PROPERTY_EVIDENCE,
+  PM_LEASE_EVIDENCE,
+  PM_LEDGER_ENTRY_EVIDENCE,
+  PM_BANK_DEPOSIT_EVIDENCE,
   LEDGER_HISTORY_EVIDENCE,
   CRM_ACCOUNT_EVIDENCE,
   CRM_DEAL_EVIDENCE,
@@ -857,6 +1032,14 @@ export const ADAPTER_EVIDENCE_TYPES = [
   TELECOM_AGREEMENT_EVIDENCE_TYPE,
   TELECOM_REVENUE_MONTH_EVIDENCE_TYPE,
   TELECOM_CAPEX_YEAR_EVIDENCE_TYPE,
+  LAW_OFFICE_EVIDENCE_TYPE,
+  LAW_ENTITY_ITEM_EVIDENCE_TYPE,
+  LAW_BILLING_MONTH_EVIDENCE_TYPE,
+  LAW_AGEING_BAND_EVIDENCE_TYPE,
+  LAW_PANEL_RATE_EVIDENCE_TYPE,
+  LAW_PARTNER_EVIDENCE_TYPE,
+  LAW_CONFLICT_HIT_EVIDENCE_TYPE,
+  LAW_TRUST_RECONCILIATION_EVIDENCE_TYPE,
 ] as const;
 
 /** The default direction for one signal, or null when the map does not know it. */

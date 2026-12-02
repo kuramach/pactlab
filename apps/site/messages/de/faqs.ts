@@ -5,6 +5,7 @@ export const faqs: Catalog['faqs'] = {
   acquirers: {
     audience: 'Käufer',
     title: 'KI-gestützte Due Diligence für Käufer: Fragen und Antworten',
+    metaTitle: 'KI-Due-Diligence für Käufer: FAQ',
     description: 'Wie KI-gestützte Due Diligence bei einer Software- oder SaaS-Übernahme funktioniert, was Pactlab prüft und wo weiterhin ein Mensch entscheidet.',
     items: [
       { q: 'Wie funktioniert KI-gestützte Due Diligence bei einer Softwareübernahme?', a: 'Pactlab liest die Evidenz direkt: den Abrechnungsexport, das Code-Repository und seine Historie, den Issue-Tracker und die Dokumente im Datenraum. Es baut den wiederkehrenden Umsatz aus Abrechnungsdaten neu auf, liest Verantwortlichkeiten und Lizenzrisiken aus dem Repository und extrahiert Vertragsbedingungen mit Belegen auf Seitenebene. Die KI entwirft aus dieser Evidenz Feststellungen; eine namentlich benannte prüfende Person akzeptiert, lehnt ab oder fordert Belege an. Berechnungen wie ARR, Retention und Bewertung sind deterministischer Code, keine Modellausgabe.' },
@@ -20,7 +21,8 @@ export const faqs: Catalog['faqs'] = {
   founders: {
     audience: 'Gründer',
     title: 'Vorbereitung auf die Prüfung durch Investoren: Fragen von Gründern',
-    description: 'Wie sich Gründer auf die VC-Due-Diligence vorbereiten, was Investoren in einer Seed-Runde prüfen und wie Venture Raise von Pactlab Ihnen hilft, es zuerst zu sehen.',
+    metaTitle: 'Vorbereitung auf Investoren: FAQ',
+    description: 'Wie sich Gründer auf die VC-Due-Diligence vorbereiten, was Investoren in einer Seed-Runde prüfen und wie Venture Raise hilft, es zuerst zu sehen.',
     items: [
       { q: 'Wie bereite ich mich auf die VC-Due-Diligence vor?', a: 'Prüfen Sie Ihre eigenen Aussagen an Ihren eigenen Unterlagen, bevor ein Investor es tut. Die üblichen Lücken sind ein ARR in der Präsentation, den die Abrechnung nicht stützt, ein Runway, der auf einer alten Burn Rate beruht, SAFEs, die sich in mehr vom Unternehmen umwandeln als erwartet, und Arbeit von Auftragnehmern ohne Übertragung des geistigen Eigentums. Venture Raise führt diese Prüfungen auf Ihrem Abrechnungsexport, Ihrer Cap Table, Ihren monatlichen Finanzzahlen und Dokumenten durch und zeigt jede Lücke mit ihrer Quelle.' },
       { q: 'Was prüfen Investoren in einer Seed-Runde?', a: 'Typischerweise: Umsatz und seine Qualität, Burn und Runway, die Cap Table und wie ausstehende SAFEs und Wandeldarlehen umgewandelt werden, das Eigentum am geistigen Eigentum, Vesting und steuerliche Wahlrechte der Gründer, wichtige Verträge und die Zusammensetzung des Boards nach der Runde. Die Bereitschafts-Checkliste von Pactlab zeigt, welche dieser Punkte Ihr Datenraum für einen Business Angel und für einen Venture-Fonds bereits beantwortet.' },
@@ -33,6 +35,7 @@ export const faqs: Catalog['faqs'] = {
   advisors: {
     audience: 'Deal-Berater',
     title: 'Pactlab für Deal-Berater: Fragen und Antworten',
+    metaTitle: 'Pactlab für Deal-Berater: FAQ',
     description: 'Wie M&A-Berater, Banker und Due-Diligence-Anbieter Pactlab nutzen, um ihre Arbeit zu belegen und jede Zahl nachvollziehbar zu halten.',
     items: [
       { q: 'Wie fügt sich Pactlab in den Due-Diligence-Prozess eines Beraters ein?', a: 'Pactlab ist der Arbeitsbereich, in dem Evidenz, Feststellungen und Bewertung verbunden bleiben. Sie laden den Abrechnungsexport, das Repository, den Issue-Tracker und die Dokumente des Mandanten oder des Zielunternehmens; Pactlab entwirft Feststellungen mit Belegen; Sie prüfen sie; akzeptierte Feststellungen fließen in Bewertungsszenarien und vorgeschlagene Deal-Konditionen.' },
@@ -41,6 +44,6 @@ export const faqs: Catalog['faqs'] = {
       { q: 'Welche Bewertungsmethoden stehen zur Verfügung?', a: 'ARR-Multiple und Discounted Cashflow für Software, dazu Paketmethoden, wo die Branche sie braucht: NOI und Cap Rate für Immobilien, kostenträgermix-bereinigtes EBITDA für Krankenhäuser und die Pre-Money-Bewertung der Runde für Gründer, die Kapital aufnehmen. Jedes Szenario speichert seine Annahmen als Version.' },
       { q: 'Können wir unsere eigenen Datenvorlagen nutzen?', a: 'Abrechnungsexporte gängiger Systeme werden per Spaltenzuordnung auf die Standardvorlage von Pactlab abgebildet, und jedes Branchenpaket veröffentlicht eine CSV-Vorlage für seine Auszüge, etwa eine Mieterliste oder einen Kreditbestand.' },
     ],
-    related: [{ label: 'So funktioniert es' }, { label: 'Pactlab im Vergleich mit Bewertungssoftware' }, { label: 'Vertrauen und Sicherheit (Englisch)' }],
+    related: [{ label: 'So funktioniert Pactlab' }, { label: 'Pactlab im Vergleich mit Bewertungssoftware' }, { label: 'Pactlab im Vergleich mit Datasite' }, { label: 'Sicherheit (Englisch)' }],
   },
 };

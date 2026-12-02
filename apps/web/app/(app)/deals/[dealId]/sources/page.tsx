@@ -1,15 +1,14 @@
-import type { SourcePlanResponse } from '@pactlab/contracts';
-import { Glossed, IconTile, Term, type Accent } from '@pactlab/ui';
+import type { Page, PrepInviteView, RinseSetView, SourcePlanResponse, VerifiedSourcesList } from '@pactlab/contracts';
+import { type Accent, Glossed, IconTile, Notice } from '@pactlab/ui';
 import { Factory, FileText, GitBranch, ListChecks, Receipt } from 'lucide-react';
-import { Badge, Button, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@pactlab/ui';
-import { COMPANY_TYPE_LABELS, IMPORT_TARGET_DEFINITIONS, type ImportTarget, formatNumber } from '@pactlab/domain';
+import { Badge, Button, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ProviderButton, type ProviderId } from '@pactlab/ui';
+import { COMPANY_TYPE_LABELS, IMPORT_TARGET_DEFINITIONS, type ImportTarget, formatNumber, packFor } from '@pactlab/domain';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getI18n } from '../../../../../lib/i18n/server';
 import type { I18n } from '../../../../../lib/i18n';
 import { apiGet, dealsApi } from '../../_lib/api';
 import { Slots } from '../../_lib/slots';
-import { EmptyMarkIcon } from '../../_lib/empty-marks';
 import { isUuidParam } from '../../_lib/filters';
 import { describeLookback } from '../../_lib/lookback';
 import { LookbackField } from './lookback-field';
@@ -17,7 +16,15 @@ import { setLookback } from './lookback-actions';
 import { setPackModules } from './module-actions';
 import { failureHint, HEALTH_TEXT, PROVIDER_LABELS, sourceHealth } from '../../_lib/sources';
 import { ApiState } from '../../_lib/states';
-import { keepParams, Pager, pagerLinks, readPage } from '../../../../_components/pager';
+import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../../../_components/pager';
+import { can, dealViewer } from '../../_lib/viewer';
+import { IntakePanel, type IntakeView } from '../documents/intake-panel';
+import { SourcesPanel, type SourcesView } from '../documents/sources-panel';
+import { PrepInvites } from '../documents/prep-invites';
+import { RinseImport } from '../documents/rinse-import';
+import { RinseSets } from '../documents/rinse-provenance';
+import { catalogIdOf, collectConnectors } from '../../_lib/connector-collect';
+import { ConnectorCatalog } from './connector-catalog';
 
 // Per-user data: never prerender.
 export const dynamic = 'force-dynamic';
@@ -27,7 +34,7 @@ const HEALTH_VARIANT = { synced: 'calculation', issues: 'draft', failed: 'danger
 const number = { format: (value: number | bigint) => formatNumber(value) };
 
 /** Connect screens for sources whose live API is available. */
-const API_ROUTES: Partial<Record<SourcePlanResponse['sources'][number]['kind'], string>> = { CODE: 'github' };
+const API_ROUTES: Partial<Record<SourcePlanResponse['sources'][number]['kind'], { route: string; provider: ProviderId }>> = { CODE: { route: 'github', provider: 'github' } };
 
 const SOURCE_LOOK = {
   BILLING: { icon: Receipt, accent: 'indigo' },
@@ -83,7 +90,7 @@ function SourcePlan({ plan, dealId, t }: { plan: SourcePlanResponse; dealId: str
   return (
     <section className="flex flex-col gap-3" aria-labelledby="source-plan">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="source-plan" className="text-lg font-semibold tracking-tight">
+        <h2 id="source-plan" className="text-section font-bold tracking-tight">
           {c.title}
         </h2>
         <span className="text-sm text-muted-foreground">
@@ -110,7 +117,7 @@ function SourcePlan({ plan, dealId, t }: { plan: SourcePlanResponse; dealId: str
                       </IconTile>
                       <div className="flex flex-col">
                         <span className="text-xs font-bold uppercase tracking-wide text-slate-text">{source.label}</span>
-                        <CardTitle className="text-base">{source.providerLabel}</CardTitle>
+                        <CardTitle>{source.providerLabel}</CardTitle>
                       </div>
                     </div>
                     <Badge variant={source.status === 'CONNECTED' ? 'calculation' : 'neutral'}>
@@ -137,14 +144,16 @@ function SourcePlan({ plan, dealId, t }: { plan: SourcePlanResponse; dealId: str
                   ) : null}
                   <div className="flex flex-wrap items-center gap-2">
                     {api?.availability === 'AVAILABLE' && API_ROUTES[source.kind] ? (
-                      <Link href={`/deals/${dealId}/sources/${API_ROUTES[source.kind]}`} className={buttonVariants({ size: 'sm' })}>
-                        <Slots text={c.connectApi} slots={{ provider: source.providerLabel, api: <Term term="API" /> }} />
-                      </Link>
-                    ) : (
-                      <Button size="sm" disabled title={c.nextApi}>
-                        <Slots text={c.connectApi} slots={{ provider: source.providerLabel, api: <Term term="API" /> }} />
-                      </Button>
-                    )}
+                      // The provider's own button (T-203, T-213b): it opens Pactlab's connect screen for that provider.
+                      <ProviderButton
+                        href={`/deals/${dealId}/sources/${API_ROUTES[source.kind]?.route}`}
+                        provider={API_ROUTES[source.kind]?.provider ?? 'github'}
+                        action="connect"
+                        size="sm"
+                        locale={t.locale}
+                        label={t.fill(c.connectApi, { provider: source.providerLabel, api: 'API' })}
+                      />
+                    ) : null}
                     {source.upload && upload?.availability === 'AVAILABLE' ? (
                       <Link
                         href={source.kind === 'INDUSTRY' ? '#industry-data' : source.upload.format === 'CSV' ? `/deals/${dealId}/sources/upload` : `/deals/${dealId}/documents`}
@@ -152,10 +161,6 @@ function SourcePlan({ plan, dealId, t }: { plan: SourcePlanResponse; dealId: str
                       >
                         {source.upload.label}
                       </Link>
-                    ) : source.upload ? (
-                      <Button size="sm" variant="outline" disabled title={c.nextUpload}>
-                        {source.upload.label}
-                      </Button>
                     ) : null}
                   </div>
                   {source.kind === 'BILLING' ? (
@@ -177,6 +182,8 @@ function SourcePlan({ plan, dealId, t }: { plan: SourcePlanResponse; dealId: str
                       <Glossed text={c.apiOnly} />
                     </p>
                   )}
+                  {/* Not built yet: said in words, never a button that does nothing (T-213a). */}
+                  {source.upload && upload?.availability !== 'AVAILABLE' ? <p className="text-xs text-muted-foreground">{t.fill(c.uploadComingSoon, { upload: source.upload.label })}</p> : null}
                   {api?.availability === 'NEXT' ? (
                     <p className="text-xs text-muted-foreground">
                       <Glossed text={t.fill(c.comingNext, { provider: source.providerLabel })} />
@@ -195,6 +202,9 @@ function SourcePlan({ plan, dealId, t }: { plan: SourcePlanResponse; dealId: str
 /**
  * Every source connected to a deal — billing exports, GitHub, Jira — with
  * mode, last sync and what it produced. Read-only; provenance first.
+ * Since T-213d (the UX review's item 7) every way evidence arrives sits here
+ * together: the sources to collect, the checklist of what this pact needs with
+ * the request to the seller, the data room, and Pactlab Rinse.
  */
 export default async function DealSourcesPage({
   params,
@@ -209,34 +219,69 @@ export default async function DealSourcesPage({
   const search = await searchParams;
   const { started, imported, created, unchanged, cancelled, replayed, checked } = search;
   const importsAt = readPage(search, 'imp');
+  const setsAt = readPage(search, 'sets');
+  const invitesAt = readPage(search, 'invites');
   // Which import finished: billing or a pack extract (the query carries the target).
   const importedLabel = imported && imported in IMPORT_TARGET_DEFINITIONS ? IMPORT_TARGET_DEFINITIONS[imported as ImportTarget].label : 'Billing export';
   if (!isUuidParam(dealId)) notFound();
-  const [sources, plan, synthetic, targets] = await Promise.all([
+  const deal = `/v1/deals/${encodeURIComponent(dealId)}`;
+  const [sources, plan, synthetic, targets, viewer, ai, intake, documentSources, rinseSets, verified] = await Promise.all([
     dealsApi.sources(dealId),
     dealsApi.sourcePlan(dealId),
     apiGet<{ allowed: boolean }>('/v1/synthetic-sources'),
     dealsApi.importTargets(dealId),
+    dealViewer(dealId),
+    apiGet<{ enabled: boolean }>('/v1/ai/status'),
+    apiGet<IntakeView>(`${deal}/intake`),
+    apiGet<SourcesView>(`${deal}/document-sources`),
+    apiGet<Page<RinseSetView>>(`${deal}/rinse-sets?${pageApiQuery(setsAt)}`),
+    apiGet<VerifiedSourcesList>(`${deal}/verified-sources`),
   ]);
+  // Prep invites for Pactlab Rinse preparers (T-178b): the pact's own side only.
+  const prepInvites = documentSources.kind === 'ok' && !documentSources.data.seller ? await apiGet<Page<PrepInviteView>>(`${deal}/rinse/prep-invites?${pageApiQuery(invitesAt)}`) : null;
+  const aiOn = ai.kind === 'ok' && ai.data.enabled;
+  const writer = can.draft(viewer.role);
+  const hasSeller = viewer.members.some((member) => member.role === 'TARGET_CONTRIBUTOR' && member.status === 'ACTIVE');
+  const docs = t.m.documents;
   const uploads = await dealsApi.uploads(dealId, importsAt.cursor);
   // Industry-pack extracts (ADR 0010); billing has its own card above.
   const packTargets = targets.kind === 'ok' ? targets.data.items.filter((item) => item.target !== 'BILLING_INVOICE_LINE') : [];
+  // Every connector Pactlab supports (T-213g): what is connected on this pact, and what is live in this environment.
+  const companyType = plan.kind === 'ok' ? plan.data.companyType : null;
+  const connectedHere = new Set<string>([
+    ...(sources.kind === 'ok' ? sources.data.items.map((source) => catalogIdOf(source.provider)) : []),
+    ...(documentSources.kind === 'ok' ? documentSources.data.items.map((source) => source.provider) : []),
+    ...(verified.kind === 'ok' ? verified.data.items.map((source) => catalogIdOf(source.provider)) : []),
+    ...(rinseSets.kind === 'ok' && rinseSets.data.items.length > 0 ? ['rinse'] : []),
+  ]);
+  const v = verified.kind === 'ok' ? verified.data : null;
+  const liveHere = new Set<string>([
+    ...(v?.liveConsent ? ['quickbooks'] : []),
+    ...(v?.xeroConsent ? ['xero'] : []),
+    ...(v?.netSuiteLiveConsent ? ['netsuite'] : []),
+    ...(v?.hubSpotLiveConsent ? ['hubspot'] : []),
+    ...(v?.salesforceLiveConsent ? ['salesforce'] : []),
+    ...(v?.bankLink ? ['plaid'] : []),
+    ...(plan.kind === 'ok' && plan.data.sources.some((source) => source.kind === 'CODE' && source.methods.some((method) => method.method === 'API' && method.availability === 'AVAILABLE')) ? ['github'] : []),
+    ...(documentSources.kind === 'ok' ? (documentSources.data.providers ?? []).map((provider) => provider.provider) : []),
+  ]);
+  const collect = collectConnectors({ dealId, industry: companyType ? packFor(companyType).slug : null, connected: connectedHere, switches: { buildiumLive: v?.buildiumLive ?? false }, liveHere });
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">{c.title}</h2>
+        <h2 className="text-section font-bold tracking-tight">{c.title}</h2>
         <p className="text-sm text-muted-foreground">{c.description}</p>
       </div>
 
       {started ? (
-        <p role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+        <Notice tone="success">
           {c.started}
-        </p>
+        </Notice>
       ) : null}
 
       {imported ? (
-        <p role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+        <Notice tone="success">
           {replayed ? (
             <>{t.fill(c.replayed, { label: importedLabel })}</>
           ) : (
@@ -269,7 +314,7 @@ export default async function DealSourcesPage({
               )}
             </>
           )}
-        </p>
+        </Notice>
       ) : null}
       {cancelled ? (
         <p role="status" className="rounded-md border border-border bg-muted px-3 py-2 text-sm">
@@ -278,6 +323,51 @@ export default async function DealSourcesPage({
       ) : null}
 
       {plan.kind === 'ok' ? <SourcePlan plan={plan.data} dealId={dealId} t={t} /> : null}
+
+      {intake.kind === 'ok' ? (
+        <Card>
+          <CardContent className="pt-6">
+            <IntakePanel copy={docs.intake} dealId={dealId} intake={intake.data} writer={writer} aiOn={aiOn} hasSeller={hasSeller} part="checklist" />
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {documentSources.kind === 'ok' ? (
+        <Card id="data-room">
+          <CardHeader>
+            <CardTitle>{documentSources.data.seller ? docs.page.driveFolders : docs.page.dataRoom}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <SourcesPanel clock={t.clock} copy={docs.sourcesPanel} folderCopy={docs.folder} dealId={dealId} sources={documentSources.data} aiOn={aiOn} justConnected={typeof search['source'] === 'string' ? search['source'] : null} />
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {documentSources.kind === 'ok' && (writer || documentSources.data.seller) ? (
+        <Card id="rinse">
+          <CardHeader>
+            <CardTitle>{docs.page.rinseTitle}</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-6">
+            {rinseSets.kind === 'ok' ? (
+              <div className="flex flex-col gap-2">
+                <RinseSets dealId={dealId} sets={rinseSets.data.items} t={t} />
+                <Pager label={docs.page.rinsedPages} base={`/deals/${dealId}/sources`} links={pagerLinks({ ...rinseSets.data, itemCount: rinseSets.data.items.length }, setsAt, keepParams(search), 'sets')} />
+              </div>
+            ) : (
+              <ApiState result={rinseSets} />
+            )}
+            <RinseImport dealId={dealId} seller={documentSources.data.seller ?? false} copy={docs.rinseImport} panelCopy={docs.sourcesPanel} fileDrop={t.m.common.fileDrop} />
+            {writer && prepInvites?.kind === 'ok' ? (
+              <div className="flex flex-col gap-2 border-t border-border pt-4">
+                <h3 className="text-sm font-semibold">{docs.page.preparers}</h3>
+                <PrepInvites dealId={dealId} invites={prepInvites.data.items} copy={docs.prep} />
+                <Pager label={docs.page.prepPages} base={`/deals/${dealId}/sources`} links={pagerLinks({ ...prepInvites.data, itemCount: prepInvites.data.items.length }, invitesAt, keepParams(search), 'invites')} />
+              </div>
+            ) : null}
+          </CardContent>
+        </Card>
+      ) : null}
       {plan.kind === 'ok' ? <Modules plan={plan.data} dealId={dealId} t={t} /> : null}
 
       {packTargets.length > 0 ? (
@@ -303,6 +393,8 @@ export default async function DealSourcesPage({
           </CardContent>
         </Card>
       ) : null}
+
+      <ConnectorCatalog view={collect} industry={companyType ? t.m.common.companyTypes[companyType] : null} t={t} />
 
       <p className="text-sm text-muted-foreground">
         <Slots
@@ -332,12 +424,12 @@ export default async function DealSourcesPage({
         </p>
       ) : null}
 
-      <h2 className="text-lg font-semibold tracking-tight">{c.connectedTitle}</h2>
+      <h2 className="text-section font-bold tracking-tight">{c.connectedTitle}</h2>
 
       {sources.kind !== 'ok' ? (
         <ApiState result={sources} />
       ) : sources.data.items.length === 0 ? (
-        <EmptyState icon={<EmptyMarkIcon name="sources" />} title={c.emptyTitle} description={c.emptyDescription} />
+        <EmptyState title={c.emptyTitle} description={c.emptyDescription} />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {sources.data.items.map((source) => {
@@ -351,7 +443,7 @@ export default async function DealSourcesPage({
                       <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         <Glossed text={PROVIDER_LABELS[source.provider] ?? source.provider} />
                       </span>
-                      <CardTitle className="text-base">{source.displayName}</CardTitle>
+                      <CardTitle>{source.displayName}</CardTitle>
                     </div>
                     <Badge variant={HEALTH_VARIANT[health]}>{HEALTH_TEXT[health]}</Badge>
                   </div>
@@ -430,14 +522,14 @@ export default async function DealSourcesPage({
       )}
 
       <section aria-labelledby="imports" className="flex flex-col gap-3">
-        <h2 id="imports" className="text-lg font-semibold tracking-tight">
+        <h2 id="imports" className="text-section font-bold tracking-tight">
           {c.importsTitle}
         </h2>
         <p className="text-sm text-muted-foreground">{c.importsDescription}</p>
         {uploads.kind !== 'ok' ? (
           <ApiState result={uploads} />
         ) : uploads.data.items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{c.noFiles}</p>
+          <EmptyState title={c.noFiles} description={c.noFilesDescription} />
         ) : (
           <div className="rounded-md border border-border">
             <ul className="divide-y divide-border text-sm">

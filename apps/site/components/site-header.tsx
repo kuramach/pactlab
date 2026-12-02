@@ -15,8 +15,22 @@ const isActive = (pathname: string, href: string) => pathname === href || pathna
 
 /** A menu entry: an icon, or (industries) a miniature of the pack's editorial art (T-143). */
 export type MenuItem = { href: string; label: string; detail: string; icon: Parameters<typeof Icon>[0]['name']; image?: string };
-/** The Product, Industries and About menus, keyed by the section's English path, already in the page's language. */
-export type Menus = Readonly<Record<string, { title: string; items: readonly MenuItem[] }>>;
+/**
+ * The Product, Industries and Resources menus, keyed by the section's English path, already in the page's language.
+ * `hub: false` marks a menu with no page of its own (Resources): no "All …" link, and on phones its links are listed.
+ */
+export type Menus = Readonly<Record<string, { title: string; items: readonly MenuItem[]; hub?: boolean }>>;
+
+/** Book a demo (T-214g): the form page, in the page's language; null when the site has no way to take the request. */
+export type DemoAction = { readonly href: string; readonly label: string } | null;
+
+function DemoLink({ demo, className }: { demo: DemoAction; className: string }) {
+  return demo ? (
+    <Link href={demo.href} className={className}>
+      {demo.label}
+    </Link>
+  ) : null;
+}
 
 /** <details> menu that closes on outside click, Escape and navigation. */
 function useDisclosure() {
@@ -74,22 +88,23 @@ function MegaMenu({ href, active, menus, locale, allOf, pad }: { href: string; a
             </Link>
           ))}
         </div>
-        <Link href={localeHref(locale, href)} className="mt-2 block rounded-xl bg-mist px-3 py-2 text-sm font-semibold text-indigo-ink hover:underline">
-          {fill(allOf, { section: menu.title })}
-        </Link>
+        {menu.hub === false ? null : (
+          <Link href={localeHref(locale, href)} className="mt-2 block rounded-xl bg-mist px-3 py-2 text-sm font-semibold text-indigo-ink hover:underline">
+            {fill(allOf, { section: menu.title })}
+          </Link>
+        )}
       </div>
     </details>
   );
 }
 
 /**
- * Announcement bar, then a sticky header: logo, name and tagline top left;
- * Product and Industries menus; log in, sign up and talk to us on the right.
+ * Announcement bar, then a sticky header (T-214 item 1): logo, name and tagline top left; five sections (Product,
+ * Industries and Resources open menus); the language, Log in and one Book a demo button on the right.
  */
 export function SiteHeader({
   loginUrl,
-  signUpUrl,
-  contactHref,
+  demo,
   locale,
   words,
   nav,
@@ -99,8 +114,7 @@ export function SiteHeader({
   languages,
 }: {
   loginUrl: string | null;
-  signUpUrl: string | null;
-  contactHref: string | null;
+  demo: DemoAction;
   locale: Locale;
   words: Messages['shell'];
   nav: readonly { readonly href: string; readonly label: string }[];
@@ -121,7 +135,7 @@ export function SiteHeader({
       <div className="bg-indigo text-navy">
         <p className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 px-6 py-2 text-center text-sm font-semibold">
           {announcement.text}
-          <Link href={href(announcement.link.href)} className="underline underline-offset-4 hover:no-underline">
+          <Link href={href(announcement.link.href)} className="inline-flex min-h-6 items-center underline underline-offset-4 hover:no-underline">
             {announcement.link.label} →
           </Link>
         </p>
@@ -155,16 +169,7 @@ export function SiteHeader({
                 {words.logIn}
               </a>
             ) : null}
-            {signUpUrl ? (
-              <a href={signUpUrl} className="whitespace-nowrap rounded-lg border border-navy/20 px-4 py-2 text-sm font-bold text-navy hover:border-navy">
-                {words.signUp}
-              </a>
-            ) : null}
-            {contactHref ? (
-              <a href={contactHref} className="whitespace-nowrap rounded-lg bg-navy px-4 py-2 text-sm font-bold text-white hover:bg-indigo hover:text-navy">
-                {words.talkToUs}
-              </a>
-            ) : null}
+            <DemoLink demo={demo} className="whitespace-nowrap rounded-lg bg-navy px-4 py-2 text-sm font-bold text-white hover:bg-indigo hover:text-navy" />
           </div>
           <div className="flex items-center gap-2 xl:hidden">
             <LanguageSwitcher locale={locale} languages={languages} label={words.language} />
@@ -172,27 +177,30 @@ export function SiteHeader({
               <summary aria-label={words.menu} className="flex cursor-pointer list-none items-center rounded-lg border border-navy/20 p-2">
                 <Menu aria-hidden className="h-5 w-5" />
               </summary>
-              <div className="absolute right-0 mt-2 flex w-64 flex-col rounded-xl border border-navy/10 bg-white p-2 shadow-xl">
-                {nav.map((item) => (
-                  <Link key={item.href} href={href(item.href)} className="rounded-md px-3 py-2 text-sm font-semibold">
-                    {item.label}
-                  </Link>
-                ))}
+              <div className="absolute right-0 mt-2 flex max-h-[80vh] w-64 flex-col overflow-y-auto rounded-xl border border-navy/10 bg-white p-2 shadow-xl">
+                {nav.map((item) =>
+                  menus[item.href]?.hub === false ? (
+                    // A menu with no page (Resources): its links, under its name.
+                    <div key={item.href} className="mt-1 flex flex-col border-t border-navy/10 pt-1">
+                      <p className="px-3 pb-1 pt-2 text-xs font-bold uppercase tracking-widest text-slate-text">{item.label}</p>
+                      {menus[item.href]?.items.map((link) => (
+                        <Link key={link.href} href={href(link.href)} className="rounded-md px-3 py-2 text-sm font-semibold">
+                          {link.label}
+                        </Link>
+                      ))}
+                    </div>
+                  ) : (
+                    <Link key={item.href} href={href(item.href)} className="rounded-md px-3 py-2 text-sm font-semibold">
+                      {item.label}
+                    </Link>
+                  ),
+                )}
                 {loginUrl ? (
-                  <a href={loginUrl} className="rounded-md px-3 py-2 text-sm font-semibold">
+                  <a href={loginUrl} className="mt-1 rounded-md border-t border-navy/10 px-3 py-2 text-sm font-semibold">
                     {words.logIn}
                   </a>
                 ) : null}
-                {signUpUrl ? (
-                  <a href={signUpUrl} className="rounded-md px-3 py-2 text-sm font-semibold">
-                    {words.signUp}
-                  </a>
-                ) : null}
-                {contactHref ? (
-                  <a href={contactHref} className="mt-1 rounded-lg bg-navy px-3 py-2 text-center text-sm font-bold text-white">
-                    {words.talkToUs}
-                  </a>
-                ) : null}
+                <DemoLink demo={demo} className="mt-1 rounded-lg bg-navy px-3 py-2 text-center text-sm font-bold text-white" />
               </div>
             </details>
           </div>

@@ -87,6 +87,7 @@ import type { VerifiedSourceDependencies } from './verified-sources/verified-sou
 import { BillingModule } from './billing/billing.module';
 import { ResellersModule } from './resellers/resellers.module';
 import { LeadsModule } from './leads/leads.module';
+import { DemoRequestsModule } from './demo-requests/demo-requests.module';
 import { PactPricingModule } from './pact-pricing/pact-pricing.module';
 import { FixtureBillingProvider, FixturePayoutProvider, type BillingProvider, type PayoutProvider, type LineChannel, type SlackApp, type TeamsBot, type TelegramBot, type WebPushSender, type WhatsAppSender } from '@pactlab/connectors';
 import type { ExamBank } from '@pactlab/domain';
@@ -145,7 +146,7 @@ export interface AppDependencies {
    */
   emailLogin?: { tokenSecret: string; emailSender?: EmailSender; webauthn?: WebAuthnRelyingParty };
   /** Verified sources (T-200): the pseudonym key secret when email login is not mounted, and a test clock. */
-  verifiedSources?: { keySecret?: string; now?: () => Date; live?: VerifiedSourceDependencies['live']; netSuite?: VerifiedSourceDependencies['netSuite']; hubSpot?: VerifiedSourceDependencies['hubSpot']; salesforce?: VerifiedSourceDependencies['salesforce']; plaid?: VerifiedSourceDependencies['plaid'] };
+  verifiedSources?: { keySecret?: string; now?: () => Date; live?: VerifiedSourceDependencies['live']; netSuite?: VerifiedSourceDependencies['netSuite']; hubSpot?: VerifiedSourceDependencies['hubSpot']; salesforce?: VerifiedSourceDependencies['salesforce']; plaid?: VerifiedSourceDependencies['plaid']; buildium?: VerifiedSourceDependencies['buildium']; xero?: VerifiedSourceDependencies['xero'] };
   /** SES delivery events (T-109): the SNS topic's verifier; absent, the endpoint refuses every message. */
   emailEvents?: { verifier: SnsVerifier | null };
   /**
@@ -231,6 +232,8 @@ export interface AppDependencies {
    * nothing is sent (tests that run the sweep directly pass `scheduled: false`).
    */
   marketing?: { capture: boolean; postalAddress: string | null; siteOrigin: string; apiOrigin?: string; scheduled: boolean; intervalMs?: number };
+  /** The website's Book a demo form (T-214g): where Pactlab is told. Omitted: the support team's address (supportChat). */
+  demoRequests?: { teamEmail: string | null };
 }
 
 /** The passkey relying party for a web origin: its host, unless configured otherwise. */
@@ -441,8 +444,8 @@ export class AppModule {
         // Seller pre-sale structuring readiness (T-122): the seller's party only; its evidence is stored apart from the document library.
         StructuringModule.register({ objectStore: deps.documents?.objectStore ?? new UnavailableObjectStore(), scanner: deps.documents?.malwareScanner ?? new UnavailableMalwareScanner() }),
         // Verified source extraction (T-200): seller-granted server-to-server pulls, forensics, staged disclosure,
-        // the clean team and independent confirmations (T-200h, sent with Pactlab's own email), the bank feed (T-200d) and live CRM consent (T-200l).
-        VerifiedSourcesModule.register({ store: deps.documents?.objectStore ?? new UnavailableObjectStore(), keySecret: deps.verifiedSources?.keySecret ?? deps.emailLogin?.tokenSecret ?? LOCAL_DISCLOSURE_KEY, ...(deps.verifiedSources?.now ? { now: deps.verifiedSources.now } : {}), live: deps.verifiedSources?.live ?? null, netSuite: deps.verifiedSources?.netSuite ?? null, hubSpot: deps.verifiedSources?.hubSpot ?? null, salesforce: deps.verifiedSources?.salesforce ?? null, plaid: deps.verifiedSources?.plaid ?? null, email: deps.emailLogin?.emailSender ? { sender: deps.emailLogin.emailSender, webOrigin } : null }),
+        // the clean team and independent confirmations (T-200h, sent with Pactlab's own email), the bank feed (T-200d), Buildium (T-201), live CRM consent (T-200l) and live Xero consent (T-200j).
+        VerifiedSourcesModule.register({ store: deps.documents?.objectStore ?? new UnavailableObjectStore(), keySecret: deps.verifiedSources?.keySecret ?? deps.emailLogin?.tokenSecret ?? LOCAL_DISCLOSURE_KEY, ...(deps.verifiedSources?.now ? { now: deps.verifiedSources.now } : {}), live: deps.verifiedSources?.live ?? null, netSuite: deps.verifiedSources?.netSuite ?? null, hubSpot: deps.verifiedSources?.hubSpot ?? null, salesforce: deps.verifiedSources?.salesforce ?? null, plaid: deps.verifiedSources?.plaid ?? null, xero: deps.verifiedSources?.xero ?? null, buildium: deps.verifiedSources?.buildium ?? null, email: deps.emailLogin?.emailSender ? { sender: deps.emailLogin.emailSender, webOrigin } : null }),
         BrandModule.register({ store: deps.documents?.objectStore ?? new UnavailableObjectStore(), fetcher: deps.webFetcher ?? new HttpsWebFetcher() }),
         FeatureCardsModule,
         SupportChatModule.register({
@@ -506,6 +509,13 @@ export class AppModule {
           postalAddress: deps.marketing?.postalAddress ?? null,
           scheduled: deps.marketing?.scheduled ?? false,
           intervalMs: deps.marketing?.intervalMs ?? 600_000,
+        }),
+        // Book a demo (T-214g): the website's form, always on; the team is emailed and the console lists every request.
+        DemoRequestsModule.register({
+          emailSender: deps.emailLogin?.emailSender ?? null,
+          teamEmail: deps.demoRequests?.teamEmail ?? deps.supportChat?.teamEmail ?? null,
+          hashSecret: deps.emailLogin?.tokenSecret ?? randomBytes(32).toString('hex'),
+          appOrigin: webOrigin,
         }),
         EmailEventsModule.register({ verifier: deps.emailEvents?.verifier ?? null, fetcher: deps.webFetcher ?? new HttpsWebFetcher(), hashSecret: deps.emailLogin?.tokenSecret ?? randomBytes(32).toString('hex') }),
         ...(tokens && deps.emailLogin

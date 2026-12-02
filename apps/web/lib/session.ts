@@ -78,6 +78,10 @@ export type SessionContext =
       organization: MeOrganization | null;
       /** On another organization's pacts by invitation, not a member (ADR 0014). */
       guest: boolean;
+      /** A guest's own organization (the one they signed up with), shown as theirs in the shell (T-213a); null for a member. */
+      homeOrganizationName: string | null;
+      /** A guest's host: the organization whose pact they were invited to; null for a member. */
+      hostOrganizationName: string | null;
       /** The Pactlab team: shows the admin console link. Visibility only; the API enforces it. */
       operator: boolean;
       permissions: ReadonlySet<Permission>;
@@ -118,6 +122,9 @@ export const getSessionContext = cache(async (): Promise<SessionContext> => {
         : (me.data.organizations.find((org) => org.id === nativeOrganization) ?? null);
   const guest = !member && me.kind === 'ok' && !session ? guestOrganization(me.data, nativeOrganization) : null;
   const organization = member ?? guest;
+  // A guest's own organization is the one they belong to; the host's name is never shown as theirs (T-213a).
+  const host = guest && me.kind === 'ok' ? ((me.data.guestPacts ?? []).find((entry) => entry.organizationId === nativeOrganization)?.organizationName ?? null) : null;
+  const home = guest && me.kind === 'ok' ? (me.data.organizations[0]?.name ?? null) : null;
   return {
     kind: 'signed-in',
     displayName:
@@ -128,6 +135,8 @@ export const getSessionContext = cache(async (): Promise<SessionContext> => {
     locale: me.kind === 'ok' ? (me.data.user.locale ?? null) : null,
     organization,
     guest: guest !== null,
+    homeOrganizationName: home,
+    hostOrganizationName: host,
     operator: me.kind === 'ok' && me.data.user.platformOperator === true,
     demo: me.kind === 'ok' && me.data.demo === true,
     permissions: new Set(organization?.permissions ?? []),
@@ -141,3 +150,6 @@ export const getSessionContext = cache(async (): Promise<SessionContext> => {
 export async function getSessionPermissions(): Promise<ReadonlySet<Permission>> {
   return (await getSessionContext()).permissions;
 }
+
+
+export { shownOrganization } from './shown-organization';

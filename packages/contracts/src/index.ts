@@ -36,5 +36,7 @@ export * from './confirmation';
 export * from './seller';
 export * from './structuring';
 export * from './leads';
+export * from './demo-requests';
 export * from './agent-evidence';
 export * from './verified-sources';
+export * from './connections-overview';

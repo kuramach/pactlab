@@ -1,16 +1,16 @@
 /** Start a Pact (T-172d): the five-step wizard. */
 export const pactWizard = {
   home: 'Home',
-  myDeals: 'My deals',
+  myDeals: 'My pacts',
   title: 'Start a Pact',
-  description: 'Every Pact is a deal. Tell us who is buying and who is selling; Pactlab works out the deal type and switches on the sources worth collecting.',
+  description: 'Every Pact is a pact. Tell us who is buying and who is selling; Pactlab works out the deal type and switches on the sources worth collecting.',
   steps: 'Steps',
   stepTitles: { pact: 'Name the Pact', buyer: 'Buying entity', seller: 'Selling entity', asking: 'Asking price', review: 'Review and start' },
   stepDescriptions: {
     pact: 'A working name your team will recognise — most teams use a code name.',
     buyer: 'Who is acquiring? Usually your organization or a fund or portfolio company it manages.',
     seller: 'Who is being acquired? Its type decides which sources Pactlab switches on.',
-    asking: 'The seller’s price. Every Sextant scenario is tested against it, and revisions are kept.',
+    asking: 'The seller’s price. Every valuation scenario is tested against it, and revisions are kept.',
     review: 'Check the details. The deal type is fixed when the Pact starts.',
   },
   optional: 'Optional.',
@@ -19,7 +19,7 @@ export const pactWizard = {
   pactName: 'Pact name',
   pactNamePlaceholder: 'Project Harbor',
   role: {
-    title: 'Who are you in this deal?',
+    title: 'Who are you in this pact?',
     buying: 'We are buying',
     buyingDetail: 'diligence on a target we want to acquire or invest in.',
     selling: 'We are selling (or raising)',
@@ -27,7 +27,7 @@ export const pactWizard = {
   },
   persona: {
     title: 'Deal-making style',
-    description: 'How Sextant prices what diligence finds for this pact. Never shown to the seller; you can re-evaluate under another style at any time.',
+    description: 'How Valuation (Sextant) prices what diligence finds for this pact. Never shown to the seller; you can re-evaluate under another style at any time.',
   },
   party: {
     name: 'Legal or trading name',
@@ -42,7 +42,6 @@ export const pactWizard = {
     website: 'Website',
     kind: 'What kind of company is it?',
     preview: 'Preview',
-    fullPack: 'Full pack',
     packPlanned: 'Pack planned',
     modules: 'Optional module',
     aiPlatform: 'AI platform',
@@ -50,7 +49,7 @@ export const pactWizard = {
   },
   asking: {
     known: 'We have an asking price',
-    knownDetail: 'Pactlab tests it against the evidence and every Sextant scenario.',
+    knownDetail: 'Pactlab tests it against the evidence and every valuation scenario.',
     unknown: 'Not known yet',
     unknownDetail: 'Add it later from the Valuation tab when the seller names a price.',
     price: 'Asking price',
@@ -84,6 +83,6 @@ export const pactWizard = {
   },
   back: 'Back',
   next: 'Next',
-  start: 'Start Pact',
+  start: 'Start a Pact',
   starting: 'Starting…',
 };

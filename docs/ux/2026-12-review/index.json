@@ -1,0 +1,2383 @@
+{
+  "capturedWith": "apps/e2e/ux-review (T-213)",
+  "viewports": {
+    "desktop": {
+      "width": 1440,
+      "height": 900
+    },
+    "phone": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  "screens": [
+    {
+      "role": "signed-out",
+      "screen": "login",
+      "title": "login",
+      "url": "/login",
+      "files": [
+        "signed-out/login.desktop.light.jpg",
+        "signed-out/login.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "signed-out",
+      "screen": "login-re-auth",
+      "title": "login re-auth",
+      "url": "/login?reauth=1",
+      "files": [
+        "signed-out/login-re-auth.desktop.light.jpg",
+        "signed-out/login-re-auth.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "signed-out",
+      "screen": "signup",
+      "title": "signup",
+      "url": "/signup",
+      "files": [
+        "signed-out/signup.desktop.light.jpg",
+        "signed-out/signup.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "signed-out",
+      "screen": "invite-expired-or-unknown",
+      "title": "invite expired or unknown",
+      "url": "/invite/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "files": [
+        "signed-out/invite-expired-or-unknown.desktop.light.jpg",
+        "signed-out/invite-expired-or-unknown.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "signed-out",
+      "screen": "listing-not-found",
+      "title": "listing not found",
+      "url": "/listings/pl-unknown000",
+      "files": [
+        "signed-out/listing-not-found.desktop.light.jpg",
+        "signed-out/listing-not-found.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "signed-out",
+      "screen": "demo-link-unknown",
+      "title": "demo link unknown",
+      "url": "/demo/ended",
+      "files": [
+        "signed-out/demo-link-unknown.desktop.light.jpg",
+        "signed-out/demo-link-unknown.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "signed-out",
+      "screen": "help-assistant",
+      "title": "help assistant",
+      "url": "/assistant",
+      "files": [
+        "signed-out/help-assistant.desktop.light.jpg",
+        "signed-out/help-assistant.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "signed-out",
+      "screen": "page-not-found",
+      "title": "page not found",
+      "url": "/no-such-page",
+      "files": [
+        "signed-out/page-not-found.desktop.light.jpg",
+        "signed-out/page-not-found.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "signed-out",
+      "screen": "login-code-step",
+      "title": "login code step",
+      "url": "/login?returnTo=%2F&step=code",
+      "files": [
+        "signed-out/login-code-step.desktop.light.jpg",
+        "signed-out/login-code-step.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "home",
+      "title": "home",
+      "url": "/",
+      "files": [
+        "deal-lead/home.desktop.light.jpg",
+        "deal-lead/home.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "my-pacts",
+      "title": "my pacts",
+      "url": "/deals",
+      "files": [
+        "deal-lead/my-pacts.desktop.light.jpg",
+        "deal-lead/my-pacts.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "start-a-pact-step-1",
+      "title": "start a pact step 1",
+      "url": "/pacts/new",
+      "files": [
+        "deal-lead/start-a-pact-step-1.desktop.light.jpg",
+        "deal-lead/start-a-pact-step-1.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "comparables",
+      "title": "comparables",
+      "url": "/comparables",
+      "files": [
+        "deal-lead/comparables.desktop.light.jpg",
+        "deal-lead/comparables.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "reports",
+      "title": "reports",
+      "url": "/reports",
+      "files": [
+        "deal-lead/reports.desktop.light.jpg",
+        "deal-lead/reports.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "audit",
+      "title": "audit",
+      "url": "/audit",
+      "files": [
+        "deal-lead/audit.desktop.light.jpg",
+        "deal-lead/audit.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "notifications",
+      "title": "notifications",
+      "url": "/notifications",
+      "files": [
+        "deal-lead/notifications.desktop.light.jpg",
+        "deal-lead/notifications.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "settings",
+      "title": "settings",
+      "url": "/settings",
+      "files": [
+        "deal-lead/settings.desktop.light.jpg",
+        "deal-lead/settings.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "settings-profile",
+      "title": "settings profile",
+      "url": "/settings/profile",
+      "files": [
+        "deal-lead/settings-profile.desktop.light.jpg",
+        "deal-lead/settings-profile.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "settings-notifications",
+      "title": "settings notifications",
+      "url": "/settings/notifications",
+      "files": [
+        "deal-lead/settings-notifications.desktop.light.jpg",
+        "deal-lead/settings-notifications.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "settings-controls",
+      "title": "settings controls",
+      "url": "/settings/controls",
+      "files": [
+        "deal-lead/settings-controls.desktop.light.jpg",
+        "deal-lead/settings-controls.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "settings-deal-criticals",
+      "title": "settings deal criticals",
+      "url": "/settings/criticals",
+      "files": [
+        "deal-lead/settings-deal-criticals.desktop.light.jpg",
+        "deal-lead/settings-deal-criticals.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "settings-document-sources",
+      "title": "settings document sources",
+      "url": "/settings/document-sources",
+      "files": [
+        "deal-lead/settings-document-sources.desktop.light.jpg",
+        "deal-lead/settings-document-sources.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "settings-verified-sources",
+      "title": "settings verified sources",
+      "url": "/settings/verified-sources",
+      "files": [
+        "deal-lead/settings-verified-sources.desktop.light.jpg",
+        "deal-lead/settings-verified-sources.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "settings-bug-reports",
+      "title": "settings bug reports",
+      "url": "/settings/bug-reports",
+      "files": [
+        "deal-lead/settings-bug-reports.desktop.light.jpg",
+        "deal-lead/settings-bug-reports.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "settings-feature-requests",
+      "title": "settings feature requests",
+      "url": "/settings/feature-requests",
+      "files": [
+        "deal-lead/settings-feature-requests.desktop.light.jpg",
+        "deal-lead/settings-feature-requests.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "developers-api",
+      "title": "developers api",
+      "url": "/developers/api",
+      "files": [
+        "deal-lead/developers-api.desktop.light.jpg",
+        "deal-lead/developers-api.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "developers-mcp",
+      "title": "developers mcp",
+      "url": "/developers/mcp",
+      "files": [
+        "deal-lead/developers-mcp.desktop.light.jpg",
+        "deal-lead/developers-mcp.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "partner-portal",
+      "title": "partner portal",
+      "url": "/reseller",
+      "files": [
+        "deal-lead/partner-portal.desktop.light.jpg",
+        "deal-lead/partner-portal.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "design-system",
+      "title": "design system",
+      "url": "/design-system",
+      "files": [
+        "deal-lead/design-system.desktop.light.jpg",
+        "deal-lead/design-system.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "pact-not-found",
+      "title": "pact not found",
+      "url": "/deals/82fa22bd-1443-48b5-840e-cf680362763c",
+      "files": [
+        "deal-lead/pact-not-found.desktop.light.jpg",
+        "deal-lead/pact-not-found.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "start-a-pact-step-2-buyer",
+      "title": "start a pact step 2 buyer",
+      "url": "/pacts/new",
+      "files": [
+        "deal-lead/start-a-pact-step-2-buyer.desktop.light.jpg",
+        "deal-lead/start-a-pact-step-2-buyer.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "start-a-pact-step-3-seller",
+      "title": "start a pact step 3 seller",
+      "url": "/pacts/new",
+      "files": [
+        "deal-lead/start-a-pact-step-3-seller.desktop.light.jpg",
+        "deal-lead/start-a-pact-step-3-seller.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-overview",
+      "title": "seed pact overview",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003",
+      "files": [
+        "deal-lead/seed-pact-overview.desktop.light.jpg",
+        "deal-lead/seed-pact-overview.desktop.dark.jpg",
+        "deal-lead/seed-pact-overview.phone.light.jpg",
+        "deal-lead/seed-pact-overview.phone.dark.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": false,
+        "phone": false
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-documents",
+      "title": "seed pact documents",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/documents",
+      "files": [
+        "deal-lead/seed-pact-documents.desktop.light.jpg",
+        "deal-lead/seed-pact-documents.desktop.dark.jpg",
+        "deal-lead/seed-pact-documents.phone.light.jpg",
+        "deal-lead/seed-pact-documents.phone.dark.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": false,
+        "phone": false
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-valuation",
+      "title": "seed pact valuation",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/valuation",
+      "files": [
+        "deal-lead/seed-pact-valuation.desktop.light.jpg",
+        "deal-lead/seed-pact-valuation.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-ic",
+      "title": "seed pact ic",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/ic",
+      "files": [
+        "deal-lead/seed-pact-ic.desktop.light.jpg",
+        "deal-lead/seed-pact-ic.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-screening",
+      "title": "seed pact screening",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/screening",
+      "files": [
+        "deal-lead/seed-pact-screening.desktop.light.jpg",
+        "deal-lead/seed-pact-screening.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-team",
+      "title": "seed pact team",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/team",
+      "files": [
+        "deal-lead/seed-pact-team.desktop.light.jpg",
+        "deal-lead/seed-pact-team.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-findings",
+      "title": "seed pact findings",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/findings",
+      "files": [
+        "deal-lead/seed-pact-findings.desktop.light.jpg",
+        "deal-lead/seed-pact-findings.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-sources",
+      "title": "seed pact sources",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/sources",
+      "files": [
+        "deal-lead/seed-pact-sources.desktop.light.jpg",
+        "deal-lead/seed-pact-sources.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-evidence",
+      "title": "seed pact evidence",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/evidence",
+      "files": [
+        "deal-lead/seed-pact-evidence.desktop.light.jpg",
+        "deal-lead/seed-pact-evidence.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-finances",
+      "title": "seed pact finances",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/finances",
+      "files": [
+        "deal-lead/seed-pact-finances.desktop.light.jpg",
+        "deal-lead/seed-pact-finances.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-qoe",
+      "title": "seed pact qoe",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/qoe",
+      "files": [
+        "deal-lead/seed-pact-qoe.desktop.light.jpg",
+        "deal-lead/seed-pact-qoe.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-engineering",
+      "title": "seed pact engineering",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/engineering",
+      "files": [
+        "deal-lead/seed-pact-engineering.desktop.light.jpg",
+        "deal-lead/seed-pact-engineering.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-regulatory",
+      "title": "seed pact regulatory",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/regulatory",
+      "files": [
+        "deal-lead/seed-pact-regulatory.desktop.light.jpg",
+        "deal-lead/seed-pact-regulatory.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-claims",
+      "title": "seed pact claims",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/claims",
+      "files": [
+        "deal-lead/seed-pact-claims.desktop.light.jpg",
+        "deal-lead/seed-pact-claims.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-criticals",
+      "title": "seed pact criticals",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/criticals",
+      "files": [
+        "deal-lead/seed-pact-criticals.desktop.light.jpg",
+        "deal-lead/seed-pact-criticals.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-foresight",
+      "title": "seed pact foresight",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/foresight",
+      "files": [
+        "deal-lead/seed-pact-foresight.desktop.light.jpg",
+        "deal-lead/seed-pact-foresight.desktop.dark.jpg",
+        "deal-lead/seed-pact-foresight.phone.light.jpg",
+        "deal-lead/seed-pact-foresight.phone.dark.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": false,
+        "phone": false
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-terms",
+      "title": "seed pact terms",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/terms",
+      "files": [
+        "deal-lead/seed-pact-terms.desktop.light.jpg",
+        "deal-lead/seed-pact-terms.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-loi",
+      "title": "seed pact loi",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/loi",
+      "files": [
+        "deal-lead/seed-pact-loi.desktop.light.jpg",
+        "deal-lead/seed-pact-loi.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-financing",
+      "title": "seed pact financing",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/financing",
+      "files": [
+        "deal-lead/seed-pact-financing.desktop.light.jpg",
+        "deal-lead/seed-pact-financing.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-confirmation",
+      "title": "seed pact confirmation",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/confirmation",
+      "files": [
+        "deal-lead/seed-pact-confirmation.desktop.light.jpg",
+        "deal-lead/seed-pact-confirmation.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-closing",
+      "title": "seed pact closing",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/closing",
+      "files": [
+        "deal-lead/seed-pact-closing.desktop.light.jpg",
+        "deal-lead/seed-pact-closing.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "seed-pact-post-close",
+      "title": "seed pact post-close",
+      "url": "/deals/01900000-0000-7000-8000-00000000c003/post-close",
+      "files": [
+        "deal-lead/seed-pact-post-close.desktop.light.jpg",
+        "deal-lead/seed-pact-post-close.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "new-pact-first-landing",
+      "title": "new pact first landing",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/sources?started=1",
+      "files": [
+        "deal-lead/new-pact-first-landing.desktop.light.jpg",
+        "deal-lead/new-pact-first-landing.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-overview",
+      "title": "empty saas pact overview",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad",
+      "files": [
+        "deal-lead/empty-saas-pact-overview.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-overview.desktop.dark.jpg",
+        "deal-lead/empty-saas-pact-overview.phone.light.jpg",
+        "deal-lead/empty-saas-pact-overview.phone.dark.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": false,
+        "phone": false
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-documents",
+      "title": "empty saas pact documents",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/documents",
+      "files": [
+        "deal-lead/empty-saas-pact-documents.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-documents.desktop.dark.jpg",
+        "deal-lead/empty-saas-pact-documents.phone.light.jpg",
+        "deal-lead/empty-saas-pact-documents.phone.dark.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": false,
+        "phone": false
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-valuation",
+      "title": "empty saas pact valuation",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/valuation",
+      "files": [
+        "deal-lead/empty-saas-pact-valuation.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-valuation.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-ic",
+      "title": "empty saas pact ic",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/ic",
+      "files": [
+        "deal-lead/empty-saas-pact-ic.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-ic.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-screening",
+      "title": "empty saas pact screening",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/screening",
+      "files": [
+        "deal-lead/empty-saas-pact-screening.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-screening.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-team",
+      "title": "empty saas pact team",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/team",
+      "files": [
+        "deal-lead/empty-saas-pact-team.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-team.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-findings",
+      "title": "empty saas pact findings",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/findings",
+      "files": [
+        "deal-lead/empty-saas-pact-findings.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-findings.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-sources",
+      "title": "empty saas pact sources",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/sources",
+      "files": [
+        "deal-lead/empty-saas-pact-sources.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-sources.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-evidence",
+      "title": "empty saas pact evidence",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/evidence",
+      "files": [
+        "deal-lead/empty-saas-pact-evidence.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-evidence.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-finances",
+      "title": "empty saas pact finances",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/finances",
+      "files": [
+        "deal-lead/empty-saas-pact-finances.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-finances.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-qoe",
+      "title": "empty saas pact qoe",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/qoe",
+      "files": [
+        "deal-lead/empty-saas-pact-qoe.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-qoe.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-engineering",
+      "title": "empty saas pact engineering",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/engineering",
+      "files": [
+        "deal-lead/empty-saas-pact-engineering.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-engineering.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-regulatory",
+      "title": "empty saas pact regulatory",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/regulatory",
+      "files": [
+        "deal-lead/empty-saas-pact-regulatory.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-regulatory.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-claims",
+      "title": "empty saas pact claims",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/claims",
+      "files": [
+        "deal-lead/empty-saas-pact-claims.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-claims.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-criticals",
+      "title": "empty saas pact criticals",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/criticals",
+      "files": [
+        "deal-lead/empty-saas-pact-criticals.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-criticals.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-foresight",
+      "title": "empty saas pact foresight",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/foresight",
+      "files": [
+        "deal-lead/empty-saas-pact-foresight.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-foresight.desktop.dark.jpg",
+        "deal-lead/empty-saas-pact-foresight.phone.light.jpg",
+        "deal-lead/empty-saas-pact-foresight.phone.dark.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": false,
+        "phone": false
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-terms",
+      "title": "empty saas pact terms",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/terms",
+      "files": [
+        "deal-lead/empty-saas-pact-terms.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-terms.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-loi",
+      "title": "empty saas pact loi",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/loi",
+      "files": [
+        "deal-lead/empty-saas-pact-loi.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-loi.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-financing",
+      "title": "empty saas pact financing",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/financing",
+      "files": [
+        "deal-lead/empty-saas-pact-financing.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-financing.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-confirmation",
+      "title": "empty saas pact confirmation",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/confirmation",
+      "files": [
+        "deal-lead/empty-saas-pact-confirmation.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-confirmation.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-closing",
+      "title": "empty saas pact closing",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/closing",
+      "files": [
+        "deal-lead/empty-saas-pact-closing.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-closing.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "empty-saas-pact-post-close",
+      "title": "empty saas pact post-close",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/post-close",
+      "files": [
+        "deal-lead/empty-saas-pact-post-close.desktop.light.jpg",
+        "deal-lead/empty-saas-pact-post-close.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "signed-out",
+      "screen": "invitation-sam-seller",
+      "title": "invitation Sam Seller",
+      "url": "/invite/wsfmH2cxuGCKAZwIvQrCLTesuzgZpV_Ds8G3ey8aYxo",
+      "files": [
+        "signed-out/invitation-sam-seller.desktop.light.jpg",
+        "signed-out/invitation-sam-seller.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "home",
+      "title": "home",
+      "url": "/",
+      "files": [
+        "seller-guest/home.desktop.light.jpg",
+        "seller-guest/home.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "my-pacts",
+      "title": "my pacts",
+      "url": "/deals",
+      "files": [
+        "seller-guest/my-pacts.desktop.light.jpg",
+        "seller-guest/my-pacts.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "pact-overview",
+      "title": "pact overview",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad",
+      "files": [
+        "seller-guest/pact-overview.desktop.light.jpg",
+        "seller-guest/pact-overview.desktop.dark.jpg",
+        "seller-guest/pact-overview.phone.light.jpg",
+        "seller-guest/pact-overview.phone.dark.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": false,
+        "phone": false
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "pact-documents",
+      "title": "pact documents",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/documents",
+      "files": [
+        "seller-guest/pact-documents.desktop.light.jpg",
+        "seller-guest/pact-documents.desktop.dark.jpg",
+        "seller-guest/pact-documents.phone.light.jpg",
+        "seller-guest/pact-documents.phone.dark.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": false,
+        "phone": false
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "pact-valuation",
+      "title": "pact valuation",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/valuation",
+      "files": [
+        "seller-guest/pact-valuation.desktop.light.jpg",
+        "seller-guest/pact-valuation.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "pact-ic",
+      "title": "pact ic",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/ic",
+      "files": [
+        "seller-guest/pact-ic.desktop.light.jpg",
+        "seller-guest/pact-ic.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "pact-screening",
+      "title": "pact screening",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/screening",
+      "files": [
+        "seller-guest/pact-screening.desktop.light.jpg",
+        "seller-guest/pact-screening.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "pact-team",
+      "title": "pact team",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/team",
+      "files": [
+        "seller-guest/pact-team.desktop.light.jpg",
+        "seller-guest/pact-team.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "pact-findings",
+      "title": "pact findings",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/findings",
+      "files": [
+        "seller-guest/pact-findings.desktop.light.jpg",
+        "seller-guest/pact-findings.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "pact-sources",
+      "title": "pact sources",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/sources",
+      "files": [
+        "seller-guest/pact-sources.desktop.light.jpg",
+        "seller-guest/pact-sources.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "pact-evidence",
+      "title": "pact evidence",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/evidence",
+      "files": [
+        "seller-guest/pact-evidence.desktop.light.jpg",
+        "seller-guest/pact-evidence.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "pact-finances",
+      "title": "pact finances",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/finances",
+      "files": [
+        "seller-guest/pact-finances.desktop.light.jpg",
+        "seller-guest/pact-finances.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "pact-engineering",
+      "title": "pact engineering",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/engineering",
+      "files": [
+        "seller-guest/pact-engineering.desktop.light.jpg",
+        "seller-guest/pact-engineering.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "pact-regulatory",
+      "title": "pact regulatory",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/regulatory",
+      "files": [
+        "seller-guest/pact-regulatory.desktop.light.jpg",
+        "seller-guest/pact-regulatory.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "pact-claims",
+      "title": "pact claims",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/claims",
+      "files": [
+        "seller-guest/pact-claims.desktop.light.jpg",
+        "seller-guest/pact-claims.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "pact-foresight",
+      "title": "pact foresight",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/foresight",
+      "files": [
+        "seller-guest/pact-foresight.desktop.light.jpg",
+        "seller-guest/pact-foresight.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "pact-terms",
+      "title": "pact terms",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/terms",
+      "files": [
+        "seller-guest/pact-terms.desktop.light.jpg",
+        "seller-guest/pact-terms.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "pact-loi",
+      "title": "pact loi",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/loi",
+      "files": [
+        "seller-guest/pact-loi.desktop.light.jpg",
+        "seller-guest/pact-loi.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "pact-financing",
+      "title": "pact financing",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/financing",
+      "files": [
+        "seller-guest/pact-financing.desktop.light.jpg",
+        "seller-guest/pact-financing.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "pact-structuring",
+      "title": "pact structuring",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/structuring",
+      "files": [
+        "seller-guest/pact-structuring.desktop.light.jpg",
+        "seller-guest/pact-structuring.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "pact-closing",
+      "title": "pact closing",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/closing",
+      "files": [
+        "seller-guest/pact-closing.desktop.light.jpg",
+        "seller-guest/pact-closing.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "pact-post-close",
+      "title": "pact post-close",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/post-close",
+      "files": [
+        "seller-guest/pact-post-close.desktop.light.jpg",
+        "seller-guest/pact-post-close.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-guest",
+      "screen": "valuation-refused",
+      "title": "valuation refused",
+      "url": "/deals/01a23070-4bee-7dc0-9917-4711e3678dad/valuation",
+      "files": [
+        "seller-guest/valuation-refused.desktop.light.jpg",
+        "seller-guest/valuation-refused.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-led-seller",
+      "screen": "sale-overview",
+      "title": "sale overview",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce",
+      "files": [
+        "seller-led-seller/sale-overview.desktop.light.jpg",
+        "seller-led-seller/sale-overview.desktop.dark.jpg",
+        "seller-led-seller/sale-overview.phone.light.jpg",
+        "seller-led-seller/sale-overview.phone.dark.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": false,
+        "phone": false
+      }
+    },
+    {
+      "role": "seller-led-seller",
+      "screen": "sale-documents",
+      "title": "sale documents",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/documents",
+      "files": [
+        "seller-led-seller/sale-documents.desktop.light.jpg",
+        "seller-led-seller/sale-documents.desktop.dark.jpg",
+        "seller-led-seller/sale-documents.phone.light.jpg",
+        "seller-led-seller/sale-documents.phone.dark.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": false,
+        "phone": false
+      }
+    },
+    {
+      "role": "seller-led-seller",
+      "screen": "sale-valuation",
+      "title": "sale valuation",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/valuation",
+      "files": [
+        "seller-led-seller/sale-valuation.desktop.light.jpg",
+        "seller-led-seller/sale-valuation.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-led-seller",
+      "screen": "sale-financing",
+      "title": "sale financing",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/financing",
+      "files": [
+        "seller-led-seller/sale-financing.desktop.light.jpg",
+        "seller-led-seller/sale-financing.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-led-seller",
+      "screen": "sale-bidders",
+      "title": "sale bidders",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/bidders",
+      "files": [
+        "seller-led-seller/sale-bidders.desktop.light.jpg",
+        "seller-led-seller/sale-bidders.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-led-seller",
+      "screen": "sale-listing",
+      "title": "sale listing",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/listing",
+      "files": [
+        "seller-led-seller/sale-listing.desktop.light.jpg",
+        "seller-led-seller/sale-listing.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-led-seller",
+      "screen": "sale-screening",
+      "title": "sale screening",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/screening",
+      "files": [
+        "seller-led-seller/sale-screening.desktop.light.jpg",
+        "seller-led-seller/sale-screening.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-led-seller",
+      "screen": "sale-team",
+      "title": "sale team",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/team",
+      "files": [
+        "seller-led-seller/sale-team.desktop.light.jpg",
+        "seller-led-seller/sale-team.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-led-seller",
+      "screen": "sale-findings",
+      "title": "sale findings",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/findings",
+      "files": [
+        "seller-led-seller/sale-findings.desktop.light.jpg",
+        "seller-led-seller/sale-findings.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-led-seller",
+      "screen": "sale-sources",
+      "title": "sale sources",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/sources",
+      "files": [
+        "seller-led-seller/sale-sources.desktop.light.jpg",
+        "seller-led-seller/sale-sources.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-led-seller",
+      "screen": "sale-evidence",
+      "title": "sale evidence",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/evidence",
+      "files": [
+        "seller-led-seller/sale-evidence.desktop.light.jpg",
+        "seller-led-seller/sale-evidence.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-led-seller",
+      "screen": "sale-finances",
+      "title": "sale finances",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/finances",
+      "files": [
+        "seller-led-seller/sale-finances.desktop.light.jpg",
+        "seller-led-seller/sale-finances.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-led-seller",
+      "screen": "sale-qoe",
+      "title": "sale qoe",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/qoe",
+      "files": [
+        "seller-led-seller/sale-qoe.desktop.light.jpg",
+        "seller-led-seller/sale-qoe.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-led-seller",
+      "screen": "sale-engineering",
+      "title": "sale engineering",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/engineering",
+      "files": [
+        "seller-led-seller/sale-engineering.desktop.light.jpg",
+        "seller-led-seller/sale-engineering.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-led-seller",
+      "screen": "sale-regulatory",
+      "title": "sale regulatory",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/regulatory",
+      "files": [
+        "seller-led-seller/sale-regulatory.desktop.light.jpg",
+        "seller-led-seller/sale-regulatory.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-led-seller",
+      "screen": "sale-claims",
+      "title": "sale claims",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/claims",
+      "files": [
+        "seller-led-seller/sale-claims.desktop.light.jpg",
+        "seller-led-seller/sale-claims.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-led-seller",
+      "screen": "sale-foresight",
+      "title": "sale foresight",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/foresight",
+      "files": [
+        "seller-led-seller/sale-foresight.desktop.light.jpg",
+        "seller-led-seller/sale-foresight.desktop.dark.jpg",
+        "seller-led-seller/sale-foresight.phone.light.jpg",
+        "seller-led-seller/sale-foresight.phone.dark.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": false,
+        "phone": false
+      }
+    },
+    {
+      "role": "seller-led-seller",
+      "screen": "sale-seller",
+      "title": "sale seller",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/seller",
+      "files": [
+        "seller-led-seller/sale-seller.desktop.light.jpg",
+        "seller-led-seller/sale-seller.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-led-seller",
+      "screen": "sale-structuring",
+      "title": "sale structuring",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/structuring",
+      "files": [
+        "seller-led-seller/sale-structuring.desktop.light.jpg",
+        "seller-led-seller/sale-structuring.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "seller-led-seller",
+      "screen": "sale-post-close",
+      "title": "sale post-close",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/post-close",
+      "files": [
+        "seller-led-seller/sale-post-close.desktop.light.jpg",
+        "seller-led-seller/sale-post-close.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "signed-out",
+      "screen": "invitation-blair-bidder",
+      "title": "invitation Blair Bidder",
+      "url": "/invite/CE5waYb3bG7y_L1jeun_VPGxpbBhDcddInR9fKhLfn0",
+      "files": [
+        "signed-out/invitation-blair-bidder.desktop.light.jpg",
+        "signed-out/invitation-blair-bidder.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "bidder",
+      "screen": "bid-before-nda",
+      "title": "bid before NDA",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/bid",
+      "files": [
+        "bidder/bid-before-nda.desktop.light.jpg",
+        "bidder/bid-before-nda.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "bidder",
+      "screen": "bid-after-nda",
+      "title": "bid after NDA",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/bid?outcome=ok-nda",
+      "files": [
+        "bidder/bid-after-nda.desktop.light.jpg",
+        "bidder/bid-after-nda.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "bidder",
+      "screen": "home",
+      "title": "home",
+      "url": "/",
+      "files": [
+        "bidder/home.desktop.light.jpg",
+        "bidder/home.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "bidder",
+      "screen": "sellers-side-refused",
+      "title": "sellers side refused",
+      "url": "/deals/01a23071-06b4-7da8-8500-f2990e13ebce/bidders",
+      "files": [
+        "bidder/sellers-side-refused.desktop.light.jpg",
+        "bidder/sellers-side-refused.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "reviewer",
+      "screen": "home",
+      "title": "home",
+      "url": "/",
+      "files": [
+        "reviewer/home.desktop.light.jpg",
+        "reviewer/home.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "reviewer",
+      "screen": "my-pacts",
+      "title": "my pacts",
+      "url": "/deals",
+      "files": [
+        "reviewer/my-pacts.desktop.light.jpg",
+        "reviewer/my-pacts.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "reviewer",
+      "screen": "hotel-pact-findings",
+      "title": "hotel pact findings",
+      "url": "/deals/01a23070-8ad1-779a-aa15-3a8d08deeb01/findings",
+      "files": [
+        "reviewer/hotel-pact-findings.desktop.light.jpg",
+        "reviewer/hotel-pact-findings.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "operator",
+      "screen": "console-approvals",
+      "title": "console approvals",
+      "url": "/admin?tab=approvals",
+      "files": [
+        "operator/console-approvals.desktop.light.jpg",
+        "operator/console-approvals.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "operator",
+      "screen": "console-organizations",
+      "title": "console organizations",
+      "url": "/admin?tab=organizations",
+      "files": [
+        "operator/console-organizations.desktop.light.jpg",
+        "operator/console-organizations.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "operator",
+      "screen": "console-users",
+      "title": "console users",
+      "url": "/admin?tab=users",
+      "files": [
+        "operator/console-users.desktop.light.jpg",
+        "operator/console-users.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "operator",
+      "screen": "console-health",
+      "title": "console health",
+      "url": "/admin?tab=health",
+      "files": [
+        "operator/console-health.desktop.light.jpg",
+        "operator/console-health.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "operator",
+      "screen": "console-audit",
+      "title": "console audit",
+      "url": "/admin?tab=audit",
+      "files": [
+        "operator/console-audit.desktop.light.jpg",
+        "operator/console-audit.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "operator",
+      "screen": "console-bugs",
+      "title": "console bugs",
+      "url": "/admin?tab=bugs",
+      "files": [
+        "operator/console-bugs.desktop.light.jpg",
+        "operator/console-bugs.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "operator",
+      "screen": "console-requests",
+      "title": "console requests",
+      "url": "/admin?tab=requests",
+      "files": [
+        "operator/console-requests.desktop.light.jpg",
+        "operator/console-requests.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "operator",
+      "screen": "console-resellers",
+      "title": "console resellers",
+      "url": "/admin?tab=resellers",
+      "files": [
+        "operator/console-resellers.desktop.light.jpg",
+        "operator/console-resellers.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "operator",
+      "screen": "console-leads",
+      "title": "console leads",
+      "url": "/admin?tab=leads",
+      "files": [
+        "operator/console-leads.desktop.light.jpg",
+        "operator/console-leads.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "operator",
+      "screen": "console-promo",
+      "title": "console promo",
+      "url": "/admin?tab=promo",
+      "files": [
+        "operator/console-promo.desktop.light.jpg",
+        "operator/console-promo.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "operator",
+      "screen": "console-pricing",
+      "title": "console pricing",
+      "url": "/admin?tab=pricing",
+      "files": [
+        "operator/console-pricing.desktop.light.jpg",
+        "operator/console-pricing.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "operator",
+      "screen": "console-demos",
+      "title": "console demos",
+      "url": "/admin?tab=demos",
+      "files": [
+        "operator/console-demos.desktop.light.jpg",
+        "operator/console-demos.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "operator",
+      "screen": "console-cost",
+      "title": "console cost",
+      "url": "/admin?tab=cost",
+      "files": [
+        "operator/console-cost.desktop.light.jpg",
+        "operator/console-cost.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "operator",
+      "screen": "console-models",
+      "title": "console models",
+      "url": "/admin?tab=models",
+      "files": [
+        "operator/console-models.desktop.light.jpg",
+        "operator/console-models.desktop.dark.jpg",
+        "operator/console-models.phone.light.jpg",
+        "operator/console-models.phone.dark.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": false,
+        "phone": false
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-overview",
+      "title": "hotel pact overview",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d",
+      "files": [
+        "deal-lead/hotel-pact-overview.desktop.light.jpg",
+        "deal-lead/hotel-pact-overview.desktop.dark.jpg",
+        "deal-lead/hotel-pact-overview.phone.light.jpg",
+        "deal-lead/hotel-pact-overview.phone.dark.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": false,
+        "phone": false
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-documents",
+      "title": "hotel pact documents",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/documents",
+      "files": [
+        "deal-lead/hotel-pact-documents.desktop.light.jpg",
+        "deal-lead/hotel-pact-documents.desktop.dark.jpg",
+        "deal-lead/hotel-pact-documents.phone.light.jpg",
+        "deal-lead/hotel-pact-documents.phone.dark.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": false,
+        "phone": false
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-valuation",
+      "title": "hotel pact valuation",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/valuation",
+      "files": [
+        "deal-lead/hotel-pact-valuation.desktop.light.jpg",
+        "deal-lead/hotel-pact-valuation.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-ic",
+      "title": "hotel pact ic",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/ic",
+      "files": [
+        "deal-lead/hotel-pact-ic.desktop.light.jpg",
+        "deal-lead/hotel-pact-ic.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-screening",
+      "title": "hotel pact screening",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/screening",
+      "files": [
+        "deal-lead/hotel-pact-screening.desktop.light.jpg",
+        "deal-lead/hotel-pact-screening.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-team",
+      "title": "hotel pact team",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/team",
+      "files": [
+        "deal-lead/hotel-pact-team.desktop.light.jpg",
+        "deal-lead/hotel-pact-team.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-findings",
+      "title": "hotel pact findings",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/findings",
+      "files": [
+        "deal-lead/hotel-pact-findings.desktop.light.jpg",
+        "deal-lead/hotel-pact-findings.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-sources",
+      "title": "hotel pact sources",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/sources",
+      "files": [
+        "deal-lead/hotel-pact-sources.desktop.light.jpg",
+        "deal-lead/hotel-pact-sources.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-evidence",
+      "title": "hotel pact evidence",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/evidence",
+      "files": [
+        "deal-lead/hotel-pact-evidence.desktop.light.jpg",
+        "deal-lead/hotel-pact-evidence.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-finances",
+      "title": "hotel pact finances",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/finances",
+      "files": [
+        "deal-lead/hotel-pact-finances.desktop.light.jpg",
+        "deal-lead/hotel-pact-finances.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-qoe",
+      "title": "hotel pact qoe",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/qoe",
+      "files": [
+        "deal-lead/hotel-pact-qoe.desktop.light.jpg",
+        "deal-lead/hotel-pact-qoe.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-regulatory",
+      "title": "hotel pact regulatory",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/regulatory",
+      "files": [
+        "deal-lead/hotel-pact-regulatory.desktop.light.jpg",
+        "deal-lead/hotel-pact-regulatory.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-claims",
+      "title": "hotel pact claims",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/claims",
+      "files": [
+        "deal-lead/hotel-pact-claims.desktop.light.jpg",
+        "deal-lead/hotel-pact-claims.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-criticals",
+      "title": "hotel pact criticals",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/criticals",
+      "files": [
+        "deal-lead/hotel-pact-criticals.desktop.light.jpg",
+        "deal-lead/hotel-pact-criticals.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-foresight",
+      "title": "hotel pact foresight",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/foresight",
+      "files": [
+        "deal-lead/hotel-pact-foresight.desktop.light.jpg",
+        "deal-lead/hotel-pact-foresight.desktop.dark.jpg",
+        "deal-lead/hotel-pact-foresight.phone.light.jpg",
+        "deal-lead/hotel-pact-foresight.phone.dark.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": false,
+        "phone": false
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-terms",
+      "title": "hotel pact terms",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/terms",
+      "files": [
+        "deal-lead/hotel-pact-terms.desktop.light.jpg",
+        "deal-lead/hotel-pact-terms.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-loi",
+      "title": "hotel pact loi",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/loi",
+      "files": [
+        "deal-lead/hotel-pact-loi.desktop.light.jpg",
+        "deal-lead/hotel-pact-loi.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-financing",
+      "title": "hotel pact financing",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/financing",
+      "files": [
+        "deal-lead/hotel-pact-financing.desktop.light.jpg",
+        "deal-lead/hotel-pact-financing.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-confirmation",
+      "title": "hotel pact confirmation",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/confirmation",
+      "files": [
+        "deal-lead/hotel-pact-confirmation.desktop.light.jpg",
+        "deal-lead/hotel-pact-confirmation.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-closing",
+      "title": "hotel pact closing",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/closing",
+      "files": [
+        "deal-lead/hotel-pact-closing.desktop.light.jpg",
+        "deal-lead/hotel-pact-closing.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-post-close",
+      "title": "hotel pact post-close",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/post-close",
+      "files": [
+        "deal-lead/hotel-pact-post-close.desktop.light.jpg",
+        "deal-lead/hotel-pact-post-close.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-finding-detail",
+      "title": "hotel pact finding detail",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/findings/01a23072-f2ed-7f30-a00e-b16b82054283",
+      "files": [
+        "deal-lead/hotel-pact-finding-detail.desktop.light.jpg",
+        "deal-lead/hotel-pact-finding-detail.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "deal-lead",
+      "screen": "hotel-pact-import-upload-step",
+      "title": "hotel pact import upload step",
+      "url": "/deals/01a23072-efb8-7144-9c97-13ba1f1b4b5d/sources",
+      "files": [
+        "deal-lead/hotel-pact-import-upload-step.desktop.light.jpg",
+        "deal-lead/hotel-pact-import-upload-step.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    },
+    {
+      "role": "rinse",
+      "screen": "first-open-signed-out",
+      "title": "first open signed out",
+      "url": "/",
+      "files": [
+        "rinse/first-open-signed-out.desktop.light.jpg",
+        "rinse/first-open-signed-out.phone.light.jpg"
+      ],
+      "darkSameAsLight": {
+        "desktop": true,
+        "phone": true
+      }
+    }
+  ]
+}

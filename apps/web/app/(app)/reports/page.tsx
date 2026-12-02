@@ -1,5 +1,5 @@
 import type { DealSummary, Page, ReportVersionView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, PageHeader } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, Notice, PageHeader } from '@pactlab/ui';
 import { Download, FileText } from 'lucide-react';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../_components/pager';
 import { Pending } from '../../_components/pending';
@@ -12,7 +12,6 @@ import { generatePactReport, generateReport } from './actions';
 export const dynamic = 'force-dynamic';
 
 const STATUS_VARIANT: Record<ReportVersionView['status'], 'calculation' | 'draft' | 'danger' | 'neutral'> = { GENERATING: 'draft', READY: 'calculation', FAILED: 'danger', PURGED: 'neutral' };
-const at = (iso: string) => `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
 /** The file format named on the download link: a format, not copy. */
 const PDF = 'PDF';
 
@@ -44,15 +43,15 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       ) : null}
       {/* T-125: a failed version says what happened and offers the way forward, not only a red badge. */}
       {items[0]?.status === 'FAILED' ? (
-        <p role="alert" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+        <Notice tone="warning">
           {c.failed}
-        </p>
+        </Notice>
       ) : null}
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.executive}</CardTitle>
+            <CardTitle>{c.executive}</CardTitle>
             <CardDescription>{c.executiveDescription}</CardDescription>
           </CardHeader>
           <CardContent>
@@ -65,7 +64,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.pact}</CardTitle>
+            <CardTitle>{c.pact}</CardTitle>
             <CardDescription>{c.pactDescription}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
@@ -108,7 +107,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{c.history}</CardTitle>
+          <CardTitle>{c.history}</CardTitle>
           <CardDescription>{c.historyDescription}</CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto p-0">
@@ -133,7 +132,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                   <tr key={item.id}>
                     <td className="px-4 py-2 font-medium">{item.scope === 'EXECUTIVE' ? c.executive : t.fill(c.pactReportOf, { name: item.dealName ?? c.aPact })}</td>
                     <td className="px-4 py-2 font-mono">{`v${item.version}`}</td>
-                    <td className="px-4 py-2 text-xs">{at(item.dataAsOf)}</td>
+                    <td className="px-4 py-2 text-xs">{t.dateTime(item.dataAsOf)}</td>
                     <td className="px-4 py-2 text-xs">{item.generatedByName ?? '—'}</td>
                     <td className="px-4 py-2">
                       <Badge variant={STATUS_VARIANT[item.status]}>{c.status[item.status]}</Badge>

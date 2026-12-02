@@ -4,7 +4,7 @@ import type { engineering as source } from '../en/engineering';
 /** Engineering eines Pacts (T-172g): maschinell übersetzt, wartet auf muttersprachliche Prüfung. */
 export const engineering: Localized<typeof source> = {
   outcomes: {
-    'ok-names-on': 'Namen werden jetzt in diesem Deal angezeigt. Jeder Aufruf wird im Prüfprotokoll erfasst.',
+    'ok-names-on': 'Namen werden jetzt in diesem Pact angezeigt. Jeder Aufruf wird im Prüfprotokoll erfasst.',
     'ok-names-off': 'Namen sind wieder ausgeblendet.',
     basis: 'Nennen Sie die Grundlage in einem Satz, z. B. „Verkäufer hat in den Datenraum-Bedingungen zugestimmt; Mitarbeitende informiert“.',
     forbidden: 'Nur die Deal-Leitung kann Namen ein- oder ausblenden.',
@@ -111,7 +111,7 @@ export const engineering: Localized<typeof source> = {
     hide: 'Namen ausblenden',
     show: 'Namen anzeigen',
   },
-  footer: 'Profile beschreiben nur die Aktivität in diesen Werkzeugen — Reviews, Design, Mentoring und Arbeit anderswo erscheinen nicht. Sie werden nie an KI gesendet und sind nur für das Deal-Team des Käufers sichtbar. Quellen: {sources}.',
+  footer: 'Profile beschreiben nur die Aktivität in diesen Werkzeugen — Reviews, Design, Mentoring und Arbeit anderswo erscheinen nicht. Sie werden nie an KI gesendet und sind nur für das Pact-Team des Käufers sichtbar. Quellen: {sources}.',
   synthetic: ' (synthetisch)',
   map: {
     find: 'Person suchen',

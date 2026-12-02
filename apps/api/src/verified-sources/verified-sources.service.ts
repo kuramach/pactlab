@@ -1,4 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { SourceIndex } from '@pactlab/ai';
 import {
   ForbiddenException,
   Inject,
@@ -12,6 +13,18 @@ import {
 import {
   D,
   FORENSICS_VERSION,
+  depositsByMonth,
+  occupancyVsHistoryCheck,
+  propertyForensics,
+  readLeaseFiles,
+  rentCollectedByMonth,
+  rentRollVsT12Check,
+  type ForensicQuote,
+  type KeyedLeaseFile,
+  type PmLease,
+  type PmLeaseTerms,
+  type PmLedgerEntry,
+  type PmUnit,
   bankDeposits,
   bankTriangulations,
   closedWonTriangulation,
@@ -25,6 +38,7 @@ import {
   type ForensicResult,
   type TriangulationOutcome,
   type LedgerCompany,
+  type LedgerProviderWords,
   type LedgerTransaction,
 } from '@pactlab/calculations';
 import {
@@ -57,6 +71,23 @@ import {
   storedCrmRefreshToken,
   type HubSpotOAuth,
   type SalesforceOAuth,
+  BUILDIUM_FIXTURE_ACCOUNTS,
+  BUILDIUM_FIXTURE_VERSION,
+  BUILDIUM_PROVIDER,
+  BuildiumFixtureTransport,
+  PM_DELINQUENCY_EVIDENCE,
+  PM_LEASE_EVIDENCE,
+  PM_LEDGER_ENTRY_EVIDENCE,
+  PM_PROPERTY_EVIDENCE,
+  PM_RENT_ROLL_EVIDENCE,
+  isBuildiumFixtureAccount,
+  propertyManagementSource,
+  BUILDIUM_LIVE_VERSION,
+  BUILDIUM_MESSAGES,
+  PropertyManagementError,
+  buildiumLiveSource,
+  checkBuildiumKey,
+  isBuildiumKey,
   FORENSIC_RESULT_EVIDENCE_TYPE,
   INVOICE_LINE_EVIDENCE_TYPE,
   HUBSPOT_FIXTURE_PORTALS,
@@ -96,13 +127,20 @@ import {
   type NetSuiteOAuth,
   XERO_FIXTURE_ORGANISATIONS,
   XERO_FIXTURE_VERSION,
+  XERO_LIVE_VERSION,
   XERO_PROVIDER,
   XeroFixtureTransport,
+  XeroLiveTransport,
+  XeroOAuthError,
   defaultDirectionFor,
   destroySecret,
   quickBooksAccessToken,
   storedQuickBooksRefreshToken,
+  storedXeroTokens,
+  xeroAccessToken,
   type QuickBooksOAuth,
+  type XeroOAuth,
+  type XeroTokens,
   type SecretStore,
   isQuickBooksFixtureCompany,
   isNetSuiteFixtureAccount,
@@ -124,7 +162,10 @@ import type {
   CrmConsentStart,
   StartCrmConsentBody,
   ConnectNetSuiteBody,
+  ConnectPropertyManagementBody,
   ConnectQuickBooksBody,
+  PropertyDisclosureUnit,
+  PropertyDisclosureView,
   ConnectSalesforceBody,
   ConnectXeroBody,
   DisclosureCounterparty,
@@ -140,6 +181,14 @@ import type {
   RinseQuickBooksConsentResult,
   StartNetSuiteConsentBody,
   StartQuickBooksConsentBody,
+  CancelXeroChoiceBody,
+  ChooseXeroOrganisationBody,
+  StartXeroConsentBody,
+  XeroCallbackBody,
+  XeroChoiceQuery,
+  XeroConsentResult,
+  XeroConsentStart,
+  XeroOrganisationChoice,
   VerifiedSourceDisclosureView,
   VerifiedSourcesList,
   VerifiedSourceView,
@@ -168,6 +217,7 @@ import {
   type DealRole,
   type DisclosureRelease,
   type DisclosureStage,
+  type DocumentCitation,
   type EvidenceSource,
   type NormalizedEvidence,
   type ProposedFinding,
@@ -179,7 +229,9 @@ import { PactEndHooks, type PactEndReason } from '../deals/pact-end';
 import type { EmailSender } from '../email-login/email-sender';
 import type { DocumentObjectStore } from '../documents/documents.repository';
 import { FindingsService } from '../findings/findings.service';
+import { RULE_READABLE_CLASSES } from '../findings/pack-rules';
 import { PRISMA } from '../tokens';
+import { assertNotFixtureOnly } from '../connections/fixture-only';
 
 export const VERIFIED_SOURCE_DEPENDENCIES = Symbol('VERIFIED_SOURCE_DEPENDENCIES');
 
@@ -232,12 +284,36 @@ export interface VerifiedSourceDependencies {
   /** Live Salesforce consent (T-200l): Pactlab's connected app, as for HubSpot. Absent, only the synthetic orgs connect. */
   readonly salesforce?: LiveCrm<SalesforceOAuth> | null;
   /**
+   * Live Buildium (T-201b): switched on per environment (`BUILDIUM_LIVE`), with the credential store the seller's
+   * read-only API key lives in. Absent, only the synthetic Buildium accounts connect.
+   */
+  readonly buildium?: {
+    readonly secrets: SecretStore;
+    /** The HTTP client for Buildium reads (tests replay through it; never a live call in CI). */
+    readonly fetch?: typeof fetch;
+    readonly sleep?: (ms: number) => Promise<void>;
+  } | null;
+  /**
    * The bank feed through Plaid (T-200d): Pactlab's Plaid client and the credential store each Item's access
    * token lives in. Absent, only the synthetic banks connect. Turned on only with Kumar's cost approval recorded.
    */
   readonly plaid?: {
     readonly client: PlaidClient;
     readonly secrets: SecretStore;
+  } | null;
+  /**
+   * Live Xero consent (T-200j, ADR 0078 §2): Pactlab's Xero app, the credential store, and where Xero sends
+   * the seller back. Absent, only the synthetic organisations connect.
+   */
+  readonly xero?: {
+    readonly oauth: XeroOAuth;
+    readonly secrets: SecretStore;
+    /** Signs the OAuth state and the organisation choice; never sent anywhere. */
+    readonly stateSecret: string;
+    /** The web origin; Xero's registered callback is `<origin>/settings/verified-sources/xero/callback`. */
+    readonly webOrigin: string;
+    /** The HTTP client for Xero reads (tests replay through it; never a live call in CI). */
+    readonly fetch?: typeof fetch;
   } | null;
 }
 
@@ -262,15 +338,19 @@ export const QUICKBOOKS_CALLBACK_PATH = '/settings/verified-sources/quickbooks/c
 export const RINSE_QUICKBOOKS_CALLBACK_PATH = '/rinse/quickbooks/callback';
 /** NetSuite's registered callback (the integration record's redirect URI). */
 export const NETSUITE_CALLBACK_PATH = '/settings/verified-sources/netsuite/callback';
+/** Xero's one registered callback for every verified-source sign-in (T-200j). */
+export const XERO_CALLBACK_PATH = '/settings/verified-sources/xero/callback';
 /** HubSpot's and Salesforce's registered callbacks (T-200l). */
 export const HUBSPOT_CALLBACK_PATH = '/settings/verified-sources/hubspot/callback';
 export const SALESFORCE_CALLBACK_PATH = '/settings/verified-sources/salesforce/callback';
 const STATE_TTL_MS = 10 * 60_000;
+/** Organisations offered when a Xero grant reaches several; the rest are counted, not listed. */
+const MAX_XERO_ORGANISATIONS = 10;
 
 /** The signed OAuth state of a verified-source sign-in: who, which pact, how, until when (ADR 0038 v2 format, kind VERIFIED_SOURCE). */
 interface ConsentState {
   readonly k: 'VERIFIED_SOURCE';
-  readonly p: 'quickbooks' | 'netsuite' | 'hubspot' | 'salesforce';
+  readonly p: 'quickbooks' | 'netsuite' | 'hubspot' | 'salesforce' | 'xero';
   readonly o: string;
   readonly u: string;
   readonly d: string;
@@ -282,6 +362,23 @@ interface ConsentState {
   readonly n?: string;
 }
 
+/**
+ * A Xero grant waiting for the seller to pick one organisation (T-200j): the same person, pact and way in,
+ * and the connection id the grant's tokens are already stored under. Signed; holds no credential.
+ */
+interface XeroChoiceState {
+  readonly k: 'VERIFIED_SOURCE_CHOICE';
+  readonly p: 'xero';
+  readonly o: string;
+  readonly u: string;
+  readonly d: string;
+  readonly v: 'RINSE' | 'PACT';
+  readonly c: string;
+  readonly e: number;
+}
+
+const credentialRefOf = (organizationId: string, dealId: string, connectionId: string) => `secretref:${organizationId}/${dealId}/verified-source/${connectionId}`;
+
 /** The buyer-side connection that holds forensic results as evidence a finding can cite. */
 export const VERIFIED_CHECKS_PROVIDER = 'verified-checks';
 const CHECKS_VERSION = 'verified-checks-1';
@@ -289,6 +386,13 @@ const MAX_CUSTOMERS_SHOWN = 25;
 const MAX_EDGES_PER_RESULT = 25;
 const MAX_COUNTERPARTIES = 50;
 const MAX_RELEASES_SHOWN = 50;
+const MAX_UNITS_SHOWN = 500;
+/** Lease files read against a property-management pull (T-201d): one a unit, with room for renewals; and their pages. */
+const MAX_LEASE_FILES = 2_000;
+const MAX_LEASE_FILE_PAGES = 40_000;
+/** The imported pack evidence the property cross-checks compare against (read buyer-side, never restricted). */
+const T12_EVIDENCE = 'multifamily.t12_month';
+const OCCUPANCY_EVIDENCE = 'property.occupancy_period';
 
 /** The signal a forensic check drafts under, in `VALUATION_DIRECTION_MAP`. */
 const SIGNALS = {
@@ -300,6 +404,13 @@ const SIGNALS = {
   ROUND_AMOUNTS: 'round-amounts',
   SMOOTH_SERIES: 'smooth-series',
   DUPLICATE_DOCUMENT_NUMBERS: 'duplicate-numbers',
+  PROPERTY_ADDED_LATE: 'property-added-late',
+  LEASE_BACKDATING: 'lease-backdating',
+  OCCUPIED_NO_PAYMENTS: 'occupied-no-payments',
+  RENT_BUMP_CLUSTER: 'rent-bump-cluster',
+  CONCESSION_MISMATCH: 'concession-mismatch',
+  RENT_ROLL_VS_T12: 'rent-roll-vs-t12',
+  OCCUPANCY_VS_HISTORY: 'occupancy-vs-history',
   TRIANGULATION: 'triangulation-mismatch',
 } as const satisfies Record<ForensicResult['check'], string>;
 
@@ -324,7 +435,8 @@ const STRIPE_BANK_KEY = 'triangulation:stripe-bank';
 const BANK_KEYS = new Set([LEDGER_BANK_KEY, STRIPE_BANK_KEY]);
 const BANK_LABEL = 'the bank feed (Plaid)';
 /** What kind of source a verified connection is. */
-const kindOf = (provider: string): 'LEDGER' | 'CRM' | 'BANK' => (provider === PLAID_PROVIDER ? 'BANK' : isCrm(provider) ? 'CRM' : 'LEDGER');
+const kindOf = (provider: string): 'LEDGER' | 'CRM' | 'BANK' | 'PROPERTY' =>
+  provider === PLAID_PROVIDER ? 'BANK' : isCrm(provider) ? 'CRM' : isPropertyManager(provider) ? 'PROPERTY' : 'LEDGER';
 
 /** Evidence is versioned: the newest row of each record (UUIDv7 ids grow with time). */
 function latestVersions<T extends { readonly id: string; readonly sourceRecordId: string }>(rows: readonly T[]): T[] {
@@ -353,10 +465,10 @@ const refused = (code: string, message: string) =>
  * `ledger.company` and `ledger.transaction`, so the forensics run unchanged.
  */
 const LEDGERS = {
-  [QUICKBOOKS_PROVIDER]: { label: 'QuickBooks Online', displayName: 'QuickBooks Online (verified source)', fixtureVersion: 'quickbooks-fixture-1' },
-  [XERO_PROVIDER]: { label: 'Xero', displayName: 'Xero (verified source)', fixtureVersion: XERO_FIXTURE_VERSION },
-  [NETSUITE_PROVIDER]: { label: 'NetSuite', displayName: 'NetSuite (verified source)', fixtureVersion: NETSUITE_FIXTURE_VERSION },
-} as const;
+  [QUICKBOOKS_PROVIDER]: { label: 'QuickBooks Online', displayName: 'QuickBooks Online (verified source)', fixtureVersion: 'quickbooks-fixture-1', words: { system: 'QuickBooks', company: 'QuickBooks company' } },
+  [XERO_PROVIDER]: { label: 'Xero', displayName: 'Xero (verified source)', fixtureVersion: XERO_FIXTURE_VERSION, words: { system: 'Xero', company: 'Xero organisation' } },
+  [NETSUITE_PROVIDER]: { label: 'NetSuite', displayName: 'NetSuite (verified source)', fixtureVersion: NETSUITE_FIXTURE_VERSION, words: { system: 'NetSuite', company: 'NetSuite account' } },
+} as const satisfies Record<string, { label: string; displayName: string; fixtureVersion: string; words: LedgerProviderWords }>;
 type LedgerProvider = keyof typeof LEDGERS;
 const ledgerOf = (provider: string) => {
   if (!(provider in LEDGERS)) throw refused('UNKNOWN_PROVIDER', 'Not a ledger Pactlab reads.');
@@ -378,25 +490,25 @@ const LIVE_VERSIONS: Readonly<Record<string, string>> = {
   [NETSUITE_PROVIDER]: NETSUITE_LIVE_VERSION,
   [HUBSPOT_PROVIDER]: HUBSPOT_LIVE_VERSION,
   [SALESFORCE_PROVIDER]: SALESFORCE_LIVE_VERSION,
+  [XERO_PROVIDER]: XERO_LIVE_VERSION,
+  [BUILDIUM_PROVIDER]: BUILDIUM_LIVE_VERSION,
 };
 const isCrm = (provider: string): provider is CrmProvider => provider in CRMS;
-/** Any verified source: a ledger or a CRM. */
-const sourceOf = (provider: string) => (isCrm(provider) ? CRMS[provider] : ledgerOf(provider));
+/**
+ * The property-management systems a seller can connect (T-201): one shared normalization onto the multifamily
+ * import targets' evidence types plus leases, tenant ledgers, deposits and properties, so the multifamily
+ * calculator reads them unchanged and the property forensics run over them.
+ */
+const PROPERTY_MANAGERS = {
+  [BUILDIUM_PROVIDER]: { label: 'Buildium', displayName: 'Buildium (verified source)', fixtureVersion: BUILDIUM_FIXTURE_VERSION },
+} as const;
+type PropertyManagerProvider = keyof typeof PROPERTY_MANAGERS;
+const isPropertyManager = (provider: string): provider is PropertyManagerProvider => provider in PROPERTY_MANAGERS;
+/** Any verified source: a ledger, a CRM or a property-management system. */
+const sourceOf = (provider: string) =>
+  isCrm(provider) ? CRMS[provider] : isPropertyManager(provider) ? PROPERTY_MANAGERS[provider] : ledgerOf(provider);
 /** Ledgers a closed-won comparison reads per run; a pact connects one or two. */
 const MAX_LEDGERS_COMPARED = 10;
-
-/**
- * The forensics engine (`forensics-1`, packages/calculations) words a few results for QuickBooks; on another
- * ledger the provider's own name is put in, so a draft never names a system it was not read from (T-200j).
- */
-const PROVIDERS_WORDS: Readonly<Record<string, readonly [company: string, system: string]>> = {
-  [XERO_PROVIDER]: ['Xero organisation', 'Xero'],
-  [NETSUITE_PROVIDER]: ['NetSuite account', 'NetSuite'],
-};
-const inProvidersWords = (provider: string, text: string) => {
-  const words = PROVIDERS_WORDS[provider];
-  return words ? text.replaceAll('QuickBooks company', words[0]).replaceAll('QuickBooks', words[1]) : text;
-};
 
 /** The seller's party: its contributors when the buyer holds the pact, its own side when the seller does. */
 const isSellerParty = (role: DealRole, initiatedBy: string) =>
@@ -465,6 +577,8 @@ export class VerifiedSourcesService implements OnModuleInit {
 
   /** The seller's own bank: Plaid's Link token for the seller's browser (Transactions and Identity, never Auth). */
   async startBankLink(tenant: TenantContext, dealId: string, body: StartBankLinkBody, requestId: string): Promise<BankLinkStart> {
+    // A demo organization never starts a live sign-in at a provider (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
     const plaid = this.requirePlaid();
     // A pact already at its cap is told before the seller signs in at their bank, never after.
@@ -487,6 +601,8 @@ export class VerifiedSourcesService implements OnModuleInit {
    * access token goes only to the credential store, and the first pull runs.
    */
   async completeBankLink(tenant: TenantContext, dealId: string, body: CompleteBankLinkBody, requestId: string): Promise<VerifiedSourceView> {
+    // A demo organization never starts a live sign-in at a provider (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     await this.requireSellerParty(tenant, dealId, 'verified_source.connected', requestId);
     const plaid = this.requirePlaid();
     let item: { accessToken: string; itemId: string };
@@ -637,10 +753,7 @@ export class VerifiedSourcesService implements OnModuleInit {
     return this.connectFixture(tenant, dealId, QUICKBOOKS_PROVIDER, body.company, QUICKBOOKS_FIXTURE_COMPANIES[body.company].realmId, body.via, requestId);
   }
 
-  /**
-   * A synthetic Xero organisation (T-200e). Live Xero consent (Xero's sign-in, its registered callback
-   * and the organisation the seller picks) is T-200j; until then only the fixture connects.
-   */
+  /** A synthetic Xero organisation (T-200e); a live one connects only through the seller's consent at Xero (startXeroConsent). */
   async connectXero(
     tenant: TenantContext,
     dealId: string,
@@ -692,11 +805,70 @@ export class VerifiedSourcesService implements OnModuleInit {
     return this.connectFixture(tenant, dealId, SALESFORCE_PROVIDER, body.org, SALESFORCE_FIXTURE_ORGS[body.org].orgId, body.via, requestId);
   }
 
-  /** One synthetic ledger or CRM as a fixture connection (no credential), then its first pull. */
+  /**
+   * A property-management system (T-201): the seller connects Buildium and Pactlab pulls the rent roll,
+   * leases, tenant ledgers, deposits and books server to server, at level 4. Buildium's API reference
+   * could not be verified from the build environment, so only the synthetic accounts connect for now.
+   */
+  async connectPropertyManagement(
+    tenant: TenantContext,
+    dealId: string,
+    body: ConnectPropertyManagementBody,
+    requestId: string,
+  ): Promise<VerifiedSourceView> {
+    const { initiatedBy } = await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
+    if (initiatedBy === 'SELLER')
+      throw refused(
+        'SELLER_LED_NOT_YET',
+        'Property-management sources reach bidders per bid in a later release; on a seller-led sale, share the exports for now.',
+      );
+    if (body.mode === 'LIVE') return this.connectLiveBuildium(tenant, dealId, body, requestId);
+    if (!isBuildiumFixtureAccount(body.account))
+      throw refused('UNKNOWN_FIXTURE', 'Not a synthetic Buildium account.');
+    return this.connectFixture(tenant, dealId, BUILDIUM_PROVIDER, body.account, BUILDIUM_FIXTURE_ACCOUNTS[body.account].accountRef, body.via, requestId);
+  }
+
+  /**
+   * A seller's own Buildium account (T-201b): the client ID and secret are checked at once with one cheap read
+   * (the account and one rental), then kept only in the credential store under the connection's reference, never
+   * returned, logged or audited. A 401 or 403 says plainly what to fix and stores nothing. The first pull runs at once.
+   */
+  private async connectLiveBuildium(
+    tenant: TenantContext,
+    dealId: string,
+    body: { readonly clientId: string; readonly clientSecret: string; readonly via: 'RINSE' | 'PACT' },
+    requestId: string,
+  ): Promise<VerifiedSourceView & { readonly checked: { readonly accountName: string | null; readonly properties: number | null } }> {
+    const live = this.deps.buildium;
+    if (!live) throw refused('LIVE_CONSENT_NOT_CONFIGURED', 'Connecting a live Buildium account is not switched on in this environment.');
+    const key = { clientId: body.clientId, clientSecret: body.clientSecret };
+    if (!isBuildiumKey(key)) throw refused('BUILDIUM_KEY_REFUSED', BUILDIUM_MESSAGES.UNAUTHORIZED);
+    await this.auditConnectStarted(tenant, dealId, BUILDIUM_PROVIDER, body.via, requestId);
+    let check;
+    try {
+      check = await checkBuildiumKey({ key, now: this.now, ...(live.fetch ? { fetch: live.fetch } : {}), ...(live.sleep ? { sleep: live.sleep } : {}) });
+    } catch (error) {
+      if (error instanceof PropertyManagementError && error.code === 'UNAUTHORIZED') throw refused('BUILDIUM_KEY_REFUSED', BUILDIUM_MESSAGES.UNAUTHORIZED);
+      if (error instanceof PropertyManagementError && error.code === 'FORBIDDEN') throw refused('BUILDIUM_KEY_FORBIDDEN', BUILDIUM_MESSAGES.FORBIDDEN);
+      throw refused('BUILDIUM_UNAVAILABLE', BUILDIUM_MESSAGES.UNAVAILABLE);
+    }
+    const connectionId = await this.keepLiveGrant(tenant, dealId, {
+      provider: BUILDIUM_PROVIDER,
+      displayName: check.companyName ? `Buildium · ${check.companyName.slice(0, 80)} (verified source)` : PROPERTY_MANAGERS[BUILDIUM_PROVIDER].displayName,
+      accountRef: check.accountId,
+      config: {},
+      via: body.via,
+      grant: JSON.stringify(key),
+      secrets: live.secrets,
+    }, requestId);
+    return { ...(await this.viewOne(tenant, dealId, connectionId)), checked: { accountName: check.companyName, properties: check.properties } };
+  }
+
+  /** One synthetic ledger, CRM or property-management account as a fixture connection (no credential), then its first pull. */
   private async connectFixture(
     tenant: TenantContext,
     dealId: string,
-    provider: LedgerProvider | CrmProvider,
+    provider: LedgerProvider | CrmProvider | PropertyManagerProvider,
     company: string,
     accountRef: string,
     via: 'RINSE' | 'PACT',
@@ -746,6 +918,8 @@ export class VerifiedSourcesService implements OnModuleInit {
     body: StartQuickBooksConsentBody,
     requestId: string,
   ): Promise<QuickBooksConsentStart> {
+    // A demo organization never starts a live sign-in at a provider (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
     const live = this.requireLive();
     const expires = this.now().getTime() + STATE_TTL_MS;
@@ -781,6 +955,8 @@ export class VerifiedSourcesService implements OnModuleInit {
     body: QuickBooksCallbackBody,
     requestId: string,
   ): Promise<QuickBooksConsentResult> {
+    // A demo organization never starts a live sign-in at a provider (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     const live = this.requireLive();
     const state = this.readState(body.state, 'quickbooks', live.stateSecret);
     if (!state || state.b !== undefined || state.o !== tenant.organizationId || state.u !== tenant.userId)
@@ -819,6 +995,8 @@ export class VerifiedSourcesService implements OnModuleInit {
     body: StartNetSuiteConsentBody,
     requestId: string,
   ): Promise<NetSuiteConsentStart> {
+    // A demo organization never starts a live sign-in at a provider (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
     const live = this.requireNetSuite();
     const expires = this.now().getTime() + STATE_TTL_MS;
@@ -852,6 +1030,8 @@ export class VerifiedSourcesService implements OnModuleInit {
     body: NetSuiteCallbackBody,
     requestId: string,
   ): Promise<NetSuiteConsentResult> {
+    // A demo organization never starts a live sign-in at a provider (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     const live = this.requireNetSuite();
     const state = this.readState(body.state, 'netsuite', live.stateSecret);
     const expired = () => refused('CONSENT_EXPIRED', 'This NetSuite sign-in expired or was started by someone else. Start it again from the pact.');
@@ -885,6 +1065,8 @@ export class VerifiedSourcesService implements OnModuleInit {
    * person, pact and way in. HubSpot documents no PKCE for its authorization-code flow; the client secret stays server side.
    */
   async startHubSpotConsent(tenant: TenantContext, dealId: string, body: StartCrmConsentBody, requestId: string): Promise<CrmConsentStart> {
+    // A demo organization never starts a live sign-in at a provider (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
     const live = this.requireCrm(HUBSPOT_PROVIDER);
     const expires = this.now().getTime() + STATE_TTL_MS;
@@ -900,6 +1082,8 @@ export class VerifiedSourcesService implements OnModuleInit {
    * the credential store; the first pull runs at once.
    */
   async completeHubSpotConsent(tenant: TenantContext, body: CrmCallbackBody, requestId: string): Promise<CrmConsentResult> {
+    // A demo organization never starts a live sign-in at a provider (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     const live = this.requireCrm(HUBSPOT_PROVIDER);
     const state = this.readState(body.state, 'hubspot', live.stateSecret);
     if (!state || state.o !== tenant.organizationId || state.u !== tenant.userId)
@@ -933,6 +1117,8 @@ export class VerifiedSourcesService implements OnModuleInit {
    * PKCE `S256` challenge. The verifier is derived server side from the state's nonce, as NetSuite's is.
    */
   async startSalesforceConsent(tenant: TenantContext, dealId: string, body: StartCrmConsentBody, requestId: string): Promise<CrmConsentStart> {
+    // A demo organization never starts a live sign-in at a provider (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
     const live = this.requireCrm(SALESFORCE_PROVIDER);
     const expires = this.now().getTime() + STATE_TTL_MS;
@@ -950,6 +1136,8 @@ export class VerifiedSourcesService implements OnModuleInit {
    * kept on the connection, the org id names its account, and the tokens go only to the credential store.
    */
   async completeSalesforceConsent(tenant: TenantContext, body: CrmCallbackBody, requestId: string): Promise<CrmConsentResult> {
+    // A demo organization never starts a live sign-in at a provider (T-202).
+    await assertNotFixtureOnly(this.prisma, tenant);
     const live = this.requireCrm(SALESFORCE_PROVIDER);
     const state = this.readState(body.state, 'salesforce', live.stateSecret);
     if (!state || !state.n || state.o !== tenant.organizationId || state.u !== tenant.userId)
@@ -1052,6 +1240,235 @@ export class VerifiedSourcesService implements OnModuleInit {
       // handled: the connection exists and the pull's failure is on its sync run, shown on the Sources page with Pull again.
     }
     return connectionId;
+  }
+
+  /** The seller signs in at Xero (T-200j): its consent page for the read-only scopes, with a state signed to this person, pact and way in. */
+  async startXeroConsent(
+    tenant: TenantContext,
+    dealId: string,
+    body: StartXeroConsentBody,
+    requestId: string,
+  ): Promise<XeroConsentStart> {
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connect_started', requestId);
+    const xero = this.requireXero();
+    const expires = this.now().getTime() + STATE_TTL_MS;
+    const state = this.signState({ k: 'VERIFIED_SOURCE', p: 'xero', o: tenant.organizationId, u: tenant.userId, d: dealId, v: body.via, e: expires }, xero.stateSecret);
+    let authorizeUrl: string;
+    try {
+      authorizeUrl = await xero.oauth.authorizeUrl(this.xeroCallbackUrl(), state);
+    } catch {
+      throw refused('XERO_UNAVAILABLE', 'Xero could not be reached. Nothing changed; try again in a minute.');
+    }
+    await withTenant(this.prisma, tenant, (tx) =>
+      appendAuditEvent(tx, {
+        organizationId: tenant.organizationId,
+        dealId,
+        actorUserId: tenant.userId,
+        action: 'verified_source.connect_started',
+        targetType: 'deal',
+        targetId: `${dealId} · xero · ${body.via}`,
+        outcome: 'SUCCEEDED',
+        requestId,
+      }),
+    );
+    return { authorizeUrl, expiresAt: new Date(expires).toISOString() };
+  }
+
+  /**
+   * Xero sent the seller back: the state must be this person's, unexpired and for a pact where they are
+   * still the seller's party. The code is exchanged server side and the organisations the grant reaches are
+   * read from `/connections`. One organisation is connected at once; with several the seller picks one, and
+   * the tokens wait in the credential store under the connection id the choice names.
+   */
+  async completeXeroConsent(
+    tenant: TenantContext,
+    body: XeroCallbackBody,
+    requestId: string,
+  ): Promise<XeroConsentResult> {
+    const xero = this.requireXero();
+    const state = this.readState(body.state, 'xero', xero.stateSecret);
+    if (!state || state.o !== tenant.organizationId || state.u !== tenant.userId)
+      throw refused('CONSENT_EXPIRED', 'This Xero sign-in expired or was started by someone else. Start it again from the pact.');
+    const dealId = state.d;
+    await this.requireSellerParty(tenant, dealId, 'verified_source.connected', requestId);
+    let tokens: XeroTokens;
+    let organisations: string[];
+    try {
+      tokens = await xero.oauth.exchangeCode(body.code, this.xeroCallbackUrl());
+      organisations = await this.xeroOrganisationsOf(tokens.accessToken);
+    } catch (error) {
+      if (error instanceof XeroOAuthError && error.reason === 'REVOKED')
+        throw refused('CONSENT_REFUSED', 'Xero did not accept this sign-in. Start it again from the pact.');
+      throw refused('XERO_UNAVAILABLE', 'Xero could not be reached. Nothing changed; try again in a minute.');
+    }
+    const [only] = organisations;
+    if (!only)
+      throw refused('NO_XERO_ORGANISATION', 'This Xero sign-in reaches no organisation. Start it again and choose the organisation at Xero.');
+    const connectionId = newId();
+    const credentialRef = credentialRefOf(tenant.organizationId, dealId, connectionId);
+    if (organisations.length === 1)
+      return { kind: 'CONNECTED', ...(await this.finishXero(tenant, { dealId, via: state.v, connectionId, credentialRef, tenantId: only, tokens }, requestId)) };
+    await xero.secrets.put(credentialRef, JSON.stringify(tokens));
+    const choice = this.signState({ k: 'VERIFIED_SOURCE_CHOICE', p: 'xero', o: tenant.organizationId, u: tenant.userId, d: dealId, v: state.v, c: connectionId, e: this.now().getTime() + STATE_TTL_MS }, xero.stateSecret);
+    await withTenant(this.prisma, tenant, (tx) =>
+      appendAuditEvent(tx, {
+        organizationId: tenant.organizationId,
+        dealId,
+        actorUserId: tenant.userId,
+        action: 'verified_source.organisation_choice',
+        targetType: 'connection',
+        targetId: `${connectionId} · ${organisations.length} Xero organisations`,
+        outcome: 'SUCCEEDED',
+        requestId,
+      }),
+    );
+    return { kind: 'CHOOSE', dealId, choice };
+  }
+
+  /**
+   * The organisations a pending grant reaches, by the display name each states in `GET /Organisation`. Only
+   * the name is read, to offer the choice; nothing is kept and no records are pulled until one is chosen.
+   */
+  async xeroOrganisationChoice(
+    tenant: TenantContext,
+    query: XeroChoiceQuery,
+    requestId: string,
+  ): Promise<XeroOrganisationChoice> {
+    const xero = this.requireXero();
+    const choice = this.readChoice(tenant, query.choice);
+    await this.requireSellerParty(tenant, choice.d, 'verified_source.connect_started', requestId);
+    const credentialRef = credentialRefOf(tenant.organizationId, choice.d, choice.c);
+    const accessToken = xeroAccessToken(xero.oauth, xero.secrets, credentialRef, () => this.now().getTime());
+    let tenantIds: string[];
+    try {
+      tenantIds = await this.xeroOrganisationsOf(await accessToken());
+    } catch {
+      throw refused('CONSENT_EXPIRED', 'This Xero sign-in expired or was started by someone else. Start it again from the pact.');
+    }
+    const offered = tenantIds.slice(0, MAX_XERO_ORGANISATIONS);
+    const organisations = await Promise.all(
+      offered.map(async (tenantId) => {
+        try {
+          const raw = await new XeroLiveTransport({ tenantId, accessToken, now: this.now, ...(xero.fetch ? { fetch: xero.fetch } : {}) }).organisation();
+          const name = (JSON.parse(raw.body) as { Organisations?: { Name?: unknown }[] }).Organisations?.[0]?.Name;
+          return { tenantId, name: typeof name === 'string' ? name.slice(0, 200) : null };
+        } catch {
+          // handled: offered without a name; the seller can still pick it or cancel.
+          return { tenantId, name: null };
+        }
+      }),
+    );
+    return { dealId: choice.d, expiresAt: new Date(choice.e).toISOString(), organisations, notListed: tenantIds.length - offered.length };
+  }
+
+  /** The seller picked one organisation: it must be one the grant reaches; only it is ever read. */
+  async chooseXeroOrganisation(
+    tenant: TenantContext,
+    body: ChooseXeroOrganisationBody,
+    requestId: string,
+  ): Promise<XeroConsentResult> {
+    const xero = this.requireXero();
+    const choice = this.readChoice(tenant, body.choice);
+    await this.requireSellerParty(tenant, choice.d, 'verified_source.connected', requestId);
+    const credentialRef = credentialRefOf(tenant.organizationId, choice.d, choice.c);
+    let tenantIds: string[];
+    try {
+      tenantIds = await this.xeroOrganisationsOf(await xeroAccessToken(xero.oauth, xero.secrets, credentialRef, () => this.now().getTime())());
+    } catch {
+      throw refused('CONSENT_EXPIRED', 'This Xero sign-in expired or was started by someone else. Start it again from the pact.');
+    }
+    if (!tenantIds.includes(body.tenantId))
+      throw refused('NOT_IN_GRANT', 'That organisation is not one this Xero sign-in reaches.');
+    // Read back after the access token call, which may have stored a refreshed set.
+    const tokens = await storedXeroTokens(xero.secrets, credentialRef);
+    if (!tokens) throw refused('CONSENT_EXPIRED', 'This Xero sign-in expired or was started by someone else. Start it again from the pact.');
+    return { kind: 'CONNECTED', ...(await this.finishXero(tenant, { dealId: choice.d, via: choice.v, connectionId: choice.c, credentialRef, tenantId: body.tenantId, tokens }, requestId)) };
+  }
+
+  /** The seller left the choice: the pending grant's tokens are destroyed, unless an organisation was already chosen with them. */
+  async cancelXeroChoice(
+    tenant: TenantContext,
+    body: CancelXeroChoiceBody,
+    requestId: string,
+  ): Promise<{ dealId: string }> {
+    const xero = this.requireXero();
+    const choice = this.readChoice(tenant, body.choice);
+    await this.requireSellerParty(tenant, choice.d, 'verified_source.connect_started', requestId);
+    const chosen = await withTenant(this.prisma, tenant, async (tx) => (await verifiedSources.list(tx, choice.d)).some((row) => row.id === choice.c));
+    if (!chosen) await destroySecret(xero.secrets, credentialRefOf(tenant.organizationId, choice.d, choice.c));
+    return { dealId: choice.d };
+  }
+
+  /** The tenant ids of the organisations (not practices) a grant reaches, from Xero's `/connections`. */
+  private async xeroOrganisationsOf(accessToken: string): Promise<string[]> {
+    const connections = await this.requireXero().oauth.connections(accessToken);
+    return [...new Set(connections.filter((c) => c.tenantType === 'ORGANISATION' && UUID.test(c.tenantId)).map((c) => c.tenantId))];
+  }
+
+  /**
+   * One chosen Xero organisation becomes (or refreshes) the pact's live connection: an active one for the
+   * same organisation takes the new tokens, else the connection is created under the id the tokens are
+   * stored with. The first pull runs at once.
+   */
+  private async finishXero(
+    tenant: TenantContext,
+    input: { readonly dealId: string; readonly via: 'RINSE' | 'PACT'; readonly connectionId: string; readonly credentialRef: string; readonly tenantId: string; readonly tokens: XeroTokens },
+    requestId: string,
+  ): Promise<{ dealId: string; connectionId: string }> {
+    const xero = this.requireXero();
+    const { dealId, tenantId, tokens } = input;
+    const rows = await withTenant(this.prisma, tenant, (tx) => verifiedSources.list(tx, dealId));
+    // A choice already spent is never reused for another organisation: its id and stored tokens are that connection's.
+    const spent = rows.find((row) => row.id === input.connectionId);
+    if (spent && (spent.externalAccountRef !== tenantId || spent.revokedAt !== null))
+      throw refused('CONSENT_EXPIRED', 'This Xero sign-in was already used. Start it again from the pact.');
+    const existing = spent ?? rows.find((row) => row.provider === XERO_PROVIDER && row.mode === 'LIVE' && row.externalAccountRef === tenantId && row.revokedAt === null) ?? null;
+    const connectionId = existing?.id ?? input.connectionId;
+    const credentialRef = existing?.credentialRef ?? input.credentialRef;
+    await xero.secrets.put(credentialRef, JSON.stringify(tokens));
+    if (credentialRef !== input.credentialRef)
+      // silent-ok: the tokens now live under the existing connection's reference; the pending copy is cleanup nobody waits for.
+      await destroySecret(xero.secrets, input.credentialRef).catch(() => undefined);
+    if (!existing) {
+      try {
+        await withTenant(this.prisma, tenant, async (tx) => {
+          await verifiedSources.create(tx, {
+            id: connectionId,
+            organizationId: tenant.organizationId,
+            dealId,
+            provider: XERO_PROVIDER,
+            displayName: LEDGERS[XERO_PROVIDER].displayName,
+            mode: 'LIVE',
+            credentialRef,
+            config: {},
+            externalAccountRef: tenantId,
+            connectedVia: input.via,
+            rinseBindingId: null,
+            createdBy: tenant.userId,
+          });
+          await appendAuditEvent(tx, {
+            organizationId: tenant.organizationId,
+            dealId,
+            actorUserId: tenant.userId,
+            action: 'verified_source.connected',
+            targetType: 'connection',
+            targetId: connectionId,
+            outcome: 'SUCCEEDED',
+            requestId,
+          });
+        });
+      } catch (error) {
+        // handled: the stored tokens are destroyed so nothing usable is left, and the error reaches the callback page.
+        await destroySecret(xero.secrets, credentialRef).catch(() => undefined);
+        throw error;
+      }
+    }
+    try {
+      await this.runPull(tenant, dealId, connectionId, requestId);
+    } catch {
+      // handled: the connection exists and the pull's failure is on its sync run, shown on the Sources page with Pull again.
+    }
+    return { dealId, connectionId };
   }
 
   // ---------------------------------------------------------------- Pactlab Rinse (T-200i)
@@ -1187,6 +1604,11 @@ export class VerifiedSourcesService implements OnModuleInit {
         atProvider = `revoked at NetSuite: ${token && (await live.oauth.revoke(connection.externalAccountRef, token)) ? 'confirmed' : 'not confirmed'}`;
         await destroySecret(live.secrets, connection.credentialRef);
       }
+      // Buildium keys have no revocation endpoint: the stored key is destroyed; the seller deletes the key in Buildium.
+      if (connection.provider === BUILDIUM_PROVIDER && connection.mode === 'LIVE' && connection.credentialRef && this.deps.buildium) {
+        await destroySecret(this.deps.buildium.secrets, connection.credentialRef);
+        atProvider = 'key deleted from Pactlab; delete it in Buildium too';
+      }
       if (isCrm(connection.provider) && connection.mode === 'LIVE' && connection.credentialRef) {
         const live = connection.provider === HUBSPOT_PROVIDER ? this.deps.hubSpot : this.deps.salesforce;
         if (live) {
@@ -1194,6 +1616,13 @@ export class VerifiedSourcesService implements OnModuleInit {
           atProvider = `revoked at ${CRMS[connection.provider].label}: ${token && (await live.oauth.revoke(token)) ? 'confirmed' : 'not confirmed'}`;
           await destroySecret(live.secrets, connection.credentialRef);
         }
+      }
+      // Xero (T-200j): revoking the refresh token ends the grant, and with it every organisation it reached.
+      if (connection.provider === XERO_PROVIDER && connection.mode === 'LIVE' && connection.credentialRef && this.deps.xero) {
+        const xero = this.deps.xero;
+        const tokens = await storedXeroTokens(xero.secrets, connection.credentialRef);
+        atProvider = `revoked at Xero: ${tokens && (await xero.oauth.revoke(tokens.refreshToken)) ? 'confirmed' : 'not confirmed'}`;
+        await destroySecret(xero.secrets, connection.credentialRef);
       }
       await verifiedSources.revoke(tx, connectionId, tenant.userId);
       await appendAuditEvent(tx, {
@@ -1342,9 +1771,11 @@ export class VerifiedSourcesService implements OnModuleInit {
     return {
       items: await Promise.all(ids.map((id) => this.viewOne(tenant, dealId, id))),
       liveConsent: this.deps.live != null,
+      xeroConsent: this.deps.xero != null,
       netSuiteLiveConsent: this.deps.netSuite != null,
       hubSpotLiveConsent: this.deps.hubSpot != null,
       salesforceLiveConsent: this.deps.salesforce != null,
+      buildiumLive: this.deps.buildium != null,
       canManage: isSellerParty(role, initiatedBy),
       bankLink: this.deps.plaid != null,
       bankAccountCap: cap,
@@ -1378,6 +1809,8 @@ export class VerifiedSourcesService implements OnModuleInit {
       });
       if (!deal) throw new NotFoundException();
       const connection = await this.verifiedConnection(tx, dealId, connectionId);
+      if (isPropertyManager(connection.provider))
+        throw refused('NOT_A_LEDGER', 'This source is a property-management system: read its property disclosure.');
       const sellerLed = deal.initiatedBy === 'SELLER';
       const seller = isSellerParty(role, deal.initiatedBy);
       // Whose view: a bidder sees its own bid's; the seller may preview a bid's; a buyer-led pact has one buyer.
@@ -1525,6 +1958,133 @@ export class VerifiedSourcesService implements OnModuleInit {
     });
   }
 
+  /**
+   * What this caller may see of a property-management source, at its stage (T-201). The seller's party sees
+   * its own rent roll in full. The buyer sees aggregates and the trust badge at the teaser; pseudonymised
+   * units ("Unit A-12, tenant 47") with rents, occupancy and concessions after the NDA; unit numbers and
+   * tenant names only where the seller released them after the LOI. Tenant contact and payment details are
+   * never kept, so never shown. Every buyer read is audited, and every read with names as unmasked.
+   */
+  async propertyDisclosure(
+    tenant: TenantContext,
+    dealId: string,
+    connectionId: string,
+    requestId: string,
+  ): Promise<PropertyDisclosureView> {
+    const role = await this.access.require(
+      tenant,
+      dealId,
+      (r) => r !== 'INVESTOR' && r !== 'BIDDER' && permissionsForDealRole(r).has('DEAL_READ'),
+      { action: 'disclosure.viewed', requestId },
+    );
+    return withTenant(this.prisma, tenant, async (tx) => {
+      const deal = await tx.deal.findFirst({ where: { id: dealId }, select: { initiatedBy: true } });
+      if (!deal) throw new NotFoundException();
+      const connection = await this.verifiedConnection(tx, dealId, connectionId);
+      if (!isPropertyManager(connection.provider))
+        throw refused('NOT_A_PROPERTY_SYSTEM', 'This source is a ledger: read its disclosure.');
+      const seller = isSellerParty(role, deal.initiatedBy);
+      if (!seller && deal.initiatedBy === 'SELLER') throw new ForbiddenException();
+      const stage = await this.stageOf(tx, dealId, null);
+      const releases = await this.releasesOf(tx, dealId, connectionId, null);
+      const records = await verifiedSources.records(tx, dealId, connectionId);
+      const key = this.pactKey(dealId, connectionId);
+      const rentRoll = records.filter((r) => r.evidenceType === PM_RENT_ROLL_EVIDENCE);
+      const leases = new Map(records.filter((r) => r.evidenceType === PM_LEASE_EVIDENCE).map((r) => [r.canonical.lease_ref ?? '', r.canonical]));
+      const delinquent = records.filter((r) => r.evidenceType === PM_DELINQUENCY_EVIDENCE);
+      const occupied = rentRoll.filter((r) => r.canonical.status === 'occupied');
+      const money = (value: string | null | undefined) => new D(value && /^-?\d+(\.\d+)?$/.test(value) ? value : '0');
+      const monthly = occupied.reduce((sum, r) => sum.plus(money(r.canonical.in_place_rent)), new D(0));
+      const concessions = occupied.reduce((sum, r) => sum.plus(money(leases.get(r.canonical.lease_ref ?? '')?.concession_monthly)), new D(0));
+      const arrears = delinquent.reduce((sum, r) => sum.plus(money(r.canonical.balance_due)), new D(0));
+      // Stable pseudonyms: buildings lettered and units numbered in the order of their per-pact keys, tenants likewise.
+      const unitKey = (r: (typeof rentRoll)[number]) => key(r.canonical.unit_ref ?? r.sourceRecordId);
+      const buildings = [...new Set(rentRoll.map((r) => r.canonical.building ?? ''))].sort((a, b) => (key(`building:${a}`) < key(`building:${b}`) ? -1 : 1));
+      const letter = new Map(buildings.map((b, i) => [b, String.fromCharCode(65 + (i % 26)) + (i >= 26 ? String(Math.floor(i / 26)) : '')]));
+      const ordered = [...rentRoll].sort((a, b) => (unitKey(a) < unitKey(b) ? -1 : 1));
+      const numberInBuilding = new Map<string, number>();
+      const unitLabel = new Map<string, string>();
+      for (const r of ordered) {
+        const b = r.canonical.building ?? '';
+        const n = (numberInBuilding.get(b) ?? 0) + 1;
+        numberInBuilding.set(b, n);
+        unitLabel.set(unitKey(r), `Unit ${letter.get(b)}-${n}`);
+      }
+      const tenantNumber = new Map(ordered.filter((r) => r.canonical.status === 'occupied').map((r, i) => [unitKey(r), i + 1]));
+      const showDetail = seller || stage !== 'TEASER';
+      let unmasked = 0;
+      const units: PropertyDisclosureUnit[] = showDetail
+        ? ordered.slice(0, MAX_UNITS_SHOWN).map((r) => {
+            const k = unitKey(r);
+            const lease = leases.get(r.canonical.lease_ref ?? '');
+            const named = seller || isNameReleased(stage, k, releases);
+            if (named && !seller) unmasked += 1;
+            const tenantNo = tenantNumber.get(k);
+            return {
+              key: k,
+              label: unitLabel.get(k) ?? 'Unit',
+              tenantLabel: tenantNo ? `Tenant ${tenantNo}` : null,
+              unit: named ? (r.canonical.unit ?? null) : null,
+              tenant: named && lease ? (lease.tenant_name ?? null) : null,
+              status: r.canonical.status === 'occupied' ? 'occupied' : 'vacant',
+              type: r.canonical.type ?? null,
+              rent: money(r.canonical.in_place_rent).toFixed(2),
+              marketRent: r.canonical.market_rent ?? null,
+              concession: money(lease?.concession_monthly).toFixed(2),
+              leaseStart: r.canonical.lease_start ?? null,
+              leaseEnd: r.canonical.lease_end ?? null,
+            };
+          })
+        : [];
+      // The latest outcome of each cross-check; level 5 only while rent collected agrees with an independent source.
+      const checks = seller
+        ? []
+        : await tx.forensicResult.findMany({
+            where: { dealId, connectionId, checkName: { in: ['TRIANGULATION', 'RENT_ROLL_VS_T12', 'OCCUPANCY_VS_HISTORY'] } },
+            orderBy: { runAt: 'desc' },
+            take: 30,
+          });
+      const latestCheck = new Map<string, (typeof checks)[number]>();
+      for (const c of checks) if (!latestCheck.has(c.checkName)) latestCheck.set(c.checkName, c);
+      const passed = [...latestCheck.values()].filter((c) => c.outcome === 'PASS');
+      const level: 4 | 5 = latestCheck.get('TRIANGULATION')?.outcome === 'PASS' ? 5 : 4;
+      if (!seller)
+        await appendAuditEvent(tx, {
+          organizationId: tenant.organizationId,
+          dealId,
+          actorUserId: tenant.userId,
+          action: unmasked > 0 ? 'disclosure.unmasked_read' : 'disclosure.viewed',
+          targetType: 'connection',
+          targetId: `${connectionId} · ${stage}${unmasked > 0 ? ` · ${unmasked} named` : ''}`,
+          outcome: 'SUCCEEDED',
+          requestId,
+        });
+      const revokedOn = connection.revokedAt?.toISOString().slice(0, 10) ?? null;
+      return {
+        connectionId,
+        stage,
+        viewer: seller ? 'SELLER' : 'BUYER',
+        revoked: revokedOn ? { on: revokedOn, label: `Connection revoked on ${revokedOn}; data pulled before then` } : null,
+        trust: { level, label: trustBadgeLabel(level), triangulated: passed.map((c) => c.title) },
+        summary: {
+          properties: records.filter((r) => r.evidenceType === PM_PROPERTY_EVIDENCE).length,
+          units: rentRoll.length,
+          occupied: occupied.length,
+          occupancy: rentRoll.length ? new D(occupied.length).dividedBy(rentRoll.length).toDecimalPlaces(4, D.ROUND_HALF_EVEN).toFixed() : '0',
+          monthlyRent: monthly.toFixed(2),
+          averageRent: occupied.length ? monthly.dividedBy(occupied.length).toDecimalPlaces(2, D.ROUND_HALF_EVEN).toFixed(2) : '0.00',
+          concessionsMonthly: concessions.toFixed(2),
+          delinquentUnits: delinquent.length,
+          delinquentBalance: arrears.toFixed(2),
+        },
+        units,
+        unitsShown: units.length,
+      };
+    });
+  }
+
+  // ---------------------------------------------------------------- internals
+
   // ---------------------------------------------------------------- the buyer side
 
   /** Runs the deterministic forensics over the full pulled data and drafts every FLAG, cited. */
@@ -1558,6 +2118,12 @@ export class VerifiedSourcesService implements OnModuleInit {
     if (provider === PLAID_PROVIDER)
       throw refused('NOT_A_LEDGER', 'Ledger checks run on a connected ledger; compare the bank feed with Compare instead.');
     if (isCrm(provider)) return this.runClosedWon(tenant, dealId, connectionId, provider, input.records, requestId);
+    if (isPropertyManager(provider)) {
+      const label = PROPERTY_MANAGERS[provider].label;
+      const { results, cite } = await this.propertyResults(tenant, dealId, connectionId, input.records);
+      const pullIds = [...new Set(input.records.map((r) => r.providerPullId).filter((id): id is string => !!id))];
+      return this.draftAndStore(tenant, dealId, connectionId, { checks: label, readFrom: label }, results, pullIds, () => [], requestId, cite);
+    }
     const ledger = ledgerOf(provider);
     const key = this.pactKey(dealId, connectionId);
     const companyRow = input.records.find((r) => r.evidenceType === LEDGER_COMPANY_EVIDENCE);
@@ -1592,12 +2158,134 @@ export class VerifiedSourcesService implements OnModuleInit {
           provider === QUICKBOOKS_PROVIDER
             ? QUICKBOOKS_AUDIT_LOG_AVAILABLE
             : input.records.some((r) => r.evidenceType === LEDGER_HISTORY_EVIDENCE),
-      }).map((result) => ({ ...result, detail: inProvidersWords(provider, result.detail) })),
+        // A draft never names a system it was not read from (T-200j).
+        provider: ledger.words,
+      }),
       this.revenueTriangulation(connectionId, ledger.label, transactions, input.stripe, ledgerCurrency),
     ];
 
     return this.draftAndStore(tenant, dealId, connectionId, { checks: ledger.label, readFrom: ledger.label }, results, pullIds, () => [], requestId);
   }
+
+  /** Multifamily forensics and cross-checks over a property-management pull (T-201). */
+  private async propertyResults(
+    tenant: TenantContext,
+    dealId: string,
+    connectionId: string,
+    records: readonly VerifiedRecord[],
+  ): Promise<{ results: ForensicResult[]; cite: (quote: ForensicQuote) => DocumentCitation | null }> {
+    const of = (type: string) => records.filter((r) => r.evidenceType === type);
+    const properties = of(PM_PROPERTY_EVIDENCE).map((r) => ({ evidenceId: r.id, ref: r.canonical.property_ref ?? '', createdAt: r.canonical.created_at ?? null }));
+    if (properties.length === 0) throw refused('NOTHING_PULLED', 'Nothing has been pulled from this source yet.');
+    const leases: PmLease[] = of(PM_LEASE_EVIDENCE).flatMap((r) =>
+      r.canonical.start && r.canonical.rent && r.canonical.lease_ref
+        ? [{ evidenceId: r.id, leaseRef: r.canonical.lease_ref, unitRef: r.canonical.unit_ref ?? null, propertyRef: r.canonical.property_ref ?? null, status: r.canonical.status ?? null, start: r.canonical.start, createdAt: r.canonical.created_at ?? null, rent: r.canonical.rent, previousRent: r.canonical.previous_rent ?? null, rentChangedOn: r.canonical.rent_changed_on ?? null }]
+        : [],
+    );
+    const units: PmUnit[] = of(PM_RENT_ROLL_EVIDENCE).map((r) => ({ evidenceId: r.id, unitRef: r.canonical.unit_ref ?? r.sourceRecordId, status: r.canonical.status === 'occupied' ? 'occupied' : 'vacant', leaseRef: r.canonical.lease_ref ?? null, inPlaceRent: r.canonical.in_place_rent ?? '0' }));
+    const ledger: PmLedgerEntry[] = of(PM_LEDGER_ENTRY_EVIDENCE).flatMap((r) =>
+      r.canonical.date && r.canonical.amount ? [{ evidenceId: r.id, leaseRef: r.canonical.lease_ref ?? null, unitRef: r.canonical.unit_ref ?? null, kind: r.canonical.kind ?? '', date: r.canonical.date, amount: r.canonical.amount }] : [],
+    );
+    // The signed lease files in the data room (T-201d), read by fixed sentences; each quote is verified on its page.
+    const leasePages = await withTenant(this.prisma, tenant, (tx) => this.leaseFilePages(tx, dealId));
+    const index = new SourceIndex(leasePages.map((page) => ({ citationId: `${page.documentId}:${page.pageNumber}`, documentId: page.documentId, documentName: page.documentName, pageNumber: page.pageNumber, text: page.text, classification: page.classification })));
+    const cite = (quote: ForensicQuote): DocumentCitation | null => {
+      const check = index.verify({ citationId: `${quote.documentId}:${quote.pageNumber}`, quote: quote.quote });
+      if (!check.ok) return null;
+      const { citationId: _id, ...citation } = check.citation;
+      return citation;
+    };
+    // Files and the system meet only through the per-pact unit key: the unit a file names, found on the rent roll.
+    const key = this.pactKey(dealId, connectionId);
+    const unitName = (unit: string) => unit.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const unitRefOf = new Map(of(PM_RENT_ROLL_EVIDENCE).flatMap((r) => (r.canonical.unit ? [[unitName(r.canonical.unit), r.canonical.unit_ref ?? r.sourceRecordId] as const] : [])));
+    const leaseFiles: KeyedLeaseFile[] = readLeaseFiles(leasePages).flatMap(({ unit, ...file }) => {
+      const quotes = [file.termQuote, file.rentQuote, file.concessionQuote].filter((q): q is ForensicQuote => q !== null);
+      if (quotes.some((q) => !cite(q))) return [];
+      const ref = unitRefOf.get(unitName(unit));
+      return [{ ...file, unitKey: ref ? key(ref) : null }];
+    });
+    const leaseTerms: PmLeaseTerms[] = of(PM_LEASE_EVIDENCE).flatMap((r) =>
+      r.canonical.start && r.canonical.rent && r.canonical.unit_ref
+        ? [{ evidenceId: r.id, unitKey: key(r.canonical.unit_ref), status: r.canonical.status ?? null, start: r.canonical.start, end: r.canonical.end ?? null, rent: r.canonical.rent, rentChangedOn: r.canonical.rent_changed_on ?? null, concessionMonthly: r.canonical.concession_monthly ?? null }]
+        : [],
+    );
+    const results = propertyForensics({ properties, leases, units, ledger, pulledAt: this.now(), leaseFiles, leaseTerms });
+    const imported = await withTenant(this.prisma, tenant, async (tx) => {
+      // The seller's imported T-12 and occupancy history (buyer-visible imports, never this restricted source),
+      // newest first, one evidence type at a time so evidence_items_deal_type_created_idx serves the order.
+      const rows = [];
+      for (const evidenceType of [T12_EVIDENCE, OCCUPANCY_EVIDENCE])
+        rows.push(
+          ...(await tx.evidenceItem.findMany({
+            where: { dealId, evidenceType, connectionId: { not: connectionId }, ...ACTIVE_EVIDENCE },
+            orderBy: { createdAt: 'desc' },
+            select: { id: true, evidenceType: true, sourceRecordId: true, canonical: true },
+            take: 1000,
+          })),
+        );
+      // Independent books on the pact: another verified source, a different provider and credential.
+      const books = (await verifiedSources.list(tx, dealId)).filter((c) => c.id !== connectionId && c.provider in LEDGERS && c.revokedAt === null);
+      const deposits: { evidenceId: string; date: string; amount: string; bookId: string }[] = [];
+      for (const book of books)
+        for (const r of await verifiedSources.records(tx, dealId, book.id))
+          if (r.evidenceType === LEDGER_TRANSACTION_EVIDENCE && r.canonical.kind === 'DEPOSIT' && r.canonical.txn_date && r.canonical.amount)
+            deposits.push({ evidenceId: r.id, date: r.canonical.txn_date, amount: r.canonical.amount, bookId: book.id });
+      return { rows, books, deposits };
+    });
+    const seen = new Set<string>();
+    const latest = imported.rows.filter((r) => !seen.has(`${r.evidenceType}|${r.sourceRecordId}`) && seen.add(`${r.evidenceType}|${r.sourceRecordId}`));
+    const canonical = (r: (typeof latest)[number]) => (r.canonical ?? {}) as Record<string, string | null>;
+    const t12 = latest.filter((r) => r.evidenceType === T12_EVIDENCE).flatMap((r) => {
+      const c = canonical(r);
+      return c.month && c.rental_income ? [{ evidenceId: r.id, month: c.month, rentalIncome: c.rental_income }] : [];
+    });
+    const history = latest.filter((r) => r.evidenceType === OCCUPANCY_EVIDENCE).flatMap((r) => {
+      const c = canonical(r);
+      return c.period && c.units && c.occupied_units && (c.unit_type ?? 'All').toLowerCase() === 'all' ? [{ evidenceId: r.id, period: c.period, units: c.units, occupiedUnits: c.occupied_units }] : [];
+    });
+    results.push(rentRollVsT12Check(units, t12), occupancyVsHistoryCheck(units, history));
+    const book = imported.books[0];
+    if (book) {
+      // Rent collected against the owner's books, month by month, over the months both hold in full.
+      const deposits = depositsByMonth(imported.deposits.filter((d) => d.bookId === book.id));
+      const collected = rentCollectedByMonth(ledger);
+      const pullMonth = this.now().toISOString().slice(0, 7);
+      const months = new Set(deposits.map((d) => d.period));
+      const outcome = triangulate(
+        { system: PROPERTY_MANAGERS[BUILDIUM_PROVIDER].label, sourceKey: connectionId, figures: collected.filter((f) => months.has(f.period) && f.period < pullMonth) },
+        { system: 'the books', sourceKey: book.id, figures: deposits.filter((f) => f.period < pullMonth) },
+        undefined,
+        { subject: 'Rent collected', key: 'triangulation:rent-collected-books' },
+      );
+      results.push(outcome.result);
+    }
+    return { results, cite };
+  }
+
+  /**
+   * The pages of the pact's residential lease files: documents whose first page names a lease, from the
+   * classes a rule may read (never HR, pay or performance), as the caller's own access lets it read them.
+   */
+  private async leaseFilePages(tx: Parameters<Parameters<typeof withTenant>[2]>[0], dealId: string) {
+    const readable = { status: 'AVAILABLE' as const, dataClass: { in: [...RULE_READABLE_CLASSES] } };
+    const firstPages = await tx.documentPage.findMany({
+      where: { dealId, pageNumber: 1, text: { contains: 'lease', mode: 'insensitive' }, document: readable },
+      select: { documentId: true },
+      orderBy: { documentId: 'asc' },
+      take: MAX_LEASE_FILES,
+    });
+    if (firstPages.length === 0) return [];
+    const rows = await tx.documentPage.findMany({
+      where: { dealId, documentId: { in: firstPages.map((p) => p.documentId) }, text: { not: null }, document: readable },
+      select: { documentId: true, pageNumber: true, text: true, document: { select: { fileName: true, dataClass: true } } },
+      orderBy: [{ documentId: 'asc' }, { pageNumber: 'asc' }],
+      take: MAX_LEASE_FILE_PAGES,
+    });
+    return rows.flatMap((page) => (page.text ? [{ documentId: page.documentId, pageNumber: page.pageNumber, text: page.text, documentName: page.document.fileName, classification: page.document.dataClass }] : []));
+  }
+
+  // ---------------------------------------------------------------- internals
 
   // ---------------------------------------------------------------- internals
 
@@ -1723,9 +2411,12 @@ export class VerifiedSourcesService implements OnModuleInit {
     pullIds: readonly string[],
     alsoOn: (result: ForensicResult) => readonly string[],
     requestId: string,
+    cite: (quote: ForensicQuote) => DocumentCitation | null = () => null,
   ): Promise<{ results: readonly ForensicResult[]; drafted: number; existing: number }> {
+    // A result resting on document clauses is drafted only once every clause is verified on its page.
+    const citationsOf = new Map(results.map((r) => [r.key, (r.quotes ?? []).map(cite)]));
     // Each FLAG becomes a buyer-side evidence item a finding can cite, with lineage to the restricted records.
-    const flags = results.filter((r) => r.outcome === 'FLAG');
+    const flags = results.filter((r) => r.outcome === 'FLAG' && !(citationsOf.get(r.key) ?? []).some((c) => c === null));
     const evidenceIds = flags.length
       ? await this.recordResultEvidence(tenant, dealId, connectionId, labels.checks, flags, pullIds, requestId)
       : new Map<string, string>();
@@ -1746,7 +2437,7 @@ export class VerifiedSourcesService implements OnModuleInit {
                 ? `Bank deposits read from ${BANK_LABEL} server to server (level 4), against the pact's Stripe invoice lines, by complete calendar quarter, allowing for Stripe's fees.`
                 : result.check === 'TRIANGULATION' && result.title.includes(STRIPE_SYSTEM)
                   ? `Ledger invoices read from ${labels.readFrom} server to server (level 4), against the pact's Stripe invoice lines, by calendar quarter.`
-                  : `Read from ${result.key.startsWith('deal-edits:') ? labels.checks : labels.readFrom} server to server (level 4: pulled from the system of record).`
+                  : `Read from ${result.key.startsWith('deal-edits:') ? labels.checks : labels.readFrom} server to server (level 4: pulled from the system of record)${result.quotes?.length ? ', against the signed lease files in the data room, read by fixed sentences and each clause cited verified on its page' : ''}.`
           } A deterministic check (${result.version}); what it means is for a person to decide.`,
           severity: result.direction === -1 ? 'HIGH' : 'MEDIUM',
           confidence: 'HIGH',
@@ -1764,6 +2455,11 @@ export class VerifiedSourcesService implements OnModuleInit {
               lineStart: null,
               lineEnd: null,
             },
+            ...(citationsOf.get(result.key) ?? []).flatMap((documentCitation) =>
+              documentCitation
+                ? [{ evidenceItemId: null, documentCitation, commitSha: null, toolName: 'pactlab-forensics', toolVersion: result.version, rulesetVersion: null, path: null, lineStart: null, lineEnd: null }]
+                : [],
+            ),
           ],
           pricedRisk: null,
           direction: direction === 1 ? 0 : direction,
@@ -1873,7 +2569,10 @@ export class VerifiedSourcesService implements OnModuleInit {
       {
         notifySuccess: false,
         timeoutMs: 120_000,
-        retainResponses: (responses) => this.retain(tenant, dealId, connectionId, runId, responses),
+        // Tenant data is people data (rule 7): a property-management pull keeps each response's hash, never its body.
+        ...(isPropertyManager(connection.provider)
+          ? {}
+          : { retainResponses: (responses: readonly ProviderResponse[]) => this.retain(tenant, dealId, connectionId, runId, responses) }),
       },
     );
     await withTenant(this.prisma, tenant, (tx) =>
@@ -1893,6 +2592,33 @@ export class VerifiedSourcesService implements OnModuleInit {
   /** The synthetic company a fixture names, or the live company through the seller's stored grant (refreshed at pull time). */
   private sourceFor(connection: { provider: string; mode: string; config: unknown; credentialRef: string | null; externalAccountRef: string | null }): EvidenceSource {
     const company = (connection.config as { company?: unknown } | null)?.company;
+    if (connection.provider === BUILDIUM_PROVIDER) {
+      if (connection.mode === 'FIXTURE') {
+        if (!isBuildiumFixtureAccount(company)) throw refused('UNKNOWN_FIXTURE', 'Not a synthetic Buildium account.');
+        return propertyManagementSource(new BuildiumFixtureTransport(company, { now: this.now }));
+      }
+      const live = this.deps.buildium;
+      if (!live) throw refused('LIVE_CONSENT_NOT_CONFIGURED', 'Connecting a live Buildium account is not switched on in this environment.');
+      if (!connection.credentialRef || !connection.externalAccountRef) throw refused('CONSENT_REQUIRED', 'The seller needs to connect Buildium again.');
+      const credentialRef = connection.credentialRef;
+      const accountId = connection.externalAccountRef;
+      const options = { now: this.now, ...(live.fetch ? { fetch: live.fetch } : {}), ...(live.sleep ? { sleep: live.sleep } : {}) };
+      // The key is read from the credential store only when the pull runs, and never leaves this source.
+      return {
+        provider: BUILDIUM_PROVIDER,
+        version: BUILDIUM_LIVE_VERSION,
+        pull: async () => {
+          let key: unknown;
+          try {
+            key = JSON.parse(await live.secrets.get(credentialRef));
+          } catch {
+            key = null;
+          }
+          if (!isBuildiumKey(key)) throw new PropertyManagementError('UNAUTHORIZED', 'The seller needs to connect Buildium again.');
+          return buildiumLiveSource({ ...options, key }, accountId).pull();
+        },
+      };
+    }
     if (connection.provider === HUBSPOT_PROVIDER) {
       if (connection.mode === 'FIXTURE') {
         if (!isHubSpotFixturePortal(company)) throw refused('UNKNOWN_FIXTURE', 'Not a synthetic HubSpot portal.');
@@ -1927,7 +2653,19 @@ export class VerifiedSourcesService implements OnModuleInit {
       }));
     }
     if (connection.provider === XERO_PROVIDER) {
-      if (connection.mode !== 'FIXTURE' || !isXeroFixtureOrganisation(company))
+      if (connection.mode === 'LIVE') {
+        // The organisation the seller chose, through the stored grant (refreshed at pull time); nothing else is read.
+        const xero = this.requireXero();
+        if (!connection.credentialRef || !connection.externalAccountRef || !UUID.test(connection.externalAccountRef))
+          throw refused('CONSENT_REQUIRED', 'The seller needs to connect Xero again.');
+        return xeroSource(new XeroLiveTransport({
+          tenantId: connection.externalAccountRef,
+          accessToken: xeroAccessToken(xero.oauth, xero.secrets, connection.credentialRef, () => this.now().getTime()),
+          now: this.now,
+          ...(xero.fetch ? { fetch: xero.fetch } : {}),
+        }));
+      }
+      if (!isXeroFixtureOrganisation(company))
         throw refused('UNKNOWN_FIXTURE', 'Not a synthetic Xero organisation.');
       return xeroSource(new XeroFixtureTransport(company, { now: this.now }));
     }
@@ -1961,6 +2699,13 @@ export class VerifiedSourcesService implements OnModuleInit {
       now: this.now,
       ...(live.fetch ? { fetch: live.fetch } : {}),
     }));
+  }
+
+  private requireXero() {
+    const xero = this.deps.xero;
+    if (!xero)
+      throw refused('LIVE_CONSENT_NOT_CONFIGURED', 'Xero sign-in is not set up for this environment yet.');
+    return xero;
   }
 
   /** A synthetic bank, or the seller's bank through the access token in the credential store (read at pull time). */
@@ -2075,33 +2820,54 @@ export class VerifiedSourcesService implements OnModuleInit {
     return createHmac('sha384', secret).update(provider === 'netsuite' ? `verified-source-pkce:v1:${nonce}` : `verified-source-pkce:v1:${provider}:${nonce}`).digest('base64url');
   }
 
+  private xeroCallbackUrl(): string {
+    return `${this.requireXero().webOrigin.replace(/\/$/, '')}${XERO_CALLBACK_PATH}`;
+  }
+
   private stateMac(payload: string, secret: string): string {
     return createHmac('sha256', secret).update(`verified-source-state:v2:${payload}`).digest('base64url');
   }
 
-  private signState(state: ConsentState, secret: string): string {
+  private signState(state: ConsentState | XeroChoiceState, secret: string): string {
     const payload = Buffer.from(JSON.stringify(state)).toString('base64url');
     return `${payload}.${this.stateMac(payload, secret)}`;
   }
 
-  /** The state when its signature holds, it is for this provider and it has not expired; null otherwise (never a reason why). */
-  private readState(text: string, provider: ConsentState['p'], secret: string): ConsentState | null {
+  /** The signed object when its signature holds and it has not expired; null otherwise (never a reason why). */
+  private readSigned(text: string, secret: string): Record<string, unknown> | null {
     const [payload, signature, ...rest] = text.split('.');
     if (!payload || !signature || rest.length > 0) return null;
     const expected = Buffer.from(this.stateMac(payload, secret));
     const given = Buffer.from(signature);
     if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
-    let state: ConsentState;
+    let parsed: unknown;
     try {
-      state = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as ConsentState;
+      parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
     } catch {
       return null;
     }
-    if (state.k !== 'VERIFIED_SOURCE' || state.p !== provider || typeof state.e !== 'number' || state.e < this.now().getTime()) return null;
-    if (state.n !== undefined && (typeof state.n !== 'string' || !/^[A-Za-z0-9_-]{24}$/.test(state.n))) return null;
-    if (typeof state.d !== 'string' || (state.v !== 'PACT' && state.v !== 'RINSE')) return null;
-    if (state.b !== undefined && typeof state.b !== 'string') return null;
+    if (typeof parsed !== 'object' || parsed === null) return null;
+    const state = parsed as Record<string, unknown>;
+    if (typeof state['e'] !== 'number' || state['e'] < this.now().getTime()) return null;
+    if (typeof state['d'] !== 'string' || typeof state['o'] !== 'string' || typeof state['u'] !== 'string' || (state['v'] !== 'PACT' && state['v'] !== 'RINSE')) return null;
     return state;
+  }
+
+  /** The state when its signature holds, it is for this provider and it has not expired; null otherwise (never a reason why). */
+  private readState(text: string, provider: ConsentState['p'], secret: string): ConsentState | null {
+    const state = this.readSigned(text, secret);
+    if (!state || state['k'] !== 'VERIFIED_SOURCE' || state['p'] !== provider) return null;
+    if (state['n'] !== undefined && (typeof state['n'] !== 'string' || !/^[A-Za-z0-9_-]{24}$/.test(state['n']))) return null;
+    if (state['b'] !== undefined && typeof state['b'] !== 'string') return null;
+    return state as unknown as ConsentState;
+  }
+
+  /** A pending organisation choice, only for the person who signed in. */
+  private readChoice(tenant: TenantContext, text: string): XeroChoiceState {
+    const state = this.readSigned(text, this.requireXero().stateSecret);
+    if (!state || state['k'] !== 'VERIFIED_SOURCE_CHOICE' || state['p'] !== 'xero' || typeof state['c'] !== 'string' || !UUID.test(state['c']) || state['o'] !== tenant.organizationId || state['u'] !== tenant.userId)
+      throw refused('CONSENT_EXPIRED', 'This Xero sign-in expired or was started by someone else. Start it again from the pact.');
+    return state as unknown as XeroChoiceState;
   }
 
   /** The exact bodies, encrypted at rest under the pact's prefix. A store that cannot keep them leaves the key empty, shown on the provenance. */

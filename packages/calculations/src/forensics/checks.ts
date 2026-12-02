@@ -1,6 +1,9 @@
 import type Decimal from 'decimal.js';
 import { D, parseDecimal, sum } from '../metrics/decimal';
-import { FORENSICS_VERSION, type ForensicCheck, type ForensicResult, type LedgerCompany, type LedgerTransaction } from './types';
+import { FORENSICS_VERSION, type ForensicCheck, type ForensicResult, type LedgerCompany, type LedgerProviderWords, type LedgerTransaction } from './types';
+
+/** The words `forensics-1` was first written with; the default, so a QuickBooks result reads as it always has. */
+export const QUICKBOOKS_WORDS: LedgerProviderWords = { system: 'QuickBooks', company: 'QuickBooks company' };
 
 /** Named thresholds (ADR 0078 §3). They change only with a version bump. */
 export const FORENSIC_THRESHOLDS = {
@@ -50,7 +53,7 @@ const pct = (value: Decimal) => value.times(100).toDecimalPlaces(1, D.ROUND_HALF
  * after its own earliest transactions, or a young file holding years of them, is flagged once. A
  * migration from another system does this honestly too, so the finding asks for the migration record.
  */
-export function companyAgeCheck(company: LedgerCompany, transactions: readonly LedgerTransaction[], pulledAt: Date): ForensicResult {
+export function companyAgeCheck(company: LedgerCompany, transactions: readonly LedgerTransaction[], pulledAt: Date, provider: LedgerProviderWords = QUICKBOOKS_WORDS): ForensicResult {
   const thresholds = {
     HISTORY_BEFORE_CREATION_DAYS: String(T.HISTORY_BEFORE_CREATION_DAYS),
     MIN_COMPANY_AGE_MONTHS: String(T.MIN_COMPANY_AGE_MONTHS),
@@ -80,7 +83,7 @@ export function companyAgeCheck(company: LedgerCompany, transactions: readonly L
     key: 'company-age',
     period: null,
     title: 'The ledger holds more history than the company file is old',
-    detail: `The QuickBooks company was created on ${company.createdOn}, but ${reasons.join(', and ')}. Ask the seller for the record of any migration from an earlier system; until it is on file the earlier history is not system-of-record evidence.`,
+    detail: `The ${provider.company} was created on ${company.createdOn}, but ${reasons.join(', and ')}. Ask the seller for the record of any migration from an earlier system; until it is on file the earlier history is not system-of-record evidence.`,
     figures,
     thresholds,
     evidenceIds: [company.evidenceId, earliest.evidenceId],
@@ -93,7 +96,7 @@ export function companyAgeCheck(company: LedgerCompany, transactions: readonly L
  * bulk-entered later rather than recorded at the time.
  */
 /** Fiscal years are calendar years here; a pact with another year end is a follow-up. */
-export function postingLagChecks(transactions: readonly LedgerTransaction[]): ForensicResult[] {
+export function postingLagChecks(transactions: readonly LedgerTransaction[], provider: LedgerProviderWords = QUICKBOOKS_WORDS): ForensicResult[] {
   const thresholds = { BULK_SHARE: T.BULK_SHARE, BULK_WINDOW_DAYS: String(T.BULK_WINDOW_DAYS), LATE_ENTRY_DAYS: String(T.LATE_ENTRY_DAYS) };
   const invoices = invoicesOf(transactions);
   if (invoices.every((t) => t.createdAt === null))
@@ -129,7 +132,7 @@ export function postingLagChecks(transactions: readonly LedgerTransaction[]): Fo
           key: `posting-lag:${period}`,
           period,
           title: `${period} revenue was entered in bulk after the year ended`,
-          detail: `${pct(best.share)}% of ${period} invoice revenue was created in QuickBooks between ${best.from} and ${best.to}, more than ${T.LATE_ENTRY_DAYS} days after the year ended on ${figures.yearEnd}. Entered at the time, it would have been spread across the year. Ask the seller how and when these invoices were recorded.`,
+          detail: `${pct(best.share)}% of ${period} invoice revenue was created in ${provider.system} between ${best.from} and ${best.to}, more than ${T.LATE_ENTRY_DAYS} days after the year ended on ${figures.yearEnd}. Entered at the time, it would have been spread across the year. Ask the seller how and when these invoices were recorded.`,
           figures,
           thresholds,
           evidenceIds: best.ids.slice(0, 25),
@@ -169,7 +172,7 @@ export function normalizeEntityName(name: string): string {
 }
 
 /** Identity: the provider account's legal name and tax id against the target's names and documents. */
-export function identityCheck(company: LedgerCompany, target: { readonly names: readonly string[]; readonly taxIdLast4: string | null }): ForensicResult {
+export function identityCheck(company: LedgerCompany, target: { readonly names: readonly string[]; readonly taxIdLast4: string | null }, provider: LedgerProviderWords = QUICKBOOKS_WORDS): ForensicResult {
   const stated = company.legalName ?? company.companyName;
   const thresholds = { NAME_MATCH: 'exact after normalization' };
   if (!stated)
@@ -187,7 +190,7 @@ export function identityCheck(company: LedgerCompany, target: { readonly names: 
     key: 'identity',
     period: null,
     title: 'The connected ledger may not be the target company',
-    detail: `The QuickBooks company connected to this pact: ${reasons.join('; ')}. Confirm with the seller which legal entity the books belong to.`,
+    detail: `The ${provider.company} connected to this pact: ${reasons.join('; ')}. Confirm with the seller which legal entity the books belong to.`,
     figures,
     thresholds,
     evidenceIds: [company.evidenceId],
@@ -328,12 +331,15 @@ export function ledgerForensics(input: {
   readonly target: { readonly names: readonly string[]; readonly taxIdLast4: string | null };
   readonly pulledAt: Date;
   readonly auditLogAvailable: boolean;
+  /** How the ledger names itself in a result's words; QuickBooks when not given. */
+  readonly provider?: LedgerProviderWords;
 }): ForensicResult[] {
+  const provider = input.provider ?? QUICKBOOKS_WORDS;
   return [
-    companyAgeCheck(input.company, input.transactions, input.pulledAt),
-    ...postingLagChecks(input.transactions),
+    companyAgeCheck(input.company, input.transactions, input.pulledAt, provider),
+    ...postingLagChecks(input.transactions, provider),
     editActivityCheck(input.auditLogAvailable),
-    identityCheck(input.company, input.target),
+    identityCheck(input.company, input.target, provider),
     benfordCheck(input.transactions),
     roundAmountsCheck(input.transactions),
     smoothSeriesCheck(input.transactions),

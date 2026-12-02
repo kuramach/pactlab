@@ -5,7 +5,9 @@ import { startPact } from '../support/deals';
 test('screen a pact, say go, test its red flags as claims, then close it', { tag: '@smoke' }, async ({ page }) => {
   const dealId = await startPact(page, 'Software & SaaS');
   await page.goto(`/deals/${dealId}`);
-  await expect(page.getByText('Pre-Diligence', { exact: true }).first()).toBeVisible();
+  // One stage track in the pact header (T-213a): the current stage is the only one marked.
+  const track = page.getByRole('list', { name: 'Stage' });
+  await expect(track.locator('[aria-current="step"]')).toHaveText('Screening');
 
   // Pre-Diligence: light intake, screening-grade only.
   await page.getByRole('link', { name: 'Screening' }).click();
@@ -24,7 +26,7 @@ test('screen a pact, say go, test its red flags as claims, then close it', { tag
   // Diligence: the red flags arrive as claims to verify.
   await expect(page).toHaveURL(new RegExp(`/deals/${dealId}/claims`));
   await expect(page.getByText('each red flag is now a claim to verify')).toBeVisible();
-  const claims = page.getByRole('list', { name: 'Claims' });
+  const claims = page.getByRole('list', { name: 'Seller statements' });
   await expect(claims.getByText('Top customer is 35% of revenue')).toBeVisible();
   await expect(claims.getByText('Founder runs all sales')).toBeVisible();
   await expect(claims.getByText('From screening').first()).toBeVisible();
@@ -39,10 +41,13 @@ test('screen a pact, say go, test its red flags as claims, then close it', { tag
 
   // Post-Close: closing opens the registers.
   await page.goto(`/deals/${dealId}`);
-  await expect(page.getByText('Diligence', { exact: true }).first()).toBeVisible();
-  await page.getByRole('form', { name: 'Pipeline stage' }).getByRole('combobox').selectOption('CLOSED');
-  await page.getByRole('button', { name: 'Move' }).click();
+  await expect(track.locator('[aria-current="step"]')).toHaveText('Diligence');
+  // Moving asks first; nothing moves on one click.
+  await track.getByRole('button', { name: 'Closed' }).click();
+  const confirm = page.getByRole('group', { name: 'Move this pact to Closed?' });
+  await expect(confirm).toBeVisible();
+  await confirm.getByRole('button', { name: 'Move' }).click();
   await expect(page).toHaveURL(new RegExp(`/deals/${dealId}/post-close`));
   await expect(page.getByRole('heading', { name: 'Assets to preserve' })).toBeVisible();
-  await expect(page.getByText('Post-Close', { exact: true }).first()).toBeVisible();
+  await expect(track.locator('[aria-current="step"]')).toHaveText('Closed');
 });

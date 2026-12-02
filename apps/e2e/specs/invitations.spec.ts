@@ -50,9 +50,23 @@ test('a seller invited by email joins one pact as a guest, from their own accoun
   await guest.getByLabel('6-digit code').fill(await latestCode(seller, signup));
   await guest.getByRole('button', { name: 'Create account and join' }).click();
   await expect(guest).toHaveURL(new RegExp(`/deals/${dealId}$`));
-  await expect(guest.getByText('(guest)').first()).toBeVisible();
+  // The guest's own organization is shown as theirs; the host only as the one they are a guest of (T-213a).
+  await expect(guest.getByRole('link', { name: /Loopwise \(synthetic\)/ }).first()).toBeVisible();
+  await expect(guest.getByText(/^Guest of /).first()).toBeVisible();
 
-  // Seller side: no buyer-only valuation, and no other deals of the inviting organization.
+  // The seller's summary (T-213c): what the buyer asked for and one next step, never the buyer's analysis.
+  await expect(guest.getByRole('heading', { name: 'What the buyer has asked you for' })).toBeVisible();
+  await expect(guest.getByRole('region', { name: 'Next step' })).toContainText('Share your first documents with the buyer');
+  await expect(guest.getByText(/You are a guest on .*’s pact/)).toBeVisible();
+  await expect(guest.getByText(/Sextant/)).toHaveCount(0);
+  // Only tabs the seller can open (T-213c): no Findings or Scenarios, so no "No access" dead end.
+  await guest.goto(`/deals/${dealId}/documents`);
+  // Documents is the Evidence area's Review step (T-213g); the seller opens no other Diligence section.
+  await expect(guest.getByRole('navigation', { name: 'Evidence steps' }).getByRole('link', { name: /Review/ })).toHaveAttribute('aria-current', 'step');
+  await expect(guest.getByRole('navigation', { name: /sections/ }).getByRole('link', { name: 'Findings', exact: true })).toHaveCount(0);
+  await expect(guest.getByRole('navigation', { name: /sections/ }).getByRole('link', { name: 'Finances', exact: true })).toHaveCount(0);
+
+  // Seller side: no buyer-only valuation even by its address, and no other deals of the inviting organization.
   await guest.goto(`/deals/${dealId}/valuation`);
   await expect(guest.getByText('No access')).toBeVisible();
   await expect(guest.getByRole('link', { name: 'Start a Pact' })).toHaveCount(0);

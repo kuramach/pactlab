@@ -19,6 +19,15 @@ export interface LedgerCompany {
   readonly evidenceId: string;
 }
 
+/**
+ * How a ledger names itself in a result's words (T-200j): the system ("Xero") and its company file
+ * ("Xero organisation"). Words only: no figure, threshold or outcome depends on them.
+ */
+export interface LedgerProviderWords {
+  readonly system: string;
+  readonly company: string;
+}
+
 export interface LedgerTransaction {
   readonly evidenceId: string;
   readonly kind: 'INVOICE' | 'PAYMENT' | 'DEPOSIT';
@@ -45,9 +54,24 @@ export type ForensicCheck =
   | 'ROUND_AMOUNTS'
   | 'SMOOTH_SERIES'
   | 'DUPLICATE_DOCUMENT_NUMBERS'
-  | 'TRIANGULATION';
+  | 'TRIANGULATION'
+  // Multifamily, over a property-management pull (T-201).
+  | 'PROPERTY_ADDED_LATE'
+  | 'LEASE_BACKDATING'
+  | 'OCCUPIED_NO_PAYMENTS'
+  | 'RENT_BUMP_CLUSTER'
+  | 'CONCESSION_MISMATCH'
+  | 'RENT_ROLL_VS_T12'
+  | 'OCCUPANCY_VS_HISTORY';
 
 export type ForensicOutcome = 'PASS' | 'FLAG' | 'NOT_AVAILABLE';
+
+/** A clause of a data-room document a result rests on (T-201d); a draft cites it only once it is verified on its page. */
+export interface ForensicQuote {
+  readonly documentId: string;
+  readonly pageNumber: number;
+  readonly quote: string;
+}
 
 export interface ForensicResult {
   readonly check: ForensicCheck;
@@ -64,4 +88,6 @@ export interface ForensicResult {
   readonly figures: Readonly<Record<string, string>>;
   readonly thresholds: Readonly<Record<string, string>>;
   readonly evidenceIds: readonly string[];
+  /** Document clauses the result rests on, where it read the data room; never stored with the result. */
+  readonly quotes?: readonly ForensicQuote[];
 }

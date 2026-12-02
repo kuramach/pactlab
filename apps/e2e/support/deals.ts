@@ -43,7 +43,7 @@ export async function startPact(page: Page, seller: Seller, currency = 'USD'): P
   await page.getByRole('radio', { name: 'Not known yet' }).check();
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText('Check the details. The deal type is fixed when the Pact starts.')).toBeVisible();
-  await page.getByRole('button', { name: 'Start Pact' }).click();
+  await page.getByRole('button', { name: 'Start a Pact' }).click();
 
   await expect(page).toHaveURL(/\/deals\/[0-9a-f-]{36}\/sources\?started=1/);
   return /\/deals\/([0-9a-f-]{36})\//.exec(page.url())?.[1] ?? '';

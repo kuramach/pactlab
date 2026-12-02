@@ -46,7 +46,7 @@ export async function IcCard({ search }: { search: Record<string, string | strin
         )}
         {view.canEdit ? (
           <div className="flex flex-col gap-2">
-            <form method="get" action="/settings#investment-committee" role="search" className="flex flex-wrap items-end gap-2">
+            <form method="get" action="/settings/organization#investment-committee" role="search" className="flex flex-wrap items-end gap-2">
               <label className="flex flex-col gap-1 font-medium">
                 {c.addSomeone}
                 <input name="icq" defaultValue={q} maxLength={120} placeholder={c.searchPlaceholder} className="rounded-md border border-border bg-background px-3 py-1.5" />
@@ -58,7 +58,7 @@ export async function IcCard({ search }: { search: Record<string, string | strin
             <ul className="divide-y divide-border rounded-lg border border-border" aria-label={c.people}>
               {view.people.items.map(row)}
             </ul>
-            <Pager label={c.peoplePages} base="/settings" links={pagerLinks({ ...view.people, itemCount: view.people.items.length }, position, keepParams(search), 'icp')} />
+            <Pager label={c.peoplePages} base="/settings/organization" links={pagerLinks({ ...view.people, itemCount: view.people.items.length }, position, keepParams(search), 'icp')} />
           </div>
         ) : null}
         {view.canEdit ? (

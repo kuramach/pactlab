@@ -15,6 +15,8 @@ export interface FaqPage {
   readonly slug: string;
   readonly audience: string;
   readonly title: string;
+  /** The title search shows: within 50 characters, as " · Pactlab" follows it (T-214). */
+  readonly metaTitle: string;
   readonly description: string;
   readonly items: readonly QA[];
   /** Pages to read next, by site path. */
@@ -26,6 +28,7 @@ export const ALL_FAQS: readonly FaqPage[] = [
     slug: 'acquirers',
     audience: 'Acquirers',
     title: 'AI due diligence for acquirers: questions and answers',
+    metaTitle: 'AI due diligence for acquirers: FAQ',
     description: 'How AI-assisted diligence works on a software or SaaS acquisition, what Pactlab checks, and where a person still decides.',
     items: [
       {
@@ -67,6 +70,7 @@ export const ALL_FAQS: readonly FaqPage[] = [
     slug: 'founders',
     audience: 'Founders',
     title: 'Preparing for investor diligence: questions founders ask',
+    metaTitle: 'Preparing for investor diligence: FAQ',
     description: 'How a founder prepares for VC due diligence, what investors check in a seed round, and how Pactlab’s Venture Raise helps you see it first.',
     items: [
       {
@@ -99,6 +103,7 @@ export const ALL_FAQS: readonly FaqPage[] = [
     slug: 'advisors',
     audience: 'Deal advisors',
     title: 'Pactlab for deal advisors: questions and answers',
+    metaTitle: 'Pactlab for deal advisors: FAQ',
     description: 'How M&A advisors, bankers and diligence providers use Pactlab to evidence their work and keep every number traceable.',
     items: [
       {
@@ -123,9 +128,10 @@ export const ALL_FAQS: readonly FaqPage[] = [
       },
     ],
     related: [
-      { href: '/how-it-works', label: 'How it works' },
+      { href: '/product', label: 'How Pactlab works' },
       { href: '/compare/valuation-software', label: 'Pactlab compared with valuation software' },
-      { href: '/trust', label: 'Trust and security' },
+      { href: '/compare/datasite', label: 'Pactlab compared with Datasite' },
+      { href: '/security', label: 'Security' },
     ],
   },
 ];
@@ -140,6 +146,8 @@ export interface Guide {
   readonly slug: string;
   /** The question, as people ask it. */
   readonly title: string;
+  /** The title search shows: within 50 characters, as " · Pactlab" follows it (T-214). */
+  readonly metaTitle: string;
   readonly description: string;
   readonly intro: string;
   readonly sections: readonly GuideSection[];
@@ -151,7 +159,8 @@ export const ALL_GUIDES: readonly Guide[] = [
   {
     slug: 'saas-acquisition-due-diligence',
     title: 'How do you run due diligence on a SaaS acquisition?',
-    description: 'A practical checklist for SaaS acquisition due diligence: revenue, retention, contracts, code and valuation — and how to keep each finding tied to its evidence.',
+    metaTitle: 'SaaS acquisition due diligence: a checklist',
+    description: 'A practical checklist for SaaS acquisition due diligence: revenue, retention, contracts, code and valuation, each finding tied to its evidence.',
     intro:
       'SaaS diligence comes down to one question: does the evidence support the number you are about to pay? Work from the source records, not the summaries, and let every finding carry its citation into the price.',
     sections: [
@@ -207,7 +216,8 @@ export const ALL_GUIDES: readonly Guide[] = [
   {
     slug: 'technical-due-diligence-with-ai',
     title: 'How do you do technical due diligence on a software acquisition with AI?',
-    description: 'What technical due diligence covers — code ownership, licences, delivery health and key-person risk — and how AI can read the evidence while people make the calls.',
+    metaTitle: 'Technical due diligence with AI',
+    description: 'What technical due diligence covers, from code ownership and licences to key-person risk, and how AI reads the evidence while people decide.',
     intro:
       'Technical diligence asks whether the product can keep being built after the deal closes, by whom, and at what risk. AI is useful for reading large histories quickly; the judgments stay with people.',
     sections: [
@@ -247,6 +257,7 @@ export const ALL_GUIDES: readonly Guide[] = [
   {
     slug: 'prepare-for-vc-due-diligence',
     title: 'How should a founder prepare for VC due diligence?',
+    metaTitle: 'Preparing for VC due diligence',
     description: 'A founder’s checklist for investor due diligence: check ARR, runway, the cap table, SAFEs and IP against your own records before an investor does.',
     intro:
       'Investors test what your deck says against your records. Run the same test first, fix what you can, and explain what you cannot — before it becomes a negotiating point.',
@@ -318,7 +329,7 @@ export const COMPARISONS: readonly Comparison[] = [
   {
     slug: 'valuation-software',
     title: 'Pactlab compared with M&A valuation software',
-    description: 'How Pactlab differs from valuation and deal-modelling software such as MoneySoft DealSense: evidence-first diligence with findings that flow into the price.',
+    description: 'How Pactlab differs from valuation software such as MoneySoft DealSense: evidence-first diligence whose findings flow into the price.',
     intro:
       'Valuation software models a deal from the financial statements you enter. Pactlab starts earlier: it tests the evidence behind those statements, records what it finds, and carries the accepted findings into the valuation. The two answer different questions, and many teams use both.',
     them: 'MoneySoft DealSense',
@@ -362,5 +373,84 @@ export const COMPARISONS: readonly Comparison[] = [
     conclusion:
       'Use valuation software to model a deal from agreed financials. Use Pactlab to establish which financials the evidence supports, what risks it shows, and how those findings change the price — with a person signing off each step.',
     sources: [{ href: 'https://moneysoft.com/valuation-and-acquisition-analysis-software/', label: 'MoneySoft: DealSense product page' }],
+  },
+  {
+    slug: 'datasite',
+    title: 'Pactlab compared with Datasite',
+    description: 'How Pactlab differs from Datasite, the data room many larger deals use: source records tested directly, cited findings, and valuation in one platform.',
+    intro: 'Datasite is a virtual data room: the place a deal team shares and reviews documents, with AI to help with the questions. Pactlab sits a step further along: it reads the source records themselves, tests them, records what it finds, and carries the accepted findings into the valuation and proposed terms. The two answer different questions, and a deal can keep its room and add Pactlab as the judgment layer.',
+    them: 'Datasite',
+    rows: [
+      { topic: 'Starting point', them: 'A room of documents the deal team uploads and organises.', pactlab: 'Source records read and tested directly: billing exports, code repositories, issue trackers, documents and verified source systems.' },
+      { topic: 'What the AI does', them: 'Q&A drafting, document navigation, semantic search, summaries and redaction inside the room, with answers linked to the document they draw from and reviewed by the deal team before they go to buyers.', pactlab: 'Findings drafted from the evidence, each with a citation, accepted or rejected by a named reviewer, and carried into valuation and proposed deal terms.' },
+      { topic: 'Valuation', them: 'Not described on its product pages.', pactlab: 'Versioned scenarios with accepted findings linked to the purchase-price bridge.' },
+      { topic: 'Verification', them: 'Seller documents are taken as uploaded; its pages describe checks on AI answers, not on the documents.', pactlab: 'A trust ladder: pulls from the system of record, triangulation across independent systems, and forensics on the source itself.' },
+      { topic: 'Sides', them: 'Workspaces for sell-side and buy-side teams, with permissions set in the room.', pactlab: 'Per-pact roles, with a confidential layer for the buyer and another for the seller in the same platform.' },
+      { topic: 'Price', them: 'Customised and quoted for each transaction.', pactlab: 'Per deal, published.' },
+      { topic: 'Scale and proof', them: 'Claims more than 16,000 new transactions a year, ISO/IEC security certifications and an independent audit attestation, and a support team available 24/7/365. Pactlab does not match that record.', pactlab: 'Newer and smaller: it has not run thousands of transactions, and it does not claim Datasite’s certification record. If you need a room with that track record and round-the-clock human support, Datasite is the stronger choice.' },
+    ],
+    conclusion: 'Use a data room to share documents with the other side and run the question-and-answer process, at a scale Datasite has proven. Use Pactlab to test what those documents claim against the source records, decide which findings stand, and see how they change the price — with a person signing off each step. Many teams will want both.',
+    sources: [
+      { href: 'https://www.datasite.com/en/products/diligence', label: 'Datasite: Diligence product page' },
+      { href: 'https://www.datasite.com/en/products/acquire', label: 'Datasite: Acquire product page' },
+      { href: 'https://www.datasite.com/en/resources/ai-at-datasite', label: 'Datasite: AI at Datasite' },
+      { href: 'https://www.datasite.com/en/company/about', label: 'Datasite: About' },
+      { href: 'https://www.datasite.com/en/company/datasite-assist', label: 'Datasite: Assist support' },
+    ],
+  },
+  {
+    slug: 'excel-and-copilot',
+    title: 'Pactlab compared with Excel and Copilot',
+    description: 'How Pactlab differs from Excel with Microsoft Copilot: evidence tested against the seller’s claims, cited findings, deterministic valuation.',
+    intro:
+      'Most deal teams model in Excel, and many now use Copilot inside it. Pactlab does not replace the workbook. It works earlier: it reads the evidence, tests what the seller claims, and prices the accepted findings into scenarios, so the numbers a team models on have been checked first.',
+    them: 'Excel + Copilot',
+    rows: [
+      {
+        topic: 'Starting point',
+        them: 'Numbers are keyed or pasted into the workbook; Copilot in Excel works with the workbook, building and editing it, generating formulas and analysing its data.',
+        pactlab: 'Evidence read from the source systems and documents; every figure traces to a document and page or a verified pull.',
+      },
+      {
+        topic: 'Checking the claims',
+        them: 'The model uses the inputs it is given; nothing in the workbook tests the seller’s numbers against what management said.',
+        pactlab: 'A claims register records each management claim as confirmed, contradicted or unverified, with the source of both sides.',
+      },
+      {
+        topic: 'The AI',
+        them: 'Copilot creates charts, PivotTables and formulas and identifies insights; Microsoft says you stay in control of what it changes. It can ground answers in web results with citations.',
+        pactlab: 'AI drafts findings that a named reviewer must accept; a finding without a resolvable citation to the deal’s own evidence cannot be accepted. ARR and valuation are deterministic code, never model output.',
+      },
+      {
+        topic: 'Errors and versions',
+        them: 'Formula errors, broken links and files named final_v7.xlsx are the team’s to catch; an audit trail is whatever the team keeps.',
+        pactlab: 'Versioned assumptions, one record per pact and an audit trail of who decided what.',
+      },
+      {
+        topic: 'Confidentiality',
+        them: 'The workbook goes wherever it is emailed.',
+        pactlab: 'Per-pact roles, with buyer and seller confidential layers enforced on the server.',
+      },
+      {
+        topic: 'Output',
+        them: 'A number, a chart or a model in a workbook.',
+        pactlab: 'Findings, the claims register, valuation scenarios, proposed deal terms and a closing checklist.',
+      },
+      {
+        topic: 'The honest row',
+        them: 'Excel is already on every analyst’s desk and is endlessly flexible; Copilot is available where your Microsoft 365 subscription and organisation settings include it, so many firms already have the seats.',
+        pactlab: 'Pactlab is another tool to adopt. Its case is that it makes the workbook trustworthy, not that it replaces it.',
+      },
+      {
+        topic: 'Better together',
+        them: 'The team models the way it always has.',
+        pactlab: 'Pactlab reads spreadsheets as evidence through guided imports, and prices accepted findings into scenarios, so the team works from tested inputs rather than the seller’s raw claims keyed in by hand.',
+      },
+    ],
+    conclusion:
+      'Keep Excel and Copilot for modelling. Add Pactlab to establish which numbers the evidence supports, what the seller’s claims survive, and what each accepted finding does to the price — with a person signing off each step.',
+    sources: [
+      { href: 'https://support.microsoft.com/en-us/office/get-started-with-copilot-in-excel-d7110502-0334-4b4f-a175-a73abdfc118a', label: 'Microsoft: Get started with Copilot in Excel' },
+    ],
   },
 ];

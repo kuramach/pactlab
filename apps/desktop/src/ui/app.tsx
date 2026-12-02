@@ -79,7 +79,7 @@ export function SignInScreen({ invite, busy, error, codeSent, onSend, onVerify }
     onVerify(code);
   };
   return (
-    <main className="mx-auto max-w-lg px-10 py-16 font-[Manrope] text-navy">
+    <main className="mx-auto max-w-lg px-10 py-16 font-sans text-navy">
       <header className="flex items-center gap-5">
         <FlaskMark state="launch" size={72} />
         <div>
@@ -104,7 +104,7 @@ export function SignInScreen({ invite, busy, error, codeSent, onSend, onVerify }
       ) : (
         <form onSubmit={send} className="mt-10 rounded-3xl bg-white p-8 shadow-sm">
           <h2 className="text-lg font-semibold">Sign in with your prep invite</h2>
-          <p className="mt-1 text-sm text-slate-500">The deal team sent you an invite. Your free account sees nothing of the pact; it only lets Pactlab accept the set you prepare.</p>
+          <p className="mt-1 text-sm text-slate-500">The pact team sent you an invite. Your free account sees nothing of the pact; it only lets Pactlab accept the set you prepare.</p>
           <Labelled label="Invite link">
             <input className={field} value={form.invite} onChange={set('invite')} placeholder="https://pactlab.ai/rinse?invite=…" required />
           </Labelled>
@@ -157,7 +157,7 @@ export function SetUpScreen({
     onOpen({ ...form, bindingId: form.bindingId || null });
   };
   return (
-    <main className="mx-auto max-w-xl px-10 py-16 font-[Manrope] text-navy">
+    <main className="mx-auto max-w-xl px-10 py-16 font-sans text-navy">
       <header className="flex items-center justify-between gap-5">
         <div className="flex items-center gap-5">
           <FlaskMark state="launch" size={64} />
@@ -236,7 +236,7 @@ export function HandEntryPanel({ form, problems, busy, onSave, onCancel }: { for
   const change = (index: number, key: string, value: string) => setRows(rows.map((row, at) => (at === index ? { ...row, [key]: value } : row)));
   const problemFor = (row: number, key: string) => problems.find((problem) => problem.row === row + 1 && problem.field === key);
   return (
-    <section aria-labelledby="hand-entry" className="mx-auto mt-8 max-w-4xl rounded-3xl bg-white p-8 font-[Manrope] text-navy shadow-sm">
+    <section aria-labelledby="hand-entry" className="mx-auto mt-8 max-w-4xl rounded-3xl bg-white p-8 font-sans text-navy shadow-sm">
       <h2 id="hand-entry" className="text-lg font-semibold">
         {spec.label}
       </h2>
@@ -273,11 +273,11 @@ export function HandEntryPanel({ form, problems, busy, onSave, onCancel }: { for
 export function NotePanel({ label, busy, onSave, onCancel }: { label: string; busy: boolean; onSave: (note: string) => void; onCancel: () => void }) {
   const [note, setNote] = useState('');
   return (
-    <section aria-labelledby="gap-note" className="mx-auto mt-8 max-w-4xl rounded-3xl bg-white p-8 font-[Manrope] text-navy shadow-sm">
+    <section aria-labelledby="gap-note" className="mx-auto mt-8 max-w-4xl rounded-3xl bg-white p-8 font-sans text-navy shadow-sm">
       <h2 id="gap-note" className="text-lg font-semibold">
         {label}: not applicable
       </h2>
-      <Labelled label="Why (the deal team sees this note)">
+      <Labelled label="Why (the pact team sees this note)">
         <textarea className={field} rows={3} maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} />
       </Labelled>
       <div className="mt-6 flex gap-2">
@@ -458,7 +458,7 @@ export function App({ client, platform }: { client: SidecarClient; platform: Pla
                 next = await client.ask<BenchState>('set.write', { parent });
               } else next = await client.ask<BenchState>('set.upload', { provider: destination });
               setBench(next);
-              if (next.open && next.written) setNotice(`Done: ${next.written.written} files written to ${next.written.location}. Tell the deal team the set is ready; they connect that folder to the pact.`);
+              if (next.open && next.written) setNotice(`Done: ${next.written.written} files written to ${next.written.location}. Tell the pact team the set is ready; they connect that folder to the pact.`);
             }),
         }}
       />

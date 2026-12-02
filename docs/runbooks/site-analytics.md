@@ -38,6 +38,20 @@ the beacon script and its token come from Cloudflare.
 - **Browser console:** no CSP violation for `cloudflareinsights.com`. If there is one, T-192's CSP change is not live.
 - **An environment's copy (dev/qa/stage):** no beacon.
 
+## Core Web Vitals: the speed budget and its report (T-214 item 24)
+
+- **The budget** (`apps/site/lib/web-vitals.ts`, Google's "good" thresholds, phones, 75th percentile of real visits):
+  - Largest Contentful Paint under 2.5 s.
+  - Interaction to Next Paint under 200 ms.
+  - Cumulative Layout Shift under 0.1.
+- **The report is the beacon's data.** Cloudflare Web Analytics reports LCP, INP and CLS from the same beacon; its docs list no extra switch and no extra CSP entry for them. Source: <https://developers.cloudflare.com/web-analytics/data-metrics/core-web-vitals/> (checked 2026-12-01).
+  - **Where:** dashboard → **Web Analytics** → the `pactlab.ai` site → **Core Web Vitals**. Each metric shows Good, Needs Improvement and Poor by Google's thresholds, and the P75 value.
+  - **Phones:** there is no device-type filter. Filter by **Operating System** (iOS, Android) for phones, and by URL or path for one page.
+  - **What hurts:** **Debug View** lists the five elements that hurt each metric most.
+  - **Safari and Firefox** report no CLS (it is Chromium-only), so the CLS figure is Chrome's and Edge's.
+- **Reading it:** once a month, for the pages in `WEB_VITALS_PAGES`, with iOS and Android selected. A P75 over the budget is a site task: name the page, the metric and the element Debug View shows.
+- **The lab check:** `apps/site/e2e/site-sweep.spec.ts` holds LCP and CLS under the same budget on a phone-sized screen against the production build. It catches a layout shift or a heavy hero before publishing; the field report is what counts.
+
 ## Turning it off
 
 Delete the `SITE_CF_BEACON_TOKEN` variable and publish the site. The script disappears, and the CSP entries can stay; they allow the beacon but do not load it.

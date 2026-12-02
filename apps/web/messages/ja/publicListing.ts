@@ -36,7 +36,7 @@ export const publicListing: Localized<typeof source> = {
     sentTitle: 'リクエストを売り手に送信しました',
     sentDescription: '売り手が各リクエストを確認します。承認された場合は、NDA の署名と詳細の閲覧への招待がメールで届きます。',
     invalidTitle: 'このリンクは使えなくなりました',
-    invalidDescription: 'すでに使用されたか、期限切れの可能性があります(リンクの有効期間は 7 日間)。ディールのページをもう一度開いて、新しいリクエストを送信してください。',
+    invalidDescription: 'すでに使用されたか、期限切れの可能性があります(リンクの有効期間は 7 日間)。パクトのページをもう一度開いて、新しいリクエストを送信してください。',
     title: 'リクエストの確認',
     description: 'ご自身のメールアドレスであることを確認してください。確認後、リクエストが売り手に送られます。',
     submit: 'リクエストを確認する',
@@ -50,7 +50,7 @@ export const publicListing: Localized<typeof source> = {
     backToEditing: '編集に戻る',
   },
   teaser: {
-    label: 'ディールのティーザー',
+    label: 'パクトのティーザー',
     pictures: '写真と動画',
     morePictures: 'その他の写真',
     pictureOf: '事業の写真',

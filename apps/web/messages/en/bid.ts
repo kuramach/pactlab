@@ -39,7 +39,7 @@ export const bid = {
   },
   header: {
     round: 'Round {round}',
-    due: 'Offers due {when} UTC',
+    due: 'Offers due {when}',
     financing: 'Your financing',
   },
   nda: {
@@ -96,6 +96,7 @@ export const bid = {
     reasonPlaceholder: 'Why you are passing (optional, seller only)',
     reasonAria: 'Reason for passing',
     pass: 'Pass on this pact',
+    passConfirm: { prompt: 'Pass on this pact?', note: 'You can’t make an offer after passing. The seller sees that you passed, with your reason.', confirm: 'Pass', cancel: 'Cancel' },
     selected: 'The seller has selected your offer.',
     startLead: 'Do your own diligence in a pact of your own: Pactlab starts a buyer-led pact in {your} organization, linked to this sale, and invites {name} into it as the seller. Your analysis stays with your team — the seller sees only what you share.',
     your: 'your',

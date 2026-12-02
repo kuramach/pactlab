@@ -8,7 +8,7 @@ const metric = (page: Page, label: string) => page.locator('section').filter({ h
 test('Foresight opens with published forecasts and the AI baseline, with no Generate button', { tag: '@regression' }, async ({ page }) => {
   const dealId = await startPact(page, 'Multifamily');
   await page.goto(`/deals/${dealId}`);
-  await page.getByRole('navigation', { name: 'Deal sections' }).getByRole('link', { name: 'Valuation' }).click();
+  await page.getByRole('navigation', { name: 'Pact sections' }).getByRole('link', { name: 'Valuation' }).click();
   await page.getByRole('navigation', { name: 'Valuation sections' }).getByRole('link', { name: 'Foresight' }).click();
   await expect(page).toHaveURL(new RegExp(`/deals/${dealId}/foresight`));
   await expect(page.getByText('not a prediction').first()).toBeVisible();
@@ -28,7 +28,7 @@ test('your own forecast is saved and changes only the value under yours', { tag:
   // An asking price gives today's value to project from.
   await page.goto(`/deals/${dealId}/valuation`);
   await page.getByPlaceholder('25,000,000').fill('24000000');
-  await page.getByRole('button', { name: /^Save as v1$/ }).click();
+  await page.getByRole('button', { name: /^Save asking price$/ }).click();
   await page.goto(`/deals/${dealId}/foresight`);
   await expect(page.getByRole('link', { name: 'Synthetic macro forecast (fixture)' }).first()).toBeVisible({ timeout: 20_000 });
 

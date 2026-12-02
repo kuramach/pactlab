@@ -1,5 +1,5 @@
 import type { ListingInterestView, ListingMediaView, ListingPropertyFact, ListingView, Page } from '@pactlab/contracts';
-import { Badge, Button, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle, FileDrop } from '@pactlab/ui';
 import { ArrowDown, ArrowUp, Eye, ExternalLink, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../../../_components/pager';
@@ -35,9 +35,8 @@ function MediaEditor({ dealId, media, t }: { dealId: string; media: readonly Lis
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 md:grid-cols-2">
         <form action={addImages.bind(null, dealId)} className="flex flex-col gap-2 rounded-xl border border-border p-3">
-          <Field label={c.addPictures} hint={c.addPicturesHint}>
-            <input type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple className="text-sm" />
-          </Field>
+          <span className="text-sm font-medium">{c.addPictures}</span>
+          <FileDrop name="images" accept="image/jpeg,image/png,image/webp" multiple compact formats={['JPEG', 'PNG', 'WebP']} hint={c.addPicturesHint} label={c.addPictures} copy={t.m.common.fileDrop} />
           <Field label={c.captionSingle}>
             <input name="caption" maxLength={200} className={inputClass} />
           </Field>
@@ -119,7 +118,7 @@ function Requests({ dealId, items, t }: { dealId: string; items: ListingInterest
             <span className="text-muted-foreground">· {item.firm} · {item.email}</span>
             <Badge variant={item.status === 'APPROVED' ? 'calculation' : item.status === 'DECLINED' ? 'neutral' : 'draft'}>{c.requestStatuses[item.status]}</Badge>
           </div>
-          <p className="text-muted-foreground">{item.confirmedAt ? t.fill(c.requests.confirmed, { intent: c.intents[item.intent] ?? item.intent, date: item.confirmedAt.slice(0, 10) }) : (c.intents[item.intent] ?? item.intent)}</p>
+          <p className="text-muted-foreground">{item.confirmedAt ? t.fill(c.requests.confirmed, { intent: c.intents[item.intent] ?? item.intent, date: t.date(item.confirmedAt) }) : (c.intents[item.intent] ?? item.intent)}</p>
           {item.message ? <p className="whitespace-pre-wrap">“{item.message}”</p> : null}
           {item.status === 'NEW' ? (
             <div className="flex flex-wrap items-end gap-3">
@@ -162,7 +161,7 @@ function PropertyCard({ dealId, listing, lookupAddress, lookupCountry, lookup, t
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{c.title}</CardTitle>
+        <CardTitle>{c.title}</CardTitle>
         <CardDescription>
           {c.description} {listing.visibility === 'NAMED' ? c.namedNote : c.anonymousNote}
         </CardDescription>
@@ -255,7 +254,7 @@ export default async function ListingTab({ params, searchParams }: { params: Pro
   return (
     <div className="flex max-w-6xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">{c.title}</h2>
+        <h2 className="text-section font-bold tracking-tight">{c.title}</h2>
         <p className="text-sm text-muted-foreground">{c.intro}</p>
       </div>
       {outcome ? (
@@ -301,7 +300,7 @@ export default async function ListingTab({ params, searchParams }: { params: Pro
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{listing ? c.teaser.titleExisting : c.teaser.titleNew}</CardTitle>
+            <CardTitle>{listing ? c.teaser.titleExisting : c.teaser.titleNew}</CardTitle>
             <CardDescription>{c.teaser.description}</CardDescription>
           </CardHeader>
           <CardContent>
@@ -361,7 +360,7 @@ export default async function ListingTab({ params, searchParams }: { params: Pro
         </Card>
         <Card className="h-fit">
           <CardHeader>
-            <CardTitle className="text-base">{c.teaser.previewTitle}</CardTitle>
+            <CardTitle>{c.teaser.previewTitle}</CardTitle>
             <CardDescription>{c.teaser.previewDescription}</CardDescription>
           </CardHeader>
           <CardContent>{listing ? <Teaser c={t.m.publicListing.teaser} listing={draft} imageHref={(id) => `/deals/${dealId}/listing/media/${id}`} /> : <p className="text-sm text-muted-foreground">{c.teaser.previewEmpty}</p>}</CardContent>
@@ -373,7 +372,7 @@ export default async function ListingTab({ params, searchParams }: { params: Pro
       {listing ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.media.title}</CardTitle>
+            <CardTitle>{c.media.title}</CardTitle>
             <CardDescription>{c.media.description}</CardDescription>
           </CardHeader>
           <CardContent>
@@ -385,7 +384,7 @@ export default async function ListingTab({ params, searchParams }: { params: Pro
       {listing ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.requests.title}</CardTitle>
+            <CardTitle>{c.requests.title}</CardTitle>
           </CardHeader>
           <CardContent>
             {interests.kind === 'ok' ? (

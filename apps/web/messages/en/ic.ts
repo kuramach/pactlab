@@ -20,9 +20,9 @@ export const ic = {
     'error-IC_ALREADY_DECIDED': 'That pack has already been decided.',
     'invalid-decision': 'Choose a decision and say why, in a sentence.',
     'invalid-conditions': 'Write each condition on its own line.',
-    forbidden: 'That is for the deal lead, the deal team or the committee.',
+    forbidden: 'That is for the deal lead, the pact team or the committee.',
   },
-  utc: '{when} UTC',
+  utc: '{when}',
   notAvailable: { title: 'Not available', description: 'This part of the pact belongs to the buying team.' },
   closingFlags: {
     title: { one: 'The closing checklist flags {count} item by name.', other: 'The closing checklist flags {count} items by name.' },

@@ -4,7 +4,8 @@ import type { Catalog } from '../../lib/i18n/catalog';
 export const guides: Catalog['guides'] = {
   'saas-acquisition-due-diligence': {
     title: 'Wie führt man die Due Diligence bei einer SaaS-Übernahme durch?',
-    description: 'Eine praktische Checkliste für die Due Diligence bei SaaS-Übernahmen: Umsatz, Retention, Verträge, Code und Bewertung – und wie jede Feststellung mit ihrer Evidenz verknüpft bleibt.',
+    metaTitle: 'Due Diligence bei SaaS-Übernahmen',
+    description: 'Eine praktische Checkliste für die Due Diligence bei SaaS-Übernahmen: Umsatz, Retention, Verträge, Code und Bewertung, jeweils mit Evidenz.',
     intro: 'SaaS-Due-Diligence läuft auf eine Frage hinaus: Stützt die Evidenz die Zahl, die Sie gleich bezahlen werden? Arbeiten Sie mit den Quelldaten, nicht mit den Zusammenfassungen, und lassen Sie jede Feststellung ihren Beleg bis in den Preis tragen.',
     sections: [
       {
@@ -50,7 +51,8 @@ export const guides: Catalog['guides'] = {
   },
   'technical-due-diligence-with-ai': {
     title: 'Wie führt man die technische Due Diligence bei einer Softwareübernahme mit KI durch?',
-    description: 'Was technische Due Diligence abdeckt – Verantwortung für den Code, Lizenzen, Lieferfähigkeit und Schlüsselpersonenrisiko – und wie KI die Evidenz lesen kann, während Menschen entscheiden.',
+    metaTitle: 'Technische Due Diligence mit KI',
+    description: 'Was technische Due Diligence abdeckt, vom Code bis zum Schlüsselpersonenrisiko, und wie KI die Evidenz liest, während Menschen entscheiden.',
     intro: 'Technische Due Diligence fragt, ob das Produkt nach dem Closing weiterentwickelt werden kann, von wem und mit welchem Risiko. KI hilft, lange Historien schnell zu lesen; die Urteile bleiben bei Menschen.',
     sections: [
       {
@@ -84,7 +86,8 @@ export const guides: Catalog['guides'] = {
   },
   'prepare-for-vc-due-diligence': {
     title: 'Wie sollten sich Gründer auf die VC-Due-Diligence vorbereiten?',
-    description: 'Eine Checkliste für Gründer zur Due Diligence durch Investoren: ARR, Runway, Cap Table, SAFEs und geistiges Eigentum an den eigenen Unterlagen prüfen, bevor ein Investor es tut.',
+    metaTitle: 'Vorbereitung auf die VC-Due-Diligence',
+    description: 'Eine Checkliste für Gründer: ARR, Runway, Cap Table, SAFEs und geistiges Eigentum mit den eigenen Unterlagen abgleichen, bevor Investoren es tun.',
     intro: 'Investoren prüfen, was Ihre Präsentation sagt, gegen Ihre Unterlagen. Machen Sie dieselbe Prüfung zuerst, beheben Sie, was Sie können, und erklären Sie, was Sie nicht können – bevor es zum Verhandlungspunkt wird.',
     sections: [
       {

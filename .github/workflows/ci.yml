@@ -82,22 +82,42 @@ jobs:
   # The capture (the suites' statements) is cached by the sources it comes from, so an unchanged tree plans in seconds.
   index-audit:
     runs-on: ${{ fromJSON(vars.PACTLAB_CI_RUNNER || '"ubuntu-latest"') }}
-    timeout-minutes: 40
+    # The capture replays the API and worker suites; with every pack it passed 40 minutes (2026-12-01).
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+        with:
+          fetch-depth: 0
+      # A pull request that touches no code that can issue a query (e.g. a site page or copy) skips the audit.
+      - name: Does this change touch code that queries the database?
+        id: scope
+        run: |
+          if [ "${{ github.event_name }}" != pull_request ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          CHANGED=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          if grep -qE '^(apps/api/|apps/worker/|packages/(db|connectors|domain|calculations|contracts|config)/|pnpm-lock\.yaml|\.github/workflows/ci\.yml)' <<<"$CHANGED"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"; echo "No database-facing code changed: index audit skipped."
+          fi
+      - if: steps.scope.outputs.run == 'true'
+        uses: pnpm/action-setup@v4
+      - if: steps.scope.outputs.run == 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @pactlab/db generate
+      - if: steps.scope.outputs.run == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.scope.outputs.run == 'true'
+        run: pnpm --filter @pactlab/db generate
       - name: Restore the query capture
+        if: steps.scope.outputs.run == 'true'
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/query-capture
           key: query-capture-${{ hashFiles('apps/api/src/**', 'apps/worker/src/**', 'apps/worker/test/**', 'packages/*/src/**', 'packages/db/prisma/migrations/**', 'pnpm-lock.yaml') }}
       - name: Index audit
+        if: steps.scope.outputs.run == 'true'
         run: pnpm db:index-audit --capture "$RUNNER_TEMP/query-capture"
       - if: failure()
         uses: actions/upload-artifact@v4

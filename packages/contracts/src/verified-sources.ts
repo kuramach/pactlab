@@ -17,7 +17,7 @@ export const connectQuickBooksBodySchema = z.strictObject({
 });
 export type ConnectQuickBooksBody = z.infer<typeof connectQuickBooksBodySchema>;
 
-/** A synthetic Xero organisation (T-200e, fixture mode); live Xero consent is T-200j. */
+/** A synthetic Xero organisation (T-200e, fixture mode); a live one goes through consent below (T-200j). */
 export const connectXeroBodySchema = z.strictObject({
   organisation: z.string().min(1).max(60),
   via: z.enum(['RINSE', 'PACT']).default('PACT'),
@@ -155,6 +155,47 @@ export interface TriangulationRun {
 /** An operator sets how many bank accounts one pact of an organization may connect (Plaid bills each a month). */
 export const bankAccountCapBodySchema = z.strictObject({ cap: z.number().int().min(1).max(25) });
 export type BankAccountCapBody = z.infer<typeof bankAccountCapBodySchema>;
+/** Start the seller's consent at Xero (T-200j): Xero's sign-in page with a signed state, as for QuickBooks. */
+export const startXeroConsentBodySchema = startQuickBooksConsentBodySchema;
+export type StartXeroConsentBody = StartQuickBooksConsentBody;
+export type XeroConsentStart = QuickBooksConsentStart;
+
+/** What Xero appends to the registered callback, relayed by the web app server-side. */
+export const xeroCallbackBodySchema = z.strictObject({
+  code: z.string().min(1).max(2000),
+  state: z.string().min(1).max(4000),
+});
+export type XeroCallbackBody = z.infer<typeof xeroCallbackBodySchema>;
+
+/**
+ * A Xero grant can reach several organisations. With one, it is connected at once; with several, the
+ * seller picks one and Pactlab reads only that one. `choice` is a signed, short-lived reference to the
+ * pending grant (the tokens stay server side); it carries no credential.
+ */
+export type XeroConsentResult =
+  | { readonly kind: 'CONNECTED'; readonly dealId: string; readonly connectionId: string }
+  | { readonly kind: 'CHOOSE'; readonly dealId: string; readonly choice: string };
+
+export const xeroChoiceQuerySchema = z.strictObject({ choice: z.string().min(1).max(4000) });
+export type XeroChoiceQuery = z.infer<typeof xeroChoiceQuerySchema>;
+
+/** The organisations a pending Xero grant reaches, by Xero's display name, for the seller to pick one. */
+export interface XeroOrganisationChoice {
+  readonly dealId: string;
+  readonly expiresAt: string;
+  readonly organisations: readonly { readonly tenantId: string; readonly name: string | null }[];
+  /** Organisations the grant reaches beyond those listed (at most ten are offered). */
+  readonly notListed: number;
+}
+
+export const chooseXeroOrganisationBodySchema = z.strictObject({
+  choice: z.string().min(1).max(4000),
+  tenantId: z.uuid(),
+});
+export type ChooseXeroOrganisationBody = z.infer<typeof chooseXeroOrganisationBodySchema>;
+
+export const cancelXeroChoiceBodySchema = z.strictObject({ choice: z.string().min(1).max(4000) });
+export type CancelXeroChoiceBody = z.infer<typeof cancelXeroChoiceBodySchema>;
 
 export const recordNdaBodySchema = z.strictObject({ signedOn: z.iso.date() });
 export type RecordNdaBody = z.infer<typeof recordNdaBodySchema>;
@@ -174,7 +215,7 @@ export interface VerifiedSourceView {
   readonly id: string;
   readonly provider: string;
   /** A ledger, a CRM (T-200g) or a bank feed (Plaid, T-200d). */
-  readonly kind: 'LEDGER' | 'CRM' | 'BANK';
+  readonly kind: 'LEDGER' | 'CRM' | 'BANK' | 'PROPERTY';
   readonly displayName: string;
   readonly mode: 'FIXTURE' | 'LIVE';
   readonly connectedVia: 'RINSE' | 'PACT';
@@ -205,6 +246,10 @@ export interface VerifiedSourcesList {
   readonly hubSpotLiveConsent: boolean;
   /** Whether this environment can take a live Salesforce sign-in (Pactlab's connected app set and a credential store; T-200l). */
   readonly salesforceLiveConsent: boolean;
+  /** Whether this environment can take a live Xero sign-in (T-200j: Pactlab's Xero app set and a credential store). */
+  readonly xeroConsent: boolean;
+  /** Whether this environment takes a live Buildium API key (switched on per environment and a credential store; T-201b). */
+  readonly buildiumLive: boolean;
   /** Whether the caller may connect, pull, revoke and release (the seller's party). */
   readonly canManage: boolean;
   /** Whether this environment can take a live bank connection through Plaid Link. */
@@ -247,7 +292,7 @@ export interface VerifiedSourceDisclosureView {
   readonly releases: readonly DisclosureReleaseView[];
   readonly revoked: { readonly on: string; readonly label: string } | null;
   /** A ledger, a CRM (T-200g) or a bank feed (T-200d). */
-  readonly kind: 'LEDGER' | 'CRM' | 'BANK';
+  readonly kind: 'LEDGER' | 'CRM' | 'BANK' | 'PROPERTY';
   /** Level 5 while the newest comparison with an independent system passed and nothing it compared has changed since; otherwise 4. */
   readonly trust: { readonly level: 4 | 5; readonly label: string; readonly triangulated: readonly string[] };
   /**
@@ -272,6 +317,70 @@ export interface VerifiedSourceDisclosureView {
   /** Whether the caller reads as an active clean-team member (T-200h). */
   readonly cleanTeam: { readonly member: boolean };
   readonly customersShown: number;
+}
+
+/**
+ * Property-management systems (T-201, T-201b, ADR 0078 addendum): the seller connects Buildium, a synthetic
+ * account (`FIXTURE`) or its own account with a read-only API key (`LIVE`: the client ID and secret, checked at
+ * once, kept only in the credential store and never returned), and Pactlab pulls server to server.
+ */
+const buildiumKeyPart = z.string().trim().regex(/^[\x21-\x7e]{4,200}$/, 'Paste the value exactly as Buildium shows it.');
+export const connectPropertyManagementBodySchema = z.union([
+  z.strictObject({
+    mode: z.literal('FIXTURE').default('FIXTURE'),
+    account: z.string().min(1).max(60),
+    via: z.enum(['RINSE', 'PACT']).default('PACT'),
+  }),
+  z.strictObject({
+    mode: z.literal('LIVE'),
+    clientId: buildiumKeyPart,
+    clientSecret: buildiumKeyPart,
+    via: z.enum(['RINSE', 'PACT']).default('PACT'),
+  }),
+]);
+export type ConnectPropertyManagementBody = z.infer<typeof connectPropertyManagementBodySchema>;
+
+/** A unit as the buyer may see it at its stage: always pseudonymised; real numbers and tenant names only once released after the LOI. */
+export interface PropertyDisclosureUnit {
+  /** Opaque per-pact key; the seller releases by it. */
+  readonly key: string;
+  /** "Unit A-12": a stable pseudonym, never the unit number. */
+  readonly label: string;
+  /** "Tenant 47", or null for a vacant unit. */
+  readonly tenantLabel: string | null;
+  /** The unit number and tenant's display name: null unless released (or the viewer is the seller). Contact details are never kept. */
+  readonly unit: string | null;
+  readonly tenant: string | null;
+  readonly status: 'occupied' | 'vacant';
+  readonly type: string | null;
+  readonly rent: string;
+  readonly marketRent: string | null;
+  readonly concession: string;
+  readonly leaseStart: string | null;
+  readonly leaseEnd: string | null;
+}
+
+export interface PropertyDisclosureView {
+  readonly connectionId: string;
+  readonly stage: DisclosureStage;
+  readonly viewer: 'SELLER' | 'BUYER';
+  readonly revoked: { readonly on: string; readonly label: string } | null;
+  /** Level 4 as pulled; 5 once rent collected agrees with an independent books or bank source. */
+  readonly trust: { readonly level: 4 | 5; readonly label: string; readonly triangulated: readonly string[] };
+  /** Aggregates every stage shows. Money as decimal strings, monthly. */
+  readonly summary: {
+    readonly properties: number;
+    readonly units: number;
+    readonly occupied: number;
+    readonly occupancy: string;
+    readonly monthlyRent: string;
+    readonly averageRent: string;
+    readonly concessionsMonthly: string;
+    readonly delinquentUnits: number;
+    readonly delinquentBalance: string;
+  };
+  readonly units: readonly PropertyDisclosureUnit[];
+  readonly unitsShown: number;
 }
 
 // ---------------------------------------------------------------- the clean team (T-200h, ADR 0078 §4)

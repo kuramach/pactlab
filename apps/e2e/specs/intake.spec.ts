@@ -37,9 +37,13 @@ test('a zip of the data room is unpacked and every file inside gets its own row'
 
 test('a synthetic data room is read, re-read without duplicates, and the checklist asks for what is missing', { tag: '@smoke' }, async ({ page }) => {
   const dealId = await startPact(page, 'Software & SaaS');
+  // Documents does one job (T-213d): one line says what is missing and links to Sources, where the data room is.
   await page.goto(`/deals/${dealId}/documents`);
-  await page.getByRole('button', { name: 'Connect' }).click();
-  await page.getByRole('button', { name: 'Sync now' }).click();
+  await page.locator('p', { hasText: 'The checklist, the data room and Pactlab Rinse are on' }).getByRole('link', { name: 'Collect', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/deals/${dealId}/sources#checklist$`));
+  const dataRoom = page.locator('#data-room');
+  await dataRoom.getByRole('button', { name: 'Connect' }).click();
+  await dataRoom.getByRole('button', { name: 'Sync now' }).click();
 
   const found = page.getByRole('list', { name: 'What the sync found' });
   await expect(found.getByText('04 Legal/BS 30-09-2026.md')).toBeVisible();
@@ -48,11 +52,15 @@ test('a synthetic data room is read, re-read without duplicates, and the checkli
   await expect(page.getByText(/Last read .* — 9 new, 0 updated, 0 removed/)).toBeVisible();
 
   // Reading again finds nothing new.
-  await page.getByRole('button', { name: 'Sync now' }).click();
+  await dataRoom.getByRole('button', { name: 'Sync now' }).click();
   await expect(page.getByText(/Last read .* — 0 new, 0 updated, 0 removed/)).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Documents' }).getByRole('link', { name: /BS 30-09-2026\.md/ })).toHaveCount(1);
 
   // The checklist lists what this pack needs, and offers the request for whatever is still missing.
   await expect(page.getByRole('heading', { name: /What this Software & SaaS pact needs/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Copy request for missing items' })).toBeVisible();
+
+  // Every file read lands once in the Documents library.
+  await page.goto(`/deals/${dealId}/documents`);
+  await expect(page.getByRole('navigation', { name: 'Documents' }).getByRole('link', { name: /BS 30-09-2026\.md/ })).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: /What this Software & SaaS pact needs/ })).toHaveCount(0);
 });

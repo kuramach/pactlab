@@ -3,13 +3,13 @@ import type { common as source } from '../en/common';
 
 export const common: Localized<typeof source> = {
   states: {
-    signedOut: { title: 'Connexion requise', description: 'Connectez-vous pour voir les deals et les éléments de preuve auxquels vous participez.' },
-    forbidden: { title: 'Accès refusé', description: 'Votre rôle sur ce deal n’inclut pas l’accès aux éléments de preuve.' },
+    signedOut: { title: 'Connexion requise', description: 'Connectez-vous pour voir les pactes et les éléments de preuve auxquels vous participez.' },
+    forbidden: { title: 'Accès refusé', description: 'Votre rôle sur ce pacte n’inclut pas l’accès aux éléments de preuve.' },
     notFound: { title: 'Introuvable', description: 'Cet élément n’existe pas ou vous n’y avez pas accès.' },
     error: { title: 'Une erreur s’est produite', description: 'La requête n’a pas pu aboutir.', reference: 'Référence {id}.' },
   },
   outcomes: {
-    forbidden: 'Votre rôle sur ce deal ne le permet pas.',
+    forbidden: 'Votre rôle sur ce pacte ne le permet pas.',
     conflict: 'Quelqu’un a modifié cet élément entre-temps. Rechargez la page et réessayez.',
     invalid: 'Certaines informations n’ont pas été acceptées. Vérifiez-les et réessayez.',
     unavailable: 'Ce service n’est pas disponible pour le moment.',
@@ -17,6 +17,7 @@ export const common: Localized<typeof source> = {
     'not-found': 'Cet élément n’existe plus.',
     error: 'Une erreur s’est produite. Réessayez.',
   },
+  loading: { page: 'Chargement…', pact: 'Chargement du pacte…', section: 'Chargement de cette section…', findings: 'Chargement des constats…', documents: 'Chargement des documents…' },
   pager: { window: '{start}–{end} sur {total}', previous: '← Précédent', next: 'Suivant →' },
   phases: { PRE: 'Pré-diligence', DILIGENCE: 'Due diligence', POST: 'Post-closing' },
   stages: { SCREENING: 'Présélection', DILIGENCE: 'Due diligence', NEGOTIATION: 'Négociation', SIGNED: 'Signé', CLOSED: 'Clôturé' },
@@ -39,6 +40,7 @@ export const common: Localized<typeof source> = {
     MUSIC_RIGHTS: 'Droits musicaux',
     ENERGY_GENERATION: 'Production d’énergie et droits',
     STARTUP_SPV: 'SPV de participation en startup',
+    LAW_FIRM: 'Cabinet d’avocats',
     OTHER: 'Autre',
   },
   claims: {
@@ -60,5 +62,5 @@ export const common: Localized<typeof source> = {
     item: 'retiré le {date} : « {reason} »',
   },
   evidence: { documentPage: 'document p. {page}', record: 'élément de preuve', open: 'ouvrir l’élément de preuve' },
-  fileDrop: { replace: 'cliquez ou déposez pour remplacer', choose: 'Choisir un fichier', drop: 'ou glissez-déposez-le ici' },
+  fileDrop: { replace: 'cliquez ou déposez pour remplacer', choose: 'Choisir un fichier', chooseMany: 'Choisir des fichiers', many: '{count} fichiers', drop: 'ou glissez-déposez-le ici' },
 };

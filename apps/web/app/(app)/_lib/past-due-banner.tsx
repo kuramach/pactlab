@@ -15,7 +15,7 @@ export async function PastDueBanner() {
   return (
     <aside aria-label={m.notices.pastDue.label} className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
       <span className="font-semibold">{m.notices.pastDue.title}</span> {m.notices.pastDue.body}{' '}
-      <Link href="/settings#billing" className="font-medium underline">
+      <Link href="/settings/billing" className="font-medium underline">
         {m.notices.pastDue.link}
       </Link>
     </aside>

@@ -6,9 +6,23 @@ export const appSettings: Localized<typeof source> = {
   page: {
     home: 'Start',
     title: 'Einstellungen',
-    description: 'Ihr Profil, Ihre Organisation und deren Steuerung.',
+    description: 'Ihr Profil, Ihre Kontaktdaten, Sprache, Benachrichtigungen und Anmeldung.',
     signInRequired: 'Anmeldung erforderlich',
     signInDescription: 'Melden Sie sich an, um Ihre Einstellungen zu verwalten.',
+    nav: {
+      label: 'Einstellungsseiten',
+      you: 'Sie',
+      youHint: 'Profil, Sprache, Benachrichtigungen, Anmeldung',
+      organization: 'Ihre Organisation',
+      organizationHint: 'Marke, Signatur, Apps und Steuerung',
+      billing: 'Abrechnung',
+      billingHint: 'Tarif und Partnercode',
+    },
+    organizationPage: {
+      title: 'Ihre Organisation',
+      description: 'Wie Ihre Organisation auftritt, bepreist, unterschreibt und sich verbindet. Inhaber und Administratoren nehmen Änderungen vor; alle können sie sehen.',
+    },
+    billingPage: { title: 'Abrechnung', description: 'Ihr Tarif, Ihre verbleibenden Pacts und wie Sie bezahlen. Jede Zahlungsseite wird von Stripe bereitgestellt.' },
     profile: { title: 'Profil', description: 'Wie Sie in Prüfungen, Freigaben und im Prüfprotokoll erscheinen.', name: 'Name', role: 'Rolle', owner: 'Inhaber', admin: 'Administrator', member: 'Mitglied' },
     yourProfile: {
       title: 'Ihr Profil',
@@ -41,7 +55,7 @@ export const appSettings: Localized<typeof source> = {
     about: { title: 'Über Pactlab', version: 'Version:' },
     organization: {
       title: 'Organisation',
-      description: 'Deals, Nachweise und Prüfpfade sind für jede Organisation getrennt.',
+      description: 'Pacts, Nachweise und Prüfpfade sind für jede Organisation getrennt.',
       name: 'Name',
       workspaceId: 'Workspace-ID',
       signInMethod: 'Anmeldeverfahren',
@@ -54,9 +68,9 @@ export const appSettings: Localized<typeof source> = {
       title: 'Verwaltung',
       description: 'Für Inhaber und Administratoren der Organisation verfügbar.',
       audit: { title: 'Prüfprotokoll', body: 'Jeder sensible Lesezugriff, jede Änderung, Freigabe und Ablehnung.' },
-      criticals: { title: 'Deal-Criticals', body: 'Ihre roten Linien, einmal formuliert und bei jedem Pact des Typs bewertet. Verkäufer sehen sie nie.' },
+      criticals: { title: 'Criticals', body: 'Ihre roten Linien, einmal formuliert und bei jedem Pact des Typs bewertet. Verkäufer sehen sie nie.' },
       aiModels: { title: 'KI-Modelle', body: 'Wie Ihre KI-Arbeit Aufgabe für Aufgabe geleitet wird und welches freigegebene Modell jede Aufgabe nutzt.' },
-      controls: { title: 'Pilot-Kontrollen', body: 'Kontrollen, Prüfexport und Rückfallpfade für den Piloten.' },
+      controls: { title: 'Admin-Kontrollen', body: 'Kontrollen, Prüfexport und Rückfallpfade für den Piloten.' },
     },
     session: { title: 'Sitzung', description: 'Mit dem Abmelden endet diese Sitzung. Design-Referenz:', designSystem: 'Designsystem', signOut: 'Abmelden' },
     guide: {
@@ -89,7 +103,7 @@ export const appSettings: Localized<typeof source> = {
   },
   billing: {
     title: 'Abrechnung',
-    description: 'Zahlen Sie pro Pact oder abonnieren Sie, wenn Sie mehrere Deals pro Jahr abwickeln. Jeder Tarif hat unbegrenzt Nutzer; Personen, die Sie in ein Pact einladen, sind immer kostenlos.',
+    description: 'Zahlen Sie pro Pact oder abonnieren Sie, wenn Sie mehrere Pacts pro Jahr abwickeln. Jeder Tarif hat unbegrenzt Nutzer; Personen, die Sie in ein Pact einladen, sind immer kostenlos.',
     messages: {
       returned: 'Danke. Ihr Kauf erscheint hier, sobald Stripe ihn bestätigt, meist innerhalb weniger Sekunden.',
       'promo-ok': 'Aktionscode angewendet.',
@@ -214,7 +228,7 @@ export const appSettings: Localized<typeof source> = {
   },
   documentSources: {
     title: 'Dokumentquellen',
-    description: 'Melden Sie sich einmal mit dem OneDrive Ihrer Organisation an, und das Deal-Team kann dessen Ordner jedem Pact hinzufügen. Pactlab liest Ihre Dateien nur und ändert nie etwas.',
+    description: 'Melden Sie sich einmal mit dem OneDrive Ihrer Organisation an, und das Pact-Team kann dessen Ordner jedem Pact hinzufügen. Pactlab liest Ihre Dateien nur und ändert nie etwas.',
     outcomes: {
       connected: 'Verbunden. Pacts können nun Ordner daraus hinzufügen, und Pactlab bleibt selbst angemeldet.',
       disconnected: 'Getrennt. Die Ordner werden nicht mehr gelesen, bis Sie erneut verbinden.',
@@ -233,7 +247,7 @@ export const appSettings: Localized<typeof source> = {
   ic: {
     title: 'Investitionskomitee',
     description:
-      'Die Personen, die über Ihre Deals entscheiden. Wird ein Pact beim Komitee eingereicht, treten sie ihm bei, um das Paket zu lesen und zu entscheiden. Eine Deal-Leitung kann außerdem ein Komiteemitglied zu einem einzelnen Pact hinzufügen.',
+      'Die Personen, die über Ihre Pacts entscheiden. Wird ein Pact beim Komitee eingereicht, treten sie ihm bei, um das Paket zu lesen und zu entscheiden. Eine Deal-Leitung kann außerdem ein Komiteemitglied zu einem einzelnen Pact hinzufügen.',
     committee: 'Komitee',
     remove: 'Aus dem Komitee entfernen',
     add: 'Zum Komitee hinzufügen',
@@ -245,7 +259,7 @@ export const appSettings: Localized<typeof source> = {
     people: 'Personen in Ihrer Organisation',
     peoplePages: 'Seiten der Personen',
     require: 'Zustimmung des Komitees vor der Unterschrift verlangen (jeder Pact kann abweichen)',
-    clears: 'Das Komitee hebt seine eigenen Auflagen auf (andernfalls genügt es, wenn das Deal-Team sie als erledigt markiert)',
+    clears: 'Das Komitee hebt seine eigenen Auflagen auf (andernfalls genügt es, wenn das Pact-Team sie als erledigt markiert)',
     save: 'Speichern',
     approvalRequired: 'Zustimmung vor der Unterschrift: standardmäßig erforderlich.',
     approvalNotRequired: 'Zustimmung vor der Unterschrift: standardmäßig nicht erforderlich.',
@@ -310,7 +324,7 @@ export const appSettings: Localized<typeof source> = {
   controls: {
     home: 'Start',
     settings: 'Einstellungen',
-    title: 'Pilot-Kontrollen',
+    title: 'Admin-Kontrollen',
     description: 'Kontrollen, Prüfexport und Rückfallpfade für einen begrenzten Design-Partner-Piloten. Ein Status gilt nur dann als umgesetzt, wenn er durch getesteten Code oder getestete Infrastruktur erzwungen wird.',
     adminsOnly: 'Nur Administratoren der Organisation',
     adminsOnlyDescription: 'Melden Sie sich als Administrator der Organisation an, um die Pilot-Kontrollen einzusehen.',
@@ -319,7 +333,7 @@ export const appSettings: Localized<typeof source> = {
   criticals: {
     home: 'Start',
     settings: 'Einstellungen',
-    title: 'Deal-Criticals',
+    title: 'Criticals',
     description: 'Die roten Linien Ihres Hauses, einmal formuliert und bei jedem Pact des Typs bewertet als Gut, Gleich, Schlecht oder Kein Nachweis. Verkäufer sehen sie nie.',
     outcomes: {
       'ok-proposed': 'Formuliert. Prüfen Sie die Struktur, die Pactlab aus Ihren Worten vorgeschlagen hat, und bestätigen Sie sie: Bis dahin bewertet das Critical nichts.',
@@ -377,7 +391,7 @@ export const appSettings: Localized<typeof source> = {
     throughQuiet: 'E-Mails zu „Sofort handeln“ auch in den Ruhezeiten senden',
     save: 'Speichern',
     onePact: 'Für einen Pact',
-    onePactDescription: 'Ändern Sie, wie Sie von einem Pact hören, zum Beispiel jede Aktualisierung sofort bei einem Deal in vollem Gange. Zeitzone, Zusammenfassung und Ruhezeiten bleiben Ihre.',
+    onePactDescription: 'Ändern Sie, wie Sie von einem Pact hören, zum Beispiel jede Aktualisierung sofort bei einem Pact in vollem Gange. Zeitzone, Zusammenfassung und Ruhezeiten bleiben Ihre.',
     inherit: 'Wie für jeden Pact ({mode})',
     saveForPact: 'Für diesen Pact speichern',
     another: 'Anderen Pact wählen',

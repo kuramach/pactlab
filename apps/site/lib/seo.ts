@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { TRY_PACKS } from './try';
-import { DESCRIPTOR, HOME, INDUSTRY_CORE, MODULES, PILOT, PLANS, PRICING, TAGLINE, TRUST } from './content';
+import { DESCRIPTOR, HOME, INDUSTRY_CORE, MODULES, PILOT, PLANS, PRICING, TAGLINE, SECURITY } from './content';
 import { COMPARISONS, FAQS, GUIDES } from './answers';
 import { API_ORIGIN, API_PAGE } from './api-docs';
 import { CASE_STUDIES } from './cases';
+import { connectorGroups } from './connectors';
 import { INDUSTRY_STORIES, PUBLISHED_INDUSTRIES } from './industry-stories';
-import { siteConfig } from './config';
+import { PRICE_BOOKS } from './price-books';
 import { SEGMENT_PAGES, SEGMENT_ROUTES } from './segments';
 import { site } from './i18n/catalog';
 import { isPublished, TRAINING_LISTED, TRAINING_PAGE, TRAINING_SERIES } from './training';
@@ -22,12 +23,6 @@ export const SITE_URL = 'https://pactlab.ai';
 /** Absolute URL for a site path, with the trailing slash the static export serves. */
 export const absolute = (path: string) => new URL(path === '/' ? '/' : `${path.replace(/\/$/, '')}/`, SITE_URL).toString();
 
-/**
- * The audience pages (T-088) are listed only once published (SITE_MARKETING_PAGES=on); until then they
- * build, open by direct URL and carry noindex, and appear in no sitemap, navigation or llms.txt.
- */
-export const MARKETING_PUBLISHED = siteConfig().marketingPages;
-
 /** Every page on the site, in navigation order. */
 export const SITE_ROUTES: readonly string[] = [
   '/',
@@ -35,8 +30,8 @@ export const SITE_ROUTES: readonly string[] = [
   ...MODULES.map((module) => `/product/${module.slug}`),
   '/industries',
   ...PUBLISHED_INDUSTRIES.map((industry) => `/industries/${industry.slug}`),
-  '/how-it-works',
   '/rinse',
+  '/connectors',
   '/guides',
   ...GUIDES.map((guide) => `/guides/${guide.slug}`),
   '/case-studies',
@@ -44,18 +39,18 @@ export const SITE_ROUTES: readonly string[] = [
   '/faq',
   ...FAQS.map((page) => `/faq/${page.slug}`),
   ...COMPARISONS.map((comparison) => `/compare/${comparison.slug}`),
-  '/trust',
+  '/security',
   '/api',
   '/pricing',
   '/try',
   ...TRY_PACKS.map((pack) => `/try/${pack.slug}`),
   '/training',
-  '/pilot',
-  ...(MARKETING_PUBLISHED ? SEGMENT_ROUTES : []),
+  '/demo',
+  // The audience pages (T-088), published with the navigation (T-214 item 22).
+  ...SEGMENT_ROUTES,
   '/resellers',
   '/about',
   '/about/story',
-  '/about/vision',
   '/privacy',
   '/terms',
 ];
@@ -97,6 +92,14 @@ export function languageAlternates(path: string): Record<string, string> | undef
   if (Object.keys(languages).length < 2) return undefined;
   return { ...languages, 'x-default': absolute(path) };
 }
+
+/** What search shows of a title (T-214 item 11): about 60 characters, " · Pactlab" included. */
+export const TITLE_MAX = 60;
+/** What search shows of a description: about 155 characters. */
+export const DESCRIPTION_MAX = 155;
+
+/** The page title when it fits a search result with " · Pactlab", else the shorter one. */
+export const shortTitle = (title: string, shorter: string) => (`${title} · Pactlab`.length <= TITLE_MAX ? title : shorter);
 
 /** Title, description, canonical URL, hreflang and OpenGraph for one page, in one language. */
 export function pageMetadata({
@@ -165,20 +168,42 @@ export const faqPageJsonLd = (faq: readonly { readonly q: string; readonly a: st
   mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })),
 });
 
-/** The pricing page's plans with a published price, as schema.org offers (USD, ADR 0025). */
+/**
+ * The plans as schema.org offers (ADR 0025), every figure from the price book (T-214 item 5): one deal in
+ * each market's own book and currency, from its fixed fee, then the subscriptions in US dollars.
+ */
 export const offerCatalogJsonLd = () => ({
   '@context': 'https://schema.org',
   '@type': 'OfferCatalog',
   name: 'Pactlab plans',
   url: absolute('/pricing'),
-  itemListElement: PLANS.filter((plan) => plan.price !== null).map((plan) => ({
-    '@type': 'Offer',
-    name: plan.name,
-    description: `${plan.audience}. ${plan.cadence}.`,
-    price: (plan.price ?? '').replace(/[$,]/g, ''),
-    priceCurrency: 'USD',
-  })),
+  itemListElement: [
+    ...PRICE_BOOKS.books.map((book) => ({
+      '@type': 'Offer',
+      name: `Pact (${book.market})`,
+      description: `One deal, priced in the ${book.market} book: the fixed fee plus basis points on enterprise value in declining bands, the variable capped at ${book.variableCap} ${book.currency}.`,
+      priceSpecification: { '@type': 'PriceSpecification', minPrice: book.fixedFee, maxPrice: addAmounts(book.fixedFee, book.variableCap), priceCurrency: book.currency },
+      price: book.fixedFee,
+      priceCurrency: book.currency,
+      eligibleRegion: book.market,
+    })),
+    ...PLANS.filter((plan) => plan.id !== 'pact' && plan.amount !== null).map((plan) => ({
+      '@type': 'Offer',
+      name: plan.name,
+      description: `${plan.audience}. ${plan.cadence}.`,
+      price: plan.amount,
+      priceCurrency: 'USD',
+    })),
+  ],
 });
+
+/** Two non-negative decimal amounts added exactly (no floating point for money). */
+function addAmounts(a: string, b: string): string {
+  const scale = Math.max(a.split('.')[1]?.length ?? 0, b.split('.')[1]?.length ?? 0);
+  const scaled = (value: string) => BigInt(value.replace('.', '') + '0'.repeat(scale - (value.split('.')[1]?.length ?? 0)));
+  const sum = (scaled(a) + scaled(b)).toString().padStart(scale + 1, '0');
+  return scale === 0 ? sum : `${sum.slice(0, -scale)}.${sum.slice(-scale)}`;
+}
 
 /** JSON for a <script type="application/ld+json">, with "<" escaped so content can never close the tag. */
 export const jsonLdScript = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');
@@ -197,6 +222,7 @@ export function llmsText(): string {
     '',
     '## Product modules',
     '',
+    `- [How Pactlab works](${absolute('/product')}): four steps from source evidence to deal terms, with a person deciding every step that matters, and the nine modules.`,
     ...MODULES.map((module) => `- [${module.name}](${absolute(`/product/${module.slug}`)}): ${module.summary}`),
     '',
     '## Industries',
@@ -207,6 +233,12 @@ export function llmsText(): string {
       const story = INDUSTRY_STORIES[industry.slug];
       return `- [${industry.name}](${absolute(`/industries/${industry.slug}`)}): ${story?.subhead ?? industry.summary}`;
     }),
+    '',
+    '## Connectors',
+    '',
+    `Every system Pactlab reads evidence from (${absolute('/connectors')}), by category. Live: on today; synthetic: built, live access pending at the provider; file import: the provider's standard export.`,
+    '',
+    ...connectorGroups('en').map((group) => `- ${group.title}: ${group.body} ${group.rows.map((row) => `${row.name} (${site('en').ui.connectors.statuses[row.status].toLowerCase()})`).join(', ')}.`),
     '',
     '## Guides',
     '',
@@ -225,16 +257,15 @@ export function llmsText(): string {
     '',
     '## More',
     '',
-    `- [How it works](${absolute('/how-it-works')}): from source evidence to deal terms, with a person deciding at every step that matters.`,
-    `- [Trust](${absolute('/trust')}): ${TRUST.intro}`,
+    `- [Security](${absolute('/security')}): ${SECURITY.intro}`,
     `- [API and MCP server](${absolute('/api')}): ${API_PAGE.metaDescription} Per-person OAuth (device flow or authorization code with PKCE), no shared keys; reference at ${API_ORIGIN}/v1/openapi.json.`,
     `- [Try it with synthetic data](${absolute('/try')}): pick a pact (${TRY_PACKS.map((pack) => pack.name).join(', ')}), download a synthetic data room and extracts, and follow the steps.`,
     `- [Pricing](${absolute('/pricing')}): ${PRICING.title} ${PLANS.map((plan) => `${plan.name}: ${plan.price ? `${plan.price} ${plan.cadence}` : 'talk to us'}`).join('; ')}. Counterparty guests are free.`,
     ...(TRAINING_LISTED
       ? [`- [${TRAINING_PAGE.title}](${absolute('/training')}): ${TRAINING_PAGE.description} Published: ${TRAINING_SERIES.entries.filter(isPublished).map((entry) => entry.title).join('; ') || 'none yet'}.`]
       : []),
-    `- [Pilot](${absolute('/pilot')}): ${PILOT.body}`,
-    ...(MARKETING_PUBLISHED ? SEGMENT_PAGES.map((page) => `- [${page.eyebrow}](${absolute(`/for/${page.slug}`)}): ${page.description}`) : []),
+    `- [Book a demo](${absolute('/demo')}): a short form (work email, name, company, buying, selling or advising, industry); Pactlab replies by email. ${PILOT.body}`,
+    ...SEGMENT_PAGES.map((page) => `- [${page.eyebrow}](${absolute(`/for/${page.slug}`)}): ${page.description}`),
     `- [Partner program](${absolute('/resellers')}): advisory firms, consultants and ecosystem partners resell Pactlab with demo access, co-marketing and a partner portal; apply on the page.`,
     `- [About](${absolute('/about')}): why the company is called Pactlab, its story and its vision.`,
     '',

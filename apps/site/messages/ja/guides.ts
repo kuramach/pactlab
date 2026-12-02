@@ -4,6 +4,7 @@ import type { Catalog } from '../../lib/i18n/catalog';
 export const guides: Catalog['guides'] = {
   'saas-acquisition-due-diligence': {
     title: 'SaaS 買収のデューデリジェンスはどう進めるのか？',
+    metaTitle: 'SaaS 買収のデューデリジェンス',
     description: 'SaaS 買収のデューデリジェンスの実践チェックリスト：売上、リテンション、契約、コード、バリュエーション。そして、各所見をエビデンスに結び付けておく方法。',
     intro: 'SaaS のデューデリジェンスは、一つの問いに尽きます。これから支払う数字を、エビデンスは裏付けているか。要約ではなく出典の記録から作業し、すべての所見が引用を価格まで運ぶようにしてください。',
     sections: [
@@ -46,6 +47,7 @@ export const guides: Catalog['guides'] = {
   },
   'technical-due-diligence-with-ai': {
     title: 'AI を使ってソフトウェア買収の技術デューデリジェンスをどう行うのか？',
+    metaTitle: 'AI を使った技術デューデリジェンス',
     description: '技術デューデリジェンスが対象とするもの（コードのオーナーシップ、ライセンス、デリバリーの健全性、キーパーソンリスク）と、人が判断しながら AI がエビデンスを読む方法。',
     intro: '技術デューデリジェンスが問うのは、クロージング後も製品を開発し続けられるか、誰が、どの程度のリスクで、ということです。AI は長い履歴を素早く読むのに役立ちますが、判断は人が行います。',
     sections: [
@@ -80,6 +82,7 @@ export const guides: Catalog['guides'] = {
   },
   'prepare-for-vc-due-diligence': {
     title: '創業者は VC のデューデリジェンスにどう備えるべきか？',
+    metaTitle: 'VC のデューデリジェンスへの備え',
     description: '投資家によるデューデリジェンスのための創業者向けチェックリスト：投資家より先に、ARR、ランウェイ、資本政策表、SAFE、知的財産を自社の記録と照合する。',
     intro: '投資家は、資料に書かれたことをあなたの記録と照らし合わせます。同じ確認を先に行い、直せるものは直し、直せないものは説明してください。それが交渉の論点になる前に。',
     sections: [

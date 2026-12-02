@@ -2,15 +2,15 @@ import type { Catalog } from '../../lib/i18n/catalog';
 
 /** French site copy (machine translation, T-171; native review: docs/runbooks/site-translations.md). */
 export const content: Catalog['content'] = {
-  tagline: 'La rigueur de l’IA. Le jugement humain.',
-  descriptor: 'La plateforme de deals pour le private equity et le corporate development',
+  tagline: 'Testez le pacte avant de le signer.',
+  descriptor: 'La due diligence pour les acheteurs et les vendeurs',
   positioning:
-    'La plateforme de deals pour le private equity et le corporate development : piloter et exécuter les acquisitions de bout en bout, avec la due diligence, l’évaluation, les conditions et le closing au même endroit.',
+    'La due diligence pour les acheteurs et les vendeurs : Pactlab vérifie les chiffres d’un vendeur au regard de ses propres registres, cite chaque constat et transforme ce qu’il trouve en prix et en conditions.',
   story: 'Un pacte est une promesse. Un laboratoire est l’endroit où l’on met les promesses à l’épreuve.',
   pillar: 'La diligence de l’IA. L’instinct humain.',
   home: {
-    eyebrow: 'Gestion et exécution des deals pour le private equity et le corporate development',
-    body: 'La plateforme de deals pour le private equity et le corporate development : piloter et exécuter les acquisitions de bout en bout, avec la due diligence, l’évaluation, les conditions et le closing au même endroit. Chaque chiffre remonte à sa source. Chaque conclusion est validée par une personne.',
+    eyebrow: 'La due diligence pour les acheteurs et les vendeurs',
+    body: 'La due diligence pour les acheteurs et les vendeurs : Pactlab vérifie les chiffres d’un vendeur au regard de ses propres registres, cite chaque constat et transforme ce qu’il trouve en prix et en conditions. Chaque chiffre remonte à sa source. Chaque conclusion est validée par une personne.',
   },
   flow: [
     { title: 'Collecter les preuves', body: 'Données de facturation, dépôts de code, données de livraison et documents, normalisés, hachés et conservés avec leur source.' },
@@ -57,8 +57,8 @@ export const content: Catalog['content'] = {
     },
   },
   pilot: {
-    title: 'Des pilotes avec des acquéreurs d’éditeurs de logiciels',
-    body: 'Nous travaillons avec un petit nombre de partenaires de conception sur des deals en cours. Si vous achetez des entreprises de l’un de ces secteurs ou y investissez, contactez-nous.',
+    title: 'Des pilotes sur des deals en cours, dans tous nos secteurs',
+    body: 'Nous travaillons avec un petit nombre de partenaires de conception sur des deals en cours. Si vous achetez, vendez ou financez des entreprises de l’un de ces secteurs, contactez-nous.',
   },
   industryCore: {
     title: 'Un socle, tous les secteurs',
@@ -72,10 +72,10 @@ export const content: Catalog['content'] = {
   plannedNote:
     'Prévu. Les packs sectoriels ne sont construits qu’une fois le socle logiciel éprouvé auprès de clients pilotes, dans l’ordre indiqué. Un partenaire de conception de ce secteur peut contribuer à façonner le pack.',
   closing: {
-    title: 'Des pilotes avec des acquéreurs d’éditeurs de logiciels',
-    body: 'Nous travaillons avec un petit nombre de partenaires de conception sur des deals en cours. Si vous achetez des entreprises de l’un de ces secteurs ou y investissez, contactez-nous.',
+    title: 'Des pilotes sur des deals en cours, dans tous nos secteurs',
+    body: 'Nous travaillons avec un petit nombre de partenaires de conception sur des deals en cours. Si vous achetez, vendez ou financez des entreprises de l’un de ces secteurs, contactez-nous.',
   },
-  announcement: { text: 'Nous accueillons désormais des partenaires de conception pour des deals en cours.', link: { label: 'Demander un pilote' } },
+  announcement: { text: 'Nous accueillons désormais des partenaires de conception pour des deals en cours.', link: { label: 'Réserver une démo' } },
   nameStory: {
     eyebrow: 'Pourquoi Pactlab',
     title: 'Tout grand deal commence par un pacte.',
@@ -221,18 +221,19 @@ export const content: Catalog['content'] = {
   nav: [
     { label: 'Produit' },
     { label: 'Secteurs' },
-    { label: 'Fonctionnement' },
-    { label: 'Études de cas' },
-    { label: 'Confiance' },
     { label: 'Tarifs' },
-    { label: 'Essayer' },
-    { label: 'À propos' },
-    { label: 'Pilote' },
+    { label: 'Sécurité' },
+    { label: 'Ressources' },
   ],
-  aboutPages: [
-    { label: 'L’histoire du pacte', detail: 'Pourquoi une poignée de main romaine a donné son nom à Pactlab.' },
-    { label: 'La vision du fondateur', detail: 'Chiffrer chaque actif. Protéger chaque actif. Avant, pendant et après le deal.' },
-    { label: 'Sécurité et confiance', detail: 'Comment les données de deal sont isolées, auditées et protégées sur AWS (en anglais).' },
+  resources: [
+    { label: 'Deals d’exemple', detail: 'Ouvrez un deal synthétique et suivez-le des preuves jusqu’aux conditions (en anglais).' },
+    { label: 'Études de cas', detail: 'De vrais deals tirés des sources publiques, chaque fait cité.' },
+    { label: 'Guides', detail: 'Des listes de contrôle pour les questions que posent les équipes de deal et les fondateurs.' },
+    { label: 'Questions et réponses', detail: 'Des réponses pour les acheteurs, les fondateurs et les conseils.' },
+    { label: 'Comparaisons', detail: 'Pactlab face aux logiciels d’évaluation, et face à Excel et Copilot.' },
+    { label: 'Connecteurs', detail: 'Des preuves tirées directement des systèmes du vendeur.' },
+    { label: 'API', detail: 'Vos deals dans vos propres outils et votre assistant IA (en anglais).' },
+    { label: 'Pactlab Rinse', detail: 'Une application de bureau gratuite qui nettoie les documents du deal avant l’envoi.' },
   ],
   modules: {
     revenue: { name: 'Revenus et indicateurs SaaS', summary: 'Des revenus récurrents reconstruits à partir des données de facturation et rapprochés de ce que déclare la direction.' },
@@ -271,6 +272,7 @@ export const content: Catalog['content'] = {
     'music-rights': { name: 'Droits musicaux', line: 'Retracer les revenus, la chaîne des droits et les fenêtres de résiliation de chaque œuvre avant d’acheter le catalogue.' },
     'energy-generation': { name: 'Production d’énergie et droits', line: 'Contrôler les titres, les réserves et chaque passif environnemental avant d’acheter les actifs.' },
     'startup-spv': { name: 'SPV d’investissement en start-up', line: 'Contrôler le tour de table et votre propre véhicule avant de mettre l’argent en commun.' },
+    'law-firm': { name: 'Cabinets d’avocats', line: 'Contrôler la structure à deux entités, la réalisation et qui apporte les dossiers.' },
     'venture-raise': { name: 'Venture Raise', line: 'C’est vous qui êtes passé au crible. Voyez d’abord ce que l’investisseur trouvera.' },
   },
   pactSlides: {

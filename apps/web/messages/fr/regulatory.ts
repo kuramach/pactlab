@@ -8,7 +8,7 @@ export const regulatory: Localized<typeof source> = {
     citation: 'Cette citation ne figure pas sur la page citée. Copiez-la exactement depuis le document.',
     'entry-invalid': 'Certains champs n’ont pas été acceptés. Vérifiez les dates (AAAA-MM-JJ), les nombres et les sujets.',
     nothing: 'Rien à enregistrer pour l’instant : importez l’empreinte ou ajoutez des entrées.',
-    forbidden: 'Votre rôle ne permet pas de modifier ce deal.',
+    forbidden: 'Votre rôle ne permet pas de modifier ce pacte.',
     'ok-scenario': 'Scénario enregistré. Il est comparé ci-dessous aux révisions importées.',
     'scenario-unknown-markets': 'Un ou plusieurs marchés ne figurent pas dans l’empreinte importée. Utilisez les noms exactement comme importés, un par ligne.',
     'scenario-unknown-sites': 'Un ou plusieurs identifiants de site ne figurent pas dans l’empreinte importée.',
@@ -38,8 +38,8 @@ export const regulatory: Localized<typeof source> = {
     link: 'Screening',
   },
   blockers: {
-    title: 'Qui peut bloquer ou conditionner ce deal ({pack})',
-    titleLight: 'Qui peut bloquer ou conditionner ce deal ({pack}, examen allégé)',
+    title: 'Qui peut bloquer ou conditionner ce pacte ({pack})',
+    titleLight: 'Qui peut bloquer ou conditionner ce pacte ({pack}, examen allégé)',
     theory: 'Théorie du préjudice : {theory}',
   },
   inputs: {
@@ -135,8 +135,8 @@ export const regulatory: Localized<typeof source> = {
     note: 'La recette est résolue en une liste explicite de sites à l’enregistrement ; un scénario ne change donc pas si l’empreinte est réimportée. Les scénarios sont en ajout seul ; construisez-en un nouveau pour modifier.',
   },
   certainty: {
-    title: 'Engagements et sécurité du deal',
-    age: 'Ancienneté du deal',
+    title: 'Engagements et sécurité du pacte',
+    age: 'Ancienneté du pacte',
     days: '{count} jours',
     outside: 'Date limite',
     outsideValue: '{date} ({when})',

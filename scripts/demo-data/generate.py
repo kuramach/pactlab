@@ -65,7 +65,7 @@ ASKING_MULTIPLE = {
     'software-saas': D('8'), 'fintech': D('4'), 'healthcare': D('1.5'), 'telecom-media': D('3'),
     'professional-services': D('1.2'), 'pharma-biotech': D('4'), 'ecommerce-dtc': D('1.5'), 'hotels': D('3.5'),
     'multifamily': D('12'), 'commercial-property': D('11'), 'hospitals': D('1'), 'small-clinics': D('1.3'),
-    'multifamily-syndication': D('12'),
+    'multifamily-syndication': D('12'), 'law-firm': D('1.4'),
 }
 
 class Dataset:
@@ -464,6 +464,9 @@ PACK_IMPORTS = {
     'music-rights': {'works-register': 'Works register', 'writer-splits': 'Writer splits', 'chain-of-title': 'Chain of title', 'royalty-statements': 'Royalty statements'},
     'energy-generation': {'plant-register': 'Plant register', 'interest-register': 'Interest register', 'lease-schedule': 'Lease schedule', 'production-history': 'Production history', 'liability-schedule': 'Liability schedule'},
     'startup-spv': {'cap-table': 'Cap table', 'monthly-financials': 'Monthly financials'},
+    'law-firm': {'office-register': 'Office register', 'entity-map': 'Two-entity map (MSO and practice)', 'matter-billing': 'Fees by client and originator',
+                 'wip-ar-ageing': 'WIP, unbilled and receivables ageing', 'panel-rates': 'Carrier panel rates', 'partner-register': 'Partner register',
+                 'conflicts-check': 'Conflicts check', 'trust-reconciliations': 'Trust account reconciliations'},
 }
 
 # What Pactlab's "What kind of company is it?" shows (COMPANY_TYPE_LABELS in
@@ -476,6 +479,7 @@ COMPANY_TYPE_LABELS = {
     'venture-raise': 'Venture Raise', 'multifamily-syndication': 'Multifamily syndication', 'music-rights': 'Music rights',
     'energy-generation': 'Energy generation & rights',
     'startup-spv': 'Startup equity SPV',
+    'law-firm': 'Law firm',
 }
 # The Documents tab's data-class options.
 DATA_CLASS_LABELS = {'Business': 'business information', 'Financial': 'financial information'}
@@ -488,6 +492,7 @@ PACK_TITLES = {
     'venture-raise': 'Venture Raise', 'multifamily-syndication': 'Multifamily syndication', 'music-rights': 'Music rights',
     'energy-generation': 'Energy generation and rights',
     'startup-spv': 'Startup equity SPV',
+    'law-firm': 'Law firm',
 }
 
 def ramp(rng, base, growth, months=MONTHS, start=None, end=None, noise=D('0')):
@@ -3627,6 +3632,192 @@ Filed with the SEC on 2 October 2026.
         'Diligence support only: not legal advice. Pactlab performs no securities-offering, broker-dealer or investment-adviser function.',
     ]
 
+def law_firm(ds):
+    """A mid-size insurance-defence firm (T-209). Planted: (a) fees growing every year while realization falls every year,
+    (b) the top two originators over half of originations, both over 60, held only by non-competes, (c) three trust
+    account months not reconciled. Also exercised: a practice item on the MSO's side, the MSA fee set as a share of legal
+    fees, a carrier panel at a third of fees, panel rates flat and cut, an open adverse conflict, no malpractice tail and
+    a partner's public reprimand."""
+    ds.kind, ds.kind_label = 'matter', 'client'
+    ds.summary = (f'{ds.company} is the management company of a 130-lawyer insurance-defence practice with offices in Arizona, California and Utah. '
+                  'A PE-backed platform buys it through a management services organization (MSO); the lawyers keep the practice in their own professional corporation.')
+    rng = ds.rng
+    c = ds.cur
+    OM = []
+    yy, mm = 2022, 1
+    while (yy, mm) <= (2026, 9):
+        OM.append(f'{yy}-{mm:02d}'); mm += 1
+        if mm == 13: yy, mm = yy + 1, 1
+    clients = [  # client, arrangement, originator, panel, Sep-2026 monthly fees (USD)
+        ('Granite Mutual Insurance', 'hourly', 'O-01', 'yes', 680000),
+        ('Bayline Casualty', 'hourly', 'O-02', 'yes', 450000),
+        ('Northstar Indemnity', 'hourly', 'O-01', 'yes', 330000),
+        ('Corvid Logistics', 'hourly', 'O-03', 'no', 210000),
+        ('Fenwick Property Group', 'flat', 'O-04', 'no', 135000),
+        ('Claimant matters', 'contingency', 'O-05', 'no', 180000),
+        ('Tidewater Retail', 'subscription', 'O-03', 'no', 75000),
+    ]
+    # Realization falls every year while fees grow every year (planted (a)); collection holds.
+    REAL = {'2022': D('0.93'), '2023': D('0.905'), '2024': D('0.88'), '2025': D('0.85'), '2026': D('0.84')}
+    COLL = {'2022': D('0.95'), '2023': D('0.955'), '2024': D('0.948'), '2025': D('0.952'), '2026': D('0.95')}
+    rows, fees = [], {}
+    for name, arrangement, originator, panel, base in clients:
+        for i, mo in enumerate(OM):
+            back = len(OM) - 1 - i
+            swing = D(rng.randint(-400, 400)) / 1000 if arrangement == 'contingency' else D(rng.randint(-20, 20)) / 1000
+            billed = q(ds.amt(D(base) / (D('1.006') ** back)) * (D(1) + swing))
+            standard = q(billed / REAL[mo[:4]])
+            collected = q(billed * COLL[mo[:4]])
+            rows.append([mo, f'{name} (synthetic)', arrangement, originator, panel, f'{standard:.2f}', f'{billed:.2f}', f'{collected:.2f}'])
+            fees[(mo, name)] = billed
+    ds.ext('matter-billing', ['month', 'client', 'fee_arrangement', 'originator', 'panel', 'standard_value', 'billed', 'collected'], rows,
+           'Fees by month, client, fee arrangement and originating partner (pseudonymous): standard value of the time, billed and collected, January 2022 to September 2026')
+    for i, (name, *_rest) in enumerate(clients):
+        ds.customer(f'{ds.prefix}-cli-{i + 1:03d}', f'{name} (synthetic)', {mo: fees[(mo, name)] for mo in MONTHS})
+    years = ['2022', '2023', '2024', '2025']
+    def yrows(y): return [r for r in rows if r[0].startswith(y)]
+    def ysum(y, col): return sum((D(r[col]) for r in yrows(y)), D(0))
+    rev = {y: ysum(y, 6) for y in years}
+    real = {y: ysum(y, 6) / ysum(y, 5) for y in years}
+    trail = [r for r in rows if r[0] in LAST12]
+    total = sum((D(r[6]) for r in trail), D(0))
+    def share_of(pred): return sum((D(r[6]) for r in trail if pred(r)), D(0)) / total
+    o1, o2 = share_of(lambda r: r[3] == 'O-01'), share_of(lambda r: r[3] == 'O-02')
+    granite = share_of(lambda r: r[1].startswith('Granite'))
+
+    # The offices and the regime each state sets: Arizona's alternative business structures, Utah's sandbox, California's standard prohibition.
+    ds.ext('office-register', ['office', 'state', 'lawyers', 'annual_fees'], [
+        ['Los Angeles', 'CA', 58, f'{q(total * D("0.44")):.2f}'], ['Phoenix', 'AZ', 34, f'{q(total * D("0.26")):.2f}'],
+        ['Sacramento', 'CA', 22, f'{q(total * D("0.17")):.2f}'], ['Salt Lake City', 'UT', 16, f'{q(total * D("0.13")):.2f}'],
+    ], 'The four offices, their states and lawyers (a count)')
+    mfee = q(total * D('0.32') * COLL['2026'])
+    ds.ext('entity-map', ['item', 'kind', 'entity', 'office', 'annual_amount', 'headcount'], [
+        ['Legal fee revenue - Los Angeles', 'legal_fees', 'PC', 'Los Angeles', f'{q(total * D("0.44")):.2f}', ''],
+        ['Legal fee revenue - Sacramento', 'legal_fees', 'PC', 'Sacramento', f'{q(total * D("0.17")):.2f}', ''],
+        ['Legal fee revenue - Phoenix', 'legal_fees', 'MSO', 'Phoenix', f'{q(total * D("0.26")):.2f}', ''],
+        ['Legal fee revenue - Salt Lake City', 'legal_fees', 'PC', 'Salt Lake City', f'{q(total * D("0.13")):.2f}', ''],
+        ['Partners and associate attorneys', 'lawyer_staff', 'PC', '', '', '124'],
+        ['Contract litigation attorneys - Los Angeles', 'lawyer_staff', 'MSO', 'Los Angeles', '', '6'],
+        ['Paralegals and legal assistants', 'nonlawyer_staff', 'MSO', '', '', '41'],
+        ['Finance, IT and HR staff', 'nonlawyer_staff', 'MSO', '', '', '18'],
+        ['Client trust account IOLTA-1', 'client_trust_account', 'PC', '', '', ''],
+        ['Client files', 'client_files', 'PC', '', '', ''],
+        ['Office leases', 'lease', 'MSO', '', f'{ds.amt(1450000):.2f}', ''],
+        ['Practice-management and billing system', 'technology', 'MSO', '', f'{ds.amt(380000):.2f}', ''],
+        ['Management fee under the MSA', 'management_fee', 'PC', '', f'{mfee:.2f}', ''],
+    ], 'Which items sit in the MSO and which in the lawyer-owned practice (PC); staff as counts by role')
+
+    # Year-end ageing: steady, nothing drifts.
+    ageing = []
+    SPLIT = {'wip': [D('0.50'), D('0.24'), D('0.13'), D('0.08'), D('0.05')], 'ar': [D('0.58'), D('0.24'), D('0.10'), D('0.05'), D('0.03')]}
+    for y in ['2023', '2024', '2025']:
+        f = sum((fees[(f'{y}-12', n)] for n, *_r in clients), D(0))
+        for ledger, times in (('wip', D('1.4')), ('ar', D('1.2'))):
+            for band, part in zip(['0-30', '31-60', '61-90', '91-180', '181+'], SPLIT[ledger]):
+                ageing.append([f'{y}-12-31', ledger, band, f'{q(f * times * part):.2f}'])
+    ds.ext('wip-ar-ageing', ['as_of', 'ledger', 'band', 'amount'], ageing, 'Unbilled WIP and receivables by age band at each year end, FY2023 to FY2025')
+
+    # Panel rates: Granite flat four years, Bayline cut in 2025, Northstar rising.
+    PR = {'Granite Mutual Insurance': (185, 185, 185, 185), 'Bayline Casualty': (190, 195, 195, 180), 'Northstar Indemnity': (200, 205, 210, 215)}
+    panel = []
+    for carrier, partner_rates in PR.items():
+        for y, rate in zip(years, partner_rates):
+            panel.append([y, f'{carrier} (synthetic)', 'partner', f'{ds.amt(rate):.2f}'])
+            panel.append([y, f'{carrier} (synthetic)', 'associate', f'{ds.amt(rate - 35):.2f}'])
+    ds.ext('panel-rates', ['year', 'carrier', 'timekeeper', 'hourly_rate'], panel, 'Panel hourly rates by carrier, year and timekeeper level, 2022 to 2025')
+
+    # Partners (pseudonymous): the top two originators are over 60 and held only by non-competes (planted (b)).
+    ds.ext('partner-register', ['partner_ref', 'age', 'tenure_years', 'mso_equity', 'guarantee_years', 'non_compete', 'bar_status', 'discipline'], [
+        ['O-01', 64, 31, 'no', 0, 'yes', 'active', 'none'],
+        ['O-02', 61, 24, 'no', 0, 'yes', 'active', 'none'],
+        ['O-03', 52, 15, 'yes', 3, 'yes', 'active', 'none'],
+        ['O-04', 47, 9, 'yes', 0, 'no', 'active', 'public reprimand, 2019'],
+        ['O-05', 58, 18, 'no', 2, 'no', 'active', 'none'],
+    ], 'Originating partners by pseudonymous reference: age, tenure, what binds them to the platform, bar status and public discipline')
+
+    ds.ext('conflicts-check', ['hit_id', 'checked_on', 'target_client', 'platform_client', 'relation', 'matter_status', 'resolution'], [
+        ['CC-101', '2026-09-15', 'Corvid Logistics (synthetic)', 'Harbor Freight Lines (synthetic)', 'adverse', 'open', 'unresolved'],
+        ['CC-102', '2026-09-15', 'Granite Mutual Insurance (synthetic)', 'Granite Mutual Insurance (synthetic)', 'same_party', 'open', 'cleared'],
+        ['CC-103', '2026-09-15', 'Fenwick Property Group (synthetic)', 'Alder Homes (synthetic)', 'adverse', 'open', 'waiver'],
+        ['CC-104', '2026-09-15', 'Tidewater Retail (synthetic)', 'Tidewater Retail (synthetic)', 'same_party', 'closed', 'cleared'],
+        ['CC-105', '2026-09-15', 'Bayline Casualty (synthetic)', 'Kingsmere Assurance (synthetic)', 'related', 'open', 'cleared'],
+    ], 'The conflicts check of the target\'s clients against the platform\'s, one row per hit')
+
+    # Trust account: reconciled every month but three (planted (c)), and the book and ledgers differ in May 2026.
+    trust = []
+    bal = ds.amt(2400000)
+    for i, mo in enumerate([f'2025-{m:02d}' for m in range(1, 13)] + [f'2026-{m:02d}' for m in range(1, 10)]):
+        bal = q(bal * (D(1) + D(rng.randint(-30, 40)) / 1000))
+        ledgers = bal - (ds.amt(4180) if mo == '2026-05' else D(0))
+        done = '' if mo in ('2026-04', '2026-05', '2026-06') else f'{nextm(mo)}-10'
+        trust.append([mo, 'IOLTA-1', f'{bal:.2f}', f'{bal:.2f}', f'{ledgers:.2f}', done])
+    ds.ext('trust-reconciliations', ['month', 'account', 'bank_balance', 'book_balance', 'client_ledgers', 'reconciled_on'], trust,
+           'Client trust (IOLTA) account three-way reconciliations by month, January 2025 to September 2026; no client is named')
+
+    # The P&L by year: attorney cost follows the time worked, so the margin falls as realization does.
+    std = {y: ysum(y, 5) for y in years}
+    comp = {y: q(std[y] * D('0.42')) for y in years}
+    pnl_rows = [['Legal fee revenue'] + [f'{rev[y]:.2f}' for y in years],
+                ['Cost of attorney compensation'] + [f'{comp[y]:.2f}' for y in years],
+                ['Cost of contract attorneys'] + [f'{q(rev[y] * D("0.03")):.2f}' for y in years],
+                ['Paralegal and staff salaries'] + [f'{q(rev[y] * D("0.14")):.2f}' for y in years],
+                ['Malpractice insurance'] + [f'{q(rev[y] * D("0.018")):.2f}' for y in years],
+                ['Rent and occupancy'] + [f'{q(rev[y] * D("0.06")):.2f}' for y in years],
+                ['Technology and practice management'] + [f'{q(rev[y] * D("0.03")):.2f}' for y in years],
+                ['Business development and general'] + [f'{q(rev[y] * D("0.04")):.2f}' for y in years]]
+    ds.ext('pnl', ['Line'] + [f'FY{y}' for y in years], pnl_rows, 'Profit and loss by fiscal year, FY2022 to FY2025')
+    def gm(y): return (rev[y] - comp[y] - q(rev[y] * D('0.03'))) / rev[y]
+    def om(y): return (rev[y] - comp[y] - sum((q(rev[y] * D(x)) for x in ('0.03', '0.14', '0.018', '0.06', '0.03', '0.04')), D(0))) / rev[y]
+    ds.pnl_step = ['Open the **Sources** tab, scroll to **Industry data** and click **Upload profit and loss (p&l)**.', '',
+                   '1. Choose `pnl.csv` → **Upload and map columns**. Pactlab reads the four years across the columns (FY2022 to FY2025).',
+                   '2. Say what each line is: *Legal fee revenue* is **Revenue**, the two lines starting *Cost of* are **Cost of revenue**, and the rest are **Operating expenses**.',
+                   f'3. **Check every row**, then **Import {len(pnl_rows) * 4} rows**.', '',
+                   '**You should see:** the import succeed. **Finances** shows the four years side by side with fees, realization and collection, and the checks in the next step read every year.', '']
+
+    ds.doc('01-information-memorandum', f"""
+{ds.company} — information memorandum, September 2026 (synthetic demo data).
+
+An insurance-defence practice of 130 lawyers across Los Angeles, Sacramento, Phoenix and Salt Lake City.
+Fees have grown every year since 2022, to {money(c, total)} in the twelve months to September 2026.
+The senior partners are bound by non-compete covenants in their partnership agreements, so the relationships stay with the firm.
+""", 'Information memorandum: growth, offices and the retention claim')
+    ds.doc('02-management-services-agreement', f"""
+Management services agreement between {ds.company} (the Manager) and Marlowe Ashby Law Corporation (the Practice) (synthetic)
+---page---
+4.1 Fee. The Practice shall pay the Manager a management fee equal to 32% of the Practice's collected legal fees each month.
+9.1 Term. The initial term is twenty years from the closing date.
+9.2 Termination. Either party may terminate this agreement only for material breach not cured within ninety days of notice.
+""", 'Management services agreement between the MSO and the lawyer-owned practice')
+    ds.doc('03-professional-liability-policy', f"""
+Lawyers professional liability policy — declarations (synthetic)
+
+Named insured: Marlowe Ashby Law Corporation. Policy period: 1 January 2026 to 1 January 2027.
+This policy is written on a claims-made and reported basis, with a limit of {money(c, ds.amt(20000000))} for each claim and in the aggregate.
+""", 'Malpractice (professional liability) policy declarations')
+    ds.findings = [
+        ('Two-entity structure: what sits with the MSO and what with the practice', '`entity-map.csv` and `office-register.csv` — four offices: Los Angeles and Sacramento (CA, standard prohibition), Phoenix (AZ, alternative business structure) and Salt Lake City (UT, regulatory sandbox).'),
+        ('Practice economics on the MSO\'s side: Contract litigation attorneys - Los Angeles', '`entity-map.csv` puts six lawyers with the MSO in a California office. Phoenix\'s fees sit with the MSO too, and draw no finding: Arizona licenses the structure.'),
+        ('MSA fee set as a share of the practice\'s fees (32%)', '`documents/02-management-services-agreement.pdf` page 2, clause 4.1, read against the two California offices.'),
+        ('Revenue growing while realization falls, FY2022–FY2025', f'`matter-billing.csv` — realization {", ".join(f"FY{y} {pct(real[y])}" for y in years)} while fees billed grew every year ({", ".join(f"FY{y} {money(c, rev[y])}" for y in years)}).'),
+        ('Fee mix, twelve months to 2026-09', '`matter-billing.csv` — hourly, flat, contingency and subscription fees, each with its risk read.'),
+        (f'One carrier panel is {pct(granite)} of fees: Granite Mutual Insurance (synthetic)', '`matter-billing.csv`, panel work over the twelve months to September 2026.'),
+        ('Panel rate held flat by Granite Mutual Insurance (synthetic), 2022–2025', '`panel-rates.csv` — the partner rate unchanged for four years.'),
+        ('Panel rate cut by Bayline Casualty (synthetic), 2025', '`panel-rates.csv` — the partner rate cut in 2025.'),
+        (f'Two originators carry {pct(o1 + o2)} of the work', f'`matter-billing.csv` and `partner-register.csv` — O-01 {pct(o1)} (age 64) and O-02 {pct(o2)} (age 61).'),
+        ('Retention of O-01 rests on a non-compete', '`partner-register.csv` — no MSO equity, no guarantee, a non-compete; covenants that restrict a lawyer from practising are largely unenforceable.'),
+        ('Retention of O-02 rests on a non-compete', 'the same register; the memorandum\'s retention claim rests on these covenants.'),
+        ('Open matter adverse to a platform client: Corvid Logistics (synthetic) against Harbor Freight Lines (synthetic)', '`conflicts-check.csv`, hit CC-101, unresolved; CC-103 has a waiver on file and draws no finding.'),
+        ('Trust account reconciliation gap: IOLTA-1, 3 months', '`trust-reconciliations.csv` — April to June 2026 have no reconciliation date, and in May 2026 the client ledgers fall short of the book. A noted gap, not a clean pass.'),
+        ('Claims-made malpractice policy with no tail on file', '`documents/03-professional-liability-policy.pdf` — claims-made, and no extended reporting period described.'),
+        ('Public discipline on record: O-04', '`partner-register.csv` — a public reprimand in 2019.'),
+        ('P&L trend, 2022–2025', 'every imported year side by side: revenue, growth, margins and the attorney, staff, malpractice and occupancy ratios.'),
+        ('Gross margin and Operating margin down across 2022–2025', f'`pnl.csv` — gross margin {pct(gm("2022"))} to {pct(gm("2025"))}, operating margin {pct(om("2022"))} to {pct(om("2025"))}: attorney cost follows the hours worked while each hour bills for less.'),
+    ]
+    ds.notes = ['Originators and partners are pseudonymous references (O-01 …), never names, bar numbers or pay; no person is assessed.',
+                'The ownership regime of each office is read from its state as the pack records it (Arizona\'s alternative business structures, Utah\'s sandbox, the standard prohibition elsewhere); whether the structure complies is for counsel.',
+                'The offices are in US states in every currency folder; amounts are scaled to the folder\'s currency.',
+                '`matter-billing.csv` runs January 2022 to September 2026, so FY2022–FY2025 are complete years; fees tie to the P&L year by year.']
+
 PACKS = [
     ('software-saas', 'Brightwave Software', software), ('fintech', 'Tallyport Payments', fintech), ('healthcare', 'Riverside Care Partners', healthcare),
     ('telecom-media', 'Northlake Fibre', telecom), ('professional-services', 'Sablestone Consulting', services), ('pharma-biotech', 'Calvera Pharmaceuticals', pharma),
@@ -3635,6 +3826,7 @@ PACKS = [
     ('venture-raise', 'Loopwise', venture), ('multifamily-syndication', 'Ashgrove Residential', syndication), ('music-rights', 'Fairlight Songs', music),
     ('energy-generation', 'Cinder Ridge Energy', energy),
     ('startup-spv', 'Halyard Syndicate', spv),
+    ('law-firm', 'Marlowe Ashby', law_firm),
 ]
 
 VARIANTS = [('pharma-biotech', 'Helixa Biosciences', pharma_ai)]

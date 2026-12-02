@@ -4,16 +4,16 @@ import type { pactWizard as source } from '../en/pactWizard';
 /** Pact starten (T-172d): maschinell übersetzt, wartet auf muttersprachliche Prüfung. */
 export const pactWizard: Localized<typeof source> = {
   home: 'Start',
-  myDeals: 'Meine Deals',
+  myDeals: 'Meine Pacts',
   title: 'Pact starten',
-  description: 'Jeder Pact ist ein Deal. Sagen Sie uns, wer kauft und wer verkauft; Pactlab ermittelt die Dealart und schaltet die Quellen ein, die sich zu sammeln lohnen.',
+  description: 'Jeder Pact ist ein Pact. Sagen Sie uns, wer kauft und wer verkauft; Pactlab ermittelt die Dealart und schaltet die Quellen ein, die sich zu sammeln lohnen.',
   steps: 'Schritte',
   stepTitles: { pact: 'Pact benennen', buyer: 'Kaufende Einheit', seller: 'Verkaufende Einheit', asking: 'Angebotspreis', review: 'Prüfen und starten' },
   stepDescriptions: {
     pact: 'Ein Arbeitsname, den Ihr Team wiedererkennt — die meisten Teams nehmen einen Codenamen.',
     buyer: 'Wer kauft? Meist Ihre Organisation oder ein von ihr verwalteter Fonds oder eine Beteiligung.',
     seller: 'Wer wird gekauft? Sein Typ bestimmt, welche Quellen Pactlab einschaltet.',
-    asking: 'Der Preis des Verkäufers. Jedes Sextant-Szenario wird dagegen getestet, und Änderungen bleiben erhalten.',
+    asking: 'Der Preis des Verkäufers. Jedes Bewertungsszenario wird dagegen getestet, und Änderungen bleiben erhalten.',
     review: 'Prüfen Sie die Angaben. Die Dealart steht fest, sobald der Pact startet.',
   },
   optional: 'Optional.',
@@ -22,7 +22,7 @@ export const pactWizard: Localized<typeof source> = {
   pactName: 'Name des Pacts',
   pactNamePlaceholder: 'Projekt Harbor',
   role: {
-    title: 'Welche Rolle haben Sie in diesem Deal?',
+    title: 'Welche Rolle haben Sie in diesem Pact?',
     buying: 'Wir kaufen',
     buyingDetail: 'Due Diligence zu einem Ziel, das wir übernehmen oder in das wir investieren wollen.',
     selling: 'Wir verkaufen (oder nehmen Kapital auf)',
@@ -30,7 +30,7 @@ export const pactWizard: Localized<typeof source> = {
   },
   persona: {
     title: 'Deal-Stil',
-    description: 'Wie Sextant bepreist, was die Due Diligence für diesen Pact findet. Dem Verkäufer nie angezeigt; Sie können jederzeit unter einem anderen Stil neu bewerten.',
+    description: 'Wie die Bewertung (Sextant) bepreist, was die Due Diligence für diesen Pact findet. Dem Verkäufer nie angezeigt; Sie können jederzeit unter einem anderen Stil neu bewerten.',
   },
   party: {
     name: 'Firmen- oder Handelsname',
@@ -45,7 +45,6 @@ export const pactWizard: Localized<typeof source> = {
     website: 'Website',
     kind: 'Was für ein Unternehmen ist es?',
     preview: 'Vorschau',
-    fullPack: 'Volles Paket',
     packPlanned: 'Paket geplant',
     modules: 'Optionales Modul',
     aiPlatform: 'KI-Plattform',
@@ -53,7 +52,7 @@ export const pactWizard: Localized<typeof source> = {
   },
   asking: {
     known: 'Wir haben einen Angebotspreis',
-    knownDetail: 'Pactlab testet ihn gegen die Nachweise und jedes Sextant-Szenario.',
+    knownDetail: 'Pactlab testet ihn gegen die Nachweise und jedes Bewertungsszenario.',
     unknown: 'Noch nicht bekannt',
     unknownDetail: 'Tragen Sie ihn später im Tab Bewertung nach, wenn der Verkäufer einen Preis nennt.',
     price: 'Angebotspreis',

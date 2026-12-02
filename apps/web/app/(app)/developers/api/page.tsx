@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, PageHeader } from '@pactlab/ui';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, Notice, PageHeader } from '@pactlab/ui';
 import { oauthOrigins } from '../../../../lib/oauth-metadata';
 import { apiGet } from '../../deals/_lib/api';
 import { getI18n } from '../../../../lib/i18n/server';
@@ -75,18 +75,18 @@ curl -s -X POST $API/v1/oauth/token \\
       />
 
       {state && !state.pactlabSignIn ? (
-        <p role="status" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+        <Notice tone="warning">
           {c.notPactlabSignIn}
-        </p>
+        </Notice>
       ) : state && !state.apiEnabled ? (
-        <p role="status" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+        <Notice tone="warning">
           {c.off}
-        </p>
+        </Notice>
       ) : null}
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{c.gettingStarted}</CardTitle>
+          <CardTitle>{c.gettingStarted}</CardTitle>
           <CardDescription>{c.gettingStartedDescription}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
@@ -114,7 +114,7 @@ curl -s -X POST $API/v1/oauth/token \\
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.willWont}</CardTitle>
+            <CardTitle>{c.willWont}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2 text-sm">
             <p>
@@ -127,7 +127,7 @@ curl -s -X POST $API/v1/oauth/token \\
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.errorsTitle}</CardTitle>
+            <CardTitle>{c.errorsTitle}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2 text-sm">
             <p>
@@ -146,7 +146,7 @@ curl -s -X POST $API/v1/oauth/token \\
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{c.referenceTitle}</CardTitle>
+          <CardTitle>{c.referenceTitle}</CardTitle>
           <CardDescription>
             {c.referenceDescription}{' '}
             <a href={`${api}/v1/openapi.json`} className="font-medium text-indigo-ink underline">

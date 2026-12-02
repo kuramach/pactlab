@@ -2,15 +2,15 @@ import type { Catalog } from '../../lib/i18n/catalog';
 
 /** German site copy (machine translation, T-171; native review: docs/runbooks/site-translations.md). */
 export const content: Catalog['content'] = {
-  tagline: 'KI-Gründlichkeit. Menschliches Urteil.',
-  descriptor: 'Die Deal-Plattform für Private Equity und Corporate Development',
+  tagline: 'Prüfen Sie den Pakt, bevor Sie ihn unterschreiben.',
+  descriptor: 'Due Diligence für Käufer und Verkäufer',
   positioning:
-    'Die Deal-Plattform für Private Equity und Corporate Development: Übernahmen von Anfang bis Ende steuern und durchführen, mit Due Diligence, Bewertung, Konditionen und Closing an einem Ort.',
+    'Due Diligence für Käufer und Verkäufer: Pactlab prüft die Zahlen eines Verkäufers gegen seine eigenen Unterlagen, belegt jede Feststellung und macht aus dem Gefundenen Preis und Konditionen.',
   story: 'Ein Pakt ist ein Versprechen. Ein Labor ist der Ort, an dem Versprechen geprüft werden.',
   pillar: 'KI-Prüfung. Menschliches Gespür.',
   home: {
-    eyebrow: 'Deal-Management und -Durchführung für Private Equity und Corporate Development',
-    body: 'Die Deal-Plattform für Private Equity und Corporate Development: Übernahmen von Anfang bis Ende steuern und durchführen, mit Due Diligence, Bewertung, Konditionen und Closing an einem Ort. Jede Zahl lässt sich bis zu ihrer Quelle zurückverfolgen. Jede Schlussfolgerung wird von einem Menschen abgezeichnet.',
+    eyebrow: 'Due Diligence für Käufer und Verkäufer',
+    body: 'Due Diligence für Käufer und Verkäufer: Pactlab prüft die Zahlen eines Verkäufers gegen seine eigenen Unterlagen, belegt jede Feststellung und macht aus dem Gefundenen Preis und Konditionen. Jede Zahl lässt sich bis zu ihrer Quelle zurückverfolgen. Jede Schlussfolgerung wird von einem Menschen abgezeichnet.',
   },
   flow: [
     { title: 'Die Evidenz sammeln', body: 'Abrechnungsdaten, Repositories, Lieferdaten und Dokumente – normalisiert, gehasht und mit ihrer Quelle aufbewahrt.' },
@@ -57,8 +57,8 @@ export const content: Catalog['content'] = {
     },
   },
   pilot: {
-    title: 'Pilotprojekte mit Käufern von Softwareunternehmen',
-    body: 'Wir arbeiten mit einer kleinen Zahl von Designpartnern an laufenden Deals. Wenn Sie Unternehmen in einer dieser Branchen kaufen oder in sie investieren, sprechen Sie mit uns.',
+    title: 'Pilotprojekte an laufenden Deals, in jeder unserer Branchen',
+    body: 'Wir arbeiten mit einer kleinen Zahl von Designpartnern an laufenden Deals. Wenn Sie Unternehmen in einer dieser Branchen kaufen, verkaufen oder in sie investieren, sprechen Sie mit uns.',
   },
   industryCore: {
     title: 'Ein Kern, jede Branche',
@@ -72,10 +72,10 @@ export const content: Catalog['content'] = {
   plannedNote:
     'Geplant. Branchenpakete werden erst gebaut, nachdem sich die Software-Basis bei Pilotkunden bewährt hat, in der gezeigten Reihenfolge. Ein Designpartner aus dieser Branche kann das Paket mitgestalten.',
   closing: {
-    title: 'Pilotprojekte mit Käufern von Softwareunternehmen',
-    body: 'Wir arbeiten mit einer kleinen Zahl von Designpartnern an laufenden Deals. Wenn Sie Unternehmen in einer dieser Branchen kaufen oder in sie investieren, sprechen Sie mit uns.',
+    title: 'Pilotprojekte an laufenden Deals, in jeder unserer Branchen',
+    body: 'Wir arbeiten mit einer kleinen Zahl von Designpartnern an laufenden Deals. Wenn Sie Unternehmen in einer dieser Branchen kaufen, verkaufen oder in sie investieren, sprechen Sie mit uns.',
   },
-  announcement: { text: 'Wir nehmen jetzt Designpartner für laufende Deals auf.', link: { label: 'Pilot anfragen' } },
+  announcement: { text: 'Wir nehmen jetzt Designpartner für laufende Deals auf.', link: { label: 'Demo buchen' } },
   nameStory: {
     eyebrow: 'Warum Pactlab',
     title: 'Jeder große Deal beginnt als Pakt.',
@@ -221,18 +221,19 @@ export const content: Catalog['content'] = {
   nav: [
     { label: 'Produkt' },
     { label: 'Branchen' },
-    { label: 'Funktionsweise' },
-    { label: 'Fallstudien' },
-    { label: 'Vertrauen' },
     { label: 'Preise' },
-    { label: 'Testen' },
-    { label: 'Über uns' },
-    { label: 'Pilot' },
+    { label: 'Sicherheit' },
+    { label: 'Ressourcen' },
   ],
-  aboutPages: [
-    { label: 'Die Geschichte des Pakts', detail: 'Warum ein römischer Handschlag Pactlab seinen Namen gab.' },
-    { label: 'Die Vision des Gründers', detail: 'Jeden Vermögenswert bepreisen. Jeden Vermögenswert schützen. Vor, während und nach dem Deal.' },
-    { label: 'Sicherheit und Vertrauen', detail: 'Wie Deal-Daten auf AWS isoliert, protokolliert und geschützt werden (Englisch).' },
+  resources: [
+    { label: 'Beispiel-Deals', detail: 'Einen synthetischen Deal öffnen und ihn von der Evidenz bis zu den Konditionen verfolgen (Englisch).' },
+    { label: 'Fallstudien', detail: 'Echte Deals aus öffentlichen Quellen, jede Tatsache belegt.' },
+    { label: 'Leitfäden', detail: 'Checklisten für die Fragen, die Deal-Teams und Gründer stellen.' },
+    { label: 'Fragen und Antworten', detail: 'Antworten für Käufer, Gründer und Berater.' },
+    { label: 'Vergleiche', detail: 'Pactlab neben Bewertungssoftware sowie neben Excel und Copilot.' },
+    { label: 'Konnektoren', detail: 'Evidenz direkt aus den eigenen Systemen des Verkäufers.' },
+    { label: 'API', detail: 'Ihre Deals in Ihren eigenen Werkzeugen und Ihrem KI-Assistenten (Englisch).' },
+    { label: 'Pactlab Rinse', detail: 'Eine kostenlose Desktop-App, die Deal-Unterlagen vor dem Hochladen bereinigt.' },
   ],
   modules: {
     revenue: { name: 'Umsatz und SaaS-Kennzahlen', summary: 'Wiederkehrender Umsatz, aus Abrechnungsdaten neu aufgebaut und mit den Angaben des Managements abgestimmt.' },
@@ -274,6 +275,7 @@ export const content: Catalog['content'] = {
     'music-rights': { name: 'Musikrechte', line: 'Einnahmen, Rechtekette und Kündigungsfenster jedes Werks nachverfolgen, bevor Sie den Katalog kaufen.' },
     'energy-generation': { name: 'Energieerzeugung und -rechte', line: 'Eigentumsrechte, Reserven und jede Umweltverbindlichkeit prüfen, bevor Sie die Anlagen kaufen.' },
     'startup-spv': { name: 'Start-up-Beteiligungs-SPV', line: 'Die Finanzierungsrunde und Ihr eigenes Vehikel prüfen, bevor Sie das Geld bündeln.' },
+    'law-firm': { name: 'Anwaltskanzleien', line: 'Die Zwei-Gesellschaften-Struktur, die Realisierung und wer die Mandate bringt, prüfen.' },
     'venture-raise': { name: 'Venture Raise', line: 'Sie sind derjenige, der geprüft wird. Sehen Sie zuerst, was der Investor finden wird.' },
   },
   pactSlides: {

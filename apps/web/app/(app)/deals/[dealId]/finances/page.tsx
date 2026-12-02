@@ -245,7 +245,7 @@ function Reconciliation({ dealId, data, pageAsOf, t }: { dealId: string; data: M
 
         {approval.status === 'APPROVED' || approval.status === 'STALE' ? (
           <p className="text-muted-foreground">
-            {t.fill(approval.status === 'APPROVED' ? c.approved : c.previouslyApproved, { date: approval.approvedAt?.slice(0, 10) ?? '', note: approval.note ?? '' })}
+            {t.fill(approval.status === 'APPROVED' ? c.approved : c.previouslyApproved, { date: (approval.approvedAt ? t.date(approval.approvedAt) : ''), note: approval.note ?? '' })}
           </p>
         ) : null}
 
@@ -413,7 +413,7 @@ export default async function DealFinancesPage({
   return (
     <div className="flex max-w-6xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">{c.title}</h2>
+        <h2 className="text-section font-bold tracking-tight">{c.title}</h2>
         <p className="text-sm text-muted-foreground">
           <Glossed text={subscription ? c.descriptionSubscription : c.descriptionPack} />
         </p>

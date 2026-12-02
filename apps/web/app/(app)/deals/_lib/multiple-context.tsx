@@ -214,7 +214,7 @@ export function MultipleContext({ dealId, benchmark, returnTo, t = EN }: { dealI
               {t.fill(c.judged, {
                 rationale: judgement.rationale,
                 name: judgement.decidedByName ?? c.theDealLead,
-                date: judgement.decidedAt.slice(0, 10),
+                date: t.date(judgement.decidedAt),
                 count: judgement.comparableCount,
                 ask: judgement.askingMultiple ? t.fill(c.withAsk, { multiple: formatMultiple(judgement.askingMultiple) }) : '',
               })}

@@ -4,16 +4,16 @@ import type { pactWizard as source } from '../en/pactWizard';
 /** Démarrer un pacte (T-172d) : traduction automatique, en attente de relecture par un locuteur natif. */
 export const pactWizard: Localized<typeof source> = {
   home: 'Accueil',
-  myDeals: 'Mes deals',
+  myDeals: 'Mes pactes',
   title: 'Démarrer un pacte',
-  description: 'Chaque pacte est un deal. Dites-nous qui achète et qui vend ; Pactlab détermine le type de deal et active les sources qui valent la peine d’être collectées.',
+  description: 'Chaque pacte est un pacte. Dites-nous qui achète et qui vend ; Pactlab détermine le type de deal et active les sources qui valent la peine d’être collectées.',
   steps: 'Étapes',
   stepTitles: { pact: 'Nommer le pacte', buyer: 'Entité acheteuse', seller: 'Entité vendeuse', asking: 'Prix demandé', review: 'Vérifier et démarrer' },
   stepDescriptions: {
     pact: 'Un nom de travail que votre équipe reconnaîtra — la plupart des équipes utilisent un nom de code.',
     buyer: 'Qui acquiert ? En général votre organisation, ou un fonds ou une société de son portefeuille qu’elle gère.',
     seller: 'Qui est acquis ? Son type détermine les sources que Pactlab active.',
-    asking: 'Le prix du vendeur. Chaque scénario Sextant est testé par rapport à lui, et les révisions sont conservées.',
+    asking: 'Le prix du vendeur. Chaque scénario de valorisation est testé par rapport à lui, et les révisions sont conservées.',
     review: 'Vérifiez les détails. Le type de deal est figé au démarrage du pacte.',
   },
   optional: 'Facultatif.',
@@ -22,7 +22,7 @@ export const pactWizard: Localized<typeof source> = {
   pactName: 'Nom du pacte',
   pactNamePlaceholder: 'Projet Harbor',
   role: {
-    title: 'Quel est votre rôle dans ce deal ?',
+    title: 'Quel est votre rôle dans ce pacte ?',
     buying: 'Nous achetons',
     buyingDetail: 'due diligence sur une cible que nous voulons acquérir ou dans laquelle nous voulons investir.',
     selling: 'Nous vendons (ou levons des fonds)',
@@ -30,7 +30,7 @@ export const pactWizard: Localized<typeof source> = {
   },
   persona: {
     title: 'Style de conduite des deals',
-    description: 'La façon dont Sextant chiffre ce que la due diligence révèle pour ce pacte. Jamais montré au vendeur ; vous pouvez réévaluer selon un autre style à tout moment.',
+    description: 'La façon dont la valorisation (Sextant) chiffre ce que la due diligence révèle pour ce pacte. Jamais montré au vendeur ; vous pouvez réévaluer selon un autre style à tout moment.',
   },
   party: {
     name: 'Raison sociale ou nom commercial',
@@ -45,7 +45,6 @@ export const pactWizard: Localized<typeof source> = {
     website: 'Site web',
     kind: 'De quel type d’entreprise s’agit-il ?',
     preview: 'Aperçu',
-    fullPack: 'Pack complet',
     packPlanned: 'Pack prévu',
     modules: 'Module facultatif',
     aiPlatform: 'Plateforme d’IA',
@@ -53,7 +52,7 @@ export const pactWizard: Localized<typeof source> = {
   },
   asking: {
     known: 'Nous avons un prix demandé',
-    knownDetail: 'Pactlab le teste par rapport aux éléments de preuve et à chaque scénario Sextant.',
+    knownDetail: 'Pactlab le teste par rapport aux éléments de preuve et à chaque scénario de valorisation.',
     unknown: 'Pas encore connu',
     unknownDetail: 'Ajoutez-le plus tard depuis l’onglet Valorisation quand le vendeur annonce un prix.',
     price: 'Prix demandé',
@@ -81,12 +80,12 @@ export const pactWizard: Localized<typeof source> = {
     equityValue: 'valeur des capitaux propres',
     enterpriseValue: 'valeur d’entreprise',
     ofWhichEarnOut: 'dont {amount} de complément de prix',
-    dealType: 'Type de deal',
+    dealType: 'Type de pacte',
     sources: 'Sources que Pactlab demandera',
     sourcesNote: 'Chaque source se connecte par son API ou par l’import d’un export. Vous choisissez à l’écran suivant.',
   },
   back: 'Retour',
   next: 'Suivant',
-  start: 'Démarrer le pacte',
+  start: 'Lancer un pacte',
   starting: 'Démarrage…',
 };
