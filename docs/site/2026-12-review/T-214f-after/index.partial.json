@@ -48,8 +48,8 @@
         "words": 285,
         "ctas": [
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "text": "Book a demo",
+            "href": "/demo/#book",
             "aboveFold": true
           },
           {
@@ -68,15 +68,15 @@
             "aboveFold": false
           },
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "text": "Book a demo",
+            "href": "/demo/#book",
             "aboveFold": false
           }
         ],
         "links": [
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+            "text": "Book a demo",
+            "href": "/demo/#book"
           },
           {
             "text": "Try a sample deal →",
@@ -88,11 +88,11 @@
           },
           {
             "text": "Everyfinding cites the page or row it rests on →",
-            "href": "/how-it-works/"
+            "href": "/product/"
           },
           {
             "text": "0findings accepted without a person →",
-            "href": "/trust/"
+            "href": "/security/"
           },
           {
             "text": "Case studyWhy Kroger–Albertsons failed, and the checks that catch it →",
@@ -116,7 +116,7 @@
           },
           {
             "text": "See how it works →",
-            "href": "/how-it-works/"
+            "href": "/product/"
           },
           {
             "text": "Software and SaaS",
@@ -187,8 +187,8 @@
             "href": "/industries/"
           },
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+            "text": "Book a demo",
+            "href": "/demo/#book"
           },
           {
             "text": "Try a sample deal →",
@@ -200,8 +200,8 @@
           "bytes": 27308,
           "withoutAlt": 0
         },
-        "lcp": 64,
-        "height": 3321,
+        "lcp": 72,
+        "height": 3167,
         "horizontalOverflow": false,
         "smallTargets": 1
       },
@@ -235,8 +235,8 @@
         "words": 285,
         "ctas": [
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "text": "Book a demo",
+            "href": "/demo/#book",
             "aboveFold": true
           },
           {
@@ -255,15 +255,15 @@
             "aboveFold": false
           },
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "text": "Book a demo",
+            "href": "/demo/#book",
             "aboveFold": false
           }
         ],
         "links": [
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+            "text": "Book a demo",
+            "href": "/demo/#book"
           },
           {
             "text": "Try a sample deal →",
@@ -275,11 +275,11 @@
           },
           {
             "text": "Everyfinding cites the page or row it rests on →",
-            "href": "/how-it-works/"
+            "href": "/product/"
           },
           {
             "text": "0findings accepted without a person →",
-            "href": "/trust/"
+            "href": "/security/"
           },
           {
             "text": "Case studyWhy Kroger–Albertsons failed, and the checks that catch it →",
@@ -303,7 +303,7 @@
           },
           {
             "text": "See how it works →",
-            "href": "/how-it-works/"
+            "href": "/product/"
           },
           {
             "text": "Software and SaaS",
@@ -374,8 +374,8 @@
             "href": "/industries/"
           },
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+            "text": "Book a demo",
+            "href": "/demo/#book"
           },
           {
             "text": "Try a sample deal →",
@@ -388,7 +388,7 @@
           "withoutAlt": 0
         },
         "lcp": 20,
-        "height": 6258,
+        "height": 6118,
         "horizontalOverflow": false,
         "smallTargets": 1
       }
@@ -428,21 +428,21 @@
           "Fragen, die Käufer stellen",
           "Pilotprojekte an laufenden Deals, in jeder unserer Branchen"
         ],
-        "words": 338,
+        "words": 335,
         "ctas": [
           {
-            "text": "Pilot anfragen",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "text": "Demo buchen",
+            "href": "/de/demo/#book",
             "aboveFold": true
           },
           {
-            "text": "Pilot anfragen",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "text": "Demo buchen",
+            "href": "/de/demo/#book",
             "aboveFold": false
           },
           {
-            "text": "Registrieren",
-            "href": "https://app.pactlab.ai/signup",
+            "text": "Beispiel-Deal ausprobieren",
+            "href": "/try/",
             "aboveFold": false
           }
         ],
@@ -456,8 +456,8 @@
             "href": "/de/industries/"
           },
           {
-            "text": "Pilot anfragen",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+            "text": "Demo buchen",
+            "href": "/de/demo/#book"
           },
           {
             "text": "Den Beispiel-Deal ausprobieren (Englisch) →",
@@ -472,16 +472,12 @@
             "href": "/de/industries/"
           },
           {
-            "text": "Pilot anfragen",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+            "text": "Demo buchen",
+            "href": "/de/demo/#book"
           },
           {
-            "text": "Registrieren",
-            "href": "https://app.pactlab.ai/signup"
-          },
-          {
-            "text": "Was ein Pilot umfasst →",
-            "href": "/pilot/"
+            "text": "Beispiel-Deal ausprobieren",
+            "href": "/try/"
           }
         ],
         "images": {
@@ -490,7 +486,7 @@
           "withoutAlt": 0
         },
         "lcp": 24,
-        "height": 4050,
+        "height": 3896,
         "horizontalOverflow": false,
         "smallTargets": 1
       },
@@ -522,21 +518,21 @@
           "Fragen, die Käufer stellen",
           "Pilotprojekte an laufenden Deals, in jeder unserer Branchen"
         ],
-        "words": 338,
+        "words": 335,
         "ctas": [
           {
-            "text": "Pilot anfragen",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "text": "Demo buchen",
+            "href": "/de/demo/#book",
             "aboveFold": true
           },
           {
-            "text": "Pilot anfragen",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "text": "Demo buchen",
+            "href": "/de/demo/#book",
             "aboveFold": false
           },
           {
-            "text": "Registrieren",
-            "href": "https://app.pactlab.ai/signup",
+            "text": "Beispiel-Deal ausprobieren",
+            "href": "/try/",
             "aboveFold": false
           }
         ],
@@ -550,8 +546,8 @@
             "href": "/de/industries/"
           },
           {
-            "text": "Pilot anfragen",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+            "text": "Demo buchen",
+            "href": "/de/demo/#book"
           },
           {
             "text": "Den Beispiel-Deal ausprobieren (Englisch) →",
@@ -566,16 +562,12 @@
             "href": "/de/industries/"
           },
           {
-            "text": "Pilot anfragen",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+            "text": "Demo buchen",
+            "href": "/de/demo/#book"
           },
           {
-            "text": "Registrieren",
-            "href": "https://app.pactlab.ai/signup"
-          },
-          {
-            "text": "Was ein Pilot umfasst →",
-            "href": "/pilot/"
+            "text": "Beispiel-Deal ausprobieren",
+            "href": "/try/"
           }
         ],
         "images": {
@@ -584,7 +576,7 @@
           "withoutAlt": 0
         },
         "lcp": 20,
-        "height": 6621,
+        "height": 6469,
         "horizontalOverflow": false,
         "smallTargets": 1
       }
@@ -624,21 +616,21 @@
           "Questions buyers ask",
           "Pilots on live deals, in every industry we cover"
         ],
-        "words": 354,
+        "words": 352,
         "ctas": [
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "text": "Book a demo",
+            "href": "/demo/#book",
             "aboveFold": true
           },
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "text": "Book a demo",
+            "href": "/demo/#book",
             "aboveFold": false
           },
           {
-            "text": "Sign up",
-            "href": "https://app.pactlab.ai/signup",
+            "text": "Try a sample deal",
+            "href": "/try/",
             "aboveFold": false
           }
         ],
@@ -652,8 +644,8 @@
             "href": "/industries/"
           },
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+            "text": "Book a demo",
+            "href": "/demo/#book"
           },
           {
             "text": "Try the sample deal →",
@@ -668,16 +660,12 @@
             "href": "/industries/"
           },
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+            "text": "Book a demo",
+            "href": "/demo/#book"
           },
           {
-            "text": "Sign up",
-            "href": "https://app.pactlab.ai/signup"
-          },
-          {
-            "text": "What a pilot includes →",
-            "href": "/pilot/"
+            "text": "Try a sample deal",
+            "href": "/try/"
           }
         ],
         "images": {
@@ -686,7 +674,7 @@
           "withoutAlt": 0
         },
         "lcp": 24,
-        "height": 3886,
+        "height": 3732,
         "horizontalOverflow": false,
         "smallTargets": 1
       },
@@ -718,21 +706,21 @@
           "Questions buyers ask",
           "Pilots on live deals, in every industry we cover"
         ],
-        "words": 354,
+        "words": 352,
         "ctas": [
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "text": "Book a demo",
+            "href": "/demo/#book",
             "aboveFold": true
           },
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "text": "Book a demo",
+            "href": "/demo/#book",
             "aboveFold": false
           },
           {
-            "text": "Sign up",
-            "href": "https://app.pactlab.ai/signup",
+            "text": "Try a sample deal",
+            "href": "/try/",
             "aboveFold": false
           }
         ],
@@ -746,8 +734,8 @@
             "href": "/industries/"
           },
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+            "text": "Book a demo",
+            "href": "/demo/#book"
           },
           {
             "text": "Try the sample deal →",
@@ -762,16 +750,12 @@
             "href": "/industries/"
           },
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+            "text": "Book a demo",
+            "href": "/demo/#book"
           },
           {
-            "text": "Sign up",
-            "href": "https://app.pactlab.ai/signup"
-          },
-          {
-            "text": "What a pilot includes →",
-            "href": "/pilot/"
+            "text": "Try a sample deal",
+            "href": "/try/"
           }
         ],
         "images": {
@@ -780,7 +764,7 @@
           "withoutAlt": 0
         },
         "lcp": 20,
-        "height": 6068,
+        "height": 5832,
         "horizontalOverflow": false,
         "smallTargets": 1
       }
@@ -820,7 +804,7 @@
           "よくある質問",
           "対象のすべての業界で、進行中のディールのパイロット"
         ],
-        "words": 807,
+        "words": 805,
         "ctas": [
           {
             "text": "Pactlab Rinse をダウンロード",
@@ -828,13 +812,13 @@
             "aboveFold": true
           },
           {
-            "text": "パイロットを申し込む",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "text": "デモを予約",
+            "href": "/ja/demo/#book",
             "aboveFold": false
           },
           {
-            "text": "新規登録",
-            "href": "https://app.pactlab.ai/signup",
+            "text": "サンプル・ディールを試す",
+            "href": "/try/",
             "aboveFold": false
           }
         ],
@@ -844,16 +828,12 @@
             "href": "#download"
           },
           {
-            "text": "パイロットを申し込む",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+            "text": "デモを予約",
+            "href": "/ja/demo/#book"
           },
           {
-            "text": "新規登録",
-            "href": "https://app.pactlab.ai/signup"
-          },
-          {
-            "text": "パイロットの内容 →",
-            "href": "/pilot/"
+            "text": "サンプル・ディールを試す",
+            "href": "/try/"
           }
         ],
         "images": {
@@ -862,7 +842,7 @@
           "withoutAlt": 0
         },
         "lcp": 48,
-        "height": 4915,
+        "height": 4765,
         "horizontalOverflow": false,
         "smallTargets": 1
       },
@@ -894,7 +874,7 @@
           "よくある質問",
           "対象のすべての業界で、進行中のディールのパイロット"
         ],
-        "words": 807,
+        "words": 805,
         "ctas": [
           {
             "text": "Pactlab Rinse をダウンロード",
@@ -902,13 +882,13 @@
             "aboveFold": true
           },
           {
-            "text": "パイロットを申し込む",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "text": "デモを予約",
+            "href": "/ja/demo/#book",
             "aboveFold": false
           },
           {
-            "text": "新規登録",
-            "href": "https://app.pactlab.ai/signup",
+            "text": "サンプル・ディールを試す",
+            "href": "/try/",
             "aboveFold": false
           }
         ],
@@ -918,16 +898,12 @@
             "href": "#download"
           },
           {
-            "text": "パイロットを申し込む",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+            "text": "デモを予約",
+            "href": "/ja/demo/#book"
           },
           {
-            "text": "新規登録",
-            "href": "https://app.pactlab.ai/signup"
-          },
-          {
-            "text": "パイロットの内容 →",
-            "href": "/pilot/"
+            "text": "サンプル・ディールを試す",
+            "href": "/try/"
           }
         ],
         "images": {
@@ -935,8 +911,8 @@
           "bytes": 27308,
           "withoutAlt": 0
         },
-        "lcp": 20,
-        "height": 8080,
+        "lcp": 16,
+        "height": 7948,
         "horizontalOverflow": false,
         "smallTargets": 1
       }
@@ -976,7 +952,7 @@
           "Questions",
           "Pilots on live deals, in every industry we cover"
         ],
-        "words": 550,
+        "words": 548,
         "ctas": [
           {
             "text": "Download Pactlab Rinse",
@@ -984,13 +960,13 @@
             "aboveFold": true
           },
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "text": "Book a demo",
+            "href": "/demo/#book",
             "aboveFold": false
           },
           {
-            "text": "Sign up",
-            "href": "https://app.pactlab.ai/signup",
+            "text": "Try a sample deal",
+            "href": "/try/",
             "aboveFold": false
           }
         ],
@@ -1000,16 +976,12 @@
             "href": "#download"
           },
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+            "text": "Book a demo",
+            "href": "/demo/#book"
           },
           {
-            "text": "Sign up",
-            "href": "https://app.pactlab.ai/signup"
-          },
-          {
-            "text": "What a pilot includes →",
-            "href": "/pilot/"
+            "text": "Try a sample deal",
+            "href": "/try/"
           }
         ],
         "images": {
@@ -1017,8 +989,8 @@
           "bytes": 27308,
           "withoutAlt": 0
         },
-        "lcp": 20,
-        "height": 4783,
+        "lcp": 24,
+        "height": 4629,
         "horizontalOverflow": false,
         "smallTargets": 1
       },
@@ -1050,7 +1022,7 @@
           "Questions",
           "Pilots on live deals, in every industry we cover"
         ],
-        "words": 550,
+        "words": 548,
         "ctas": [
           {
             "text": "Download Pactlab Rinse",
@@ -1058,13 +1030,13 @@
             "aboveFold": true
           },
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "text": "Book a demo",
+            "href": "/demo/#book",
             "aboveFold": false
           },
           {
-            "text": "Sign up",
-            "href": "https://app.pactlab.ai/signup",
+            "text": "Try a sample deal",
+            "href": "/try/",
             "aboveFold": false
           }
         ],
@@ -1074,96 +1046,12 @@
             "href": "#download"
           },
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+            "text": "Book a demo",
+            "href": "/demo/#book"
           },
           {
-            "text": "Sign up",
-            "href": "https://app.pactlab.ai/signup"
-          },
-          {
-            "text": "What a pilot includes →",
-            "href": "/pilot/"
-          }
-        ],
-        "images": {
-          "count": 18,
-          "bytes": 27308,
-          "withoutAlt": 0
-        },
-        "lcp": 16,
-        "height": 7708,
-        "horizontalOverflow": false,
-        "smallTargets": 1
-      }
-    },
-    {
-      "path": "/trust/",
-      "locale": "en",
-      "files": [
-        "en/trust.desktop.jpg",
-        "en/trust.phone.jpg"
-      ],
-      "desktop": {
-        "title": "Security · Pactlab",
-        "description": "Each firm’s data is walled off in the database itself, every sensitive action is recorded, and AI never decides.",
-        "canonical": "https://pactlab.ai/trust/",
-        "robots": "noindex, nofollow",
-        "lang": "en",
-        "hreflang": [],
-        "structuredData": [
-          "Organization"
-        ],
-        "h1": [
-          "Your deal data stays yours."
-        ],
-        "sections": [
-          "The facts",
-          "Pilots on live deals, in every industry we cover"
-        ],
-        "words": 369,
-        "ctas": [
-          {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
-            "aboveFold": true
-          },
-          {
-            "text": "Copy the table",
-            "href": "(button)",
-            "aboveFold": false
-          },
-          {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
-            "aboveFold": false
-          },
-          {
-            "text": "Sign up",
-            "href": "https://app.pactlab.ai/signup",
-            "aboveFold": false
-          }
-        ],
-        "links": [
-          {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
-          },
-          {
-            "text": "The full list",
-            "href": "/privacy/"
-          },
-          {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
-          },
-          {
-            "text": "Sign up",
-            "href": "https://app.pactlab.ai/signup"
-          },
-          {
-            "text": "What a pilot includes →",
-            "href": "/pilot/"
+            "text": "Try a sample deal",
+            "href": "/try/"
           }
         ],
         "images": {
@@ -1172,14 +1060,22 @@
           "withoutAlt": 0
         },
         "lcp": 20,
-        "height": 2936,
+        "height": 7528,
         "horizontalOverflow": false,
-        "smallTargets": 2
-      },
-      "phone": {
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/security/",
+      "locale": "en",
+      "files": [
+        "en/security.desktop.jpg",
+        "en/security.phone.jpg"
+      ],
+      "desktop": {
         "title": "Security · Pactlab",
         "description": "Each firm’s data is walled off in the database itself, every sensitive action is recorded, and AI never decides.",
-        "canonical": "https://pactlab.ai/trust/",
+        "canonical": "https://pactlab.ai/security/",
         "robots": "noindex, nofollow",
         "lang": "en",
         "hreflang": [],
@@ -1193,11 +1089,11 @@
           "The facts",
           "Pilots on live deals, in every industry we cover"
         ],
-        "words": 369,
+        "words": 367,
         "ctas": [
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "text": "Book a demo",
+            "href": "/demo/#book",
             "aboveFold": true
           },
           {
@@ -1206,36 +1102,100 @@
             "aboveFold": false
           },
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot",
+            "text": "Book a demo",
+            "href": "/demo/#book",
             "aboveFold": false
           },
           {
-            "text": "Sign up",
-            "href": "https://app.pactlab.ai/signup",
+            "text": "Try a sample deal",
+            "href": "/try/",
             "aboveFold": false
           }
         ],
         "links": [
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+            "text": "Book a demo",
+            "href": "/demo/#book"
           },
           {
             "text": "The full list",
             "href": "/privacy/"
           },
           {
-            "text": "Request a pilot",
-            "href": "mailto:pilots@pactlab.ai?subject=Pactlab%20pilot"
+            "text": "Book a demo",
+            "href": "/demo/#book"
           },
           {
-            "text": "Sign up",
-            "href": "https://app.pactlab.ai/signup"
+            "text": "Try a sample deal",
+            "href": "/try/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 27308,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 2782,
+        "horizontalOverflow": false,
+        "smallTargets": 2
+      },
+      "phone": {
+        "title": "Security · Pactlab",
+        "description": "Each firm’s data is walled off in the database itself, every sensitive action is recorded, and AI never decides.",
+        "canonical": "https://pactlab.ai/security/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [],
+        "structuredData": [
+          "Organization"
+        ],
+        "h1": [
+          "Your deal data stays yours."
+        ],
+        "sections": [
+          "The facts",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 367,
+        "ctas": [
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book",
+            "aboveFold": true
           },
           {
-            "text": "What a pilot includes →",
-            "href": "/pilot/"
+            "text": "Copy the table",
+            "href": "(button)",
+            "aboveFold": false
+          },
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book",
+            "aboveFold": false
+          },
+          {
+            "text": "Try a sample deal",
+            "href": "/try/",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book"
+          },
+          {
+            "text": "The full list",
+            "href": "/privacy/"
+          },
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book"
+          },
+          {
+            "text": "Try a sample deal",
+            "href": "/try/"
           }
         ],
         "images": {
@@ -1244,7 +1204,7 @@
           "withoutAlt": 0
         },
         "lcp": 16,
-        "height": 5647,
+        "height": 5467,
         "horizontalOverflow": false,
         "smallTargets": 1
       }
