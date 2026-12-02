@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Pactlab Rinse — rinse your deal documents clean before they go in the room.",
+  "description": "Pactlab Rinse \u2014 rinse your deal documents clean before they go in the room.",
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.ui.json",
@@ -23,6 +23,7 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@fontsource/manrope": "5.3.0",
     "@pactlab/config": "workspace:*",
     "@pactlab/connectors": "workspace:*",
     "@tailwindcss/postcss": "4.3.3",

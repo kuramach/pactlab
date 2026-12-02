@@ -35,6 +35,21 @@ export async function LoginScreen({ params, brand }: { params: LoginParams; bran
   const codeStep = params.step === 'code';
   const auth0Enabled = auth0() !== null;
 
+  // "Trust this device?", defaulting to no: sent with the code, or read by the passkey sign-in from its id.
+  const trust = (id?: string) => (
+    <label className="flex flex-col gap-1 text-sm font-medium">
+      {c.stay}
+      <select id={id} name="trust" defaultValue="8h" className={inputClass}>
+        {TRUST_CHOICES.map((choice) => (
+          <option key={choice.value} value={choice.value}>
+            {c.trust[choice.value]}
+          </option>
+        ))}
+      </select>
+      <span className="text-xs font-normal text-muted-foreground">{c.stayHint}</span>
+    </label>
+  );
+
   return (
     <AuthFrame {...(brand ? { brand } : {})}>
       <Card className="w-full shadow-xl shadow-navy/10">
@@ -95,6 +110,7 @@ export async function LoginScreen({ params, brand }: { params: LoginParams; bran
                   className={`${inputClass} tracking-[0.4em]`}
                 />
               </label>
+              {trust()}
               <input type="hidden" name="returnTo" value={returnTo} />
               {reauth ? <input type="hidden" name="reauth" value="1" /> : null}
               {brand ? <input type="hidden" name="brand" value={brand.slug} /> : null}
@@ -120,18 +136,8 @@ export async function LoginScreen({ params, brand }: { params: LoginParams; bran
                   </div>
                 </>
               ) : null}
-              <label className="flex flex-col gap-1 text-sm font-medium">
-                {c.stay}
-                <select id={TRUST_FIELD_ID} name="trust" form="email-sign-in" defaultValue="8h" className={inputClass}>
-                  {TRUST_CHOICES.map((choice) => (
-                    <option key={choice.value} value={choice.value}>
-                      {c.trust[choice.value]}
-                    </option>
-                  ))}
-                </select>
-                <span className="text-xs font-normal text-muted-foreground">{c.stayHint}</span>
-              </label>
-              <PasskeySignIn returnTo={returnTo} copy={c.passkey} />
+              {/* Email first (T-213b item 17): "Trust this device?" comes after the code; a passkey keeps it folded under its button. */}
+              <PasskeySignIn returnTo={returnTo} copy={c.passkey} trust={trust(TRUST_FIELD_ID)} />
               <form id="email-sign-in" action={requestCode} className="flex flex-col gap-3">
                 <label className="flex flex-col gap-1 text-sm font-medium">
                   {c.email}

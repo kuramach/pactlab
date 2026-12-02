@@ -132,6 +132,8 @@ test('UX review: every screen, every role we can reach', async ({ page, browser 
       ['audit', '/audit'],
       ['notifications', '/notifications'],
       ['settings', '/settings'],
+      ['settings organization', '/settings/organization'],
+      ['settings billing', '/settings/billing'],
       ['settings profile', '/settings/profile'],
       ['settings notifications', '/settings/notifications'],
       ['settings controls', '/settings/controls'],

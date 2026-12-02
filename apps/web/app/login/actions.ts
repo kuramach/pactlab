@@ -58,7 +58,7 @@ export async function submitCode(formData: FormData): Promise<void> {
   if (!email) redirect(loginUrl(formData, { returnTo, ...reauthOf(formData), error: 'expired' }));
   const code = codeSchema.safeParse(formData.get('code'));
   if (!code.success) redirect(loginUrl(formData, { returnTo, ...reauthOf(formData), step: 'code', error: 'code' }));
-  const verified = await authApi('/v1/auth/email/verify', { email, code: code.data, ...(await trustFields(trustChoice(await pendingTrust()))) });
+  const verified = await authApi('/v1/auth/email/verify', { email, code: code.data, ...(await trustFields(trustChoice(formData.get('trust') ?? (await pendingTrust())))) });
   if (verified.status !== 200) redirect(loginUrl(formData, { returnTo, ...reauthOf(formData), step: 'code', error: 'code' }));
   const session = verified.data as IssuedSession;
   const previous = await nativeSessionToken();

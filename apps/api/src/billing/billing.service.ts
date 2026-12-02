@@ -129,8 +129,7 @@ export class BillingService {
     const promo = await billing.checkoutDiscount(this.prisma, tenant.organizationId, plan.key);
     const partner = promo ? null : await this.partnerDiscount(tenant.organizationId);
     const promotionCodeId = promo ?? partner?.promotionCodeId ?? null;
-    const back = new URL('/settings', this.deps.appOrigin);
-    back.hash = 'billing';
+    const back = new URL('/settings/billing', this.deps.appOrigin);
     const done = new URL(back);
     done.searchParams.set('billing', 'returned');
     const session = await this.deps.provider.createCheckout({
@@ -207,7 +206,7 @@ export class BillingService {
     BillingService.admin(tenant);
     const state = await billing.state(this.prisma, tenant.organizationId, tenant.userId);
     if (!state?.stripeCustomerId) throw new UnprocessableEntityException({ code: 'NO_BILLING_ACCOUNT' });
-    return this.deps.provider.createPortal(state.stripeCustomerId, new URL('/settings#billing', this.deps.appOrigin).toString());
+    return this.deps.provider.createPortal(state.stripeCustomerId, new URL('/settings/billing', this.deps.appOrigin).toString());
   }
 
   // --- Stripe events --------------------------------------------------------------------------

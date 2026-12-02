@@ -337,7 +337,7 @@ describe('new features and pricing (2026-11-09)', () => {
   it('shows the price book (ADR 0025, T-177 addendum), with Firm and Enterprise on request', () => {
     // The committed books are the seeded ones: one deal from the US book's $5,000 fixed fee (T-214 item 5).
     expect(content.PLANS.map((plan) => [plan.name, plan.price])).toEqual([
-      ['Pact', '$5,000'],
+      ['One deal', '$5,000'],
       ['Team', '$1,500'],
       ['Venture Raise', '$99'],
       ['Firm and Enterprise', null],

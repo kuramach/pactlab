@@ -6,9 +6,23 @@ export const appSettings: Localized<typeof source> = {
   page: {
     home: 'Start',
     title: 'Einstellungen',
-    description: 'Ihr Profil, Ihre Organisation und deren Steuerung.',
+    description: 'Ihr Profil, Ihre Kontaktdaten, Sprache, Benachrichtigungen und Anmeldung.',
     signInRequired: 'Anmeldung erforderlich',
     signInDescription: 'Melden Sie sich an, um Ihre Einstellungen zu verwalten.',
+    nav: {
+      label: 'Einstellungsseiten',
+      you: 'Sie',
+      youHint: 'Profil, Sprache, Benachrichtigungen, Anmeldung',
+      organization: 'Ihre Organisation',
+      organizationHint: 'Marke, Signatur, Apps und Steuerung',
+      billing: 'Abrechnung',
+      billingHint: 'Tarif und Partnercode',
+    },
+    organizationPage: {
+      title: 'Ihre Organisation',
+      description: 'Wie Ihre Organisation auftritt, bepreist, unterschreibt und sich verbindet. Inhaber und Administratoren nehmen Änderungen vor; alle können sie sehen.',
+    },
+    billingPage: { title: 'Abrechnung', description: 'Ihr Tarif, Ihre verbleibenden Pacts und wie Sie bezahlen. Jede Zahlungsseite wird von Stripe bereitgestellt.' },
     profile: { title: 'Profil', description: 'Wie Sie in Prüfungen, Freigaben und im Prüfprotokoll erscheinen.', name: 'Name', role: 'Rolle', owner: 'Inhaber', admin: 'Administrator', member: 'Mitglied' },
     yourProfile: {
       title: 'Ihr Profil',

@@ -18,6 +18,12 @@ not in its distribution is not bundled.
 The source code of LibreOffice is available from https://www.libreoffice.org/download/source-code/.
 Rinse runs these programs unmodified, as separate processes.
 
+## Fonts
+
+| Component | Use in Rinse | Licence | Source |
+|---|---|---|---|
+| Manrope (via @fontsource/manrope) | The window's typeface, bundled so it never falls back to another font | SIL Open Font License 1.1 (`fonts/Manrope-OFL.txt` beside the window) | https://github.com/sharanda/manrope |
+
 ## Libraries in the window and the engine
 
 The notices of the JavaScript libraries compiled into the window and the engine (React, pdf.js,

@@ -5,7 +5,7 @@
  * (founder decision, 2026-10-22: all packs are released together).
  */
 import type { IconName } from './icons';
-import { bpsPercent, PLAN_PRICES, US_BOOK, usd, usQuote } from './price-books';
+import { bpsPercent, PLAN_PRICES, SSO_ADD_ON, US_BOOK, usd, usQuote } from './price-books';
 
 export type { IconName };
 
@@ -1814,8 +1814,8 @@ export const PLANS: readonly Plan[] = [
   {
     id: 'pact',
     icon: 'Target',
-    name: 'Pact',
-    audience: 'One deal, start to close',
+    name: 'One deal',
+    audience: 'For a buyer with a deal in hand',
     price: usd(US_BOOK.fixedFee),
     amount: US_BOOK.fixedFee,
     cadence: `per deal, plus up to ${bpsPercent(firstBand?.bps ?? '0')} of deal value on a declining scale, at most ${usd(US_BOOK.variableCap)} more`,
@@ -1832,19 +1832,19 @@ export const PLANS: readonly Plan[] = [
     id: 'team',
     icon: 'Users',
     name: 'Team',
-    audience: 'Buyers running deals every quarter',
+    audience: 'For firms that buy often',
     price: usd(PLAN_PRICES.teamMonthlyBilledYearly),
     amount: PLAN_PRICES.teamYearly,
     cadence: `a month, billed yearly (${usd(PLAN_PRICES.teamYearly)})`,
     alternatives: [`${usd(PLAN_PRICES.teamMonthly)} billed monthly`],
-    includes: ['10 pacts a year', `Extra pacts ${usd(PLAN_PRICES.extraPact)} each`, 'Executive report across every deal', 'Everything in Pact', 'Unlimited users; counterparty guests free'],
+    includes: ['10 deals a year', `Extra deals ${usd(PLAN_PRICES.extraPact)} each`, 'Executive report across every deal', 'Everything in One deal', 'Unlimited users; counterparty guests free'],
     highlighted: true,
   },
   {
     id: 'venture-raise',
     icon: 'Rocket',
     name: 'Venture Raise',
-    audience: 'Founders preparing a round',
+    audience: 'Founders raising a round',
     price: usd(PLAN_PRICES.ventureMonthly),
     amount: PLAN_PRICES.ventureMonthly,
     cadence: 'a month',
@@ -1855,30 +1855,45 @@ export const PLANS: readonly Plan[] = [
     id: 'firm',
     icon: 'Landmark',
     name: 'Firm and Enterprise',
-    audience: 'Funds, corporate development and advisors',
+    audience: 'Many deals, company sign-in, invoicing',
     price: null,
     amount: null,
     cadence: 'talk to us',
     alternatives: [],
-    includes: ['Higher pact volumes', 'Company single sign-on, set up on request', 'Sell-side pacts for running a sale', 'Invoice billing and priority support', 'Confidential data in your AI assistant'],
+    includes: ['Higher deal volumes', 'Company single sign-on, set up on request', 'Sell-side pacts for running a sale', 'Invoice billing and priority support', 'Confidential data in your AI assistant'],
   },
 ];
 
 export const PRICING = {
   title: 'Priced per deal. Unlimited users.',
+  /** The page's description and the help corpus's summary, with the price. */
   body:
     `One deal is ${usd(US_BOOK.fixedFee)} plus a small share of its size, capped. ` +
     'Your whole team, and everyone you invite from the other side, is included.',
-  notes: [
-    { icon: 'Users', title: 'Unlimited users', body: 'No seat counting. Bring the whole deal team, your advisors and the reviewers.' },
-    { icon: 'Handshake', title: 'Guests are free', body: 'People you invite from the other side of the deal never need a plan.' },
-    { icon: 'Lock', title: 'Your record stays yours', body: 'When a pact’s live period ends it becomes read-only, never deleted.' },
-    { icon: 'Tag', title: 'Promo codes', body: 'Have a code from us? Enter it when you sign up for a discount or free pacts.' },
-    { icon: 'Gift', title: 'Pilots', body: 'Design partners run a live deal free while their pilot agreement runs.' },
+  /** The line under the heading (T-214 item 14). */
+  subhead: 'Your whole team and everyone you invite from the other side are included.',
+  /** The questions under the plans, collapsed (the review's pricing mock), with the FAQ structured data. */
+  questions: [
     {
-      icon: 'Receipt',
-      title: 'Currency and tax',
-      body: 'Prices shown are the US book, before tax. A deal in the UK, Germany, France, Japan, India, Canada or Australia is priced in its own market’s book and currency. UK and EU businesses account for VAT under the reverse charge.',
+      q: 'What counts as the size of a deal?',
+      a: 'The enterprise value you declare when you buy the deal. The price is worked out then and is not adjusted later.',
+    },
+    {
+      q: 'What happens after 12 months?',
+      a: 'The deal becomes read-only for good. Pactlab never deletes it: your team can still open it, read every finding and export the report.',
+    },
+    { q: 'Does the seller pay too?', a: 'No. People you invite from the other side of the deal are guests, and guests are free.' },
+    {
+      q: 'Which currency am I charged in?',
+      a: 'A deal is priced in its own market’s book and currency: the United States, the UK, Germany, France, Japan, India, Canada or Australia. Subscriptions are priced in US dollars. Prices are before tax; UK and EU businesses account for VAT under the reverse charge.',
+    },
+    {
+      q: 'Single sign-on: what does it cost?',
+      a: `${usd(SSO_ADD_ON.setup)} once per organization, then ${usd(SSO_ADD_ON.perConnectionYearly)} a year for each identity-provider connection, with SCIM provisioning included. It is optional: every plan works with passwordless sign-in and MFA.`,
+    },
+    {
+      q: 'Do you run pilots or offer discounts?',
+      a: 'Design partners run a live deal free while their pilot agreement runs. If we gave you a promo code, enter it when you sign up for a discount or free deals.',
     },
   ],
-} as const satisfies { title: string; body: string; notes: readonly Feature[] };
+} as const satisfies { title: string; body: string; subhead: string; questions: readonly { q: string; a: string }[] };

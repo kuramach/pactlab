@@ -52,6 +52,7 @@ export const bidders: Localized<typeof source> = {
     award: 'Attribuer à {firm}',
     addToComparison: 'Ajouter à la comparaison des tours',
     decline: 'Refuser',
+    declineConfirm: { prompt: 'Refuser {firm} ?', note: 'Son accès prend fin immédiatement ; ses documents sont conservés.', confirm: 'Refuser', cancel: 'Annuler' },
     firmPlaceholder: 'Société soumissionnaire, p. ex. Harbor Capital',
     firmAria: 'Société soumissionnaire',
     add: 'Ajouter un soumissionnaire',
