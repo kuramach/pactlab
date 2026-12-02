@@ -26,7 +26,7 @@ export const suggestions = {
     request: 'Ask the counterparty for {items}',
   },
   card: {
-    from: 'From {client} · {when} UTC',
+    from: 'From {client} · {when}',
     termLead: 'Approving adds a {lever} of {amount} to your draft terms — the finding’s priced risk at its midpoint. {link}',
     openFinding: 'Open the finding',
     notPriced: 'The finding is no longer an accepted priced risk, so this can only be rejected.',

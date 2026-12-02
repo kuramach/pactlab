@@ -295,7 +295,7 @@ async function AskingPanel({ dealId, viewer, currency, t }: { dealId: string; vi
                   <span className="font-mono">{`v${entry.version}`}</span>
                   <span className="font-mono">{formatMoney({ amount: entry.amount, currency: entry.currency })}</span>
                   <span className="text-muted-foreground">
-                    {t.fill(c.recordedBy, { source: SOURCE_LABELS[entry.source] ?? entry.source, name: viewer.name(entry.recordedBy), date: entry.recordedAt.slice(0, 10) })}
+                    {t.fill(c.recordedBy, { source: SOURCE_LABELS[entry.source] ?? entry.source, name: viewer.name(entry.recordedBy), date: t.date(entry.recordedAt) })}
                   </span>
                 </li>
               ))}
@@ -535,7 +535,7 @@ function ScenarioCard({
                   <li key={submission.id}>
                     <span className="font-mono">{`sha256 ${submission.digest.slice(0, 16)}`}</span>{' '}
                     <span className="text-muted-foreground">
-                      {t.fill(c.submittedBy, { name: viewer.name(submission.submittedBy), date: submission.submittedAt.slice(0, 10) })}
+                      {t.fill(c.submittedBy, { name: viewer.name(submission.submittedBy), date: t.date(submission.submittedAt) })}
                     </span>{' '}
                     {decision ? (
                       <Badge variant={decision.decision === 'APPROVED' ? 'reviewed' : 'danger'}>

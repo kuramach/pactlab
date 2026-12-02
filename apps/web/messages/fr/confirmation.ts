@@ -61,5 +61,5 @@ export const confirmation: Localized<typeof source> = {
     conflict: 'Ce point a changé depuis l’ouverture de la page : rechargez-la et réessayez.',
   },
   notAvailable: { title: 'Indisponible', description: 'Cette partie du pact appartient à l’équipe acheteuse.' },
-  utc: '{when} UTC',
+  utc: '{when}',
 };

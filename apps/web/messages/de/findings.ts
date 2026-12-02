@@ -135,7 +135,7 @@ export const findings: Localized<typeof source> = {
     noEvidence: 'Keine Nachweise verknüpft. Ohne Nachweise kann ein Befund nicht angenommen werden.',
     history: 'Prüfungsverlauf',
     noDecisions: 'Noch keine Entscheidungen.',
-    decidedAt: '{when} UTC',
+    decidedAt: '{when}',
     decidedAs: 'Entschieden als {direction}',
     decidedAsWhy: 'Entschieden als {direction} — „{rationale}“',
     direction: {

@@ -28,7 +28,7 @@ export default async function SellerPage({ params, searchParams }: { params: Pro
   if (result.kind === 'forbidden' || result.kind === 'not-found') return <EmptyState title={s.notAvailable.title} description={s.notAvailable.description} />;
   if (result.kind !== 'ok') return <ApiState result={result} t={t} />;
   const view = result.data;
-  const when = (iso: string) => t.fill(s.utc, { when: iso.replace('T', ' ').slice(0, 16) });
+  const when = (iso: string) => t.dateTime(iso);
   const amount = (figure: GuidanceFigureView) => (figure.unit === 'MONEY' && figure.currency ? t.money({ amount: figure.value, currency: figure.currency }) : t.number(figure.value));
   const sourceLink = (source: SellerSourceView) => (source.documentId ? `/deals/${dealId}/documents` : source.evidenceItemIds[0] ? `/deals/${dealId}/evidence/${source.evidenceItemIds[0]}` : null);
   const sources = (list: readonly SellerSourceView[]) =>

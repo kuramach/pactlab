@@ -135,7 +135,7 @@ export const findings: Localized<typeof source> = {
     noEvidence: 'Aucune preuve liée. Un constat ne peut pas être accepté sans preuve.',
     history: 'Historique de relecture',
     noDecisions: 'Aucune décision pour l’instant.',
-    decidedAt: '{when} UTC',
+    decidedAt: '{when}',
     decidedAs: 'Décidé comme {direction}',
     decidedAsWhy: 'Décidé comme {direction} — « {rationale} »',
     direction: {

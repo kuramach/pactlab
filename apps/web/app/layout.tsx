@@ -2,7 +2,10 @@ import { PACTLAB_TAGLINE } from '@pactlab/ui';
 import type { Metadata } from 'next';
 import { Inter, Manrope, Source_Serif_4 } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { cookies } from 'next/headers';
+import { APP_TIME_ZONE_COOKIE } from '../lib/i18n/locales';
 import { getI18n } from '../lib/i18n/server';
+import { TimeZoneCookie } from './_components/time-zone-cookie';
 import './globals.css';
 
 // Brand typeface. Self-hosted at build time by next/font; no runtime request to Google.
@@ -25,10 +28,13 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // The reader's language (T-172), so assistive technology reads German text as German.
-  const { lang } = await getI18n();
+  const [{ lang }, store] = await Promise.all([getI18n(), cookies()]);
   return (
     <html lang={lang} className={`${manrope.variable} ${inter.variable} ${sourceSerif.variable}`}>
-      <body className="font-sans antialiased">{children}</body>
+      <body className="font-sans antialiased">
+        <TimeZoneCookie current={store.get(APP_TIME_ZONE_COOKIE)?.value ?? null} />
+        {children}
+      </body>
     </html>
   );
 }

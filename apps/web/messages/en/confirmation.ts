@@ -58,5 +58,5 @@ export const confirmation = {
     conflict: 'That item has changed since you opened the page: reload it and try again.',
   },
   notAvailable: { title: 'Not available', description: 'This part of the pact belongs to the buying team.' },
-  utc: '{when} UTC',
+  utc: '{when}',
 } as const;

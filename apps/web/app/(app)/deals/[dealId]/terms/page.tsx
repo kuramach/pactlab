@@ -114,11 +114,11 @@ export default async function ProposedTermsPage({ params, searchParams }: { para
           <div className="mr-auto flex flex-col gap-1.5">
             <CardTitle>{c.proposed.title}</CardTitle>
             <CardDescription>
-              {t.fill(c.proposed.versionBy, { version: proposed.version, side: c.sideNames[proposed.initiatedBySide], date: proposed.proposedAt.slice(0, 10) })}{' '}
+              {t.fill(c.proposed.versionBy, { version: proposed.version, side: c.sideNames[proposed.initiatedBySide], date: t.date(proposed.proposedAt) })}{' '}
               {proposed.declinedAt
                 ? c.proposed.declined
                 : proposed.agreedAt
-                  ? t.fill(c.proposed.agreedOn, { date: proposed.agreedAt.slice(0, 10) })
+                  ? t.fill(c.proposed.agreedOn, { date: t.date(proposed.agreedAt) })
                   : open
                     ? t.fill(c.proposed.open, { side: c.sideNamesCapital[proposed.initiatedBySide] })
                     : t.fill(c.proposed.waiting, { side: c.sideNamesCapital[proposed.initiatedBySide === 'BUYER' ? 'SELLER' : 'BUYER'] })}

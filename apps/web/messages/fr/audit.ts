@@ -5,7 +5,7 @@ import type { audit as source } from '../en/audit';
 export const audit: Localized<typeof source> = {
   home: 'Accueil',
   title: 'Journal d’audit',
-  description: 'Chaque lecture sensible, modification, approbation et refus dans votre organisation, dans une piste chaînée par hachage. Heures en UTC.',
+  description: 'Chaque lecture sensible, modification, approbation et refus dans votre organisation, dans une piste chaînée par hachage. Heures dans votre fuseau horaire.',
   adminsOnly: 'Administrateurs uniquement',
   adminsOnlyDescription: 'Demandez l’accès au journal d’audit à un propriétaire ou administrateur de l’organisation.',
   backHome: 'Retour à l’accueil',

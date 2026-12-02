@@ -100,5 +100,5 @@ export const seller: Localized<typeof source> = {
     conflict: 'ページを開いた後にパックが変更されました：再読み込みしてもう一度お試しください。',
   },
   notAvailable: { title: '利用できません', description: 'パクトのこの部分は売り手のチームのものです。' },
-  utc: '{when} UTC',
+  utc: '{when}',
 };

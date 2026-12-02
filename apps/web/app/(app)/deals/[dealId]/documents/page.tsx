@@ -188,7 +188,7 @@ export default async function DocumentsPage({
       {requests.kind === 'ok' && requests.data.items.some((request) => request.status === 'OPEN') ? (
         <Card>
           <CardContent className="pt-6">
-            <RequestsCard copy={c.requests} dealId={dealId} requests={requests.data.items} buyer={writer && viewer.role !== 'TARGET_CONTRIBUTOR'} />
+            <RequestsCard clock={t.clock} copy={c.requests} dealId={dealId} requests={requests.data.items} buyer={writer && viewer.role !== 'TARGET_CONTRIBUTOR'} />
           </CardContent>
         </Card>
       ) : null}
@@ -223,6 +223,7 @@ export default async function DocumentsPage({
           {/* T-103: while a file is checked for malware (usually seconds), the page refreshes itself until it is ready or refused. */}
           {documents.data.items.some((row) => row.status === 'SCANNING') ? <Pending label={c.library.malware.checking} slow={c.library.malware.slow} slowAfterMs={120_000} /> : null}
           <DocumentLibrary
+            clock={t.clock}
             copy={c.library}
             dealId={dealId}
             openId={view.documentId}
@@ -349,7 +350,7 @@ export default async function DocumentsPage({
                 description={p.nothingDescription}
               />
             ) : (
-              <ReviewQueue copy={c.review} dealId={dealId} findings={queue} reviewer={reviewer} reviewerName={viewer.name(viewer.userId)} openPage={view.documentId ? { documentId: view.documentId, pageNumber: view.page } : null} />
+              <ReviewQueue clock={t.clock} copy={c.review} dealId={dealId} findings={queue} reviewer={reviewer} reviewerName={viewer.name(viewer.userId)} openPage={view.documentId ? { documentId: view.documentId, pageNumber: view.page } : null} />
             )}
             {findings.kind === 'ok' ? <Pager label={p.queuePages} base={`/deals/${dealId}/documents`} links={pagerLinks({ ...findings.data, itemCount: queue.length }, queueAt, keepParams(search), 'queue')} /> : null}
           </CardContent>

@@ -2,7 +2,7 @@
 export const audit = {
   home: 'Home',
   title: 'Audit log',
-  description: 'Every sensitive read, change, approval and denial in your organization, in a hash-chained trail. Times are UTC.',
+  description: 'Every sensitive read, change, approval and denial in your organization, in a hash-chained trail. Times are shown in your time zone.',
   adminsOnly: 'Administrators only',
   adminsOnlyDescription: 'Ask an organization owner or administrator for access to the audit log.',
   backHome: 'Back to Home',

@@ -135,7 +135,7 @@ export const findings: Localized<typeof source> = {
     noEvidence: 'エビデンスが関連付けられていません。エビデンスなしでは所見を承認できません。',
     history: 'レビュー履歴',
     noDecisions: '判断はまだありません。',
-    decidedAt: '{when} UTC',
+    decidedAt: '{when}',
     decidedAs: '{direction}として判断',
     decidedAsWhy: '{direction}として判断 — 「{rationale}」',
     direction: {

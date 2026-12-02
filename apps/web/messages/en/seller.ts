@@ -97,5 +97,5 @@ export const seller = {
     conflict: 'The pack has changed since you opened the page: reload it and try again.',
   },
   notAvailable: { title: 'Not available', description: 'This part of the pact belongs to the seller’s team.' },
-  utc: '{when} UTC',
+  utc: '{when}',
 } as const;

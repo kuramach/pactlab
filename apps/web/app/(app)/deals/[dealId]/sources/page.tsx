@@ -316,7 +316,7 @@ export default async function DealSourcesPage({
             <CardTitle className="text-base">{documentSources.data.seller ? docs.page.driveFolders : docs.page.dataRoom}</CardTitle>
           </CardHeader>
           <CardContent>
-            <SourcesPanel copy={docs.sourcesPanel} folderCopy={docs.folder} dealId={dealId} sources={documentSources.data} aiOn={aiOn} justConnected={typeof search['source'] === 'string' ? search['source'] : null} />
+            <SourcesPanel clock={t.clock} copy={docs.sourcesPanel} folderCopy={docs.folder} dealId={dealId} sources={documentSources.data} aiOn={aiOn} justConnected={typeof search['source'] === 'string' ? search['source'] : null} />
           </CardContent>
         </Card>
       ) : null}

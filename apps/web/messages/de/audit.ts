@@ -5,7 +5,7 @@ import type { audit as source } from '../en/audit';
 export const audit: Localized<typeof source> = {
   home: 'Start',
   title: 'Prüfprotokoll',
-  description: 'Jeder sensible Lesezugriff, jede Änderung, Freigabe und Ablehnung in Ihrer Organisation, in einer per Hash verketteten Spur. Zeiten in UTC.',
+  description: 'Jeder sensible Lesezugriff, jede Änderung, Freigabe und Ablehnung in Ihrer Organisation, in einer per Hash verketteten Spur. Zeiten in Ihrer Zeitzone.',
   adminsOnly: 'Nur für Administratoren',
   adminsOnlyDescription: 'Bitten Sie einen Inhaber oder Administrator der Organisation um Zugriff auf das Prüfprotokoll.',
   backHome: 'Zurück zum Start',

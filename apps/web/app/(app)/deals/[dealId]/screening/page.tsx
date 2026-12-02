@@ -84,7 +84,7 @@ export default async function ScreeningPage({ params, searchParams }: { params: 
               {c.verdict.title} <Badge variant={view.verdict === 'GO' ? 'calculation' : view.verdict === 'NO_GO' ? 'danger' : 'draft'}>{c.verdictLabels[view.verdict]}</Badge>
             </CardTitle>
             <CardDescription>
-              {t.fill(c.verdict.line, { who: view.decidedByName ? t.fill(c.verdict.by, { name: view.decidedByName }) : c.verdict.decided, on: view.decidedAt ? t.fill(c.verdict.on, { date: view.decidedAt.slice(0, 10) }) : '', rationale: view.rationale ?? '' })}
+              {t.fill(c.verdict.line, { who: view.decidedByName ? t.fill(c.verdict.by, { name: view.decidedByName }) : c.verdict.decided, on: view.decidedAt ? t.fill(c.verdict.on, { date: t.date(view.decidedAt) }) : '', rationale: view.rationale ?? '' })}
             </CardDescription>
           </CardHeader>
           {view.gaps ? <CardContent className="text-sm">{t.fill(c.verdict.gaps, { gaps: view.gaps })}</CardContent> : null}

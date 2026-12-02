@@ -433,7 +433,7 @@ export const documents: Localized<typeof source> = {
     synthetic: '(合成データ)',
     sharedWithTeam: 'ディールチームと共有',
     disconnected: '切断済み',
-    lastRead: '最終読み取り {when} UTC{summary}',
+    lastRead: '最終読み取り {when}{summary}',
     summary: ' — 新規 {added}、更新 {updated}、削除 {removed}{waiting}{larger}',
     stillToRead: '、読み取り待ち {count} 件(もう一度同期)',
     larger: ' — 一度の一覧では収まりません',

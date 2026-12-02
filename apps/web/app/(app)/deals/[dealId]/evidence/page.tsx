@@ -124,7 +124,7 @@ export default async function EvidenceBrowserPage({
                       <Badge variant="evidence">{item.evidenceType}</Badge>
                     </td>
                     <td className="px-4 py-2">{item.sourceSystem}</td>
-                    <td className="px-4 py-2">{item.observedAt?.slice(0, 10) ?? '—'}</td>
+                    <td className="px-4 py-2">{(item.observedAt ? t.date(item.observedAt) : '—')}</td>
                     <td className="px-4 py-2">
                       {item.visibility === 'SHARED' ? c.table.sharedShort : c.filter.buyerOnly}
                     </td>

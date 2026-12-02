@@ -107,7 +107,7 @@ function Signing({ dealId, view, t }: { dealId: string; view: CloseView; t: I18n
   return (
     <div className="flex flex-col gap-3 text-sm">
       <p>
-        {t.fill(c.signing.agreedVersion, { version: agreed.version, date: agreed.agreedAt.slice(0, 10) })}{' '}
+        {t.fill(c.signing.agreedVersion, { version: agreed.version, date: t.date(agreed.agreedAt) })}{' '}
         <a href={`/deals/${dealId}/closing/term-sheet/${agreed.batchId}`} className="font-semibold text-indigo-ink underline-offset-4 hover:underline">
           {c.signing.downloadTermSheet}
         </a>
@@ -131,7 +131,7 @@ function Signing({ dealId, view, t }: { dealId: string; view: CloseView; t: I18n
       {sent ? (
         <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
           <span>
-            {t.fill(c.signing.outFor, { provider: agreed.envelope?.providerLabel ?? '', date: agreed.envelope?.sentAt.slice(0, 10) ?? '' })}
+            {t.fill(c.signing.outFor, { provider: agreed.envelope?.providerLabel ?? '', date: agreed.envelope ? t.date(agreed.envelope.sentAt) : '' })}
             {agreed.envelope?.signedBy.length ? t.fill(c.signing.signedSoFar, { sides: agreed.envelope.signedBy.map((side) => c.sides[side]).join(', ') }) : ''}
           </span>
           {agreed.envelope?.provider === 'FIXTURE' && iAmSignatory && me && !agreed.envelope.signedBy.includes(me) ? (
@@ -197,7 +197,7 @@ function Checklist({ dealId, view, t }: { dealId: string; view: CloseView; t: I1
             {item.dispute ? <span className="text-xs text-amber-800">{t.fill(c.checklist.notReceived, { note: item.dispute.note })}</span> : null}
             {item.done ? (
               <span className="text-xs text-muted-foreground">
-                {t.fill(item.kind === 'FUNDS' ? c.checklist.receiptConfirmed : c.checklist.ticked, { name: item.done.by, date: item.done.at.slice(0, 10) })}
+                {t.fill(item.kind === 'FUNDS' ? c.checklist.receiptConfirmed : c.checklist.ticked, { name: item.done.by, date: t.date(item.done.at) })}
               </span>
             ) : item.kind === 'FUNDS' ? (
               me === 'BUYER' && !item.paid ? (
@@ -291,7 +291,7 @@ export default async function ClosingPage({ params, searchParams }: { params: Pr
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-center gap-2">
             <CardTitle className="mr-auto">{c.closed.title}</CardTitle>
-            <HumanBadge>{t.fill(c.closed.badge, { date: view.closed.at.slice(0, 10) })}</HumanBadge>
+            <HumanBadge>{t.fill(c.closed.badge, { date: t.date(view.closed.at) })}</HumanBadge>
           </CardHeader>
           <CardContent className="text-sm">
             {t.fill(c.closed.signedBy, { buyer: view.closed.buyer, seller: view.closed.seller })}{' '}

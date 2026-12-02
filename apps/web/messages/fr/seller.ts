@@ -100,5 +100,5 @@ export const seller: Localized<typeof source> = {
     conflict: 'Le dossier a changé depuis l’ouverture de la page : rechargez-la et réessayez.',
   },
   notAvailable: { title: 'Indisponible', description: 'Cette partie du pact appartient à l’équipe du vendeur.' },
-  utc: '{when} UTC',
+  utc: '{when}',
 };

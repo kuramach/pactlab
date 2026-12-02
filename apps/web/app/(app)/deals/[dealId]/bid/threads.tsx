@@ -37,7 +37,7 @@ export function CommentThreads({ comments, reply, replyLabel, t }: { comments: r
       {comments.map((comment) => (
         <li key={comment.id} className="flex flex-col gap-2 rounded-md border border-border p-3 text-sm">
           <div className="text-xs text-muted-foreground">
-            {t.fill(c.documentLine, { document: comment.documentName, page: comment.pageNumber ? t.fill(c.page, { page: comment.pageNumber }) : '', date: comment.createdAt.slice(0, 10) })}
+            {t.fill(c.documentLine, { document: comment.documentName, page: comment.pageNumber ? t.fill(c.page, { page: comment.pageNumber }) : '', date: t.date(comment.createdAt) })}
           </div>
           {comment.quote ? <blockquote className="border-l-2 border-border pl-2 italic text-muted-foreground">“{comment.quote}”</blockquote> : null}
           <p>
@@ -71,7 +71,7 @@ export function BidFiles({ dealId, files, t }: { dealId: string; files: readonly
             {file.fileName}
           </a>{' '}
           <span className="text-xs text-muted-foreground">
-            {t.fill(c.size, { size: Math.max(1, Math.round(file.sizeBytes / 1024)), by: file.uploadedBy ? t.fill(c.uploadedBy, { name: file.uploadedBy }) : '', date: file.createdAt.slice(0, 10) })}
+            {t.fill(c.size, { size: Math.max(1, Math.round(file.sizeBytes / 1024)), by: file.uploadedBy ? t.fill(c.uploadedBy, { name: file.uploadedBy }) : '', date: t.date(file.createdAt) })}
           </span>
         </li>
       ))}

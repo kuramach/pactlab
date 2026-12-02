@@ -61,5 +61,5 @@ export const confirmation: Localized<typeof source> = {
     conflict: 'ページを開いた後にこの項目が変わりました。再読み込みしてもう一度お試しください。',
   },
   notAvailable: { title: '利用できません', description: 'パクトのこの部分は買い手チームのものです。' },
-  utc: '{when} UTC',
+  utc: '{when}',
 };

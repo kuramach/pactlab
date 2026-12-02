@@ -5,7 +5,7 @@ import type { audit as source } from '../en/audit';
 export const audit: Localized<typeof source> = {
   home: 'ホーム',
   title: '監査ログ',
-  description: '組織内の機微な閲覧、変更、承認、拒否のすべてを、ハッシュで連鎖した証跡として記録します。時刻は UTC です。',
+  description: '組織内の機微な閲覧、変更、承認、拒否のすべてを、ハッシュで連鎖した証跡として記録します。時刻はお使いのタイムゾーンで表示します。',
   adminsOnly: '管理者のみ',
   adminsOnlyDescription: '監査ログへのアクセスは、組織のオーナーまたは管理者に依頼してください。',
   backHome: 'ホームに戻る',

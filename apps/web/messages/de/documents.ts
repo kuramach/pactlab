@@ -433,7 +433,7 @@ export const documents: Localized<typeof source> = {
     synthetic: ' (synthetisch)',
     sharedWithTeam: 'mit dem Deal-Team geteilt',
     disconnected: 'getrennt',
-    lastRead: 'Zuletzt gelesen {when} UTC{summary}',
+    lastRead: 'Zuletzt gelesen {when}{summary}',
     summary: ' — {added} neu, {updated} aktualisiert, {removed} entfernt{waiting}{larger}',
     stillToRead: ', {count} noch zu lesen (erneut synchronisieren)',
     larger: ' — größer als eine Auflistung',

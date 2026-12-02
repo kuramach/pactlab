@@ -140,7 +140,7 @@ export const findings = {
     noEvidence: 'No evidence linked. A finding cannot be accepted without it.',
     history: 'Review history',
     noDecisions: 'No decisions yet.',
-    decidedAt: '{when} UTC',
+    decidedAt: '{when}',
     decidedAs: 'Decided as {direction}',
     decidedAsWhy: 'Decided as {direction} — “{rationale}”',
     direction: {

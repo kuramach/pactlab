@@ -430,7 +430,7 @@ export const documents = {
     synthetic: ' (synthetic)',
     sharedWithTeam: 'shared with the deal team',
     disconnected: 'disconnected',
-    lastRead: 'Last read {when} UTC{summary}',
+    lastRead: 'Last read {when}{summary}',
     summary: ' — {added} new, {updated} updated, {removed} removed{waiting}{larger}',
     stillToRead: ', {count} still to read (sync again)',
     larger: ' — larger than one listing',
