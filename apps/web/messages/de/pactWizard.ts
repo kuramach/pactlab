@@ -47,8 +47,16 @@ export const pactWizard: Localized<typeof source> = {
     preview: 'Vorschau',
     packPlanned: 'Paket geplant',
     modules: 'Optionales Modul',
-    aiPlatform: 'KI-Plattform',
-    aiPlatformDetail: 'Das Unternehmen forscht oder entwirft mit KI: auch seinen Code, sein Datensatz- und Modellregister lesen und Datenrechte, Modelllizenzen, Laborvalidierung und Schlüsselingenieure prüfen.',
+    moduleOptions: {
+      AI_PLATFORM: {
+        label: 'KI-Plattform',
+        detail: 'Das Unternehmen forscht oder entwirft mit KI: auch seinen Code, sein Datensatz- und Modellregister lesen und Datenrechte, Modelllizenzen, Laborvalidierung und Schlüsselingenieure prüfen.',
+      },
+      DENTAL: {
+        label: 'Zahnarztpraxis',
+        detail: 'Die Praxis ist eine Zahnarztpraxis, oft an eine DSO verkauft: auch die Produktion je Behandler, PPO-Abschreibungen, den Patientenstamm und den Recall der Prophylaxe, die angestellten Zahnärzte, die Struktur aus DSO und zahnärztlich geführter Praxis, Berufshaftpflicht und Kammerstatus lesen.',
+      },
+    },
   },
   asking: {
     known: 'Wir haben einen Angebotspreis',

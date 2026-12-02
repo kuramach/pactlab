@@ -17,7 +17,9 @@ test.describe('passkey sign-in', () => {
     });
 
     await signIn(page, REVIEWER);
+    // An old link (the passkey email names it) lands on Sign-in and security (T-213i).
     await page.goto('/settings#sign-in');
+    await expect(page).toHaveURL(/\/settings\/security#sign-in$/);
     const card = page.locator('#sign-in');
     // Independent of earlier runs (and retries): start with no passkeys.
     const removeButtons = card.getByRole('button', { name: /^Remove / });
@@ -34,6 +36,7 @@ test.describe('passkey sign-in', () => {
     // Added: the offer is gone.
     await expect(page.getByRole('complementary', { name: 'Add a passkey' })).toHaveCount(0);
 
+    await page.goto('/settings');
     await page.getByRole('main').getByRole('button', { name: 'Sign out' }).click();
     await expect(page).toHaveURL(/\/login/);
     // The browser offers the saved passkey on the email field (autofill) and may sign in on its
@@ -43,7 +46,7 @@ test.describe('passkey sign-in', () => {
     await button.click({ timeout: 5_000 }).catch(() => undefined);
     await expect(page).not.toHaveURL(/\/login/);
 
-    await page.goto('/settings#sign-in');
+    await page.goto('/settings/security#sign-in');
     await expect(card).toContainText('last used');
     await card.getByRole('button', { name: 'Remove E2E laptop' }).click();
     await expect(card).toContainText('No passkeys yet');

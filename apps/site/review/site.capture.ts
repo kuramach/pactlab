@@ -5,9 +5,11 @@ import { test, type Page } from '@playwright/test';
 /**
  * The site review walk (T-214). Every page `next build` writes to out/ is visited in every language,
  * at desktop (1440 px) and phone (390 px) width; each width is photographed and measured. The
- * site has no dark styles (December 2026), so only light is taken. Re-run before and after each
- * stage-2 slice and compare the folders. It changes nothing on the site.
+ * site follows the device's setting (T-213h2): `SITE_REVIEW_SCHEME=dark` takes the dark run, else light. Re-run
+ * before and after each stage-2 slice and compare the folders. It changes nothing on the site.
  */
+const SCHEME = process.env['SITE_REVIEW_SCHEME'] === 'dark' ? 'dark' : 'light';
+test.use({ colorScheme: SCHEME });
 const OUT_DIR = resolve(import.meta.dirname, '../out');
 /** `SITE_REVIEW_SHOTS=<folder>` writes elsewhere, so a slice's after-pictures sit beside the review's before-pictures. */
 const SHOTS = resolve(process.env['SITE_REVIEW_SHOTS'] ?? resolve(import.meta.dirname, '../../../docs/site/2026-12-review'));
@@ -162,7 +164,7 @@ async function photograph(page: Page, path: string, locale: Locale, name: string
 test('the site, every page, every language', async ({ page, context }) => {
   // The language switcher's cookie would otherwise follow the walk from one locale to the next.
   await context.clearCookies();
-  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await page.emulateMedia({ colorScheme: SCHEME, reducedMotion: 'reduce' });
   const pages = pagesInBuild()
     .filter((path) => path !== '/404/')
     .filter((path) => ONLY_LOCALES.length === 0 || ONLY_LOCALES.includes(localeOf(path)))

@@ -27,7 +27,7 @@ export function ProductPage({ locale }: { locale: Locale }) {
   const words = ui.product;
   return (
     <>
-      <PageHero eyebrow={words.eyebrow} title={words.title} body={words.body} locale={locale} visual={<div className="rounded-2xl bg-white p-6"><EvidenceChainDiagram locale={locale} /></div>}>
+      <PageHero eyebrow={words.eyebrow} title={words.title} body={words.body} locale={locale} visual={<div className="rounded-2xl bg-card p-6"><EvidenceChainDiagram locale={locale} /></div>}>
         <PrimaryActions locale={locale} />
       </PageHero>
       <Section title={words.connect} body={content.sources.body}>
@@ -60,7 +60,7 @@ export function ProductPage({ locale }: { locale: Locale }) {
             <li key={module.slug}>
               <Link
                 href={`/product/${module.slug}`}
-                className="flex h-full flex-col gap-3 rounded-2xl border border-navy/10 bg-white p-6 transition hover:border-indigo hover:shadow-lg hover:shadow-indigo/10"
+                className="flex h-full flex-col gap-3 rounded-2xl border border-foreground/10 bg-card p-6 transition hover:border-indigo hover:shadow-lg hover:shadow-indigo/10"
               >
                 <ModuleMark name={module.icon} />
                 <span className="text-lg font-bold">{module.name}</span>

@@ -9,7 +9,7 @@ export const demoHref = (locale: Locale) => `${localeHref(locale, '/demo')}#book
 /** Where Try a sample deal leads: the synthetic sample deals. */
 export const SAMPLE_PATH = '/try';
 
-const PRIMARY = 'inline-flex items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-white';
+const PRIMARY = 'inline-flex items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-indigo-soft';
 
 /**
  * The primary call to action, named the same everywhere (T-214 item 2): Book a demo. It opens the Book a demo
@@ -33,7 +33,7 @@ export function SampleLink({ tone = 'light', locale = 'en' }: { tone?: 'light' |
       className={
         tone === 'dark'
           ? 'inline-flex items-center rounded-lg border border-white/40 px-5 py-3 font-bold text-white hover:border-white'
-          : 'inline-flex items-center rounded-lg border border-navy/25 px-5 py-3 font-bold text-navy hover:border-navy'
+          : 'inline-flex items-center rounded-lg border border-foreground/25 px-5 py-3 font-bold text-foreground hover:border-foreground'
       }
     >
       {site(locale).ui.cta.trySample}
@@ -61,7 +61,7 @@ export function SignUpLink({ tone = 'light', locale = 'en' }: { tone?: 'light' |
       className={
         tone === 'dark'
           ? 'inline-flex items-center rounded-lg border border-white/40 px-5 py-3 font-bold text-white hover:border-white'
-          : 'inline-flex items-center rounded-lg border border-navy/25 px-5 py-3 font-bold text-navy hover:border-navy'
+          : 'inline-flex items-center rounded-lg border border-foreground/25 px-5 py-3 font-bold text-foreground hover:border-foreground'
       }
     >
       {site(locale).ui.cta.signUp}
@@ -79,7 +79,7 @@ export function CtaBand({ title, body, label, locale = 'en' }: { title: string; 
           <p className="mt-3 text-lg text-slate-text">{body}</p>
         </div>
         <div className="flex flex-wrap items-center gap-4">
-          <DemoButton locale={locale} className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white hover:bg-indigo hover:text-navy" {...(label ? { label } : {})} />
+          <DemoButton locale={locale} className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white dark:ring-1 dark:ring-white/25 hover:bg-indigo hover:text-navy" {...(label ? { label } : {})} />
           <SampleLink locale={locale} />
         </div>
       </div>

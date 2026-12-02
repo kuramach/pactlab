@@ -136,7 +136,7 @@ export default async function McpDevelopersPage() {
         <CardContent className="flex flex-col gap-2 text-sm">
           <p>
             <strong>{c.disconnect}</strong> {c.disconnectIn}{' '}
-            <a href="/settings#connected-apps" className="font-medium text-indigo-ink underline">
+            <a href="/settings/security#connected-apps" className="font-medium text-indigo-ink underline">
               {c.connectedAppsLink}
             </a>
             {c.disconnectAfter}

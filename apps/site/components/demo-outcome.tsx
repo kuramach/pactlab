@@ -18,7 +18,7 @@ export function DemoOutcome({ messages }: { messages: Record<Outcome, string> })
   return (
     <p
       role={outcome === 'received' ? 'status' : 'alert'}
-      className={`mb-6 rounded-lg border p-4 font-semibold ${outcome === 'received' ? 'border-navy/10 bg-white text-navy' : 'border-amber-500/40 bg-amber-50 text-navy'}`}
+      className={`mb-6 rounded-lg border p-4 font-semibold ${outcome === 'received' ? 'border-foreground/10 bg-card text-foreground' : 'border-amber-500/40 bg-amber-50 text-foreground'}`}
     >
       {messages[outcome]}
     </p>

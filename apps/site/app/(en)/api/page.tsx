@@ -34,7 +34,7 @@ export default function ApiPage() {
     <>
       <PageHero eyebrow={API_PAGE.eyebrow} title={API_PAGE.title} body={API_PAGE.body} icon="Plug" crumbs={crumbs}>
         {developersUrl ? (
-          <a href={developersUrl} className="inline-flex w-fit items-center rounded-lg bg-white px-5 py-3 font-bold text-navy hover:bg-white/90">
+          <a href={developersUrl} className="inline-flex w-fit items-center rounded-lg bg-card px-5 py-3 font-bold text-foreground hover:bg-mist">
             {API_CTA.label}
           </a>
         ) : null}
@@ -48,12 +48,12 @@ export default function ApiPage() {
         <div className="flex flex-col gap-12">
           {API_FAMILIES.map((family) => (
             <article key={family.slug} id={family.slug} className="flex flex-col gap-4">
-              <h3 className="text-2xl font-bold text-navy">{family.name}</h3>
+              <h3 className="text-2xl font-bold text-foreground">{family.name}</h3>
               <p className="max-w-3xl leading-relaxed text-slate-text">{family.body}</p>
               <ul className="flex flex-col gap-1 text-sm">
                 {family.operations.map((operation) => (
                   <li key={`${operation.method} ${operation.path}`}>
-                    <code className="font-mono font-semibold text-navy [overflow-wrap:anywhere]">
+                    <code className="font-mono font-semibold text-foreground [overflow-wrap:anywhere]">
                       {operation.method} {operation.path}
                     </code>{' '}
                     <span className="text-slate-text">— {operation.summary}</span>
@@ -74,7 +74,7 @@ export default function ApiPage() {
           <dl className="flex flex-col gap-4">
             {API_AUTH.points.map((point) => (
               <div key={point.title}>
-                <dt className="font-bold text-navy">{point.title}</dt>
+                <dt className="font-bold text-foreground">{point.title}</dt>
                 <dd className="mt-1 leading-relaxed text-slate-text">{point.body}</dd>
               </div>
             ))}
@@ -88,7 +88,7 @@ export default function ApiPage() {
           <dl className="flex flex-col gap-4">
             {API_CONVENTIONS.map((item) => (
               <div key={item.title}>
-                <dt className="font-bold text-navy">{item.title}</dt>
+                <dt className="font-bold text-foreground">{item.title}</dt>
                 <dd className="mt-1 leading-relaxed text-slate-text">{item.body}</dd>
               </div>
             ))}
@@ -103,21 +103,21 @@ export default function ApiPage() {
           <p className="max-w-3xl leading-relaxed text-slate-text">{API_MCP.connect}</p>
           <div className="grid gap-8 lg:grid-cols-2">
             <div>
-              <h3 className="text-xl font-bold text-navy">Read tools</h3>
+              <h3 className="text-xl font-bold text-foreground">Read tools</h3>
               <ul className="mt-3 flex flex-col gap-2 text-sm">
                 {MCP_TOOLS.read.map((tool) => (
                   <li key={tool.name}>
-                    <code className="font-mono font-semibold text-navy [overflow-wrap:anywhere]">{tool.name}</code> <span className="text-slate-text">— {tool.body}</span>
+                    <code className="font-mono font-semibold text-foreground [overflow-wrap:anywhere]">{tool.name}</code> <span className="text-slate-text">— {tool.body}</span>
                   </li>
                 ))}
               </ul>
             </div>
             <div>
-              <h3 className="text-xl font-bold text-navy">Suggestions and evidence, decided by a person</h3>
+              <h3 className="text-xl font-bold text-foreground">Suggestions and evidence, decided by a person</h3>
               <ul className="mt-3 flex flex-col gap-2 text-sm">
                 {MCP_TOOLS.propose.map((tool) => (
                   <li key={tool.name}>
-                    <code className="font-mono font-semibold text-navy [overflow-wrap:anywhere]">{tool.name}</code> <span className="text-slate-text">— {tool.body}</span>
+                    <code className="font-mono font-semibold text-foreground [overflow-wrap:anywhere]">{tool.name}</code> <span className="text-slate-text">— {tool.body}</span>
                   </li>
                 ))}
               </ul>

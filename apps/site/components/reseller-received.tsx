@@ -10,7 +10,7 @@ export function ResellerReceived({ message }: { message: string }) {
   }, []);
   if (!shown) return null;
   return (
-    <p role="status" className="mb-6 rounded-lg border border-navy/10 bg-white p-4 font-semibold text-navy">
+    <p role="status" className="mb-6 rounded-lg border border-foreground/10 bg-card p-4 font-semibold text-foreground">
       {message}
     </p>
   );

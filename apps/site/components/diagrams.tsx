@@ -11,6 +11,11 @@ const NAVY = 'var(--color-navy)';
 const INDIGO = 'var(--color-indigo)';
 const INK = 'var(--color-indigo-ink)';
 const MIST = 'var(--color-mist)';
+/** Text and surfaces that change with the theme (dark mode, T-213h2). */
+const FOREGROUND = 'var(--color-foreground)';
+const CARD = 'var(--color-card)';
+/** A deep indigo fill that stays deep in both themes, so white text on it keeps its contrast. */
+const DEEP = 'var(--color-indigo-deep)';
 
 interface Node {
   readonly label: string;
@@ -52,9 +57,9 @@ function Sequence({ nodes, tone, numbered }: { nodes: readonly Node[]; tone: 'li
   const dark = tone === 'dark';
   const box = { w: 170, h: 92, gap: 46 };
   const width = nodes.length * box.w + (nodes.length - 1) * box.gap;
-  const fill = dark ? 'rgba(255,255,255,0.06)' : '#ffffff';
+  const fill = dark ? 'rgba(255,255,255,0.06)' : CARD;
   const stroke = dark ? INDIGO : INK;
-  const text = dark ? '#ffffff' : NAVY;
+  const text = dark ? '#ffffff' : FOREGROUND;
   const note = dark ? 'rgba(255,255,255,0.72)' : 'var(--color-slate-text)';
   const draw = (horizontal: boolean) => {
     const vw = horizontal ? width : 260;
@@ -141,8 +146,9 @@ export function TrustLadderDiagram({ locale }: { locale: Locale }) {
         {words.levels.map((level, index) => {
           const h = step.base + index * step.rise;
           const x = index * step.w;
-          const shade = index === words.levels.length - 1 ? INK : index >= 3 ? INDIGO : MIST;
-          const ink = index >= 3 ? '#ffffff' : NAVY;
+          const shade = index === words.levels.length - 1 ? DEEP : index >= 3 ? INDIGO : MIST;
+          // White on the deep top step, navy on brand indigo (5.1:1), the page's ink on the pale steps.
+          const ink = index === words.levels.length - 1 ? '#ffffff' : index >= 3 ? NAVY : FOREGROUND;
           return (
             <g key={level.label}>
               <rect x={x + 4} y={height - h} width={step.w - 8} height={h} rx={10} fill={shade} stroke={INK} strokeWidth={index >= 3 ? 0 : 1.2} />
@@ -164,7 +170,7 @@ export function TrustLadderDiagram({ locale }: { locale: Locale }) {
       <figcaption className="grid gap-2 text-sm text-slate-text sm:grid-cols-5">
         {words.levels.map((level, index) => (
           <span key={level.label}>
-            <span className="font-bold text-navy">{index + 1}.</span> {level.note}
+            <span className="font-bold text-foreground">{index + 1}.</span> {level.note}
           </span>
         ))}
       </figcaption>

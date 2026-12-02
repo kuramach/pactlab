@@ -34,9 +34,9 @@ function TrainingVideo({ entry }: { entry: SeriesEntry }) {
   const urls = mediaUrls(entry);
   const transcript = isPublished(entry) ? transcriptOf(entry) : null;
   return (
-    <article id={entry.id} className="flex flex-col gap-4 rounded-2xl border border-navy/10 bg-white p-6">
+    <article id={entry.id} className="flex flex-col gap-4 rounded-2xl border border-foreground/10 bg-card p-6">
       <header className="flex flex-wrap items-baseline justify-between gap-3">
-        <h3 className="text-xl font-extrabold text-navy">{entry.title}</h3>
+        <h3 className="text-xl font-extrabold text-foreground">{entry.title}</h3>
         <span className="text-sm text-slate-text">
           {minutesLabel(entry)}
           {urls ? null : ' · in production'}
@@ -52,15 +52,15 @@ function TrainingVideo({ entry }: { entry: SeriesEntry }) {
             <track kind="chapters" src={urls.chapters} srcLang="en" label="Chapters" />
           </video>
           <p className="text-xs text-slate-text">
-            Demo pact: {entry.demoPact}. Rendered against Pactlab {entry.media.productVersion}.
+            Demo deal: {entry.demoPact}. Rendered against Pactlab {entry.media.productVersion}.
           </p>
           {transcript ? (
             <details className="rounded-xl bg-cloud p-4">
-              <summary className="cursor-pointer font-semibold text-navy">Transcript</summary>
+              <summary className="cursor-pointer font-semibold text-foreground">Transcript</summary>
               <div className="mt-3 flex flex-col gap-4">
                 {transcript.map((section) => (
                   <section key={section.title}>
-                    <h4 className="font-bold text-navy">{section.title}</h4>
+                    <h4 className="font-bold text-foreground">{section.title}</h4>
                     {section.paragraphs.map((paragraph) => (
                       <p key={paragraph} className="mt-2 text-slate-text">
                         {paragraph}

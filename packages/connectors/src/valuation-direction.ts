@@ -142,13 +142,7 @@ const PM_PROPERTY_ADDED_LATE: DirectionRule = { signal: 'property-added-late', f
 const PM_LEASE_BACKDATING: DirectionRule = { signal: 'lease-backdating', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' };
 const PM_OCCUPIED_NO_PAYMENTS: DirectionRule = { signal: 'occupied-no-payments', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' };
 const PM_RENT_BUMP_CLUSTER: DirectionRule = { signal: 'rent-bump-cluster', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' };
-const PM_CONCESSION_MISMATCH: DirectionRule = {
-  signal: 'concession-mismatch',
-  findingDomain: 'FINANCIAL',
-  defaultDirection: 0,
-  channel: 'INFORMATIONAL',
-  rationale: 'Needs the signed lease files read against the system; until that reading exists the check is never drafted.',
-};
+const PM_CONCESSION_MISMATCH: DirectionRule = { signal: 'concession-mismatch', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' };
 const PM_FORENSIC_RULES: readonly DirectionRule[] = [
   PM_PROPERTY_ADDED_LATE,
   PM_LEASE_BACKDATING,
@@ -659,6 +653,15 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
       channel: 'INFORMATIONAL',
       rationale: 'A state with no regime on file, or no services agreement, is a gap to close with counsel, neither priced nor relied on.',
     },
+    // The law firm pack on the shared register (T-210c): its record of both sides, and the MSA's term.
+    {
+      signal: 'structure-record',
+      findingDomain: 'LEGAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'Which side of the MSO line each item sits on, and each state\'s regime as counsel states it, is a record for counsel and the reviewer, not a defect.',
+    },
+    { signal: 'msa-terminable', findingDomain: 'LEGAL', defaultDirection: -1, channel: 'ASSUMPTION' },
   ],
   [STRUCTURE_REGIME_EVIDENCE_TYPE]: [
     {
@@ -816,7 +819,8 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
   ],
   [SERVICES_AGEING_BAND_EVIDENCE_TYPE]: [{ signal: 'ageing-drift', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'PRICED_TERM' }],
   // Law firm (T-209, ADR 0081): the two-entity structure, revenue quality, origination and retention, conflicts and
-  // compliance. Documents, rows and arithmetic only; never a legal conclusion on the structure or a covenant.
+  // compliance. Documents, rows and arithmetic only; never a legal conclusion on the structure or a covenant. The
+  // entity map is legacy (T-210c): pacts that imported it keep these signals until the structure register is imported.
   [LAW_ENTITY_ITEM_EVIDENCE_TYPE]: [
     {
       signal: 'structure-record',

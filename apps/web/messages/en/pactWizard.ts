@@ -44,8 +44,16 @@ export const pactWizard = {
     preview: 'Preview',
     packPlanned: 'Pack planned',
     modules: 'Optional module',
-    aiPlatform: 'AI platform',
-    aiPlatformDetail: 'The company discovers or designs with AI: also read its code, its dataset and model registers, and check data rights, model licences, lab validation and key engineers.',
+    moduleOptions: {
+      AI_PLATFORM: {
+        label: 'AI platform',
+        detail: 'The company discovers or designs with AI: also read its code, its dataset and model registers, and check data rights, model licences, lab validation and key engineers.',
+      },
+      DENTAL: {
+        label: 'Dental practice',
+        detail: 'The practice is a dental practice, often sold into a DSO: also read production by provider, PPO write-offs, the patient base and hygiene recall, associates, the DSO and dentist-owned practice structure, malpractice cover and board standing.',
+      },
+    },
   },
   asking: {
     known: 'We have an asking price',

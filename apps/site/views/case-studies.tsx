@@ -35,7 +35,7 @@ export function CaseStudiesIndexPage({ locale }: { locale: Locale }) {
               <Link
                 href={`/case-studies/${study.slug}`}
                 {...(locale === 'en' ? {} : { hrefLang: 'en' })}
-                className="flex h-full flex-col gap-2 rounded-2xl border border-navy/10 p-6 hover:border-indigo hover:bg-mist"
+                className="flex h-full flex-col gap-2 rounded-2xl border border-foreground/10 p-6 hover:border-indigo hover:bg-mist"
               >
                 <span className="text-sm font-bold uppercase tracking-widest text-slate-text">{fill(words.case, { number: study.number, outcome: study.outcome.label })}</span>
                 <span className="text-lg font-bold">{study.title}</span>

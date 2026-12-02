@@ -47,8 +47,16 @@ export const pactWizard: Localized<typeof source> = {
     preview: 'プレビュー',
     packPlanned: 'パック予定',
     modules: 'オプションのモジュール',
-    aiPlatform: 'AIプラットフォーム',
-    aiPlatformDetail: 'AIで創薬・設計を行う企業：コード、データセット台帳とモデル台帳も読み込み、データの権利、モデルのライセンス、ラボでの検証、主要エンジニアを確認します。',
+    moduleOptions: {
+      AI_PLATFORM: {
+        label: 'AIプラットフォーム',
+        detail: 'AIで創薬・設計を行う企業：コード、データセット台帳とモデル台帳も読み込み、データの権利、モデルのライセンス、ラボでの検証、主要エンジニアを確認します。',
+      },
+      DENTAL: {
+        label: '歯科医院',
+        detail: '歯科医院で、DSOへの売却が多い業態：術者別の生産高、PPOの減額、患者基盤と衛生リコール、勤務歯科医、DSOと歯科医師所有の医院の二法人構造、医療過誤保険と歯科医師免許の行政処分の有無も読み込みます。',
+      },
+    },
   },
   asking: {
     known: '希望価格があります',

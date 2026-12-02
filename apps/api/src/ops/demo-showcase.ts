@@ -4,32 +4,46 @@
  * The organization is fixture-only, enforced server-side (connections/fixture-only.ts): nothing in it can
  * switch to live or start a sign-in at a provider, and no connection here calls a real provider.
  *
- * Two pacts tell the story (the third, Riverside Apartments, waits for T-201; see SHOWCASE_LEFT_OUT):
+ * Three pacts tell the story:
  *  - "Northwind Analytics (synthetic)": everything agrees. The same revenue is seen typed by the seller
- *    (level 1), in an uploaded Stripe export (2), pulled from QuickBooks (4) and triangulated against
- *    Stripe and the bank (5).
+ *    (level 1), in an uploaded Stripe export (2), in the seller's folder finished in Pactlab Rinse (3),
+ *    pulled from QuickBooks (4) and triangulated against Stripe and the bank (5). Terms are agreed and a
+ *    letter of intent countersigned, so the LOI seat reads the customer names the seller released.
  *  - "Northwind Analytics, cooked (synthetic)": the same headline claims, faked. Forensics on the ledger,
  *    the bank, the CRM and a second ledger whose legal name does not match, and a bank confirmation
  *    answered with a different balance: each defect a cited draft, nothing accepted.
+ *  - "Riverside Apartments (synthetic)" (T-202b): a multifamily pact. The seller connects Buildium, the owner's
+ *    QuickBooks books and the Plaid rent account; the AppFolio export set is imported; RentCast market rents
+ *    and Google Maps photos come from their fixtures (a demo organization never reaches either provider).
+ *    The backdated lease batch, occupied units with no payments and the pre-sale rent bump are cited drafts;
+ *    tenants stay pseudonymised (NDA stage) until the seller releases them after a letter of intent.
  *
  * Re-runnable: pacts are matched by name and only missing ones are built; `reset` deletes them first.
  * Built by `src/ops/demo-showcase.ts` (scripts/demo-org.sh runs it after the main demo). Synthetic only.
  */
 import { createClaimSchema, uploadQuerySchema } from '@pactlab/contracts';
-import { quickBooksFixtureStripeExport } from '@pactlab/connectors';
+import { BuildiumFixtureTransport, NORTHWIND_RINSED_ROOM, PM_RENT_ROLL_EVIDENCE, pullPropertyManagement, quickBooksFixtureStripeExport } from '@pactlab/connectors';
 import { newId, type TenantContext } from '@pactlab/domain';
+import { zipSync } from 'fflate';
 import { resolvePrincipal, type PrismaClient } from '@pactlab/db';
 import type { createApp } from '../app';
 import { AgentEvidenceService } from '../agent-evidence/agent-evidence.service';
 import { ConnectionsService } from '../connections/connections.service';
 import { createConnectionSchema } from '../connections/connections.schemas';
+import { DEFAULT_LOI_FIELDS } from '../close/loi-content';
+import { CloseService } from '../close/close.service';
+import { LoiService } from '../close/loi.service';
 import { DealAccess } from '../deals/deal-access';
 import { DealDeletionService } from '../deals/deletion/deal-deletion.service';
 import { DocumentSourcesService } from '../documents/document-sources.service';
 import type { EmailSender, OutboundEmail } from '../email-login/email-sender';
 import { ImportsService } from '../imports/imports.service';
+import { MarketRentsService } from '../market-rents/market-rents.service';
 import { PactsService } from '../pacts/pacts.service';
 import { PhasesService } from '../phases/phases.service';
+import { PricingService } from '../pricing/pricing.service';
+import { PropertyProfileService } from '../property-profile/property-profile.service';
+import { ValuationService } from '../valuation/valuation.service';
 import { CleanTeamService } from '../verified-sources/clean-team.service';
 import { ThirdPartyConfirmationsService } from '../verified-sources/third-party-confirmations.service';
 import { VerifiedSourcesService } from '../verified-sources/verified-sources.service';
@@ -47,22 +61,24 @@ export const SHOWCASE_ORG = {
   analyst: { id: '01900000-0000-7000-8000-0000000de104', email: 'kumar+showcase-analyst@pactlab.ai', name: 'Showcase Analyst' },
   teaser: { id: '01900000-0000-7000-8000-0000000de105', email: 'kumar+showcase-teaser@pactlab.ai', name: 'Showcase Teaser Buyer' },
   cleanTeam: { id: '01900000-0000-7000-8000-0000000de106', email: 'kumar+showcase-cleanteam@pactlab.ai', name: 'Showcase Clean Team' },
+  /** A buyer seat on the clean pact only, after the letter of intent: reads the customer names the seller released. */
+  loi: { id: '01900000-0000-7000-8000-0000000de107', email: 'kumar+showcase-loi@pactlab.ai', name: 'Showcase LOI Buyer' },
 } as const;
 
 export const SHOWCASE_PACTS = {
   clean: { name: 'Northwind Analytics (synthetic)', ledger: 'northwind-clean', bank: 'northwind-clean', hubspot: 'wren-clean', salesforce: 'finch-clean' },
   cooked: { name: 'Northwind Analytics, cooked (synthetic)', ledger: 'northwind-cooked', bank: 'northwind-cooked', hubspot: 'wren-cooked', xero: 'kestrel-cooked' },
+  riverside: { name: 'Riverside Apartments (synthetic)', buildium: 'briarwood-planted', books: 'briarwood-books', bank: 'briarwood-rent', address: '1200 Riverside Drive, Austin, TX 78704' },
 } as const;
 
 const TARGET = 'Northwind Analytics, Inc. (synthetic)';
+const RIVERSIDE_TARGET = 'Briarwood Commons (synthetic)';
 
 /** What the brief asks for that has not shipped (or has no synthetic data yet): left out, never faked. The runbook repeats this list. */
 export const SHOWCASE_LEFT_OUT: readonly { readonly what: string; readonly why: string }[] = [
-  { what: 'Riverside Apartments (Buildium, AppFolio exports, RentCast market rents and Google Maps on a multifamily pact)', why: 'T-201, the property-management connectors, has not shipped.' },
-  { what: 'Signing (DocuSign or BoldSign)', why: 'Signing needs agreed terms on the pact; the showcase pacts stop at diligence. The main demo organization shows signing.' },
-  { what: 'Pactlab Rinse seller folder (level 3)', why: 'The only rinsed synthetic folder is a multifamily set (Harbour Lane); a rinsed Northwind set is not in the synthetic data yet.' },
-  { what: 'A buyer seat after the LOI (names the seller released)', why: 'The LOI stage needs a countersigned letter of intent with running exclusivity; the showcase records the NDA only.' },
+  { what: 'Signing (DocuSign or BoldSign)', why: 'The showcase signs its letter of intent in Pactlab; the main demo organization shows e-signature.' },
   { what: 'NetSuite in the cooked story', why: 'Xero carries the legal-name mismatch; NetSuite is shipped but not needed twice.' },
+  { what: 'A recognised AppFolio export layout', why: 'T-201c has not shipped: the AppFolio export set is imported through Pactlab\'s standard multifamily templates.' },
 ];
 
 /** Never delivers: keeps the message so the synthetic bank can answer its confirmation link. The showcase sends no email. */
@@ -87,7 +103,7 @@ export async function ensureShowcaseOrganization(owner: OwnerSession): Promise<v
      ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, status = 'ACTIVE'`,
     [SHOWCASE_ORG.id, SHOWCASE_ORG.name, SHOWCASE_ORG.slug],
   );
-  for (const person of [SHOWCASE_ORG.lead, SHOWCASE_ORG.seller, SHOWCASE_ORG.analyst, SHOWCASE_ORG.teaser, SHOWCASE_ORG.cleanTeam]) {
+  for (const person of [SHOWCASE_ORG.lead, SHOWCASE_ORG.seller, SHOWCASE_ORG.analyst, SHOWCASE_ORG.teaser, SHOWCASE_ORG.cleanTeam, SHOWCASE_ORG.loi]) {
     await owner.query(
       `INSERT INTO users (id, auth0_subject, display_name, email) VALUES ($1, $2, $3, $4)
        ON CONFLICT (id) DO UPDATE SET display_name = EXCLUDED.display_name, email = EXCLUDED.email`,
@@ -96,18 +112,19 @@ export async function ensureShowcaseOrganization(owner: OwnerSession): Promise<v
   }
   // The seller is a guest on each pact (ADR 0014), never an organization member.
   await owner.query(
-    `INSERT INTO organization_memberships (id, organization_id, user_id, role) VALUES ($1, $2, $3, 'ORG_OWNER'), ($4, $2, $5, 'MEMBER'), ($6, $2, $7, 'MEMBER'), ($8, $2, $9, 'MEMBER')
+    `INSERT INTO organization_memberships (id, organization_id, user_id, role) VALUES ($1, $2, $3, 'ORG_OWNER'), ($4, $2, $5, 'MEMBER'), ($6, $2, $7, 'MEMBER'), ($8, $2, $9, 'MEMBER'), ($10, $2, $11, 'MEMBER')
      ON CONFLICT DO NOTHING`,
-    [newId(), SHOWCASE_ORG.id, SHOWCASE_ORG.lead.id, newId(), SHOWCASE_ORG.analyst.id, newId(), SHOWCASE_ORG.teaser.id, newId(), SHOWCASE_ORG.cleanTeam.id],
+    [newId(), SHOWCASE_ORG.id, SHOWCASE_ORG.lead.id, newId(), SHOWCASE_ORG.analyst.id, newId(), SHOWCASE_ORG.teaser.id, newId(), SHOWCASE_ORG.cleanTeam.id, newId(), SHOWCASE_ORG.loi.id],
   );
 }
 
-async function addPeople(owner: OwnerSession, dealId: string): Promise<void> {
+async function addPeople(owner: OwnerSession, dealId: string, extra: readonly (readonly [string, string])[] = []): Promise<void> {
   const seats = [
     [SHOWCASE_ORG.seller.id, 'TARGET_CONTRIBUTOR'],
     [SHOWCASE_ORG.analyst.id, 'ANALYST'],
     [SHOWCASE_ORG.teaser.id, 'VIEWER'],
     [SHOWCASE_ORG.cleanTeam.id, 'REVIEWER'],
+    ...extra,
   ] as const;
   for (const [userId, role] of seats)
     await owner.query(
@@ -130,7 +147,7 @@ async function step(lines: string[], label: string, run: () => Promise<string>):
   }
 }
 
-async function startPact(app: App, lead: TenantContext, name: string): Promise<string> {
+async function startPact(app: App, lead: TenantContext, name: string, seller: { readonly name: string; readonly companyType: 'SOFTWARE_SAAS' | 'MULTIFAMILY' } = { name: TARGET, companyType: 'SOFTWARE_SAAS' }): Promise<string> {
   const started = await app.get(PactsService, { strict: false }).start(
     lead,
     {
@@ -138,7 +155,7 @@ async function startPact(app: App, lead: TenantContext, name: string): Promise<s
       baseCurrency: 'USD',
       initiatedBy: 'BUYER',
       buyer: { name: 'Showcase Capital (synthetic)', ownership: 'PRIVATE', ticker: null, exchange: null, website: null, companyType: null },
-      seller: { name: TARGET, ownership: 'PRIVATE', ticker: null, exchange: null, website: null, companyType: 'SOFTWARE_SAAS' },
+      seller: { name: seller.name, ownership: 'PRIVATE', ticker: null, exchange: null, website: null, companyType: seller.companyType },
       askingPrice: null,
       linkedSale: null,
       persona: null,
@@ -201,7 +218,7 @@ async function agentEvidence(submitter: AgentEvidenceService, buyer: TenantConte
 async function buildClean(app: App, owner: OwnerSession, prisma: PrismaClient, lead: TenantContext, seller: () => Promise<TenantContext | null>): Promise<Built> {
   const pact = SHOWCASE_PACTS.clean;
   const dealId = await startPact(app, lead, pact.name);
-  await addPeople(owner, dealId);
+  await addPeople(owner, dealId, [[SHOWCASE_ORG.loi.id, 'VIEWER']]);
   const lines: string[] = [];
   const buyer: TenantContext = { ...lead, dealIds: [...lead.dealIds, dealId as never] };
   const contributor = await seller();
@@ -257,7 +274,80 @@ async function buildClean(app: App, owner: OwnerSession, prisma: PrismaClient, l
     if (member) await team.approve(sellerOn, dealId, member.id, rid());
     return 'NDA recorded (pseudonymised detail), clean-team member approved by both sides';
   });
+  await step(lines, 'Rinse', () => rinsedFolder(app, buyer, sellerOn, dealId));
+  await step(lines, 'Letter of intent', () => letterOfIntent(app, buyer, sellerOn, dealId));
+  await step(lines, 'Released names', async () => {
+    if (!ledgerId) return 'skipped (no ledger)';
+    const view = await verified.disclosure(buyer, dealId, ledgerId, {}, rid());
+    if (view.stage !== 'LOI') return `skipped (the pact is at the ${view.stage} stage)`;
+    const keys = view.customers.slice(0, RELEASED_CUSTOMERS).map((customer) => customer.key);
+    if (keys.length === 0) return 'no customers to release';
+    await verified.release(sellerOn, dealId, ledgerId, { scope: 'RECORDS', audience: 'BUYER', customerKeys: keys }, rid());
+    return `the seller released the ${keys.length} largest customers by name; the rest stay lettered`;
+  });
   return { dealId, lines };
+}
+
+/** How many customers the seller names after the letter of intent: the largest, so the LOI seat sees names and letters side by side. */
+export const RELEASED_CUSTOMERS = 3;
+
+/**
+ * Level 3 (T-202b): the seller's folder finished in Pactlab Rinse, uploaded by the seller as the Rinse zip
+ * (injection path b: a seller has no fixture folder of their own to connect), then by the deal team so the
+ * hand-sourced debt schedule becomes a claim. Every file is matched to its manifest entry by SHA-256.
+ */
+async function rinsedFolder(app: App, buyer: TenantContext, seller: TenantContext, dealId: string): Promise<string> {
+  const sources = app.get(DocumentSourcesService, { strict: false });
+  const entries = Object.fromEntries(NORTHWIND_RINSED_ROOM.files.map((file) => [`Northwind diligence set/${file.folder ? `${file.folder}/` : ''}${file.name}`, new TextEncoder().encode(file.text)]));
+  const contentBase64 = Buffer.from(zipSync(entries)).toString('base64');
+  const fileName = 'Northwind diligence set (Pactlab Rinse).zip';
+  await sources.importRinsedArchive(seller, dealId, { fileName, contentBase64, shared: true }, rid());
+  await sources.importRinsedArchive(buyer, dealId, { fileName, contentBase64, shared: true }, rid());
+  return 'the seller uploaded the Northwind folder finished in Pactlab Rinse (level 3), every file matched to its manifest; the hand-sourced debt schedule is a claim';
+}
+
+/**
+ * Terms agreed and a letter of intent countersigned in Pactlab (T-202b), so exclusivity runs and the pact
+ * reaches the LOI stage: one base scenario, the value investor's pricing, terms proposed and accepted.
+ */
+async function letterOfIntent(app: App, buyer: TenantContext, seller: TenantContext, dealId: string): Promise<string> {
+  await app.get(ValuationService, { strict: false }).create(
+    buyer,
+    dealId,
+    {
+      name: 'Base (synthetic)',
+      scenarioCase: 'BASE',
+      values: {
+        assumptions: { method: 'ARR_MULTIPLE', arr: '12000000', multiple: '5' },
+        bridge: { cash: '1500000', debt: '0', debtLikeItems: '0', workingCapitalAdjustment: '0' },
+        stockConsiderationShare: '0',
+        findingLinks: [],
+        balanceSheetLinks: [],
+        lbo: null,
+        accretionDilution: null,
+        sensitivity: null,
+      },
+    } as never,
+    rid(),
+  );
+  const pricing = app.get(PricingService, { strict: false });
+  await pricing.evaluate(buyer, dealId, { persona: 'VALUE_INVESTOR' }, rid());
+  const drafted = await pricing.draftTerms(buyer, dealId, rid());
+  const batch = drafted.batches[0];
+  if (!batch) return 'terms could not be drafted';
+  await pricing.propose(buyer, dealId, batch.id, rid());
+  await pricing.respond(seller, dealId, { responses: batch.terms.map((term) => ({ ordinal: term.ordinal, decision: 'ACCEPT' as const, note: '' })) }, rid());
+  const close = app.get(CloseService, { strict: false });
+  await close.nameSignatory(buyer, dealId, 'BUYER', { userId: SHOWCASE_ORG.lead.id }, rid());
+  await close.nameSignatory(seller, dealId, 'SELLER', { userId: SHOWCASE_ORG.seller.id }, rid());
+  const loi = app.get(LoiService, { strict: false });
+  const id = (await loi.draft(buyer, dealId, rid())).current?.id;
+  if (!id) return 'letter of intent not drafted';
+  await loi.saveFields(buyer, dealId, id, { ...DEFAULT_LOI_FIELDS, governingLaw: 'the State of Delaware (synthetic)', targetSigningDate: null }, rid());
+  await loi.send(buyer, dealId, id, 'IN_APP', rid());
+  await loi.sign(buyer, dealId, id, rid());
+  await loi.sign(seller, dealId, id, rid());
+  return 'terms agreed; letter of intent countersigned in Pactlab, exclusivity running (LOI stage)';
 }
 
 /** The cooked story: the same claims, faked; forensics catch each defect as a cited draft. */
@@ -309,6 +399,101 @@ async function buildCooked(app: App, owner: OwnerSession, lead: TenantContext, s
 }
 
 /**
+ * Riverside Apartments (T-202b): a multifamily pact on the property-management connectors (T-201). The seller
+ * connects Buildium (a planted synthetic account), the owner's QuickBooks books and the rent account through
+ * Plaid; the deal team imports the AppFolio export set (rent roll, T-12, delinquency) through Pactlab's standard
+ * templates, retrieves RentCast market rents and the Google Maps photos (fixtures: a demo organization never
+ * reaches either), and runs the property checks. Tenants stay pseudonymised at the NDA stage.
+ */
+async function buildRiverside(app: App, owner: OwnerSession, lead: TenantContext, seller: () => Promise<TenantContext | null>): Promise<Built> {
+  const pact = SHOWCASE_PACTS.riverside;
+  const dealId = await startPact(app, lead, pact.name, { name: RIVERSIDE_TARGET, companyType: 'MULTIFAMILY' });
+  await addPeople(owner, dealId);
+  const lines: string[] = [];
+  const buyer: TenantContext = { ...lead, dealIds: [...lead.dealIds, dealId as never] };
+  const contributor = await seller();
+  if (!contributor) throw new Error('The showcase seller cannot be resolved.');
+  const sellerOn: TenantContext = { ...contributor, dealIds: [...contributor.dealIds, dealId as never] };
+  const verified = app.get(VerifiedSourcesService, { strict: false });
+  let buildiumId: string | null = null;
+  await step(lines, 'Buildium', async () => {
+    buildiumId = (await verified.connectPropertyManagement(sellerOn, dealId, { mode: 'FIXTURE', account: pact.buildium, via: 'PACT' }, rid())).id;
+    return 'connected by the seller and pulled: rent roll, leases, tenant ledgers, deposits and books (level 4)';
+  });
+  await step(lines, 'Books', async () => {
+    await verified.connect(sellerOn, dealId, { mode: 'FIXTURE', company: pact.books, via: 'PACT' }, rid());
+    return "the owner's QuickBooks books connected by the seller (level 4)";
+  });
+  await step(lines, 'Bank', async () => {
+    await verified.connectBank(sellerOn, dealId, { bank: pact.bank, via: 'PACT' }, rid());
+    return 'the rent account connected through Plaid (level 4)';
+  });
+  await step(lines, 'AppFolio exports', () => appFolioExports(app, buyer, dealId, pact.buildium));
+  await step(lines, 'Market rents', async () => {
+    const rents = app.get(MarketRentsService, { strict: false });
+    await rents.setAddress(buyer, dealId, pact.address, rid());
+    const retrieved = await rents.retrieve(buyer, dealId, rid());
+    return `RentCast (fixture) estimates for ${retrieved.floorPlans.length} floor plans (${retrieved.source ?? 'no source'})`;
+  });
+  await step(lines, 'Property profile', async () => {
+    const profile = app.get(PropertyProfileService, { strict: false });
+    await profile.populate(buyer, dealId, null, rid());
+    const view = await profile.refreshPhotos(buyer, dealId, rid());
+    return `public record proposed (RentCast fixture) and ${view.photos.items.length} Google Maps photos (fixture)`;
+  });
+  await step(lines, 'Forensics', async () => {
+    if (!buildiumId) return 'skipped (no Buildium source)';
+    const run = await verified.runForensics(buyer, dealId, buildiumId, rid());
+    const flagged = run.results.filter((result) => result.outcome === 'FLAG').map((result) => result.check);
+    return `${run.drafted} cited drafts (${[...new Set(flagged)].join(', ')})`;
+  });
+  await step(lines, 'Disclosure', async () => {
+    await verified.recordNda(sellerOn, dealId, { signedOn: new Date().toISOString().slice(0, 10) }, rid());
+    return 'NDA recorded: units and tenants pseudonymised ("Unit A-12, Tenant 47"); names wait for the seller\'s release after a letter of intent';
+  });
+  return { dealId, lines };
+}
+
+/** Decimal strings in cents, summed exactly. */
+const toCents = (value: string | null | undefined) => Math.round(Number(value ?? '0') * 100);
+const fromCents = (cents: number) => `${cents < 0 ? '-' : ''}${Math.floor(Math.abs(cents) / 100)}.${String(Math.abs(cents) % 100).padStart(2, '0')}`;
+const csv = (header: readonly string[], rows: readonly (readonly (string | null | undefined)[])[]) =>
+  [header.join(','), ...rows.map((row) => row.map((cell) => (cell ?? '').replace(/,/g, ' ')).join(','))].join('\n');
+
+/**
+ * The AppFolio export set (T-202b): the rent roll, T-12 and delinquency a property manager exports, here
+ * the same synthetic property's figures, saved in Pactlab's standard multifamily templates (a recognised
+ * AppFolio layout waits on T-201c) and imported through the ordinary pipeline (level 2). No tenant names.
+ */
+async function appFolioExports(app: App, buyer: TenantContext, dealId: string, account: 'briarwood-planted'): Promise<string> {
+  const pull = await pullPropertyManagement(new BuildiumFixtureTransport(account));
+  const of = (type: string) => pull.records.filter((record) => record.evidenceType === type).map((record) => record.canonical as Record<string, string | null>);
+  const roll = of(PM_RENT_ROLL_EVIDENCE);
+  const rollFields = ['unit', 'building', 'type', 'sqft', 'status', 'lease_start', 'lease_end', 'in_place_rent', 'market_rent', 'balance_due'];
+  const byMonth = new Map<string, number[]>();
+  for (const row of of('multifamily.t12_month')) {
+    const month = row['month'];
+    if (!month) continue;
+    const sum = byMonth.get(month) ?? [0, 0, 0, 0];
+    ['rental_income', 'other_income', 'operating_expenses', 'net_operating_income'].forEach((field, i) => (sum[i] = (sum[i] ?? 0) + toCents(row[field])));
+    byMonth.set(month, sum);
+  }
+  const t12 = [...byMonth].sort(([a], [b]) => a.localeCompare(b)).slice(-12);
+  const delinquency = of('multifamily.delinquency');
+  const files: { target: string; fileName: string; body: string }[] = [
+    { target: 'MULTIFAMILY_RENT_ROLL', fileName: 'appfolio-rent-roll.csv', body: csv(rollFields, roll.map((row) => rollFields.map((field) => row[field]))) },
+    { target: 'MULTIFAMILY_T12', fileName: 'appfolio-twelve-month-statement.csv', body: csv(['month', 'rental_income', 'other_income', 'operating_expenses', 'net_operating_income'], t12.map(([month, sums]) => [month, ...sums.map(fromCents)])) },
+    { target: 'MULTIFAMILY_DELINQUENCY', fileName: 'appfolio-delinquency.csv', body: csv(['unit', 'building', 'balance_due', 'days_past_due'], delinquency.map((row) => [row['unit'], row['building'], row['balance_due'], row['days_past_due']])) },
+  ];
+  const imports = app.get(ImportsService, { strict: false });
+  for (const file of files) {
+    const upload = await imports.upload(buyer, dealId, uploadQuerySchema.parse({ system: 'pactlab_standard', fileName: file.fileName, target: file.target }), new TextEncoder().encode(file.body), rid());
+    await imports.import(buyer, dealId, upload.id, upload.suggestedMapping as never, rid());
+  }
+  return `rent roll (${roll.length} units), twelve-month statement and delinquency (${delinquency.length} units) imported (level 2)`;
+}
+
+/**
  * A confirmation request (T-200h) the "bank" answers with a different balance. The request goes to a
  * synthetic `.example` address through the capturing sender: nothing is delivered, and the synthetic bank
  * answers on Pactlab's own form with the link it would have received.
@@ -351,6 +536,7 @@ export async function runShowcase(app: App, owner: OwnerSession, prisma: PrismaC
   for (const [key, build] of [
     ['clean', () => buildClean(app, owner, prisma, lead, seller)],
     ['cooked', () => buildCooked(app, owner, lead, seller, options.mail)],
+    ['riverside', () => buildRiverside(app, owner, lead, seller)],
   ] as const) {
     const name = SHOWCASE_PACTS[key].name;
     if (have.has(name)) {
@@ -381,7 +567,7 @@ async function main(): Promise<void> {
     await runtime.close();
   }
   process.stdout.write(
-    `Connector showcase "${SHOWCASE_ORG.name}" (${runtime.environment}): sign in as ${SHOWCASE_ORG.lead.email} (deal lead), ${SHOWCASE_ORG.seller.email} (seller), ${SHOWCASE_ORG.analyst.email} (analyst), ${SHOWCASE_ORG.teaser.email} (teaser-stage buyer) or ${SHOWCASE_ORG.cleanTeam.email} (clean team).\n${report.map((line) => ` - ${line}`).join('\n')}\n`,
+    `Connector showcase "${SHOWCASE_ORG.name}" (${runtime.environment}): sign in as ${SHOWCASE_ORG.lead.email} (deal lead), ${SHOWCASE_ORG.seller.email} (seller), ${SHOWCASE_ORG.analyst.email} (analyst), ${SHOWCASE_ORG.teaser.email} (teaser-stage buyer), ${SHOWCASE_ORG.cleanTeam.email} (clean team) or ${SHOWCASE_ORG.loi.email} (buyer after the LOI).\n${report.map((line) => ` - ${line}`).join('\n')}\n`,
   );
   if (report.some((line) => line.includes('FAILED'))) process.exitCode = 1;
 }

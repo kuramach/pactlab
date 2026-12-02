@@ -36,7 +36,7 @@ export function ComparePage({ locale, slug }: { locale: Locale; slug: string }) 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-navy/20">
+              <tr className="border-b border-foreground/20">
                 <th scope="col" className="py-3 pr-4 font-bold">
                   {words.topic}
                 </th>
@@ -50,7 +50,7 @@ export function ComparePage({ locale, slug }: { locale: Locale; slug: string }) 
             </thead>
             <tbody>
               {comparison.rows.map((row) => (
-                <tr key={row.topic} className="border-b border-navy/10 align-top">
+                <tr key={row.topic} className="border-b border-foreground/10 align-top">
                   <th scope="row" className="py-3 pr-4 font-semibold">
                     {row.topic}
                   </th>

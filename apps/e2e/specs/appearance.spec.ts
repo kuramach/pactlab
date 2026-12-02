@@ -19,8 +19,9 @@ test('a person chooses dark, the pact draws on the dark tokens, and "Same as thi
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(body).toHaveCSS('background-color', LIGHT);
 
-  // Dark, chosen: it wins over a light device.
+  // Dark, chosen: it wins over a light device. An old link to the card lands on Preferences (T-213i).
   await page.goto('/settings#appearance');
+  await expect(page).toHaveURL(/\/settings\/preferences#appearance$/);
   await page.getByLabel('Appearance').selectOption({ label: 'Dark' });
   await page.getByRole('button', { name: 'Save appearance', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Appearance saved.' })).toBeVisible();
@@ -30,7 +31,7 @@ test('a person chooses dark, the pact draws on the dark tokens, and "Same as thi
   await expect(body).toHaveCSS('background-color', DARK);
 
   // Back to the device's setting.
-  await page.goto('/settings#appearance');
+  await page.goto('/settings/preferences#appearance');
   await page.getByLabel('Appearance').selectOption({ label: 'Same as this device' });
   await page.getByRole('button', { name: 'Save appearance', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Appearance saved.' })).toBeVisible();

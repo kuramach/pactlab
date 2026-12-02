@@ -16,7 +16,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   'seller.ticker': 'A public seller needs its ticker symbol.',
   'seller.website': 'The seller’s website must be a full http(s) address.',
   'seller.companyType': 'Choose what kind of company the seller is.',
-  packModules: 'The AI platform module applies to pharma and biotech pacts only.',
+  packModules: 'That module does not apply to this kind of company.',
   'askingPrice.amount': 'Enter the asking price as a number, e.g. 25,000,000.',
   'askingPrice.currency': 'Choose the currency of the asking price.',
   'askingPrice.basis': 'Say whether the price is quoted as enterprise value or equity value.',

@@ -102,7 +102,7 @@ test('Pricing quotes the price book, not a typed price @smoke', async ({ page })
   const offers = await page.evaluate(() =>
     [...document.querySelectorAll('script[type="application/ld+json"]')].map((script) => JSON.parse(script.textContent ?? '{}')).find((data) => data['@type'] === 'OfferCatalog'),
   );
-  expect(offers.itemListElement.find((offer: { name: string }) => offer.name === 'Pact (US)')).toMatchObject({ price: '5000', priceCurrency: 'USD' });
+  expect(offers.itemListElement.find((offer: { name: string }) => offer.name === 'One deal (US)')).toMatchObject({ price: '5000', priceCurrency: 'USD' });
 });
 
 test('Pricing switches market: the UK book in pounds, kept in the address @regression', async ({ page }) => {
@@ -144,9 +144,10 @@ test.describe('the speed budget, in the lab, on a phone @regression', () => {
 });
 
 test.describe('colour contrast, by axe (WCAG 2 AA) @regression', () => {
-  for (const viewport of [PHONE, { width: 1440, height: 900 }]) {
-    test.describe(`at ${viewport.width} px`, () => {
-      test.use({ viewport });
+  // Both themes: the site follows the device's setting (T-213h2).
+  for (const [viewport, colorScheme] of [[PHONE, 'light'], [{ width: 1440, height: 900 }, 'light'], [PHONE, 'dark'], [{ width: 1440, height: 900 }, 'dark']] as const) {
+    test.describe(`at ${viewport.width} px, ${colorScheme}`, () => {
+      test.use({ viewport, colorScheme });
       for (const path of ['/', '/pricing/', '/industries/', '/industries/hotels/', '/product/', '/api/', '/security/', '/try/', '/de/', '/fr/faq/', '/ja/industries/software-saas/', '/no-such-page/']) {
         test(path, async ({ page }) => {
           await page.goto(path);
@@ -197,4 +198,16 @@ test.describe('navigation and moved pages (T-214b) @smoke', () => {
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
     });
   }
+});
+
+test.describe('dark mode follows the device (T-213h2) @smoke', () => {
+  test.use({ colorScheme: 'dark' });
+
+  test('the page, the top bar and the wordmark turn dark; a product screen keeps its light capture in its frame', async ({ page }) => {
+    await page.goto('/');
+    const background = (selector: string) => page.locator(selector).first().evaluate((node) => getComputedStyle(node).backgroundColor);
+    expect(await background('body')).toBe('rgb(14, 23, 51)');
+    expect(await page.locator('header img[alt="Pactlab"]').first().evaluate((node) => (node as HTMLImageElement).currentSrc)).toContain('pactlab-logo-light.svg');
+    await expect(page.locator('[data-screen] img').first()).toBeVisible();
+  });
 });

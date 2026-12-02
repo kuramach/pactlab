@@ -12,6 +12,6 @@ export function StatusBadge({ industry, tone = 'light', locale = 'en' }: { indus
     ? 'bg-indigo text-navy'
     : tone === 'dark'
       ? 'border border-white/30 text-white/85'
-      : 'border border-navy/20 text-navy/70';
+      : 'border border-foreground/20 text-foreground/70';
   return <span className={`inline-flex shrink-0 rounded-full px-3 py-1 text-xs font-bold ${style}`}>{label}</span>;
 }

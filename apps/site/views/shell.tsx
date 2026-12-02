@@ -89,10 +89,10 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
   const { content, ui } = site(locale);
   return (
     <html lang={HTML_LANG[locale]} className={manrope.variable}>
-      <body className="bg-white font-sans text-navy antialiased">
+      <body className="bg-card font-sans text-foreground antialiased">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-card focus:px-3 focus:py-2"
         >
           {ui.shell.skip}
         </a>

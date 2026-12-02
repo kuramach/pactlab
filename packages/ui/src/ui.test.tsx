@@ -312,4 +312,27 @@ describe('SideNav (T-213d)', () => {
     expect(html).toContain('md:block');
     expect(html).toContain('md:flex-col');
   });
+
+  it('names a group of short pages under one heading, its pages nested beneath it (T-213i)', () => {
+    const html = renderToStaticMarkup(
+      <SideNav
+        label="Settings"
+        items={[
+          {
+            label: 'You',
+            items: [
+              { href: '/settings', label: 'Profile' },
+              { href: '/settings/preferences', label: 'Preferences', current: true },
+            ],
+          },
+          { href: '/settings/billing', label: 'Billing' },
+        ]}
+      />,
+    );
+    expect(html).toContain('<ul aria-label="You"');
+    expect(html).not.toMatch(/<a[^>]*>You</);
+    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(html).toMatch(/href="\/settings\/preferences"[^>]*aria-current="page"/);
+    expect(html.indexOf('/settings/preferences')).toBeLessThan(html.indexOf('/settings/billing'));
+  });
 });

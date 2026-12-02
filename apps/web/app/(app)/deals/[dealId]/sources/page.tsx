@@ -65,10 +65,10 @@ function Modules({ plan, dealId, t }: { plan: SourcePlanResponse; dealId: string
           <form key={module.id} action={setPackModules.bind(null, dealId)} className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-border p-3 text-sm">
             <span className="flex max-w-prose flex-col gap-1">
               <span className="flex items-center gap-2 font-medium">
-                {module.id === 'AI_PLATFORM' ? words.aiPlatform : module.label}
+                {words.moduleOptions[module.id].label}
                 <Badge variant={module.on ? 'calculation' : 'neutral'}>{module.on ? c.moduleOn : c.moduleOff}</Badge>
               </span>
-              <span className="text-muted-foreground">{module.id === 'AI_PLATFORM' ? words.aiPlatformDetail : module.description}</span>
+              <span className="text-muted-foreground">{words.moduleOptions[module.id].detail}</span>
             </span>
             {(module.on ? on.filter((id) => id !== module.id) : [...on, module.id]).map((id) => (
               <input key={id} type="hidden" name="module" value={id} />

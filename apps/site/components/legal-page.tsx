@@ -8,13 +8,13 @@ export function LegalPage({ document }: { document: LegalDocument }) {
   return (
     <>
       <PageHero eyebrow="Legal" title={document.title} body={document.summary} icon="FileText" />
-      <section className="bg-white">
+      <section className="bg-card">
         <div className="mx-auto max-w-3xl px-6 py-16">
           <p className="text-sm text-slate-text">Last updated {updated}</p>
           <div className="mt-8 flex flex-col gap-10">
             {document.sections.map((section, index) => (
               <section key={section.heading} aria-labelledby={`${document.slug}-${index}`}>
-                <h2 id={`${document.slug}-${index}`} className="text-xl font-extrabold tracking-tight text-navy">
+                <h2 id={`${document.slug}-${index}`} className="text-xl font-extrabold tracking-tight text-foreground">
                   {index + 1}. {section.heading}
                 </h2>
                 {section.paragraphs?.map((paragraph) => (

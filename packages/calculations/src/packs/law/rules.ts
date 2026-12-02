@@ -4,7 +4,8 @@ import { grouped, percent } from '../common';
 import { billingCurrency } from '../ecommerce/channels';
 import { packHistory, recentRunRule, type DriverSpec, type DriverYear, type PackHistorySpec } from '../history';
 import { pnlTrendRules } from '../pnl-trend';
-import { MAX_CITED, sentences, type PackRule, type PackRulePage, type PackRuleProposal, type PackRuleQuote } from '../rule-types';
+import { MAX_CITED, sentences, type PackRule, type PackRuleEvidence, type PackRulePage, type PackRuleProposal, type PackRuleQuote } from '../rule-types';
+import { ownershipRegimes, regimeFor, regimeWords, STRUCTURE_ITEM, STRUCTURE_REGIME, STRUCTURE_RULES, structureItems, type StructureItem } from '../structure';
 import {
   ageingByYear,
   billingRows,
@@ -20,6 +21,7 @@ import {
   LAW_PARTNER,
   LAW_TRUST_RECONCILIATION,
   offices,
+  onSharedRegister,
   panelRates,
   partners,
   PRACTICE_KIND_LABELS,
@@ -51,15 +53,73 @@ export function citeByYear(years: readonly { readonly evidenceIds: readonly stri
 
 // ---- 1. The two-entity structure ----
 
+/**
+ * One structure pattern (T-210c, ADR 0082): the structure register (`STRUCTURE_REGISTER`) read against counsel's
+ * ownership regime register (`STRUCTURE_OWNERSHIP_REGIME`) by the shared rules `structure-across-the-line`,
+ * `structure-fee-basis` and `structure-evidence-gaps`, listed by reference. What the law pack adds is the record below
+ * (each side's kinds with their headcounts and annual amounts, the offices and their lawyers) and the MSA's term. A pact
+ * that imported the law pack's own two-entity map before then keeps the legacy reads until the register is imported.
+ */
+const sideWords = (items: readonly StructureItem[]) => {
+  const kinds = new Map<string, StructureItem[]>();
+  for (const item of items) kinds.set(item.kind, [...(kinds.get(item.kind) ?? []), item]);
+  return (
+    [...kinds.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([kind, rows]) => {
+        const people = rows.filter((row) => row.headcount).reduce((total, row) => total.plus(row.headcount ?? 0), new D(0));
+        const amount = rows.filter((row) => row.annualAmount).reduce((total, row) => total.plus(row.annualAmount ?? 0), new D(0));
+        const extra = [people.gt(0) ? `${people.toFixed(0)} people` : '', amount.gt(0) ? `${grouped(amount)} a year` : ''].filter(Boolean);
+        return `${kind.replaceAll('_', ' ')} (${rows.length}${extra.length ? `; ${extra.join(', ')}` : ''})`;
+      })
+      .join(', ') || 'nothing imported'
+  );
+};
+
+function sharedStructureRecord(evidence: readonly PackRuleEvidence[]): PackRuleProposal[] {
+  const items = structureItems(evidence);
+  const regimes = ownershipRegimes(evidence);
+  const register = offices(evidence);
+  const states = [...new Set([...items.map((item) => item.state), ...register.map((office) => office.state)].filter(Boolean).map((state) => state.toUpperCase()))].sort();
+  const regimeOfState = (state: string) => {
+    const regime = regimeFor(regimes, state);
+    if (!regime) return `${state}: no regime on file`;
+    return `${state}: lay ownership ${(regime.layOwnership ?? 'not stated').toLowerCase()}, fee splitting ${(regime.feeSplitting ?? 'not stated').toLowerCase()} (${regimeWords(regime)})`;
+  };
+  const unread = items.filter((item) => item.heldBy === null);
+  const cited = [...regimes.values()].map((regime) => regime.id);
+  return [
+    {
+      key: `register:${items.length}:${states.map((state) => `${state}-${regimeFor(regimes, state)?.layOwnership ?? 'NONE'}`).join(',')}`,
+      domain: 'LEGAL',
+      title: 'Two-entity structure: what sits with the MSO and what with the practice',
+      description:
+        `From the structure register. The management services organization (MSO) holds: ${sideWords(items.filter((item) => item.heldBy === 'MANAGEMENT'))}. ` +
+        `The lawyer-owned practice holds: ${sideWords(items.filter((item) => item.heldBy === 'LICENSED'))}. ` +
+        (unread.length ? `${unread.length} row${unread.length === 1 ? '' : 's'} name neither side and are not read: ${unread.map((item) => item.ref).join(', ')}. ` : '') +
+        (register.length ? `Offices: ${register.map((office) => `${office.office} (${office.state}, ${office.lawyers.toFixed(0)} lawyers)`).join('; ')}. ` : '') +
+        `Each state's ownership regime as counsel's register states it — ${states.map(regimeOfState).join('; ')}. ` +
+        'Pactlab records where each item sits and what counsel says each state requires; whether the structure complies is for counsel.',
+      severity: 'INFO',
+      confidence: 'HIGH',
+      direction: 0,
+      directionRationale: 'A record of the structure for counsel and the reviewer; items and fees across the line are drafted on their own.',
+      evidenceIds: [...cited, ...register.map((office) => office.row.id), ...items.map((item) => item.id)].slice(0, MAX_CITED),
+    },
+  ];
+}
+
 /** The structure as imported: what sits on each side of the MSO line, and the regime of every office's state. */
 export const LAW_STRUCTURE_RECORD: PackRule = {
   id: 'law-structure-record',
   version: '1',
-  evidenceTypes: [LAW_ENTITY_ITEM, LAW_OFFICE],
+  evidenceTypes: [LAW_ENTITY_ITEM, LAW_OFFICE, STRUCTURE_ITEM, STRUCTURE_REGIME],
   detect: ({ evidence }) => {
+    if (onSharedRegister(evidence)) return sharedStructureRecord(evidence);
+    // Legacy (T-210c): a pact on the law pack's own two-entity map, read as it was until the register is imported.
     const items = entityItems(evidence);
     const register = offices(evidence);
-    if (items.length === 0 && register.length === 0) return [];
+    if (items.length === 0) return [];
     const side = (entity: 'MSO' | 'PC') => {
       const kinds = new Map<string, number>();
       for (const item of items.filter((entry) => entry.entity === entity)) kinds.set(item.kind, (kinds.get(item.kind) ?? 0) + 1);
@@ -86,13 +146,17 @@ export const LAW_STRUCTURE_RECORD: PackRule = {
   },
 };
 
-/** A practice item — legal fees, lawyers, client trust money, client files — on the MSO's side where an office is under the standard prohibition. */
+/**
+ * Legacy (T-210c): a practice item — legal fees, lawyers, client trust money, client files — on the MSO's side where an
+ * office is under the standard prohibition, read from the law pack's own map. On the structure register,
+ * `structure-across-the-line` drafts this against counsel's regime instead, and this rule drafts nothing.
+ */
 export const LAW_STRUCTURE_LEAKAGE: PackRule = {
   id: 'law-structure-leakage',
   version: '1',
-  evidenceTypes: [LAW_ENTITY_ITEM, LAW_OFFICE],
+  evidenceTypes: [LAW_ENTITY_ITEM, LAW_OFFICE, STRUCTURE_ITEM],
   detect: ({ evidence }) =>
-    structureLeaks(evidence).map((leak): PackRuleProposal => {
+    (onSharedRegister(evidence) ? [] : structureLeaks(evidence)).map((leak): PackRuleProposal => {
       const where = leak.unknownOffice
         ? `${leak.item.office}, an office not on the office register (read as the standard prohibition until the register names its state)`
         : leak.offices.map((office) => `${office.office} (${office.state})`).join(', ');
@@ -118,24 +182,30 @@ const MSA_HEADING = /management services agreement/i;
 const FEE_ON_FEES = /\b(?:management|service)s? fee\b[^.]*?\b(\d+(?:\.\d+)?)\s*(?:%|per ?cent)[^.]*?\b(legal fees|fees (?:billed|collected|received)|collections|collected fees|gross revenue|revenue|receipts)\b/i;
 const TERMINATION = /\bterminat\w*\b[^.]*\b(?:without cause|for convenience|at any time)\b[^.]*?\b(\d+)\s*days\b|\b(\d+)\s*days\b[^.]*\bterminat\w*\b[^.]*\b(?:without cause|for convenience)\b/i;
 
-/** The management services agreement: a fee set as a share of legal fees, and the practice able to end it on short notice. */
+/**
+ * The management services agreement: the practice able to end it on short notice; and, for a pact still on the law
+ * pack's own map (legacy, T-210c), a fee set as a share of legal fees. On the structure register the fee basis is the
+ * register's, read against counsel's regime by `structure-fee-basis`, so one defect drafts once.
+ */
 export const LAW_MSA_TERMS: PackRule = {
   id: 'law-msa-terms',
   version: '1',
-  evidenceTypes: [LAW_ENTITY_ITEM, LAW_OFFICE],
+  evidenceTypes: [LAW_ENTITY_ITEM, LAW_OFFICE, STRUCTURE_ITEM],
   readsDocuments: true,
   detect: ({ evidence, pages }) => {
     const msa = new Set(pages.filter((page) => page.pageNumber === 1 && MSA_HEADING.test(page.text.split('\n').find((line) => line.trim()) ?? '')).map((page) => page.documentId));
     const msaPages = pages.filter((page) => msa.has(page.documentId));
     if (msaPages.length === 0) return [];
+    const shared = onSharedRegister(evidence);
     const register = offices(evidence);
     const standard = register.filter((office) => office.regime === 'STANDARD');
-    const feeItems = entityItems(evidence).filter((item) => item.kind === 'management_fee');
+    const feeItems = shared ? [] : entityItems(evidence).filter((item) => item.kind === 'management_fee');
+    const agreements = structureItems(evidence).filter((item) => item.kind === 'services_agreement').map((item) => item.id);
     const out: PackRuleProposal[] = [];
     for (const page of msaPages) {
       for (const sentence of sentences(page.text)) {
         const fee = FEE_ON_FEES.exec(sentence);
-        if (fee && (standard.length > 0 || register.length === 0)) {
+        if (fee && !shared && (standard.length > 0 || register.length === 0)) {
           out.push({
             key: `fee:${page.documentId}`,
             domain: 'LEGAL',
@@ -167,7 +237,7 @@ export const LAW_MSA_TERMS: PackRule = {
             confidence: 'HIGH',
             direction: -1,
             directionRationale: 'A longer term and for-cause termination as a closing condition, or a haircut to the earnings the MSO can count on.',
-            evidenceIds: feeItems.map((item) => item.row.id),
+            evidenceIds: shared ? agreements.slice(0, MAX_CITED) : feeItems.map((item) => item.row.id),
             quotes: [quoteOf(page, sentence)],
           });
         }
@@ -649,6 +719,7 @@ export const [LAW_PNL_TREND, LAW_PNL_MARGIN_DRIFT, LAW_PNL_EXPENSE_OUTPACING] = 
 
 export const LAW_RULES: readonly PackRule[] = [
   LAW_STRUCTURE_RECORD,
+  ...STRUCTURE_RULES,
   LAW_STRUCTURE_LEAKAGE,
   LAW_MSA_TERMS,
   LAW_REALIZATION_TREND,

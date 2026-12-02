@@ -1445,7 +1445,7 @@ export const STRUCTURE_REGISTER: TargetDefinition = {
   target: 'STRUCTURE_REGISTER',
   label: 'Structure register (management and licensed entities)',
   fileName: 'structure-register.csv',
-  people: 'NONE',
+  people: 'AGGREGATE',
   refusesPeopleColumns: true,
   evidenceType: 'structure.item',
   recordIdField: 'item_ref',
@@ -1453,11 +1453,13 @@ export const STRUCTURE_REGISTER: TargetDefinition = {
   fields: [
     { name: 'item_ref', label: 'Item reference', kind: 'text', required: true, hint: 'The register’s own reference such as S-014.' },
     { name: 'item', label: 'Item', kind: 'text', required: true, hint: 'What it is, e.g. "Patient records", "Lease, 12 Harbour Street", "Dental services agreement".' },
-    { name: 'kind', label: 'Kind', kind: 'code', required: true, hint: 'asset, contract, lease, payer_contract, clinical_staff, non_clinical_staff, patient_records, clinical_decisions, economics, ownership or services_agreement.' },
+    { name: 'kind', label: 'Kind', kind: 'code', required: true, hint: 'asset, contract, lease, payer_contract, clinical_staff, non_clinical_staff, patient_records, clinical_decisions, economics, ownership or services_agreement; for a law firm also legal_fees, lawyer_staff, nonlawyer_staff, client_trust_account, client_files or technology.' },
     { name: 'held_by', label: 'Held by', kind: 'code', required: true, hint: 'management (the buyer-owned services company, a DSO or MSO) or licensed (the practice owned by licensed professionals).' },
     { name: 'state', label: 'State', kind: 'text', required: true, hint: 'The state it sits in, as the ownership regime register names it.' },
     { name: 'fee_basis', label: 'Fee basis', kind: 'code', required: false, hint: 'For the services agreement: fixed, cost_plus, percent_of_collections or percent_of_profit.' },
     { name: 'term_ends_on', label: 'Term ends', kind: 'date', required: false, hint: 'For an agreement: when its term ends.' },
+    { name: 'annual_amount', label: 'Annual amount', kind: 'money', required: false, hint: `Revenue or cost a year, where the item has one. ${IN_BASE_CURRENCY}` },
+    { name: 'headcount', label: 'Headcount', kind: 'decimal', required: false, hint: 'For a staff group: how many (a count, never names).' },
     { name: 'notes', label: 'Notes', kind: 'text', required: false, hint: 'Where it is recorded, e.g. "Services agreement §4.2".' },
   ],
 };
@@ -1904,8 +1906,8 @@ export const REMEDY_PACKAGE: TargetDefinition = {
 };
 
 /**
- * Law firm (T-209): the firm's offices and the state each is in. The ownership regime is read from the state
- * (standard prohibition, Arizona's alternative business structures, Utah's regulatory sandbox); lawyers are a count.
+ * Law firm (T-209): the firm's offices, the state each is in and its lawyers (a count). Each state's ownership regime
+ * comes from counsel's ownership regime register (`STRUCTURE_OWNERSHIP_REGIME`, T-210c), never from the state code.
  */
 export const LAW_OFFICES: TargetDefinition = {
   target: 'LAW_OFFICES',
@@ -1925,7 +1927,10 @@ export const LAW_OFFICES: TargetDefinition = {
 };
 
 /**
- * Law firm (T-209): the two-entity map. In most states only lawyers may own a practice, so a platform deal runs
+ * Law firm (T-209), being retired (T-210c): the law pack now imports the shared `STRUCTURE_REGISTER`. Pacts that
+ * imported this map keep reading it until the structure register is imported; the target goes in a later contract step.
+ *
+ * The two-entity map. In most states only lawyers may own a practice, so a platform deal runs
  * through a management services organization (MSO) that owns everything except the practice, beside a
  * lawyer-owned professional entity (PC). One row per item — fee revenue, staff by role, contracts, assets, bank
  * accounts — and the entity it sits in. Staff are counts by role, never people.

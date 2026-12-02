@@ -2,7 +2,8 @@ import { parseRinseManifest, rinseManifestSchema } from '@pactlab/contracts';
 import { describe, expect, it } from 'vitest';
 import { FixtureDocumentSourceAdapter } from './adapters';
 import { matchRinsedFile, readRinsedArchive, readRinsedFolder, rinseDisposition, sourcePathOf } from './rinse';
-import { RINSED_FIXTURE_MANIFEST, RINSED_FIXTURE_ROOM } from './rinse-room';
+import { quickBooksFixtureMonthlyRevenue } from '../ledger/quickbooks.fixture';
+import { NORTHWIND_RINSED_MANIFEST, NORTHWIND_RINSED_ROOM, RINSED_FIXTURE_MANIFEST, RINSED_FIXTURE_ROOM } from './rinse-room';
 
 const rooms = { [RINSED_FIXTURE_ROOM.id]: RINSED_FIXTURE_ROOM, plain: { ...RINSED_FIXTURE_ROOM, id: 'plain', files: RINSED_FIXTURE_ROOM.files.slice(1) } };
 const adapter = new FixtureDocumentSourceAdapter('onedrive', rooms);
@@ -79,5 +80,39 @@ describe('a folder finished in Pactlab Rinse (T-178)', () => {
     if (wrapped.folder.status === 'READ') expect(wrapped.folder.manifestSha256).toMatch(/^[a-f0-9]{64}$/);
     expect(readRinsedArchive(entries.slice(1)).folder.status).toBe('NONE');
     expect(readRinsedArchive([{ path: 'pactlab-manifest.json', bytes: encode('{nope') }]).folder).toEqual({ status: 'INVALID', problem: 'NOT_JSON' });
+  });
+});
+
+describe('the Northwind folder finished in Pactlab Rinse (T-202b)', () => {
+  const northwind = new FixtureDocumentSourceAdapter('google-drive', { [NORTHWIND_RINSED_ROOM.id]: NORTHWIND_RINSED_ROOM });
+  const config = { folder: NORTHWIND_RINSED_ROOM.id };
+
+  it('is a ready software set: statements and a customer agreement rinsed, the debt schedule hand-sourced, the billing gap noted', () => {
+    expect(rinseManifestSchema.safeParse(NORTHWIND_RINSED_MANIFEST).success).toBe(true);
+    expect(NORTHWIND_RINSED_MANIFEST.set.pack).toBe('SOFTWARE_SAAS');
+    const state = (input: string) => NORTHWIND_RINSED_MANIFEST.gaps.find((gap) => gap.input === input)?.state;
+    expect([state('INCOME_STATEMENT'), state('BALANCE_SHEET'), state('CUSTOMER_CONTRACT')]).toEqual(['PRESENT', 'PRESENT', 'PRESENT']);
+    expect(state('LOAN_AGREEMENT')).toBe('HAND_SOURCED');
+    expect(state('BILLING_INVOICE_LINE')).toBe('NOTED');
+    expect(NORTHWIND_RINSED_MANIFEST.documents.every((document) => document.checks.every((item) => item.severity === 'INFO'))).toBe(true);
+  });
+
+  it('states the FY2025 revenue the synthetic QuickBooks company invoiced, so the rinsed copy and the pulled ledger agree', () => {
+    const cents = [...quickBooksFixtureMonthlyRevenue('northwind-clean')].filter(([month]) => month.startsWith('2025-')).reduce((sum, [, value]) => sum + value, 0);
+    const amount = `${String(Math.floor(cents / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${String(cents % 100).padStart(2, '0')}`;
+    const income = NORTHWIND_RINSED_ROOM.files.find((entry) => entry.folder === 'rinsed/Finance' && entry.name.startsWith('Income statement'));
+    expect(income?.text).toContain(`Total revenue: USD ${amount}`);
+  });
+
+  it('round-trips through the pact-side reader, every file matched by path and SHA-256', async () => {
+    const listing = await northwind.list(scope, config);
+    const folder = await readRinsedFolder(northwind, scope, config, listing);
+    expect(folder.status).toBe('READ');
+    if (folder.status !== 'READ') return;
+    expect(folder.manifest).toEqual(NORTHWIND_RINSED_MANIFEST);
+    for (const entry of listing.filter((item) => item !== folder.manifestFile)) {
+      const match = matchRinsedFile(folder, entry, await northwind.read(scope, config, entry));
+      expect(typeof match === 'object' && match !== null, sourcePathOf(entry)).toBe(true);
+    }
   });
 });

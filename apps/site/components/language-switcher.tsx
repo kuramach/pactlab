@@ -45,13 +45,13 @@ export function LanguageSwitcher({ locale, languages, label }: { locale: Locale;
     <details ref={ref} className="group relative [&_summary::-webkit-details-marker]:hidden">
       <summary
         aria-label={`${label}: ${LOCALE_NAMES[locale]}`}
-        className="flex cursor-pointer list-none items-center gap-1 whitespace-nowrap rounded-md px-2 py-2 text-sm font-semibold text-navy/75 hover:text-navy"
+        className="flex cursor-pointer list-none items-center gap-1 whitespace-nowrap rounded-md px-2 py-2 text-sm font-semibold text-foreground/75 hover:text-foreground"
       >
         <Globe aria-hidden className="h-4 w-4" />
         <span>{locale.toUpperCase()}</span>
         <ChevronDown aria-hidden className="h-4 w-4 transition-transform group-open:rotate-180" />
       </summary>
-      <ul aria-label={label} className="absolute right-0 top-full z-50 mt-2 flex w-44 flex-col rounded-xl border border-navy/10 bg-white p-2 shadow-xl">
+      <ul aria-label={label} className="absolute right-0 top-full z-50 mt-2 flex w-44 flex-col rounded-xl border border-foreground/10 bg-card p-2 shadow-xl">
         {languages.map((option) => (
           <li key={option}>
             {/* A full page load: each language has its own root layout and <html lang>. */}
