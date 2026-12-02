@@ -502,6 +502,8 @@ export const en = {
     industry: 'Industry',
     industryNone: 'Another industry, or not sure',
     note: 'Anything we should know (optional)',
+    /** Already in the note when the Pricing page's Firm and Enterprise card opens the form (T-215b). */
+    aboutFirmPricing: 'Firm or Enterprise pricing',
     submit: 'Book a demo',
     privacy: 'We keep only what you type here, use it to reply to you, and delete it after 12 months.',
     received: 'Thank you. We have your request and will reply by email to set a time.',

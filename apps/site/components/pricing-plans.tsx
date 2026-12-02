@@ -22,7 +22,7 @@ const MARKET_PARAM = 'market';
 
 /**
  * The Pricing page's plans and worked table (T-214 item 14, the review's pricing mock): a market switch over
- * three plans, one highlighted, and a table of what one deal costs in the chosen market, alone and on Team. Every figure is
+ * three plans (one deal, Team and Firm and Enterprise; T-215b), one highlighted, and a table of what one deal costs in the chosen market, alone and on Team. Every figure is
  * worked out at build time from the market's price book (lib/pricing-page.ts); the switch only chooses.
  * The chosen market is kept in the address (`?market=GB`), so a link opens it.
  */
@@ -55,11 +55,12 @@ export function PricingPlans({
   };
   const chosen = markets.find((entry) => entry.market === market) ?? markets[0];
   if (!chosen) return null;
-  // One deal shows the market's fixed fee; Team and Firm the market's commitment (T-215), all from its book.
+  // One deal shows the market's fixed fee, Team its commitment (T-215), and Firm and Enterprise only the floor
+  // of their discount (T-215b), all from the market's book.
   const figures = (plan: PlanCard): { price: string; note: string } => {
     if (plan.id === 'pact') return { price: chosen.fixed, note: plan.note };
-    if (plan.id === 'team') return { price: chosen.plans.team.discount, note: `every deal · ${chosen.plans.team.commitment}` };
-    if (plan.id === 'firm') return { price: chosen.plans.firm.discount, note: `every deal · ${chosen.plans.firm.commitment}` };
+    if (plan.id === 'team') return { price: chosen.team.discount, note: `every deal · ${chosen.team.commitment}` };
+    if (plan.id === 'firm') return { price: chosen.firmFrom, note: plan.note };
     return { price: plan.price, note: plan.note };
   };
 

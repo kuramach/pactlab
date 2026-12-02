@@ -521,6 +521,7 @@ export const ui: Catalog['ui'] = {
     industry: '業種',
     industryNone: 'その他の業種、またはわからない',
     note: 'ご連絡事項（任意）',
+    aboutFirmPricing: 'Firm・Enterpriseの料金について',
     submit: 'デモを予約',
     privacy: 'ここに入力された内容のみを保存し、ご返信のためだけに使用し、12か月後に削除します。',
     received: 'ありがとうございます。リクエストを受け付けました。日程調整のためメールでご返信します。',

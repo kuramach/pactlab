@@ -1,12 +1,15 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { quotePact } from '@pactlab/domain';
+import { formatAmount, quotePact } from '@pactlab/domain';
 import { describe, expect, it } from 'vitest';
 import { PLANS, PRICING } from './content';
+import { site } from './i18n/catalog';
+import { LOCALES } from './i18n/locales';
 import stored from './price-books.json';
 import { bookPlan, PRICE_BOOKS, seededPriceBooks, SSO_ADD_ON, US_BOOK, usd, VENTURE_PRICES } from './price-books';
-import { offerCatalogJsonLd } from './seo';
+import { MARKET_PRICING } from './pricing-page';
+import { llmsText, offerCatalogJsonLd } from './seo';
 import { siteSupportArticles } from './support-corpus';
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -94,17 +97,50 @@ describe('the site quotes the price book (T-214 item 5)', () => {
     }
   });
 
-  it('lists Team and Firm in the structured data once per market, at each book’s commitment in its currency (T-215)', () => {
+  it('lists One deal and Team in the structured data once per market, at each book’s figures in its currency, and nothing else (T-215, T-215b)', () => {
     const offers = offerCatalogJsonLd().itemListElement;
     for (const book of PRICE_BOOKS.books) {
-      for (const plan of ['TEAM', 'FIRM'] as const) {
-        const name = `${plan === 'TEAM' ? 'Team' : 'Firm'} (${book.market})`;
-        expect(offers.find((offer) => offer.name === name), name).toMatchObject({ price: bookPlan(book, plan).prepaidAmount, priceCurrency: book.currency, eligibleRegion: book.market });
-      }
+      expect(offers.find((offer) => offer.name === `One deal (${book.market})`), book.market).toMatchObject({ price: book.fixedFee, priceCurrency: book.currency });
+      expect(offers.find((offer) => offer.name === `Team (${book.market})`), book.market).toMatchObject({ price: bookPlan(book, 'TEAM').prepaidAmount, priceCurrency: book.currency, eligibleRegion: book.market });
     }
+    expect(offers.map((offer) => offer.name.replace(/ \(\w+\)$/, '')).filter((name, index, all) => all.indexOf(name) === index)).toEqual(['One deal', 'Team']);
     const help = siteSupportArticles().find((article) => article.id === 'pricing:team')?.text ?? '';
     expect(help).toContain('20% off');
     expect(help).toContain(usd(bookPlan(US_BOOK, 'TEAM').prepaidAmount));
+  });
+
+  it('publishes no Firm figure: not on a page, in the structured data, llms.txt or the help chat’s corpus, only “from” its discount (T-215b)', () => {
+    const published = [
+      JSON.stringify([PLANS, PRICING, MARKET_PRICING, offerCatalogJsonLd(), siteSupportArticles(), LOCALES.map((locale) => site(locale))]),
+      llmsText(),
+      readFileSync(join(REPO, 'packages/ai/src/support/site-corpus.generated.ts'), 'utf8'),
+      ...['app', 'components', 'lib', 'messages', 'views'].flatMap((dir) => sourceFiles(join(SITE, dir)).map((file) => readFileSync(file, 'utf8'))),
+    ].join('\n');
+    for (const book of PRICE_BOOKS.books) {
+      const firm = bookPlan(book, 'FIRM');
+      const prepaid = formatAmount(firm.prepaidAmount, book.currency, { display: 'symbol', fraction: 'trim' });
+      // The prepayment however it is written (¥15,750,000 · 15.750.000 € · "15750000") and the commitment's size.
+      const figures = [prepaid, prepaid.replace(/^[^\d]+|[^\d]+$/g, ''), `"${firm.prepaidAmount}"`, `${firm.includedPacts} deals`, `${firm.includedPacts}-deal`];
+      for (const figure of figures) expect(published.includes(figure), `${book.market}: ${figure}`).toBe(false);
+    }
+    expect(PLANS.find((plan) => plan.id === 'firm')?.price).toBe(`From ${bookPlan(US_BOOK, 'FIRM').fixedDiscountPct}% off`);
+  });
+
+  it('keeps the books out of the browser: no client component imports them, so no script carries a Firm figure (T-215b)', () => {
+    // A value import (not `import type`) from a 'use client' file, followed through the site's own modules.
+    const imports = (file: string) =>
+      [...readFileSync(file, 'utf8').matchAll(/^import (?!type )[^;]*? from '(\.[^']+)';/gm)].flatMap(([, spec]) =>
+        [`${spec}.ts`, `${spec}.tsx`, `${spec}/index.ts`, spec!].map((candidate) => resolve(dirname(file), candidate)).filter((path) => /\.(tsx?|json)$/.test(path) && statSync(path, { throwIfNoEntry: false })?.isFile()).slice(0, 1),
+      );
+    const reached = new Set<string>();
+    const visit = (file: string) => {
+      if (reached.has(file)) return;
+      reached.add(file);
+      imports(file).forEach(visit);
+    };
+    sourceFiles(SITE).filter((file) => /^['"]use client['"]/.test(readFileSync(file, 'utf8'))).forEach(visit);
+    const books = ['lib/price-books.ts', 'lib/price-books.json', 'lib/content.ts', 'lib/pricing-page.ts'];
+    expect([...reached].map((file) => relative(SITE, file)).filter((path) => books.includes(path))).toEqual([]);
   });
 
   it('shows the SSO add-on only at the figures the 2026-11-28 decision record sets', () => {
