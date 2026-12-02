@@ -17,7 +17,7 @@ export function Step({ n, title, children }: { n: number; title: string; childre
   return (
     <section className="flex flex-col gap-3" aria-labelledby={`step-${n}`}>
       <h3 id={`step-${n}`} className="flex items-center gap-2 text-sm font-semibold">
-        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-ink text-xs text-white">{n}</span> {title}
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo text-xs text-navy">{n}</span> {title}
       </h3>
       <div className="flex flex-col gap-3 pl-8 text-sm">{children}</div>
     </section>

@@ -62,7 +62,7 @@ export default async function TeamPage({
             {t.fill(c.unsent.lead, { email: unsent.email, problem: c.emailProblem[unsent.problem] })}
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <code className="break-all rounded bg-white px-2 py-1 text-xs">{unsent.link}</code>
+            <code className="break-all rounded bg-card px-2 py-1 text-xs">{unsent.link}</code>
             <CopyButton text={unsent.link} label={c.unsent.copy} />
           </div>
         </div>

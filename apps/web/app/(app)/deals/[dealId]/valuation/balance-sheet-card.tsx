@@ -87,7 +87,7 @@ export function BalanceSheetCard({ dealId, view, currency, t = EN }: { dealId: s
             </div>
             <ul className="flex flex-col gap-3">
               {view.items.map((item) => (
-                <li key={item.id} className="flex flex-col gap-2 rounded-2xl border border-navy/10 p-4 text-sm">
+                <li key={item.id} className="flex flex-col gap-2 rounded-2xl border border-foreground/10 p-4 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={item.kind === 'CASH' ? 'calculation' : item.kind === 'DEBT' ? 'danger' : 'draft'}>{KIND_LABELS[item.kind]}</Badge>
                     <span className="font-bold">{item.label}</span>
@@ -160,7 +160,7 @@ export function BalanceSheetCard({ dealId, view, currency, t = EN }: { dealId: s
                 />
               </p>
             ) : null}
-            <details className="rounded-2xl border border-dashed border-navy/20 p-4">
+            <details className="rounded-2xl border border-dashed border-foreground/20 p-4">
               <summary className="cursor-pointer text-sm font-bold text-indigo-ink">{c.addByHand}</summary>
               <BalanceSheetItemForm
                 action={addBalanceSheetItem.bind(null, dealId)}

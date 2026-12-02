@@ -18,7 +18,7 @@ function Part({ title, note, sections, tone }: { title: string; note: string; se
   return (
     <section aria-label={title} className={`flex flex-col gap-3 rounded-lg border p-4 ${tone === 'strong' ? 'border-indigo/40 bg-indigo/5' : 'border-border'}`}>
       <div>
-        <h3 className="font-bold text-navy">{title}</h3>
+        <h3 className="font-bold text-foreground">{title}</h3>
         <p className="text-xs text-muted-foreground">{note}</p>
       </div>
       {sections.map((section) => (

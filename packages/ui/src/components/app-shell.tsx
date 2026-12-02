@@ -33,7 +33,7 @@ export function AppShell({
           {sidebar}
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 border-b border-navy/10 bg-white/95 backdrop-blur">{topbar}</header>
+          <header className="sticky top-0 z-20 border-b border-foreground/10 bg-card/95 backdrop-blur">{topbar}</header>
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-10">{children}</main>
         </div>
       </div>

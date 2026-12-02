@@ -2,6 +2,17 @@ import type { Localized } from '@pactlab/ui';
 import type { settings as source } from '../en/settings';
 
 export const settings: Localized<typeof source> = {
+  /** Settings → Appearance (T-213h): light or dark, or the device's setting. */
+  appearance: {
+    title: '表示',
+    description: 'ライトまたはダーク。ここで選ばない限り、Pactlab はこのデバイスの設定に従います。',
+    label: '表示',
+    options: { system: 'このデバイスと同じ', light: 'ライト', dark: 'ダーク' },
+    save: '表示を保存',
+    saved: '表示を保存しました。',
+    failed: '保存できませんでした。何も変更されていません。もう一度お試しください。',
+    onThisDevice: '選択はこのデバイスに保存されます。',
+  },
   language: {
     title: '言語',
     description: 'Pactlabの表示言語です。金額は各パクトの通貨のままで、表記だけが変わります。',

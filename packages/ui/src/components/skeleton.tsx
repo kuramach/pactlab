@@ -38,7 +38,7 @@ export function PageSkeleton({ label, shape = 'list', rows = 6 }: { label: strin
           <Skeleton className="h-96 w-full" />
         </div>
       ) : (
-        <div className="flex flex-col gap-2 rounded-2xl border border-navy/10 p-4">
+        <div className="flex flex-col gap-2 rounded-2xl border border-foreground/10 p-4">
           {shape === 'table' ? <Skeleton className="h-6 w-full" /> : <Skeleton className="h-8 w-80 max-w-full" />}
           {lines.map((line) => (
             <Skeleton key={line} className={cn('h-10', line % 3 === 2 ? 'w-4/5' : 'w-full')} />

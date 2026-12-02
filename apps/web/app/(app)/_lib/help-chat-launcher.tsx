@@ -34,7 +34,7 @@ export function HelpChatLauncher() {
         aria-controls="help-chat-panel"
         aria-label={labels.title}
         onClick={() => setOpen(!open)}
-        className="fixed bottom-4 right-[8.5rem] z-30 hidden h-11 sm:flex w-11 items-center justify-center rounded-full bg-white text-navy shadow-lg ring-1 ring-navy/20 hover:bg-white/90 focus:outline-none focus:ring-2 focus:ring-indigo"
+        className="fixed bottom-4 right-[8.5rem] z-30 hidden h-11 sm:flex w-11 items-center justify-center rounded-full bg-card text-foreground shadow-lg ring-1 ring-foreground/20 hover:bg-card/90 focus:outline-none focus:ring-2 focus:ring-indigo"
       >
         {/* On the right of the page, so the left-facing artwork looks into it (T-186). */}
         <ChatMark placement="right" className="h-8 w-8" />

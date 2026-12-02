@@ -183,7 +183,7 @@ export function Stat({
   accent?: Accent;
 }) {
   return (
-    <div className="flex items-start gap-4 rounded-2xl border border-navy/10 bg-card p-5 shadow-sm shadow-navy/5">
+    <div className="flex items-start gap-4 rounded-2xl border border-foreground/10 bg-card p-5 shadow-sm shadow-navy/5">
       {icon ? <IconTile accent={accent}>{icon}</IconTile> : null}
       <div className="flex min-w-0 flex-col gap-1">
         <span className={cn(TYPE_SCALE.label, 'text-slate-text')}>{label}</span>

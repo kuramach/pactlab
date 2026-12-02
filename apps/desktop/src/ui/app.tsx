@@ -41,10 +41,10 @@ export interface Platform {
 }
 
 const CURRENCIES = ['USD', 'GBP', 'EUR', 'JPY', 'INR', 'AUD', 'CAD'] as const;
-const field = 'mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-navy focus:outline-2 focus:outline-indigo';
+const field = 'mt-1 w-full rounded-xl border border-border bg-card px-3 py-2 text-foreground focus:outline-2 focus:outline-indigo';
 
 function Shell({ children }: { children: ReactNode }) {
-  return <div className="min-h-screen bg-cloud">{children}</div>;
+  return <div className="min-h-screen bg-cloud text-foreground">{children}</div>;
 }
 
 function Problem({ text }: { text: string | null }) {
@@ -57,7 +57,7 @@ function Problem({ text }: { text: string | null }) {
 
 function Labelled({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="mt-4 block text-sm font-medium text-navy">
+    <label className="mt-4 block text-sm font-medium text-foreground">
       {label}
       {children}
     </label>
@@ -79,18 +79,18 @@ export function SignInScreen({ invite, busy, error, codeSent, onSend, onVerify }
     onVerify(code);
   };
   return (
-    <main className="mx-auto max-w-lg px-10 py-16 font-sans text-navy">
+    <main className="mx-auto max-w-lg px-10 py-16 font-sans text-foreground">
       <header className="flex items-center gap-5">
         <FlaskMark state="launch" size={72} />
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Pactlab Rinse</h1>
-          <p className="text-slate-500">{RINSE_TAGLINE}</p>
+          <p className="text-muted-foreground">{RINSE_TAGLINE}</p>
         </div>
       </header>
       {codeSent ? (
-        <form onSubmit={verify} className="mt-10 rounded-3xl bg-white p-8 shadow-sm">
+        <form onSubmit={verify} className="mt-10 rounded-3xl bg-card p-8 shadow-sm">
           <h2 className="text-lg font-semibold">Enter the code we emailed you</h2>
-          <p className="mt-1 text-sm text-slate-500">It was sent to {form.email}. It works for 10 minutes.</p>
+          <p className="mt-1 text-sm text-muted-foreground">It was sent to {form.email}. It works for 10 minutes.</p>
           <Labelled label="Code">
             <input className={field} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))} required />
           </Labelled>
@@ -102,9 +102,9 @@ export function SignInScreen({ invite, busy, error, codeSent, onSend, onVerify }
           </div>
         </form>
       ) : (
-        <form onSubmit={send} className="mt-10 rounded-3xl bg-white p-8 shadow-sm">
+        <form onSubmit={send} className="mt-10 rounded-3xl bg-card p-8 shadow-sm">
           <h2 className="text-lg font-semibold">Sign in with your prep invite</h2>
-          <p className="mt-1 text-sm text-slate-500">The pact team sent you an invite. Your free account sees nothing of the pact; it only lets Pactlab accept the set you prepare.</p>
+          <p className="mt-1 text-sm text-muted-foreground">The pact team sent you an invite. Your free account sees nothing of the pact; it only lets Pactlab accept the set you prepare.</p>
           <Labelled label="Invite link">
             <input className={field} value={form.invite} onChange={set('invite')} placeholder="https://pactlab.ai/rinse?invite=…" required />
           </Labelled>
@@ -117,7 +117,7 @@ export function SignInScreen({ invite, busy, error, codeSent, onSend, onVerify }
           <Labelled label="Your company">
             <input className={field} autoComplete="organization" value={form.organization} onChange={set('organization')} maxLength={200} required />
           </Labelled>
-          <p className="mt-3 text-sm text-slate-500">Your name and company are stamped on the set and on anything you enter by hand.</p>
+          <p className="mt-3 text-sm text-muted-foreground">Your name and company are stamped on the set and on anything you enter by hand.</p>
           <Problem text={error} />
           <div className="mt-6">
             <Button type="submit" disabled={busy}>
@@ -157,13 +157,13 @@ export function SetUpScreen({
     onOpen({ ...form, bindingId: form.bindingId || null });
   };
   return (
-    <main className="mx-auto max-w-xl px-10 py-16 font-sans text-navy">
+    <main className="mx-auto max-w-xl px-10 py-16 font-sans text-foreground">
       <header className="flex items-center justify-between gap-5">
         <div className="flex items-center gap-5">
           <FlaskMark state="launch" size={64} />
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Open a folder to rinse</h1>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted-foreground">
               Signed in as {session.name} ({session.organization}), {session.email}
             </p>
           </div>
@@ -172,7 +172,7 @@ export function SetUpScreen({
           Sign out
         </Button>
       </header>
-      <form onSubmit={submit} className="mt-10 rounded-3xl bg-white p-8 shadow-sm">
+      <form onSubmit={submit} className="mt-10 rounded-3xl bg-card p-8 shadow-sm">
         <Labelled label="The pact this set is for">
           <select className={field} value={form.bindingId} onChange={set('bindingId')}>
             {session.bindings.map((binding) => (
@@ -185,14 +185,14 @@ export function SetUpScreen({
         </Labelled>
         {onConnectQuickBooks && form.bindingId ? (
           <div className="mt-4 rounded-2xl bg-cloud px-4 py-3 text-sm">
-            <p className="text-slate-600">Keep the books in QuickBooks Online? Connect them to this pact instead of exporting reports: Pactlab reads them read-only, straight from Intuit, so they rank as verified.</p>
+            <p className="text-muted-foreground">Keep the books in QuickBooks Online? Connect them to this pact instead of exporting reports: Pactlab reads them read-only, straight from Intuit, so they rank as verified.</p>
             <div className="mt-3">
               <Button type="button" variant="ghost" disabled={busy} onClick={() => onConnectQuickBooks(form.bindingId)}>
                 Connect QuickBooks
               </Button>
             </div>
             {quickBooksStarted ? (
-              <p role="status" className="mt-2 text-slate-600">
+              <p role="status" className="mt-2 text-muted-foreground">
                 Intuit&apos;s page is open in your browser. Approve access there; the browser says when it is connected.
               </p>
             ) : null}
@@ -217,7 +217,7 @@ export function SetUpScreen({
             ))}
           </select>
         </Labelled>
-        <p className="mt-4 text-sm text-slate-500">Rinse reads the folder on this machine. Originals are never changed; canonical copies are written beside them only when you finish.</p>
+        <p className="mt-4 text-sm text-muted-foreground">Rinse reads the folder on this machine. Originals are never changed; canonical copies are written beside them only when you finish.</p>
         <Problem text={error} />
         <div className="mt-6">
           <Button type="submit" disabled={busy}>
@@ -236,13 +236,13 @@ export function HandEntryPanel({ form, problems, busy, onSave, onCancel }: { for
   const change = (index: number, key: string, value: string) => setRows(rows.map((row, at) => (at === index ? { ...row, [key]: value } : row)));
   const problemFor = (row: number, key: string) => problems.find((problem) => problem.row === row + 1 && problem.field === key);
   return (
-    <section aria-labelledby="hand-entry" className="mx-auto mt-8 max-w-4xl rounded-3xl bg-white p-8 font-sans text-navy shadow-sm">
+    <section aria-labelledby="hand-entry" className="mx-auto mt-8 max-w-4xl rounded-3xl bg-card p-8 font-sans text-foreground shadow-sm">
       <h2 id="hand-entry" className="text-lg font-semibold">
         {spec.label}
       </h2>
-      <p className="mt-1 text-sm text-slate-500">Rinse makes a document of what you enter, stamped “Hand-sourced — entered by you” on every page. It arrives in the pact as your claim, never as documentary evidence.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Rinse makes a document of what you enter, stamped “Hand-sourced — entered by you” on every page. It arrives in the pact as your claim, never as documentary evidence.</p>
       {rows.map((row, index) => (
-        <fieldset key={index} className="mt-4 grid grid-cols-2 gap-x-4 border-t border-slate-100 pt-2">
+        <fieldset key={index} className="mt-4 grid grid-cols-2 gap-x-4 border-t border-border pt-2">
           <legend className="sr-only">Row {index + 1}</legend>
           {spec.fields.map((entry) => (
             <Labelled key={entry.key} label={`${entry.label}${entry.required ? '' : ' (optional)'}`}>
@@ -273,7 +273,7 @@ export function HandEntryPanel({ form, problems, busy, onSave, onCancel }: { for
 export function NotePanel({ label, busy, onSave, onCancel }: { label: string; busy: boolean; onSave: (note: string) => void; onCancel: () => void }) {
   const [note, setNote] = useState('');
   return (
-    <section aria-labelledby="gap-note" className="mx-auto mt-8 max-w-4xl rounded-3xl bg-white p-8 font-sans text-navy shadow-sm">
+    <section aria-labelledby="gap-note" className="mx-auto mt-8 max-w-4xl rounded-3xl bg-card p-8 font-sans text-foreground shadow-sm">
       <h2 id="gap-note" className="text-lg font-semibold">
         {label}: not applicable
       </h2>
@@ -346,7 +346,7 @@ export function App({ client, platform }: { client: SidecarClient; platform: Pla
       return next;
     });
 
-  if (!session) return <Shell>{error ? <Problem text={error} /> : <p className="p-10 text-slate-500">Starting Pactlab Rinse…</p>}</Shell>;
+  if (!session) return <Shell>{error ? <Problem text={error} /> : <p className="p-10 text-muted-foreground">Starting Pactlab Rinse…</p>}</Shell>;
 
   if (!session.signedIn)
     return (
@@ -462,7 +462,7 @@ export function App({ client, platform }: { client: SidecarClient; platform: Pla
             }),
         }}
       />
-      {cloudEntry && !cloudEntry.registered ? <p className="mx-auto max-w-4xl px-10 text-sm text-slate-500">{DESTINATION_LABELS[cloudEntry.provider]} is not registered for Pactlab Rinse yet. Write the set to a folder, then copy it to your drive.</p> : null}
+      {cloudEntry && !cloudEntry.registered ? <p className="mx-auto max-w-4xl px-10 text-sm text-muted-foreground">{DESTINATION_LABELS[cloudEntry.provider]} is not registered for Pactlab Rinse yet. Write the set to a folder, then copy it to your drive.</p> : null}
       {cloudEntry?.failed ? <p className="mx-auto max-w-4xl px-10 text-sm text-rose-800">The {DESTINATION_LABELS[cloudEntry.provider]} sign-in did not complete. Try again.</p> : null}
       <div className="mx-auto max-w-4xl px-10">
         <Problem text={error} />

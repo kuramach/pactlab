@@ -2,6 +2,17 @@ import type { Localized } from '@pactlab/ui';
 import type { settings as source } from '../en/settings';
 
 export const settings: Localized<typeof source> = {
+  /** Settings → Appearance (T-213h): light or dark, or the device's setting. */
+  appearance: {
+    title: 'Apparence',
+    description: 'Clair ou sombre. Pactlab suit le réglage de cet appareil, sauf si vous en choisissez un ici.',
+    label: 'Apparence',
+    options: { system: 'Comme cet appareil', light: 'Clair', dark: 'Sombre' },
+    save: 'Enregistrer l’apparence',
+    saved: 'Apparence enregistrée.',
+    failed: 'L’enregistrement a échoué. Rien n’a été modifié ; réessayez.',
+    onThisDevice: 'Votre choix est conservé sur cet appareil.',
+  },
   language: {
     title: 'Langue',
     description: 'La langue dans laquelle Pactlab s’affiche. Les montants restent dans la devise propre à chaque pacte ; seule leur écriture change.',

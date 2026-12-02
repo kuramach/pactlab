@@ -99,7 +99,7 @@ export function ForecastLineEditor({
             </g>
           ))}
           <line x1={PAD.left} x2={WIDTH - PAD.right} y1={y(Number(neutral))} y2={y(Number(neutral))} className="stroke-muted-foreground" strokeWidth={1} strokeDasharray="2 4" />
-          {published ? <path d={path(published.map(Number))} fill="none" className="stroke-navy/50" strokeWidth={2} strokeDasharray="6 4" /> : null}
+          {published ? <path d={path(published.map(Number))} fill="none" className="stroke-foreground/50" strokeWidth={2} strokeDasharray="6 4" /> : null}
           {ai ? <path d={path(ai.map(Number))} fill="none" className="stroke-indigo" strokeWidth={2} strokeDasharray="3 3" /> : null}
           <path d={path(values)} fill="none" className="stroke-teal" strokeWidth={3} />
           {years.map((year, index) => (
@@ -124,7 +124,7 @@ export function ForecastLineEditor({
                 aria-valuemin={range.min}
                 aria-valuemax={range.max}
                 aria-valuenow={value}
-                className="cursor-ns-resize fill-white stroke-teal outline-none focus:stroke-navy"
+                className="cursor-ns-resize fill-white stroke-teal outline-none focus:stroke-foreground"
                 strokeWidth={3}
                 onPointerDown={(event) => {
                   event.currentTarget.setPointerCapture(event.pointerId);
@@ -149,7 +149,7 @@ export function ForecastLineEditor({
         </span>
         {published ? (
           <span className="flex items-center gap-1.5">
-            <span className="inline-block w-5 border-t-2 border-dashed border-navy/50" /> {copy.published}
+            <span className="inline-block w-5 border-t-2 border-dashed border-foreground/50" /> {copy.published}
           </span>
         ) : null}
         {ai ? (

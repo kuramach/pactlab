@@ -1,6 +1,6 @@
 import type { ClaimView } from '@pactlab/contracts';
 import { FINDING_DOMAINS, FINDING_STATUSES, PACKS, type Finding, type SourceWithdrawnFlag } from '@pactlab/domain';
-import { Badge, Button, buttonVariants, Card, CardContent, CardHeader, CardTitle, EmptyState, Glossed, IconTile, Notice } from '@pactlab/ui';
+import { Badge, Button, buttonVariants, Card, CardContent, CardHeader, CardTitle, EmptyState, Fade, Glossed, IconTile, Notice } from '@pactlab/ui';
 import {
   AlertOctagon,
   Boxes,
@@ -149,7 +149,7 @@ export default async function FindingsPage({
       </div>
 
       {dealId && pack && pack.findingRules.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-navy/10 p-4 text-sm">
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-foreground/10 p-4 text-sm">
           <form action={runIndustryChecks.bind(null, dealId)}>
             <Button type="submit" size="sm">{t.fill(list.runChecks, { pack: packName })}</Button>
           </form>
@@ -358,9 +358,9 @@ export default async function FindingsPage({
                           </td>
                           <td className="px-4 py-2">{words.severities[finding.severity]}</td>
                           <td className="px-4 py-2">
-                            <Badge variant={statusVariant(finding.status)}>
-                              {words.statuses[finding.status]}
-                            </Badge>{' '}
+                            <Fade as="span" key={finding.status}>
+                              <Badge variant={statusVariant(finding.status)}>{words.statuses[finding.status]}</Badge>
+                            </Fade>{' '}
                             {needsPricing(finding) ? (
                               <Badge variant="danger" title={list.needsPricingTitle}>
                                 {list.filters.needsPricing}

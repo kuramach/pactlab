@@ -160,7 +160,7 @@ export default async function ProposedTermsPage({ params, searchParams }: { para
                           <div className="flex flex-wrap gap-3">
                             {(['ACCEPT', 'REJECT', 'COUNTER'] as const).map((decision) => (
                               <label key={decision} className="flex items-center gap-1.5">
-                                <input type="radio" name={`decision-${term.ordinal}`} value={decision} className="h-4 w-4 accent-navy" />
+                                <input type="radio" name={`decision-${term.ordinal}`} value={decision} className="h-4 w-4 accent-foreground" />
                                 {decision === 'ACCEPT' ? c.proposed.accept : decision === 'REJECT' ? c.proposed.reject : c.proposed.counter}
                               </label>
                             ))}

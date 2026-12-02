@@ -71,7 +71,7 @@ export function NegotiationAnchors({ dealId, view, returnTo, t = EN }: { dealId:
 
             <ul className="flex flex-col gap-3">
               {view.items.map((item) => (
-                <li key={item.id} className="flex flex-col gap-2 rounded-2xl border border-navy/10 p-4 text-sm">
+                <li key={item.id} className="flex flex-col gap-2 rounded-2xl border border-foreground/10 p-4 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
                     {item.id === view.strongestId ? <Star aria-label={c.strongest} className="h-4 w-4 fill-teal text-teal" /> : null}
                     <span className="font-bold">{item.comparable.name}</span>

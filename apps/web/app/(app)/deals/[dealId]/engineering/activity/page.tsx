@@ -107,9 +107,9 @@ export default async function EngineeringActivityPage({ params, searchParams }: 
             </Link>
           </nav>
         </div>
-        <nav aria-label={c.kindAria} className="inline-flex w-fit rounded-lg border border-navy/10 bg-mist p-1 text-sm font-semibold">
+        <nav aria-label={c.kindAria} className="inline-flex w-fit rounded-lg border border-foreground/10 bg-mist p-1 text-sm font-semibold">
           {(['code', 'delivery'] as const).map((entry) => (
-            <Link key={entry} href={activityHref(dealId, entry, month)} aria-current={entry === kind ? 'page' : undefined} className={`rounded-md px-3 py-1 ${entry === kind ? 'bg-white shadow-sm' : 'text-slate-text'}`}>
+            <Link key={entry} href={activityHref(dealId, entry, month)} aria-current={entry === kind ? 'page' : undefined} className={`rounded-md px-3 py-1 ${entry === kind ? 'bg-card shadow-sm' : 'text-slate-text'}`}>
               {entry === 'code' ? c.codeTab : c.deliveryTab}
             </Link>
           ))}

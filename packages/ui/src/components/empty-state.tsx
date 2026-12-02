@@ -9,7 +9,7 @@ export function Mark({ children, className }: { children: ReactNode; className?:
       aria-hidden="true"
       data-mark=""
       className={cn(
-        'inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-navy to-indigo-ink text-white shadow-md shadow-navy/20 ring-1 ring-inset ring-white/15 [&_svg]:h-6 [&_svg]:w-6',
+        'inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-navy to-indigo-ink text-white dark:to-indigo shadow-md shadow-navy/20 ring-1 ring-inset ring-white/15 [&_svg]:h-6 [&_svg]:w-6',
         className,
       )}
     >
@@ -22,7 +22,7 @@ export function Mark({ children, className }: { children: ReactNode; className?:
 export function EmptyFlask({ className }: { className?: string }) {
   return (
     <svg aria-hidden="true" data-empty-flask="" viewBox="-4 -4 68 90" className={cn('h-20 w-16 shrink-0', className)} fill="none" strokeWidth="3" strokeLinejoin="round">
-      <path d="M18 0h24M24 0v26L4 66a8 8 0 0 0 7 12h38a8 8 0 0 0 7-12L36 26V0" className="stroke-navy" />
+      <path d="M18 0h24M24 0v26L4 66a8 8 0 0 0 7 12h38a8 8 0 0 0 7-12L36 26V0" className="stroke-foreground" />
       <path d="M12 58h36" className="stroke-indigo" strokeDasharray="4 4" />
     </svg>
   );

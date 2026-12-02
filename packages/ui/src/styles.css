@@ -77,6 +77,19 @@
     }
   }
 
+  /*
+   * Subtle motion (T-213h, review item 27): a 150 ms fade when a pact's section changes and when a finding's status
+   * changes (`Fade`, components/motion.tsx). Reduced motion stops it with every other animation (below).
+   */
+  @keyframes pactlab-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  .pactlab-fade {
+    animation: pactlab-fade 150ms ease-out;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-ring);
     outline-offset: 2px;
@@ -88,6 +101,147 @@
     *::after {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/*
+ * Dark mode (T-213h, review item 28, mock A6): the same tokens on navy. Pactlab follows the device's setting unless
+ * the person chose Light or Dark (Settings → You → Appearance), which sets `data-theme` on <html>. Every surface that
+ * draws through the tokens changes with it; navy stays a fill (the sidebar, the pact header) and the colour of text on
+ * an indigo fill, and `foreground` is the colour of text everywhere else. Contrast (WCAG 2.2 AA) on the card #0e1733:
+ * foreground 16:1, muted text 7.9:1, indigo-ink text 8.0:1, brand indigo 4.8:1, destructive 6.1:1.
+ */
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *) {
+      @slot;
+    }
+  }
+}
+
+@layer base {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-background: #050b1c;
+    --color-foreground: #f2f4fb;
+    --color-card: #0e1733;
+    --color-card-foreground: #f2f4fb;
+    --color-muted: #121c3d;
+    --color-muted-foreground: #a5adc7;
+    --color-border: #1f2a4d;
+    --color-secondary: #121c3d;
+    --color-secondary-foreground: #9fa8ff;
+    --color-destructive: #f87171;
+    --color-destructive-foreground: #081127;
+    --color-mist: #121c3d;
+    --color-cloud: #050b1c;
+    --color-slate-text: #a5adc7;
+    --color-indigo-ink: #9fa8ff;
+    --color-ring: #9fa8ff;
+    /* Tailwind's tints, flipped: the pale fills become deep ones and the deep text colours pale. */
+    --color-amber-50: #2a1d05;
+    --color-amber-100: #3a2807;
+    --color-amber-200: #5c400d;
+    --color-amber-300: #7a5512;
+    --color-amber-700: #fcd34d;
+    --color-amber-800: #fde68a;
+    --color-amber-900: #fef3c7;
+    --color-amber-950: #fffbeb;
+    --color-emerald-50: #052e22;
+    --color-emerald-100: #064e3b;
+    --color-emerald-200: #0b5d45;
+    --color-emerald-700: #6ee7b7;
+    --color-emerald-800: #a7f3d0;
+    --color-emerald-900: #d1fae5;
+    --color-emerald-950: #ecfdf5;
+    --color-red-50: #2d0a0a;
+    --color-red-100: #450a0a;
+    --color-red-200: #6b1a1a;
+    --color-red-300: #8b2525;
+    --color-red-700: #fca5a5;
+    --color-red-800: #fecaca;
+    --color-red-900: #fee2e2;
+    --color-red-950: #fef2f2;
+    --color-sky-50: #06233a;
+    --color-sky-100: #0c3a5c;
+    --color-sky-200: #12507d;
+    --color-sky-800: #bae6fd;
+    --color-sky-900: #e0f2fe;
+    --color-violet-50: #1e1440;
+    --color-violet-200: #3b2a7a;
+    --color-violet-800: #ddd6fe;
+    --color-indigo-100: #1e2559;
+    --color-indigo-900: #e0e7ff;
+    --color-slate-300: #3a4566;
+    --color-rose-50: #2d0a14;
+    --color-rose-700: #fda4af;
+    --color-rose-800: #fecdd3;
+    --color-teal-50: #042f2c;
+    --color-teal-900: #ccfbf1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      color-scheme: dark;
+      --color-background: #050b1c;
+      --color-foreground: #f2f4fb;
+      --color-card: #0e1733;
+      --color-card-foreground: #f2f4fb;
+      --color-muted: #121c3d;
+      --color-muted-foreground: #a5adc7;
+      --color-border: #1f2a4d;
+      --color-secondary: #121c3d;
+      --color-secondary-foreground: #9fa8ff;
+      --color-destructive: #f87171;
+      --color-destructive-foreground: #081127;
+      --color-mist: #121c3d;
+      --color-cloud: #050b1c;
+      --color-slate-text: #a5adc7;
+      --color-indigo-ink: #9fa8ff;
+      --color-ring: #9fa8ff;
+      /* Tailwind's tints, flipped: the pale fills become deep ones and the deep text colours pale. */
+      --color-amber-50: #2a1d05;
+      --color-amber-100: #3a2807;
+      --color-amber-200: #5c400d;
+      --color-amber-300: #7a5512;
+      --color-amber-700: #fcd34d;
+      --color-amber-800: #fde68a;
+      --color-amber-900: #fef3c7;
+      --color-amber-950: #fffbeb;
+      --color-emerald-50: #052e22;
+      --color-emerald-100: #064e3b;
+      --color-emerald-200: #0b5d45;
+      --color-emerald-700: #6ee7b7;
+      --color-emerald-800: #a7f3d0;
+      --color-emerald-900: #d1fae5;
+      --color-emerald-950: #ecfdf5;
+      --color-red-50: #2d0a0a;
+      --color-red-100: #450a0a;
+      --color-red-200: #6b1a1a;
+      --color-red-300: #8b2525;
+      --color-red-700: #fca5a5;
+      --color-red-800: #fecaca;
+      --color-red-900: #fee2e2;
+      --color-red-950: #fef2f2;
+      --color-sky-50: #06233a;
+      --color-sky-100: #0c3a5c;
+      --color-sky-200: #12507d;
+      --color-sky-800: #bae6fd;
+      --color-sky-900: #e0f2fe;
+      --color-violet-50: #1e1440;
+      --color-violet-200: #3b2a7a;
+      --color-violet-800: #ddd6fe;
+      --color-indigo-100: #1e2559;
+      --color-indigo-900: #e0e7ff;
+      --color-slate-300: #3a4566;
+      --color-rose-50: #2d0a14;
+      --color-rose-700: #fda4af;
+      --color-rose-800: #fecdd3;
+      --color-teal-50: #042f2c;
+      --color-teal-900: #ccfbf1;
     }
   }
 }

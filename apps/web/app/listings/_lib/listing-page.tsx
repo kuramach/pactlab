@@ -79,7 +79,7 @@ export function ListingPage({ listing, imageHref, banner, children, c = EN.m.pub
   return (
     <main className="min-h-screen bg-muted/40">
       {banner}
-      <header className="border-b border-border bg-white px-4 py-4 sm:px-8">
+      <header className="border-b border-border bg-card px-4 py-4 sm:px-8">
         <Link href="/" aria-label={c.brand}>
           <PactlabLockup withTagline={false} />
         </Link>

@@ -317,11 +317,11 @@ export default async function FinancingPage({ params, searchParams }: { params: 
               </>
             )}
             <section aria-label={c.documents.title} className="flex flex-col gap-2">
-              <h3 className="text-sm font-bold text-navy">{c.documents.title}</h3>
+              <h3 className="text-sm font-bold text-foreground">{c.documents.title}</h3>
               <Documents dealId={dealId} plan={plan} side={side} canEdit={canEdit} t={t} />
             </section>
             <section aria-label={c.escrow.title} className="flex flex-col gap-2">
-              <h3 className="text-sm font-bold text-navy">{c.escrow.title}</h3>
+              <h3 className="text-sm font-bold text-foreground">{c.escrow.title}</h3>
               <Escrow dealId={dealId} plan={plan} side={side} canEdit={canEdit} currency={currency} t={t} />
             </section>
           </CardContent>

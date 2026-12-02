@@ -1,5 +1,16 @@
 /** Settings → Language (T-172). */
 export const settings = {
+  /** Settings → Appearance (T-213h): light or dark, or the device's setting. */
+  appearance: {
+    title: 'Appearance',
+    description: 'Light or dark. Pactlab follows this device’s setting unless you choose one here.',
+    label: 'Appearance',
+    options: { system: 'Same as this device', light: 'Light', dark: 'Dark' },
+    save: 'Save appearance',
+    saved: 'Appearance saved.',
+    failed: 'That could not be saved. Nothing was changed; try again.',
+    onThisDevice: 'Your choice is kept on this device.',
+  },
   language: {
     title: 'Language',
     description: 'The language Pactlab shows you. Amounts stay in each pact’s own currency; only how they are written changes.',

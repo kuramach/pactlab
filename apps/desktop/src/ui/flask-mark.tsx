@@ -44,8 +44,8 @@ export function FlaskMark({ state, size = 120 }: { state: FlaskState; size?: num
           <path d="M66 6 C72 -1 62 -7 68 -14" />
         </g>
       ) : null}
-      <path d="M52 20 V54 C42 60 31 67 31 80 a29 29 0 1 0 58 0 C89 67 78 60 68 54 V20" fill="none" stroke="#081127" strokeWidth="6.5" />
-      <rect x="43" y="9" width="34" height="11" rx="5.5" fill="#081127" />
+      <path d="M52 20 V54 C42 60 31 67 31 80 a29 29 0 1 0 58 0 C89 67 78 60 68 54 V20" fill="none" stroke="currentColor" strokeWidth="6.5" className="text-foreground" />
+      <rect x="43" y="9" width="34" height="11" rx="5.5" className="fill-foreground" />
       <g clipPath="url(#rinse-bulb)">
         <path className={moving ? 'rinse-liquid' : undefined} d="M27 77 Q40.5 68.5 54 76 T81 77 T95 77 L95 108 L27 108 Z" fill="url(#rinse-gradient)" />
       </g>

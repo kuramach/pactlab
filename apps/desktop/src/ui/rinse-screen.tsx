@@ -86,10 +86,10 @@ const GAP_LABELS: Readonly<Record<RinseGap['state'], string>> = {
 
 function Gap({ gap, actions }: { gap: RinseGap; actions: RinseScreenActions }) {
   return (
-    <li className="flex items-start justify-between gap-6 border-b border-slate-100 py-4">
+    <li className="flex items-start justify-between gap-6 border-b border-border py-4">
       <div>
-        <p className="font-medium text-navy">{gap.label}</p>
-        <p className="text-sm text-slate-500">
+        <p className="font-medium text-foreground">{gap.label}</p>
+        <p className="text-sm text-muted-foreground">
           {GAP_LABELS[gap.state]}
           {gap.need === 'OPTIONAL' ? ' · optional' : ''}
           {gap.note ? ` · ${gap.note}` : ''}
@@ -122,7 +122,7 @@ function Mismatches({ file }: { file: FileView }) {
     <table className="mt-3 w-full text-sm">
       <caption className="sr-only">Conversion mismatches in {file.path}</caption>
       <thead>
-        <tr className="text-left text-slate-500">
+        <tr className="text-left text-muted-foreground">
           <th scope="col">Figure</th>
           <th scope="col">Original</th>
           <th scope="col">Converted</th>
@@ -151,9 +151,9 @@ function ReviewItem({ file, actions }: { file: FileView; actions: RinseScreenAct
   const open = file.checks.filter((item) => item.severity !== 'INFO' && !item.resolution);
   if (file.excluded || open.length === 0) return null;
   return (
-    <li className="rounded-2xl border border-slate-200 p-5">
+    <li className="rounded-2xl border border-border p-5">
       <div className="flex items-center justify-between gap-4">
-        <p className="font-medium text-navy">{file.path}</p>
+        <p className="font-medium text-foreground">{file.path}</p>
         <div className="flex gap-2">
           {file.audit && file.audit.mismatches.length > 0 ? (
             <Button size="sm" onClick={() => actions.onRerun?.(file.id)}>
@@ -181,12 +181,12 @@ function ReviewItem({ file, actions }: { file: FileView; actions: RinseScreenAct
 export function RinseScreen({ name, view, running, destination = { kind: 'FOLDER', signedInAs: null }, actions = {} }: { name: string; view: View; running: boolean; destination?: DestinationChoice; actions?: RinseScreenActions }) {
   const state: FlaskState = running ? 'working' : view.readiness.ready ? 'clean' : 'launch';
   return (
-    <main className="mx-auto max-w-4xl px-10 py-12 font-sans text-navy">
+    <main className="mx-auto max-w-4xl px-10 py-12 font-sans text-foreground">
       <header className="flex items-center gap-6">
         <FlaskMark state={state} size={96} />
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Pactlab Rinse</h1>
-          <p className="text-slate-500">{RINSE_TAGLINE}</p>
+          <p className="text-muted-foreground">{RINSE_TAGLINE}</p>
         </div>
       </header>
 
@@ -230,7 +230,7 @@ export function RinseScreen({ name, view, running, destination = { kind: 'FOLDER
             <Gap key={gap.input} gap={gap} actions={actions} />
           ))}
         </ul>
-        <p className="mt-4 text-sm text-slate-500">
+        <p className="mt-4 text-sm text-muted-foreground">
           Hand-sourced entries close a gap, and arrive in the pact as your claims, labelled hand-sourced: never as documentary evidence.
         </p>
       </section>

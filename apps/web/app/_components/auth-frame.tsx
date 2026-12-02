@@ -19,7 +19,7 @@ function BrandMark({ brand, onDark, label }: { brand: AuthBrand; onDark: boolean
   return (
     <span className="flex flex-col gap-1">
       {brand.logoUrl ? (
-        <span className={brand.logoLight ? (onDark ? 'inline-flex w-fit' : 'inline-flex w-fit rounded-xl bg-navy px-3 py-2') : onDark ? 'inline-flex w-fit rounded-xl bg-white px-3 py-2' : 'inline-flex w-fit'}>
+        <span className={brand.logoLight ? (onDark ? 'inline-flex w-fit' : 'inline-flex w-fit rounded-xl bg-navy px-3 py-2') : onDark ? 'inline-flex w-fit rounded-xl bg-card px-3 py-2' : 'inline-flex w-fit'}>
           <img src={brand.logoUrl} alt={brand.name} className="h-10 w-auto max-w-[14rem] object-contain" />
         </span>
       ) : (
@@ -41,7 +41,7 @@ export async function AuthFrame({ children, brand }: { children: ReactNode; bran
   const c = (await getI18n()).m.auth.frame;
   const css = brand ? themeCss(brand.variables) : null;
   return (
-    <main className="grid min-h-screen bg-white lg:grid-cols-[1.05fr_1fr]">
+    <main className="grid min-h-screen bg-card lg:grid-cols-[1.05fr_1fr]">
       {css ? <style>{css}</style> : null}
       <section className="relative hidden overflow-hidden bg-navy p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[30rem] w-[30rem] rounded-full bg-indigo/25 blur-3xl" />

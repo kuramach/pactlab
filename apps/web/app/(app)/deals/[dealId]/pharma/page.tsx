@@ -395,7 +395,7 @@ function Section({ title, accent, children }: { title: string; accent: SectionAc
 
 function Figure({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col gap-1 rounded-xl border border-navy/10 p-3">
+    <div className="flex flex-col gap-1 rounded-xl border border-foreground/10 p-3">
       <dt className="text-xs font-bold uppercase tracking-wide text-slate-text">{label}</dt>
       <dd className="text-xl font-extrabold tracking-tight" data-numeric>
         {value}

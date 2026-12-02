@@ -309,7 +309,7 @@ function HistoryStartForm({ dealId, start, t }: { dealId: string; start: NonNull
   const c = t.m.finances.historyStart;
   const year = start.year ?? start.suggested?.year;
   return (
-    <form action={saveHistoryStart.bind(null, dealId)} className="mt-2 flex flex-wrap items-end gap-3 rounded-xl border border-navy/10 p-4 text-sm">
+    <form action={saveHistoryStart.bind(null, dealId)} className="mt-2 flex flex-wrap items-end gap-3 rounded-xl border border-foreground/10 p-4 text-sm">
       <label className="flex flex-col gap-1 font-medium">
         {c.question}
         <input name="year" type="number" inputMode="numeric" min={1800} max={new Date().getUTCFullYear()} defaultValue={year ?? ''} className="w-32 rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
@@ -353,7 +353,7 @@ function PackMetricsCard({ dealId, report, marketRents, canWrite, t }: { dealId:
         {report.metrics.length === 0 ? null : (
         <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {report.metrics.map((metric) => (
-            <div key={metric.key} className="flex flex-col gap-1 rounded-xl border border-navy/10 p-4">
+            <div key={metric.key} className="flex flex-col gap-1 rounded-xl border border-foreground/10 p-4">
               <dt className="text-xs font-bold uppercase tracking-wide text-slate-text">{metric.label}</dt>
               <dd className="text-2xl font-extrabold tracking-tight" data-numeric>
                 {shown(metric)}

@@ -25,3 +25,6 @@ export * from './components/side-nav';
 export * from './components/provider-button';
 export * from './section-accents';
 export * from './i18n';
+export * from './components/motion';
+export * from './components/chart-summary';
+export * from './theme';

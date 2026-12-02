@@ -173,7 +173,7 @@ export function MultipleContext({ dealId, benchmark, returnTo, t = EN }: { dealI
                 </thead>
                 <tbody>
                   {benchmark.drivers.map((driver) => (
-                    <tr key={driver.key} className="border-t border-navy/5">
+                    <tr key={driver.key} className="border-t border-foreground/5">
                       <td className="py-1.5 font-semibold">
                         <Glossed text={DRIVER_LABELS[driver.key]} />
                       </td>
@@ -202,7 +202,7 @@ export function MultipleContext({ dealId, benchmark, returnTo, t = EN }: { dealI
           </div>
         )}
 
-        <div className="flex flex-col gap-3 rounded-2xl border border-navy/10 p-4">
+        <div className="flex flex-col gap-3 rounded-2xl border border-foreground/10 p-4">
           <div className="flex flex-wrap items-center gap-2">
             <Gavel aria-hidden className="h-4 w-4 text-indigo-ink" />
             <span className="font-bold">{c.judgement}</span>

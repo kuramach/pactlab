@@ -13,8 +13,10 @@ import { PasskeysCard } from './passkeys-card';
 import { guideHidden, hideGuide, showGuide } from '../_lib/guide-actions';
 import { ConnectedAppsCard } from './connected-apps-card';
 import { oauthOrigins } from '../../../lib/oauth-metadata';
+import { AppearanceCard } from './appearance-card';
 import { LanguageCard } from './language-card';
 import { deviceLocale, getI18n } from '../../../lib/i18n/server';
+import { deviceAppearance } from '../../../lib/appearance';
 import type { I18n } from '../../../lib/i18n';
 import { FeatureRequestsCard } from './feature-requests-card';
 import { Row } from './_lib/row';
@@ -139,6 +141,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         chosen={session.locale ?? (await deviceLocale())}
         organization={organization && !session.guest ? { name: organization.name, defaultLocale: organization.defaultLocale ?? null, canEdit: organization.role === 'ORG_OWNER' || organization.role === 'ORG_ADMIN' } : null}
       />
+
+      <AppearanceCard t={t} outcome={typeof outcome === 'string' ? outcome : undefined} chosen={await deviceAppearance()} />
 
       <Card id="notifications">
         <CardHeader>

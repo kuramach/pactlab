@@ -23,7 +23,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <PactlabLockup tone="onDark" withTagline={false} />
           <span className="border-l border-white/20 pl-3 text-sm font-semibold uppercase tracking-wide text-white/80">{c.console}</span>
         </a>
-        <span className="rounded-full bg-amber-300 px-3 py-1 text-xs font-bold uppercase tracking-wide text-navy" aria-label={c.environment}>
+        <span className="rounded-full bg-amber-300 px-3 py-1 text-xs font-bold uppercase tracking-wide text-foreground" aria-label={c.environment}>
           {overview.data.environment} · {releaseLabel(release)}
         </span>
         <a href="/" className="text-sm underline">

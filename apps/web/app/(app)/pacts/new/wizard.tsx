@@ -40,7 +40,7 @@ function PersonaField({ values, set, personas, copy }: { values: Values; set: (k
             <PersonaCard
               option={option}
               selected={values['persona'] === option.persona}
-              control={<input type="radio" name="persona-choice" checked={values['persona'] === option.persona} onChange={() => set('persona', option.persona)} className="mt-1 h-4 w-4 accent-navy" aria-label={option.label} />}
+              control={<input type="radio" name="persona-choice" checked={values['persona'] === option.persona} onChange={() => set('persona', option.persona)} className="mt-1 h-4 w-4 accent-foreground" aria-label={option.label} />}
             />
           </label>
         ))}
@@ -298,7 +298,7 @@ function PartyFields({
           <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-border p-3">
             <input
               type="checkbox"
-              className="mt-1 h-4 w-4 accent-navy"
+              className="mt-1 h-4 w-4 accent-foreground"
               checked={(values['packModules'] ?? '').split(',').includes('AI_PLATFORM')}
               onChange={(event) => set('packModules', event.target.checked ? 'AI_PLATFORM' : '')}
             />
