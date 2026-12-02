@@ -3,9 +3,23 @@ export const appSettings = {
   page: {
     home: 'Home',
     title: 'Settings',
-    description: 'Your profile, your organization and its controls.',
+    description: 'Your profile, contact details, language, notifications and sign-in.',
     signInRequired: 'Sign in required',
     signInDescription: 'Sign in to manage your settings.',
+    nav: {
+      label: 'Settings pages',
+      you: 'You',
+      youHint: 'Profile, language, notifications, sign-in',
+      organization: 'Your organization',
+      organizationHint: 'Brand, signing, apps and controls',
+      billing: 'Billing',
+      billingHint: 'Plan and partner code',
+    },
+    organizationPage: {
+      title: 'Your organization',
+      description: 'How your organization appears, prices, signs and connects. Owners and administrators make the changes; everyone can see them.',
+    },
+    billingPage: { title: 'Billing', description: 'Your plan, the pacts you have left and how you pay. Stripe hosts every payment page.' },
     profile: { title: 'Profile', description: 'How you appear on reviews, approvals and the audit log.', name: 'Name', role: 'Role', owner: 'Owner', admin: 'Administrator', member: 'Member' },
     yourProfile: {
       title: 'Your profile',

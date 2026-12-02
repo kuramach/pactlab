@@ -71,12 +71,12 @@ export function siteSupportArticles(): SiteArticle[] {
       text: lines(industry.summary, industry.dealShape, industry.questions, features(industry.adds), industry.pack ? [`Evidence: ${industry.pack.evidence.join('; ')}`, `Findings: ${industry.pack.findings.join('; ')}`, `Valuation: ${industry.pack.valuation.join('; ')}`] : undefined),
     });
   }
-  add({ id: 'pricing:overview', kind: 'PRICING', title: PRICING.title, url: absolute('/pricing'), text: lines(PRICING.body, features(PRICING.notes)) });
+  add({ id: 'pricing:overview', kind: 'PRICING', title: PRICING.title, url: absolute('/pricing'), text: lines(PRICING.body, PRICING.questions.map((item) => `${item.q} ${item.a}`)) });
   for (const plan of PLANS) {
     add({
       id: `pricing:${slug(plan.id)}`,
       kind: 'PRICING',
-      title: `The ${plan.name} plan`,
+      title: plan.id === 'pact' ? `The ${plan.name} plan: one pact` : `The ${plan.name} plan`,
       url: absolute('/pricing'),
       text: lines(`${plan.name}: ${plan.audience}.`, plan.price ? `${plan.price} ${plan.cadence}.` : `Price: ${plan.cadence}.`, plan.alternatives.length ? `Also: ${plan.alternatives.join('; ')}.` : undefined, plan.includes),
     });

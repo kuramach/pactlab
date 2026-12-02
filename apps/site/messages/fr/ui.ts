@@ -417,16 +417,4 @@ export const ui: Catalog['ui'] = {
     emailInstead: 'Écrivez-nous plutôt par e-mail',
     tryInstead: 'Vous préférez regarder d’abord ? Ouvrez une opération d’exemple, sans inscription (en anglais).',
   },
-  pricingSso: {
-    title: 'Option SSO entreprise',
-    body: 'Tarifée par organisation, et non par transaction. Elle est distincte de la tarification par pact.',
-    setupLabel: 'mise en place unique, par organisation',
-    connectionLabel: 'par an, par connexion à un fournisseur d’identité',
-    points: [
-      'Un second fournisseur d’identité au sein du même cabinet compte comme une seconde connexion.',
-      'Le provisionnement SCIM est inclus.',
-      'Le SSO reste toujours facultatif : chaque formule fonctionne avec la connexion sans mot de passe et l’authentification multifacteur. Le SSO s’adresse aux cabinets dont la politique informatique l’exige.',
-    ],
-    cta: 'Nous contacter →',
-  },
 };

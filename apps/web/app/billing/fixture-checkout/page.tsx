@@ -28,7 +28,7 @@ export default async function FixtureCheckoutPage({ searchParams }: { searchPara
           <form action={payFixture.bind(null, session)}>
             <Button type="submit">{c.pay}</Button>
           </form>
-          <Link href="/settings#billing" className="rounded-md border border-border px-4 py-2 text-sm">
+          <Link href="/settings/billing" className="rounded-md border border-border px-4 py-2 text-sm">
             {c.cancel}
           </Link>
         </CardContent>

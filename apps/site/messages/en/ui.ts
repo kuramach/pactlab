@@ -423,18 +423,6 @@ export const en = {
     emailInstead: 'Email us instead',
     tryInstead: 'Prefer to look first? Open a sample deal, no sign-up.',
   },
-  pricingSso: {
-    title: 'Enterprise SSO add-on',
-    body: 'Priced per organization, not per deal. It is separate from per-pact pricing.',
-    setupLabel: 'one-time setup, per organization',
-    connectionLabel: 'per year, per identity-provider connection',
-    points: [
-      'A second identity provider at the same firm is a second connection.',
-      'SCIM provisioning is included.',
-      'SSO is always optional: every plan works with passwordless sign-in and MFA. SSO is there for firms whose IT policy requires it.',
-    ],
-    cta: 'Talk to us →',
-  },
 };
 
 export type Messages = typeof en;

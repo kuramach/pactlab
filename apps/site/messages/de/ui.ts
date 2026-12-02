@@ -417,16 +417,4 @@ export const ui: Catalog['ui'] = {
     emailInstead: 'Schreiben Sie uns stattdessen eine E-Mail',
     tryInstead: 'Lieber zuerst selbst ansehen? Öffnen Sie einen Beispiel-Deal, ohne Anmeldung (Englisch).',
   },
-  pricingSso: {
-    title: 'Enterprise-SSO-Zusatz',
-    body: 'Der Preis gilt pro Organisation, nicht pro Deal. Er ist unabhängig von der Preisgestaltung pro Pact.',
-    setupLabel: 'einmalige Einrichtung, pro Organisation',
-    connectionLabel: 'pro Jahr, pro Identity-Provider-Anbindung',
-    points: [
-      'Ein zweiter Identity-Provider im selben Unternehmen ist eine zweite Anbindung.',
-      'SCIM-Provisionierung ist enthalten.',
-      'SSO ist immer optional: Jeder Tarif funktioniert mit passwortloser Anmeldung und MFA. SSO gibt es für Unternehmen, deren IT-Richtlinie es verlangt.',
-    ],
-    cta: 'Kontakt →',
-  },
 };
