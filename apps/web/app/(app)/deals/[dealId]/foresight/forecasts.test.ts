@@ -12,6 +12,6 @@ describe('aiMissingReason', () => {
 
   it('says when it is still being prepared, or when Claude could not be reached', () => {
     expect(aiMissingReason(view({ status: 'RUNNING' }), true)).toBe('Being prepared now.');
-    expect(aiMissingReason(view({ notes: ['AI forecasts unavailable (throttled)'] }), true)).toMatch(/couldn’t be reached \(last tried 2026-11-14\)/);
+    expect(aiMissingReason(view({ notes: ['AI forecasts unavailable (throttled)'] }), true)).toMatch(/couldn’t be reached \(last tried 14 Nov 2026\)/);
   });
 });

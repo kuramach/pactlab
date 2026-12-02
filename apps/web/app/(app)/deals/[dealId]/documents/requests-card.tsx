@@ -3,6 +3,7 @@
 import { Badge, Button } from '@pactlab/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { readerDate, UTC_CLOCK, type ReaderClock } from '../../../../../lib/i18n/dates';
 import { documents } from '../../../../../messages/en/documents';
 import { fill } from '@pactlab/ui';
 import { closeRequest } from './actions';
@@ -19,7 +20,7 @@ export interface DocumentRequestView {
  * Requests for missing inputs (T-098), seen by both sides of the pact. The
  * seller uploads here; each item ticks off once their file is filed under it.
  */
-export function RequestsCard({ dealId, requests, buyer, copy = documents.requests }: { dealId: string; requests: readonly DocumentRequestView[]; buyer: boolean; copy?: typeof documents.requests }) {
+export function RequestsCard({ dealId, requests, buyer, copy = documents.requests, clock = UTC_CLOCK }: { dealId: string; requests: readonly DocumentRequestView[]; buyer: boolean; copy?: typeof documents.requests; clock?: ReaderClock }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const open = requests.filter((request) => request.status === 'OPEN');
@@ -35,7 +36,7 @@ export function RequestsCard({ dealId, requests, buyer, copy = documents.request
           <div key={request.id} className="flex flex-col gap-2 rounded-md border border-border p-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
               <span>
-                {fill(copy.sent, { date: request.createdAt.slice(0, 10), received, total: request.items.length })}
+                {fill(copy.sent, { date: readerDate(request.createdAt, clock), received, total: request.items.length })}
               </span>
               {buyer ? (
                 <Button variant="link" size="sm"

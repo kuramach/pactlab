@@ -51,4 +51,16 @@ export const marketing: Localized<typeof source> = {
     none: '確認済みのリードはまだありません。',
     stepOf: '{step} / 5',
   },
+  demoRequests: {
+    title: 'デモのリクエスト',
+    intro: 'ウェブサイトの「デモを予約」フォームから。リクエストごとにチームのアドレスへメールが送られます。ご自身のメールボックスから返信してください。受信から12か月後に削除されます。',
+    table: 'デモのリクエスト（新しい順）',
+    columns: { received: '受信日', person: '氏名', company: '会社', role: '立場', industry: '業種', note: 'メモ', emailed: 'メール送信' },
+    roles: { BUYING: '買収', SELLING: '売却', ADVISING: '助言' },
+    emailed: 'はい',
+    notEmailed: 'いいえ：チームのアドレスがないか、送信に失敗しました',
+    none: 'まだリクエストはありません。',
+    pages: 'デモのリクエスト',
+    notSaid: '—',
+  },
 };

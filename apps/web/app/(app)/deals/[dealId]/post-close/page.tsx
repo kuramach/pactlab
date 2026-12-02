@@ -109,7 +109,7 @@ export default async function PostClosePage({ params, searchParams }: { params: 
   return (
     <div className="flex max-w-5xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">{c.title}</h2>
+        <h2 className="text-section font-bold tracking-tight">{c.title}</h2>
         <p className="text-sm text-muted-foreground">
           {c.intro}
         </p>
@@ -124,7 +124,7 @@ export default async function PostClosePage({ params, searchParams }: { params: 
           <CardHeader className="flex flex-row flex-wrap items-start gap-2">
             <div className="mr-auto flex flex-col gap-1.5">
               <CardTitle>{c.agreed.title}</CardTitle>
-              <CardDescription>{t.fill(c.agreed.description, { version: agreed.version, date: agreed.agreedAt?.slice(0, 10) ?? '' })}</CardDescription>
+              <CardDescription>{t.fill(c.agreed.description, { version: agreed.version, date: (agreed.agreedAt ? t.date(agreed.agreedAt) : '') })}</CardDescription>
             </div>
             <HumanBadge>{t.fill(c.agreed.badge, { version: agreed.version })}</HumanBadge>
           </CardHeader>

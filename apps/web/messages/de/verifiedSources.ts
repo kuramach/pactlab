@@ -213,7 +213,7 @@ export const verifiedSources: Localized<typeof source> = {
   },
   cleanTeam: {
     title: 'Clean Team',
-    help: 'Wenige Personen auf der Käuferseite, die lesen, was Sie als wettbewerbsrelevant kennzeichnen. Ein Mitglied ist erst aktiv, wenn sowohl der Verkäufer als auch der Deal Lead des Käufers zugestimmt haben; jede Seite kann die Mitgliedschaft beenden. Jeder Lesevorgang wird protokolliert.',
+    help: 'Wenige Personen auf der Käuferseite, die lesen, was Sie als wettbewerbsrelevant kennzeichnen. Ein Mitglied ist erst aktiv, wenn sowohl der Verkäufer als auch der Pact Lead des Käufers zugestimmt haben; jede Seite kann die Mitgliedschaft beenden. Jeder Lesevorgang wird protokolliert.',
     empty: 'Noch niemand ist im Clean Team.',
     you: 'Sie sind aktives Mitglied des Clean Teams.',
     nameLabel: 'Eine Person der Käuferseite benennen',
@@ -221,8 +221,8 @@ export const verifiedSources: Localized<typeof source> = {
     approve: 'Zustimmen',
     end: 'Mitgliedschaft beenden',
     noCandidates: 'Alle Personen der Käuferseite sind bereits benannt.',
-    namedBy: { SELLER: 'vom Verkäufer benannt', BUYER: 'vom Deal Lead des Käufers benannt' },
-    status: { AWAITING_SELLER: 'Wartet auf die Zustimmung des Verkäufers', AWAITING_BUYER: 'Wartet auf die Zustimmung des Deal Leads', ACTIVE: 'Aktiv', ENDED: 'Beendet' },
+    namedBy: { SELLER: 'vom Verkäufer benannt', BUYER: 'vom Pact Lead des Käufers benannt' },
+    status: { AWAITING_SELLER: 'Wartet auf die Zustimmung des Verkäufers', AWAITING_BUYER: 'Wartet auf die Zustimmung des Pact Leads', ACTIVE: 'Aktiv', ENDED: 'Beendet' },
     row: '{name} · {status} · {namedBy}',
   },
   confirmations: {

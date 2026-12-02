@@ -1,5 +1,5 @@
 import type { ForesightForecastsView, ForesightMetricView } from '@pactlab/contracts';
-import { AiBadge, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, HumanMark } from '@pactlab/ui';
+import { AiBadge, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, HumanMark, Notice } from '@pactlab/ui';
 import { LineChart } from '../../../_lib/charts';
 import { formatMoney } from '../../../metrics/_lib/format';
 import { EN, type I18n } from '../../../../../lib/i18n';
@@ -18,14 +18,14 @@ function StatusLine({ forecasts, t }: { forecasts: ForesightForecastsView; t: I1
   // T-125: a failed run says so and what happens next, never a page that looks merely stale.
   if (forecasts.status === 'FAILED') {
     return (
-      <p role="alert" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+      <Notice tone="warning">
         {c.failed}
-      </p>
+      </Notice>
     );
   }
   return (
     <div className="flex flex-col gap-1 text-xs text-muted-foreground">
-      <span>{t.fill(c.refreshed, { date: forecasts.refreshedAt?.slice(0, 10) ?? '', area: forecasts.area ? t.fill(c.area, { area: forecasts.area === 'EURO' ? c.euroArea : forecasts.area }) : '' })}</span>
+      <span>{t.fill(c.refreshed, { date: (forecasts.refreshedAt ? t.date(forecasts.refreshedAt) : ''), area: forecasts.area ? t.fill(c.area, { area: forecasts.area === 'EURO' ? c.euroArea : forecasts.area }) : '' })}</span>
       {forecasts.notes.map((note) => (
         <span key={note} className="text-amber-800">
           {note}
@@ -41,7 +41,7 @@ export function aiMissingReason(forecasts: ForesightForecastsView, aiEnabled: bo
   if (!aiEnabled) return c.aiOff;
   if (forecasts.status === 'RUNNING' || forecasts.status === 'NONE') return c.preparing;
   const note = forecasts.notes.find((entry) => /\bAI\b/.test(entry));
-  const when = forecasts.refreshedAt ? t.fill(c.lastTried, { date: forecasts.refreshedAt.slice(0, 10) }) : '';
+  const when = forecasts.refreshedAt ? t.fill(c.lastTried, { date: t.date(forecasts.refreshedAt) }) : '';
   if (note?.startsWith('AI is off')) return t.fill(c.wasOff, { when });
   if (note) return t.fill(c.unreachable, { when });
   return c.noAi;

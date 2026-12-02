@@ -20,7 +20,7 @@ const field = 'w-full rounded-md border border-border bg-background px-3 py-2 te
 export default async function IcPage({ params, searchParams }: { params: Promise<{ dealId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const t = await getI18n();
   const c = t.m.ic;
-  const when = (iso: string) => t.fill(c.utc, { when: iso.replace('T', ' ').slice(0, 16) });
+  const when = (iso: string) => t.dateTime(iso);
   const { dealId } = await params;
   const outcome = (await searchParams)['outcome'];
   const [result, criticals] = await Promise.all([

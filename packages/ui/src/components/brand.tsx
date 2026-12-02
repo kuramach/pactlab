@@ -1,9 +1,10 @@
 import { cn } from '../utils';
 import { gloss } from './term';
 
-/** Brand kit (`brand/BRAND.md`); the tagline matches the website. */
-export const PACTLAB_TAGLINE = 'AI rigor. Human judgment.';
-export const PACTLAB_PROMISE = 'Test the pact before you sign it.';
+/** Brand kit (`brand/BRAND.md`): one tagline, the website's and CLAUDE.md's (T-213e, review item 12). */
+export const PACTLAB_TAGLINE = 'Test the pact before you sign it.';
+/** The same words: kept so older imports read the one tagline. */
+export const PACTLAB_PROMISE = PACTLAB_TAGLINE;
 export const PACTLAB_PILLAR = 'AI diligence. Human instinct.';
 
 /** The product's name, as the logo's alt text: a name, not copy. */
@@ -87,7 +88,7 @@ export function PactlabLockup({
           className={cn('self-start', withTagline ? 'h-8 w-[126px]' : 'h-10 w-[157px]')}
         />
         {withTagline ? (
-          <span className={cn('text-[11px] font-semibold tracking-wide', tone === 'onDark' ? 'text-white/70' : 'text-slate-text')}>
+          <span className={cn('text-label font-semibold tracking-wide', tone === 'onDark' ? 'text-white/70' : 'text-slate-text')}>
             {gloss(PACTLAB_TAGLINE)}
           </span>
         ) : null}

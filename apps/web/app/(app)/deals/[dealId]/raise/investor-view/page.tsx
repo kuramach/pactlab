@@ -49,7 +49,7 @@ export default async function InvestorViewPage({ params, searchParams }: { param
         <Badge variant="calculation">{c.safe}</Badge> {view.excludes}
       </div>
       <div>
-        <h2 className="text-xl font-semibold tracking-tight">{view.company}</h2>
+        <h2 className="text-section font-bold tracking-tight">{view.company}</h2>
         {view.offer ? <p className="text-sm text-muted-foreground">{t.fill(c.preparedFor, { name: view.offer.investorName })}</p> : null}
       </div>
 

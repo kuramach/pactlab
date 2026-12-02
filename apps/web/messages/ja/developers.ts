@@ -98,7 +98,7 @@ export const developers: Localized<typeof source> = {
     ask: '聞けること',
     askDescription: '内蔵のプロンプトは、接続すると Claude のプロンプトメニューに表示されます。',
     prompts: {
-      screen: { title: 'このディールをスクリーニング', words: 'スクリーニング、所見、主張に基づく GO / NO_GO の見立て。' },
+      screen: { title: 'このパクトをスクリーニング', words: 'スクリーニング、所見、主張に基づく GO / NO_GO の見立て。' },
       ic: { title: '投資委員会の準備', words: '所見、評価額ブリッジ、未解決の主張を重要度順に。' },
       investor: { title: '投資家は何を見つけるか', words: 'Venture Raise の自己デューデリジェンス: 投資家が見つけるリスクを、見つける順に。' },
     },
@@ -111,7 +111,7 @@ export const developers: Localized<typeof source> = {
     },
     suggestions: '提案は提案のまま',
     suggestionsBody:
-      '<code>mcp:propose</code> があれば、Claude はディールの条件やドキュメントの依頼を提案できます。提案はパクト上に提案として置かれ、人が Pactlab で確認して承認します。Claude が自分で承認、送信、価格設定を行うことはありません。',
+      '<code>mcp:propose</code> があれば、Claude はパクトの条件やドキュメントの依頼を提案できます。提案はパクト上に提案として置かれ、人が Pactlab で確認して承認します。Claude が自分で承認、送信、価格設定を行うことはありません。',
     audit: 'Claude のすべての呼び出しは、あなたの名前で組織の監査ログに残ります。',
     troubleshooting: '接続の解除とトラブルシューティング',
     disconnect: '接続の解除',

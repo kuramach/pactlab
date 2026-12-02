@@ -4,7 +4,7 @@ import type { consolePricing as source } from '../en/consolePricing';
 export const consolePricing: Localized<typeof source> = {
   sections: '料金設定のセクション',
   books: '料金表',
-  promos: 'Pact 用プロモコード',
+  promos: 'パクト 用プロモコード',
   markets: '市場',
   marketNames: {
     US: '米国',
@@ -136,9 +136,9 @@ export const consolePricing: Localized<typeof source> = {
     bandAiBudget: '段階 {n} の AI 予算',
   },
   promo: {
-    newTitle: 'Pact 用の新しいプロモコード',
-    newDescription: '購入時に Pact の見積もりへ適用され、Pact が購入された時点でカウントされます。組織の登録用コードは「プロモコード」にあります。',
-    form: 'Pact 用プロモコードを作成',
+    newTitle: 'パクト 用の新しいプロモコード',
+    newDescription: '購入時に パクト の見積もりへ適用され、パクト が購入された時点でカウントされます。組織の登録用コードは「プロモコード」にあります。',
+    form: 'パクト 用プロモコードを作成',
     code: 'コード',
     codePlaceholder: 'JAPAN-LAUNCH',
     description: '説明（社内用）',
@@ -154,10 +154,10 @@ export const consolePricing: Localized<typeof source> = {
     maxPerOrganization: '組織ごとの利用回数',
     stackable: 'パートナーコードと併用可能',
     create: 'プロモコードを作成',
-    table: 'Pact 用プロモコード',
-    pages: 'Pact 用プロモコードのページ',
+    table: 'パクト 用プロモコード',
+    pages: 'パクト 用プロモコードのページ',
     columns: { code: 'コード', gives: '特典', scope: '対象', window: '期間', cap: '上限', redemptions: '利用', status: '状態' },
-    none: 'Pact 用のプロモコードはまだありません。',
+    none: 'パクト 用のプロモコードはまだありません。',
     effects: {
       PERCENT_TOTAL: '合計から % 割引',
       PERCENT_FIXED: '固定料金から % 割引',

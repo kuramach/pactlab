@@ -2,7 +2,6 @@ import { Badge, Card, CardContent, EmptyState, Button } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { dealsApi } from '../../_lib/api';
-import { EmptyMarkIcon } from '../../_lib/empty-marks';
 import { EvidencePagerNav } from '../../_lib/evidence-pager';
 import { evidenceApiQuery, evidencePager, evidenceQuery, isUuidParam, parseEvidenceFilters } from '../../_lib/filters';
 import { withReturn } from '../../_lib/return-to';
@@ -34,7 +33,7 @@ export default async function EvidenceBrowserPage({
   return (
     <div className="flex max-w-6xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">{c.title}</h2>
+        <h2 className="text-section font-bold tracking-tight">{c.title}</h2>
         <p className="text-sm text-muted-foreground">
           {c.intro}
         </p>
@@ -89,7 +88,6 @@ export default async function EvidenceBrowserPage({
         <ApiState result={result} />
       ) : result.data.items.length === 0 ? (
         <EmptyState
-          icon={<EmptyMarkIcon name="evidence" />}
           title={c.empty.title}
           description={c.empty.description}
         />
@@ -124,7 +122,7 @@ export default async function EvidenceBrowserPage({
                       <Badge variant="evidence">{item.evidenceType}</Badge>
                     </td>
                     <td className="px-4 py-2">{item.sourceSystem}</td>
-                    <td className="px-4 py-2">{item.observedAt?.slice(0, 10) ?? '—'}</td>
+                    <td className="px-4 py-2">{(item.observedAt ? t.date(item.observedAt) : '—')}</td>
                     <td className="px-4 py-2">
                       {item.visibility === 'SHARED' ? c.table.sharedShort : c.filter.buyerOnly}
                     </td>

@@ -17,6 +17,8 @@ import { provenanceLine } from '../../documents/rinse-provenance';
 import type { DocumentProvenanceView } from '@pactlab/contracts';
 import { SourceWithdrawnBadge, SourceWithdrawnNotice } from '../../../_lib/source-withdrawn';
 import { pactCurrency } from '../../../_lib/pact-currency';
+import type { ScenarioView } from '../../../../valuation/_lib/view';
+import { landings } from '../landings';
 
 // Per-user data: never prerender.
 export const dynamic = 'force-dynamic';
@@ -38,12 +40,15 @@ export default async function FindingPage({
   const outcomes = { ...page.outcomes, ...Object.fromEntries(Object.entries(words.rules).map(([code, message]) => [`rule-${code}`, message])) };
   const { outcome } = await searchParams;
   if (!isUuidParam(dealId) || !isUuidParam(findingId)) notFound();
-  const [result, viewer, claimsResult, currency] = await Promise.all([
+  const [result, viewer, claimsResult, currency, scenarios] = await Promise.all([
     apiGet<{ finding: Finding; reviews: FindingReview[]; sourceWithdrawn?: SourceWithdrawnFlag[] }>(`/v1/deals/${dealId}/findings/${findingId}`),
     dealViewer(dealId),
     apiGet<{ items: ClaimView[] }>(`/v1/deals/${dealId}/claims`),
     pactCurrency(dealId),
+    // Where the finding lands in the valuation (T-213g, item 26); refused for a role that cannot read the valuation.
+    apiGet<{ items: ScenarioView[] }>(`/v1/deals/${dealId}/valuation/scenarios`),
   ]);
+  const landed = scenarios.kind === 'ok' ? landings(scenarios.data.items, findingId) : null;
   const linkedClaims = claimsResult.kind === 'ok' ? claimsFor(claimsResult.data.items, findingId) : [];
   if (result.kind !== 'ok') return <ApiState result={result} t={t} />;
   const { finding, reviews, sourceWithdrawn } = result.data;
@@ -73,14 +78,14 @@ export default async function FindingPage({
           <Badge variant={finding.severity === 'CRITICAL' || finding.severity === 'HIGH' ? 'danger' : 'neutral'}>
             {t.fill(page.severity, { severity: words.severities[finding.severity] })}
           </Badge>
-          <Badge variant="draft">{t.fill(page.originDraft, { origin: words.origins[finding.origin] })}</Badge>
+          <Badge variant="draft">{words.list.originsPlain[finding.origin]}</Badge>
           <SourceWithdrawnBadge flags={sourceWithdrawn} t={t} />
           <HandSourcedBadge claims={linkedClaims} t={t} />
           <Badge variant={directionVariant(finding.direction)} title={finding.direction === null ? undefined : words.directions[String(finding.direction) as '-1' | '0' | '1'].help}>
             {finding.status === 'ACCEPTED' ? directionText(finding.direction, t) : t.fill(page.proposed, { direction: directionText(finding.direction, t) })}
           </Badge>
         </div>
-        <h2 className="text-xl font-semibold tracking-tight">{finding.title}</h2>
+        <h2 className="text-section font-bold tracking-tight">{finding.title}</h2>
         <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{finding.description}</p>
         <SourceWithdrawnNotice dealId={dealId} flags={sourceWithdrawn} subject={page.thisFinding} t={t} />
       </div>
@@ -89,7 +94,7 @@ export default async function FindingPage({
         <div className="flex flex-col gap-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{page.sellerSaid}</CardTitle>
+              <CardTitle>{page.sellerSaid}</CardTitle>
             </CardHeader>
             <CardContent>
               <SellerClaims claims={linkedClaims} t={t} />
@@ -98,7 +103,7 @@ export default async function FindingPage({
           {/* The register links here: every record behind the finding, one click from the list (T-213a). */}
           <Card id="evidence" className="scroll-mt-4">
             <CardHeader>
-              <CardTitle className="text-base">{page.evidence}</CardTitle>
+              <CardTitle>{page.evidence}</CardTitle>
             </CardHeader>
             <CardContent className="text-sm">
               {finding.evidence.length === 0 ? (
@@ -125,7 +130,7 @@ export default async function FindingPage({
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{page.history}</CardTitle>
+              <CardTitle>{page.history}</CardTitle>
             </CardHeader>
             <CardContent>
               {reviews.length === 0 ? (
@@ -158,7 +163,7 @@ export default async function FindingPage({
         <div className="flex flex-col gap-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{page.direction.title}</CardTitle>
+              <CardTitle>{page.direction.title}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3 text-sm">
               <div className="flex flex-wrap items-center gap-2">
@@ -208,7 +213,7 @@ export default async function FindingPage({
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{page.price.title}</CardTitle>
+              <CardTitle>{page.price.title}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-4 text-sm">
               <div>
@@ -221,6 +226,25 @@ export default async function FindingPage({
                   <p className="text-muted-foreground">{page.price.notYet}</p>
                 )}
               </div>
+              {landed ? (
+                <div className="flex flex-col gap-1 border-t border-border pt-4">
+                  <h3 className="font-semibold">{page.lands.title}</h3>
+                  {landed.length === 0 ? (
+                    <p className="text-muted-foreground">{finding.status === 'ACCEPTED' ? page.lands.notLinked : page.lands.notAccepted}</p>
+                  ) : (
+                    <ul className="flex flex-col gap-1">
+                      {landed.map((landing) => (
+                        <li key={landing.scenarioId}>
+                          <Link href={`/deals/${dealId}/valuation#scenario-${landing.scenarioId}`} className="text-indigo-ink hover:underline">
+                            {t.fill(page.lands.inScenario, { scenario: landing.scenarioName })}
+                          </Link>{' '}
+                          <span className="font-mono">{landing.lines.map((line) => t.money(line.amount)).join(' · ')}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ) : null}
               {finding.status === 'DRAFT' && canDraft ? (
                 <form action={price} className="flex flex-col gap-3 border-t border-border pt-4">
                   <input type="hidden" name="expectedVersion" value={finding.version} />
@@ -269,7 +293,7 @@ export default async function FindingPage({
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{page.decision.title}</CardTitle>
+              <CardTitle>{page.decision.title}</CardTitle>
             </CardHeader>
             <CardContent className="text-sm">
               {finding.status === 'DRAFT' && canDraft ? (

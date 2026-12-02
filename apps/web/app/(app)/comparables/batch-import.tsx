@@ -1,7 +1,7 @@
 'use client';
 
 import { COMPARABLE_BATCH_MAX_ROWS, csvCell, type ComparableBatchPreviewView, type ComparableBatchRowView } from '@pactlab/contracts';
-import { Badge, Button, buttonVariants, FileDrop, type FileDropCopy } from '@pactlab/ui';
+import { Badge, Button, buttonVariants, FileDrop, type FileDropCopy, Notice } from '@pactlab/ui';
 import { useActionState, useState } from 'react';
 import { formatMoney } from '../metrics/_lib/format';
 import type { Messages } from '../../../lib/i18n';
@@ -86,10 +86,10 @@ export function BatchImport({ copy, lang, fileDrop }: { copy: Copy; lang: string
         </p>
       ) : null}
       {state.kind === 'imported' ? (
-        <p role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+        <Notice tone="success">
           {plural(state.result.imported, copy.imported)}
           {state.result.counts.problems > 0 ? ` ${plural(state.result.counts.problems, copy.leftOut)}` : ''}
-        </p>
+        </Notice>
       ) : null}
 
       {preview ? (

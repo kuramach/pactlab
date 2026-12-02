@@ -1,7 +1,7 @@
 /** The pact workspace around every pact page (T-172): its header and its tabs. */
 export const pact = {
-  breadcrumbs: { home: 'Home', deals: 'My deals', deal: 'Deal' },
-  eyebrow: { workspace: 'Deal workspace', investment: 'Your investment', bid: 'Your bid' },
+  breadcrumbs: { home: 'Home', deals: 'My pacts', deal: 'Pact' },
+  eyebrow: { workspace: 'Pact workspace', investment: 'Your investment', bid: 'Your bid' },
   description: {
     pooled: '{target} — through a pooled vehicle',
     raisingRound: '{target} — raising a round',
@@ -12,6 +12,7 @@ export const pact = {
     acquiring: 'acquiring',
   },
   report: 'Report',
+  reportIncludes: { summary: 'What’s included', team: 'A versioned PDF of this pact as your team sees it now: the overview, evidence, findings, seller statements, valuation, quality of earnings, terms, financing and the post-close register. A section with nothing in it is left out.', guest: 'A versioned PDF of what you see on this pact now: the overview, the documents and evidence shared with you, the proposed terms and the financing. The buyer’s analysis is never in it.' },
   /** One stage track in the pact header (T-213a): the deal lead moves it from there, after a confirmation. */
   /** A seller-led pact's header in the seller's words (T-213b item 15). */
   sellerSide: {
@@ -29,13 +30,67 @@ export const pact = {
     cancel: 'Cancel',
     closing: 'Closing opens Post-Close and builds its registers from diligence. If terms were agreed in Pactlab, the pact closes from the Closing tab.',
   },
+  /** One next step in the pact header (T-213c): the first rule that holds; the button goes where a person acts. */
+  nextStep: {
+    label: 'Next step',
+    steps: {
+      inviteSeller: { title: 'Invite the seller', detail: 'Nothing has arrived yet. The seller supplies documents and sees only what is shared with them.', action: 'Invite the seller' },
+      askSeller: { title: 'Ask the seller for the first documents', detail: 'Nothing has arrived yet. A request lists exactly what this pact needs.', action: 'Send a request' },
+      uploadForBidders: { title: 'Upload the documents bidders will see', detail: 'Nothing is in the pact yet.', action: 'Open documents' },
+      review: { title: { one: 'Review {count} draft finding', other: 'Review {count} draft findings' }, detail: 'Drafts stay drafts until a person decides.', action: 'Review' },
+      asking: { title: 'Record the asking price', detail: 'The valuation compares its value with the price once it is recorded.', action: 'Record it' },
+      scenario: { title: 'Build a valuation scenario', detail: 'Accepted findings move the price only inside a scenario.', action: 'Open valuation' },
+      stale: { title: { one: 'Re-run {count} out-of-date scenario', other: 'Re-run {count} out-of-date scenarios' }, detail: 'Evidence or accepted findings changed since they ran.', action: 'Open valuation' },
+      screening: { title: 'Record the screening verdict', detail: 'Go, no-go or needs more, with your reasons.', action: 'Open screening' },
+      terms: { title: 'Propose terms to the seller', detail: 'Each term can point to the finding behind it.', action: 'Open terms' },
+      agree: { title: 'Agree the terms with the seller', detail: 'Answer counters until every term is accepted.', action: 'Open terms' },
+      closing: { title: 'Work the closing checklist', detail: 'Signatures, conditions and funds, ticked by both sides.', action: 'Open closing' },
+      postClose: { title: 'Follow the post-close plan', detail: 'What to preserve, and what to watch.', action: 'Open post-close' },
+      bidders: { title: 'Invite bidders', detail: 'Each bidder sees only what you share, and their own bid.', action: 'Open bidders' },
+      offers: { title: 'Compare the offers', detail: 'Shortlist, start a new round, or award the sale.', action: 'Open bidders' },
+      answerRequests: { title: { one: 'Send the {count} item the buyer asked for', other: 'Send the {count} items the buyer asked for' }, detail: 'Each one ticks off once the buyer has it filed.', action: 'See the requests' },
+      answerTerms: { title: 'Answer the proposed terms', detail: 'Accept, reject or counter each term.', action: 'Open terms' },
+      sellerClosing: { title: 'Work the closing checklist', detail: 'Name your signatory and confirm when the funds arrive.', action: 'Open closing' },
+      shareFirst: { title: 'Share your first documents with the buyer', detail: 'Everything you upload here is shared with the buyer.', action: 'Upload documents' },
+      sellerShare: { title: 'Share documents with the buyer', detail: 'Everything you upload here is shared with the buyer.', action: 'Open documents' },
+    },
+  },
+  /** Who can see this pact, and each confidential tab (T-213c). */
+  visibility: {
+    team: { one: 'Visible to your team ({count} person).', other: 'Visible to your team ({count} people).' },
+    sellerSees: 'The seller sees only shared documents, requests and terms.',
+    noSeller: 'No seller has been invited yet.',
+    bidders: 'Each bidder sees only what you share, and their own bid.',
+    guest: 'You are a guest on {buyer}’s pact. You see what is shared with the seller; the buyer’s analysis stays with them.',
+    guestNoBuyer: 'You are a guest on this pact. You see what is shared with the seller; the buyer’s analysis stays with them.',
+    whoSees: 'Who sees what',
+    tab: 'Only your team sees this tab. The seller does not.',
+    tabBidders: 'Only your team sees this tab. Bidders do not.',
+  },
+  /** A seller guest's summary (T-213c): what the buyer asked for, and their part of the pact. */
+  sellerHome: {
+    asked: 'What the buyer has asked you for',
+    nothingAsked: 'The buyer has not asked for anything yet. Anything you upload on Documents is shared with them.',
+    yourPart: 'Your part of this pact',
+    documents: { title: 'Documents', body: 'Upload files and see what you have shared.' },
+    terms: { title: 'Proposed terms', body: 'Answer each term the buyer proposes, or propose your own.' },
+    closing: { title: 'Closing', body: 'Signatories, the checklist and the funds transfer.' },
+  },
   archived: 'Archived',
   tabs: {
-    label: 'Deal sections',
+    label: 'Pact sections',
     sectionsLabel: '{group} sections',
     suggestionsCount: 'Suggestions ({count})',
     groups: { overview: 'Overview', diligence: 'Diligence', valuation: 'Valuation', close: 'Close' },
     /** By the section's path under the pact. */
+    /** The Evidence area's chip and its steps (T-213g, item 24). */
+    evidenceArea: 'Evidence',
+    evidenceSteps: {
+      label: 'Evidence steps',
+      collect: { title: 'Collect', hint: 'Every way evidence arrives' },
+      review: { title: 'Review', hint: 'Files waiting for a person' },
+      browse: { title: 'Browse', hint: 'Every record and its source' },
+    },
     sections: {
       '': 'Summary',
       '/bidders': 'Bidders',
@@ -54,11 +109,11 @@ export const pact = {
       '/catalog': 'Catalog',
       '/energy': 'Assets',
       '/fintech': 'Payments',
-      '/healthcare': 'Practice',
+      '/healthcare': 'Healthcare',
       '/clinics': 'Clinic',
       '/pharma': 'Pipeline',
       '/ecommerce': 'Channels',
-      '/services': 'Practice',
+      '/services': 'Services',
       '/telecom': 'Subscribers',
       '/spv': 'SPV',
       '/engineering': 'Engineering',
@@ -66,13 +121,13 @@ export const pact = {
       '/claims': 'Seller statements',
       '/criticals': 'Criticals',
       '/raise': 'Raise',
-      '/valuation': 'Scenarios and bridge',
+      '/valuation': 'Valuation',
       '/foresight': 'Foresight',
       '/terms': 'Proposed terms',
       '/loi': 'Letter of intent',
       '/ic': 'Investment committee',
       '/financing': 'Financing',
-      '/confirmation': 'Confirmation',
+      '/confirmation': 'Confirm before close',
       '/seller': 'Seller',
       '/structuring': 'Structuring',
       '/closing': 'Closing',

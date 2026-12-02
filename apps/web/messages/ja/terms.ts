@@ -32,7 +32,7 @@ export const terms: Localized<typeof source> = {
     financingBy: '資金調達の確定期限(条件 {n}、資金調達条件のみ)',
     submit: '自分のバージョンを作成',
   },
-  chooseDeal: { title: 'ディールを選択', description: 'ディールから提案条件を開いてください。' },
+  chooseDeal: { title: 'パクトを選択', description: 'パクトから提案条件を開いてください。' },
   none: { title: '提案された条件はまだありません', description: 'いずれかの側が条件を提案すると、バージョン付きでここに表示されます。' },
   proposed: {
     title: '提案された条件',

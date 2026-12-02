@@ -1,5 +1,5 @@
 import type { EnvironmentPower, Page } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, DataTable, Notice, TBody, Td, Th, THead, Tr } from '@pactlab/ui';
 import { Suspense } from 'react';
 import { type I18n } from '../../lib/i18n';
 import { getI18n } from '../../lib/i18n/server';
@@ -25,7 +25,6 @@ interface CostView {
   environmentPower: EnvironmentPower[] | null;
 }
 
-const cell = 'px-3 py-2 align-top';
 /** AWS bills in US dollars: `$1,234.50`, through the shared formatter (T-170). */
 const usd = (amount: string) => formatAmount(amount, 'USD', { display: 'symbol', fraction: 'minor' });
 const iso = (date: Date) => date.toISOString().slice(0, 10);
@@ -59,19 +58,19 @@ function Bar({ amount, max }: { amount: string; max: number }) {
 function SpendTable({ label, rows, environments, t }: { label: string; rows: Row[]; environments?: boolean; t: I18n }) {
   const max = Math.max(0, ...rows.map((row) => Number(row.amount)));
   return (
-    <table className="w-full text-left text-sm" aria-label={label}>
-      <tbody>
+    <DataTable label={label}>
+      <TBody>
         {rows.map((row) => (
-          <tr key={row.key} className="border-t border-border">
-            <td className={`${cell} w-1/3`}>{environments ? envLabel(t, row.label) : row.label}</td>
-            <td className={`${cell} w-1/2`}>
+          <Tr key={row.key} className="border-t border-border">
+            <Td className="w-1/3">{environments ? envLabel(t, row.label) : row.label}</Td>
+            <Td className="w-1/2">
               <Bar amount={row.amount} max={max} />
-            </td>
-            <td className={`${cell} text-right font-mono`}>{usd(row.amount)}</td>
-          </tr>
+            </Td>
+            <Td numeric className="font-mono">{usd(row.amount)}</Td>
+          </Tr>
         ))}
-      </tbody>
-    </table>
+      </TBody>
+    </DataTable>
   );
 }
 
@@ -79,20 +78,20 @@ function SpendTable({ label, rows, environments, t }: { label: string; rows: Row
 function EnvironmentPowerTable({ rows, t }: { rows: EnvironmentPower[]; t: I18n }) {
   const c = t.m.admin.cost;
   return (
-    <table className="w-full text-left text-sm" aria-label={c.environmentStates}>
-      <thead>
-        <tr className="text-xs text-muted-foreground">
-          <th className={cell}>{c.environment}</th>
-          <th className={cell}>{c.state}</th>
-          <th className={cell}>{c.since}</th>
-          <th className={`${cell} text-right`}>{c.hibernatedCost}</th>
-        </tr>
-      </thead>
-      <tbody>
+    <DataTable label={c.environmentStates}>
+      <THead>
+        <Tr className="text-xs text-muted-foreground">
+          <Th>{c.environment}</Th>
+          <Th>{c.state}</Th>
+          <Th>{c.since}</Th>
+          <Th numeric>{c.hibernatedCost}</Th>
+        </Tr>
+      </THead>
+      <TBody>
         {rows.map((row) => (
-          <tr key={row.environment} className="border-t border-border">
-            <td className={cell}>{envLabel(t, row.environment)}</td>
-            <td className={cell}>
+          <Tr key={row.environment} className="border-t border-border">
+            <Td>{envLabel(t, row.environment)}</Td>
+            <Td>
               {row.alwaysOn ? (
                 <span className="font-medium">{c.alwaysOn}</span>
               ) : row.power ? (
@@ -101,9 +100,9 @@ function EnvironmentPowerTable({ rows, t }: { rows: EnvironmentPower[]; t: I18n 
                 <span className="text-muted-foreground">{row.unreadable === 'NOT_CONFIGURED' ? c.notReadable : c.couldNotRead}</span>
               )}
               {row.hibernation ? <div className="text-xs text-muted-foreground">{t.fill(c.snapshot, { snapshot: row.hibernation.snapshot })}</div> : null}
-            </td>
-            <td className={cell}>{row.since ? t.dateTime(row.since) : '—'}</td>
-            <td className={`${cell} text-right font-mono`}>
+            </Td>
+            <Td>{row.since ? t.dateTime(row.since) : '—'}</Td>
+            <Td numeric className="font-mono">
               {row.alwaysOn ? (
                 <span className="text-muted-foreground">{c.neverHibernates}</span>
               ) : row.costWhileHibernated ? (
@@ -113,11 +112,11 @@ function EnvironmentPowerTable({ rows, t }: { rows: EnvironmentPower[]; t: I18n 
               ) : (
                 '—'
               )}
-            </td>
-          </tr>
+            </Td>
+          </Tr>
         ))}
-      </tbody>
-    </table>
+      </TBody>
+    </DataTable>
   );
 }
 
@@ -125,37 +124,37 @@ function MeteredTable({ label, rows, show, t }: { label: string; rows: MeteredRo
   const c = t.m.admin.cost;
   if (rows.length === 0) return <p className="px-4 py-3 text-sm text-muted-foreground">{c.noMetered}</p>;
   return (
-    <table className="w-full text-left text-sm" aria-label={label}>
-      <thead className="text-xs uppercase tracking-wide text-muted-foreground">
-        <tr>
-          <th className={cell}>{label}</th>
-          <th className={`${cell} text-right`}>{c.aiRuns}</th>
-          <th className={`${cell} text-right`}>{c.tokens}</th>
-          {show === 'all' ? <th className={`${cell} text-right`}>{c.storageGb}</th> : null}
-          <th className={`${cell} text-right`}>{c.aiEst}</th>
-          {show === 'all' ? <th className={`${cell} text-right`}>{c.storageEst}</th> : null}
-          <th className={`${cell} text-right`}>{c.totalEst}</th>
-        </tr>
-      </thead>
-      <tbody>
+    <DataTable label={label}>
+      <THead>
+        <Tr>
+          <Th>{label}</Th>
+          <Th numeric>{c.aiRuns}</Th>
+          <Th numeric>{c.tokens}</Th>
+          {show === 'all' ? <Th numeric>{c.storageGb}</Th> : null}
+          <Th numeric>{c.aiEst}</Th>
+          {show === 'all' ? <Th numeric>{c.storageEst}</Th> : null}
+          <Th numeric>{c.totalEst}</Th>
+        </Tr>
+      </THead>
+      <TBody>
         {rows.map((row) => (
-          <tr key={row.key} className="border-t border-border">
-            <td className={cell}>
+          <Tr key={row.key} className="border-t border-border">
+            <Td>
               {row.label}
               {row.detail ? <div className="text-xs text-muted-foreground">{row.detail}</div> : null}
-            </td>
-            <td className={`${cell} text-right font-mono`}>{t.number(row.runs)}</td>
-            <td className={`${cell} text-right font-mono`}>
+            </Td>
+            <Td numeric className="font-mono">{t.number(row.runs)}</Td>
+            <Td numeric className="font-mono">
               {t.number(row.inputTokens)} / {t.number(row.outputTokens)}
-            </td>
-            {show === 'all' ? <td className={`${cell} text-right font-mono`}>{row.gbMonths}</td> : null}
-            <td className={`${cell} text-right font-mono`}>{usd(row.ai)}</td>
-            {show === 'all' ? <td className={`${cell} text-right font-mono`}>{usd(row.storage)}</td> : null}
-            <td className={`${cell} text-right font-mono font-semibold`}>{usd(row.total)}</td>
-          </tr>
+            </Td>
+            {show === 'all' ? <Td numeric className="font-mono">{row.gbMonths}</Td> : null}
+            <Td numeric className="font-mono">{usd(row.ai)}</Td>
+            {show === 'all' ? <Td numeric className="font-mono">{usd(row.storage)}</Td> : null}
+            <Td numeric className="font-mono font-semibold">{usd(row.total)}</Td>
+          </Tr>
         ))}
-      </tbody>
-    </table>
+      </TBody>
+    </DataTable>
   );
 }
 
@@ -291,9 +290,9 @@ export async function HostingCost({ preset: asked, from, to, environment, search
       </div>
 
       {view.metered.missingRates.length > 0 ? (
-        <p role="status" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <Notice tone="warning">
           {t.fill(c.missingRates, { rates: view.metered.missingRates.join(', ') })}
-        </p>
+        </Notice>
       ) : null}
       {view.bedrockCheck ? (
         <p className="text-sm text-muted-foreground">
@@ -310,38 +309,38 @@ export async function HostingCost({ preset: asked, from, to, environment, search
         {months.length === 0 ? (
           <p className="px-4 py-3 text-sm text-muted-foreground">{c.noSpend}</p>
         ) : (
-          <table className="w-full text-left text-sm" aria-label={c.spendByMonth}>
-            <thead className="text-xs uppercase tracking-wide text-muted-foreground">
-              <tr>
-                <th className={cell}>{c.month}</th>
+          <DataTable label={c.spendByMonth}>
+            <THead>
+              <Tr>
+                <Th>{c.month}</Th>
                 {view.actual.environments.map((entry) => (
-                  <th key={entry} className={`${cell} text-right`}>
+                  <Th key={entry} numeric>
                     {envLabel(t, entry)}
-                  </th>
+                  </Th>
                 ))}
-                <th className={`${cell} w-1/4`} />
-                <th className={`${cell} text-right`}>{c.total}</th>
-              </tr>
-            </thead>
-            <tbody>
+                <Th className="w-1/4" />
+                <Th numeric>{c.total}</Th>
+              </Tr>
+            </THead>
+            <TBody>
               {months.map((row) => (
-                <tr key={row.month} className="border-t border-border">
-                  <td className={cell}>
+                <Tr key={row.month} className="border-t border-border">
+                  <Td>
                     {row.month} {row.estimated ? <Badge variant="draft">{c.estimate}</Badge> : null}
-                  </td>
+                  </Td>
                   {view.actual.environments.map((entry) => (
-                    <td key={entry} className={`${cell} text-right font-mono`}>
+                    <Td key={entry} numeric className="font-mono">
                       {usd(row.byEnvironment[entry] ?? '0')}
-                    </td>
+                    </Td>
                   ))}
-                  <td className={cell}>
+                  <Td>
                     <Bar amount={row.total} max={maxMonth} />
-                  </td>
-                  <td className={`${cell} text-right font-mono font-semibold`}>{usd(row.total)}</td>
-                </tr>
+                  </Td>
+                  <Td numeric className="font-mono font-semibold">{usd(row.total)}</Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
         )}
       </Section>
 
@@ -377,36 +376,36 @@ export async function HostingCost({ preset: asked, from, to, environment, search
       </Section>
 
       <Section title={c.rates} note={c.ratesNote}>
-        <table className="w-full text-left text-sm" aria-label={c.rates}>
-          <thead className="text-xs uppercase tracking-wide text-muted-foreground">
-            <tr>
-              <th className={cell}>{c.what}</th>
-              <th className={cell}>{c.modelOrClass}</th>
-              <th className={`${cell} text-right`}>{c.price}</th>
-              <th className={cell}>{c.from}</th>
-              <th className={cell}>{c.source}</th>
-              <th className={cell} />
-            </tr>
-          </thead>
-          <tbody>
+        <DataTable label={c.rates}>
+          <THead>
+            <Tr>
+              <Th>{c.what}</Th>
+              <Th>{c.modelOrClass}</Th>
+              <Th numeric>{c.price}</Th>
+              <Th>{c.from}</Th>
+              <Th>{c.source}</Th>
+              <Th />
+            </Tr>
+          </THead>
+          <TBody>
             {view.rates.map((rate) => (
-              <tr key={rate.id} className="border-t border-border">
-                <td className={cell}>{c.rateKinds[rate.kind]}</td>
-                <td className={`${cell} font-mono text-xs`}>{rate.key}</td>
-                <td className={`${cell} text-right font-mono`}>{rate.unitPrice}</td>
-                <td className={cell}>{rate.effectiveFrom}</td>
-                <td className={`${cell} text-xs text-muted-foreground`}>{rate.sourceNote || '—'}</td>
-                <td className={cell}>
+              <Tr key={rate.id} className="border-t border-border">
+                <Td>{c.rateKinds[rate.kind]}</Td>
+                <Td className="font-mono text-xs">{rate.key}</Td>
+                <Td numeric className="font-mono">{rate.unitPrice}</Td>
+                <Td>{rate.effectiveFrom}</Td>
+                <Td className="text-xs text-muted-foreground">{rate.sourceNote || '—'}</Td>
+                <Td>
                   <form action={deleteCostRate.bind(null, rate.id)}>
                     <Button type="submit" size="sm" variant="ghost">
                       {c.delete}
                     </Button>
                   </form>
-                </td>
-              </tr>
+                </Td>
+              </Tr>
             ))}
-          </tbody>
-        </table>
+          </TBody>
+        </DataTable>
         <form action={setCostRate} className="flex flex-wrap items-end gap-3 px-4 py-3 text-sm" aria-label={c.addRate}>
           <label className="flex flex-col gap-1 font-medium">
             {c.what}

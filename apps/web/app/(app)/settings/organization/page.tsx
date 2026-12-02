@@ -84,7 +84,7 @@ async function DocuSignCard() {
         {connected ? (
           <>
             <Badge variant="reviewed">{t.fill(c.connected, { account: connected.accountName })}</Badge>
-            <span className="text-muted-foreground">{t.fill(c.since, { date: connected.connectedAt.slice(0, 10) })}</span>
+            <span className="text-muted-foreground">{t.fill(c.since, { date: t.date(connected.connectedAt) })}</span>
             {canEdit ? (
               <form action={disconnectDocuSign}>
                 <Button type="submit" size="sm" variant="outline">

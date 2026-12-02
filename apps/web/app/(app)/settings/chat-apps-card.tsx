@@ -18,7 +18,7 @@ function Row({ t, name, provider, app, canEdit, help }: { t: I18n; name: string;
           <span className="text-muted-foreground">{c.notSetUp}</span>
         ) : app.installed ? (
           <>
-            <Badge variant="reviewed">{app.installedAt ? t.fill(c.installedSince, { date: app.installedAt.slice(0, 10) }) : c.installed}</Badge>
+            <Badge variant="reviewed">{app.installedAt ? t.fill(c.installedSince, { date: t.date(app.installedAt) }) : c.installed}</Badge>
             {app.linkedCount !== null ? <span className="text-muted-foreground">{t.plural(app.linkedCount, c.linked)}</span> : null}
             {canEdit ? (
               <form action={uninstallChatApp.bind(null, provider)}>

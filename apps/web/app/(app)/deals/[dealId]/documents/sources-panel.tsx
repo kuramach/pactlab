@@ -3,6 +3,7 @@
 import { Badge, Button, fill, ProviderButton } from '@pactlab/ui';
 import { documents } from '../../../../../messages/en/documents';
 import { useRouter } from 'next/navigation';
+import { readerDateTime, UTC_CLOCK, type ReaderClock } from '../../../../../lib/i18n/dates';
 import { useEffect, useRef, useState } from 'react';
 import { addChosenFiles, connectSource, disconnectSource, pickerFor, signInForFolder, syncSource, type RinseSyncSummary, type SourceSyncFile } from './actions';
 import { FolderChooser } from './folder-chooser';
@@ -120,7 +121,7 @@ interface Row {
  * writes, moves or shares files at the source. "Sync now" reads new and
  * changed files, then the AI sorts each one as it does uploads.
  */
-export function SourcesPanel({ dealId, sources, aiOn, justConnected = null, copy = documents.sourcesPanel, folderCopy = documents.folder }: { dealId: string; sources: SourcesView; aiOn: boolean; justConnected?: string | null; copy?: typeof documents.sourcesPanel; folderCopy?: typeof documents.folder }) {
+export function SourcesPanel({ dealId, sources, aiOn, justConnected = null, copy = documents.sourcesPanel, folderCopy = documents.folder, clock = UTC_CLOCK }: { dealId: string; sources: SourcesView; aiOn: boolean; justConnected?: string | null; copy?: typeof documents.sourcesPanel; folderCopy?: typeof documents.folder; clock?: ReaderClock }) {
   const router = useRouter();
   const [syncing, setSyncing] = useState<string | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
@@ -229,7 +230,7 @@ export function SourcesPanel({ dealId, sources, aiOn, justConnected = null, copy
                 <span className="text-xs text-muted-foreground">
                   {source.lastSyncedAt
                     ? fill(copy.lastRead, {
-                        when: source.lastSyncedAt.slice(0, 16).replace('T', ' '),
+                        when: readerDateTime(source.lastSyncedAt, clock),
                         summary: source.lastSyncSummary
                           ? fill(copy.summary, {
                               added: source.lastSyncSummary['NEW'] ?? 0,

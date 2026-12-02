@@ -1,5 +1,5 @@
 import { IMPORT_TARGET_DEFINITIONS, formatNumber } from '@pactlab/domain';
-import { Badge } from '@pactlab/ui';
+import { Badge, Notice } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getI18n } from '../../../../../../../lib/i18n/server';
@@ -75,7 +75,7 @@ export default async function MapUploadPage({
         <Link href={`/deals/${dealId}/sources`} className="text-sm text-muted-foreground hover:underline">
           {c.back}
         </Link>
-        <h2 className="text-lg font-semibold tracking-tight">{billing ? c.mapBilling : t.fill(c.mapOther, { label: definition ? t.inText(definition.label) : c.file })}</h2>
+        <h2 className="text-section font-bold tracking-tight">{billing ? c.mapBilling : t.fill(c.mapOther, { label: definition ? t.inText(definition.label) : c.file })}</h2>
         {upload.kind === 'ok' ? (
           <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <span className="font-medium text-foreground">{upload.data.fileName}</span>
@@ -98,9 +98,9 @@ export default async function MapUploadPage({
         ) : null}
       </header>
       {failure ? (
-        <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">
+        <Notice tone="error">
           {failure}
-        </p>
+        </Notice>
       ) : null}
       {upload.kind !== 'ok' ? (
         <ApiState result={upload} />

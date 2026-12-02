@@ -4,7 +4,7 @@ import type { consolePricing as source } from '../en/consolePricing';
 export const consolePricing: Localized<typeof source> = {
   sections: 'Sections de la tarification',
   books: 'Grilles tarifaires',
-  promos: 'Codes promo pour les pacts',
+  promos: 'Codes promo pour les pactes',
   markets: 'Marchés',
   marketNames: {
     US: 'États-Unis',
@@ -136,9 +136,9 @@ export const consolePricing: Localized<typeof source> = {
     bandAiBudget: 'Tranche {n} budget IA',
   },
   promo: {
-    newTitle: 'Nouveau code promo pour les pacts',
-    newDescription: 'Appliqué au devis d’un pact à l’achat ; compté quand le pact est acheté. Les codes d’inscription des organisations se trouvent sous Codes promo.',
-    form: 'Créer un code promo pour les pacts',
+    newTitle: 'Nouveau code promo pour les pactes',
+    newDescription: 'Appliqué au devis d’un pacte à l’achat ; compté quand le pacte est acheté. Les codes d’inscription des organisations se trouvent sous Codes promo.',
+    form: 'Créer un code promo pour les pactes',
     code: 'Code',
     codePlaceholder: 'JAPAN-LAUNCH',
     description: 'Description (interne)',
@@ -154,10 +154,10 @@ export const consolePricing: Localized<typeof source> = {
     maxPerOrganization: 'Utilisations par organisation',
     stackable: 'Cumulable avec un code partenaire',
     create: 'Créer le code promo',
-    table: 'Codes promo pour les pacts',
-    pages: 'Pages des codes promo pour les pacts',
+    table: 'Codes promo pour les pactes',
+    pages: 'Pages des codes promo pour les pactes',
     columns: { code: 'Code', gives: 'Accorde', scope: 'Portée', window: 'Période', cap: 'Plafond', redemptions: 'Utilisations', status: 'Statut' },
-    none: 'Aucun code promo pour les pacts pour l’instant.',
+    none: 'Aucun code promo pour les pactes pour l’instant.',
     effects: {
       PERCENT_TOTAL: '% sur le total',
       PERCENT_FIXED: '% sur les frais fixes',

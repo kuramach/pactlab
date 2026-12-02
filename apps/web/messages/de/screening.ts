@@ -22,7 +22,7 @@ export const screening: Localized<typeof source> = {
     inside: 'Der Angebotspreis liegt innerhalb Ihrer groben Spanne.',
   },
   title: 'Screening',
-  description: 'Vorprüfung: Lohnt sich dieser Deal überhaupt für eine Due Diligence? Alles hier ist {grade} — richtungsweisend, nie ein Befund oder eine Bewertung.',
+  description: 'Vorprüfung: Lohnt sich dieser Pact überhaupt für eine Due Diligence? Alles hier ist {grade} — richtungsweisend, nie ein Befund oder eine Bewertung.',
   grade: 'auf Screening-Niveau',
   clearance: {
     title: 'Genehmigungsrisiko (T-091)',

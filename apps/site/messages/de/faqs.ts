@@ -44,6 +44,6 @@ export const faqs: Catalog['faqs'] = {
       { q: 'Welche Bewertungsmethoden stehen zur Verfügung?', a: 'ARR-Multiple und Discounted Cashflow für Software, dazu Paketmethoden, wo die Branche sie braucht: NOI und Cap Rate für Immobilien, kostenträgermix-bereinigtes EBITDA für Krankenhäuser und die Pre-Money-Bewertung der Runde für Gründer, die Kapital aufnehmen. Jedes Szenario speichert seine Annahmen als Version.' },
       { q: 'Können wir unsere eigenen Datenvorlagen nutzen?', a: 'Abrechnungsexporte gängiger Systeme werden per Spaltenzuordnung auf die Standardvorlage von Pactlab abgebildet, und jedes Branchenpaket veröffentlicht eine CSV-Vorlage für seine Auszüge, etwa eine Mieterliste oder einen Kreditbestand.' },
     ],
-    related: [{ label: 'So funktioniert es' }, { label: 'Pactlab im Vergleich mit Bewertungssoftware' }, { label: 'Pactlab im Vergleich mit Datasite' }, { label: 'Vertrauen und Sicherheit (Englisch)' }],
+    related: [{ label: 'So funktioniert Pactlab' }, { label: 'Pactlab im Vergleich mit Bewertungssoftware' }, { label: 'Pactlab im Vergleich mit Datasite' }, { label: 'Sicherheit (Englisch)' }],
   },
 };

@@ -96,9 +96,9 @@ export const seller: Localized<typeof source> = {
     'error-MOVE_NOT_OFFERED': 'Dieser Schritt wird nicht mehr angeboten: Berechnen Sie die Empfehlung erneut.',
     'error-UNKNOWN_PACK_ITEM': 'Diese Zeile ist nicht mehr im Paket: Laden Sie neu und versuchen Sie es erneut.',
     invalid: 'Prüfen Sie das Formular und versuchen Sie es erneut.',
-    forbidden: 'Das ist Sache des Deal-Teams des Verkäufers.',
+    forbidden: 'Das ist Sache des Pact-Teams des Verkäufers.',
     conflict: 'Das Paket hat sich geändert, seit Sie die Seite geöffnet haben: Laden Sie neu und versuchen Sie es erneut.',
   },
   notAvailable: { title: 'Nicht verfügbar', description: 'Dieser Teil des Pacts gehört dem Team des Verkäufers.' },
-  utc: '{when} UTC',
+  utc: '{when}',
 };

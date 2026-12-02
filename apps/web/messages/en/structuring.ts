@@ -147,7 +147,7 @@ export const structuring = {
     original: 'The seller as recorded on the pact.',
   },
   trail: { title: 'Records', description: 'Every change here, with who and when.', empty: 'Nothing recorded yet.' },
-  utc: '{when} UTC',
+  utc: '{when}',
   outcomes: {
     'ok-opened': 'Checklist started.',
     'ok-recorded': 'Recorded.',

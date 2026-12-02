@@ -4,7 +4,7 @@ import type { team as source } from '../en/team';
 /** Team eines Pacts (T-172i): maschinell übersetzt, wartet auf muttersprachliche Prüfung. */
 export const team: Localized<typeof source> = {
   title: 'Team',
-  intro: 'Alle Personen in diesem Deal und was ihre Rolle ihnen erlaubt.',
+  intro: 'Alle Personen in diesem Pact und was ihre Rolle ihnen erlaubt.',
   you: '(Sie)',
   unsent: {
     lead: 'Die Einladung für {email} ist bereit, konnte aber nicht per E-Mail gesendet werden: {problem}. Kopieren Sie den Link und senden Sie ihn selbst. Er funktioniert nur für {email}, 14 Tage lang.',
@@ -24,14 +24,14 @@ export const team: Localized<typeof source> = {
   },
   sides: { SELLER: 'Verkäuferseite', ADVISOR: 'Berater', BUYER: 'Käuferseite' },
   roles: {
-    DEAL_LEAD: { label: 'Deal-Leitung', detail: 'Führt den Deal: verbindet Quellen, entscheidet über Befunde, genehmigt Bewertungen, verwaltet das Team.' },
+    DEAL_LEAD: { label: 'Deal-Leitung', detail: 'Führt den Pact: verbindet Quellen, entscheidet über Befunde, genehmigt Bewertungen, verwaltet das Team.' },
     ANALYST: { label: 'Analyst', detail: 'Verbindet Quellen, entwirft und bepreist Befunde, erstellt und führt Szenarien aus.' },
     REVIEWER: { label: 'Prüfende Person', detail: 'Entscheidet über Befunde und genehmigt Bewertungseinreichungen anderer.' },
-    ADVISER: { label: 'Berater', detail: 'Liest den Deal und seine Nachweise. Kann nichts ändern.' },
-    VIEWER: { label: 'Leser', detail: 'Liest den Deal und seine Analyse. Kann nichts ändern.' },
+    ADVISER: { label: 'Berater', detail: 'Liest den Pact und seine Nachweise. Kann nichts ändern.' },
+    VIEWER: { label: 'Leser', detail: 'Liest den Pact und seine Analyse. Kann nichts ändern.' },
     TARGET_CONTRIBUTOR: { label: 'Beitragende Person des Targets', detail: 'Vom Verkäufer: liefert Daten und sieht nur, was mit ihr geteilt wird.' },
     BIDDER: { label: 'Bieter', detail: 'Von einer bietenden Firma: sieht nur die geteilte Ansicht und das eigene Gebot — nie andere Bieter.' },
-    INVESTMENT_COMMITTEE: { label: 'Investitionskomitee', detail: 'Liest den Deal und seine Analyse und entscheidet über das Paket des Investitionskomitees. Ändert sonst nichts.' },
+    INVESTMENT_COMMITTEE: { label: 'Investitionskomitee', detail: 'Liest den Pact und seine Analyse und entscheidet über das Paket des Investitionskomitees. Ändert sonst nichts.' },
     INVESTOR: { label: 'Investor', detail: 'In der Gesellschaft platziert: sieht nur den eigenen Platz und die veröffentlichte Investorenansicht — nie andere Investoren.' },
   },
   invite: {
@@ -59,7 +59,7 @@ export const team: Localized<typeof source> = {
     showing: 'Die ersten {count} von {total}',
     person: 'Person',
     role: 'Rolle',
-    note: 'Wer bereits im Deal ist, erhält durch die Auswahl eine neue Rolle.',
+    note: 'Wer bereits im Pact ist, erhält durch die Auswahl eine neue Rolle.',
     save: 'Speichern',
     leadOnly: 'Nur die Deal-Leitung kann das Team ändern.',
   },

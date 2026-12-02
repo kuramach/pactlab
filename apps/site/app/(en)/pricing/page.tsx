@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { CtaBand, PilotButton, SignUpLink } from '../../../components/cta';
+import Link from 'next/link';
+import { CtaBand, demoHref, DemoButton, SignUpLink } from '../../../components/cta';
 import { Section } from '../../../components/page-hero';
 import { PricingPlans, type PlanCard } from '../../../components/pricing-plans';
 import { siteConfig } from '../../../lib/config';
@@ -11,7 +12,8 @@ export const metadata: Metadata = pageMetadata({ title: 'Pricing', description: 
 
 /** Pricing (T-214 item 14): three plans under a market switch, a worked table of what one deal costs, then questions. */
 export default function PricingPage() {
-  const { contactHref } = siteConfig();
+  // Talk to us opens the Book a demo form (T-214g), never an email app.
+  const { demoAvailable } = siteConfig();
   const plan = (id: (typeof PLANS)[number]['id']) => {
     const found = PLANS.find((entry) => entry.id === id);
     if (!found) throw new Error(`No ${id} plan`);
@@ -21,10 +23,10 @@ export default function PricingPage() {
   const team = plan('team');
   const firm = plan('firm');
   const venture = plan('venture-raise');
-  const talk = contactHref ? (
-    <a href={contactHref} className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-navy/25 px-5 py-3 font-bold text-navy hover:border-navy">
+  const talk = demoAvailable ? (
+    <Link href={demoHref('en')} className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-navy/25 px-5 py-3 font-bold text-navy hover:border-navy">
       Talk to us
-    </a>
+    </Link>
   ) : null;
   const cards: PlanCard[] = [
     {
@@ -43,7 +45,7 @@ export default function PricingPage() {
       price: team.price ?? '',
       note: `${team.cadence}, or ${team.alternatives.join(' · ')}`,
       includes: team.includes,
-      action: <PilotButton />,
+      action: <DemoButton />,
       highlighted: true,
       usdNote: 'Subscriptions are priced in US dollars.',
     },

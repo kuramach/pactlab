@@ -1,10 +1,11 @@
 import { buttonVariants, fill, PactlabLockup } from '@pactlab/ui';
-import { ArrowLeftRight, Bell, Bug, LogOut, Menu, Plus, Settings } from 'lucide-react';
+import { ArrowLeftRight, Bell, Bug, LogOut, Menu, Settings } from 'lucide-react';
 import Link from 'next/link';
 import type { NavSection } from '../../../lib/navigation';
 import { shownOrganization, type SessionContext } from '../../../lib/session';
 import { signOut } from '../../_actions/sign-out';
 import { Dropdown } from './dropdown';
+import { StartPactLink } from './start-pact-link';
 import { NavLinks, OrgMark, type ShellBrand, type ShellCopy } from './sidebar';
 
 const menuItem = 'flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm hover:bg-muted';
@@ -21,7 +22,7 @@ function NotificationsBell({ unread, copy }: { unread: number; copy: ShellCopy }
     <Link href="/notifications" aria-label={label} title={label} className={`${buttonVariants({ variant: 'ghost', size: 'sm' })} relative`}>
       <Bell aria-hidden className="h-5 w-5" />
       {unread > 0 ? (
-        <span aria-hidden className="absolute -right-0.5 -top-0.5 min-w-[1.25rem] rounded-full bg-navy px-1 text-center text-[0.65rem] font-bold leading-5 text-white" data-numeric>
+        <span aria-hidden className="absolute -right-0.5 -top-0.5 min-w-[1.25rem] rounded-full bg-navy px-1 text-center text-label font-bold leading-5 text-white" data-numeric>
           {unread > 99 ? '99+' : unread}
         </span>
       ) : null}
@@ -58,10 +59,7 @@ export function Topbar({ copy, session, sections, brand = null, unread = null }:
       ) : (
         <div className="flex items-center gap-2">
           {session.guest ? null : (
-            <Link href="/pacts/new" className={`${buttonVariants({ size: 'sm' })} hidden whitespace-nowrap sm:inline-flex`}>
-              <Plus aria-hidden className="h-4 w-4" />
-              {copy.startPact}
-            </Link>
+            <StartPactLink label={copy.startPact} />
           )}
           {unread === null ? null : <NotificationsBell unread={unread} copy={copy} />}
           <Link href="/settings" aria-label={copy.settings} title={copy.settings} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>

@@ -42,7 +42,7 @@ export default async function BugSubmittedPage({ params }: { params: Promise<{ b
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
+          <CardTitle className="flex items-center gap-2">
             {c.status} <Badge variant={statusBadge(bug.status)}>{status[bug.status] ?? bug.status}</Badge>
           </CardTitle>
         </CardHeader>
@@ -69,7 +69,7 @@ export default async function BugSubmittedPage({ params }: { params: Promise<{ b
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
+          <CardTitle className="flex items-center gap-2">
             <MessageSquareReply aria-hidden className="h-4 w-4" /> {c.reply}
           </CardTitle>
         </CardHeader>
@@ -81,7 +81,7 @@ export default async function BugSubmittedPage({ params }: { params: Promise<{ b
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.reported}</CardTitle>
+            <CardTitle>{c.reported}</CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="divide-y divide-border">
@@ -97,7 +97,7 @@ export default async function BugSubmittedPage({ params }: { params: Promise<{ b
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.screenshot}</CardTitle>
+            <CardTitle>{c.screenshot}</CardTitle>
           </CardHeader>
           <CardContent>
             {bug.hasScreenshot ? (

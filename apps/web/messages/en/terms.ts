@@ -29,8 +29,8 @@ export const terms = {
     financingBy: 'Financing in place by, for term {n} (a financing contingency only)',
     submit: 'Draft my version',
   },
-  chooseDeal: { title: 'Choose a deal', description: 'Open proposed terms from a deal.' },
-  none: { title: 'No terms proposed yet', description: 'When either side proposes deal terms, they appear here, versioned.' },
+  chooseDeal: { title: 'Choose a pact', description: 'Open proposed terms from a pact.' },
+  none: { title: 'No terms proposed yet', description: 'When either side proposes terms, they appear here, versioned.' },
   proposed: {
     title: 'Proposed terms',
     versionBy: 'Version {version}, proposed by {side} on {date}.',

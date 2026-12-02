@@ -56,7 +56,7 @@ export const profile: Localized<typeof source> = {
   },
   shared: { connected: 'Verbunden', verified: 'Bestätigt', since: 'seit {date}', sendTest: 'Testnachricht senden' },
   telegram: {
-    description: 'Kostenlos. Pactlab schreibt Ihnen in Telegram, wenn ein Pact Sie braucht, ohne Deal-Details, nur mit einem Link. Eine Telefonnummer ist nicht nötig.',
+    description: 'Kostenlos. Pactlab schreibt Ihnen in Telegram, wenn ein Pact Sie braucht, ohne Pact-Details, nur mit einem Link. Eine Telefonnummer ist nicht nötig.',
     disconnect: 'Telegram trennen',
     alsoDisconnect: 'Sie können auch in Telegram trennen: Senden Sie /stop an den Bot oder blockieren Sie ihn.',
     connect: 'Telegram verbinden',
@@ -64,7 +64,7 @@ export const profile: Localized<typeof source> = {
     off: 'Telegram ist für dieses Pactlab noch nicht eingerichtet.',
   },
   whatsapp: {
-    description: 'Optional. Pactlab schreibt Ihnen per WhatsApp, wenn ein Pact Sie braucht, ohne Deal-Details, nur mit einem Link. Antworten Sie jederzeit mit STOP, um sie zu beenden.',
+    description: 'Optional. Pactlab schreibt Ihnen per WhatsApp, wenn ein Pact Sie braucht, ohne Pact-Details, nur mit einem Link. Antworten Sie jederzeit mit STOP, um sie zu beenden.',
     agreed: 'zugestimmt am {date}',
     disconnect: 'WhatsApp trennen',
     off: 'WhatsApp ist für dieses Pactlab nicht eingeschaltet.',
@@ -75,7 +75,7 @@ export const profile: Localized<typeof source> = {
     sendCode: 'Code per WhatsApp senden',
   },
   chat: {
-    description: 'Eine Direktnachricht des Pactlab-Bots, wenn ein Pact Sie braucht, ohne Deal-Details, nur mit einem Link, der eine Anmeldung erfordert. Nie in einem Kanal veröffentlicht.',
+    description: 'Eine Direktnachricht des Pactlab-Bots, wenn ein Pact Sie braucht, ohne Pact-Details, nur mit einem Link, der eine Anmeldung erfordert. Nie in einem Kanal veröffentlicht.',
     disconnect: '{name} trennen',
     alsoDisconnectSlack: 'Sie können auch auf dem Startseiten-Tab der Pactlab-App in Slack trennen.',
     alsoDisconnectTeams: 'Sie können auch trennen, indem Sie „stop“ an die Pactlab-App in Teams senden.',

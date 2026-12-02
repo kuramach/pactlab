@@ -15,7 +15,7 @@ export const seller: Localized<typeof source> = {
   },
   unavailable: {
     NO_VALUATION_RUN: 'Aucun calcul de valorisation pour l’instant : calculez un scénario dans Valorisation, puis la recommandation.',
-    NO_RUN_IN_CURRENCY: 'Aucun calcul de valorisation dans la devise du pact pour l’instant.',
+    NO_RUN_IN_CURRENCY: 'Aucun calcul de valorisation dans la devise du pacte pour l’instant.',
   },
   support: { EVIDENCE: 'Preuve', CLAIM: 'Affirmation' },
   range: {
@@ -35,7 +35,7 @@ export const seller: Localized<typeof source> = {
   },
   posture: {
     title: 'Votre posture',
-    description: 'La façon dont vous voulez vendre ce pact. Elle change ce que recommande la fourchette, jamais les preuves.',
+    description: 'La façon dont vous voulez vendre ce pacte. Elle change ce que recommande la fourchette, jamais les preuves.',
     label: 'Posture',
     labels: { MAXIMIZE_PRICE: 'Maximiser le prix', BALANCED: 'Équilibrée', SELL_FAST: 'Vendre vite' },
     hints: {
@@ -99,6 +99,6 @@ export const seller: Localized<typeof source> = {
     forbidden: 'Cela revient à l’équipe du vendeur.',
     conflict: 'Le dossier a changé depuis l’ouverture de la page : rechargez-la et réessayez.',
   },
-  notAvailable: { title: 'Indisponible', description: 'Cette partie du pact appartient à l’équipe du vendeur.' },
-  utc: '{when} UTC',
+  notAvailable: { title: 'Indisponible', description: 'Cette partie du pacte appartient à l’équipe du vendeur.' },
+  utc: '{when}',
 };

@@ -1,6 +1,6 @@
 'use client';
 
-import { sectionApplies, type CompanyType } from '@pactlab/domain';
+import type { CompanyType, DealRole } from '@pactlab/domain';
 import { Button, fill, StepPanel } from '@pactlab/ui';
 import { Compass, Lightbulb, X } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { SHOWCASE, TOUR_PATHS } from '../../../../lib/showcase';
 import { dealsHub } from '../../../../messages/en/dealsHub';
 import { hideGuide } from '../../_lib/guide-actions';
-import { DEAL_SECTIONS } from './deal-tabs';
+import { DEAL_SECTIONS, openSections, sectionPaths } from './deal-tabs';
 
 const TOUR_KEY = 'pactlab_tour_step';
 const read = (key: string) => {
@@ -32,14 +32,32 @@ const write = (key: string, value: string | null) => {
  * (Kumar, 2026-11-13). The tour moves between sections in story order, skipping any this pact
  * does not have. Hide it here or in Settings.
  */
-export function Showcase({ dealId, companyType, sellerLed, copy = dealsHub.showcase }: { dealId: string; companyType: CompanyType | null; sellerLed: boolean; copy?: typeof dealsHub.showcase }) {
+export function Showcase({
+  dealId,
+  companyType,
+  sellerLed,
+  role = null,
+  packModules = [],
+  copy = dealsHub.showcase,
+}: {
+  dealId: string;
+  companyType: CompanyType | null;
+  sellerLed: boolean;
+  /** The reader's role: the tour visits only tabs it can open (T-213c). */
+  role?: DealRole | null;
+  packModules?: readonly string[];
+  copy?: typeof dealsHub.showcase;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const base = `/deals/${dealId}`;
   const section = pathname.startsWith(base) ? pathname.slice(base.length).replace(/\/$/, '') : '';
   const entry = SHOWCASE[section];
   // Tabs this app has and this pact shows (copy can arrive before its tab does).
-  const steps = TOUR_PATHS.filter((path) => DEAL_SECTIONS.some((section) => section.path === path) && sectionApplies(path, { companyType, initiatedBy: sellerLed ? 'SELLER' : 'BUYER' }));
+  // A seller guest's summary is their own (T-213c), so the buyer's words about it are not shown to them.
+  const counterparty = role === 'TARGET_CONTRIBUTOR';
+  const open = new Set(openSections(DEAL_SECTIONS, { companyType, sellerLed, packModules, counterparty, role }).flatMap((entry) => sectionPaths(entry)));
+  const steps = TOUR_PATHS.filter((path) => open.has(path) && !(counterparty && path === ''));
   const [touring, setTouring] = useState(false);
   useEffect(() => setTouring(read(TOUR_KEY) === dealId), [dealId]);
   const index = steps.indexOf(section);
@@ -56,7 +74,7 @@ export function Showcase({ dealId, companyType, sellerLed, copy = dealsHub.showc
     write(TOUR_KEY, null);
     setTouring(false);
   };
-  if (!entry) return null;
+  if (!entry || (counterparty && section === '')) return null;
 
   return (
     <StepPanel

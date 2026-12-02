@@ -31,7 +31,7 @@ export default function AppError({ error, reset }: { error: Error & { digest?: s
   if (stale) {
     return (
       <div role="alert" className="flex max-w-xl flex-col gap-3 rounded-2xl border border-border p-6">
-        <h2 className="text-lg font-semibold">{copy.updatedTitle}</h2>
+        <h2 className="text-section font-bold tracking-tight">{copy.updatedTitle}</h2>
         <p className="text-sm text-muted-foreground">{copy.updatedBody}</p>
         <div className="flex gap-2">
           <Button size="sm" type="button" onClick={() => window.location.reload()}>
@@ -43,7 +43,7 @@ export default function AppError({ error, reset }: { error: Error & { digest?: s
   }
   return (
     <div role="alert" className="flex max-w-xl flex-col gap-3 rounded-2xl border border-border p-6">
-      <h2 className="text-lg font-semibold">{copy.title}</h2>
+      <h2 className="text-section font-bold tracking-tight">{copy.title}</h2>
       <p className="text-sm text-muted-foreground">
         {copy.logged}{reference ? <> — {copy.reference} <strong>{reference}</strong></> : null}{copy.keepWorking}
       </p>

@@ -79,10 +79,8 @@ function Bridge({ dealId, result, items, t }: { dealId: string; result: Valuatio
               {line.findingId ? (
                 <>
                   {' '}
-                  <Link
-                    href={`/deals/${dealId}/findings`}
-                    className="text-muted-foreground hover:underline"
-                  >
+                  {/* Back to the finding this line came from (T-213g, item 26). */}
+                  <Link href={`/deals/${dealId}/findings/${line.findingId}`} className="text-muted-foreground hover:underline">
                     <Badge variant="reviewed">{c.acceptedFinding}</Badge>
                   </Link>
                 </>
@@ -264,7 +262,7 @@ async function AskingPanel({ dealId, viewer, currency, t }: { dealId: string; vi
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <CardTitle className="text-base">{c.title}</CardTitle>
+          <CardTitle>{c.title}</CardTitle>
           {current ? (
             <p className="font-mono text-2xl font-semibold" data-numeric>
               {formatMoney({ amount: current.amount, currency: current.currency })}{' '}
@@ -295,7 +293,7 @@ async function AskingPanel({ dealId, viewer, currency, t }: { dealId: string; vi
                   <span className="font-mono">{`v${entry.version}`}</span>
                   <span className="font-mono">{formatMoney({ amount: entry.amount, currency: entry.currency })}</span>
                   <span className="text-muted-foreground">
-                    {t.fill(c.recordedBy, { source: SOURCE_LABELS[entry.source] ?? entry.source, name: viewer.name(entry.recordedBy), date: entry.recordedAt.slice(0, 10) })}
+                    {t.fill(c.recordedBy, { source: SOURCE_LABELS[entry.source] ?? entry.source, name: viewer.name(entry.recordedBy), date: t.date(entry.recordedAt) })}
                   </span>
                 </li>
               ))}
@@ -329,7 +327,7 @@ async function AskingPanel({ dealId, viewer, currency, t }: { dealId: string; vi
             <input name="note" maxLength={500} placeholder={c.notePlaceholder} className={inputClass} />
             <div>
               <Button type="submit" size="sm">
-                {t.fill(c.save, { version: (current?.version ?? 0) + 1 })}
+                {c.save}
               </Button>
             </div>
           </form>
@@ -359,7 +357,8 @@ function ScenarioCard({
   const result = latestRun?.result;
   const fresh = freshness(view);
   return (
-    <Card>
+    // A finding's "Where it lands" links here (T-213g, item 26).
+    <Card id={`scenario-${scenario.id}`} className="scroll-mt-4">
       <CardHeader className="flex flex-row flex-wrap items-center gap-2">
         <CardTitle className="mr-auto">{scenario.name}</CardTitle>
         {can.draft(viewer.role) ? (
@@ -535,7 +534,7 @@ function ScenarioCard({
                   <li key={submission.id}>
                     <span className="font-mono">{`sha256 ${submission.digest.slice(0, 16)}`}</span>{' '}
                     <span className="text-muted-foreground">
-                      {t.fill(c.submittedBy, { name: viewer.name(submission.submittedBy), date: submission.submittedAt.slice(0, 10) })}
+                      {t.fill(c.submittedBy, { name: viewer.name(submission.submittedBy), date: t.date(submission.submittedAt) })}
                     </span>{' '}
                     {decision ? (
                       <Badge variant={decision.decision === 'APPROVED' ? 'reviewed' : 'danger'}>
@@ -607,7 +606,7 @@ export default async function ValuationPage({
     <div className="flex max-w-6xl flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold tracking-tight">{c.title}</h2>
+          <h2 className="text-section font-bold tracking-tight">{c.title}</h2>
           <p className="text-sm text-muted-foreground">
             {c.description}
           </p>

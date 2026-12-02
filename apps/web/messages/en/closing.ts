@@ -2,7 +2,7 @@
 export const closing = {
   sides: { BUYER: 'Buyer', SELLER: 'Seller' },
   outcomes: {
-    'close-here': 'Terms were agreed on Pactlab, so this deal closes here: both sides sign, the checklist is done, then the deal lead closes it.',
+    'close-here': 'Terms were agreed on Pactlab, so this pact closes here: both sides sign, the checklist is done, then the deal lead closes it.',
     'ok-signatory': 'Signatory named.',
     'ok-signed': 'Signed off.',
     'ok-declined': 'Declined. Agree a new version on Proposed terms.',
@@ -25,7 +25,7 @@ export const closing = {
     'error-ESIGN_TEST_RECIPIENTS_ONLY': 'This environment sends envelopes to test recipients only, and a signatory’s address isn’t one. Sign off in Pactlab instead.',
     'error-ESIGN_RECONNECT': 'Your DocuSign connection has expired. An admin reconnects it in Settings.',
   },
-  chooseDeal: { title: 'Choose a deal', description: 'Open closing from a deal.' },
+  chooseDeal: { title: 'Choose a pact', description: 'Open closing from a pact.' },
   signatories: {
     title: 'Signatories',
     description: 'Each side names who signs for it. Only they sign off the agreed terms.',
@@ -107,7 +107,7 @@ export const closing = {
     postClose: 'Post-close →',
   },
   close: {
-    title: 'Close the deal',
+    title: 'Close the pact',
     description: 'Closes once both sides have signed the agreed terms and every checklist item is done. The deal lead closes it.',
     allIn: 'Everything is in place.',
   },

@@ -6,14 +6,14 @@ import type { CompanyType, DealPhase } from '@pactlab/domain';
  */
 export const common = {
   states: {
-    signedOut: { title: 'Sign in required', description: 'Sign in to see the deals and evidence you are a member of.' },
-    forbidden: { title: 'No access', description: 'Your role on this deal does not include evidence access.' },
+    signedOut: { title: 'Sign in required', description: 'Sign in to see the pacts and evidence you are a member of.' },
+    forbidden: { title: 'No access', description: 'Your role on this pact does not include evidence access.' },
     notFound: { title: 'Not found', description: 'This item does not exist or you do not have access to it.' },
     error: { title: 'Something went wrong', description: 'The request could not be completed.', reference: 'Reference {id}.' },
   },
   /** One-line results of an action, by outcome code; a page adds its own. */
   outcomes: {
-    forbidden: 'Your role on this deal does not allow that.',
+    forbidden: 'Your role on this pact does not allow that.',
     conflict: 'Someone changed this in the meantime. Reload and try again.',
     invalid: 'Some details were not accepted. Check them and try again.',
     unavailable: 'That service is not available right now.',
@@ -21,6 +21,7 @@ export const common = {
     'not-found': 'That item no longer exists.',
     error: 'Something went wrong. Try again.',
   },
+  loading: { page: 'Loading…', pact: 'Loading the pact…', section: 'Loading this section…', findings: 'Loading findings…', documents: 'Loading documents…' },
   pager: { window: '{start}–{end} of {total}', previous: '← Previous', next: 'Next →' },
   /** The pact's phase (Pre-Diligence, Diligence, Post-Close). */
   phases: { PRE: 'Pre-Diligence', DILIGENCE: 'Diligence', POST: 'Post-Close' } satisfies Record<DealPhase, string>,

@@ -1,4 +1,4 @@
-import { AiBadge, Card, CardContent, CardHeader, CardTitle, EmptyState, Glossed } from '@pactlab/ui';
+import { AiBadge, Card, CardContent, CardHeader, CardTitle, EmptyState, Glossed, SectionChips } from '@pactlab/ui';
 import type { DocumentProvenanceView, Page } from '@pactlab/contracts';
 import Link from 'next/link';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../../../_components/pager';
@@ -9,6 +9,7 @@ import { RinseProvenance } from './rinse-provenance';
 import { Slots } from '../../_lib/slots';
 import { OutcomeBanner } from '../../_lib/outcome';
 import { ApiState } from '../../_lib/states';
+import { getSessionContext } from '../../../../../lib/session';
 import { can, dealViewer } from '../../_lib/viewer';
 import { ExtractionAssistant, ReadSpreadsheet } from './extraction-assistant';
 import { IntakePanel, type IntakeView } from './intake-panel';
@@ -106,6 +107,8 @@ export default async function DocumentsPage({
   const aiOn = ai.kind === 'ok' && ai.data.enabled;
   const balanced = ai.kind === 'ok' ? ai.data.routes.find((route) => route.alias === 'balanced') : undefined;
   const writer = can.draft(viewer.role);
+  const session = await getSessionContext();
+  const admin = session.kind === 'signed-in' && session.permissions.has('ORG_ADMIN');
   const reviewer = can.review(viewer.role);
   const queue = findings.kind === 'ok' ? reviewQueueOrder(findings.data.items) : [];
   const quotesOnPage = queue.flatMap((finding) =>
@@ -129,16 +132,21 @@ export default async function DocumentsPage({
   return (
     <div className="flex max-w-7xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">{p.title}</h2>
+        <h2 className="text-section font-bold tracking-tight">{p.title}</h2>
         <p className="text-sm text-muted-foreground">
           <Glossed text={p.description} />
         </p>
         <div className="mt-1">
           {aiOn ? (
             <AiBadge>
-              <span title={balanced?.modelId}>
-                {t.fill(p.aiOn, { model: balanced?.label ?? 'Claude', region: ai.kind === 'ok' && ai.data.region ? t.fill(p.aiRegion, { region: ai.data.region }) : '' })}
-              </span>
+              {/* Members read "AI is on"; the model and where it runs are for admins (review item 13). */}
+              {admin ? (
+                <span title={balanced?.modelId}>
+                  {t.fill(p.aiOn, { model: balanced?.label ?? 'Claude', region: ai.kind === 'ok' && ai.data.region ? t.fill(p.aiRegion, { region: ai.data.region }) : '' })}
+                </span>
+              ) : (
+                p.aiOnPlain
+              )}
             </AiBadge>
           ) : (
             <AiBadge className="border-border bg-muted text-muted-foreground">{p.aiOff}</AiBadge>
@@ -163,7 +171,7 @@ export default async function DocumentsPage({
       <div className="grid gap-4 lg:grid-cols-[1fr_1.2fr]">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{viewer.role === 'TARGET_CONTRIBUTOR' ? p.shareTitle : p.uploadTitle}</CardTitle>
+            <CardTitle>{viewer.role === 'TARGET_CONTRIBUTOR' ? p.shareTitle : p.uploadTitle}</CardTitle>
           </CardHeader>
           <CardContent>
             <DocumentUploader
@@ -177,7 +185,7 @@ export default async function DocumentsPage({
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{p.askTitle}</CardTitle>
+            <CardTitle>{p.askTitle}</CardTitle>
           </CardHeader>
           <CardContent>
             <AskBox copy={c.ask} dealId={dealId} choices={documents.kind === 'ok' ? documents.data.items.map((item) => ({ id: item.id, fileName: item.fileName })) : []} />
@@ -188,7 +196,7 @@ export default async function DocumentsPage({
       {requests.kind === 'ok' && requests.data.items.some((request) => request.status === 'OPEN') ? (
         <Card>
           <CardContent className="pt-6">
-            <RequestsCard copy={c.requests} dealId={dealId} requests={requests.data.items} buyer={writer && viewer.role !== 'TARGET_CONTRIBUTOR'} />
+            <RequestsCard clock={t.clock} copy={c.requests} dealId={dealId} requests={requests.data.items} buyer={writer && viewer.role !== 'TARGET_CONTRIBUTOR'} />
           </CardContent>
         </Card>
       ) : null}
@@ -223,6 +231,7 @@ export default async function DocumentsPage({
           {/* T-103: while a file is checked for malware (usually seconds), the page refreshes itself until it is ready or refused. */}
           {documents.data.items.some((row) => row.status === 'SCANNING') ? <Pending label={c.library.malware.checking} slow={c.library.malware.slow} slowAfterMs={120_000} /> : null}
           <DocumentLibrary
+            clock={t.clock}
             copy={c.library}
             dealId={dealId}
             openId={view.documentId}
@@ -324,19 +333,15 @@ export default async function DocumentsPage({
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
             <CardTitle>{p.queueTitle}</CardTitle>
-            <nav aria-label={p.queueTitle} className="flex gap-2 text-sm">
-              {([['drafts', p.toReview], ['decided', p.decided]] as const).map(([key, label]) => (
-                <Link
-                  key={key}
-                  href={`/deals/${dealId}/documents?${libraryHref(keepParams(search), { queue: key === 'drafts' ? undefined : key, 'queue.cursor': undefined, 'queue.trail': undefined })}`}
-                  aria-current={(key === 'decided') === decidedTab ? 'page' : undefined}
-                  className={`rounded-full border px-3 py-1 ${(key === 'decided') === decidedTab ? 'border-indigo-ink bg-muted font-semibold' : 'border-border text-muted-foreground'}`}
-                >
-                  {label}
-                  {key === 'drafts' && !decidedTab && findings.kind === 'ok' ? ` (${findings.data.total})` : ''}
-                </Link>
-              ))}
-            </nav>
+            <SectionChips
+              label={p.queueTitle}
+              link={Link}
+              items={([['drafts', p.toReview], ['decided', p.decided]] as const).map(([key, label]) => ({
+                href: `/deals/${dealId}/documents?${libraryHref(keepParams(search), { queue: key === 'drafts' ? undefined : key, 'queue.cursor': undefined, 'queue.trail': undefined })}`,
+                label: `${label}${key === 'drafts' && !decidedTab && findings.kind === 'ok' ? ` (${findings.data.total})` : ''}`,
+                current: (key === 'decided') === decidedTab,
+              }))}
+            />
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             {findings.kind !== 'ok' ? (
@@ -349,7 +354,7 @@ export default async function DocumentsPage({
                 description={p.nothingDescription}
               />
             ) : (
-              <ReviewQueue copy={c.review} dealId={dealId} findings={queue} reviewer={reviewer} reviewerName={viewer.name(viewer.userId)} openPage={view.documentId ? { documentId: view.documentId, pageNumber: view.page } : null} />
+              <ReviewQueue clock={t.clock} copy={c.review} dealId={dealId} findings={queue} reviewer={reviewer} reviewerName={viewer.name(viewer.userId)} openPage={view.documentId ? { documentId: view.documentId, pageNumber: view.page } : null} />
             )}
             {findings.kind === 'ok' ? <Pager label={p.queuePages} base={`/deals/${dealId}/documents`} links={pagerLinks({ ...findings.data, itemCount: queue.length }, queueAt, keepParams(search), 'queue')} /> : null}
           </CardContent>

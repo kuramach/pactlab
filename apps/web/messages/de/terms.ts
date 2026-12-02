@@ -32,8 +32,8 @@ export const terms: Localized<typeof source> = {
     financingBy: 'Finanzierung gesichert bis, für Kondition {n} (nur bei Finanzierungsvorbehalt)',
     submit: 'Meine Fassung entwerfen',
   },
-  chooseDeal: { title: 'Deal wählen', description: 'Öffnen Sie vorgeschlagene Konditionen aus einem Deal.' },
-  none: { title: 'Noch keine Konditionen vorgeschlagen', description: 'Sobald eine Seite Deal-Konditionen vorschlägt, erscheinen sie hier, versioniert.' },
+  chooseDeal: { title: 'Pact wählen', description: 'Öffnen Sie vorgeschlagene Konditionen aus einem Pact.' },
+  none: { title: 'Noch keine Konditionen vorgeschlagen', description: 'Sobald eine Seite Pact-Konditionen vorschlägt, erscheinen sie hier, versioniert.' },
   proposed: {
     title: 'Vorgeschlagene Konditionen',
     versionBy: 'Version {version}, vorgeschlagen von {side} am {date}.',

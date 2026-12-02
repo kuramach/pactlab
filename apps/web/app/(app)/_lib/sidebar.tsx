@@ -84,7 +84,7 @@ export function OrgMark({ brand, tone, copy }: { brand: ShellBrand; tone: 'light
       ) : (
         <span className="truncate text-lg font-extrabold tracking-tight">{brand.name}</span>
       )}
-      <span className={cn('text-[0.7rem] font-medium', dark ? 'text-white/55' : 'text-muted-foreground')}>{copy.onPactlab}</span>
+      <span className={cn('text-label font-medium', dark ? 'text-white/55' : 'text-muted-foreground')}>{copy.onPactlab}</span>
     </span>
   );
 }

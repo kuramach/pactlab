@@ -31,3 +31,7 @@
 - Changing English copy: the completeness test and the build fail until every translation is updated; "translate the change" is part of changing copy on a translated page.
 - The privacy policy names the two functional cookies.
 - Illustrations with English text inside the SVGs (home slides) stay English until the art is localized.
+
+## Addendum (T-214b, 2026-12-01): the Product page is translated; moved pages answer a 301
+
+How it works was merged into the Product page (T-214 item 6), so `/product` is now a translated page in every language (its nine module pages stay English), and it replaces `/how-it-works` among the entry pages country detection may route from. About is one page (`/about/vision` merged into `/about`). Old addresses answer a permanent 301 at the edge before any language redirect (`apps/site/lib/redirects.ts`, `docs/runbooks/website.md`).

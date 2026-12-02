@@ -6,7 +6,26 @@
 //    (cookie), which always wins, otherwise the one for CloudFront-Viewer-Country. Prefixed
 //    URLs, deeper pages, unpublished languages and English never redirect: no loops, and no
 //    language becomes canonical by accident (hreflang decides indexing).
-// 2. Directory index: /product and /product/ both serve /product/index.html.
+// 2. Moved pages (T-214b): an old address (/how-it-works, /trust, /pilot, /about/vision, in every
+//    language) answers a permanent 301 to where the page lives now, query kept. This runs first,
+//    so a moved entry page can still be sent on to the visitor's language afterwards.
+// 3. Directory index: /product and /product/ both serve /product/index.html.
+
+function movedPage(request) {
+  var moved = LOCALES.redirects;
+  if (!moved) return null;
+  var uri = request.uri;
+  var path = uri.length > 1 ? uri.replace(/\/+$/, '') : uri;
+  if (!Object.prototype.hasOwnProperty.call(moved, path)) return null;
+  return {
+    statusCode: 301,
+    statusDescription: 'Moved Permanently',
+    headers: {
+      location: { value: moved[path] + queryString(request.querystring) },
+      'cache-control': { value: 'public, max-age=86400' },
+    },
+  };
+}
 
 function localeRedirect(request) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return null;
@@ -48,7 +67,7 @@ function queryString(querystring) {
 
 function handler(event) {
   var request = event.request;
-  var redirect = localeRedirect(request);
+  var redirect = movedPage(request) || localeRedirect(request);
   if (redirect) return redirect;
   var uri = request.uri;
   if (uri.endsWith('/')) {

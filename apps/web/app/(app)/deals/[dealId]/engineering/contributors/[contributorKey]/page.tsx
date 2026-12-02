@@ -34,7 +34,7 @@ export default async function ContributorPage({ params }: { params: Promise<{ de
         {c.back}
       </Link>
       <div className="flex flex-col gap-2">
-        <h2 className="text-xl font-semibold tracking-tight">{displayName(profile)}</h2>
+        <h2 className="text-section font-bold tracking-tight">{displayName(profile)}</h2>
         <div className="flex flex-wrap gap-1">
           {profile.tags.map((tag) => (
             <Badge key={tag} variant={TAG_LABELS[tag].variant}>

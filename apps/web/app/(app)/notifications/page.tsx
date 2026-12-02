@@ -1,6 +1,5 @@
 import type { Page } from '@pactlab/contracts';
 import { Badge, Button, Card, EmptyState, PageHeader } from '@pactlab/ui';
-import { Bell } from 'lucide-react';
 import Link from 'next/link';
 import { keepParams, Pager, pagerLinks, pageApiQuery, readPage } from '../../_components/pager';
 import { apiGet } from '../deals/_lib/api';
@@ -66,7 +65,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
       {result.kind !== 'ok' ? (
         <ApiState result={result} />
       ) : result.data.items.length === 0 ? (
-        <EmptyState icon={<Bell aria-hidden className="h-6 w-6" />} title={unreadOnly ? c.nothingUnread : c.nothingYet} description={c.emptyDescription} />
+        <EmptyState title={unreadOnly ? c.nothingUnread : c.nothingYet} description={c.emptyDescription} />
       ) : (
         <Card className="overflow-hidden">
           <ul className="divide-y divide-border" aria-label={c.title}>

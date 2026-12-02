@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { TRUST } from './content';
+import { SECURITY } from './content';
 import { securityFactsText } from './security';
 
-const PAGE = fileURLToPath(new URL('../app/(en)/trust/page.tsx', import.meta.url));
+const PAGE = fileURLToPath(new URL('../app/(en)/security/page.tsx', import.meta.url));
 
 describe('the security facts table (T-214 item 13, review C-6)', () => {
   it('answers what a security reviewer asks first, one row each', () => {
-    const labels = TRUST.facts.map((fact) => fact.label);
+    const labels = SECURITY.facts.map((fact) => fact.label);
     for (const area of ['Where it runs', 'Encryption', 'Tenant isolation', 'Audit trail', 'AI providers', 'People data', 'Sign-in', 'Uploads']) {
       expect(labels, area).toContain(area);
     }
@@ -16,18 +16,18 @@ describe('the security facts table (T-214 item 13, review C-6)', () => {
   });
 
   it('states only what ships: no certification, guarantee or customer claim', () => {
-    const copy = JSON.stringify(TRUST).toLowerCase();
+    const copy = JSON.stringify(SECURITY).toLowerCase();
     for (const claim of ['certified', 'soc 2', 'iso 27001', 'guarantee', 'trusted by', 'our customers', 'compliant', 'military-grade', 'bank-grade']) {
       expect(copy, claim).not.toContain(claim);
     }
     // The region the privacy policy names, and the scanner live runs (T-103).
-    expect(TRUST.facts.find((fact) => fact.label === 'Where it runs')?.value).toContain('US East, Ohio');
-    expect(TRUST.facts.find((fact) => fact.label === 'Uploads')?.value).toContain('GuardDuty');
+    expect(SECURITY.facts.find((fact) => fact.label === 'Where it runs')?.value).toContain('US East, Ohio');
+    expect(SECURITY.facts.find((fact) => fact.label === 'Uploads')?.value).toContain('GuardDuty');
   });
 
   it('copies as one "Area: fact" line per row, with absolute links', () => {
     const text = securityFactsText().split('\n');
-    expect(text).toHaveLength(TRUST.facts.length);
+    expect(text).toHaveLength(SECURITY.facts.length);
     expect(text[0]).toMatch(/^Where it runs: /);
     expect(text.at(-1)).toContain('https://pactlab.ai/privacy/');
   });
@@ -39,6 +39,6 @@ describe('the security facts table (T-214 item 13, review C-6)', () => {
   });
 
   it('keeps its meta description short enough for search (T-214 item 11)', () => {
-    expect(TRUST.intro.length).toBeLessThanOrEqual(155);
+    expect(SECURITY.intro.length).toBeLessThanOrEqual(155);
   });
 });

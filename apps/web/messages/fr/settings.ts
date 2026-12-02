@@ -62,7 +62,7 @@ export const settings: Localized<typeof source> = {
   },
   line: {
     title: 'LINE',
-    description: 'Gratuit. Pactlab vous écrit sur LINE quand un Pact a besoin de vous, en anglais et en japonais, sans détail sur l’opération, seulement un lien.',
+    description: 'Gratuit. Pactlab vous écrit sur LINE quand un Pacte a besoin de vous, en anglais et en japonais, sans détail sur l’opération, seulement un lien.',
     connect: 'Connecter LINE',
     connectHint: 'Ouvre LINE Login. Connectez-vous, puis ajoutez le compte Pactlab en ami : Pactlab ne peut écrire qu’à ses amis. Le lien fonctionne une fois, pendant 10 minutes.',
     connected: 'Connecté',

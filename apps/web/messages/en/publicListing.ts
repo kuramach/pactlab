@@ -33,7 +33,7 @@ export const publicListing = {
     sentTitle: 'Request sent to the seller',
     sentDescription: 'The seller reviews every request. If they approve yours, you get an email invitation to sign the NDA and see the details.',
     invalidTitle: 'This link no longer works',
-    invalidDescription: 'It may have been used already or expired (links last 7 days). Open the deal page again to send a new request.',
+    invalidDescription: 'It may have been used already or expired (links last 7 days). Open the pact page again to send a new request.',
     title: 'Confirm your request',
     description: 'Confirm that this is your email address. Your request then goes to the seller.',
     submit: 'Confirm my request',
@@ -47,7 +47,7 @@ export const publicListing = {
     backToEditing: 'Back to editing',
   },
   teaser: {
-    label: 'Deal teaser',
+    label: 'Pact teaser',
     pictures: 'Pictures and video',
     morePictures: 'More pictures',
     pictureOf: 'Picture of the business',

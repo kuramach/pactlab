@@ -73,7 +73,7 @@ export default async function BidPage({ params, searchParams }: { params: Promis
         <span className="font-medium">{bid.firmName}</span>
         <Badge variant={bid.status === 'WON' ? 'reviewed' : bid.status === 'DECLINED' || bid.status === 'PASSED' ? 'neutral' : 'calculation'}>{(c.standing as Readonly<Record<string, string>>)[bid.status] ?? bid.status}</Badge>
         <span className="text-muted-foreground">{t.fill(c.header.round, { round: process.round })}</span>
-        {process.offerDeadline ? <span className="text-muted-foreground">{t.fill(c.header.due, { when: process.offerDeadline.slice(0, 16).replace('T', ' ') })}</span> : null}
+        {process.offerDeadline ? <span className="text-muted-foreground">{t.fill(c.header.due, { when: t.dateTime(process.offerDeadline) })}</span> : null}
         {/* How you would fund your offer (T-117): yours alone; the seller sees it, no other bidder does. */}
         <Link href={`/deals/${dealId}/financing`} className="ml-auto underline underline-offset-4">
           {c.header.financing}
@@ -83,7 +83,7 @@ export default async function BidPage({ params, searchParams }: { params: Promis
       {ndaPending ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.nda.title}</CardTitle>
+            <CardTitle>{c.nda.title}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 text-sm">
             <p className="whitespace-pre-wrap rounded-md border border-border bg-muted/30 p-3">{process.ndaText}</p>
@@ -97,7 +97,7 @@ export default async function BidPage({ params, searchParams }: { params: Promis
         <>
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{c.seller.title}</CardTitle>
+              <CardTitle>{c.seller.title}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3 text-sm">
               {process.sharedSummary ? <p className="whitespace-pre-wrap">{process.sharedSummary}</p> : <p className="text-muted-foreground">{c.seller.noSummary}</p>}
@@ -149,7 +149,7 @@ export default async function BidPage({ params, searchParams }: { params: Promis
           {comments.length > 0 ? (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">{c.comments.title}</CardTitle>
+                <CardTitle>{c.comments.title}</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-2">
                 <p className="text-xs text-muted-foreground">{c.comments.note}</p>
@@ -160,7 +160,7 @@ export default async function BidPage({ params, searchParams }: { params: Promis
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{c.qa.title}</CardTitle>
+              <CardTitle>{c.qa.title}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3 text-sm">
               {questions.map((question) => (
@@ -195,14 +195,14 @@ export default async function BidPage({ params, searchParams }: { params: Promis
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{latest ? c.offer.titleExisting : c.offer.titleNew}</CardTitle>
+              <CardTitle>{latest ? c.offer.titleExisting : c.offer.titleNew}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-4 text-sm">
               {offers.length > 0 ? (
                 <ul className="flex flex-col gap-1">
                   {[...offers].reverse().map((offer) => (
                     <li key={offer.id} className={offer === latest ? 'font-medium' : 'text-muted-foreground'}>
-                      {t.fill(c.offer.line, { version: offer.version, round: offer.round, date: offer.submittedAt.slice(0, 10), price: money(offer.currency, offer.price), structure: offer.structure })}
+                      {t.fill(c.offer.line, { version: offer.version, round: offer.round, date: t.date(offer.submittedAt), price: money(offer.currency, offer.price), structure: offer.structure })}
                       {offer.conditions ? t.fill(c.offer.conditions, { conditions: offer.conditions }) : ''}
                     </li>
                   ))}

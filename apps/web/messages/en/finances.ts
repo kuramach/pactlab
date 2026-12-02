@@ -18,7 +18,7 @@ export const finances = {
   asOfAria: 'Choose as-of month',
   apply: 'Apply',
   noBilling: 'No billing evidence',
-  noBillingDescription: 'Connect a billing source and run a sync to compute metrics for this deal.',
+  noBillingDescription: 'Connect a billing source and run a sync to compute metrics for this pact.',
   headlineAria: 'Headline metrics',
   metric: {
     calculated: 'calculated',

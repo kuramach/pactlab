@@ -43,14 +43,14 @@ const outcomeMessages = (t: I18n, outcome: string | undefined): Record<string, s
 };
 const inputClass = 'w-full rounded-md border border-border bg-background px-2 py-1 text-sm';
 const ABSENT = new Set(['NOT_IN_PUBLIC_RECORD', 'NOT_PUBLISHED_NON_DISCLOSURE']);
-const day = (iso: string | null) => (iso ? iso.slice(0, 10) : null);
+const day = (t: I18n, iso: string | null) => (iso ? t.date(iso) : null);
 
 /** Where a value came from, on every row it appears: the source, the record's own id and when it was fetched. */
 function Provenance({ label, provenance, t }: { label: string; provenance: FieldProvenance; t: I18n }) {
   return (
     <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
       <Badge variant="draft">{label}</Badge>
-      {t.fill(t.m.property.provenance, { source: provenance.source, id: provenance.recordId, date: day(provenance.fetchedAt) ?? '' })}
+      {t.fill(t.m.property.provenance, { source: provenance.source, id: provenance.recordId, date: day(t, provenance.fetchedAt) ?? '' })}
     </span>
   );
 }
@@ -95,7 +95,7 @@ export default async function PropertyPage({ params, searchParams }: { params: P
           </form>
           {view.metadata.note ? <p className="text-sm text-muted-foreground">{view.metadata.note}</p> : null}
           {!view.metadata.available ? <p className="text-sm text-muted-foreground">{c.address.notSetUp}</p> : null}
-          {view.proposedFetchedAt ? <p className="text-xs text-muted-foreground">{t.fill(c.address.fetched, { date: day(view.proposedFetchedAt) ?? '', source: view.metadata.source ?? c.address.defaultSource })}</p> : null}
+          {view.proposedFetchedAt ? <p className="text-xs text-muted-foreground">{t.fill(c.address.fetched, { date: day(t, view.proposedFetchedAt) ?? '', source: view.metadata.source ?? c.address.defaultSource })}</p> : null}
         </CardContent>
       </Card>
 
@@ -210,7 +210,7 @@ export default async function PropertyPage({ params, searchParams }: { params: P
           ) : (
             <p className="text-sm text-muted-foreground">{view.photos.fetchedAt ? c.photos.none : c.photos.noneYet}</p>
           )}
-          {view.photos.items.length > 0 ? <p className="text-xs text-muted-foreground">{t.fill(c.photos.credit, { of: view.photos.placeName ? t.fill(c.photos.of, { place: view.photos.placeName }) : '', source: view.photos.source ?? c.photos.defaultSource, found: view.photos.fetchedAt ? t.fill(c.photos.found, { date: day(view.photos.fetchedAt) ?? '' }) : '' })}</p> : null}
+          {view.photos.items.length > 0 ? <p className="text-xs text-muted-foreground">{t.fill(c.photos.credit, { of: view.photos.placeName ? t.fill(c.photos.of, { place: view.photos.placeName }) : '', source: view.photos.source ?? c.photos.defaultSource, found: view.photos.fetchedAt ? t.fill(c.photos.found, { date: day(t, view.photos.fetchedAt) ?? '' }) : '' })}</p> : null}
           <form action={findPhotos.bind(null, dealId)}>
             <Button type="submit" size="sm" variant="outline" disabled={!view.address || !view.photos.offered}>
               {view.photos.items.length > 0 ? c.photos.again : c.photos.find}

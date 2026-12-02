@@ -87,6 +87,7 @@ import type { VerifiedSourceDependencies } from './verified-sources/verified-sou
 import { BillingModule } from './billing/billing.module';
 import { ResellersModule } from './resellers/resellers.module';
 import { LeadsModule } from './leads/leads.module';
+import { DemoRequestsModule } from './demo-requests/demo-requests.module';
 import { PactPricingModule } from './pact-pricing/pact-pricing.module';
 import { FixtureBillingProvider, FixturePayoutProvider, type BillingProvider, type PayoutProvider, type LineChannel, type SlackApp, type TeamsBot, type TelegramBot, type WebPushSender, type WhatsAppSender } from '@pactlab/connectors';
 import type { ExamBank } from '@pactlab/domain';
@@ -231,6 +232,8 @@ export interface AppDependencies {
    * nothing is sent (tests that run the sweep directly pass `scheduled: false`).
    */
   marketing?: { capture: boolean; postalAddress: string | null; siteOrigin: string; apiOrigin?: string; scheduled: boolean; intervalMs?: number };
+  /** The website's Book a demo form (T-214g): where Pactlab is told. Omitted: the support team's address (supportChat). */
+  demoRequests?: { teamEmail: string | null };
 }
 
 /** The passkey relying party for a web origin: its host, unless configured otherwise. */
@@ -506,6 +509,13 @@ export class AppModule {
           postalAddress: deps.marketing?.postalAddress ?? null,
           scheduled: deps.marketing?.scheduled ?? false,
           intervalMs: deps.marketing?.intervalMs ?? 600_000,
+        }),
+        // Book a demo (T-214g): the website's form, always on; the team is emailed and the console lists every request.
+        DemoRequestsModule.register({
+          emailSender: deps.emailLogin?.emailSender ?? null,
+          teamEmail: deps.demoRequests?.teamEmail ?? deps.supportChat?.teamEmail ?? null,
+          hashSecret: deps.emailLogin?.tokenSecret ?? randomBytes(32).toString('hex'),
+          appOrigin: webOrigin,
         }),
         EmailEventsModule.register({ verifier: deps.emailEvents?.verifier ?? null, fetcher: deps.webFetcher ?? new HttpsWebFetcher(), hashSecret: deps.emailLogin?.tokenSecret ?? randomBytes(32).toString('hex') }),
         ...(tokens && deps.emailLogin

@@ -84,10 +84,10 @@ describe('the app catalogs (T-172)', { timeout: 30_000 }, () => {
 
   it('chooses plural forms by the language’s rules', () => {
     const de = i18nFor('de');
-    expect(de.plural(1, de.m.home.pipeline.drafts)).toBe('1 KI-Entwurf wartet auf eine Person');
-    expect(de.plural(1200, de.m.home.pipeline.drafts)).toBe('1.200 KI-Entwürfe warten auf eine Person');
-    expect(EN.plural(1, EN.m.home.pipeline.documents)).toBe('1 document; AI extraction starts on upload');
-    expect(EN.plural(0, EN.m.home.pipeline.documents)).toBe('0 documents; AI extraction starts on upload');
+    expect(de.plural(1, de.m.pact.nextStep.steps.stale.title)).toBe('1 veraltetes Szenario neu berechnen');
+    expect(de.plural(1200, de.m.pact.nextStep.steps.stale.title)).toBe('1.200 veraltete Szenarien neu berechnen');
+    expect(EN.plural(1, EN.m.pact.nextStep.steps.review.title)).toBe('Review 1 draft finding');
+    expect(EN.plural(0, EN.m.pact.nextStep.steps.review.title)).toBe('Review 0 draft findings');
   });
 
   it('keeps names as German writes them and lower-cases them in English running text', () => {
@@ -97,5 +97,28 @@ describe('the app catalogs (T-172)', { timeout: 30_000 }, () => {
     expect(EN.inText('Software & SaaS')).toBe('software & SaaS');
     expect(EN.inText('Quality of earnings (QoE)')).toBe('quality of earnings (QoE)');
     expect(i18nFor('de').inText('Gesundheitswesen')).toBe('Gesundheitswesen');
+  });
+});
+
+describe('dates in the reader’s language and time zone (T-213e, review item 19)', () => {
+  it('writes a day in the reader’s language', () => {
+    expect(i18nFor('en').date('2026-12-01')).toBe('1 Dec 2026');
+    expect(i18nFor('de').date('2026-12-01')).toBe('01.12.2026');
+  });
+
+  it('keeps a calendar date on its day in every zone, and moves a moment to the reader’s zone', () => {
+    const la = i18nFor('en', 'America/Los_Angeles');
+    expect(la.date('2026-12-01')).toBe('1 Dec 2026');
+    expect(la.date('2026-12-01T03:00:00Z')).toBe('30 Nov 2026');
+    expect(la.dateTime('2026-12-01T03:00:00Z')).toBe('30 Nov 2026, 19:00 GMT-8');
+    expect(i18nFor('en').dateTime('2026-12-01T03:00:00Z')).toBe('1 Dec 2026, 03:00 UTC');
+  });
+
+  it('reads a deadline typed in the reader’s zone as the right instant, and shows it back the same way', () => {
+    const berlin = i18nFor('de', 'Europe/Berlin');
+    expect(berlin.fromLocalInput('2026-12-01T14:30')?.toISOString()).toBe('2026-12-01T13:30:00.000Z');
+    expect(berlin.fromLocalInput('2026-07-01T14:30')?.toISOString()).toBe('2026-07-01T12:30:00.000Z');
+    expect(berlin.toLocalInput('2026-12-01T13:30:00.000Z')).toBe('2026-12-01T14:30');
+    expect(berlin.fromLocalInput('not a date')).toBeNull();
   });
 });
