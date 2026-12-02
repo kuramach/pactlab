@@ -132,6 +132,9 @@ test('UX review: every screen, every role we can reach', async ({ page, browser 
       ['audit', '/audit'],
       ['notifications', '/notifications'],
       ['settings', '/settings'],
+      ['settings preferences', '/settings/preferences'],
+      ['settings security', '/settings/security'],
+      ['settings help', '/settings/help'],
       ['settings organization', '/settings/organization'],
       ['settings billing', '/settings/billing'],
       ['settings profile', '/settings/profile'],
@@ -205,6 +208,8 @@ test('UX review: every screen, every role we can reach', async ({ page, browser 
     await visit(guest, 'seller-guest', 'my pacts', '/deals');
     await walkPact(guest, 'seller-guest', empty, 'pact');
     await visit(guest, 'seller-guest', 'valuation refused', `/deals/${empty}/valuation`);
+    // Settings without an organization of their own (T-213i): You's four short pages.
+    for (const [title, path] of [['settings', '/settings'], ['settings preferences', '/settings/preferences'], ['settings security', '/settings/security'], ['settings help', '/settings/help']] as const) await visit(guest, 'seller-guest', title, path);
     await guest.context().close();
   });
 

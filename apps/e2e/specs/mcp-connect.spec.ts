@@ -58,7 +58,7 @@ test('connect an MCP client: consent, tokens, then disconnect in Settings', { ta
   expect((await fetch(RESOURCE, { method: 'GET', headers: { authorization: `Bearer ${accessToken}` } })).status).toBe(405);
 
   // Settings → Connected apps: listed, then disconnected; the token stops working.
-  await page.goto('/settings#connected-apps');
+  await page.goto('/settings/security#connected-apps');
   const card = page.locator('#connected-apps');
   await expect(card).toContainText('E2E desktop app');
   await card.getByRole('button', { name: 'Disconnect E2E desktop app' }).click();

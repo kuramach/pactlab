@@ -135,7 +135,7 @@ curl -s -X POST $API/v1/oauth/token \\
             </p>
             <p>
               {c.seeScripts}{' '}
-              <a href="/settings#connected-apps" className="font-medium text-indigo-ink underline">
+              <a href="/settings/security#connected-apps" className="font-medium text-indigo-ink underline">
                 {c.connectedApps}
               </a>
               . <Rich text={c.webSignIn.replace('{resource}', `${api}/v1`)} />

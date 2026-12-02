@@ -15,13 +15,13 @@ export async function signOutDevice(sessionId: string, current: boolean): Promis
     await clearNativeSession();
     redirect(SIGN_IN_PATH);
   }
-  revalidatePath('/settings');
+  revalidatePath('/settings/security');
 }
 
 /** Sign out everywhere else: every other device, trusted or not. */
 export async function signOutOtherDevices(): Promise<void> {
   await apiSend('POST', '/v1/me/sessions/revoke-others', {});
-  revalidatePath('/settings');
+  revalidatePath('/settings/security');
 }
 
 const policySchema = z.coerce.number().pipe(z.union([z.literal(0), z.literal(24), z.literal(168), z.literal(720)]));
@@ -31,5 +31,5 @@ export async function setSessionPolicy(formData: FormData): Promise<void> {
   const parsed = policySchema.safeParse(formData.get('maxTrustedHours'));
   if (!parsed.success) return;
   await apiSend('PUT', '/v1/organization/session-policy', { maxTrustedHours: parsed.data });
-  revalidatePath('/settings');
+  revalidatePath('/settings/security');
 }

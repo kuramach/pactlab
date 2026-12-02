@@ -25,7 +25,7 @@ export async function savePasskey(challengeId: string, name: string, response: u
 
 export async function removePasskey(passkeyId: string): Promise<void> {
   await apiSend('DELETE', `/v1/me/passkeys/${encodeURIComponent(passkeyId)}`, {});
-  revalidatePath('/settings');
+  revalidatePath('/settings/security');
 }
 
 /** "Not now" on the one-time offer: remembered on the account, so it never comes back. */

@@ -13,20 +13,20 @@ import { APP_LOCALE_COOKIE, APP_LOCALE_COOKIE_MAX_AGE, isOfferedLocale } from '.
  */
 export async function setLanguage(formData: FormData): Promise<void> {
   const value = formData.get('locale');
-  if (value !== '' && !isOfferedLocale(value)) redirect('/settings?outcome=language-invalid#language');
+  if (value !== '' && !isOfferedLocale(value)) redirect('/settings/preferences?outcome=language-invalid#language');
   const locale = value === '' ? null : value;
   const result = await apiSend('PUT', '/v1/me/locale', { locale });
-  if (result.kind !== 'ok') redirect('/settings?outcome=language-failed#language');
+  if (result.kind !== 'ok') redirect('/settings/preferences?outcome=language-failed#language');
   const store = await cookies();
   if (locale === null) store.delete(APP_LOCALE_COOKIE);
   else store.set(APP_LOCALE_COOKIE, locale, { path: '/', maxAge: APP_LOCALE_COOKIE_MAX_AGE, sameSite: 'lax', secure: process.env['NODE_ENV'] === 'production', httpOnly: true });
-  redirect('/settings?outcome=language-saved#language');
+  redirect('/settings/preferences?outcome=language-saved#language');
 }
 
 /** The organization's default (T-172b), for members who have not chosen; owners and admins only, the API re-checks. */
 export async function setOrganizationLanguage(formData: FormData): Promise<void> {
   const value = formData.get('locale');
-  if (!isOfferedLocale(value)) redirect('/settings?outcome=language-invalid#language');
+  if (!isOfferedLocale(value)) redirect('/settings/preferences?outcome=language-invalid#language');
   const result = await apiSend('PUT', '/v1/organization/locale', { locale: value });
-  redirect(`/settings?outcome=${result.kind === 'ok' ? 'language-organization-saved' : 'language-failed'}#language`);
+  redirect(`/settings/preferences?outcome=${result.kind === 'ok' ? 'language-organization-saved' : 'language-failed'}#language`);
 }
