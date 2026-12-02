@@ -106,19 +106,35 @@ async function api(page: Page, method: 'GET' | 'POST', path: string): Promise<un
 
 
 
-/** One extract per industry, read into the industry's own figures (the hotel and multifamily screens are taken above). */
-const INDUSTRY_IMPORTS: readonly (readonly [string, Seller, string, string])[] = [
-  ['software-saas', 'Software & SaaS', 'Invoice lines', 'invoice-lines.csv'],
-  ['fintech', 'Fintech', 'Processor volume', 'processor-volume.csv'],
-  ['healthcare', 'Healthcare & health tech', 'Claims summary', 'claims-summary.csv'],
-  ['small-clinics', 'Small clinics', 'Patient volume', 'patient-volume.csv'],
-  ['hospitals', 'Hospitals', 'Census', 'census.csv'],
-  ['commercial-property', 'Commercial property', 'Commercial rent roll', 'rent-roll.csv'],
-  ['telecom-media', 'Telecom & media', 'Subscribers by month', 'subscribers-by-month.csv'],
-  ['professional-services', 'Professional services', 'Timesheets summary', 'timesheets-summary.csv'],
-  ['pharma-biotech', 'Pharma & biotech', 'Patent schedule', 'patent-schedule.csv'],
-  ['ecommerce-dtc', 'E-commerce & DTC', 'Orders by channel', 'channel-orders.csv'],
+/**
+ * Each industry's extracts, read into the industry's own figures, in the order the demo's README imports them (the
+ * hotel and multifamily screens are taken above; Software & SaaS reads a billing export, below).
+ */
+const INDUSTRY_IMPORTS: readonly (readonly [string, Seller, readonly (readonly [string, string])[]])[] = [
+  ['fintech', 'Fintech', [['Processor volume', 'processor-volume.csv']]],
+  ['healthcare', 'Healthcare & health tech', [['Claims summary', 'claims-summary.csv']]],
+  ['small-clinics', 'Small clinics', [['Patient volume', 'patient-volume.csv']]],
+  ['hospitals', 'Hospitals', [['Census', 'census.csv']]],
+  ['commercial-property', 'Commercial property', [['Commercial rent roll', 'rent-roll.csv']]],
+  ['telecom-media', 'Telecom & media', [['Subscribers by month', 'subscribers-by-month.csv']]],
+  ['professional-services', 'Professional services', [['Timesheets summary', 'timesheets-summary.csv']]],
+  ['pharma-biotech', 'Pharma & biotech', [['Patent schedule', 'patent-schedule.csv']]],
+  ['ecommerce-dtc', 'E-commerce & DTC', [['Orders by channel', 'channel-orders.csv']]],
+  ['music-rights', 'Music rights', [['Works register', 'works-register.csv'], ['Writer splits', 'writer-splits.csv'], ['Chain of title', 'chain-of-title.csv'], ['Royalty statements', 'royalty-statements.csv']]],
+  ['energy-generation', 'Energy generation & rights', [['Plant register', 'plant-register.csv'], ['Interest register', 'interest-register.csv'], ['Lease schedule', 'lease-schedule.csv'], ['Production history', 'production-history.csv'], ['Liability schedule', 'liability-schedule.csv']]],
+  ['startup-spv', 'Startup equity SPV', [['Cap table', 'cap-table.csv'], ['Monthly financials', 'monthly-financials.csv']]],
 ];
+
+/** A demo extract's data rows: its lines, less the header. */
+const rowsOf = (path: string) => readFileSync(path, 'utf8').trim().split('\n').length - 1;
+
+/** The industry screen's frame: the pack's figures on Finances, with the first of them. */
+const industryFrame = (slug: string, pact: string) => ({
+  id: `industry-${slug}`,
+  path: `/deals/${pact}/finances`,
+  focus: (p: Page) => main(p).locator('h3').first(),
+  callouts: [(p: Page) => main(p).locator('h3').first(), (p: Page) => main(p).locator('h3').first().locator('xpath=following::*[contains(@class,"grid")][1]/*[1]')],
+});
 
 test('site screens: the product, framed in every language', async ({ page, browser }) => {
   current = page;
@@ -359,19 +375,73 @@ test('site screens: the product, framed in every language', async ({ page, brows
     }
   });
 
-  // Each industry's own screen, from its synthetic demo: its main extract imported, then the figures Pactlab reads from it.
-  for (const [slug, seller, label, file] of INDUSTRY_IMPORTS) {
+  // Software & SaaS: the demo's billing export, read through the standard invoice-line template, then its recurring
+  // revenue by year (the figures card holds the years side by side, so the callout is the ARR row, not a grid).
+  await step('industry-software-saas', async () => {
+    const pact = await startPact(page, 'Software & SaaS');
+    const path = demoFile('software-saas', 'USD', 'invoice-lines.csv');
+    const rows = rowsOf(path);
+    await page.goto(`/deals/${pact}/sources/upload`);
+    await page.getByRole('radio', { name: /Pactlab standard template/ }).check();
+    await page.locator('input[type="file"]').setInputFiles(path);
+    await page.getByRole('button', { name: 'Upload and map columns' }).click();
+    await page.getByRole('button', { name: 'Check every row' }).click();
+    await page.getByRole('button', { name: `Import ${rows} lines` }).click();
+    await expect(page.getByRole('status')).toContainText(`Invoice lines imported: ${rows} new records`, { timeout: 120_000 });
+    await page.goto(`/deals/${pact}/sources`);
+    await page.getByRole('link', { name: 'Upload profit and loss (P&L)', exact: true }).click({ timeout: 20_000 });
+    await page.locator('input[type="file"]').setInputFiles(demoFile('software-saas', 'USD', 'pnl.csv'));
+    await page.getByRole('button', { name: 'Upload and map columns' }).click();
+    // The reading the AI proposed (years across the columns, each line's kind) is confirmed as it stands, as a person would.
+    await page.getByRole('button', { name: 'Yes, that’s right' }).click();
+    await page.getByRole('button', { name: 'Check every row' }).click();
+    await page.getByRole('button', { name: /^Import \d+ rows$/ }).click();
+    await expect(page.getByRole('status')).toContainText('imported', { timeout: 120_000 });
+    await frame(browser, page, {
+      ...industryFrame('software-saas', pact),
+      callouts: [(p) => main(p).locator('h3').first(), (p) => main(p).locator('h3').first().locator('xpath=following::tr[contains(., "ARR")][1]/td[1]')],
+    });
+  });
+
+  // A founder's raise: the cap table imported, the round set, two investors' offers compared through the round model.
+  await step('raise-offers', async () => {
+    const pact = await startPact(page, 'Venture Raise');
+    const path = demoFile('venture-raise', 'USD', 'cap-table.csv');
+    await importPackExtract(page, pact, 'Cap table', path, rowsOf(path));
+    await page.goto(`/deals/${pact}/raise`);
+    await page.getByLabel('Your ask (pre-money)').fill('10,000,000');
+    await page.getByLabel('Raising').fill('2,000,000');
+    await page.getByRole('button', { name: 'Save round' }).click();
+    await expect(page.getByRole('status')).toContainText('Round saved.');
+    for (const [name, type, preMoney, amount] of [
+      ['Harborline Ventures (synthetic)', 'VC', '10000000', '2000000'],
+      ['Northfield Angels (synthetic)', 'ANGEL', '8000000', '1000000'],
+    ] as const) {
+      await page.getByLabel('Investor (firm or fund)').fill(name);
+      await page.getByLabel('Investor type').selectOption(type);
+      await page.getByLabel('Pre-money (USD)').fill(preMoney);
+      await page.getByLabel('Amount (USD)').fill(amount);
+      await page.getByRole('button', { name: 'Record offer' }).click();
+      await expect(page.getByRole('status')).toContainText('Offer recorded.');
+    }
+    const offers = (p: Page) => main(p).getByText('Offers side by side', { exact: true });
+    await frame(browser, page, {
+      id: 'raise-offers',
+      path: `/deals/${pact}/raise`,
+      focus: offers,
+      callouts: [(p) => main(p).locator('table').first().locator('tbody tr').first().locator('td').nth(3), (p) => main(p).locator('table').first().locator('tbody tr').first().locator('td').nth(4)],
+    });
+  });
+
+  // Each industry's own screen, from its synthetic demo: its extracts imported, then the figures Pactlab reads from them.
+  for (const [slug, seller, files] of INDUSTRY_IMPORTS) {
     await step(`industry-${slug}`, async () => {
       const pact = await startPact(page, seller);
-      const path = demoFile(slug, 'USD', file);
-      const rows = readFileSync(path, 'utf8').trim().split('\n').length - 1;
-      await importPackExtract(page, pact, label, path, rows);
-      await frame(browser, page, {
-        id: `industry-${slug}`,
-        path: `/deals/${pact}/finances`,
-        focus: (p) => main(p).locator('h3').first(),
-        callouts: [(p) => main(p).locator('h3').first(), (p) => main(p).locator('h3').first().locator('xpath=following::*[contains(@class,"grid")][1]/*[1]')],
-      });
+      for (const [label, file] of files) {
+        const path = demoFile(slug, 'USD', file);
+        await importPackExtract(page, pact, label, path, rowsOf(path));
+      }
+      await frame(browser, page, industryFrame(slug, pact));
     });
   }
 
