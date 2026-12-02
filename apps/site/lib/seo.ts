@@ -53,6 +53,7 @@ export const SITE_ROUTES: readonly string[] = [
   ...TRY_PACKS.map((pack) => `/try/${pack.slug}`),
   '/training',
   '/pilot',
+  '/demo',
   ...(MARKETING_PUBLISHED ? SEGMENT_ROUTES : []),
   '/resellers',
   '/about',
@@ -266,6 +267,7 @@ export function llmsText(): string {
       ? [`- [${TRAINING_PAGE.title}](${absolute('/training')}): ${TRAINING_PAGE.description} Published: ${TRAINING_SERIES.entries.filter(isPublished).map((entry) => entry.title).join('; ') || 'none yet'}.`]
       : []),
     `- [Pilot](${absolute('/pilot')}): ${PILOT.body}`,
+    `- [Book a demo](${absolute('/demo')}): a short form (work email, name, company, buying, selling or advising, industry); Pactlab replies by email.`,
     ...(MARKETING_PUBLISHED ? SEGMENT_PAGES.map((page) => `- [${page.eyebrow}](${absolute(`/for/${page.slug}`)}): ${page.description}`) : []),
     `- [Partner program](${absolute('/resellers')}): advisory firms, consultants and ecosystem partners resell Pactlab with demo access, co-marketing and a partner portal; apply on the page.`,
     `- [About](${absolute('/about')}): why the company is called Pactlab, its story and its vision.`,

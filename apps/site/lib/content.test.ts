@@ -145,8 +145,8 @@ describe('navigation', () => {
 
 describe('siteConfig', () => {
   it('hides calls to action that are not configured', () => {
-    expect(siteConfig({})).toEqual({ loginUrl: null, signUpUrl: null, contactHref: null, indexed: true, assistantUrl: null, analyticsToken: null, resellerApplyUrl: null, marketingPages: false, guideRequestUrl: null });
-    expect(siteConfig({ NEXT_PUBLIC_APP_URL: ' ', NEXT_PUBLIC_CONTACT_EMAIL: '' })).toEqual({ loginUrl: null, signUpUrl: null, contactHref: null, indexed: true, assistantUrl: null, analyticsToken: null, resellerApplyUrl: null, marketingPages: false, guideRequestUrl: null });
+    expect(siteConfig({})).toEqual({ loginUrl: null, signUpUrl: null, contactHref: null, demoRequestUrl: null, demoAvailable: false, indexed: true, assistantUrl: null, analyticsToken: null, resellerApplyUrl: null, marketingPages: false, guideRequestUrl: null });
+    expect(siteConfig({ NEXT_PUBLIC_APP_URL: ' ', NEXT_PUBLIC_CONTACT_EMAIL: '' })).toEqual({ loginUrl: null, signUpUrl: null, contactHref: null, demoRequestUrl: null, demoAvailable: false, indexed: true, assistantUrl: null, analyticsToken: null, resellerApplyUrl: null, marketingPages: false, guideRequestUrl: null });
   });
 
   it('builds sign-in and mailto links when configured', () => {
@@ -154,6 +154,8 @@ describe('siteConfig', () => {
       loginUrl: 'https://app.example.test/login',
       signUpUrl: 'https://app.example.test/signup',
       contactHref: 'mailto:pilots@example.test?subject=Pactlab%20pilot',
+      demoRequestUrl: 'https://app.example.test/demo/request',
+      demoAvailable: true,
       indexed: true,
       assistantUrl: 'https://app.example.test/assistant',
       analyticsToken: null,
@@ -161,6 +163,11 @@ describe('siteConfig', () => {
       marketingPages: false,
       guideRequestUrl: null,
     });
+  });
+
+  it('opens the Book a demo page with the app address or a contact address, and posts the form to the app (T-214g)', () => {
+    expect(siteConfig({ NEXT_PUBLIC_CONTACT_EMAIL: 'pilots@example.test' })).toMatchObject({ demoAvailable: true, demoRequestUrl: null });
+    expect(siteConfig({ NEXT_PUBLIC_APP_URL: 'https://app.example.test' })).toMatchObject({ demoAvailable: true, demoRequestUrl: 'https://app.example.test/demo/request' });
   });
 
   it('keeps the audience pages unpublished and the guide form closed until each switch is on (T-088)', () => {

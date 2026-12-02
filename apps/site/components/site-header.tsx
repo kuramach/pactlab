@@ -89,7 +89,7 @@ function MegaMenu({ href, active, menus, locale, allOf, pad }: { href: string; a
 export function SiteHeader({
   loginUrl,
   signUpUrl,
-  contactHref,
+  demoHref,
   locale,
   words,
   nav,
@@ -100,7 +100,8 @@ export function SiteHeader({
 }: {
   loginUrl: string | null;
   signUpUrl: string | null;
-  contactHref: string | null;
+  /** The Book a demo page (T-214g); null when the site has no way to take the request. */
+  demoHref: string | null;
   locale: Locale;
   words: Messages['shell'];
   nav: readonly { readonly href: string; readonly label: string }[];
@@ -160,10 +161,10 @@ export function SiteHeader({
                 {words.signUp}
               </a>
             ) : null}
-            {contactHref ? (
-              <a href={contactHref} className="whitespace-nowrap rounded-lg bg-navy px-4 py-2 text-sm font-bold text-white hover:bg-indigo hover:text-navy">
+            {demoHref ? (
+              <Link href={demoHref} className="whitespace-nowrap rounded-lg bg-navy px-4 py-2 text-sm font-bold text-white hover:bg-indigo hover:text-navy">
                 {words.talkToUs}
-              </a>
+              </Link>
             ) : null}
           </div>
           <div className="flex items-center gap-2 xl:hidden">
@@ -188,10 +189,10 @@ export function SiteHeader({
                     {words.signUp}
                   </a>
                 ) : null}
-                {contactHref ? (
-                  <a href={contactHref} className="mt-1 rounded-lg bg-navy px-3 py-2 text-center text-sm font-bold text-white">
+                {demoHref ? (
+                  <Link href={demoHref} className="mt-1 rounded-lg bg-navy px-3 py-2 text-center text-sm font-bold text-white">
                     {words.talkToUs}
-                  </a>
+                  </Link>
                 ) : null}
               </div>
             </details>
