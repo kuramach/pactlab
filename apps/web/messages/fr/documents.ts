@@ -65,7 +65,7 @@ export const documents: Localized<typeof source> = {
     collectMissing: { one: '{count} élément dont ce pacte a besoin manque encore.', other: '{count} éléments dont ce pacte a besoin manquent encore.' },
     collectAllIn: 'Tout ce dont ce pacte a besoin est là.',
     collectWhere: 'La liste de contrôle, la data room et Pactlab Rinse se trouvent dans {link}.',
-    collectLink: 'Sources',
+    collectLink: 'Collecter',
     queuePages: 'Pages de la file de revue',
     pagesAria: 'Pages',
     previousPage: '← Page précédente',

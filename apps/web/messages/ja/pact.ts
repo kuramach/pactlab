@@ -14,6 +14,7 @@ export const pact: Localized<typeof source> = {
     acquiring: '買収中',
   },
   report: 'レポート',
+  reportIncludes: { summary: '含まれる内容', team: 'チームが現在見ているこのパクトのバージョン付き PDF:概要、エビデンス、所見、売り手の説明、評価、利益の質、条件、資金調達、クロージング後の登録簿。空のセクションは省かれます。', guest: '現在このパクトで見えている内容のバージョン付き PDF:概要、共有された書類とエビデンス、提案された条件、資金調達。買い手の分析は含まれません。' },
   sellerSide: {
     forSale: '売却中',
     raising: '資金調達中',
@@ -78,6 +79,14 @@ export const pact: Localized<typeof source> = {
     sectionsLabel: '{group}のセクション',
     suggestionsCount: '提案({count})',
     groups: { overview: '概要', diligence: 'デューデリジェンス', valuation: '評価', close: 'クロージング' },
+    /** The Evidence area's chip and its steps (T-213g, item 24). */
+    evidenceArea: 'エビデンス',
+    evidenceSteps: {
+      label: 'エビデンスの手順',
+      collect: { title: '収集', hint: 'エビデンスが届くすべての経路' },
+      review: { title: '確認', hint: '人の確認を待つファイル' },
+      browse: { title: '閲覧', hint: 'すべての記録とその出所' },
+    },
     sections: {
       '': 'サマリー',
       '/bidders': '入札者',

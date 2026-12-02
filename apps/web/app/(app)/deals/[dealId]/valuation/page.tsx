@@ -79,10 +79,8 @@ function Bridge({ dealId, result, items, t }: { dealId: string; result: Valuatio
               {line.findingId ? (
                 <>
                   {' '}
-                  <Link
-                    href={`/deals/${dealId}/findings`}
-                    className="text-muted-foreground hover:underline"
-                  >
+                  {/* Back to the finding this line came from (T-213g, item 26). */}
+                  <Link href={`/deals/${dealId}/findings/${line.findingId}`} className="text-muted-foreground hover:underline">
                     <Badge variant="reviewed">{c.acceptedFinding}</Badge>
                   </Link>
                 </>
@@ -359,7 +357,8 @@ function ScenarioCard({
   const result = latestRun?.result;
   const fresh = freshness(view);
   return (
-    <Card>
+    // A finding's "Where it lands" links here (T-213g, item 26).
+    <Card id={`scenario-${scenario.id}`} className="scroll-mt-4">
       <CardHeader className="flex flex-row flex-wrap items-center gap-2">
         <CardTitle className="mr-auto">{scenario.name}</CardTitle>
         {can.draft(viewer.role) ? (

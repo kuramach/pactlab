@@ -154,6 +154,8 @@ export const findings: Localized<typeof source> = {
       neutralWhy: 'Neutre : pourquoi il ne déplace aucune valeur',
       save: 'Enregistrer le sens',
     },
+    /** Where the finding lands in the valuation (T-213g, item 26). */
+    lands: { title: 'Où il se répercute', inScenario: 'Dans {scenario} :', notLinked: 'Dans aucune dernière exécution de scénario pour l’instant. Liez-le depuis le formulaire d’un scénario, puis exécutez-le.', notAccepted: 'Il atteint un scénario une fois qu’une personne l’a accepté.' },
     price: {
       title: 'Risque chiffré',
       notYet: 'Pas encore chiffré.',

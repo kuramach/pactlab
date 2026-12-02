@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
-import { ChatMark, chatMarkFacing, AiBadge, AiMark, AppShell, Badge, Breadcrumbs, Button, cn, ConfirmButton, DataTable, EmptyState, FileDrop, Glossed, HumanBadge, HumanMark, Notice, PageSkeleton, SectionChips, SideNav, StageTrack, StepPanel, TabNav, TBody, Td, TEmpty, Term, Th, THead, Tr, TYPE_SCALE } from './index';
+import { AreaSteps, ChatMark, chatMarkFacing, AiBadge, AiMark, AppShell, Badge, Breadcrumbs, Button, cn, ConfirmButton, DataTable, EmptyState, FileDrop, Glossed, HumanBadge, HumanMark, Notice, PageSkeleton, SectionChips, SideNav, StageTrack, StepPanel, TabNav, TBody, Td, TEmpty, Term, Th, THead, Tr, TYPE_SCALE } from './index';
 
 describe('ui', () => {
   it('chat icon: one drawing, mirrored by placement (T-186)', () => {
@@ -85,6 +85,22 @@ describe('ui', () => {
     expect(html).not.toMatch(/href="\/b" aria-current/);
     const Link = ({ href, children, ...rest }: { href: string; children?: ReactNode; className?: string }) => <a data-host="" href={href} {...rest}>{children}</a>;
     expect(renderToStaticMarkup(<SectionChips label="x" items={items} link={Link} />)).toContain('data-host');
+  });
+
+  it('area steps: numbered steps in order, the current one marked as the step, hints folded on a phone (T-213g)', () => {
+    const steps = [
+      { href: '/c', title: 'Collect', hint: 'Every way in' },
+      { href: '/r', title: 'Review', hint: 'Waiting for a person', current: true },
+      { href: '/b', title: 'Browse', hint: 'Every record' },
+    ];
+    const html = renderToStaticMarkup(<AreaSteps label="Evidence steps" steps={steps} />);
+    expect(html).toContain('<nav aria-label="Evidence steps"');
+    expect(html).toContain('<ol');
+    expect(html).toMatch(/<a href="\/r" aria-current="step"/);
+    expect(html).not.toMatch(/href="\/c" aria-current/);
+    expect(html.indexOf('Collect')).toBeLessThan(html.indexOf('Review'));
+    expect(html).toMatch(/hidden[^"]*sm:block[^"]*">Every way in/);
+    expect(html).toContain('>2</span>');
   });
 
   it('page skeleton: one busy status for screen readers, grey shapes hidden from them (T-213f)', () => {

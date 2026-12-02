@@ -65,7 +65,7 @@ export const documents: Localized<typeof source> = {
     collectMissing: { one: 'このパクトに必要な項目のうち {count} 件がまだ揃っていません。', other: 'このパクトに必要な項目のうち {count} 件がまだ揃っていません。' },
     collectAllIn: 'このパクトに必要なものはすべて揃っています。',
     collectWhere: 'チェックリスト、データルーム、Pactlab Rinse は {link} にあります。',
-    collectLink: 'ソース',
+    collectLink: '収集',
     queuePages: 'レビューキューのページ',
     pagesAria: 'ページ',
     previousPage: '← 前のページ',

@@ -62,7 +62,7 @@ export const documents = {
     collectMissing: { one: '{count} item this pact needs is still missing.', other: '{count} items this pact needs are still missing.' },
     collectAllIn: 'Everything this pact needs is in.',
     collectWhere: 'The checklist, the data room and Pactlab Rinse are on {link}.',
-    collectLink: 'Sources',
+    collectLink: 'Collect',
     queuePages: 'Review queue pages',
     pagesAria: 'Pages',
     previousPage: '← Previous page',

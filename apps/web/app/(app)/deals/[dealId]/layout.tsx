@@ -128,6 +128,11 @@ export default async function DealLayout({ children, params }: { children: React
                   <FileText aria-hidden className="h-4 w-4" /> {words.report}
                 </Button>
               </form>
+              {/* What the report holds, before it is made (T-213g, item 26): the reader's own view of the pact. */}
+              <details className="text-small text-white/80">
+                <summary className="cursor-pointer underline-offset-2 hover:underline">{words.reportIncludes.summary}</summary>
+                <p className="mt-1 max-w-xs">{counterparty ? words.reportIncludes.guest : words.reportIncludes.team}</p>
+              </details>
               {members.kind === 'ok' ? <TeamButton dealId={dealId} members={members.data.items.filter((member) => member.status === 'ACTIVE')} /> : null}
               </div>
               {step ? <NextStep label={words.nextStep.label} title={step.title} detail={step.detail} action={{ href: step.href, label: step.action }} /> : null}
@@ -159,7 +164,7 @@ export default async function DealLayout({ children, params }: { children: React
             </>
           }
         />
-        <DealTabs dealId={dealId} companyType={(seller?.companyType as CompanyType | null | undefined) ?? null} packModules={deal.data.packModules ?? []} sellerLed={sellerLed} counterparty={counterparty} role={viewer.role} confidentialNote={counterparty ? null : sellerLed ? words.visibility.tabBidders : words.visibility.tab} pendingSuggestions={pendingSuggestions} words={words.tabs} />
+        <DealTabs dealId={dealId} companyType={(seller?.companyType as CompanyType | null | undefined) ?? null} packModules={deal.data.packModules ?? []} sellerLed={sellerLed} counterparty={counterparty} role={viewer.role} confidentialNote={counterparty ? null : sellerLed ? words.visibility.tabBidders : words.visibility.tab} pendingSuggestions={pendingSuggestions} packName={seller?.companyType ? t.m.common.companyTypes[seller.companyType as CompanyType] : null} words={words.tabs} />
       </div>
       {/* Past its live period the pact is read-only (T-087b). */}
       <LivePeriodBanner deal={deal.data} t={t} />

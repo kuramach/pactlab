@@ -8,6 +8,8 @@ export * from './components/empty-state';
 export * from './components/data-table';
 export * from './components/notice';
 export * from './components/section-chips';
+export * from './components/area-steps';
+export * from './components/connector-card';
 export * from './components/skeleton';
 export * from './components/type-scale';
 export * from './components/page-header';

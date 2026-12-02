@@ -17,6 +17,8 @@ import { provenanceLine } from '../../documents/rinse-provenance';
 import type { DocumentProvenanceView } from '@pactlab/contracts';
 import { SourceWithdrawnBadge, SourceWithdrawnNotice } from '../../../_lib/source-withdrawn';
 import { pactCurrency } from '../../../_lib/pact-currency';
+import type { ScenarioView } from '../../../../valuation/_lib/view';
+import { landings } from '../landings';
 
 // Per-user data: never prerender.
 export const dynamic = 'force-dynamic';
@@ -38,12 +40,15 @@ export default async function FindingPage({
   const outcomes = { ...page.outcomes, ...Object.fromEntries(Object.entries(words.rules).map(([code, message]) => [`rule-${code}`, message])) };
   const { outcome } = await searchParams;
   if (!isUuidParam(dealId) || !isUuidParam(findingId)) notFound();
-  const [result, viewer, claimsResult, currency] = await Promise.all([
+  const [result, viewer, claimsResult, currency, scenarios] = await Promise.all([
     apiGet<{ finding: Finding; reviews: FindingReview[]; sourceWithdrawn?: SourceWithdrawnFlag[] }>(`/v1/deals/${dealId}/findings/${findingId}`),
     dealViewer(dealId),
     apiGet<{ items: ClaimView[] }>(`/v1/deals/${dealId}/claims`),
     pactCurrency(dealId),
+    // Where the finding lands in the valuation (T-213g, item 26); refused for a role that cannot read the valuation.
+    apiGet<{ items: ScenarioView[] }>(`/v1/deals/${dealId}/valuation/scenarios`),
   ]);
+  const landed = scenarios.kind === 'ok' ? landings(scenarios.data.items, findingId) : null;
   const linkedClaims = claimsResult.kind === 'ok' ? claimsFor(claimsResult.data.items, findingId) : [];
   if (result.kind !== 'ok') return <ApiState result={result} t={t} />;
   const { finding, reviews, sourceWithdrawn } = result.data;
@@ -221,6 +226,25 @@ export default async function FindingPage({
                   <p className="text-muted-foreground">{page.price.notYet}</p>
                 )}
               </div>
+              {landed ? (
+                <div className="flex flex-col gap-1 border-t border-border pt-4">
+                  <h3 className="font-semibold">{page.lands.title}</h3>
+                  {landed.length === 0 ? (
+                    <p className="text-muted-foreground">{finding.status === 'ACCEPTED' ? page.lands.notLinked : page.lands.notAccepted}</p>
+                  ) : (
+                    <ul className="flex flex-col gap-1">
+                      {landed.map((landing) => (
+                        <li key={landing.scenarioId}>
+                          <Link href={`/deals/${dealId}/valuation#scenario-${landing.scenarioId}`} className="text-indigo-ink hover:underline">
+                            {t.fill(page.lands.inScenario, { scenario: landing.scenarioName })}
+                          </Link>{' '}
+                          <span className="font-mono">{landing.lines.map((line) => t.money(line.amount)).join(' · ')}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ) : null}
               {finding.status === 'DRAFT' && canDraft ? (
                 <form action={price} className="flex flex-col gap-3 border-t border-border pt-4">
                   <input type="hidden" name="expectedVersion" value={finding.version} />

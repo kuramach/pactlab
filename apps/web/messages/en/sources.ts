@@ -1,7 +1,8 @@
+import { CONNECTOR_CATALOG } from '@pactlab/ui';
 /** A pact's Sources screens (T-172f): the source plan, connected sources, GitHub and synthetic data, and the import steps. */
 export const sources = {
   page: {
-    title: 'Sources',
+    title: 'Collect',
     description: 'The sources this pact needs, and the evidence each connected one produced.',
     started: 'Pact started. Connect the sources below to start collecting evidence.',
     replayed: '{label}: this file was already imported with the same mapping. Nothing changed.',
@@ -443,5 +444,37 @@ export const sources = {
     rowsUploaded: '· {count} rows · uploaded {when}',
     deletedLine: 'Deleted {when}{by}: “{reason}” · {count} records voided',
     by: ' by {name}',
+  },
+  /** Every connector Pactlab supports, in the Collect step (T-213g): the site's catalog, in the reader's language. */
+  connectors: {
+    title: 'Every connector Pactlab supports',
+    body: 'This pact’s industry first, then the rest. Each says what it proves, the trust level its records reach, and whether it is connected on this pact.',
+    forPact: 'For {industry}',
+    forAny: 'For this pact',
+    others: 'For other industries',
+    connected: 'Connected on this pact',
+    notConnected: 'Not connected',
+    trust: 'Trust level {level}',
+    connect: 'Connect {name}',
+    importIt: 'Import a {name} export',
+    waiting: 'Live access is waiting on {name}. Until then it runs on synthetic companies.',
+    trySynthetic: 'Try it on a synthetic company',
+    none: 'Nothing to connect on this pact.',
+    list: '{category} connectors',
+    statuses: { live: 'Live', synthetic: 'Synthetic', export: 'File import' },
+    categories: {
+      ledgers: 'Ledgers',
+      bank: 'Bank and payments',
+      crm: 'CRM',
+      property: 'Property management',
+      code: 'Code and delivery',
+      documents: 'Documents and data rooms',
+      signing: 'Signing',
+      market: 'Market data',
+      ai: 'AI tools',
+      notifications: 'Notifications',
+    },
+    /** By catalog id; English is the catalog's own line. */
+    proves: Object.fromEntries(CONNECTOR_CATALOG.map((entry) => [entry.id, entry.proves])) as Readonly<Record<string, string>>,
   },
 };

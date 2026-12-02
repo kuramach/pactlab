@@ -1,4 +1,4 @@
-import { PROVIDER_BRANDS, type ProviderId } from './brands';
+import { PROVIDER_BRANDS, type ProviderBrand, type ProviderId, type ProviderMark } from './brands';
 
 /**
  * Every connector Pactlab supports, in one list (T-214i, Kumar 2026-12-01): the site's `/connectors` page and the app's
@@ -107,4 +107,13 @@ export function connectorStatus(entry: Pick<ConnectorRow, 'gate'>, live: LiveCon
   if (gate === 'export') return 'export';
   if (gate === 'credential') return 'synthetic';
   return live[gate.switch] ? 'live' : 'synthetic';
+}
+
+/** The provider's mark and its colour on a light page, as the site's list and the app's Collect step draw it; null without a brand row. */
+export function connectorMark(entry: Pick<ConnectorCatalogEntry, 'brand'>): { readonly mark: ProviderMark; readonly colour: string | undefined } | null {
+  if (!entry.brand) return null;
+  const brand: ProviderBrand = PROVIDER_BRANDS[entry.brand];
+  if (!brand.mark) return null;
+  // On a white page: a brand-style mark in its brand colour (GitHub black, Telegram blue), else as the neutral button draws it.
+  return { mark: brand.mark, colour: brand.style === 'brand' ? brand.light.background : (brand.light.mark ?? brand.light.foreground) };
 }

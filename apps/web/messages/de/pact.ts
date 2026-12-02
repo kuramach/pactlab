@@ -14,6 +14,7 @@ export const pact: Localized<typeof source> = {
     acquiring: 'übernimmt',
   },
   report: 'Bericht',
+  reportIncludes: { summary: 'Was enthalten ist', team: 'Ein versioniertes PDF dieses Pacts, wie Ihr Team ihn jetzt sieht: Übersicht, Nachweise, Feststellungen, Aussagen des Verkäufers, Bewertung, Ergebnisqualität, Konditionen, Finanzierung und das Register nach dem Closing. Ein leerer Abschnitt entfällt.', guest: 'Ein versioniertes PDF dessen, was Sie jetzt in diesem Pact sehen: Übersicht, die mit Ihnen geteilten Dokumente und Nachweise, die vorgeschlagenen Konditionen und die Finanzierung. Die Analyse des Käufers ist nie enthalten.' },
   sellerSide: {
     forSale: 'Zum Verkauf',
     raising: 'Finanzierungsrunde',
@@ -78,6 +79,14 @@ export const pact: Localized<typeof source> = {
     sectionsLabel: 'Bereiche unter {group}',
     suggestionsCount: 'Vorschläge ({count})',
     groups: { overview: 'Überblick', diligence: 'Due Diligence', valuation: 'Bewertung', close: 'Closing' },
+    /** The Evidence area's chip and its steps (T-213g, item 24). */
+    evidenceArea: 'Nachweise',
+    evidenceSteps: {
+      label: 'Schritte der Nachweise',
+      collect: { title: 'Sammeln', hint: 'Jeder Weg, auf dem Nachweise ankommen' },
+      review: { title: 'Prüfen', hint: 'Dateien, die auf eine Person warten' },
+      browse: { title: 'Durchsuchen', hint: 'Jeder Datensatz und seine Quelle' },
+    },
     sections: {
       '': 'Zusammenfassung',
       '/bidders': 'Bieter',
