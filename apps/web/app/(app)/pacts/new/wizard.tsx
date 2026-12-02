@@ -9,7 +9,7 @@ import {
   TRANSACTION_TYPE_EXPLANATIONS,
   type CompanyType,
 } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Glossed } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DateField, Glossed, type DateFieldClock } from '@pactlab/ui';
 import { useActionState, useState } from 'react';
 import type { Messages } from '../../../../lib/i18n';
 import { problemUpTo, stepsFor, type WizardStep } from '../_lib/form';
@@ -58,7 +58,7 @@ const groupDigits = (value: string) => {
 };
 
 /** The seller's number, as quoted. This is what the platform tests. */
-function AskingFields({ values, set, copy }: { values: Values; set: (key: string, value: string) => void; copy: WizardCopy }) {
+function AskingFields({ values, set, copy, clock }: { values: Values; set: (key: string, value: string) => void; copy: WizardCopy; clock: DateFieldClock }) {
   const known = values['askingPrice.known'] !== 'no';
   const field = (name: string) => values[`askingPrice.${name}`] ?? '';
   return (
@@ -136,7 +136,7 @@ function AskingFields({ values, set, copy }: { values: Values; set: (key: string
               </select>
             </Field>
             <Field label={copy.asking.dateQuoted} hint={copy.optional}>
-              <input type="date" className={inputClass} value={field('quotedOn')} onChange={(event) => set('askingPrice.quotedOn', event.target.value)} />
+              <DateField className={inputClass} value={field('quotedOn')} onValueChange={(value) => set('askingPrice.quotedOn', value)} clock={clock} />
             </Field>
             <Field label={copy.asking.earnOut} hint={copy.asking.earnOutHint}>
               <input
@@ -379,7 +379,7 @@ function Review({ values, copy }: { values: Values; copy: WizardCopy }) {
 }
 
 /** Five steps, one form. The server action re-validates and the API decides. */
-export function PactWizard({ companyTypes, personas, copy }: { companyTypes: readonly CompanyType[]; personas: PersonaChoice | null; copy: WizardCopy }) {
+export function PactWizard({ companyTypes, personas, copy, clock }: { companyTypes: readonly CompanyType[]; personas: PersonaChoice | null; copy: WizardCopy; clock: DateFieldClock }) {
   const [values, setValues] = useState<Values>({
     baseCurrency: 'USD',
     ...(personas ? { persona: personas.defaultPersona } : {}),
@@ -476,7 +476,7 @@ export function PactWizard({ companyTypes, personas, copy }: { companyTypes: rea
         {step === 'buyer' ? <PartyFields key="buyer" role="buyer" values={values} set={set} companyTypes={companyTypes} copy={copy} /> : null}
         {step === 'buyer' && personas ? <PersonaField values={values} set={set} personas={personas} copy={copy} /> : null}
         {step === 'seller' ? <PartyFields key="seller" role="seller" values={values} set={set} companyTypes={companyTypes} copy={copy} /> : null}
-        {step === 'asking' ? <AskingFields values={values} set={set} copy={copy} /> : null}
+        {step === 'asking' ? <AskingFields values={values} set={set} copy={copy} clock={clock} /> : null}
         {step === 'review' ? <Review values={values} copy={copy} /> : null}
 
         <form action={action} className="flex items-center justify-between gap-3 border-t border-border pt-4">

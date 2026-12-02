@@ -96,7 +96,6 @@ export const qoe: Localized<typeof source> = {
     title: 'Eine belegte Zahl erfassen',
     intro: 'Jede Zahl zitiert die genaue Stelle, aus der sie stammt. Beträge sind in {currency}; eine Anpassung, die das EBITDA senkt, ist negativ.',
     kinds: { REPORTED_EBITDA: 'Berichtetes EBITDA', ADJUSTMENT: 'Normalisierungsanpassung', ADD_BACK: 'Vom Verkäufer geltend gemachtes Add-back', WORKING_CAPITAL: 'Working-Capital-Position' },
-    periodEndPlaceholder: 'Bilanzstichtag (JJJJ-MM-TT)',
     periodEndLabel: 'Bilanzstichtag',
     periodPlaceholder: 'Zeitraum, z. B. GJ2025',
     periodLabel: 'Zeitraum',

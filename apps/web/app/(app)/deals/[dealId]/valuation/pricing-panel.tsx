@@ -1,4 +1,4 @@
-import { AiBadge, Badge, Button, Card, CardContent, CardHeader, CardTitle, HumanBadge } from '@pactlab/ui';
+import { AiBadge, Badge, Button, Card, CardContent, CardHeader, CardTitle, HumanBadge, DateField } from '@pactlab/ui';
 import Link from 'next/link';
 import { getI18n } from '../../../../../lib/i18n/server';
 import type { I18n } from '../../../../../lib/i18n';
@@ -194,7 +194,7 @@ function Terms({ dealId, view, writer, titles, outcome, t }: { dealId: string; v
           <summary className="cursor-pointer font-semibold">{c.addContingency}</summary>
           <form action={addFinancingContingency.bind(null, dealId, latest.id)} className="mt-3 grid gap-2 sm:grid-cols-[10rem_10rem_1fr_auto]">
             <input name="amount" inputMode="decimal" required placeholder={t.fill(c.financedAmount, { currency: latest.currency })} aria-label={c.financedAmountLabel} className={inputClass} />
-            <input name="dueOn" type="date" required aria-label={c.inPlaceBy} className={inputClass} />
+            <DateField name="dueOn" required aria-label={c.inPlaceBy} className={inputClass} clock={t.clock} />
             <input name="note" maxLength={1000} placeholder={c.contingencyNote} aria-label={c.noteForSeller} className={inputClass} />
             <Button size="sm" variant="outline" type="submit">{c.add}</Button>
           </form>

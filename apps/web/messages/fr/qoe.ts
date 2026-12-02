@@ -96,7 +96,6 @@ export const qoe: Localized<typeof source> = {
     title: 'Enregistrer un chiffre justifié',
     intro: 'Chaque chiffre cite le passage exact dont il provient. Les montants sont en {currency} ; un ajustement qui réduit l’EBITDA est négatif.',
     kinds: { REPORTED_EBITDA: 'EBITDA déclaré', ADJUSTMENT: 'Ajustement de normalisation', ADD_BACK: 'Retraitement revendiqué par le vendeur', WORKING_CAPITAL: 'Ligne de fonds de roulement' },
-    periodEndPlaceholder: 'Date du bilan (AAAA-MM-JJ)',
     periodEndLabel: 'Date du bilan',
     periodPlaceholder: 'Période, p. ex. EX2025',
     periodLabel: 'Période',

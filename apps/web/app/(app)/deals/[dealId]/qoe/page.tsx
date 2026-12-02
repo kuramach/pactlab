@@ -1,5 +1,5 @@
 import { QOE_ADJUSTMENT_CATEGORIES, QOE_CATEGORY_REGISTRY, QOE_COMPONENT_REGISTRY, QOE_VERIFICATION_LABELS, QOE_WORKING_CAPITAL_COMPONENTS, type QoeVerificationStatus, formatAmount } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, DateField } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { getI18n } from '../../../../../lib/i18n/server';
@@ -294,7 +294,7 @@ export default async function QoePage({ params, searchParams }: { params: Promis
               <summary className="cursor-pointer font-medium">{label}</summary>
               <form action={addEntry.bind(null, dealId, kind)} className="mt-2 grid gap-2 sm:grid-cols-2">
                 <input type="hidden" name="currency" value={view.currency} />
-                {kind === 'WORKING_CAPITAL' ? <input name="periodEnd" required placeholder={c.record.periodEndPlaceholder} aria-label={c.record.periodEndLabel} className={inputClass} /> : <input name="period" required placeholder={c.record.periodPlaceholder} aria-label={c.record.periodLabel} className={inputClass} />}
+                {kind === 'WORKING_CAPITAL' ? <DateField name="periodEnd" required aria-label={c.record.periodEndLabel} className={inputClass} clock={t.clock} /> : <input name="period" required placeholder={c.record.periodPlaceholder} aria-label={c.record.periodLabel} className={inputClass} />}
                 {categories ? (
                   <select name="category" aria-label={t.fill(c.record.categoryLabel, { label })} className={inputClass}>
                     {categories.map(([value, name]) => (

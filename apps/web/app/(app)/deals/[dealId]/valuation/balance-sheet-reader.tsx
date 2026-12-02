@@ -1,7 +1,7 @@
 'use client';
 
 import type { BalanceSheetProposalsView } from '@pactlab/contracts';
-import { Badge, Button } from '@pactlab/ui';
+import { Badge, Button, DateField, type DateFieldClock } from '@pactlab/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { valuation } from '../../../../../messages/en/valuation';
@@ -13,7 +13,7 @@ import { confirmBalanceSheetProposal, readBalanceSheet } from './balance-sheet-a
  * proposal is not stored and never touches the valuation until confirmed;
  * typing an item by hand stays available below.
  */
-export function BalanceSheetReader({ dealId, documents, currency, copy = valuation.balanceSheetReader }: { dealId: string; documents: readonly { id: string; fileName: string; category?: string | null }[]; currency: string; copy?: typeof valuation.balanceSheetReader }) {
+export function BalanceSheetReader({ dealId, documents, currency, copy = valuation.balanceSheetReader, clock }: { dealId: string; documents: readonly { id: string; fileName: string; category?: string | null }[]; currency: string; copy?: typeof valuation.balanceSheetReader; clock: DateFieldClock }) {
   const router = useRouter();
   const guess =
     documents.find((doc) => doc.category === 'BALANCE_SHEET') ?? documents.find((doc) => /balance|financ|accounts/i.test(doc.fileName)) ?? documents[0];
@@ -79,7 +79,7 @@ export function BalanceSheetReader({ dealId, documents, currency, copy = valuati
         <>
           <label className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">{copy.date}</span>
-            <input type="date" value={asOf} onChange={(event) => setAsOf(event.target.value)} className="rounded-md border border-border bg-background px-2 py-1" />
+            <DateField value={asOf} onValueChange={setAsOf} clock={clock} className="rounded-md border border-border bg-background px-2 py-1" />
           </label>
           <ul className="flex flex-col divide-y divide-border rounded-md border border-border" aria-label={copy.linesFound}>
             {view.proposals.map((proposal, index) => {

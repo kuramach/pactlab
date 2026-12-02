@@ -7,6 +7,7 @@ import { keepParams, Pager, pageApiQuery, pagerLinks, readPage } from '../_compo
 import { decideApplication, decideRegistration, reassignCustomer, setStanding } from './reseller-actions';
 import { ResellerCertification } from './reseller-certification';
 import { resellerCopy as copy } from './reseller-copy';
+import { getI18n } from '../../lib/i18n/server';
 
 type Search = Record<string, string | string[] | undefined>;
 interface ResellerRow { id: string; name: string; code: string; codeStatus: string; tier: string; standing: 'ACTIVE' | 'EXITED' | 'TERMINATED_FOR_CAUSE'; country: string; language: string; payoutCurrency: string; connectReady: boolean; customers: number }
@@ -15,6 +16,7 @@ interface FlagRow { id: string; resellerName: string | null; flag: string; targe
 
 /** The reseller program in the operator console (T-093 Part 5): applications by market, resellers, certification (T-191), registrations, flags. */
 export async function Resellers({ search }: { search: Search }) {
+  const t = await getI18n();
   const status = typeof search['status'] === 'string' ? search['status'] : 'SUBMITTED';
   const country = typeof search['country'] === 'string' ? search['country'] : '';
   const query = new URLSearchParams(Object.entries({ status, country }).filter((entry) => Boolean(entry[1])));
@@ -124,7 +126,7 @@ export async function Resellers({ search }: { search: Search }) {
                   <Tr key={row.id}>
                     <Td>{row.resellerName}</Td>
                     <Td>{row.prospectName}<span className="block text-xs text-muted-foreground">{row.prospectDomain}</span></Td>
-                    <Td>{row.createdAt.slice(0, 16).replace('T', ' ')}</Td>
+                    <Td>{t.dateTime(row.createdAt)}</Td>
                     <Td>
                       <form action={decideRegistration.bind(null, row.id)} className="flex gap-1">
                         <Button size="sm" type="submit" name="approve" value="true">{copy.approveRegistration}</Button>
@@ -149,7 +151,7 @@ export async function Resellers({ search }: { search: Search }) {
               <TBody>
                 {flags.data.items.map((row) => (
                   <Tr key={row.id}>
-                    <Td>{row.at.slice(0, 16).replace('T', ' ')}</Td>
+                    <Td>{t.dateTime(row.at)}</Td>
                     <Td>{row.resellerName ?? ''}</Td>
                     <Td>{copy.flagNames[row.flag] ?? row.flag}</Td>
                     <Td className="font-mono text-xs">{row.target}</Td>

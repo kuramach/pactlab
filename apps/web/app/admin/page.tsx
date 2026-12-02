@@ -1,5 +1,5 @@
 import type { BugReportSummaryView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, DataTable, EmptyState, Notice, SectionChips, TBody, Td, TEmpty, Th, THead, Tr } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, DataTable, EmptyState, Notice, SectionChips, TBody, Td, TEmpty, Th, THead, Tr, DateField } from '@pactlab/ui';
 import Link from 'next/link';
 import { apiGet } from '../(app)/deals/_lib/api';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../_components/pager';
@@ -102,7 +102,7 @@ const PROMO_FIELDS: Record<string, string> = { code: 'the code', description: 't
 /** The field a pricing form got wrong, named from a fixed list (the URL never supplies the words). */
 function checkField(value: string | string[] | undefined): string {
   const name = typeof value === 'string' && /^[A-Za-z0-9.]{1,60}$/.test(value) ? value : '';
-  if (name === 'effectiveFrom') return 'Check the effective time: a date and time in UTC, or blank for now.';
+  if (name === 'effectiveFrom') return 'Check the effective time: a date and time, or blank for now.';
   if (name.startsWith('promo.')) return `Check ${PROMO_FIELDS[name.slice(6)] ?? 'the promo code'}, then create it again.`;
   const label = name ? fieldLabel(name) : '';
   return `Not saved: check ${label && label !== name ? label : 'the book'}.`;
@@ -186,7 +186,7 @@ async function Approvals() {
                   {org.ssoRequested ? <Badge className="ml-2">{c.approvals.sso}</Badge> : null}
                 </Td>
                 <Td>{org.owners || '—'}</Td>
-                <Td>{org.createdAt.slice(0, 10)}</Td>
+                <Td>{t.date(org.createdAt)}</Td>
                 <Td>
                   <form action={decideOrganization.bind(null, org.slug)} className="flex gap-2">
                     <Button size="sm" type="submit" name="decision" value="approve">{c.approvals.approve}</Button>
@@ -363,7 +363,7 @@ async function Health({ search }: { search: Search }) {
                   <Tr key={index}>
                     <Td>{connection.organizationName}</Td>
                     <Td>{connection.displayName} <span className="text-xs text-muted-foreground">{connection.provider} · {connection.connectionStatus.toLowerCase()}</span></Td>
-                    <Td>{connection.lastRunStatus ? `${connection.lastRunStatus.toLowerCase()} · ${connection.lastRunAt?.slice(0, 16).replace('T', ' ') ?? ''}` : c.health.never}</Td>
+                    <Td>{connection.lastRunStatus ? `${connection.lastRunStatus.toLowerCase()} · ${connection.lastRunAt ? t.dateTime(connection.lastRunAt) : ''}` : c.health.never}</Td>
                     <Td>{connection.lastError ?? '—'}</Td>
                   </Tr>
                 ))}
@@ -401,7 +401,7 @@ async function Audit({ action, search }: { action: string; search: Search }) {
         <ul className="divide-y divide-border rounded-xl border border-border text-sm" aria-label={c.audit.events}>
           {result.data.items.map((event, index) => (
             <li key={index} className="flex flex-wrap gap-3 px-3 py-2">
-              <span className="font-mono text-xs text-muted-foreground">{event.occurredAt.slice(0, 19).replace('T', ' ')}</span>
+              <span className="text-xs text-muted-foreground">{t.dateTime(event.occurredAt)}</span>
               <span className="font-semibold">{event.action}</span>
               <span>{event.organizationName}</span>
               <span className="text-muted-foreground">{t.fill(c.audit.by, { name: event.actorName ?? c.audit.system })}</span>
@@ -446,7 +446,7 @@ async function Bugs({ status, severity, search }: { status: string; severity: st
                   <Td>{bug.title}<span className="block text-xs text-muted-foreground">{bug.trigger.toLowerCase().replaceAll('_', ' ')}{bug.hasScreenshot ? ` · ${c.bugs.screenshot}` : ''}</span></Td>
                   <Td><Badge variant={bug.severity === 'BLOCKER' || bug.severity === 'HIGH' ? 'danger' : 'neutral'}>{bug.severity.toLowerCase()}</Badge></Td>
                   <Td>{bug.status.toLowerCase().replace('_', ' ')}</Td>
-                  <Td>{bug.occurrences}× · {bug.lastSeenAt.slice(0, 10)}</Td>
+                  <Td>{bug.occurrences}× · {t.date(bug.lastSeenAt)}</Td>
                   <Td>{bug.organizationName}</Td>
                 </Tr>
               ))}
@@ -502,8 +502,8 @@ async function PromoCodes({ search }: { search: Search }) {
                 {PLAN_KEYS.map((key) => <label key={key} className="flex items-center gap-1"><input type="checkbox" name="planKeys" value={key} /> {c.promo.plans[key]}</label>)}
               </div>
             </fieldset>
-            <label className="flex flex-col gap-1 font-medium">{c.promo.validFrom}<input name="validFrom" type="date" className={field} /></label>
-            <label className="flex flex-col gap-1 font-medium">{c.promo.validUntil}<input name="validUntil" type="date" className={field} /></label>
+            <label className="flex flex-col gap-1 font-medium">{c.promo.validFrom}<DateField name="validFrom" className={field} clock={t.clock} /></label>
+            <label className="flex flex-col gap-1 font-medium">{c.promo.validUntil}<DateField name="validUntil" className={field} clock={t.clock} /></label>
             <label className="flex flex-col gap-1 font-medium">{c.promo.mostRedemptions}<input name="maxRedemptions" type="number" min={1} className={field} /></label>
             <label className="flex items-center gap-2 self-end"><input type="checkbox" name="skipsApproval" defaultChecked /> {c.promo.skipsApprovalLabel}</label>
             <div className="sm:col-span-2"><Button type="submit">{c.promo.createButton}</Button></div>
@@ -520,7 +520,7 @@ async function PromoCodes({ search }: { search: Search }) {
                 <Tr key={code.id}>
                   <Td><span className="font-mono font-semibold">{code.code}</span><span className="block text-xs text-muted-foreground">{code.description}</span></Td>
                   <Td>{code.summary}{code.kind === 'DISCOUNT' && !code.stripeLinked ? <span className="block text-xs text-red-700">{c.promo.notLinked}</span> : null}</Td>
-                  <Td className="text-xs">{code.validFrom.slice(0, 10)} → {code.validUntil ? code.validUntil.slice(0, 10) : c.promo.noEnd}</Td>
+                  <Td className="text-xs">{t.date(code.validFrom)} → {code.validUntil ? t.date(code.validUntil) : c.promo.noEnd}</Td>
                   <Td>{code.redemptions}{code.maxRedemptions ? ` / ${code.maxRedemptions}` : ''}</Td>
                   <Td className="text-xs">{code.skipsApproval ? c.promo.skipsApproval : c.promo.needsApproval}</Td>
                   <Td>
@@ -549,12 +549,12 @@ interface DemoSlot {
   lastError: string | null;
   share: { id: string; sharedWith: string; startsAt: string; endsAt: string; lastUsedAt: string | null } | null;
 }
-const when = (iso: string | null) => (iso ? new Date(iso).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : '—');
 
 /** Shared demos (T-113): five demo organizations lent out through magic links, rebuilt when a share ends. */
 async function Demos() {
   const t = await getI18n();
   const c = t.m.admin.home.demos;
+  const when = (iso: string | null) => (iso ? t.dateTime(iso) : '—');
   const result = await apiGet<{ items: DemoSlot[] }>('/v1/admin/demos');
   if (result.kind !== 'ok') return <ApiState result={result} />;
   return (
@@ -564,7 +564,7 @@ async function Demos() {
           <p className="text-sm text-muted-foreground">
             {c.intro}
           </p>
-          <DemoShareForm copy={t.m.admin.demo} />
+          <DemoShareForm copy={t.m.admin.demo} clock={t.clock} />
         </CardContent>
       </Card>
       <Card section="admin-demos">

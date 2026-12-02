@@ -1,5 +1,5 @@
 import type { FinancingPlanView, FinancingView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, FileDrop } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, FileDrop, DateField } from '@pactlab/ui';
 import type { I18n } from '../../../../../lib/i18n';
 import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet } from '../../_lib/api';
@@ -185,8 +185,8 @@ function Escrow({ dealId, plan, side, canEdit, currency, t }: { dealId: string; 
             </select>
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium">{c.holderName}<input name="holderName" required defaultValue={escrow?.holderName ?? ''} className={field} /></label>
-          <label className="flex flex-col gap-1 text-xs font-medium">{c.depositDue}<input name="depositDueOn" type="date" defaultValue={escrow?.depositDueOn ?? ''} className={field} /></label>
-          <label className="flex flex-col gap-1 text-xs font-medium">{c.goesHardOn}<input name="hardOn" type="date" defaultValue={escrow?.hardOn ?? ''} className={field} /></label>
+          <label className="flex flex-col gap-1 text-xs font-medium">{c.depositDue}<DateField name="depositDueOn" defaultValue={escrow?.depositDueOn ?? ''} className={field} clock={t.clock} /></label>
+          <label className="flex flex-col gap-1 text-xs font-medium">{c.goesHardOn}<DateField name="hardOn" defaultValue={escrow?.hardOn ?? ''} className={field} clock={t.clock} /></label>
           <label className="flex flex-col gap-1 text-xs font-medium sm:col-span-2">{c.refundConditions}<input name="refundConditions" defaultValue={escrow?.refundConditions ?? ''} className={field} /></label>
           <div className="sm:col-span-4"><Button type="submit" size="sm" variant="outline">{escrow ? c.save : c.commit}</Button></div>
           <p className="text-xs text-muted-foreground sm:col-span-4">{c.formNote}</p>
@@ -195,7 +195,7 @@ function Escrow({ dealId, plan, side, canEdit, currency, t }: { dealId: string; 
 
       {side === 'BUYER' && canEdit && escrow?.status === 'COMMITTED' ? (
         <form action={recordDeposit.bind(null, dealId)} className="grid gap-2 sm:grid-cols-4">
-          <label className="flex flex-col gap-1 text-xs font-medium">{c.depositedOn}<input name="depositedOn" type="date" required className={field} /></label>
+          <label className="flex flex-col gap-1 text-xs font-medium">{c.depositedOn}<DateField name="depositedOn" required className={field} clock={t.clock} /></label>
           <label className="flex flex-col gap-1 text-xs font-medium">{c.reference}<input name="reference" required className={field} /></label>
           <label className="flex flex-col gap-1 text-xs font-medium">
             {c.proofShared}
@@ -305,7 +305,7 @@ export default async function FinancingPage({ params, searchParams }: { params: 
                   <div><Button type="submit" size="sm">{c.page.add}</Button></div>
                 </form>
                 <form action={savePlan.bind(null, dealId)} className="grid gap-2 sm:grid-cols-3">
-                  <label className="flex flex-col gap-1 text-xs font-medium">{c.page.commitmentBy}<input name="commitmentExpectedBy" type="date" defaultValue={plan.commitmentExpectedBy ?? ''} className={field} /></label>
+                  <label className="flex flex-col gap-1 text-xs font-medium">{c.page.commitmentBy}<DateField name="commitmentExpectedBy" defaultValue={plan.commitmentExpectedBy ?? ''} className={field} clock={t.clock} /></label>
                   <label className="flex flex-col gap-1 text-xs font-medium sm:col-span-2">{c.page.privateNote}<input name="buyerNote" defaultValue={plan.buyerNote ?? ''} className={field} /></label>
                   <div><Button type="submit" size="sm" variant="outline">{c.page.save}</Button></div>
                 </form>

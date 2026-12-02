@@ -3,7 +3,7 @@ export const regulatory = {
   outcomes: {
     'ok-entry': 'Entry added, with its citation.',
     citation: 'That quote is not on the cited page. Copy it exactly from the document.',
-    'entry-invalid': 'Some fields were not accepted. Check dates (YYYY-MM-DD), numbers and topics.',
+    'entry-invalid': 'Some fields were not accepted. Check dates, numbers and topics.',
     nothing: 'Nothing to record yet: import the footprint, or add entries.',
     forbidden: 'Your role cannot change this pact.',
     'ok-scenario': 'Scenario saved. It is compared with the imported revisions below.',
@@ -165,8 +165,8 @@ export const regulatory = {
       TERMS: {
         label: 'Agreement certainty terms',
         fields: {
-          signedOn: 'Signed on (YYYY-MM-DD)',
-          outsideDate: 'Outside date (YYYY-MM-DD)',
+          signedOn: 'Signed on',
+          outsideDate: 'Outside date',
           effortsStandard: 'Efforts: REASONABLE_BEST_EFFORTS, HELL_OR_HIGH_WATER or COMMERCIALLY_REASONABLE',
           divestitureCap: 'Divestiture cap (sites)',
           currency: 'Currency',
@@ -188,11 +188,11 @@ export const regulatory = {
       },
       FEEDBACK: {
         label: 'Regulator feedback',
-        fields: { round: 'Round', date: 'Date (YYYY-MM-DD)', regulator: 'Regulator', topic: 'Topic (e.g. SIZE, COHERENCE, BUYER)', substance: 'What they said' },
+        fields: { round: 'Round', date: 'Date', regulator: 'Regulator', topic: 'Topic (e.g. SIZE, COHERENCE, BUYER)', substance: 'What they said' },
       },
       REVISION: {
         label: 'Package revision',
-        fields: { revision: 'Revision', date: 'Date (YYYY-MM-DD)', addresses: 'Topics it answers (comma-separated)' },
+        fields: { revision: 'Revision', date: 'Date', addresses: 'Topics it answers (comma-separated)' },
       },
       COMMITMENT: {
         label: 'Pledge',
@@ -200,7 +200,7 @@ export const regulatory = {
       },
       POSTURE: {
         label: 'Posture signal',
-        fields: { date: 'Date (YYYY-MM-DD)', authority: 'Authority', scope: 'Scope: GUIDELINES, COMPARABLE_CASE or SECTOR_SIGNAL', direction: 'Direction: TIGHTENING, HOLDING or LOOSENING', signal: 'The signal' },
+        fields: { date: 'Date', authority: 'Authority', scope: 'Scope: GUIDELINES, COMPARABLE_CASE or SECTOR_SIGNAL', direction: 'Direction: TIGHTENING, HOLDING or LOOSENING', signal: 'The signal' },
       },
     },
   },

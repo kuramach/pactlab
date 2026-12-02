@@ -1,5 +1,5 @@
 import type { CleanTeamView, ThirdPartyConfirmationsList, VerifiedSourceDisclosureView, VerifiedSourcesList, VerifiedSourceView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ProviderButton } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ProviderButton, DateField } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { I18n } from '../../../../../../lib/i18n';
@@ -454,7 +454,7 @@ function SellerControls({ dealId, source, view, sellerLed, t }: { dealId: string
           <span className="text-muted-foreground">{c.nda.help}</span>
           <label className="flex max-w-xs flex-col gap-1 text-xs font-medium">
             {c.nda.date}
-            <input type="date" name="signedOn" required className="rounded-md border border-border px-2 py-1 text-sm" />
+            <DateField name="signedOn" required className="rounded-md border border-border px-2 py-1 text-sm" clock={t.clock} />
           </label>
           <div>
             <Button type="submit" variant="outline" size="sm">

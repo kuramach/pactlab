@@ -7,6 +7,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { apiPost, apiSend, type SendResult } from '../(app)/deals/_lib/api';
 import { draftFromForm, effectiveFromInput } from './pricing-form';
+import { getI18n } from '../../lib/i18n/server';
 
 /** Console → Pricing (T-177b). The API checks the operator again on every call, and audits every write. */
 const uuid = z.uuid();
@@ -66,7 +67,7 @@ export async function discardDraft(market: string, draftId: string): Promise<voi
 /** Publish: the version is frozen and prices fresh quotes from its effective time; a quote already made keeps its price. */
 export async function publishDraft(market: string, draftId: string, formData: FormData): Promise<void> {
   if (!isMarket(market) || !uuid.safeParse(draftId).success) return toBooks('US', 'invalid');
-  const effective = effectiveFromInput(String(formData.get('effectiveFrom') ?? ''));
+  const effective = effectiveFromInput(String(formData.get('effectiveFrom') ?? ''), (await getI18n()).timeZone);
   if (!effective.ok) return toBooks(market, 'pricing-check', { field: 'effectiveFrom' });
   const result = await apiPost(`/v1/admin/pricing/books/drafts/${draftId}/publish`, { effectiveFrom: effective.at });
   revalidatePath('/admin');

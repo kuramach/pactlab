@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, HumanBadge } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, HumanBadge, DateField } from '@pactlab/ui';
 import type { I18n } from '../../../../../lib/i18n';
 import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet } from '../../_lib/api';
@@ -65,7 +65,7 @@ function SellerVersion({ dealId, view, open, t }: { dealId: string; view: Seller
             {row === 0 ? <input type="hidden" name="lever-0" value="PURCHASE_PRICE" /> : null}
             <input name={`amount-${row}`} inputMode="decimal" required={row === 0} placeholder={row === 0 ? c.purchasePrice : c.amountOptional} className={inputClass} aria-label={t.fill(c.amountFor, { n: row + 1 })} />
             <input name={`note-${row}`} maxLength={1000} placeholder={c.noteOptional} className={inputClass} aria-label={t.fill(c.noteFor, { n: row + 1 })} />
-            {row > 0 ? <input name={`due-${row}`} type="date" className={`${inputClass} sm:col-start-2`} aria-label={t.fill(c.financingBy, { n: row + 1 })} /> : null}
+            {row > 0 ? <DateField name={`due-${row}`} className={inputClass} wrapperClassName="sm:col-start-2" aria-label={t.fill(c.financingBy, { n: row + 1 })} clock={t.clock} /> : null}
           </div>
         ))}
         <div>

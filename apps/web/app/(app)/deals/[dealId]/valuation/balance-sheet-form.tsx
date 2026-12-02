@@ -1,7 +1,7 @@
 'use client';
 
 import { BALANCE_SHEET_CATEGORIES, type BalanceSheetItemView } from '@pactlab/contracts';
-import { Button } from '@pactlab/ui';
+import { Button, DateField, type DateFieldClock } from '@pactlab/ui';
 import { useActionState, useState, useTransition } from 'react';
 import { valuation } from '../../../../../messages/en/valuation';
 import { loadPageText } from './balance-sheet-actions';
@@ -23,6 +23,7 @@ export function BalanceSheetItemForm({
   item,
   submitLabel,
   copy = valuation.balanceSheetForm,
+  clock,
 }: {
   action: (state: ItemFormState, data: FormData) => Promise<ItemFormState>;
   dealId: string;
@@ -31,6 +32,8 @@ export function BalanceSheetItemForm({
   item?: BalanceSheetItemView;
   submitLabel: string;
   copy?: typeof valuation.balanceSheetForm;
+  /** The reader's clock (`t.clock`): typed dates are read back in their language. */
+  clock: DateFieldClock;
 }) {
   const [state, formAction, saving] = useActionState(action, EMPTY_ITEM_FORM);
   const value = (field: string, fallback: string) => state.values?.[field] ?? fallback;
@@ -108,7 +111,7 @@ export function BalanceSheetItemForm({
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium">
         {copy.asOf}
-        <input name="asOf" type="date" required defaultValue={value('asOf', item?.asOf ?? '')} className={`${inputClass} ${bad('asOf')}`} />
+        <DateField name="asOf" required defaultValue={value('asOf', item?.asOf ?? '')} className={`${inputClass} ${bad('asOf')}`} clock={clock} />
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium">
         {copy.note}
@@ -191,7 +194,7 @@ export function BalanceSheetItemForm({
           </label>
           <label className="flex flex-col gap-1 text-sm font-medium">
             {copy.maturityDate}
-            <input name="maturityDate" type="date" defaultValue={termValue('maturityDate', terms?.maturityDate)} className={`${inputClass} ${bad('maturityDate')}`} />
+            <DateField name="maturityDate" defaultValue={termValue('maturityDate', terms?.maturityDate)} className={`${inputClass} ${bad('maturityDate')}`} clock={clock} />
           </label>
           <label className="flex flex-col gap-1 text-sm font-medium">
             {copy.repayment}

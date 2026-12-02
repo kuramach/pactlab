@@ -1,5 +1,5 @@
 import type { PostCloseItemView, PostCloseView } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, HumanBadge } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, HumanBadge, DateField } from '@pactlab/ui';
 import { formatMoney } from '../../../metrics/_lib/format';
 import { LEVER_LABELS, type SellerTermsView } from '../../../valuation/_lib/pricing';
 import Link from 'next/link';
@@ -64,7 +64,7 @@ function ItemRow({ dealId, item, members, canEdit, t }: { dealId: string; item: 
             </label>
             <label className="flex flex-col gap-1 text-xs font-medium">
               {c.item.dueLabel}
-              <input type="date" name="dueDate" defaultValue={item.dueDate ?? ''} className={inputClass} />
+              <DateField name="dueDate" defaultValue={item.dueDate ?? ''} className={inputClass} clock={t.clock} />
             </label>
             <label className="flex flex-col gap-1 text-xs font-medium">
               {c.item.review}

@@ -3,10 +3,10 @@ import { Badge, Button, Card, CardContent, CardHeader, CardTitle, DataTable, TBo
 import { apiGet } from '../(app)/deals/_lib/api';
 import { publishExam, setCertification, setTrainingVideo } from './reseller-actions';
 import { resellerCopy as copy } from './reseller-copy';
+import { getI18n } from '../../lib/i18n/server';
 
 type Search = Record<string, string | string[] | undefined>;
 const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''));
-const day = (iso: string | null) => (iso ? iso.slice(0, 10) : '');
 
 interface Overview {
   published: { version: number; publishedAt: string; matchesRepo: boolean }[];
@@ -34,6 +34,8 @@ interface CertRow {
  * reinstate or exempt with a recorded reason (audited).
  */
 export async function ResellerCertification({ search }: { search: Search }) {
+  const t = await getI18n();
+  const day = (iso: string | null) => (iso ? t.date(iso) : '');
   const state = typeof search['cert'] === 'string' ? search['cert'] : '';
   const historyOf = typeof search['attempts'] === 'string' && /^[0-9a-f-]{36}$/.test(search['attempts']) ? search['attempts'] : null;
   const [overview, rows, history] = await Promise.all([
@@ -125,7 +127,7 @@ export async function ResellerCertification({ search }: { search: Search }) {
               <TBody>
                 {history.data.items.map((attempt) => (
                   <Tr key={attempt.id}>
-                    <Td>{attempt.startedAt.slice(0, 16).replace('T', ' ')}</Td>
+                    <Td>{t.dateTime(attempt.startedAt)}</Td>
                     <Td>{attempt.examVersion}</Td>
                     <Td>{copy.attemptStatuses[attempt.status] ?? attempt.status}</Td>
                     <Td>{attempt.score === null ? '' : `${attempt.score}/${attempt.total ?? ''}`}</Td>

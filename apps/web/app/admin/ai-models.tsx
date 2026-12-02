@@ -311,8 +311,8 @@ export async function AiModels({ organizationId, organizationQuery }: { organiza
                   {current ? (
                     <span className="text-xs text-muted-foreground">
                       {current.recordedByName
-                        ? t.fill(c.recordedBy, { date: current.recordedAt.slice(0, 10), name: current.recordedByName })
-                        : t.fill(c.recorded, { date: current.recordedAt.slice(0, 10) })}
+                        ? t.fill(c.recordedBy, { date: t.date(current.recordedAt), name: current.recordedByName })
+                        : t.fill(c.recorded, { date: t.date(current.recordedAt) })}
                     </span>
                   ) : null}
                   <Button type="submit" size="sm" variant="outline" className="self-start">
