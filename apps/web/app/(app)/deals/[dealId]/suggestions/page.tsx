@@ -34,7 +34,7 @@ export default async function SuggestionsPage({ params, searchParams }: { params
   return (
     <div className="flex max-w-4xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">{c.title}</h2>
+        <h2 className="text-section font-bold tracking-tight">{c.title}</h2>
         <p className="text-sm text-muted-foreground">
           {c.intro}
         </p>
@@ -104,7 +104,7 @@ function Suggestion({ dealId, item, t }: { dealId: string; item: SuggestionView;
     <Card>
       <CardHeader className="gap-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-base">
+          <CardTitle>
             <Summary item={item} t={t} />
           </CardTitle>
           <Badge variant={STATUS_LOOK[item.status].variant}>{t.m.suggestions.status[item.status]}</Badge>

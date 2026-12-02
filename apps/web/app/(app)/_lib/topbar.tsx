@@ -22,7 +22,7 @@ function NotificationsBell({ unread, copy }: { unread: number; copy: ShellCopy }
     <Link href="/notifications" aria-label={label} title={label} className={`${buttonVariants({ variant: 'ghost', size: 'sm' })} relative`}>
       <Bell aria-hidden className="h-5 w-5" />
       {unread > 0 ? (
-        <span aria-hidden className="absolute -right-0.5 -top-0.5 min-w-[1.25rem] rounded-full bg-navy px-1 text-center text-[0.65rem] font-bold leading-5 text-white" data-numeric>
+        <span aria-hidden className="absolute -right-0.5 -top-0.5 min-w-[1.25rem] rounded-full bg-navy px-1 text-center text-label font-bold leading-5 text-white" data-numeric>
           {unread > 99 ? '99+' : unread}
         </span>
       ) : null}

@@ -66,7 +66,7 @@ export function SystemLogo({ system, label }: { system: string; label: string })
       ) : mark.kind === 'icon' ? (
         <mark.icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
       ) : (
-        <span className="text-[11px] font-bold tracking-tight">{mark.letters}</span>
+        <span className="text-label font-bold tracking-tight">{mark.letters}</span>
       )}
     </span>
   );

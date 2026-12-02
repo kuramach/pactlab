@@ -1,6 +1,6 @@
 import type { ClaimView } from '@pactlab/contracts';
 import { FINDING_DOMAINS, FINDING_STATUSES, PACKS, type Finding, type SourceWithdrawnFlag } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, Glossed, IconTile } from '@pactlab/ui';
+import { Badge, Button, buttonVariants, Card, CardContent, CardHeader, CardTitle, EmptyState, Glossed, IconTile, Notice } from '@pactlab/ui';
 import {
   AlertOctagon,
   Boxes,
@@ -139,7 +139,7 @@ export default async function FindingsPage({
   return (
     <div className="flex max-w-6xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">{list.title}</h2>
+        <h2 className="text-section font-bold tracking-tight">{list.title}</h2>
         {dealId ? (
           <Link href={`/deals/${dealId}/claims`} className="text-sm font-semibold text-indigo-ink hover:underline">
             {t.fill(list.sellerStatements, { count: t.number(claims.length) })}
@@ -167,15 +167,15 @@ export default async function FindingsPage({
         </div>
       ) : null}
       {broughtIn !== null ? (
-        <p role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+        <Notice tone="success">
           {t.plural(broughtIn, list.broughtIn)}
-        </p>
+        </Notice>
       ) : null}
       {checks === 'ok' ? (
-        <p role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+        <Notice tone="success">
           {t.plural(count('created'), list.checksRun, { existing: t.number(count('existing')) })}
           {count('unresolved') > 0 ? t.plural(count('unresolved'), list.unresolved) : ''}
-        </p>
+        </Notice>
       ) : checks ? (
         <p role="alert" className="rounded-md border border-border bg-muted px-3 py-2 text-sm">
           {checks === 'forbidden' ? list.checksForbidden : list.checksFailed}
@@ -252,7 +252,19 @@ export default async function FindingsPage({
           {result && result.kind !== 'ok' ? (
             <ApiState result={result} t={t} />
           ) : !result || result.data.items.length === 0 ? (
-            <EmptyState title={list.empty.title} description={list.empty.description} />
+            query || filters.pricing ? (
+              <EmptyState
+                title={list.emptyFiltered.title}
+                description={list.emptyFiltered.description}
+                action={<Link href={`/deals/${dealId}/findings`} className={buttonVariants({ variant: 'outline' })}>{list.emptyFiltered.action}</Link>}
+              />
+            ) : (
+              <EmptyState
+                title={list.empty.title}
+                description={list.empty.description}
+                action={<Link href={`/deals/${dealId}/sources`} className={buttonVariants()}>{list.empty.action}</Link>}
+              />
+            )
           ) : (
             <>
               <div className="grid gap-6 lg:grid-cols-2">

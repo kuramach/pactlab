@@ -88,7 +88,7 @@ export function PactlabLockup({
           className={cn('self-start', withTagline ? 'h-8 w-[126px]' : 'h-10 w-[157px]')}
         />
         {withTagline ? (
-          <span className={cn('text-[11px] font-semibold tracking-wide', tone === 'onDark' ? 'text-white/70' : 'text-slate-text')}>
+          <span className={cn('text-label font-semibold tracking-wide', tone === 'onDark' ? 'text-white/70' : 'text-slate-text')}>
             {gloss(PACTLAB_TAGLINE)}
           </span>
         ) : null}

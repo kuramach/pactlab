@@ -1,5 +1,5 @@
 import type { Page } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Notice } from '@pactlab/ui';
 import { EN, type I18n } from '../../lib/i18n';
 import { getI18n } from '../../lib/i18n/server';
 import { apiGet } from '../(app)/deals/_lib/api';
@@ -79,7 +79,7 @@ export function ModelsInUse({ models, t = EN }: { models: Model[]; t?: I18n }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{c.inUse}</CardTitle>
+        <CardTitle>{c.inUse}</CardTitle>
         <CardDescription>{c.inUseHelp}</CardDescription>
       </CardHeader>
       <CardContent className="p-0">
@@ -158,7 +158,7 @@ async function AddFromBedrock({ t }: { t: I18n }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{c.recommended}</CardTitle>
+        <CardTitle>{c.recommended}</CardTitle>
         <CardDescription>
           {t.fill(c.recommendedHelp, { asOf: scorecard.asOf })}
         </CardDescription>
@@ -248,14 +248,14 @@ export async function AiModels({ organizationId, organizationQuery }: { organiza
   return (
     <div className="flex flex-col gap-4">
       {!aiOn ? (
-        <p role="status" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+        <Notice tone="warning">
           {c.aiOffEvaluate}
-        </p>
+        </Notice>
       ) : null}
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{c.platformDefaults}</CardTitle>
+          <CardTitle>{c.platformDefaults}</CardTitle>
           <CardDescription>
             {c.platformHelp}
           </CardDescription>
@@ -279,7 +279,7 @@ export async function AiModels({ organizationId, organizationQuery }: { organiza
       {providers.some((provider) => provider === 'anthropic' || provider === 'openai' || provider === 'google') ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.cloudsTitle}</CardTitle>
+            <CardTitle>{c.cloudsTitle}</CardTitle>
             <CardDescription>
               {c.cloudsHelp}
             </CardDescription>
@@ -327,7 +327,7 @@ export async function AiModels({ organizationId, organizationQuery }: { organiza
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{c.oneOrg}</CardTitle>
+          <CardTitle>{c.oneOrg}</CardTitle>
           <CardDescription>
             {c.oneOrgHelp}
           </CardDescription>

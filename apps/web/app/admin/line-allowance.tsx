@@ -1,4 +1,5 @@
 import type { LineAllowanceView } from '@pactlab/contracts';
+import { Notice } from '@pactlab/ui';
 import type { I18n } from '../../lib/i18n';
 
 /**
@@ -20,11 +21,10 @@ export function LineAllowanceNotice({ t, status }: { t: I18n; status: LineAllowa
     );
   }
   return (
-    <div role="alert" className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">
-      <p className="font-semibold">{words.reached}</p>
+    <Notice tone="warning" title={words.reached}>
       <p data-numeric>
         {t.fill(words.reachedDetail, values)} {provider}
       </p>
-    </div>
+    </Notice>
   );
 }

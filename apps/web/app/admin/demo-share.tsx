@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, fill } from '@pactlab/ui';
+import { Button, fill, Notice } from '@pactlab/ui';
 import { useActionState, useState } from 'react';
 import type { Messages } from '../../lib/i18n';
 import { Rich } from '../(app)/developers/_lib/code';
@@ -82,12 +82,11 @@ export function DemoShareForm({ copy }: { copy: Copy }) {
         </Button>
       </form>
       {state.kind === 'error' ? (
-        <p role="alert" className="rounded-md border border-border bg-muted px-3 py-2">
-          {state.message}
-        </p>
+        <Notice tone="error">{state.message}</Notice>
       ) : null}
       {state.kind === 'shared' ? (
-        <div role="status" className="flex flex-col gap-3 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-emerald-950">
+        <Notice tone="success">
+          <div className="flex flex-col gap-3">
           <p>
             <Rich text={fill(copy.sharedUntil, { slot: state.slot, name: `<strong>${state.sharedWith}</strong>`, until: new Date(state.endsAt).toUTCString() })} />
           </p>
@@ -103,7 +102,8 @@ export function DemoShareForm({ copy }: { copy: Copy }) {
           <CopyLink label={copy.buyerLink} url={state.buyerUrl} copy={copy} />
           <CopyLink label={copy.sellerLink} url={state.sellerUrl} copy={copy} />
           <CopyText label={copy.inviteText} text={`${state.inviteText.subject}\n\n${state.inviteText.body}`} copy={copy} />
-        </div>
+          </div>
+        </Notice>
       ) : null}
     </div>
   );
@@ -120,9 +120,7 @@ export function DemoLinks({ shareId, copy }: { shareId: string; copy: Copy }) {
         </Button>
       </form>
       {state.kind === 'error' ? (
-        <p role="alert" className="max-w-sm rounded-md border border-border bg-muted px-3 py-2">
-          {state.message}
-        </p>
+        <Notice tone="error" className="max-w-sm">{state.message}</Notice>
       ) : null}
       {state.kind === 'links' ? (
         <div role="status" className="flex min-w-[20rem] flex-col gap-3 rounded-md border border-border bg-muted/40 p-3">

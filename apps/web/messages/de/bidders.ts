@@ -34,7 +34,8 @@ export const bidders: Localized<typeof source> = {
   },
   board: {
     title: 'Bieter',
-    none: 'Noch keine Bieter. Fügen Sie die Firmen hinzu, die Sie einladen möchten.',
+    noneTitle: 'Noch keine Bieter',
+    none: 'Fügen Sie die Firmen hinzu, die Sie einladen möchten. Jede sieht nur ihr eigenes Gebot.',
     openQuestions: '{count} offene Frage(n)',
     people: 'Personen: {names}',
     nobody: 'Noch niemand ist beigetreten',
@@ -72,7 +73,8 @@ export const bidders: Localized<typeof source> = {
   questions: {
     title: 'Fragen von Bietern',
     toAnswer: ' · {count} zu beantworten',
-    none: 'Noch keine Fragen.',
+    noneTitle: 'Noch keine Fragen',
+    none: 'Fragen der Bieter erscheinen hier, sobald sie die Vertraulichkeitsvereinbarung angenommen haben.',
     answeredToAll: 'An alle Bieter beantwortet',
     answeredPrivately: 'Privat beantwortet',
     answerAria: 'Antwort',

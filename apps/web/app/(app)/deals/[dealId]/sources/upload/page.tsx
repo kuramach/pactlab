@@ -40,7 +40,7 @@ export default async function BillingUploadPage({
           <Link href={`/deals/${dealId}/sources`} className="text-sm text-muted-foreground hover:underline">
             {c.back}
           </Link>
-          <h2 className="text-lg font-semibold tracking-tight">{t.fill(c.packTitle, { label: t.inText(pack.label) })}</h2>
+          <h2 className="text-section font-bold tracking-tight">{t.fill(c.packTitle, { label: t.inText(pack.label) })}</h2>
           <p className="text-sm text-muted-foreground">
             {c.packIntro}
             {pack.people === 'NONE' ? c.noPeople : c.people}
@@ -88,7 +88,7 @@ export default async function BillingUploadPage({
         <Link href={`/deals/${dealId}/sources`} className="text-sm text-muted-foreground hover:underline">
           {c.back}
         </Link>
-        <h2 className="text-lg font-semibold tracking-tight">{c.billingTitle}</h2>
+        <h2 className="text-section font-bold tracking-tight">{c.billingTitle}</h2>
         <p className="text-sm text-muted-foreground">{c.billingIntro}</p>
       </header>
       {systems.kind !== 'ok' ? (

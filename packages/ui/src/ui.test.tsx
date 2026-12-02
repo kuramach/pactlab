@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
+import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
-import { ChatMark, chatMarkFacing, AiBadge, AiMark, AppShell, Badge, Breadcrumbs, Button, cn, ConfirmButton, EmptyState, FileDrop, Glossed, HumanBadge, HumanMark, SideNav, StageTrack, StepPanel, TabNav, Term } from './index';
+import { ChatMark, chatMarkFacing, AiBadge, AiMark, AppShell, Badge, Breadcrumbs, Button, cn, ConfirmButton, DataTable, EmptyState, FileDrop, Glossed, HumanBadge, HumanMark, Notice, PageSkeleton, SectionChips, SideNav, StageTrack, StepPanel, TabNav, TBody, Td, TEmpty, Term, Th, THead, Tr, TYPE_SCALE } from './index';
 
 describe('ui', () => {
   it('chat icon: one drawing, mirrored by placement (T-186)', () => {
@@ -23,11 +24,82 @@ describe('ui', () => {
     expect(cn('px-2', 'px-4', undefined, { hidden: false })).toBe('px-4');
   });
 
-  it('shows an empty-state mark only when an icon is given', () => {
-    const plain = renderToStaticMarkup(<EmptyState title="None" description="d" />);
-    const marked = renderToStaticMarkup(<EmptyState title="None" description="d" icon={<svg />} />);
-    expect(plain).not.toContain('data-mark');
-    expect(marked).toContain('<span aria-hidden="true" data-mark=""');
+  it('an empty state draws the empty flask, names what is missing and offers one action (T-213f)', () => {
+    const html = renderToStaticMarkup(<EmptyState title="No findings yet" description="Findings appear once evidence is in." action={<a href="/sources">Add evidence</a>} />);
+    expect(html).toContain('data-empty-flask');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).not.toContain('data-mark');
+    expect(html.indexOf('data-empty-flask')).toBeLessThan(html.indexOf('No findings yet'));
+    expect(html).toContain('href="/sources"');
+    expect(renderToStaticMarkup(<EmptyState title="None" description="d" />)).not.toContain('<a');
+  });
+
+  it('data table: column heads stay put, figures right-aligned in tabular numerals, hairline rows (T-213f)', () => {
+    const html = renderToStaticMarkup(
+      <DataTable label="Revenue by year" footer={<p>Pager</p>}>
+        <THead>
+          <Tr>
+            <Th>Year</Th>
+            <Th numeric>Revenue</Th>
+          </Tr>
+        </THead>
+        <TBody>
+          <Tr>
+            <Td>FY2025</Td>
+            <Td numeric>USD 19,002,300</Td>
+          </Tr>
+          <TEmpty columns={2}>Nothing</TEmpty>
+        </TBody>
+      </DataTable>,
+    );
+    expect(html).toContain('aria-label="Revenue by year"');
+    expect(html).toMatch(/<th scope="col" class="[^"]*sticky top-0[^"]*"/);
+    expect(html).toMatch(/<th scope="col" class="[^"]*text-right[^"]*">Revenue/);
+    expect(html).toMatch(/<td data-numeric="" class="[^"]*text-right[^"]*">USD 19,002,300/);
+    expect(html).toContain('divide-y');
+    expect(html).toContain('colSpan="2"');
+    expect(html).toContain('Pager');
+    expect(renderToStaticMarkup(<DataTable label="x" scroll><tbody /></DataTable>)).toContain('max-h-[70vh]');
+  });
+
+  it('notice: four tones, each with its own shape; only an error interrupts (T-213f)', () => {
+    const tones = ['info', 'warning', 'success', 'error'] as const;
+    const shapes = new Set<string>();
+    for (const tone of tones) {
+      const html = renderToStaticMarkup(<Notice tone={tone} title="Heads up" action={<a href="/x">Fix</a>}>Body</Notice>);
+      expect(html).toContain(`data-notice="${tone}"`);
+      expect(html).toContain(tone === 'error' ? 'role="alert"' : 'role="status"');
+      shapes.add(html.match(/<svg[\s\S]*?<\/svg>/)?.[0].replace(/class="[^"]*"/g, '') ?? '');
+    }
+    expect(shapes.size).toBe(4);
+  });
+
+  it('section chips: one nav, the current chip marked, a host link component when given (T-213f)', () => {
+    const items = [
+      { href: '/a', label: 'Finances', current: true },
+      { href: '/b', label: 'Valuation' },
+    ];
+    const html = renderToStaticMarkup(<SectionChips label="Pact sections" items={items} />);
+    expect(html).toContain('<nav aria-label="Pact sections"');
+    expect(html).toMatch(/<a href="\/a" aria-current="page" class="[^"]*font-semibold/);
+    expect(html).not.toMatch(/href="\/b" aria-current/);
+    const Link = ({ href, children, ...rest }: { href: string; children?: ReactNode; className?: string }) => <a data-host="" href={href} {...rest}>{children}</a>;
+    expect(renderToStaticMarkup(<SectionChips label="x" items={items} link={Link} />)).toContain('data-host');
+  });
+
+  it('page skeleton: one busy status for screen readers, grey shapes hidden from them (T-213f)', () => {
+    const html = renderToStaticMarkup(<PageSkeleton label="Loading findings" shape="table" rows={3} />);
+    expect(html).toContain('role="status"');
+    expect(html).toContain('aria-busy="true"');
+    expect(html).toContain('Loading findings');
+    expect(html.match(/data-skeleton/g)?.length).toBeGreaterThan(3);
+    expect(html).toMatch(/<span aria-hidden="true" data-skeleton/);
+  });
+
+  it('type scale: five steps, and they merge as sizes, never as colours (T-213f)', () => {
+    expect(Object.keys(TYPE_SCALE)).toEqual(['title', 'section', 'body', 'small', 'label']);
+    expect(cn('text-small text-foreground', 'text-muted-foreground')).toBe('text-small text-muted-foreground');
+    expect(cn('text-base', TYPE_SCALE.section)).not.toContain('text-base');
   });
 
   it('upload control: an obvious "Choose file" zone around a real, required file input', () => {

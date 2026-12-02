@@ -17,6 +17,7 @@ export const common: Localized<typeof source> = {
     'not-found': 'Cet élément n’existe plus.',
     error: 'Une erreur s’est produite. Réessayez.',
   },
+  loading: { page: 'Chargement…', pact: 'Chargement du pacte…', section: 'Chargement de cette section…', findings: 'Chargement des constats…', documents: 'Chargement des documents…' },
   pager: { window: '{start}–{end} sur {total}', previous: '← Précédent', next: 'Suivant →' },
   phases: { PRE: 'Pré-diligence', DILIGENCE: 'Due diligence', POST: 'Post-closing' },
   stages: { SCREENING: 'Présélection', DILIGENCE: 'Due diligence', NEGOTIATION: 'Négociation', SIGNED: 'Signé', CLOSED: 'Clôturé' },

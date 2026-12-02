@@ -53,7 +53,7 @@ export default async function RepositoriesPage({
         <Link href={`/deals/${dealId}/sources`} className="text-sm text-muted-foreground hover:underline">
           {r.back}
         </Link>
-        <h2 className="text-lg font-semibold tracking-tight">{t.fill(r.title, { owner: result.kind === 'ok' ? result.data.owner : '' })}</h2>
+        <h2 className="text-section font-bold tracking-tight">{t.fill(r.title, { owner: result.kind === 'ok' ? result.data.owner : '' })}</h2>
         <p className="text-sm text-muted-foreground">{r.description}</p>
       </header>
       <OutcomeBanner outcome={outcome} messages={r.outcomes} t={t} />
@@ -63,7 +63,7 @@ export default async function RepositoriesPage({
         <>
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{result.data.displayName}</CardTitle>
+              <CardTitle>{result.data.displayName}</CardTitle>
               <CardDescription>{r.selection[result.data.method]}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4 text-sm">

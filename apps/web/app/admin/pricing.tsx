@@ -1,6 +1,6 @@
 import { PRICING_CURRENCIES, previewSampleSizes, type Page, type PriceBookHistoryView, type PriceBookPreviewView, type PriceBookVersionView, type PricingPromoView } from '@pactlab/contracts';
 import { isPricingMarket, marketCurrency, PRICING_MARKETS, type PactQuote, type PricingMarket } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DataTable, Notice, SectionChips, TBody, Td, TEmpty, Th, THead, Tr } from '@pactlab/ui';
 import Link from 'next/link';
 import { apiGet, apiPost } from '../(app)/deals/_lib/api';
 import { ApiState } from '../(app)/deals/_lib/states';
@@ -12,9 +12,6 @@ import { fieldLabel, MAX_BANDS } from './pricing-form';
 type Search = Record<string, string | string[] | undefined>;
 type Market = PricingMarket;
 const field = 'rounded-md border border-border bg-background px-2 py-1.5 text-sm';
-const cell = 'px-3 py-2 align-top';
-const chip = (current: boolean) => `rounded-md border px-3 py-1 text-sm ${current ? 'border-indigo-ink bg-muted font-semibold' : 'border-border text-muted-foreground'}`;
-
 /** The reader's formats for this screen: amounts in the book's currency, times in UTC. */
 function formats(t: I18n) {
   const words = t.m.consolePricing;
@@ -36,14 +33,14 @@ export async function Pricing({ search, t }: { search: Search; t: I18n }) {
   const market: Market = isPricingMarket(marketParam) ? marketParam : 'US';
   return (
     <div className="flex flex-col gap-4">
-      <nav aria-label={f.words.sections} className="flex flex-wrap gap-2">
-        <Link href={`/admin?tab=pricing&market=${market}`} aria-current={view === 'books' ? 'page' : undefined} className={chip(view === 'books')}>
-          {f.words.books}
-        </Link>
-        <Link href="/admin?tab=pricing&view=promos" aria-current={view === 'promos' ? 'page' : undefined} className={chip(view === 'promos')}>
-          {f.words.promos}
-        </Link>
-      </nav>
+      <SectionChips
+        label={f.words.sections}
+        link={Link}
+        items={[
+          { href: `/admin?tab=pricing&market=${market}`, label: f.words.books, current: view === 'books' },
+          { href: '/admin?tab=pricing&view=promos', label: f.words.promos, current: view === 'promos' },
+        ]}
+      />
       {view === 'books' ? <PriceBooks market={market} preview={search['preview'] === '1'} search={search} t={t} f={f} /> : <PricingPromos search={search} t={t} f={f} />}
     </div>
   );
@@ -75,20 +72,26 @@ async function PriceBooks({ market, preview, search, t, f }: { market: Market; p
 
   return (
     <>
-      <nav aria-label={words.markets} className="flex flex-wrap gap-2">
-        {PRICING_MARKETS.map((code) => {
+      <SectionChips
+        label={words.markets}
+        link={Link}
+        items={PRICING_MARKETS.map((code) => {
           const book = lives.get(code);
-          return (
-            <Link key={code} href={`/admin?tab=pricing&market=${code}`} aria-current={code === market ? 'page' : undefined} className={chip(code === market)}>
-              {f.market(code)} <span className="text-xs text-muted-foreground">{t.fill(words.chipDetail, { currency: marketCurrency(code), state: book ? t.fill(words.version, { version: book.version }) : words.noBook })}</span>
-            </Link>
-          );
+          return {
+            href: `/admin?tab=pricing&market=${code}`,
+            current: code === market,
+            label: (
+              <>
+                {f.market(code)} <span className="ml-1 text-label text-muted-foreground">{t.fill(words.chipDetail, { currency: marketCurrency(code), state: book ? t.fill(words.version, { version: book.version }) : words.noBook })}</span>
+              </>
+            ),
+          };
         })}
-      </nav>
+      />
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{live ? t.fill(words.live.title, { market: name, version: live.version }) : t.fill(words.live.none, { market: name })}</CardTitle>
+          <CardTitle>{live ? t.fill(words.live.title, { market: name, version: live.version }) : t.fill(words.live.none, { market: name })}</CardTitle>
           <CardDescription>{live ? t.fill(words.live.since, { market: name, time: f.when(live.effectiveFrom) }) : t.fill(words.live.refused, { market: name })}</CardDescription>
         </CardHeader>
         {live ? (
@@ -104,47 +107,45 @@ async function PriceBooks({ market, preview, search, t, f }: { market: Market; p
         previewed.kind === 'ok' ? (
           <PreviewTable market={market} sizes={sizes} preview={previewed.data} draftVersion={draft?.version ?? 0} liveVersion={live?.version ?? null} t={t} f={f} />
         ) : (
-          <p role="alert" className="text-sm text-red-700">
-            {words.preview.failed}
-          </p>
+          <Notice tone="error">{words.preview.failed}</Notice>
         )
       ) : null}
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t.fill(words.history.title, { market: name })}</CardTitle>
+          <CardTitle>{t.fill(words.history.title, { market: name })}</CardTitle>
           <CardDescription>{words.history.description}</CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto p-0">
-          <table className="w-full text-left text-sm" aria-label={t.fill(words.history.table, { market: name })}>
-            <thead className="text-xs uppercase text-muted-foreground">
-              <tr>
-                <th className="px-3 py-2">{words.history.version}</th>
-                <th className="px-3 py-2">{words.history.effective}</th>
-                <th className="px-3 py-2">{words.history.drafted}</th>
-                <th className="px-3 py-2">{words.history.published}</th>
-                <th className="px-3 py-2">{words.history.changed}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
+          <DataTable label={t.fill(words.history.table, { market: name })}>
+            <THead>
+              <Tr>
+                <Th>{words.history.version}</Th>
+                <Th>{words.history.effective}</Th>
+                <Th>{words.history.drafted}</Th>
+                <Th>{words.history.published}</Th>
+                <Th>{words.history.changed}</Th>
+              </Tr>
+            </THead>
+            <TBody>
               {history.data.items.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="px-3 py-4 text-muted-foreground">
+                <Tr>
+                  <Td colSpan={5} className="text-muted-foreground">
                     {t.fill(words.history.none, { market: name })}
-                  </td>
-                </tr>
+                  </Td>
+                </Tr>
               ) : null}
               {history.data.items.map((version) => (
-                <tr key={version.id}>
-                  <td className={cell}>
+                <Tr key={version.id}>
+                  <Td>
                     <span className="font-semibold">{t.fill(words.version, { version: version.version })}</span> <VersionBadge version={version} liveId={live?.id ?? null} t={t} />
-                  </td>
-                  <td className={`${cell} text-xs`}>{f.when(version.effectiveFrom)}</td>
-                  <td className={`${cell} text-xs`}>
+                  </Td>
+                  <Td className="text-xs">{f.when(version.effectiveFrom)}</Td>
+                  <Td className="text-xs">
                     {version.seededFrom ? t.fill(words.history.seededBy, { date: version.seededFrom.approvedOn }) : (version.createdByName ?? words.anOperator)}
                     <span className="block text-muted-foreground">{f.when(version.createdAt)}</span>
-                  </td>
-                  <td className={`${cell} text-xs`}>
+                  </Td>
+                  <Td className="text-xs">
                     {version.publishedAt ? (
                       <>
                         {version.seededFrom ? t.fill(words.history.seededBy, { date: version.seededFrom.approvedOn }) : (version.publishedByName ?? words.anOperator)}
@@ -153,14 +154,14 @@ async function PriceBooks({ market, preview, search, t, f }: { market: Market; p
                     ) : (
                       '—'
                     )}
-                  </td>
-                  <td className={`${cell} text-xs`}>
+                  </Td>
+                  <Td className="text-xs">
                     <Changes version={version} t={t} f={f} />
-                  </td>
-                </tr>
+                  </Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
           <Pager label={t.fill(words.history.pages, { market: name })} base="/admin" links={pagerLinks({ ...history.data, itemCount: history.data.items.length }, readPage(search), keepParams(search), '', t)} t={t} />
         </CardContent>
       </Card>
@@ -229,47 +230,47 @@ function BookFigures({ book, label, t, f }: { book: Pick<PriceBookVersionView, '
           <dd data-numeric>{book.rounding}</dd>
         </div>
       </dl>
-      <table className="w-full text-left text-sm" aria-label={t.fill(words.bands, { label })}>
-        <thead className="text-xs uppercase text-muted-foreground">
-          <tr>
-            <th className="py-1 pr-3">{words.enterpriseValue}</th>
-            <th className="py-1 pr-3">{words.bps}</th>
-            <th className="py-1 pr-3">{words.documents}</th>
-            <th className="py-1 pr-3">{words.aiBudget}</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          <tr>
-            <td className="py-1 pr-3 text-muted-foreground">{words.fixedAlone}</td>
-            <td className="py-1 pr-3">—</td>
-            <td className="py-1 pr-3" data-numeric>
+      <DataTable label={t.fill(words.bands, { label })}>
+        <THead>
+          <Tr>
+            <Th>{words.enterpriseValue}</Th>
+            <Th>{words.bps}</Th>
+            <Th>{words.documents}</Th>
+            <Th>{words.aiBudget}</Th>
+          </Tr>
+        </THead>
+        <TBody>
+          <Tr>
+            <Td className="text-muted-foreground">{words.fixedAlone}</Td>
+            <Td>—</Td>
+            <Td data-numeric>
               {t.number(book.baseIncludes.documents)}
-            </td>
-            <td className="py-1 pr-3" data-numeric>
+            </Td>
+            <Td data-numeric>
               {f.money(book.baseIncludes.aiBudget, book.currency)}
-            </td>
-          </tr>
+            </Td>
+          </Tr>
           {book.bands.map((band, index) => {
             const from = f.money(lowerBounds[index] ?? '0', book.currency);
             return (
-              <tr key={index}>
-                <td className="py-1 pr-3" data-numeric>
+              <Tr key={index}>
+                <Td data-numeric>
                   {band.upTo ? t.fill(words.range, { from, to: f.money(band.upTo, book.currency) }) : t.fill(words.above, { from })}
-                </td>
-                <td className="py-1 pr-3" data-numeric>
+                </Td>
+                <Td data-numeric>
                   {band.bps}
-                </td>
-                <td className="py-1 pr-3" data-numeric>
+                </Td>
+                <Td data-numeric>
                   {t.number(band.includes.documents)}
-                </td>
-                <td className="py-1 pr-3" data-numeric>
+                </Td>
+                <Td data-numeric>
                   {f.money(band.includes.aiBudget, book.currency)}
-                </td>
-              </tr>
+                </Td>
+              </Tr>
             );
           })}
-        </tbody>
-      </table>
+        </TBody>
+      </DataTable>
     </div>
   );
 }
@@ -284,7 +285,7 @@ function StartDraft({ market, live, newest, lives, t, f }: { market: Market; liv
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{t.fill(words.title, { market: name })}</CardTitle>
+        <CardTitle>{t.fill(words.title, { market: name })}</CardTitle>
         <CardDescription>{words.description}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
@@ -334,7 +335,7 @@ function DraftEditor({ market, draft, t, f }: { market: Market; draft: PriceBook
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">
+        <CardTitle>
           {t.fill(words.title, { market: name, version: draft.version })} <Badge variant="draft">{words.badge}</Badge>
         </CardTitle>
         <CardDescription>
@@ -430,23 +431,23 @@ function DraftEditor({ market, draft, t, f }: { market: Market; draft: PriceBook
 function QuoteCells({ quote, t, f }: { quote: PactQuote | undefined; t: I18n; f: Formats }) {
   if (!quote) {
     return (
-      <td colSpan={3} className={cell}>
+      <Td colSpan={3}>
         —
-      </td>
+      </Td>
     );
   }
   return (
     <>
-      <td className={cell} data-numeric>
+      <Td data-numeric>
         {f.money(quote.fixed, quote.currency)}
-      </td>
-      <td className={cell} data-numeric>
+      </Td>
+      <Td data-numeric>
         {f.money(quote.variable.amount, quote.currency)}
         {quote.variable.capped ? <span className="block text-xs text-muted-foreground">{t.m.consolePricing.preview.capped}</span> : null}
-      </td>
-      <td className={`${cell} font-semibold`} data-numeric>
+      </Td>
+      <Td className="font-semibold" data-numeric>
         {f.money(quote.total, quote.currency)}
-      </td>
+      </Td>
     </>
   );
 }
@@ -456,45 +457,45 @@ function PreviewTable({ market, sizes, preview, draftVersion, liveVersion, t, f 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{liveVersion ? t.fill(words.title, { draft: draftVersion, live: liveVersion }) : t.fill(words.titleNoLive, { draft: draftVersion })}</CardTitle>
+        <CardTitle>{liveVersion ? t.fill(words.title, { draft: draftVersion, live: liveVersion }) : t.fill(words.titleNoLive, { draft: draftVersion })}</CardTitle>
         <CardDescription>{words.description}</CardDescription>
       </CardHeader>
       <CardContent className="overflow-x-auto p-0">
-        <table className="w-full text-left text-sm" aria-label={words.table}>
-          <thead className="text-xs uppercase text-muted-foreground">
-            <tr>
-              <th className={cell} rowSpan={2}>
+        <DataTable label={words.table}>
+          <THead>
+            <Tr>
+              <Th rowSpan={2}>
                 {words.dealSize}
-              </th>
-              <th className={`${cell} border-l border-border`} colSpan={3}>
+              </Th>
+              <Th className="border-l border-border" colSpan={3}>
                 {liveVersion ? t.fill(words.liveVersion, { version: liveVersion }) : words.noLive}
-              </th>
-              <th className={`${cell} border-l border-border`} colSpan={3}>
+              </Th>
+              <Th className="border-l border-border" colSpan={3}>
                 {t.fill(words.draftVersion, { version: draftVersion })}
-              </th>
-            </tr>
-            <tr>
-              <th className={`${cell} border-l border-border`}>{words.fixed}</th>
-              <th className={cell}>{words.variable}</th>
-              <th className={cell}>{words.total}</th>
-              <th className={`${cell} border-l border-border`}>{words.fixed}</th>
-              <th className={cell}>{words.variable}</th>
-              <th className={cell}>{words.total}</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
+              </Th>
+            </Tr>
+            <Tr>
+              <Th className="border-l border-border">{words.fixed}</Th>
+              <Th>{words.variable}</Th>
+              <Th>{words.total}</Th>
+              <Th className="border-l border-border">{words.fixed}</Th>
+              <Th>{words.variable}</Th>
+              <Th>{words.total}</Th>
+            </Tr>
+          </THead>
+          <TBody>
             {sizes.map((size, index) => (
-              <tr key={size.amount}>
-                <th scope="row" className={`${cell} font-medium`} data-numeric>
+              <Tr key={size.amount}>
+                <Th scope="row" className="font-medium" data-numeric>
                   {t.money({ amount: size.amount, currency: marketCurrency(market) }, { compact: true })}
                   {marketCurrency(market) !== 'USD' ? <span className="block text-xs font-normal text-muted-foreground">{t.fill(words.about, { usd: t.money({ amount: size.usd, currency: 'USD' }, { compact: true }) })}</span> : null}
-                </th>
+                </Th>
                 <QuoteCells quote={preview.live?.[index]} t={t} f={f} />
                 <QuoteCells quote={preview.draft[index]} t={t} f={f} />
-              </tr>
+              </Tr>
             ))}
-          </tbody>
-        </table>
+          </TBody>
+        </DataTable>
       </CardContent>
     </Card>
   );
@@ -526,7 +527,7 @@ async function PricingPromos({ search, t, f }: { search: Search; t: I18n; f: For
     <>
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{words.newTitle}</CardTitle>
+          <CardTitle>{words.newTitle}</CardTitle>
           <CardDescription>{words.newDescription}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -611,60 +612,56 @@ async function PricingPromos({ search, t, f }: { search: Search; t: I18n; f: For
       </Card>
       <Card>
         <CardContent className="overflow-x-auto p-0">
-          <table className="w-full text-left text-sm" aria-label={words.table}>
-            <thead className="text-xs uppercase text-muted-foreground">
-              <tr>
-                <th className="px-3 py-2">{words.columns.code}</th>
-                <th className="px-3 py-2">{words.columns.gives}</th>
-                <th className="px-3 py-2">{words.columns.scope}</th>
-                <th className="px-3 py-2">{words.columns.window}</th>
-                <th className="px-3 py-2">{words.columns.cap}</th>
-                <th className="px-3 py-2">{words.columns.redemptions}</th>
-                <th className="px-3 py-2">{words.columns.status}</th>
-                <th className="px-3 py-2"></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
+          <DataTable label={words.table}>
+            <THead>
+              <Tr>
+                <Th>{words.columns.code}</Th>
+                <Th>{words.columns.gives}</Th>
+                <Th>{words.columns.scope}</Th>
+                <Th>{words.columns.window}</Th>
+                <Th>{words.columns.cap}</Th>
+                <Th>{words.columns.redemptions}</Th>
+                <Th>{words.columns.status}</Th>
+                <Th></Th>
+              </Tr>
+            </THead>
+            <TBody>
               {result.data.items.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="px-3 py-4 text-muted-foreground">
-                    {words.none}
-                  </td>
-                </tr>
+                <TEmpty columns={8}>{words.none}</TEmpty>
               ) : null}
               {result.data.items.map((promo) => {
                 const next = promo.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE';
                 return (
-                  <tr key={promo.id}>
-                    <td className={cell}>
+                  <Tr key={promo.id}>
+                    <Td>
                       <span className="font-mono font-semibold">{promo.code}</span>
                       <span className="block text-xs text-muted-foreground">{promo.description}</span>
-                    </td>
-                    <td className={cell}>
+                    </Td>
+                    <Td>
                       {effectOf(promo, t, f)}
                       {promo.stackable ? <span className="block text-xs text-muted-foreground">{words.stacks}</span> : null}
-                    </td>
-                    <td className={`${cell} text-xs`}>
+                    </Td>
+                    <Td className="text-xs">
                       {promo.markets.length ? promo.markets.join(', ') : words.everyMarket}
                       <span className="block text-muted-foreground">{promo.scope === 'ORGANIZATIONS' ? t.fill(words.namedOrganizations, { count: t.number(promo.organizationIds.length) }) : words.scopes[promo.scope]}</span>
-                    </td>
-                    <td className={`${cell} text-xs`}>{t.fill(words.window, { from: t.date(promo.validFrom), until: promo.validUntil ? t.date(promo.validUntil) : words.noEnd })}</td>
-                    <td className={`${cell} text-xs`}>
+                    </Td>
+                    <Td className="text-xs">{t.fill(words.window, { from: t.date(promo.validFrom), until: promo.validUntil ? t.date(promo.validUntil) : words.noEnd })}</Td>
+                    <Td className="text-xs">
                       {promo.maxRedemptions ? t.fill(words.capTotal, { count: t.number(promo.maxRedemptions) }) : words.noCap}
                       <span className="block text-muted-foreground">{t.fill(words.perOrganization, { count: t.number(promo.maxPerOrganization) })}</span>
-                    </td>
-                    <td className={`${cell} text-xs`}>
+                    </Td>
+                    <Td className="text-xs">
                       <span data-numeric>{t.number(promo.redemptions)}</span>
                       {promo.byMarket.map((entry) => (
                         <span key={entry.currency} className="block text-muted-foreground">
                           {t.fill(words.byMarket, { currency: entry.currency, uses: t.number(entry.uses), forgone: f.money(entry.forgone, entry.currency) })}
                         </span>
                       ))}
-                    </td>
-                    <td className={cell}>
+                    </Td>
+                    <Td>
                       <Badge variant={promo.status === 'ACTIVE' ? 'calculation' : promo.status === 'PAUSED' ? 'draft' : 'neutral'}>{words.status[promo.status]}</Badge>
-                    </td>
-                    <td className={cell}>
+                    </Td>
+                    <Td>
                       {promo.status !== 'EXPIRED' ? (
                         <div className="flex gap-1">
                           <form action={setPricingPromoStatus.bind(null, promo.id, next)}>
@@ -679,12 +676,12 @@ async function PricingPromos({ search, t, f }: { search: Search; t: I18n; f: For
                           </form>
                         </div>
                       ) : null}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 );
               })}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
           <Pager label={words.pages} base="/admin" links={pagerLinks({ ...result.data, itemCount: result.data.items.length }, readPage(search), keepParams(search), '', t)} t={t} />
         </CardContent>
       </Card>
