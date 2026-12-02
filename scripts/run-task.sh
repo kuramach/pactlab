@@ -18,6 +18,8 @@ AUTO_MERGE=false
 [[ "${2:-}" == "--auto-merge" ]] && AUTO_MERGE=true
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# Two runner lanes may share this machine: its tests get the CI timeouts (packages/config/vitest.shared.ts).
+export PACTLAB_BUSY_HOST=1
 cd "$REPO_ROOT"
 
 ACTIVE="tasks/active/${TASK_ID}.md"
