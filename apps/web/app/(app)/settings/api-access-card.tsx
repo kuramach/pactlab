@@ -59,7 +59,7 @@ export async function ApiAccessCard({ search }: { search: Record<string, string 
             ))}
           </ul>
         )}
-        <Pager label={c.pages} base="/settings" links={pagerLinks({ ...grants, itemCount: grants.items.length }, position, keepParams(search), 'api')} />
+        <Pager label={c.pages} base="/settings/organization" links={pagerLinks({ ...grants, itemCount: grants.items.length }, position, keepParams(search), 'api')} />
       </CardContent>
     </Card>
   );

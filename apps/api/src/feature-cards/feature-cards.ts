@@ -233,7 +233,7 @@ export const FEATURE_CARDS: readonly FeatureCardDefinition[] = [
     addedOn: '2026-11-13',
     title: 'Pactlab in your organization’s logo and colors',
     body: 'Add your website and Pactlab drafts a logo, accent color and font from it. An admin reviews and edits the draft before anything changes.',
-    href: '/settings',
+    href: '/settings/organization#brand',
     linkLabel: 'Open Settings',
     icon: 'palette',
   },

@@ -54,12 +54,28 @@ const provider = (id: string) => PROVIDER_LABEL[id] ?? id;
 const STATE_TONE: Record<ChecklistItemView['state'], 'reviewed' | 'calculation' | 'draft' | 'neutral'> = { RECEIVED: 'reviewed', PARTIAL: 'draft', CONNECTED: 'calculation', MISSING: 'draft' };
 
 /**
- * Intake (T-098): what this pact expects and whether each is received,
- * connected or missing; the files the AI was unsure about, each with its
- * question and a one-click answer; and the request list for what is
- * missing, ready to send to the counterparty.
+ * Intake (T-098), in two parts since T-213d. `review` (on Documents): new files sorted as soon as a buyer opens the
+ * page, the files the AI was unsure about with their question and a one-click answer, re-filed and removed files.
+ * `checklist` (on Sources, with every other way evidence arrives): what this pact expects, whether each is
+ * received, connected or missing, and the request list for what is missing, ready to send to the counterparty.
  */
-export function IntakePanel({ dealId, intake, writer, aiOn, hasSeller, copy = documents.intake }: { dealId: string; intake: IntakeView; writer: boolean; aiOn: boolean; hasSeller: boolean; copy?: typeof documents.intake }) {
+export function IntakePanel({
+  dealId,
+  intake,
+  writer,
+  aiOn,
+  hasSeller,
+  part,
+  copy = documents.intake,
+}: {
+  dealId: string;
+  intake: IntakeView;
+  writer: boolean;
+  aiOn: boolean;
+  hasSeller: boolean;
+  part: 'review' | 'checklist';
+  copy?: typeof documents.intake;
+}) {
   const router = useRouter();
   const missingRequired = intake.checklist.filter((item) => (item.state === 'MISSING' || item.state === 'PARTIAL') && item.need === 'REQUIRED').length;
   const missing = intake.checklist.filter((item) => item.state === 'MISSING' || item.state === 'PARTIAL');
@@ -68,7 +84,7 @@ export function IntakePanel({ dealId, intake, writer, aiOn, hasSeller, copy = do
 
   // New files from the seller (or earlier uploads) are sorted as soon as a buyer opens the page.
   useEffect(() => {
-    if (!aiOn || !writer) return;
+    if (part !== 'review' || !aiOn || !writer) return;
     const waiting = intake.unclassified.filter((id) => !started.current.has(id));
     if (waiting.length === 0) return;
     waiting.forEach((id) => started.current.add(id));
@@ -81,63 +97,73 @@ export function IntakePanel({ dealId, intake, writer, aiOn, hasSeller, copy = do
       setSorting(null);
       router.refresh();
     })();
-  }, [aiOn, writer, dealId, intake.unclassified, router]);
+  }, [part, aiOn, writer, dealId, intake.unclassified, router]);
+
+  if (part === 'review') {
+    const nothing = sorting === null && intake.refiled.length === 0 && intake.removedAtSource.length === 0 && intake.needsYou.length === 0 && !(intake.unclassified.length > 0 && !aiOn);
+    if (nothing) return null;
+    return (
+      <div className="flex flex-col gap-4 text-sm">
+        {sorting !== null ? (
+          <p role="status" className="text-xs text-muted-foreground">
+            {fill(copy.sorting, { count: sorting })}
+          </p>
+        ) : null}
+
+        {intake.refiled.length > 0 ? (
+          <section aria-labelledby="refiled" className="flex flex-col gap-1 rounded-md border border-border p-3">
+            <h3 id="refiled" className="font-semibold">
+              {copy.refiledTitle}
+            </h3>
+            <ul className="flex flex-col gap-1">
+              {intake.refiled.map((entry) => (
+                <li key={entry.documentId}>
+                  <Link href={citationHref(dealId, { documentId: entry.documentId, pageNumber: 1 })} scroll={false} className="font-medium hover:underline">
+                    {entry.fileName}
+                  </Link>{' '}
+                  {fill(copy.moved, {
+                    from: entry.from.toLowerCase(),
+                    to: entry.to?.toLowerCase() ?? copy.unsorted,
+                    parts: [
+                      entry.recheck.draftFindings ? fill(copy.drafts, { count: entry.recheck.draftFindings }) : null,
+                      entry.recheck.acceptedFindings ? fill(copy.accepted, { count: entry.recheck.acceptedFindings }) : null,
+                      entry.recheck.balanceSheetItems ? fill(copy.balance, { count: entry.recheck.balanceSheetItems }) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(', '),
+                  })}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {intake.removedAtSource.length > 0 ? (
+          <p className="text-xs text-muted-foreground">
+            {fill(copy.removed, { files: intake.removedAtSource.map((entry) => entry.fileName).join(', ') })}
+          </p>
+        ) : null}
+
+        {intake.needsYou.length > 0 ? (
+          <section aria-labelledby="needs-you" className="flex flex-col gap-2 rounded-md border border-amber-300 bg-amber-50/60 p-3">
+            <h3 id="needs-you" className="font-semibold">
+              {fill(intake.needsYou.length === 1 ? copy.needsYouOne : copy.needsYouMany, { count: intake.needsYou.length })}
+            </h3>
+            <ul className="flex flex-col divide-y divide-amber-200">
+              {intake.needsYou.map((item) => (
+                <NeedsYouRow key={item.documentId} dealId={dealId} item={item} categories={intake.categories} writer={writer} copy={copy} />
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {intake.unclassified.length > 0 && !aiOn ? <p className="text-xs text-muted-foreground">{fill(copy.unsortedNote, { count: intake.unclassified.length })}</p> : null}
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4 text-sm">
-      {sorting !== null ? (
-        <p role="status" className="text-xs text-muted-foreground">
-          {fill(copy.sorting, { count: sorting })}
-        </p>
-      ) : null}
-
-      {intake.refiled.length > 0 ? (
-        <section aria-labelledby="refiled" className="flex flex-col gap-1 rounded-md border border-border p-3">
-          <h3 id="refiled" className="font-semibold">
-            {copy.refiledTitle}
-          </h3>
-          <ul className="flex flex-col gap-1">
-            {intake.refiled.map((entry) => (
-              <li key={entry.documentId}>
-                <Link href={citationHref(dealId, { documentId: entry.documentId, pageNumber: 1 })} scroll={false} className="font-medium hover:underline">
-                  {entry.fileName}
-                </Link>{' '}
-                {fill(copy.moved, {
-                  from: entry.from.toLowerCase(),
-                  to: entry.to?.toLowerCase() ?? copy.unsorted,
-                  parts: [
-                    entry.recheck.draftFindings ? fill(copy.drafts, { count: entry.recheck.draftFindings }) : null,
-                    entry.recheck.acceptedFindings ? fill(copy.accepted, { count: entry.recheck.acceptedFindings }) : null,
-                    entry.recheck.balanceSheetItems ? fill(copy.balance, { count: entry.recheck.balanceSheetItems }) : null,
-                  ]
-                    .filter(Boolean)
-                    .join(', '),
-                })}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {intake.removedAtSource.length > 0 ? (
-        <p className="text-xs text-muted-foreground">
-          {fill(copy.removed, { files: intake.removedAtSource.map((entry) => entry.fileName).join(', ') })}
-        </p>
-      ) : null}
-
-      {intake.needsYou.length > 0 ? (
-        <section aria-labelledby="needs-you" className="flex flex-col gap-2 rounded-md border border-amber-300 bg-amber-50/60 p-3">
-          <h3 id="needs-you" className="font-semibold">
-            {fill(intake.needsYou.length === 1 ? copy.needsYouOne : copy.needsYouMany, { count: intake.needsYou.length })}
-          </h3>
-          <ul className="flex flex-col divide-y divide-amber-200">
-            {intake.needsYou.map((item) => (
-              <NeedsYouRow key={item.documentId} dealId={dealId} item={item} categories={intake.categories} writer={writer} copy={copy} />
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
       <section aria-labelledby="checklist" className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 id="checklist" className="font-semibold">
@@ -181,9 +207,6 @@ export function IntakePanel({ dealId, intake, writer, aiOn, hasSeller, copy = do
             </li>
           ))}
         </ul>
-        {intake.unclassified.length > 0 && !aiOn ? (
-          <p className="text-xs text-muted-foreground">{fill(copy.unsortedNote, { count: intake.unclassified.length })}</p>
-        ) : null}
       </section>
     </div>
   );

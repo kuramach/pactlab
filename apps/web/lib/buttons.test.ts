@@ -86,7 +86,8 @@ describe('provider buttons (T-203)', () => {
       'app/(app)/settings/profile/page.tsx',
       'app/(app)/settings/profile/line-card.tsx',
       'app/(app)/settings/document-sources-card.tsx',
-      'app/(app)/settings/page.tsx',
+      // DocuSign moved to Your organization (T-213d).
+      'app/(app)/settings/organization/page.tsx',
       'app/(app)/deals/[dealId]/documents/sources-panel.tsx',
       'app/(app)/deals/[dealId]/sources/github/connect-form.tsx',
       'app/(app)/deals/[dealId]/sources/github/page.tsx',

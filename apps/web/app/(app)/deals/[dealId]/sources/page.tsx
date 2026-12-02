@@ -1,4 +1,4 @@
-import type { SourcePlanResponse } from '@pactlab/contracts';
+import type { Page, PrepInviteView, RinseSetView, SourcePlanResponse } from '@pactlab/contracts';
 import { Glossed, IconTile, type Accent } from '@pactlab/ui';
 import { Factory, FileText, GitBranch, ListChecks, Receipt } from 'lucide-react';
 import { Badge, Button, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ProviderButton, type ProviderId } from '@pactlab/ui';
@@ -17,7 +17,13 @@ import { setLookback } from './lookback-actions';
 import { setPackModules } from './module-actions';
 import { failureHint, HEALTH_TEXT, PROVIDER_LABELS, sourceHealth } from '../../_lib/sources';
 import { ApiState } from '../../_lib/states';
-import { keepParams, Pager, pagerLinks, readPage } from '../../../../_components/pager';
+import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../../../_components/pager';
+import { can, dealViewer } from '../../_lib/viewer';
+import { IntakePanel, type IntakeView } from '../documents/intake-panel';
+import { SourcesPanel, type SourcesView } from '../documents/sources-panel';
+import { PrepInvites } from '../documents/prep-invites';
+import { RinseImport } from '../documents/rinse-import';
+import { RinseSets } from '../documents/rinse-provenance';
 
 // Per-user data: never prerender.
 export const dynamic = 'force-dynamic';
@@ -195,6 +201,9 @@ function SourcePlan({ plan, dealId, t }: { plan: SourcePlanResponse; dealId: str
 /**
  * Every source connected to a deal — billing exports, GitHub, Jira — with
  * mode, last sync and what it produced. Read-only; provenance first.
+ * Since T-213d (the UX review's item 7) every way evidence arrives sits here
+ * together: the sources to collect, the checklist of what this pact needs with
+ * the request to the seller, the data room, and Pactlab Rinse.
  */
 export default async function DealSourcesPage({
   params,
@@ -209,15 +218,29 @@ export default async function DealSourcesPage({
   const search = await searchParams;
   const { started, imported, created, unchanged, cancelled, replayed, checked } = search;
   const importsAt = readPage(search, 'imp');
+  const setsAt = readPage(search, 'sets');
+  const invitesAt = readPage(search, 'invites');
   // Which import finished: billing or a pack extract (the query carries the target).
   const importedLabel = imported && imported in IMPORT_TARGET_DEFINITIONS ? IMPORT_TARGET_DEFINITIONS[imported as ImportTarget].label : 'Billing export';
   if (!isUuidParam(dealId)) notFound();
-  const [sources, plan, synthetic, targets] = await Promise.all([
+  const deal = `/v1/deals/${encodeURIComponent(dealId)}`;
+  const [sources, plan, synthetic, targets, viewer, ai, intake, documentSources, rinseSets] = await Promise.all([
     dealsApi.sources(dealId),
     dealsApi.sourcePlan(dealId),
     apiGet<{ allowed: boolean }>('/v1/synthetic-sources'),
     dealsApi.importTargets(dealId),
+    dealViewer(dealId),
+    apiGet<{ enabled: boolean }>('/v1/ai/status'),
+    apiGet<IntakeView>(`${deal}/intake`),
+    apiGet<SourcesView>(`${deal}/document-sources`),
+    apiGet<Page<RinseSetView>>(`${deal}/rinse-sets?${pageApiQuery(setsAt)}`),
   ]);
+  // Prep invites for Pactlab Rinse preparers (T-178b): the pact's own side only.
+  const prepInvites = documentSources.kind === 'ok' && !documentSources.data.seller ? await apiGet<Page<PrepInviteView>>(`${deal}/rinse/prep-invites?${pageApiQuery(invitesAt)}`) : null;
+  const aiOn = ai.kind === 'ok' && ai.data.enabled;
+  const writer = can.draft(viewer.role);
+  const hasSeller = viewer.members.some((member) => member.role === 'TARGET_CONTRIBUTOR' && member.status === 'ACTIVE');
+  const docs = t.m.documents;
   const uploads = await dealsApi.uploads(dealId, importsAt.cursor);
   // Industry-pack extracts (ADR 0010); billing has its own card above.
   const packTargets = targets.kind === 'ok' ? targets.data.items.filter((item) => item.target !== 'BILLING_INVOICE_LINE') : [];
@@ -278,6 +301,51 @@ export default async function DealSourcesPage({
       ) : null}
 
       {plan.kind === 'ok' ? <SourcePlan plan={plan.data} dealId={dealId} t={t} /> : null}
+
+      {intake.kind === 'ok' ? (
+        <Card>
+          <CardContent className="pt-6">
+            <IntakePanel copy={docs.intake} dealId={dealId} intake={intake.data} writer={writer} aiOn={aiOn} hasSeller={hasSeller} part="checklist" />
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {documentSources.kind === 'ok' ? (
+        <Card id="data-room">
+          <CardHeader>
+            <CardTitle className="text-base">{documentSources.data.seller ? docs.page.driveFolders : docs.page.dataRoom}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <SourcesPanel copy={docs.sourcesPanel} folderCopy={docs.folder} dealId={dealId} sources={documentSources.data} aiOn={aiOn} justConnected={typeof search['source'] === 'string' ? search['source'] : null} />
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {documentSources.kind === 'ok' && (writer || documentSources.data.seller) ? (
+        <Card id="rinse">
+          <CardHeader>
+            <CardTitle className="text-base">{docs.page.rinseTitle}</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-6">
+            {rinseSets.kind === 'ok' ? (
+              <div className="flex flex-col gap-2">
+                <RinseSets dealId={dealId} sets={rinseSets.data.items} t={t} />
+                <Pager label={docs.page.rinsedPages} base={`/deals/${dealId}/sources`} links={pagerLinks({ ...rinseSets.data, itemCount: rinseSets.data.items.length }, setsAt, keepParams(search), 'sets')} />
+              </div>
+            ) : (
+              <ApiState result={rinseSets} />
+            )}
+            <RinseImport dealId={dealId} seller={documentSources.data.seller ?? false} copy={docs.rinseImport} panelCopy={docs.sourcesPanel} fileDrop={t.m.common.fileDrop} />
+            {writer && prepInvites?.kind === 'ok' ? (
+              <div className="flex flex-col gap-2 border-t border-border pt-4">
+                <h3 className="text-sm font-semibold">{docs.page.preparers}</h3>
+                <PrepInvites dealId={dealId} invites={prepInvites.data.items} copy={docs.prep} />
+                <Pager label={docs.page.prepPages} base={`/deals/${dealId}/sources`} links={pagerLinks({ ...prepInvites.data, itemCount: prepInvites.data.items.length }, invitesAt, keepParams(search), 'invites')} />
+              </div>
+            ) : null}
+          </CardContent>
+        </Card>
+      ) : null}
       {plan.kind === 'ok' ? <Modules plan={plan.data} dealId={dealId} t={t} /> : null}
 
       {packTargets.length > 0 ? (
