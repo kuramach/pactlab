@@ -1,3 +1,5 @@
+import { CONNECTOR_CATALOG } from '@pactlab/ui/connectors';
+
 /**
  * The site's interface words in English: the source catalog (ADR 0057).
  * Every translated catalog has exactly this shape (`Localized<Messages>`: the
@@ -194,10 +196,10 @@ export const en = {
   },
   connectors: {
     metaTitle: 'Connectors: evidence from the systems of record',
-    metaDescription: 'Pactlab pulls a deal’s evidence straight from the seller’s own systems, starting with property-management systems for multifamily.',
+    metaDescription: 'Every system Pactlab reads a deal’s evidence from: ledgers, bank, CRM, property management, code, data rooms, signing, market data and AI tools.',
     eyebrow: 'Connectors',
     title: 'Evidence from the system of record, not a spreadsheet made for the sale.',
-    body: 'Pactlab pulls the deal’s evidence straight from the systems where the records already live, instead of relying on files prepared by hand for the sale. For multifamily, that system is the property-management system: the rent roll, the units, the leases, the tenant ledgers and the property’s books.',
+    body: 'Pactlab pulls the deal’s evidence straight from the systems where the records already live, instead of relying on files prepared by hand for the sale.',
     whatTitle: 'What connectors are',
     whatBody: 'A connector is the seller’s consent to let Pactlab read their own system, server to server. Every record lands in the pact with where it came from and a trust level, so a figure always shows whether it was typed, uploaded, prepared in Rinse or pulled from the system that keeps it.',
     sellerTitle: 'Why it matters for the seller',
@@ -222,15 +224,25 @@ export const en = {
       { title: 'The cross-checks run', body: 'The rent roll, ledgers and leases are checked against each other and against the books. Any disagreement becomes a cited finding a person decides.' },
       { title: 'Staged disclosure governs what the buyer sees', body: 'Before the LOI, aggregates and pseudonymised units. After it, names and detail only where the seller releases them.' },
     ],
-    systemsTitle: 'Property-management systems',
-    systemsBody: 'How each system reaches a multifamily pact.',
-    systems: [
-      { title: 'Buildium', body: 'A read-only API key the seller creates in Buildium. Buildium includes its Open API on the Premium plan.' },
-      { title: 'AppFolio', body: 'Standard report exports: rent roll, tenant ledger, general ledger and delinquency. AppFolio opens its API to approved partners only.' },
-      { title: 'Yardi', body: 'Standard rent-roll and ledger exports.' },
-      { title: 'RealPage', body: 'Standard rent-roll and ledger exports.' },
-      { title: 'Entrata', body: 'Standard rent-roll and ledger exports.' },
-    ],
+    listTitle: 'Every connector',
+    listBody: 'Grouped by what it proves. Live: on in Pactlab today. Synthetic: built and running on synthetic companies while the provider approves live access. File import: the provider’s standard export.',
+    filterLabel: 'Show connectors for',
+    all: 'All',
+    categories: {
+      ledgers: { title: 'Ledgers', body: 'Revenue, invoices and the company file, read from the accounting system itself.' },
+      bank: { title: 'Bank and payments', body: 'Deposits and billed revenue from the bank and the payment processor, to check the books.' },
+      crm: { title: 'CRM', body: 'Closed deals and their history, compared with the first invoices.' },
+      property: { title: 'Property management', body: 'Rent rolls, leases, tenant ledgers and the property’s books, for multifamily.' },
+      code: { title: 'Code and delivery', body: 'Commit, pull-request and delivery activity; never the source code itself.' },
+      documents: { title: 'Documents and data rooms', body: 'The data room the deal already uses, and folders prepared in Pactlab Rinse.' },
+      signing: { title: 'Signing', body: 'The signed agreements at close, with each envelope’s record.' },
+      market: { title: 'Market data', body: 'Market rents, locations and macro forecasts, read server-side.' },
+      ai: { title: 'AI tools', body: 'MCP servers as evidence sources, and Pactlab’s own MCP server for your AI tools.' },
+      notifications: { title: 'Notifications', body: 'Pact activity and urgent alerts where the team already talks.' },
+    },
+    methods: { 'sign-in': 'Sign in at the provider', 'api-key': 'Read-only API key', export: 'File export', server: 'Server-side' },
+    statuses: { live: 'Live', synthetic: 'Synthetic', export: 'File import' },
+    proves: Object.fromEntries(CONNECTOR_CATALOG.map((entry) => [entry.id, entry.proves])) as Readonly<Record<string, string>>,
     exportsNote: 'An export is read the way a person confirms the first time, then saved and reused with no AI. Pactlab never reads a figure from a model.',
   },
   crumbs: {

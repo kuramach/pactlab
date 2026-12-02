@@ -58,6 +58,7 @@ The live examples are on `/design-system`.
 - **Never alter or redraw a provider's logo.** Marks come from the provider's own assets (via simple-icons, whose source is the brand page) or, for Microsoft, its published four-square spec. `packages/ui/src/components/provider-button/ASSETS.md` lists the usage notes and the official images still to be stored.
 - **Accessible name:** the provider's words first, then Pactlab's ("Sign in with Microsoft: Connect Microsoft Teams"). `theme="dark"` uses the provider's dark variant where one is published (Rinse's dark bench).
 - **Connectors with no button** (RentCast, the IMF, Google Maps) show their name from the table in source lists and badges.
+- **Every connector is listed in `CONNECTOR_CATALOG`** (`packages/ui/src/components/provider-button/catalog.ts`, T-214i): category, how it connects, what it proves, trust level, industries and a status derived from what decides it. The site's `/connectors` page reads it; `providers.test.ts` fails a registry provider missing from it.
 
 | Provider | Id | Button | Logo | Guidelines | Checked |
 |---|---|---|---|---|---|
