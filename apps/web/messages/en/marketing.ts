@@ -48,4 +48,16 @@ export const marketing = {
     none: 'No confirmed leads yet.',
     stepOf: '{step} of 5',
   },
+  demoRequests: {
+    title: 'Book a demo requests',
+    intro: 'From the website’s Book a demo form. The team address is emailed on each one; reply from your own mailbox. Deleted 12 months after they arrive.',
+    table: 'Book a demo requests, newest first',
+    columns: { received: 'Received', person: 'Person', company: 'Company', role: 'They are', industry: 'Industry', note: 'Note', emailed: 'Emailed' },
+    roles: { BUYING: 'Buying', SELLING: 'Selling', ADVISING: 'Advising' },
+    emailed: 'Yes',
+    notEmailed: 'No: no team address, or the send failed',
+    none: 'No requests yet.',
+    pages: 'Book a demo requests',
+    notSaid: '—',
+  },
 };

@@ -1,9 +1,8 @@
 import Link from 'next/link';
-import { PilotRequest } from '../components/pilot-request';
-import { siteConfig } from '../lib/config';
+import { PilotButton } from '../components/cta';
 import { site } from '../lib/i18n/catalog';
 import { fill } from '../lib/i18n/localize';
-import { HTML_LANG, localeHref, type Locale } from '../lib/i18n/locales';
+import { localeHref, type Locale } from '../lib/i18n/locales';
 import { PUBLISHED_INDUSTRIES } from '../lib/industry-stories';
 import { jsonLdScript, pageMetadata, softwareApplicationJsonLd } from '../lib/seo';
 
@@ -20,20 +19,9 @@ const PROOF_LINKS = ['/industries', '/how-it-works', '/trust', '/case-studies/kr
 /** The audience doors (T-088's pages), in the catalog's order. */
 const DOOR_LINKS = ['/for/pe-firms', '/for/corp-dev', '/for/founders'] as const;
 
-/** The page's one primary action: the pilot request, with the visitor's country pre-filled (T-171). */
+/** The page's one primary action: the Book a demo form (T-214g). */
 function PrimaryAction({ locale }: { locale: Locale }) {
-  const { contactHref } = siteConfig();
-  const { ui } = site(locale);
-  if (!contactHref) return null;
-  return (
-    <PilotRequest
-      href={contactHref}
-      className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white transition-colors hover:bg-indigo hover:text-navy"
-      label={ui.cta.requestPilot}
-      countryLabel={ui.cta.country}
-      language={HTML_LANG[locale]}
-    />
-  );
+  return <PilotButton locale={locale} className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white transition-colors hover:bg-indigo hover:text-navy" />;
 }
 
 function SampleLink({ locale }: { locale: Locale }) {

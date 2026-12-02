@@ -9,7 +9,7 @@ import { pageMetadata } from '../../../lib/seo';
 export const metadata: Metadata = pageMetadata({ title: 'Pilot', description: PILOT.body, path: '/pilot' });
 
 export default function PilotPage() {
-  const { contactHref } = siteConfig();
+  const { demoAvailable } = siteConfig();
   return (
     <>
       <PageHero eyebrow="Pilot" title={PILOT.title} body={PILOT.body} icon="Handshake">
@@ -21,7 +21,7 @@ export default function PilotPage() {
       <Section title="What a pilot includes">
         <FeatureGrid features={PILOT.includes} columns={2} />
       </Section>
-      {!contactHref ? (
+      {!demoAvailable ? (
         <Section title="Get in touch" tone="mist">
           <p className="text-lg text-slate-text">Contact details will be published here shortly.</p>
         </Section>
