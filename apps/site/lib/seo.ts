@@ -4,6 +4,7 @@ import { DESCRIPTOR, HOME, INDUSTRY_CORE, MODULES, PILOT, PLANS, PRICING, TAGLIN
 import { COMPARISONS, FAQS, GUIDES } from './answers';
 import { API_ORIGIN, API_PAGE } from './api-docs';
 import { CASE_STUDIES } from './cases';
+import { connectorGroups } from './connectors';
 import { INDUSTRY_STORIES, PUBLISHED_INDUSTRIES } from './industry-stories';
 import { siteConfig } from './config';
 import { PRICE_BOOKS } from './price-books';
@@ -240,6 +241,12 @@ export function llmsText(): string {
       const story = INDUSTRY_STORIES[industry.slug];
       return `- [${industry.name}](${absolute(`/industries/${industry.slug}`)}): ${story?.subhead ?? industry.summary}`;
     }),
+    '',
+    '## Connectors',
+    '',
+    `Every system Pactlab reads evidence from (${absolute('/connectors')}), by category. Live: on today; synthetic: built, live access pending at the provider; file import: the provider's standard export.`,
+    '',
+    ...connectorGroups('en').map((group) => `- ${group.title}: ${group.body} ${group.rows.map((row) => `${row.name} (${site('en').ui.connectors.statuses[row.status].toLowerCase()})`).join(', ')}.`),
     '',
     '## Guides',
     '',
