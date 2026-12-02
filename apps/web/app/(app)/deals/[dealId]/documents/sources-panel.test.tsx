@@ -42,7 +42,7 @@ describe('connecting a drive folder from the pact', () => {
         sources={{ items: [source({ kind: 'PERSON', signedInAs: 'seller@example.com', shared: true, canDisconnect: true })], fixtureRooms: [], providers: [{ provider: 'google-drive', label: 'Google Drive', organizationSignedIn: false }], seller: true }}
       />,
     );
-    expect(html).toContain('Signed in as seller@example.com · shared with the deal team');
+    expect(html).toContain('Signed in as seller@example.com · shared with the pact team');
     expect(html).toContain('Disconnect');
   });
 

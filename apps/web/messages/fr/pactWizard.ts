@@ -4,9 +4,9 @@ import type { pactWizard as source } from '../en/pactWizard';
 /** Démarrer un pacte (T-172d) : traduction automatique, en attente de relecture par un locuteur natif. */
 export const pactWizard: Localized<typeof source> = {
   home: 'Accueil',
-  myDeals: 'Mes deals',
+  myDeals: 'Mes pactes',
   title: 'Démarrer un pacte',
-  description: 'Chaque pacte est un deal. Dites-nous qui achète et qui vend ; Pactlab détermine le type de deal et active les sources qui valent la peine d’être collectées.',
+  description: 'Chaque pacte est un pacte. Dites-nous qui achète et qui vend ; Pactlab détermine le type de deal et active les sources qui valent la peine d’être collectées.',
   steps: 'Étapes',
   stepTitles: { pact: 'Nommer le pacte', buyer: 'Entité acheteuse', seller: 'Entité vendeuse', asking: 'Prix demandé', review: 'Vérifier et démarrer' },
   stepDescriptions: {
@@ -22,7 +22,7 @@ export const pactWizard: Localized<typeof source> = {
   pactName: 'Nom du pacte',
   pactNamePlaceholder: 'Projet Harbor',
   role: {
-    title: 'Quel est votre rôle dans ce deal ?',
+    title: 'Quel est votre rôle dans ce pacte ?',
     buying: 'Nous achetons',
     buyingDetail: 'due diligence sur une cible que nous voulons acquérir ou dans laquelle nous voulons investir.',
     selling: 'Nous vendons (ou levons des fonds)',
@@ -80,12 +80,12 @@ export const pactWizard: Localized<typeof source> = {
     equityValue: 'valeur des capitaux propres',
     enterpriseValue: 'valeur d’entreprise',
     ofWhichEarnOut: 'dont {amount} de complément de prix',
-    dealType: 'Type de deal',
+    dealType: 'Type de pacte',
     sources: 'Sources que Pactlab demandera',
     sourcesNote: 'Chaque source se connecte par son API ou par l’import d’un export. Vous choisissez à l’écran suivant.',
   },
   back: 'Retour',
   next: 'Suivant',
-  start: 'Démarrer le pacte',
+  start: 'Lancer un pacte',
   starting: 'Démarrage…',
 };

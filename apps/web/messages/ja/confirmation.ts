@@ -57,7 +57,7 @@ export const confirmation: Localized<typeof source> = {
     'error-ALREADY_CONFIRMED': 'その項目はすでに確認済みです。',
     'error-ALREADY_WAIVED': 'その項目はすでに免除されています。',
     'invalid-reason': '理由を10文字以上で書いてください。',
-    forbidden: 'これはディールリードまたはディールチームの操作です。',
+    forbidden: 'これはディールリードまたはパクトチームの操作です。',
     conflict: 'ページを開いた後にこの項目が変わりました。再読み込みしてもう一度お試しください。',
   },
   notAvailable: { title: '利用できません', description: 'パクトのこの部分は買い手チームのものです。' },

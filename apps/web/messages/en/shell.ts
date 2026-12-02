@@ -4,7 +4,7 @@ export const shell = {
   sections: { organization: 'Organization', developers: 'Developers', pactlab: 'Pactlab' },
   nav: {
     home: 'Home',
-    deals: 'My deals',
+    deals: 'My pacts',
     start: 'Start a Pact',
     comparables: 'Comparables',
     connections: 'Connections',

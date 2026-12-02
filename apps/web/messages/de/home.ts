@@ -41,7 +41,7 @@ export const home: Localized<typeof source> = {
     connected: 'Verbunden',
     toConnect: 'Zu verbinden',
     notConnected: 'Nicht verbunden',
-    description: 'Die Quellen, die dieser Deal benötigt. Verbinden Sie jede über ihre API oder laden Sie Abrechnungsexporte hoch.',
+    description: 'Die Quellen, die dieser Pact benötigt. Verbinden Sie jede über ihre API oder laden Sie Abrechnungsexporte hoch.',
     openSources: 'Quellen öffnen',
     none: 'Noch keine Quellen geplant.',
   },
@@ -52,7 +52,7 @@ export const home: Localized<typeof source> = {
     public: 'Börsennotiert',
     publicOn: 'Börsennotiert · {exchange}',
     private: 'Privat',
-    legacy: 'Dieser Deal wurde angelegt, bevor Pacts Käufer und Verkäufer erfasst haben.',
+    legacy: 'Dieser Pact wurde angelegt, bevor Pacts Käufer und Verkäufer erfasst haben.',
   },
   diligence: {
     title: 'Due Diligence',

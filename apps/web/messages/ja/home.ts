@@ -41,7 +41,7 @@ export const home: Localized<typeof source> = {
     connected: '接続済み',
     toConnect: '未接続(予定)',
     notConnected: '未接続',
-    description: 'このディールに必要なソースです。APIで接続するか、請求のエクスポートをアップロードしてください。',
+    description: 'このパクトに必要なソースです。APIで接続するか、請求のエクスポートをアップロードしてください。',
     openSources: 'ソースを開く',
     none: '予定されているソースはまだありません。',
   },
@@ -52,7 +52,7 @@ export const home: Localized<typeof source> = {
     public: '上場',
     publicOn: '上場 · {exchange}',
     private: '非上場',
-    legacy: 'このディールは、パクトが買い手と売り手を記録するようになる前に作成されました。',
+    legacy: 'このパクトは、パクトが買い手と売り手を記録するようになる前に作成されました。',
   },
   diligence: {
     title: 'デューデリジェンス',

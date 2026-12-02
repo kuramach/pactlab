@@ -4,7 +4,7 @@ export const postClose = {
     'ok-updated': 'Item updated.',
     invalid: 'Check the item’s fields and try again.',
     conflict: 'Someone else changed this item in the meantime — reload and try again.',
-    forbidden: 'Your role cannot change post-close items on this deal.',
+    forbidden: 'Your role cannot change post-close items on this pact.',
   },
   refreshed: 'Registers refreshed from diligence: {count} new item(s).',
   registers: {

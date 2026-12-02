@@ -57,7 +57,7 @@ export const confirmation: Localized<typeof source> = {
     'error-ALREADY_CONFIRMED': 'Dieser Punkt ist bereits bestätigt.',
     'error-ALREADY_WAIVED': 'Auf diesen Punkt wurde bereits verzichtet.',
     'invalid-reason': 'Begründen Sie es in mindestens zehn Zeichen.',
-    forbidden: 'Das ist Sache des Deal Leads oder des Deal-Teams.',
+    forbidden: 'Das ist Sache des Pact Leads oder des Pact-Teams.',
     conflict: 'Dieser Punkt hat sich geändert, seit Sie die Seite geöffnet haben: Laden Sie sie neu und versuchen Sie es erneut.',
   },
   notAvailable: { title: 'Nicht verfügbar', description: 'Dieser Teil des Pacts gehört dem Käuferteam.' },

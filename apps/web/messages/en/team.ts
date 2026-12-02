@@ -1,7 +1,7 @@
 /** A pact's Team screen (T-172i): who is on the deal, roles, invitations and adding colleagues. */
 export const team = {
   title: 'Team',
-  intro: 'Everyone on this deal and what their role lets them do.',
+  intro: 'Everyone on this pact and what their role lets them do.',
   you: '(you)',
   unsent: {
     lead: 'The invitation for {email} is ready, but we couldn’t email it: {problem}. Copy the link and send it to them yourself. It works only for {email}, for 14 days.',
@@ -21,14 +21,14 @@ export const team = {
   },
   sides: { SELLER: 'Seller side', ADVISOR: 'Advisor', BUYER: 'Buying side' },
   roles: {
-    DEAL_LEAD: { label: 'Deal lead', detail: 'Runs the deal: connects sources, decides findings, approves valuations, manages the team.' },
+    DEAL_LEAD: { label: 'Deal lead', detail: 'Runs the pact: connects sources, decides findings, approves valuations, manages the team.' },
     ANALYST: { label: 'Analyst', detail: 'Connects sources, drafts and prices findings, builds and runs scenarios.' },
     REVIEWER: { label: 'Reviewer', detail: 'Decides findings and approves valuation submissions made by others.' },
-    ADVISER: { label: 'Adviser', detail: 'Reads the deal and its evidence. Cannot change anything.' },
-    VIEWER: { label: 'Viewer', detail: 'Reads the deal and its analysis. Cannot change anything.' },
+    ADVISER: { label: 'Adviser', detail: 'Reads the pact and its evidence. Cannot change anything.' },
+    VIEWER: { label: 'Viewer', detail: 'Reads the pact and its analysis. Cannot change anything.' },
     TARGET_CONTRIBUTOR: { label: 'Target contributor', detail: 'From the seller: supplies data and sees only what is shared with them.' },
     BIDDER: { label: 'Bidder', detail: 'From a bidding firm: sees the shared view and their own bid only — never other bidders.' },
-    INVESTMENT_COMMITTEE: { label: 'Investment committee', detail: 'Reads the deal and its analysis, and decides the investment committee pack. Changes nothing else.' },
+    INVESTMENT_COMMITTEE: { label: 'Investment committee', detail: 'Reads the pact and its analysis, and decides the investment committee pack. Changes nothing else.' },
     INVESTOR: { label: 'Investor', detail: 'Seated in the vehicle: sees their own seat and the published investor view only — never other investors.' },
   },
   invite: {
@@ -56,7 +56,7 @@ export const team = {
     showing: 'Showing the first {count} of {total}',
     person: 'Person',
     role: 'Role',
-    note: 'Choosing someone already on the deal changes their role.',
+    note: 'Choosing someone already on the pact changes their role.',
     save: 'Save',
     leadOnly: 'Only the deal lead can change the team.',
   },

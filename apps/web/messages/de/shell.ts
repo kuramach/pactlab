@@ -6,7 +6,7 @@ export const shell: Localized<typeof source> = {
   sections: { organization: 'Organisation', developers: 'Entwickler', pactlab: 'Pactlab' },
   nav: {
     home: 'Start',
-    deals: 'Meine Deals',
+    deals: 'Meine Pacts',
     start: 'Pact starten',
     comparables: 'Vergleichswerte',
     connections: 'Verbindungen',

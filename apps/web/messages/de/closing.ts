@@ -5,7 +5,7 @@ import type { closing as source } from '../en/closing';
 export const closing: Localized<typeof source> = {
   sides: { BUYER: 'Käufer', SELLER: 'Verkäufer' },
   outcomes: {
-    'close-here': 'Die Konditionen wurden auf Pactlab vereinbart, daher wird dieser Deal hier abgeschlossen: Beide Seiten unterzeichnen, die Checkliste wird abgearbeitet, dann schließt die Deal-Leitung ab.',
+    'close-here': 'Die Konditionen wurden auf Pactlab vereinbart, daher wird dieser Pact hier abgeschlossen: Beide Seiten unterzeichnen, die Checkliste wird abgearbeitet, dann schließt die Deal-Leitung ab.',
     'ok-signatory': 'Zeichnungsberechtigte Person benannt.',
     'ok-signed': 'Freigezeichnet.',
     'ok-declined': 'Abgelehnt. Vereinbaren Sie unter Vorgeschlagene Konditionen eine neue Version.',
@@ -28,7 +28,7 @@ export const closing: Localized<typeof source> = {
     'error-ESIGN_TEST_RECIPIENTS_ONLY': 'Diese Umgebung sendet Umschläge nur an Testempfänger, und die Adresse einer zeichnungsberechtigten Person ist keiner. Zeichnen Sie stattdessen in Pactlab frei.',
     'error-ESIGN_RECONNECT': 'Ihre DocuSign-Verbindung ist abgelaufen. Eine Administration verbindet sie in den Einstellungen neu.',
   },
-  chooseDeal: { title: 'Deal wählen', description: 'Öffnen Sie das Closing aus einem Deal.' },
+  chooseDeal: { title: 'Pact wählen', description: 'Öffnen Sie das Closing aus einem Pact.' },
   signatories: {
     title: 'Zeichnungsberechtigte',
     description: 'Jede Seite benennt, wer für sie unterzeichnet. Nur diese Personen zeichnen die vereinbarten Konditionen frei.',
@@ -110,7 +110,7 @@ export const closing: Localized<typeof source> = {
     postClose: 'Nach dem Closing →',
   },
   close: {
-    title: 'Deal abschließen',
+    title: 'Pact abschließen',
     description: 'Wird abgeschlossen, sobald beide Seiten die vereinbarten Konditionen unterzeichnet haben und jeder Punkt der Checkliste erledigt ist. Die Deal-Leitung schließt ab.',
     allIn: 'Alles ist bereit.',
   },

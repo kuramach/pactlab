@@ -4,9 +4,9 @@ import type { pactWizard as source } from '../en/pactWizard';
 /** パクトを開始(T-172d): 機械翻訳。ネイティブによるレビュー待ち。 */
 export const pactWizard: Localized<typeof source> = {
   home: 'ホーム',
-  myDeals: 'マイディール',
+  myDeals: 'マイパクト',
   title: 'パクトを開始',
-  description: 'パクトはそれぞれ 1 つのディールです。買い手と売り手を教えてください。Pactlab がディールの種類を判断し、収集する価値のあるソースを有効にします。',
+  description: 'パクトはそれぞれ 1 つのパクトです。買い手と売り手を教えてください。Pactlab がディールの種類を判断し、収集する価値のあるソースを有効にします。',
   steps: 'ステップ',
   stepTitles: { pact: 'パクトに名前を付ける', buyer: '買い手のエンティティ', seller: '売り手のエンティティ', asking: '希望価格', review: '確認して開始' },
   stepDescriptions: {
@@ -22,7 +22,7 @@ export const pactWizard: Localized<typeof source> = {
   pactName: 'パクト名',
   pactNamePlaceholder: 'プロジェクト・ハーバー',
   role: {
-    title: 'このディールでのあなたの立場は?',
+    title: 'このパクトでのあなたの立場は?',
     buying: '買い手です',
     buyingDetail: '買収または出資を検討している対象のデューデリジェンス。',
     selling: '売り手(または資金調達)です',

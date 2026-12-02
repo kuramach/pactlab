@@ -17,7 +17,7 @@ export const marketing: Localized<typeof source> = {
     readyTitle: 'Votre guide est prêt',
     readyBody: 'Téléchargez-le ci-dessous. Ce lien reste valable 7 jours à compter de votre demande.',
     download: 'Télécharger le guide (PDF)',
-    runAPact: 'Lancer un pact',
+    runAPact: 'Lancer un pacte',
     invalidTitle: 'Ce lien ne fonctionne plus',
     invalidBody: 'Il a peut-être expiré (les liens sont valables 7 jours) ou été remplacé par un plus récent. Demandez à nouveau le guide sur le site.',
   },

@@ -4,9 +4,9 @@ import type { pactWizard as source } from '../en/pactWizard';
 /** Pact starten (T-172d): maschinell übersetzt, wartet auf muttersprachliche Prüfung. */
 export const pactWizard: Localized<typeof source> = {
   home: 'Start',
-  myDeals: 'Meine Deals',
+  myDeals: 'Meine Pacts',
   title: 'Pact starten',
-  description: 'Jeder Pact ist ein Deal. Sagen Sie uns, wer kauft und wer verkauft; Pactlab ermittelt die Dealart und schaltet die Quellen ein, die sich zu sammeln lohnen.',
+  description: 'Jeder Pact ist ein Pact. Sagen Sie uns, wer kauft und wer verkauft; Pactlab ermittelt die Dealart und schaltet die Quellen ein, die sich zu sammeln lohnen.',
   steps: 'Schritte',
   stepTitles: { pact: 'Pact benennen', buyer: 'Kaufende Einheit', seller: 'Verkaufende Einheit', asking: 'Angebotspreis', review: 'Prüfen und starten' },
   stepDescriptions: {
@@ -22,7 +22,7 @@ export const pactWizard: Localized<typeof source> = {
   pactName: 'Name des Pacts',
   pactNamePlaceholder: 'Projekt Harbor',
   role: {
-    title: 'Welche Rolle haben Sie in diesem Deal?',
+    title: 'Welche Rolle haben Sie in diesem Pact?',
     buying: 'Wir kaufen',
     buyingDetail: 'Due Diligence zu einem Ziel, das wir übernehmen oder in das wir investieren wollen.',
     selling: 'Wir verkaufen (oder nehmen Kapital auf)',

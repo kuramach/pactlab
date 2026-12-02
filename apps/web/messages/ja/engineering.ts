@@ -4,7 +4,7 @@ import type { engineering as source } from '../en/engineering';
 /** パクトのエンジニアリング(T-172g):機械翻訳。ネイティブによるレビュー待ちです。 */
 export const engineering: Localized<typeof source> = {
   outcomes: {
-    'ok-names-on': 'このディールで氏名を表示するようになりました。すべての閲覧は監査ログに記録されます。',
+    'ok-names-on': 'このパクトで氏名を表示するようになりました。すべての閲覧は監査ログに記録されます。',
     'ok-names-off': '氏名を再び非表示にしました。',
     basis: '根拠を一文で記入してください(例:「売り手がデータルームの条件で同意済み。従業員には通知済み」)。',
     forbidden: '氏名の表示・非表示を切り替えられるのは、ディールリードのみです。',
@@ -111,7 +111,7 @@ export const engineering: Localized<typeof source> = {
     hide: '氏名を非表示にする',
     show: '氏名を表示する',
   },
-  footer: 'プロフィールは、これらのツールでの活動のみを表します。レビュー、設計、メンタリング、他の場所での作業は含まれません。AIには送信されず、買い手のディールチームだけが閲覧できます。ソース:{sources}。',
+  footer: 'プロフィールは、これらのツールでの活動のみを表します。レビュー、設計、メンタリング、他の場所での作業は含まれません。AIには送信されず、買い手のパクトチームだけが閲覧できます。ソース:{sources}。',
   synthetic: '(合成データ)',
   map: {
     find: '人を探す',

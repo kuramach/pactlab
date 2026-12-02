@@ -41,7 +41,7 @@ export const home: Localized<typeof source> = {
     connected: 'Connectée',
     toConnect: 'À connecter',
     notConnected: 'Non connectée',
-    description: 'Les sources dont ce deal a besoin. Connectez chacune par son API ou importez des exports de facturation.',
+    description: 'Les sources dont ce pacte a besoin. Connectez chacune par son API ou importez des exports de facturation.',
     openSources: 'Ouvrir les sources',
     none: 'Aucune source prévue pour l’instant.',
   },
@@ -52,7 +52,7 @@ export const home: Localized<typeof source> = {
     public: 'Coté',
     publicOn: 'Coté · {exchange}',
     private: 'Non coté',
-    legacy: 'Ce deal a été créé avant que les pactes n’enregistrent l’acquéreur et le vendeur.',
+    legacy: 'Ce pacte a été créé avant que les pactes n’enregistrent l’acquéreur et le vendeur.',
   },
   diligence: {
     title: 'Due diligence',

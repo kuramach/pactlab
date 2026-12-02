@@ -27,7 +27,7 @@ export const findings: Localized<typeof source> = {
   pricedRiskTypes: { PRICE_REDUCTION: 'Réduction de prix', ESCROW: 'Séquestre', INDEMNITY: 'Garantie d’indemnisation', REMEDIATION_COST: 'Coût de remédiation' },
   notPriced: 'Non chiffré',
   directions: {
-    '-1': { label: 'Frein', word: 'frein', help: 'Réajuste le prix du deal ou durcit les conditions. Doit être chiffré avant d’être accepté.' },
+    '-1': { label: 'Frein', word: 'frein', help: 'Réajuste le prix du pacte ou durcit les conditions. Doit être chiffré avant d’être accepté.' },
     '0': { label: 'Neutre', word: 'neutre', help: 'Ne déplace aucune valeur. Exige une justification — neutre est une décision, pas une donnée manquante.' },
     '1': { label: 'Coussin', word: 'coussin', help: 'Confirme la thèse. Valeur confirmée — pas un prix payé ; il ne relève jamais le prix.' },
   },
@@ -59,9 +59,9 @@ export const findings: Localized<typeof source> = {
     },
     checksRun: { one: 'Contrôles exécutés : {count} nouveau brouillon de constat, {existing} déjà rédigé(s).', other: 'Contrôles exécutés : {count} nouveaux brouillons de constat, {existing} déjà rédigé(s).' },
     unresolved: { one: ' {count} n’a pas pu être cité exactement et n’a pas été rédigé.', other: ' {count} n’ont pas pu être cités exactement et n’ont pas été rédigés.' },
-    checksForbidden: 'Votre rôle ne permet pas de rédiger des constats sur ce deal.',
+    checksForbidden: 'Votre rôle ne permet pas de rédiger des constats sur ce pacte.',
     checksFailed: 'Les contrôles n’ont pas pu s’exécuter. Réessayez.',
-    chooseDeal: { title: 'Choisir un deal', description: 'Ouvrez les constats d’un deal pour relire sa due diligence technologique.' },
+    chooseDeal: { title: 'Choisir un pacte', description: 'Ouvrez les constats d’un pacte pour relire sa due diligence technologique.' },
     filters: {
       label: 'Filtrer les constats',
       status: 'Statut',

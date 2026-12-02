@@ -22,7 +22,7 @@ export const appSettings: Localized<typeof source> = {
       title: 'Votre organisation',
       description: 'Comment votre organisation se présente, valorise, signe et se connecte. Les propriétaires et administrateurs font les modifications ; tout le monde peut les voir.',
     },
-    billingPage: { title: 'Facturation', description: 'Votre formule, les pacts qu’il vous reste et votre mode de paiement. Stripe héberge chaque page de paiement.' },
+    billingPage: { title: 'Facturation', description: 'Votre formule, les pactes qu’il vous reste et votre mode de paiement. Stripe héberge chaque page de paiement.' },
     profile: { title: 'Profil', description: 'Comment vous apparaissez dans les revues, les approbations et le journal d’audit.', name: 'Nom', role: 'Rôle', owner: 'Propriétaire', admin: 'Administrateur', member: 'Membre' },
     yourProfile: {
       title: 'Votre profil',
@@ -55,7 +55,7 @@ export const appSettings: Localized<typeof source> = {
     about: { title: 'À propos de Pactlab', version: 'Version :' },
     organization: {
       title: 'Organisation',
-      description: 'Les deals, les éléments de preuve et les pistes d’audit sont séparés pour chaque organisation.',
+      description: 'Les pactes, les éléments de preuve et les pistes d’audit sont séparés pour chaque organisation.',
       name: 'Nom',
       workspaceId: 'ID de l’espace de travail',
       signInMethod: 'Méthode de connexion',
@@ -68,7 +68,7 @@ export const appSettings: Localized<typeof source> = {
       title: 'Administration',
       description: 'Disponible pour les propriétaires et administrateurs de l’organisation.',
       audit: { title: 'Journal d’audit', body: 'Chaque lecture sensible, modification, approbation et refus.' },
-      criticals: { title: 'Criticals du deal', body: 'Vos lignes rouges, écrites une fois et notées sur chaque pacte du type. Les vendeurs ne les voient jamais.' },
+      criticals: { title: 'Criticals du pacte', body: 'Vos lignes rouges, écrites une fois et notées sur chaque pacte du type. Les vendeurs ne les voient jamais.' },
       aiModels: { title: 'Modèles d’IA', body: 'Comment votre travail d’IA est acheminé, tâche par tâche, et quel modèle approuvé chaque tâche utilise.' },
       controls: { title: 'Contrôles du pilote', body: 'Contrôles, export d’audit et chemins de retour arrière pour le pilote.' },
     },
@@ -103,7 +103,7 @@ export const appSettings: Localized<typeof source> = {
   },
   billing: {
     title: 'Facturation',
-    description: 'Payez par pacte, ou abonnez-vous si vous menez plusieurs deals par an. Chaque formule a des utilisateurs illimités ; les personnes que vous invitez dans un pacte sont toujours gratuites.',
+    description: 'Payez par pacte, ou abonnez-vous si vous menez plusieurs pactes par an. Chaque formule a des utilisateurs illimités ; les personnes que vous invitez dans un pacte sont toujours gratuites.',
     messages: {
       returned: 'Merci. Votre achat apparaît ici dès que Stripe le confirme, en général en quelques secondes.',
       'promo-ok': 'Code promo appliqué.',
@@ -228,7 +228,7 @@ export const appSettings: Localized<typeof source> = {
   },
   documentSources: {
     title: 'Sources de documents',
-    description: 'Connectez-vous une fois avec le OneDrive de votre organisation et l’équipe du deal pourra ajouter ses dossiers à n’importe quel pacte. Pactlab lit seulement vos fichiers et ne modifie jamais rien.',
+    description: 'Connectez-vous une fois avec le OneDrive de votre organisation et l’équipe du pacte pourra ajouter ses dossiers à n’importe quel pacte. Pactlab lit seulement vos fichiers et ne modifie jamais rien.',
     outcomes: {
       connected: 'Connecté. Les pactes peuvent désormais y ajouter des dossiers, et Pactlab reste connecté de lui-même.',
       disconnected: 'Déconnecté. Ses dossiers ne sont plus lus tant que vous ne vous reconnectez pas.',
@@ -247,7 +247,7 @@ export const appSettings: Localized<typeof source> = {
   ic: {
     title: 'Comité d’investissement',
     description:
-      'Les personnes qui décident de vos deals. Quand un pacte est soumis au comité, elles le rejoignent pour lire le dossier et décider. Un responsable du deal peut aussi ajouter un membre du comité à un seul pacte.',
+      'Les personnes qui décident de vos pactes. Quand un pacte est soumis au comité, elles le rejoignent pour lire le dossier et décider. Un responsable du deal peut aussi ajouter un membre du comité à un seul pacte.',
     committee: 'Comité',
     remove: 'Retirer du comité',
     add: 'Ajouter au comité',
@@ -259,7 +259,7 @@ export const appSettings: Localized<typeof source> = {
     people: 'Personnes de votre organisation',
     peoplePages: 'Pages des personnes',
     require: 'Exiger l’approbation du comité avant la signature (chaque pacte peut y déroger)',
-    clears: 'Le comité lève lui-même ses conditions (sinon, il suffit que l’équipe du deal les marque comme traitées)',
+    clears: 'Le comité lève lui-même ses conditions (sinon, il suffit que l’équipe du pacte les marque comme traitées)',
     save: 'Enregistrer',
     approvalRequired: 'Approbation avant signature : requise par défaut.',
     approvalNotRequired: 'Approbation avant signature : non requise par défaut.',
@@ -333,7 +333,7 @@ export const appSettings: Localized<typeof source> = {
   criticals: {
     home: 'Accueil',
     settings: 'Paramètres',
-    title: 'Criticals du deal',
+    title: 'Criticals du pacte',
     description: 'Les lignes rouges de votre société, écrites une fois et notées sur chaque pacte du type : Bon, Équivalent, Mauvais ou Pas de preuve. Les vendeurs ne les voient jamais.',
     outcomes: {
       'ok-proposed': 'Rédigé. Vérifiez la structure que Pactlab a proposée à partir de vos mots et confirmez-la : d’ici là, le critical n’évalue rien.',
@@ -391,7 +391,7 @@ export const appSettings: Localized<typeof source> = {
     throughQuiet: 'Envoyer aussi par e-mail les éléments « Agir maintenant » pendant les heures calmes',
     save: 'Enregistrer',
     onePact: 'Pour un pacte',
-    onePactDescription: 'Changez la façon dont vous êtes informé d’un pacte, par exemple chaque mise à jour tout de suite sur un deal en pleine course. Le fuseau horaire, la synthèse et les heures calmes restent les vôtres.',
+    onePactDescription: 'Changez la façon dont vous êtes informé d’un pacte, par exemple chaque mise à jour tout de suite sur un pacte en pleine course. Le fuseau horaire, la synthèse et les heures calmes restent les vôtres.',
     inherit: 'Comme pour chaque pacte ({mode})',
     saveForPact: 'Enregistrer pour ce pacte',
     another: 'Choisir un autre pacte',

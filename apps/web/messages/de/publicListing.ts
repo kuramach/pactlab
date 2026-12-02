@@ -36,7 +36,7 @@ export const publicListing: Localized<typeof source> = {
     sentTitle: 'Anfrage an den Verkäufer gesendet',
     sentDescription: 'Der Verkäufer prüft jede Anfrage. Wenn er Ihre annimmt, erhalten Sie per E-Mail eine Einladung, das NDA zu unterzeichnen und die Details zu sehen.',
     invalidTitle: 'Dieser Link funktioniert nicht mehr',
-    invalidDescription: 'Er wurde möglicherweise schon verwendet oder ist abgelaufen (Links gelten 7 Tage). Öffnen Sie die Deal-Seite erneut, um eine neue Anfrage zu senden.',
+    invalidDescription: 'Er wurde möglicherweise schon verwendet oder ist abgelaufen (Links gelten 7 Tage). Öffnen Sie die Pact-Seite erneut, um eine neue Anfrage zu senden.',
     title: 'Anfrage bestätigen',
     description: 'Bestätigen Sie, dass dies Ihre E-Mail-Adresse ist. Ihre Anfrage geht dann an den Verkäufer.',
     submit: 'Meine Anfrage bestätigen',
@@ -50,7 +50,7 @@ export const publicListing: Localized<typeof source> = {
     backToEditing: 'Zurück zur Bearbeitung',
   },
   teaser: {
-    label: 'Deal-Teaser',
+    label: 'Pact-Teaser',
     pictures: 'Bilder und Video',
     morePictures: 'Weitere Bilder',
     pictureOf: 'Bild des Unternehmens',

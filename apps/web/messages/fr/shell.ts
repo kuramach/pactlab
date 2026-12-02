@@ -7,7 +7,7 @@ export const shell: Localized<typeof source> = {
   nav: {
     home: 'Accueil',
     deals: 'Mes opérations',
-    start: 'Lancer un Pact',
+    start: 'Lancer un pacte',
     comparables: 'Comparables',
     connections: 'Connexions',
     reports: 'Rapports',
@@ -28,7 +28,7 @@ export const shell: Localized<typeof source> = {
   notificationsUnread: 'Notifications, {count} non lues',
   openMenu: 'Ouvrir le menu',
   signIn: 'Se connecter',
-  startPact: 'Lancer un Pact',
+  startPact: 'Lancer un pacte',
   settings: 'Paramètres',
   accountMenu: 'Menu du compte',
   noOrganization: 'Aucune organisation active',

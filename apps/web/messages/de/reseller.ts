@@ -4,7 +4,7 @@ import type { reseller as source } from '../en/reseller';
 /** Partnerportal (T-093): maschinell übersetzt, wartet auf muttersprachliche Prüfung. */
 export const reseller: Localized<typeof source> = {
   title: 'Partnerportal',
-  description: 'Ihre Kunden, Provisionen und Auszahlungen. Sie sehen nur kaufmännische Angaben, nie die Deals oder Dokumente eines Kunden.',
+  description: 'Ihre Kunden, Provisionen und Auszahlungen. Sie sehen nur kaufmännische Angaben, nie die Pacts oder Dokumente eines Kunden.',
   notReseller: { title: 'Dies ist das Partnerportal', description: 'Es ist für freigegebene Pactlab-Partner. Bewerben Sie sich auf der Seite des Partnerprogramms.' },
   code: { title: 'Ihr Code und Link', code: 'Code', link: 'Empfehlungslink', revoked: 'Dieser Code ist widerrufen.', copy: 'Kopieren', inactive: 'Ihr Link und Code werden aktiv, sobald Sie die Zertifizierungsprüfung bestanden haben. Bis dahin ordnen sie niemanden zu.' },
   certification: {

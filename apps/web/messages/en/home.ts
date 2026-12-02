@@ -39,7 +39,7 @@ export const home = {
     connected: 'Connected',
     toConnect: 'To connect',
     notConnected: 'Not connected',
-    description: 'The sources this deal needs. Connect each one through its API, or upload billing exports.',
+    description: 'The sources this pact needs. Connect each one through its API, or upload billing exports.',
     openSources: 'Open sources',
     none: 'No sources planned yet.',
   },
@@ -50,7 +50,7 @@ export const home = {
     public: 'Public',
     publicOn: 'Public · {exchange}',
     private: 'Private',
-    legacy: 'This deal was created before Pacts recorded buyer and seller.',
+    legacy: 'This pact was created before Pacts recorded buyer and seller.',
   },
   diligence: {
     title: 'Diligence',

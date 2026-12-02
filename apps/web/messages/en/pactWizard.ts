@@ -1,9 +1,9 @@
 /** Start a Pact (T-172d): the five-step wizard. */
 export const pactWizard = {
   home: 'Home',
-  myDeals: 'My deals',
+  myDeals: 'My pacts',
   title: 'Start a Pact',
-  description: 'Every Pact is a deal. Tell us who is buying and who is selling; Pactlab works out the deal type and switches on the sources worth collecting.',
+  description: 'Every Pact is a pact. Tell us who is buying and who is selling; Pactlab works out the deal type and switches on the sources worth collecting.',
   steps: 'Steps',
   stepTitles: { pact: 'Name the Pact', buyer: 'Buying entity', seller: 'Selling entity', asking: 'Asking price', review: 'Review and start' },
   stepDescriptions: {
@@ -19,7 +19,7 @@ export const pactWizard = {
   pactName: 'Pact name',
   pactNamePlaceholder: 'Project Harbor',
   role: {
-    title: 'Who are you in this deal?',
+    title: 'Who are you in this pact?',
     buying: 'We are buying',
     buyingDetail: 'diligence on a target we want to acquire or invest in.',
     selling: 'We are selling (or raising)',
@@ -83,6 +83,6 @@ export const pactWizard = {
   },
   back: 'Back',
   next: 'Next',
-  start: 'Start Pact',
+  start: 'Start a Pact',
   starting: 'Starting…',
 };

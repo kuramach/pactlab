@@ -8,7 +8,7 @@ export const audit = {
   backHome: 'Back to Home',
   emptyTitle: 'Nothing recorded yet',
   emptyDescription: 'Events appear here as your team works.',
-  columns: { when: 'When', who: 'Who', what: 'What', deal: 'Deal', outcome: 'Outcome' },
+  columns: { when: 'When', who: 'Who', what: 'What', deal: 'Pact', outcome: 'Outcome' },
   system: 'System',
   organization: 'Organization',
   outcomes: { SUCCEEDED: 'succeeded', ALLOWED: 'allowed', DENIED: 'denied', FAILED: 'failed' },

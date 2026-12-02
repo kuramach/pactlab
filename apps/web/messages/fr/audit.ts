@@ -11,7 +11,7 @@ export const audit: Localized<typeof source> = {
   backHome: 'Retour à l’accueil',
   emptyTitle: 'Rien d’enregistré pour l’instant',
   emptyDescription: 'Les événements apparaissent ici au fil du travail de votre équipe.',
-  columns: { when: 'Quand', who: 'Qui', what: 'Quoi', deal: 'Deal', outcome: 'Résultat' },
+  columns: { when: 'Quand', who: 'Qui', what: 'Quoi', deal: 'Pacte', outcome: 'Résultat' },
   system: 'Système',
   organization: 'Organisation',
   outcomes: { SUCCEEDED: 'réussi', ALLOWED: 'autorisé', DENIED: 'refusé', FAILED: 'échoué' },

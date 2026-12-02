@@ -52,7 +52,7 @@ export const appSettings = {
     about: { title: 'About Pactlab', version: 'Version:' },
     organization: {
       title: 'Organization',
-      description: 'Deals, evidence and audit trails are kept separate for every organization.',
+      description: 'Pacts, evidence and audit trails are kept separate for every organization.',
       name: 'Name',
       workspaceId: 'Workspace ID',
       signInMethod: 'Sign-in method',
@@ -65,7 +65,7 @@ export const appSettings = {
       title: 'Administration',
       description: 'Available to organization owners and administrators.',
       audit: { title: 'Audit log', body: 'Every sensitive read, change, approval and denial.' },
-      criticals: { title: 'Deal criticals', body: 'Your red lines, written once and rated on every pact of the type. Sellers never see them.' },
+      criticals: { title: 'Criticals', body: 'Your red lines, written once and rated on every pact of the type. Sellers never see them.' },
       aiModels: { title: 'AI models', body: 'How your AI work is routed, job by job, and which approved model each job uses.' },
       controls: { title: 'Pilot controls', body: 'Controls, audit export and rollback paths for the pilot.' },
     },
@@ -100,7 +100,7 @@ export const appSettings = {
   },
   billing: {
     title: 'Billing',
-    description: 'Pay per pact, or subscribe if you run several deals a year. Every plan has unlimited users; people you invite into a pact are always free.',
+    description: 'Pay per pact, or subscribe if you run several pacts a year. Every plan has unlimited users; people you invite into a pact are always free.',
     messages: {
       returned: 'Thanks. Your purchase appears here as soon as Stripe confirms it, usually within a few seconds.',
       'promo-ok': 'Promo code applied.',
@@ -225,7 +225,7 @@ export const appSettings = {
   },
   documentSources: {
     title: 'Document sources',
-    description: 'Sign in once with your organization’s OneDrive and the deal team can add its folders to any pact. Pactlab only reads your files and never changes anything.',
+    description: 'Sign in once with your organization’s OneDrive and the pact team can add its folders to any pact. Pactlab only reads your files and never changes anything.',
     outcomes: {
       connected: 'Connected. Pacts can now add folders from it, and Pactlab keeps itself signed in.',
       disconnected: 'Disconnected. Its folders stop reading until you connect again.',
@@ -244,7 +244,7 @@ export const appSettings = {
   ic: {
     title: 'Investment committee',
     description:
-      'The people who decide your deals. When a pact is submitted to the committee they join it to read the pack and decide. A deal lead can also add a committee member to a single pact.',
+      'The people who decide your pacts. When a pact is submitted to the committee they join it to read the pack and decide. A deal lead can also add a committee member to a single pact.',
     committee: 'Committee',
     remove: 'Remove from committee',
     add: 'Add to committee',
@@ -256,7 +256,7 @@ export const appSettings = {
     people: 'People in your organization',
     peoplePages: 'People pages',
     require: 'Require committee approval before signing (each pact can override)',
-    clears: 'The committee clears its own conditions (otherwise the deal team marking them addressed is enough)',
+    clears: 'The committee clears its own conditions (otherwise the pact team marking them addressed is enough)',
     save: 'Save',
     approvalRequired: 'Approval before signing: required by default.',
     approvalNotRequired: 'Approval before signing: not required by default.',
@@ -330,7 +330,7 @@ export const appSettings = {
   criticals: {
     home: 'Home',
     settings: 'Settings',
-    title: 'Deal criticals',
+    title: 'Criticals',
     description: 'Your firm’s red lines, written once and rated on every pact of the type as Good, Even, Bad or No evidence. Sellers never see them.',
     outcomes: {
       'ok-proposed': 'Written. Check the structure Pactlab proposed from your words and confirm it: until then the critical evaluates nothing.',
@@ -388,7 +388,7 @@ export const appSettings = {
     throughQuiet: 'Email act-now items during quiet hours too',
     save: 'Save',
     onePact: 'For one pact',
-    onePactDescription: 'Override how you hear about one pact, for example every update at once on a deal in full flight. Time zone, digest and quiet hours stay yours.',
+    onePactDescription: 'Override how you hear about one pact, for example every update at once on a pact in full flight. Time zone, digest and quiet hours stay yours.',
     inherit: 'As for every pact ({mode})',
     saveForPact: 'Save for this pact',
     another: 'Choose another pact',

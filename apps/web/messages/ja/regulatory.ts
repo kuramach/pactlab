@@ -8,7 +8,7 @@ export const regulatory: Localized<typeof source> = {
     citation: 'その引用は指定されたページにありません。文書からそのままコピーしてください。',
     'entry-invalid': '受け付けられなかった項目があります。日付(YYYY-MM-DD)、数値、トピックを確認してください。',
     nothing: '記録するものがまだありません。拠点情報をインポートするか、エントリーを追加してください。',
-    forbidden: 'あなたのロールでは、このディールを変更できません。',
+    forbidden: 'あなたのロールでは、このパクトを変更できません。',
     'ok-scenario': 'シナリオを保存しました。下のインポート済みリビジョンと比較されます。',
     'scenario-unknown-markets': 'インポートされた拠点情報にない市場があります。インポート時の名称のまま、1行に1件で入力してください。',
     'scenario-unknown-sites': 'インポートされた拠点情報にない拠点IDがあります。',
@@ -38,8 +38,8 @@ export const regulatory: Localized<typeof source> = {
     link: 'スクリーニング',
   },
   blockers: {
-    title: 'このディールを阻止または条件付けできる主体({pack})',
-    titleLight: 'このディールを阻止または条件付けできる主体({pack}、簡易スクリーニング)',
+    title: 'このパクトを阻止または条件付けできる主体({pack})',
+    titleLight: 'このパクトを阻止または条件付けできる主体({pack}、簡易スクリーニング)',
     theory: '競争上の弊害の理論:{theory}',
   },
   inputs: {
@@ -135,8 +135,8 @@ export const regulatory: Localized<typeof source> = {
     note: 'レシピは保存時に明示的な拠点リストに展開されるため、拠点情報を再インポートしてもシナリオは変わりません。シナリオは追記のみです。変更するには新しいシナリオを作成してください。',
   },
   certainty: {
-    title: '誓約とディールの確実性',
-    age: 'ディール経過日数',
+    title: '誓約とパクトの確実性',
+    age: 'パクト経過日数',
     days: '{count} 日',
     outside: '最終期限日',
     outsideValue: '{date}({when})',

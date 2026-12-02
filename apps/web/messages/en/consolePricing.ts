@@ -83,7 +83,7 @@ export const consolePricing = {
   preview: {
     title: 'Preview: draft v{draft} against live v{live}',
     titleNoLive: 'Preview: draft v{draft} against no live book',
-    description: 'Sample deal sizes quoted by the pricing engine, as a buyer would see them. Nothing is stored.',
+    description: 'Sample pact sizes quoted by the pricing engine, as a buyer would see them. Nothing is stored.',
     failed: 'The preview did not load. Save the draft again, then preview.',
     table: 'Preview',
     dealSize: 'Deal size',

@@ -24,13 +24,13 @@ export const criticals: Localized<typeof source> = {
   rate: 'Pact bewerten',
   org: {
     title: 'Organisationsstandard',
-    description: 'Die roten Linien Ihrer Organisation für diesen Pact-Typ. Eine Abweichung für diesen Deal wird neben dem Standard angezeigt, den sie ersetzt.',
+    description: 'Die roten Linien Ihrer Organisation für diesen Pact-Typ. Eine Abweichung für diesen Pact wird neben dem Standard angezeigt, den sie ersetzt.',
     empty: 'Noch keine Organisations-Criticals für diesen Typ. Inhaber oder Administratoren legen sie unter {link} an.',
-    link: 'Einstellungen → Deal Criticals',
+    link: 'Einstellungen → Pact Criticals',
   },
   pact: {
     title: 'Dieser Pact',
-    description: 'Rote Linien nur für diesen Deal. Sie gelten nie für einen anderen Pact, es sei denn, Sie machen einen zum Organisations-Critical.',
+    description: 'Rote Linien nur für diesen Pact. Sie gelten nie für einen anderen Pact, es sei denn, Sie machen einen zum Organisations-Critical.',
     wordsLabel: 'Ein Critical für diesen Pact, in Ihren Worten',
     wordsPlaceholder: 'z. B. Der Mietvertrag des Ankermieters hat mindestens 5 Jahre Restlaufzeit',
     propose: 'Struktur vorschlagen',

@@ -96,7 +96,7 @@ export const seller: Localized<typeof source> = {
     'error-MOVE_NOT_OFFERED': 'その動きはもう提示されていません：ガイダンスをもう一度実行してください。',
     'error-UNKNOWN_PACK_ITEM': 'その行はもうパックにありません：再読み込みしてもう一度お試しください。',
     invalid: 'フォームを確認して、もう一度お試しください。',
-    forbidden: 'これは売り手のディールチームの操作です。',
+    forbidden: 'これは売り手のパクトチームの操作です。',
     conflict: 'ページを開いた後にパックが変更されました：再読み込みしてもう一度お試しください。',
   },
   notAvailable: { title: '利用できません', description: 'パクトのこの部分は売り手のチームのものです。' },

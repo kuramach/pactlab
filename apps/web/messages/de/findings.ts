@@ -59,9 +59,9 @@ export const findings: Localized<typeof source> = {
     },
     checksRun: { one: 'Prüfungen ausgeführt: {count} neuer Befundentwurf, {existing} bereits vorhanden.', other: 'Prüfungen ausgeführt: {count} neue Befundentwürfe, {existing} bereits vorhanden.' },
     unresolved: { one: ' {count} ließ sich nicht genau belegen und wurde nicht erstellt.', other: ' {count} ließen sich nicht genau belegen und wurden nicht erstellt.' },
-    checksForbidden: 'Mit Ihrer Rolle können Sie in diesem Deal keine Befunde entwerfen.',
+    checksForbidden: 'Mit Ihrer Rolle können Sie in diesem Pact keine Befunde entwerfen.',
     checksFailed: 'Die Prüfungen konnten nicht ausgeführt werden. Versuchen Sie es erneut.',
-    chooseDeal: { title: 'Deal auswählen', description: 'Öffnen Sie die Befunde aus einem Deal, um dessen technische Due Diligence zu prüfen.' },
+    chooseDeal: { title: 'Pact auswählen', description: 'Öffnen Sie die Befunde aus einem Pact, um dessen technische Due Diligence zu prüfen.' },
     filters: {
       label: 'Befunde filtern',
       status: 'Status',

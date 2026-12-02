@@ -32,7 +32,7 @@ export const terms: Localized<typeof source> = {
     financingBy: 'Financement en place au plus tard le, pour la condition {n} (condition suspensive de financement uniquement)',
     submit: 'Rédiger ma version',
   },
-  chooseDeal: { title: 'Choisir un deal', description: 'Ouvrez les conditions proposées depuis un deal.' },
+  chooseDeal: { title: 'Choisir un pacte', description: 'Ouvrez les conditions proposées depuis un pacte.' },
   none: { title: 'Aucune condition proposée', description: 'Dès que l’une des parties propose des conditions, elles apparaissent ici, versionnées.' },
   proposed: {
     title: 'Conditions proposées',
