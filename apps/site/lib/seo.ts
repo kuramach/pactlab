@@ -10,7 +10,7 @@ import { PRICE_BOOKS } from './price-books';
 import { SEGMENT_PAGES, SEGMENT_ROUTES } from './segments';
 import { site } from './i18n/catalog';
 import { isPublished, TRAINING_LISTED, TRAINING_PAGE, TRAINING_SERIES } from './training';
-import { HTML_LANG, isLocalizedPath, isPublishedLocale, localeHref, OG_LOCALE, PUBLISHED_LOCALES, type Locale } from './i18n/locales';
+import { HTML_LANG, isLocalizedPath, LOCALE_NAMES, isPublishedLocale, localeHref, OG_LOCALE, PUBLISHED_LOCALES, type Locale } from './i18n/locales';
 
 /**
  * Machine-readable surfaces for search engines and AI assistants (T-085
@@ -208,6 +208,12 @@ function addAmounts(a: string, b: string): string {
 /** JSON for a <script type="application/ld+json">, with "<" escaped so content can never close the tag. */
 export const jsonLdScript = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');
 
+/** The published translations of a page, for llms.txt: the same languages hreflang lists, so neither runs ahead of native review. */
+function translationsNote(path: string): string {
+  const translated = PUBLISHED_LOCALES.filter((locale) => locale !== 'en');
+  return translated.length ? ` Also in ${translated.map((locale) => `${LOCALE_NAMES[locale]} (${absolute(localeHref(locale, path))})`).join(', ')}.` : '';
+}
+
 /** /llms.txt (llmstxt.org): what Pactlab is, in plain Markdown, with links to every page. */
 export function llmsText(): string {
   const lines = [
@@ -257,7 +263,7 @@ export function llmsText(): string {
     '',
     '## More',
     '',
-    `- [Security](${absolute('/security')}): ${SECURITY.intro}`,
+    `- [Security](${absolute('/security')}): ${SECURITY.intro}${translationsNote('/security')}`,
     `- [API and MCP server](${absolute('/api')}): ${API_PAGE.metaDescription} Per-person OAuth (device flow or authorization code with PKCE), no shared keys; reference at ${API_ORIGIN}/v1/openapi.json.`,
     `- [Try it with synthetic data](${absolute('/try')}): pick a pact (${TRY_PACKS.map((pack) => pack.name).join(', ')}), download a synthetic data room and extracts, and follow the steps.`,
     `- [Pricing](${absolute('/pricing')}): ${PRICING.title} ${PLANS.map((plan) => `${plan.name}: ${plan.price ? `${plan.price} ${plan.cadence}` : 'talk to us'}`).join('; ')}. Counterparty guests are free.`,

@@ -8,7 +8,7 @@ import { en as enUi } from '../../messages/en/ui';
 /**
  * The English source of every page that exists in every language (ADR 0057).
  * Only what the translated pages show is here: the product-module pages,
- * pricing, security, try, demo and the legal pages stay in English.
+ * pricing, try and the legal pages stay in English.
  */
 export const CONTENT_SOURCE = {
   tagline: content.TAGLINE,
@@ -20,6 +20,8 @@ export const CONTENT_SOURCE = {
   sources: content.SOURCES,
   modelRouting: content.MODEL_ROUTING,
   pilot: { title: content.PILOT.title, body: content.PILOT.body },
+  /** The security page (T-214f2): the hero, the facts table and its copy button. */
+  security: content.SECURITY,
   industryCore: content.INDUSTRY_CORE,
   plannedNote: content.PLANNED_NOTE,
   announcement: content.ANNOUNCEMENT,

@@ -1,6 +1,7 @@
 import { RESELLER_MARKET_CODES } from '@pactlab/domain';
 import { FeatureGrid } from '../components/features';
 import { PageHero, Section } from '../components/page-hero';
+import { StepsDiagram } from '../components/sections';
 import { ResellerReceived } from '../components/reseller-received';
 import { siteConfig } from '../lib/config';
 import { site } from '../lib/i18n/catalog';
@@ -40,16 +41,8 @@ export function ResellersPage({ locale }: { locale: Locale }) {
       <Section title={words.getTitle} tone="mist">
         <FeatureGrid features={words.get.map((item, index) => ({ ...item, icon: GET_ICONS[index] ?? 'Award' }))} columns={2} />
       </Section>
-      <Section title={words.stepsTitle} body={words.strategic}>
-        <ol className="grid gap-4 md:grid-cols-3">
-          {words.steps.map((step, index) => (
-            <li key={step.title} className="flex flex-col gap-3 rounded-2xl border border-navy/10 bg-white p-6">
-              <span className="text-xs font-bold uppercase tracking-widest text-indigo-ink">{String(index + 1).padStart(2, '0')}</span>
-              <h3 className="text-lg font-bold text-navy">{step.title}</h3>
-              <p className="text-sm leading-relaxed text-slate-text">{step.body}</p>
-            </li>
-          ))}
-        </ol>
+      <Section title={words.stepsTitle} body={words.strategic} tone="navy">
+        <StepsDiagram steps={words.steps} />
       </Section>
       <Section title={words.formTitle} body={words.formBody} tone="cloud">
         <div id="apply">
