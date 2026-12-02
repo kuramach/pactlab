@@ -170,7 +170,7 @@ export const en = {
       { title: 'Computer', body: 'macOS (Apple Silicon or Intel), Windows or Linux. Each release states the oldest version it runs on.' },
       { title: 'Files it reads', body: 'PDFs, scans, Word documents, and Excel and CSV exports. Older Office formats (.doc, .xls) are flagged: save them as .docx or .xlsx and add them again.' },
       { title: 'Size', body: 'Files up to 200 MB each. A zip may hold up to 500 files and 500 MB once unpacked.' },
-      { title: 'Account', body: 'A free Pactlab preparer account. It gives no access to any pact.' },
+      { title: 'Account', body: 'A free Pactlab preparer account. It gives no access to any deal.' },
     ],
     faqTitle: 'Questions',
     faqs: [
@@ -189,7 +189,7 @@ export const en = {
     title: 'Evidence from the system of record, not a spreadsheet made for the sale.',
     body: 'Pactlab pulls the deal’s evidence straight from the systems where the records already live, instead of relying on files prepared by hand for the sale.',
     whatTitle: 'What connectors are',
-    whatBody: 'A connector is the seller’s consent to let Pactlab read their own system, server to server. Every record lands in the pact with where it came from and a trust level, so a figure always shows whether it was typed, uploaded, prepared in Rinse or pulled from the system that keeps it.',
+    whatBody: 'A connector is the seller’s consent to let Pactlab read their own system, server to server. Every record lands in the deal with where it came from and a trust level, so a figure always shows whether it was typed, uploaded, prepared in Rinse or pulled from the system that keeps it.',
     sellerTitle: 'Why it matters for the seller',
     seller: [
       { title: 'Connect once' },
@@ -208,7 +208,7 @@ export const en = {
     steps: [
       { title: 'The seller connects the system in Rinse', body: 'A read-only API key for Buildium; a standard export for AppFolio, Yardi, RealPage and Entrata.' },
       { title: 'Pactlab pulls server to server', body: 'The data goes from the system to Pactlab directly, never through anyone’s computer, and every response is recorded by its hash.' },
-      { title: 'Every record lands with provenance', body: 'Each record lands in the pact with where it came from and a trust level.' },
+      { title: 'Every record lands with provenance', body: 'Each record lands in the deal with where it came from and a trust level.' },
       { title: 'The cross-checks run', body: 'The rent roll, ledgers and leases are checked against each other and against the books. Any disagreement becomes a cited finding a person decides.' },
       { title: 'Staged disclosure governs what the buyer sees', body: 'Before the LOI, aggregates and pseudonymised units. After it, names and detail only where the seller releases them.' },
     ],
@@ -226,7 +226,7 @@ export const en = {
       signing: { title: 'Signing', body: 'The signed agreements at close, with each envelope’s record.' },
       market: { title: 'Market data', body: 'Market rents, locations and macro forecasts, read server-side.' },
       ai: { title: 'AI tools', body: 'MCP servers as evidence sources, and Pactlab’s own MCP server for your AI tools.' },
-      notifications: { title: 'Notifications', body: 'Pact activity and urgent alerts where the team already talks.' },
+      notifications: { title: 'Notifications', body: 'Deal activity and urgent alerts where the team already talks.' },
     },
     methods: { 'sign-in': 'Sign in at the provider', 'api-key': 'Read-only API key', export: 'File export', server: 'Server-side' },
     statuses: { live: 'Live', synthetic: 'Synthetic', export: 'File import' },
@@ -283,12 +283,12 @@ export const en = {
     whyName: 'Why we called it Pactlab →',
   },
   cases: {
-    metaTitle: 'Case studies: what pact outcomes teach',
+    metaTitle: 'Case studies: what deal outcomes teach',
     metaDescription:
-      'Real deals told from the record, every fact cited, and how each lesson becomes a check that protects the next pact.',
+      'Real deals told from the record, every fact cited, and how each lesson becomes a check that protects the next deal.',
     eyebrow: 'Case studies',
-    title: 'What pact outcomes teach',
-    body: 'Pactlab learns from how pacts turn out, good and bad. Each case study tells a real deal from the public record, every fact cited, names the lessons, and shows the check Pactlab now runs so future pacts are protected. Each comes with a synthetic dataset you can run yourself.',
+    title: 'What deal outcomes teach',
+    body: 'Pactlab learns from how deals turn out, good and bad. Each case study tells a real deal from the public record, every fact cited, names the lessons, and shows the check Pactlab now runs so future deals are protected. Each comes with a synthetic dataset you can run yourself.',
     all: 'All case studies',
     case: 'Case {number} · {outcome}',
     inEnglish: 'Case studies are published in English, with every fact cited to its source.',

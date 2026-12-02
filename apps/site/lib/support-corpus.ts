@@ -87,7 +87,7 @@ export function siteSupportArticles(): SiteArticle[] {
   add({ id: 'product:rinse-what-it-does', kind: 'PRODUCT', title: 'What Pactlab Rinse does to a document set', url: absolute('/rinse'), text: lines(RINSE_HELP.does, rinse.faqs.map((item) => `${item.q} ${item.a}`)) });
   add({ id: 'product:rinse-hand-entries', kind: 'PRODUCT', title: 'What happens to data typed in by hand in Pactlab Rinse', url: absolute('/rinse'), text: RINSE_HELP.handEntries });
   add({ id: 'product:rinse-privacy', kind: 'PRODUCT', title: rinse.privacyTitle, url: absolute('/rinse'), text: lines(rinse.privacyBody, RINSE_HELP.noUpload) });
-  add({ id: 'product:rinse-into-a-pact', kind: 'PRODUCT', title: 'How a rinsed set gets into a pact', url: absolute('/rinse'), text: RINSE_HELP.intoAPact });
+  add({ id: 'product:rinse-into-a-pact', kind: 'PRODUCT', title: 'How a rinsed set gets into a deal', url: absolute('/rinse'), text: RINSE_HELP.intoAPact });
   for (const page of SEGMENT_PAGES) {
     add({ id: `guide:for-${page.slug}`, kind: 'GUIDE', title: page.title, url: absolute(`/for/${page.slug}`), text: lines(page.description, page.body, page.painTitle, features(page.pains), page.truthTitle, features(page.truths)) });
   }
@@ -96,7 +96,7 @@ export function siteSupportArticles(): SiteArticle[] {
     add({
       id: `pricing:${slug(plan.id)}`,
       kind: 'PRICING',
-      title: plan.id === 'pact' ? `The ${plan.name} plan: one pact` : `The ${plan.name} plan`,
+      title: plan.id === 'pact' ? `The ${plan.name} plan: the price of one deal (a pact in the app)` : `The ${plan.name} plan`,
       url: absolute('/pricing'),
       text: lines(`${plan.name}: ${plan.audience}.`, plan.price ? `${plan.price} ${plan.cadence}.` : `Price: ${plan.cadence}.`, plan.alternatives.length ? `Also: ${plan.alternatives.join('; ')}.` : undefined, plan.includes),
     });

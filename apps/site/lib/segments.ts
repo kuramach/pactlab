@@ -46,7 +46,7 @@ export const SEGMENT_PAGES: readonly SegmentPage[] = [
     truthTitle: 'What Pactlab does about it',
     truths: [
       { icon: 'ClipboardCheck', title: 'A screen that ends in a verdict', body: 'Pre-Diligence records the teaser, the headline numbers, your rough range and the red flags, then a Go, No-go or Needs more verdict with a name and a reason. Go carries every red flag forward as a claim to verify.', href: '/product' },
-      { icon: 'Target', title: 'Your red lines on every deal', body: 'Write your firm’s standards once; each one is rated Good, Even, Bad or No evidence on every pact, with the evidence beside it.', href: '/product/findings' },
+      { icon: 'Target', title: 'Your red lines on every deal', body: 'Write your firm’s standards once; each one is rated Good, Even, Bad or No evidence on every deal, with the evidence beside it.', href: '/product/findings' },
       { icon: 'FileCheck', title: 'Cited findings a person accepts', body: 'AI reads the documents and drafts findings. None is accepted without a citation that resolves to its source and a named reviewer.', href: '/product/findings' },
       { icon: 'Calculator', title: 'Findings that move the price', body: 'An accepted finding becomes an explicit assumption, a valuation scenario and a proposed term: a price reduction, an escrow, an indemnity or a remediation cost.', href: '/product/valuation' },
     ],
@@ -68,7 +68,7 @@ export const SEGMENT_PAGES: readonly SegmentPage[] = [
     ],
     truthTitle: 'What Pactlab does about it',
     truths: [
-      { icon: 'ArrowLeftRight', title: 'Three phases, one record', body: 'A pact moves through Pre-Diligence, Diligence and Post-Close. Red flags become claims; accepted findings become post-close items, with no re-entry.', href: '/product' },
+      { icon: 'ArrowLeftRight', title: 'Three phases, one record', body: 'A deal moves through Pre-Diligence, Diligence and Post-Close. Red flags become claims; accepted findings become post-close items, with no re-entry.', href: '/product' },
       { icon: 'Scale', title: 'Said against observed', body: 'The claims register tests what the seller said against the evidence: unverified, verified or contradicted, each with its source.', href: '/product/findings' },
       { icon: 'ShieldCheck', title: 'Post-close registers from diligence', body: 'Assets to preserve, actions to carry out and items to watch are drawn from accepted findings at close, each with a review rhythm or a date.', href: '/product/close' },
       { icon: 'FileText', title: 'Reports that keep their sources', body: 'Versioned reports carry every figure back to the evidence and the reviewer who accepted it.', href: '/product/reports' },
