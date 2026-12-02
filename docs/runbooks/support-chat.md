@@ -12,6 +12,19 @@ The "Ask about Pactlab" chat on pactlab.ai (it opens the app's `/assistant` page
 - **In-app steps:** edit `packages/ai/src/support/app-help.ts` whenever a screen's buttons or headings change. Steps quote them.
 - **What's new:** new cards in `apps/api/src/feature-cards/feature-cards.ts` are answerable at once.
 
+## Which site surfaces reach the corpus (audited T-212)
+`apps/site/lib/support-corpus.test.ts` holds a canonical question set (Rinse, pricing, SSO, findings to terms) that fails the build when the facts a correct answer needs are not in the generated corpus. Rinse's own facts live in `RINSE_HELP` (`apps/site/lib/rinse.ts`).
+
+| Surface | Reaches the corpus |
+|---|---|
+| How it works, model routing, product modules, guides, FAQs, comparisons, released industries, pricing and plans, security | Yes (T-175) |
+| `/rinse` | Yes (T-212): page copy plus `RINSE_HELP` |
+| `/for/<segment>` audience pages | Yes (T-212) |
+| `/connectors` | No: the catalog is a long list of names that makes unrelated questions match; needs ranking work first |
+| `/case-studies` | No: sourced narratives about real third-party matters, not product knowledge |
+| `/try`, `/demo`, `/training`, `/api` | No: interactive or media pages, and API reference lives in the API docs |
+| `/about`, `/resellers`, `/privacy`, `/terms` | No: company, partner and legal pages; legal conclusions are not the chat's to give |
+
 ## Checking it
 - Every model call logs `event: "ai.run.metered"` with `jobType: "support_chat"`: tokens, model, provider, latency and status. It carries no content.
 - Every hand-off logs `event: "support_chat.handoff"` with the kind and surface. Who asked is only in the email.

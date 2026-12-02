@@ -42,6 +42,11 @@ describe('the product-help assistant (T-175)', () => {
       { question: 'How much does one pact cost?', surface: 'SITE', expect: 'pricing:pact', phrase: '$5,000 per deal, plus up to 0.05% of deal value' },
       { question: 'Does Pactlab keep our source code?', surface: 'SITE', expect: 'product:technology' },
       { question: 'How do you run due diligence on a SaaS acquisition?', surface: 'SITE', expect: 'guide:saas-acquisition-due-diligence' },
+      { question: 'What is Rinse?', surface: 'SITE', expect: 'product:rinse', phrase: 'free desktop app' },
+      { question: 'Is Rinse free?', surface: 'SITE', expect: 'product:rinse-who-and-cost' },
+      { question: 'Where do I download Rinse?', surface: 'SITE', expect: 'product:rinse-download' },
+      { question: 'Does Rinse upload my documents to Pactlab?', surface: 'SITE', expect: 'product:rinse-privacy', phrase: 'does not upload your documents to Pactlab' },
+      { question: 'What happens to data I type in by hand in Rinse?', surface: 'SITE', expect: 'product:rinse-hand-entries' },
       { question: 'How do I map a sheet?', surface: 'APP', page: `/deals/${DEAL}/sources/upload`, expect: 'app-help:map-an-import', steps: true },
       { question: 'How do I invite the seller to the pact?', surface: 'APP', page: `/deals/${DEAL}/team`, expect: 'app-help:invite-people', steps: true },
     ];

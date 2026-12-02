@@ -1,6 +1,9 @@
 import { COMPARISONS, FAQS, GUIDES } from './answers';
 import { FLOW, INDUSTRIES, MODEL_ROUTING, MODULES, PLANS, PRICING, PRINCIPLES, SOURCES, SECURITY } from './content';
 import { RELEASED_INDUSTRY_SLUGS } from './industry-stories';
+import { RINSE_HELP } from './rinse';
+import { SEGMENT_PAGES } from './segments';
+import { en as enUi } from '../messages/en/ui';
 import { absolute } from './seo';
 
 /**
@@ -25,6 +28,7 @@ const slug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').
 
 export function siteSupportArticles(): SiteArticle[] {
   const articles: SiteArticle[] = [];
+  const rinse = enUi.rinse;
   const add = (article: Omit<SiteArticle, 'locale'>) => articles.push({ ...article, locale: 'en' });
 
   add({
@@ -70,6 +74,22 @@ export function siteSupportArticles(): SiteArticle[] {
       url: absolute(`/industries/${industry.slug}`),
       text: lines(industry.summary, industry.dealShape, industry.questions, features(industry.adds), industry.pack ? [`Evidence: ${industry.pack.evidence.join('; ')}`, `Findings: ${industry.pack.findings.join('; ')}`, `Valuation: ${industry.pack.valuation.join('; ')}`] : undefined),
     });
+  }
+  add({
+    id: 'product:rinse',
+    kind: 'PRODUCT',
+    title: RINSE_HELP.title,
+    url: absolute('/rinse'),
+    text: lines(rinse.metaDescription, rinse.body, RINSE_HELP.what, `${rinse.howTitle}: ${rinse.howBody}`, rinse.steps.map((step) => step.title), rinse.featuresTitle, rinse.features.map((feature) => feature.title)),
+  });
+  add({ id: 'product:rinse-who-and-cost', kind: 'PRODUCT', title: 'Who Pactlab Rinse is for, and what it costs', url: absolute('/rinse'), text: lines(RINSE_HELP.who, rinse.downloadBody, rinse.faqs.filter((item) => item.q === 'Does it cost anything?').map((item) => `${item.q} ${item.a}`)) });
+  add({ id: 'product:rinse-download', kind: 'PRODUCT', title: 'Where to download Pactlab Rinse', url: absolute('/rinse'), text: lines(RINSE_HELP.download, rinse.downloadBody, rinse.verify, features(rinse.requirements)) });
+  add({ id: 'product:rinse-what-it-does', kind: 'PRODUCT', title: 'What Pactlab Rinse does to a document set', url: absolute('/rinse'), text: lines(RINSE_HELP.does, rinse.faqs.map((item) => `${item.q} ${item.a}`)) });
+  add({ id: 'product:rinse-hand-entries', kind: 'PRODUCT', title: 'What happens to data typed in by hand in Pactlab Rinse', url: absolute('/rinse'), text: RINSE_HELP.handEntries });
+  add({ id: 'product:rinse-privacy', kind: 'PRODUCT', title: rinse.privacyTitle, url: absolute('/rinse'), text: lines(rinse.privacyBody, RINSE_HELP.noUpload) });
+  add({ id: 'product:rinse-into-a-pact', kind: 'PRODUCT', title: 'How a rinsed set gets into a pact', url: absolute('/rinse'), text: RINSE_HELP.intoAPact });
+  for (const page of SEGMENT_PAGES) {
+    add({ id: `guide:for-${page.slug}`, kind: 'GUIDE', title: page.title, url: absolute(`/for/${page.slug}`), text: lines(page.description, page.body, page.painTitle, features(page.pains), page.truthTitle, features(page.truths)) });
   }
   add({ id: 'pricing:overview', kind: 'PRICING', title: PRICING.title, url: absolute('/pricing'), text: lines(PRICING.body, PRICING.questions.map((item) => `${item.q} ${item.a}`)) });
   for (const plan of PLANS) {
