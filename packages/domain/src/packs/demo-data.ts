@@ -8,7 +8,7 @@ import { packFor } from './registry';
  * Every name and figure in it is invented.
  */
 export const DEMO_DATA_REPOSITORY = 'kuramach/pactlab-demo-data';
-export const DEMO_DATA_COMMIT = '6314fab23cb2a05d018e5abe4977a831eed0379c';
+export const DEMO_DATA_COMMIT = '2fa7470ccfa632c6c84ff9189040f582d2715d64';
 
 /** A file of a pack's demo data, at the pinned commit. */
 export function demoDataUrl(type: CompanyType, path: string): string {

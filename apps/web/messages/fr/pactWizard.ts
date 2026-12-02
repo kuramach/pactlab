@@ -47,8 +47,16 @@ export const pactWizard: Localized<typeof source> = {
     preview: 'Aperçu',
     packPlanned: 'Pack prévu',
     modules: 'Module facultatif',
-    aiPlatform: 'Plateforme d’IA',
-    aiPlatformDetail: 'L’entreprise découvre ou conçoit avec l’IA : lire aussi son code, ses registres de jeux de données et de modèles, et vérifier les droits sur les données, les licences des modèles, la validation en laboratoire et les ingénieurs clés.',
+    moduleOptions: {
+      AI_PLATFORM: {
+        label: 'Plateforme d’IA',
+        detail: 'L’entreprise découvre ou conçoit avec l’IA : lire aussi son code, ses registres de jeux de données et de modèles, et vérifier les droits sur les données, les licences des modèles, la validation en laboratoire et les ingénieurs clés.',
+      },
+      DENTAL: {
+        label: 'Cabinet dentaire',
+        detail: 'Le cabinet est un cabinet dentaire, souvent cédé à une DSO : lire aussi la production par praticien, les décotes des réseaux PPO, la patientèle et le rappel en hygiène, les dentistes collaborateurs, la structure entre la DSO et le cabinet détenu par les dentistes, l’assurance responsabilité professionnelle et la situation auprès de l’ordre.',
+      },
+    },
   },
   asking: {
     known: 'Nous avons un prix demandé',

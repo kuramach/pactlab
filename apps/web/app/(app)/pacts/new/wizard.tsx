@@ -294,19 +294,24 @@ function PartyFields({
       {role === 'seller' && modulesOffered(values[key('companyType')] as CompanyType | undefined).length > 0 ? (
         <fieldset className="flex flex-col gap-2 text-sm">
           <legend className="mb-1 font-medium">{copy.party.modules}</legend>
-          {/* The AI-platform module on a pharma and biotech pact (T-199): stored on the pact, changeable later on Sources. */}
-          <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-border p-3">
-            <input
-              type="checkbox"
-              className="mt-1 h-4 w-4 accent-foreground"
-              checked={(values['packModules'] ?? '').split(',').includes('AI_PLATFORM')}
-              onChange={(event) => set('packModules', event.target.checked ? 'AI_PLATFORM' : '')}
-            />
-            <span className="flex flex-col gap-1">
-              <span className="font-medium">{copy.party.aiPlatform}</span>
-              <span className="text-muted-foreground">{copy.party.aiPlatformDetail}</span>
-            </span>
-          </label>
+          {/* The modules the seller's pack offers (T-199, T-210b): each stored on the pact by its own id, changeable later on Sources. */}
+          {modulesOffered(values[key('companyType')] as CompanyType | undefined).map((module) => {
+            const chosen = (values['packModules'] ?? '').split(',').filter(Boolean);
+            return (
+              <label key={module.id} className="flex cursor-pointer items-start gap-2 rounded-lg border border-border p-3">
+                <input
+                  type="checkbox"
+                  className="mt-1 h-4 w-4 accent-foreground"
+                  checked={chosen.includes(module.id)}
+                  onChange={(event) => set('packModules', (event.target.checked ? [...chosen, module.id] : chosen.filter((id) => id !== module.id)).join(','))}
+                />
+                <span className="flex flex-col gap-1">
+                  <span className="font-medium">{copy.party.moduleOptions[module.id].label}</span>
+                  <span className="text-muted-foreground">{copy.party.moduleOptions[module.id].detail}</span>
+                </span>
+              </label>
+            );
+          })}
         </fieldset>
       ) : null}
     </div>

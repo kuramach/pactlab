@@ -197,4 +197,5 @@ The source plan then adds **Industry data** (`pack_upload` connections) automati
   | `ASSOCIATE_SHARE_THRESHOLD`, `ASSOCIATE_INSTRUMENT_WINDOW_MONTHS` | 0.3, 12 | one associate produces 30% or more with no retention instrument running past twelve months |
 
 - **Trend citations cover every year** (`citeEveryYear` in `history.ts`): a trend over monthly rows shares its citations across the years it names.
+- **A variant's demo is a subfolder** (`VARIANTS` in `scripts/demo-data/generate.py`): `small-clinics/<CUR>/dental` builds the clinics pack's files as they are, then the variant's. Its acceptance run passes `variant` and `packModules` to the acceptance kit; the wizard and Sources render a module's words from `pactWizard.party.moduleOptions`, one entry per `PackModuleId` in every catalog (T-210b).
 

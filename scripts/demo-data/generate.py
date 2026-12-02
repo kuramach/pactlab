@@ -2875,6 +2875,172 @@ Verified on 28 September 2026 against the issuing boards' public registers. Prov
                 'The P&L (`pnl.csv`) imports through Sources like any extract; the multi-year checks read every year it holds. A single year still imports: the trend then reports that year alone.',
                 'Diligence support only: the pack checks documents, dates and arithmetic. It does not assess the quality of care, whether the referral arrangement is lawful, or what the lease means in law.']
 
+# T-210b: the dental practice variant of the small clinics demo (small-clinics/<CUR>/dental), with the DENTAL module
+# on. The clinics files are the pack's own, built as they are; the variant adds a fictional multi-site dental group's
+# production, collections, patient base, associate and compliance registers and the two-entity structure, January
+# 2021 to September 2026. Providers are pseudonymous (D- dentists, H- hygienists, from the dental practice-management
+# system); never names, licence numbers or pay.
+DENTAL_SITES = [('Site 1', D('1.1'), 6), ('Site 2', D('1'), 5), ('Site 4', D('0.9'), 4)]   # site, patient-base size, operatories
+DENTAL_YEARS = ['2021', '2022', '2023', '2024', '2025', '2026']
+# Planted (a): contractual write-offs take a larger share of gross production every year.
+DENTAL_WRITE_OFF = [D('0.29'), D('0.32'), D('0.35'), D('0.38'), D('0.41'), D('0.42')]
+# Planted (c): fewer hygiene patients come back when due every year.
+DENTAL_RECALL = [D('0.80'), D('0.77'), D('0.74'), D('0.71'), D('0.68'), D('0.66')]
+# Shares of production by provider each year; planted (b): D-02's rises to ~45% as the owner's falls.
+DENTAL_PROVIDERS = [
+    ('D-01', 'owner', 'Site 1', ['0.33', '0.30', '0.27', '0.24', '0.21', '0.19']),
+    ('D-02', 'associate', 'Site 2', ['0.32', '0.35', '0.38', '0.41', '0.44', '0.46']),
+    ('D-03', 'associate', 'Site 4', ['0.10', '0.10', '0.10', '0.10', '0.10', '0.10']),
+    ('H-01', 'hygienist', 'Site 1', ['0.09', '0.09', '0.09', '0.09', '0.09', '0.09']),
+    ('H-02', 'hygienist', 'Site 2', ['0.08', '0.08', '0.08', '0.08', '0.08', '0.08']),
+    ('H-03', 'hygienist', 'Site 4', ['0.08', '0.08', '0.08', '0.08', '0.08', '0.08']),
+]
+# Plans and payers by share of gross production; a PPO plan writes off more than the practice does, fee-for-service less.
+DENTAL_PAYERS = [('Coastal Dental PPO (synthetic)', 'ppo', D('0.30')), ('Summit Dental Plan (synthetic)', 'ppo', D('0.25')), ('Metro Smiles PPO (synthetic)', 'ppo', D('0.15')),
+                 ('Fee for service', 'fee_for_service', D('0.20')), ('State Medicaid dental (synthetic)', 'medicaid', D('0.10'))]
+DENTAL_WRITE_OFF_WEIGHT = {'ppo': D('1.2'), 'fee_for_service': D('0.3'), 'medicaid': D('1.5')}
+
+def clinics_dental(ds):
+    clinics(ds)
+    c = ds.cur
+    ds.subdir = 'dental'
+    company = ds.company
+    ds.summary = (f'{company} is a multi-site dental group: general dentistry and hygiene at three of its six clinics (physiotherapy at the others), '
+                  'paid by PPO plans, Medicaid and patients, and run through a dental services organization beside the dentist-owned practice. The dental practice variant of the small clinics demo.')
+    drng = random.Random(f'clinics-dental:{c}')
+    months = []
+    yy, mm = 2021, 1
+    while (yy, mm) <= (2026, 9):
+        months.append(f'{yy}-{mm:02d}'); mm += 1
+        if mm == 13: yy, mm = yy + 1, 1
+    yi = lambda mo: DENTAL_YEARS.index(mo[:4])
+    # Practice production per month: growing 6% a year, a little noise month to month.
+    practice = {mo: ds.amt(D(300000) * D('1.06') ** yi(mo) * (D(1) + D(drng.randint(-20, 20)) / 1000)) for mo in months}
+    prod = []
+    for mo in months:
+        for ref, role, site, shares in DENTAL_PROVIDERS:
+            prod.append([mo, site, ref, role, f'{q(practice[mo] * D(shares[yi(mo)])):.2f}', '18' if role == 'hygienist' else '16'])
+    ds.ext('dental-production', ['month', 'site', 'provider_ref', 'provider_role', 'gross_production', 'clinical_days'], prod,
+           'Gross production by month, site and pseudonymous provider (owner dentist, associates, hygienists), January 2021 to September 2026')
+    norm = sum((mix * DENTAL_WRITE_OFF_WEIGHT[klass] for _, klass, mix in DENTAL_PAYERS), D(0))
+    coll = []
+    for mo in months:
+        for payer, klass, mix in DENTAL_PAYERS:
+            gross = q(practice[mo] * mix)
+            adj = q(gross * DENTAL_WRITE_OFF[yi(mo)] * DENTAL_WRITE_OFF_WEIGHT[klass] / norm)
+            coll.append([mo, payer, klass, f'{gross:.2f}', f'{adj:.2f}', f'{gross - adj:.2f}'])
+    ds.ext('dental-collections', ['month', 'payer', 'payer_class', 'gross_production', 'adjustments', 'collected'], coll,
+           'Gross production, write-offs and adjustments, and collections by month and payer or plan, January 2021 to September 2026')
+    pats = []
+    for mo in months:
+        for site, size, rooms in DENTAL_SITES:
+            due = whole(D(600) * size)
+            visits = whole(due * D('0.85'))
+            pats.append([mo, site, f'{whole(D(4000) * size * D("1.015") ** yi(mo)):.0f}', 40 + drng.randint(-5, 5), f'{due:.0f}',
+                         f'{whole(due * DENTAL_RECALL[yi(mo)]):.0f}', f'{visits:.0f}', f'{whole(visits * D("0.82")):.0f}', rooms])
+    ds.ext('dental-patient-base', ['month', 'site', 'active_patients', 'new_patients', 'recall_due', 'recall_kept', 'hygiene_visits', 'reappointed', 'operatories'], pats,
+           'Active patients, new patients, hygiene recall and reappointment and operatories by month and site (counts only), January 2021 to September 2026')
+    ds.ext('dental-associates', ['provider_ref', 'provider_role', 'site', 'started_on', 'retention_instrument', 'instrument_ends_on'], [
+        ['D-01', 'owner', 'Site 1', '2009-03-01', 'equity; earnout', '2029-12-31'],
+        ['D-02', 'associate', 'Site 2', '2019-06-01', 'none', ''],
+        ['D-03', 'associate', 'Site 4', '2021-01-15', 'employment_agreement', '2028-06-30'],
+        ['H-01', 'hygienist', 'Site 1', '2015-04-01', 'employment_agreement', ''],
+        ['H-02', 'hygienist', 'Site 2', '2018-09-01', 'employment_agreement', ''],
+        ['H-03', 'hygienist', 'Site 4', '2022-02-01', 'employment_agreement', ''],
+    ], 'Associate register: each dentist and hygienist by pseudonymous reference, start date and retention instrument (never the pay terms)')
+    juris = {'USD': 'Ohio', 'EUR': 'Netherlands', 'GBP': 'England'}[c]
+    state = f'{juris} (synthetic)'
+    board = f'{juris} dental board (synthetic)'
+    ds.ext('dental-compliance', ['provider_ref', 'state', 'malpractice_cover', 'malpractice_ends_on', 'board_actions', 'board_checked_on'],
+           [[ref, state, 'yes', '2027-06-30', 'none', '2026-09-15'] for ref in ('D-01', 'D-02', 'D-03')],
+           'Malpractice cover and dental board standing for each dentist, as the certificates and the board lookups record them')
+    ds.ext('ownership-regime', ['state', 'regulator', 'lay_ownership', 'licensed_only', 'fee_splitting', 'source'], [
+        [state, board, 'prohibited', 'patient_records; clinical_decisions; clinical_staff; ownership', 'restricted', 'Ownership regime memo §3.1–§3.3 (synthetic)'],
+    ], "Ownership regime by state, as counsel's memo states it: lay ownership, what only the dentist-owned practice may hold, fee splitting")
+    ds.ext('structure-register', ['item_ref', 'item', 'kind', 'held_by', 'state', 'fee_basis', 'term_ends_on', 'notes'], [
+        ['S-001', 'Ownership of the dental practice', 'ownership', 'licensed', state, '', '', 'Owned by D-01, a licensed dentist'],
+        ['S-002', 'Patient records', 'patient_records', 'licensed', state, '', '', 'Services agreement §2.1'],
+        ['S-003', 'Diagnosis and treatment planning', 'clinical_decisions', 'licensed', state, '', '', 'Services agreement §2.2'],
+        ['S-004', 'Dentists and hygienists', 'clinical_staff', 'licensed', state, '', '', 'Employed by the practice'],
+        ['S-005', 'PPO plan and Medicaid participation agreements', 'payer_contract', 'licensed', state, '', '', 'In the practice\'s name'],
+        ['S-006', 'Front-desk, billing and office staff', 'non_clinical_staff', 'management', state, '', '', 'Services agreement §3.1'],
+        ['S-007', 'Dental equipment and fit-out, three sites', 'asset', 'management', state, '', '', 'Fixed asset register'],
+        ['S-008', 'Premises, 12 Harbour Street (Site 1)', 'lease', 'management', state, '', '', 'Sublet to the practice under the services agreement'],
+        ['S-009', 'Collections account', 'economics', 'management', state, '', '', 'Services agreement §4.4'],
+        ['S-010', 'Dental services agreement', 'services_agreement', 'management', state, 'cost_plus', '2030-12-31', 'Services agreement §4.2'],
+    ], 'Structure register: which entity, the services company or the dentist-owned practice, holds each asset, contract, staff group and flow')
+    # The associate register before production: the associate check reads the two together.
+    ds.extra_imports = {'dental-associates': 'Associate register', 'dental-production': 'Dental production by provider', 'dental-collections': 'Dental collections by payer',
+                        'dental-patient-base': 'Patient base and hygiene recall', 'dental-compliance': 'Malpractice cover and board standing', 'ownership-regime': 'Ownership regime by state',
+                        'structure-register': 'Structure register (management and licensed entities)'}
+    mso = f'{ds.brand} Management (synthetic)'
+    pc = f'{ds.brand} Dental Practice (synthetic)'
+    ds.doc('05-dental-services-agreement', f"""
+Dental services agreement between {mso}, the services company, and {pc}, the dentist-owned practice (synthetic demo data).
+
+§2.1 The practice owns and keeps every patient record.
+§2.2 Diagnosis and treatment planning are decided by the practice's dentists alone.
+§3.1 The services company provides the front desk, billing, office staff, equipment and premises.
+---page---
+§4.2 The management charge is the services company's own costs plus eight per cent, invoiced monthly.
+§4.4 Collections are paid into an account the services company administers for the practice.
+§6.1 The agreement runs to 31 December 2030.
+""", 'Dental services agreement between the services company and the dentist-owned practice')
+    ds.doc('06-ownership-regime-memo', f"""
+Memorandum from counsel on the dental practice ownership regime in {state} (synthetic demo data).
+
+§3.1 Only licensed dentists may own the dental practice.
+§3.2 Patient records, diagnosis and treatment planning and the clinical staff must stay with the dentist-owned practice.
+§3.3 A management charge set as a share of the practice's collections or profit is restricted; a charge at cost plus a fixed margin is not.
+""", "Counsel's memo on who may own the practice, what it must hold and fee splitting (the ownership regime register's source)")
+    ds.doc('07-malpractice-certificates', f"""
+Certificates of professional liability insurance for the dentists of {pc}.
+
+Issued by Lakeview Professional Mutual (synthetic). Dentists are listed by pseudonymous reference.
+---page---
+D-01: covered, policy period 1 July 2026 to 30 June 2027.
+D-02: covered, policy period 1 July 2026 to 30 June 2027.
+D-03: covered, policy period 1 July 2026 to 30 June 2027.
+""", 'Malpractice certificates for each dentist, by pseudonymous reference')
+    ds.doc('08-dental-board-lookups', f"""
+Public lookups of the {board} for the dentists of {pc}.
+
+Read on 15 September 2026. Dentists are listed by pseudonymous reference.
+---page---
+D-01: licensed, in good standing, no public board action.
+D-02: licensed, in good standing, no public board action.
+D-03: licensed, in good standing, no public board action.
+""", 'Dental board lookups for each dentist, by pseudonymous reference')
+    ds.start_extra = ['   Under the company type, tick **Dental practice** (the practice is a dental practice, often sold into a DSO) → **Next**.']
+
+    # The figures the planted findings state, recomputed from the files above.
+    def year_rate(rows, num, den, y):
+        rs = [r for r in rows if r[0].startswith(y)]
+        return sum(D(r[num]) for r in rs) / sum(D(r[den]) for r in rs)
+    hist = DENTAL_YEARS[:5]
+    write_off = [year_rate(coll, 4, 3, y) for y in hist]
+    recall = [year_rate(pats, 5, 4, y) for y in hist]
+    assert all(b > a for a, b in zip(write_off, write_off[1:])) and all(b < a for a, b in zip(recall, recall[1:]))
+    trailing = [r for r in prod if r[0] in LAST12]
+    d02 = sum(D(r[4]) for r in trailing if r[2] == 'D-02') / sum(D(r[4]) for r in trailing)
+    assert D('0.44') < d02 < D('0.47'), d02
+    collected = sum(D(r[5]) for r in coll if r[0] in LAST12)
+    top_plan = max(sum(D(r[5]) for r in coll if r[0] in LAST12 and r[1] == payer) for payer, klass, _ in DENTAL_PAYERS if klass == 'ppo') / collected
+    assert top_plan < D('0.35'), top_plan
+    gross = [sum(D(r[4]) for r in prod if r[0].startswith(y)) for y in hist]
+    path = lambda values: ', '.join(f'FY{y} {pct(v)}' for y, v in zip(hist, values))
+    ds.findings += [
+        ('Write-off and adjustment rate rising every year, FY2021–FY2025', f'`dental-collections.csv` — {path(write_off)} of gross production written off, while gross production in `dental-production.csv` grows every year ({money(c, gross[0])} to {money(c, gross[-1])}).'),
+        (f'One associate produces {pct(d02)} of the practice, with no retention instrument in force: D-02', f'`dental-production.csv`, the twelve months to September 2026, and `dental-associates.csv` — D-02 has no employment term, equity or earnout.'),
+        ('Hygiene recall rate falling every year, FY2021–FY2025', f'`dental-patient-base.csv` — {path(recall)} of recalls due were kept.'),
+    ]
+    ds.notes = ds.notes + [
+        'The Dental practice module is off on every small clinics pact unless ticked: off, this folder reads exactly as the small clinics demo does; on, it adds the dental and structure imports, the dental checks and the dental figures on **Finances**.',
+        'The dental exports come from the group\'s dental practice-management system, which keeps its own pseudonymous references (D-01, H-01, …); the clinics files keep theirs (P01, …). Pay terms are never in the associate register.',
+        f'The structure is read against counsel\'s regime register (`ownership-regime.csv`, from `documents/06-ownership-regime-memo.pdf`); Pactlab never decides what a state\'s law is. The regime for {state} is invented for the demo.',
+        f'Clear on purpose: no PPO plan carries 35% of collections (the largest, {pct(top_plan)}); active patients grow; every dentist is covered and in good standing; and everything only the practice may hold sits with it, with a cost-plus management charge.',
+    ]
+
 def venture(ds):
     """Founder-side (T-083): a seed-stage SaaS startup preparing to raise; the founder is the user."""
     ds.kind, ds.kind_label = 'subscription', 'customer subscription'
@@ -3829,7 +3995,7 @@ PACKS = [
     ('law-firm', 'Marlowe Ashby', law_firm),
 ]
 
-VARIANTS = [('pharma-biotech', 'Helixa Biosciences', pharma_ai)]
+VARIANTS = [('pharma-biotech', 'Helixa Biosciences', pharma_ai), ('small-clinics', 'Harborview Dental Partners', clinics_dental)]
 
 if __name__ == '__main__':
     built = []
