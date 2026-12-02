@@ -1,8 +1,9 @@
 import { Inject, Injectable, NotFoundException, Optional, ServiceUnavailableException, UnprocessableEntityException } from '@nestjs/common';
 import { floorPlanGroups, latestEstimates, MARKET_COMP_COUNT, MARKET_RENT, MAX_FLOOR_PLAN_CALLS, medianString, RENT_ROLL_UNIT, type FloorPlanGroup } from '@pactlab/calculations';
-import { PropertyDataError, type MarketRentProvider, type RentEstimate } from '@pactlab/connectors';
+import { FixtureMarketRentProvider, PropertyDataError, type MarketRentProvider, type RentEstimate } from '@pactlab/connectors';
 import { appendAuditEvent, connections, executeSyncRun, sha256Hex, syncRuns, withTenant, type PrismaClient, type TransactionClient } from '@pactlab/db';
 import { isBuyerSideRole, permissionsForDealRole, type DealRole, type EvidenceSource, type NormalizedEvidence, type TenantContext } from '@pactlab/domain';
+import { isFixtureOnly } from '../connections/fixture-only';
 import { DealAccess } from '../deals/deal-access';
 import { FindingsService } from '../findings/findings.service';
 import { loadPackEvidence, type PackEvidenceRow } from '../packs/pack-evidence';
@@ -96,9 +97,20 @@ export class MarketRentsService {
     @Optional() @Inject(FindingsService) private readonly findings: FindingsService | null,
   ) {}
 
+  private fixture: MarketRentProvider | null = null;
+
+  /**
+   * A demo organization never reaches RentCast, whatever key this environment holds (T-202b): it always
+   * gets the synthetic estimates, checked server-side from the organization, never from the request.
+   */
+  private async providerFor(tenant: TenantContext): Promise<MarketRentProvider | null> {
+    if (await isFixtureOnly(this.prisma, tenant)) return (this.fixture ??= new FixtureMarketRentProvider());
+    return this.provider;
+  }
+
   async status(tenant: TenantContext, dealId: string, requestId: string): Promise<MarketRentsView> {
     await this.access.require(tenant, dealId, canRead, { action: 'market_rents.viewed', requestId });
-    return this.view(await withTenant(this.prisma, tenant, (tx) => this.load(tx, dealId)));
+    return this.view(await withTenant(this.prisma, tenant, (tx) => this.load(tx, dealId)), await this.providerFor(tenant));
   }
 
   async setAddress(tenant: TenantContext, dealId: string, address: string, requestId: string): Promise<MarketRentsView> {
@@ -109,12 +121,12 @@ export class MarketRentsService {
       await appendAuditEvent(tx, { organizationId: tenant.organizationId, dealId, actorUserId: tenant.userId, action: 'deal.property_address_set', targetType: 'deal', targetId: dealId, outcome: 'SUCCEEDED', requestId });
       return this.load(tx, dealId);
     });
-    return this.view(loaded);
+    return this.view(loaded, await this.providerFor(tenant));
   }
 
   async retrieve(tenant: TenantContext, dealId: string, requestId: string): Promise<MarketRentsRetrieval> {
     await this.access.require(tenant, dealId, canRun, { action: 'market_rents.retrieved', requestId });
-    const provider = this.provider;
+    const provider = await this.providerFor(tenant);
     if (!provider) throw new ServiceUnavailableException({ code: 'MARKET_RENTS_OFF' });
     const loaded = await withTenant(this.prisma, tenant, (tx) => this.load(tx, dealId));
     if (loaded.baseCurrency !== 'USD') throw new UnprocessableEntityException({ code: 'MARKET_RENTS_USD_ONLY' });
@@ -181,7 +193,7 @@ export class MarketRentsService {
     } else {
       await this.audit(tenant, dealId, dealId, 'SUCCEEDED', requestId);
     }
-    const view = this.view(await withTenant(this.prisma, tenant, (tx) => this.load(tx, dealId)));
+    const view = this.view(await withTenant(this.prisma, tenant, (tx) => this.load(tx, dealId)), provider);
     return { ...view, retrieval: summary };
   }
 
@@ -224,11 +236,11 @@ export class MarketRentsService {
     return { baseCurrency: deal.baseCurrency, address, addressFrom: deal.propertyAddress ? 'PACT' : address ? 'LISTING' : null, groups, unplanned, estimates };
   }
 
-  private view(loaded: Loaded): MarketRentsView {
+  private view(loaded: Loaded, provider: MarketRentProvider | null): MarketRentsView {
     const latest = latestEstimates(loaded.estimates);
     return {
-      available: this.provider !== null,
-      source: this.provider?.name ?? null,
+      available: provider !== null,
+      source: provider?.name ?? null,
       address: loaded.address,
       addressFrom: loaded.addressFrom,
       currencySupported: loaded.baseCurrency === 'USD',

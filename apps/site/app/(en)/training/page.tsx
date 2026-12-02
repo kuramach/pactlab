@@ -52,7 +52,7 @@ function TrainingVideo({ entry }: { entry: SeriesEntry }) {
             <track kind="chapters" src={urls.chapters} srcLang="en" label="Chapters" />
           </video>
           <p className="text-xs text-slate-text">
-            Demo pact: {entry.demoPact}. Rendered against Pactlab {entry.media.productVersion}.
+            Demo deal: {entry.demoPact}. Rendered against Pactlab {entry.media.productVersion}.
           </p>
           {transcript ? (
             <details className="rounded-xl bg-cloud p-4">

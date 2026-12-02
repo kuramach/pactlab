@@ -102,7 +102,7 @@ test('Pricing quotes the price book, not a typed price @smoke', async ({ page })
   const offers = await page.evaluate(() =>
     [...document.querySelectorAll('script[type="application/ld+json"]')].map((script) => JSON.parse(script.textContent ?? '{}')).find((data) => data['@type'] === 'OfferCatalog'),
   );
-  expect(offers.itemListElement.find((offer: { name: string }) => offer.name === 'Pact (US)')).toMatchObject({ price: '5000', priceCurrency: 'USD' });
+  expect(offers.itemListElement.find((offer: { name: string }) => offer.name === 'One deal (US)')).toMatchObject({ price: '5000', priceCurrency: 'USD' });
 });
 
 test('Pricing switches market: the UK book in pounds, kept in the address @regression', async ({ page }) => {

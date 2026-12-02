@@ -189,7 +189,7 @@ export const MODULES: readonly ProductModule[] = [
     summary: 'Terms proposed, countered and agreed by both sides in one place, signed through your own DocuSign, with funds confirmed.',
     question: 'Did both sides agree to the same thing?',
     intro:
-      'The negotiation and the close happen in the pact, not across email threads. Either side proposes, the other answers, and the version both sides sign is the version the price came from.',
+      'The negotiation and the close happen in the deal, not across email threads. Either side proposes, the other answers, and the version both sides sign is the version the price came from.',
     features: [
       { icon: 'ArrowLeftRight', title: 'Propose and counter', body: 'Buyer or seller proposes a version; the other side accepts, rejects or counters each term, starting with the headline price.' },
       { icon: 'Link2', title: 'Terms tied to risk', body: 'Each escrow, indemnity or price adjustment keeps its link to the finding that justified it.' },
@@ -204,13 +204,13 @@ export const MODULES: readonly ProductModule[] = [
     slug: 'reports',
     icon: 'FileStack',
     name: 'Reports',
-    summary: 'An executive view across every deal, and the complete record of one pact as a PDF you can forward.',
+    summary: 'An executive view across every deal, and the complete record of one deal as a PDF you can forward.',
     question: 'What do I send the investment committee?',
     intro:
       'Reports turn what the deal team has already reviewed into a document for the people who were not in the room. Each report is a versioned snapshot: generate a new one and the old one stays exactly as it was.',
     features: [
-      { icon: 'ChartPie', title: 'Executive report', body: 'Every pact your organization can see, by phase, with priced exposure and the largest open risks, totals traceable to the pacts below them.' },
-      { icon: 'FileText', title: 'Pact report', body: 'One pact end to end: evidence, findings with their priced impact, valuation and bridge, terms and the post-close register.' },
+      { icon: 'ChartPie', title: 'Executive report', body: 'Every deal your organization can see, by phase, with priced exposure and the largest open risks, totals traceable to the deals below them.' },
+      { icon: 'FileText', title: 'Pact report', body: 'One deal end to end: evidence, findings with their priced impact, valuation and bridge, terms and the post-close register.' },
       { icon: 'Snowflake', title: 'Versioned snapshots', body: 'Every report is numbered and never rewritten, stamped with when its data was taken and who generated it.' },
       { icon: 'EyeOff', title: 'Your side’s view only', body: 'A report holds only what the person who generated it may see. A seller’s report never shows the buyer’s pricing.' },
       { icon: 'FingerprintPattern', title: 'Audited', body: 'Every generation and every download is recorded in the audit trail.' },
@@ -222,10 +222,10 @@ export const MODULES: readonly ProductModule[] = [
     slug: 'assistant',
     icon: 'MessagesSquare',
     name: 'Pactlab in your AI assistant',
-    summary: 'Ask Claude or another MCP-ready assistant about your pacts, with answers drawn from Pactlab and cited to the evidence.',
+    summary: 'Ask Claude or another MCP-ready assistant about your deals, with answers drawn from Pactlab and cited to the evidence.',
     question: 'Can I ask about the deal where I already work?',
     intro:
-      'Pactlab has an MCP server, so Claude and other assistants that support MCP can read your pacts on your behalf. You sign in to Pactlab once, approve the connection, and the assistant sees exactly what you can see.',
+      'Pactlab has an MCP server, so Claude and other assistants that support MCP can read your deals on your behalf. You sign in to Pactlab once, approve the connection, and the assistant sees exactly what you can see.',
     features: [
       { icon: 'Plug', title: 'Connect in a minute', body: 'Add Pactlab as a connector, sign in, approve. Disconnect any time from Settings.' },
       { icon: 'ClipboardList', title: 'Findings, claims and valuation', body: 'List your deals, read findings and the claims register, and walk through the purchase-price bridge.' },
@@ -234,7 +234,7 @@ export const MODULES: readonly ProductModule[] = [
       { icon: 'Lock', title: 'Your permissions, read-only', body: 'The assistant reads with your access and changes nothing. Confidential value data needs a separate grant.' },
       { icon: 'FingerprintPattern', title: 'Every call audited', body: 'Each tool the assistant uses is recorded, by person, app and deal. Questions and answers are never logged.' },
     ],
-    output: 'Answers about your pacts inside the assistant you already use, with Pactlab’s permissions and audit trail behind every one.',
+    output: 'Answers about your deals inside the assistant you already use, with Pactlab’s permissions and audit trail behind every one.',
   },
 ];
 
@@ -635,7 +635,7 @@ export const INDUSTRIES: readonly Industry[] = [
       { icon: 'Calculator', title: 'Obligations recomputed', body: 'Milestones, royalties and fees read from the agreements and looked for in the seller’s model.' },
       { icon: 'Link2', title: 'Dependence', body: 'Single-source manufacturing from the supply agreements, and key-scientist concentration from the roster.' },
       { icon: 'TrendingUp', title: 'Five years of history', body: 'Each product’s billed revenue and R&D by year, beside the P&L, with how many years each figure rests on; a missing year is asked of the seller.' },
-      { icon: 'Database', title: 'The AI-platform module', body: 'For a company that discovers or designs with AI, switched on per pact: its code through the same GitHub connector and analyses as Software & SaaS, and its dataset and model registers, checked for data rights, provenance, model licences, lab validation, key engineers and platform revenue. Metadata only: no source code, sequences, structures or compounds are kept.' },
+      { icon: 'Database', title: 'The AI-platform module', body: 'For a company that discovers or designs with AI, switched on per deal: its code through the same GitHub connector and analyses as Software & SaaS, and its dataset and model registers, checked for data rights, provenance, model licences, lab validation, key engineers and platform revenue. Metadata only: no source code, sequences, structures or compounds are kept.' },
     ],
   },
   {
@@ -855,7 +855,7 @@ export const INDUSTRIES: readonly Industry[] = [
       { icon: 'Link2', title: 'Referral concentration', body: 'Visits by referral source recomputed from the schedule export.' },
       { icon: 'KeyRound', title: 'The lease as evidence', body: 'The term left after closing, the renewal option and assignment on a sale, each quoted from the lease.' },
       { icon: 'TrendingUp', title: 'Five years of history', body: 'Visits, the commercial share and the denial rate by year, beside the P&L, with how many years each figure rests on; a missing year is asked of the seller.' },
-      { icon: 'Layers', title: 'The dental practice variant', body: 'For a dental practice, switched on per pact: gross production by owner, associates and hygiene, per clinical day and per operatory; collections against production, the write-off rate and the payer mix across PPO plans, fee-for-service and Medicaid; active patients, hygiene recall and new patients; each associate’s share and what retains them; and the DSO and dentist-owned practice structure, read against each state’s rules as counsel states them. Every year side by side, each figure named by its import year.' },
+      { icon: 'Layers', title: 'The dental practice variant', body: 'For a dental practice, switched on per deal: gross production by owner, associates and hygiene, per clinical day and per operatory; collections against production, the write-off rate and the payer mix across PPO plans, fee-for-service and Medicaid; active patients, hygiene recall and new patients; each associate’s share and what retains them; and the DSO and dentist-owned practice structure, read against each state’s rules as counsel states them. Every year side by side, each figure named by its import year.' },
     ],
   },
   {
@@ -1546,7 +1546,7 @@ export const PLANS: readonly Plan[] = [
     amount: null,
     cadence: 'talk to us',
     alternatives: [],
-    includes: ['Higher deal volumes', 'Company single sign-on, set up on request', 'Sell-side pacts for running a sale', 'Invoice billing and priority support', 'Confidential data in your AI assistant'],
+    includes: ['Higher deal volumes', 'Company single sign-on, set up on request', 'Sell-side deals for running a sale', 'Invoice billing and priority support', 'Confidential data in your AI assistant'],
   },
 ];
 

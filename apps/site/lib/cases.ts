@@ -1,6 +1,6 @@
 /**
- * Case studies (T-092): what Pactlab learns from good and bad pact outcomes,
- * and how it protects future pacts. Each published case tells what really
+ * Case studies (T-092): what Pactlab learns from good and bad deal outcomes,
+ * and how it protects future deals. Each published case tells what really
  * happened — from court rulings, regulator filings, company
  * filings and reputable reporting, every factual sentence citing its source —
  * and how Pactlab is set up to surface each defect. That mapping is stated as
@@ -44,7 +44,7 @@ export interface CaseStudy {
   /** The deal, the outcome and the lesson in a phrase (the index line). */
   readonly line: string;
   readonly description: string;
-  /** What Pactlab learns from this pact, and how that protects the next one. */
+  /** What Pactlab learns from this deal, and how that protects the next one. */
   readonly lesson: string;
   readonly deal: readonly CitedFact[];
   readonly defects: readonly CaseDefect[];
@@ -65,7 +65,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
     description:
       'Why the $24.6 billion Kroger–Albertsons merger was blocked in December 2024, and the checks Pactlab runs so a divestiture package holds up.',
     lesson:
-      'Every defect the courts relied on was in the data before the deal was blocked: overlap markets, a remedy smaller than the agreement allowed, weaker stores sold, a patchwork package, a buyer without the record, a pledge nobody could enforce. Pactlab turns each into a check that runs on every pact with overlapping footprints — from the Pre-screen onward — so the next team sees the defect while it can still change the package, the price or the decision.',
+      'Every defect the courts relied on was in the data before the deal was blocked: overlap markets, a remedy smaller than the agreement allowed, weaker stores sold, a patchwork package, a buyer without the record, a pledge nobody could enforce. Pactlab turns each into a check that runs on every deal with overlapping footprints — from the Pre-screen onward — so the next team sees the defect while it can still change the package, the price or the decision.',
     deal: [
       {
         text: 'On 14 October 2022 Kroger agreed to acquire Albertsons for about $24.6 billion including net debt — $34.10 per share in cash — combining two of the largest US supermarket operators.',

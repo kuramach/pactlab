@@ -73,8 +73,8 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         </div>
       </section>
       <Section
-        title="The lessons, and how Pactlab protects future pacts"
-        body="Each lesson from the record, beside the check Pactlab runs on every pact so the same defect surfaces early. The mapping describes what Pactlab is built to do; Pactlab played no part in this deal and this page makes no claim about how it would have ended."
+        title="The lessons, and how Pactlab protects future deals"
+        body="Each lesson from the record, beside the check Pactlab runs on every deal so the same defect surfaces early. The mapping describes what Pactlab is built to do; Pactlab played no part in this deal and this page makes no claim about how it would have ended."
         tone="mist"
       >
         <ol className="mt-8 flex flex-col gap-6">

@@ -197,10 +197,10 @@ export const content: Catalog['content'] = {
       name: 'Closing bilatéral',
       summary: 'Des conditions proposées, contre-proposées et convenues par les deux parties au même endroit, signées via votre propre DocuSign, avec la confirmation des fonds.',
     },
-    reports: { name: 'Rapports', summary: 'Une vue de direction sur tous les deals, et le dossier complet d’un pacte en PDF à transmettre.' },
+    reports: { name: 'Rapports', summary: 'Une vue de direction sur tous les deals, et le dossier complet d’un deal en PDF à transmettre.' },
     assistant: {
       name: 'Pactlab dans votre assistant IA',
-      summary: 'Interrogez Claude ou un autre assistant compatible MCP sur vos pactes, avec des réponses tirées de Pactlab et citées à partir des preuves.',
+      summary: 'Interrogez Claude ou un autre assistant compatible MCP sur vos deals, avec des réponses tirées de Pactlab et citées à partir des preuves.',
     },
   },
   pactCards: {

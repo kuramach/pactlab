@@ -199,11 +199,11 @@ export const content: Catalog['content'] = {
     },
     reports: {
       name: 'Berichte',
-      summary: 'Ein Überblick für die Geschäftsleitung über alle Deals und die vollständige Akte eines Pakts als PDF zum Weiterleiten.',
+      summary: 'Ein Überblick für die Geschäftsleitung über alle Deals und die vollständige Akte eines Deals als PDF zum Weiterleiten.',
     },
     assistant: {
       name: 'Pactlab in Ihrem KI-Assistenten',
-      summary: 'Fragen Sie Claude oder einen anderen MCP-fähigen Assistenten nach Ihren Pakten – mit Antworten aus Pactlab, belegt mit der Evidenz.',
+      summary: 'Fragen Sie Claude oder einen anderen MCP-fähigen Assistenten nach Ihren Deals – mit Antworten aus Pactlab, belegt mit der Evidenz.',
     },
   },
   pactCards: {

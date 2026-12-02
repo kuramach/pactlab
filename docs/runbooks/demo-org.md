@@ -78,7 +78,7 @@ scripts/ops-task.sh live  src/ops/demo-org.ts          # the owner runs this
 - `--reset` deletes only that organization's pacts, through the normal deletion service (audited, documents purged).
 - To remove it entirely, suspend the organization in the operator console.
 
-## Connector showcase (T-202)
+## Connector showcase (T-202, T-202b)
 
 "Pactlab Connector Showcase": a second demo organization (`created_via = 'DEMO'`, slug `pactlab-showcase`) where every shipped connector is connected and synced through its fixture adapter on synthetic data. Built by `apps/api/src/ops/demo-showcase.ts`.
 
@@ -86,11 +86,12 @@ scripts/ops-task.sh live  src/ops/demo-org.ts          # the owner runs this
 
 | Seat | Email | Role |
 |---|---|---|
-| Deal lead | kumar+showcase@pactlab.ai | Organization owner, deal lead on both pacts |
+| Deal lead | kumar+showcase@pactlab.ai | Organization owner, deal lead on every showcase pact |
 | Seller | kumar+showcase-seller@pactlab.ai | Target contributor (guest); connects the verified sources |
 | Analyst | kumar+showcase-analyst@pactlab.ai | Analyst |
 | Teaser-stage buyer | kumar+showcase-teaser@pactlab.ai | Viewer |
 | Clean team | kumar+showcase-cleanteam@pactlab.ai | Reviewer, an approved clean-team member on the clean pact |
+| Buyer after the LOI | kumar+showcase-loi@pactlab.ai | Viewer on the clean pact only: reads the customer names the seller released |
 
 Codes arrive in the kumar@pactlab.ai inbox. Notification email to demo organizations stays suppressed, as for the main demo.
 
@@ -101,12 +102,20 @@ Codes arrive in the kumar@pactlab.ai inbox. Notification email to demo organizat
   - **The buyer's sources:** the Stripe billing export (level 2), GitHub and Jira (`brightwave`), an MCP evidence server (Dependabot alerts), the data room on Google Drive (`brightwave-saas`), and an MCP `submit_evidence` record (level 2).
   - **The trust ladder on one figure:** the seller's typed FY revenue as a claim (level 1), the Stripe export (2), the QuickBooks pull (4), and level 5 once ledger, Stripe, bank and CRM agree (no forensic flag).
   - **Disclosure:** NDA recorded (pseudonymised detail); the clean-team seat approved by both sides.
+  - **Level 3:** the seller uploads the Northwind folder finished in Pactlab Rinse as its zip (`northwind-rinsed`: income statement, balance sheet and a customer agreement, rinsed; a hand-sourced debt schedule; the billing gap noted). Every file is matched to the manifest by SHA-256; the income statement states the same FY2025 revenue the QuickBooks pull holds, and the debt schedule becomes a hand-sourced claim. A seller cannot connect a fixture folder of their own, so the zip (injection path b) is the seller's route.
+  - **The letter of intent:** one base scenario, the value investor's pricing, terms proposed and accepted, both signatories named, the letter drafted, sent, signed and countersigned in Pactlab. Exclusivity runs, so the pact is at the LOI stage; the seller then releases the three largest customers by name. The LOI seat sees those three names and letters for the rest; every read that shows a name is audited.
 - **Northwind Analytics, cooked (synthetic):** the same claims, faked. QuickBooks `northwind-cooked`, the cooked bank feed, HubSpot `wren-cooked`, Xero `kestrel-cooked` (legal name "Osprey Holdings LLC", not the target), the cooked Stripe export and a OneDrive data room. Forensics raise one cited draft per flag (company age, posting lag, identity, Benford, round amounts, smooth series, duplicate numbers, Stripe and bank triangulation, CRM edits); nothing is accepted. A bank-balance confirmation is answered by the synthetic bank with USD 1,240,000.00 against 1,850,000.00 stated.
+- **Riverside Apartments (synthetic)** (T-202b), a multifamily pact; the seller is Briarwood Commons (synthetic).
+  - **Connected by the seller (level 4):** Buildium (`briarwood-planted`: rent roll, leases, tenant ledgers, deposits, books), the owner's QuickBooks books (`briarwood-books`) and the rent account through Plaid (`briarwood-rent`).
+  - **The buyer's sources:** the AppFolio export set (rent roll, twelve-month statement, delinquency; level 2), saved in Pactlab's standard multifamily templates because a recognised AppFolio layout waits on T-201c; RentCast market rents and the Google Maps photos and public record, all from their fixtures.
+  - **Drafts, each cited, nothing accepted:** the property added after leases that predate it, the backdated lease batch, occupied units with no payments, the pre-sale rent bump, the rent roll above the twelve-month statement (the bump again, seen in the books) and rent collected against the owner's books.
+  - **Disclosure:** NDA recorded. The buyer side sees "Unit A-12, Tenant 47"; names only once the seller releases them after a letter of intent (Riverside has none yet). The seller sees names; drafts name no tenant or unit number.
 
 ### Safety
 
 - **Fixture mode is enforced server-side** (`apps/api/src/connections/fixture-only.ts`, migration `20270217000000_demo_fixture_only`): a demo organization reads "live connectors off" whatever its flags, and creating or switching a connection to live, a live document source, or any live sign-in (QuickBooks, NetSuite, HubSpot, Salesforce, Plaid Link, Google Drive, OneDrive) answers 422 `DEMO_FIXTURE_ONLY`. This holds for the main demo and the shared pool too.
 - **No network call:** `demo-showcase.api.test.ts` replaces `fetch` with one that fails, builds the showcase, presses "Sync now" on every connection, and checks it was never called.
+- **No RentCast or Google Maps key is read for a demo organization** (T-202b): market rents, the public record and the photos use the fixture providers whenever the organization is a demo one, whatever keys the environment holds (`MarketRentsService`, `PropertyProfileService`, checked from the database through `isFixtureOnly`). An ordinary organization keeps its configured provider.
 - **No email:** the bank confirmation goes to `confirmations@bank.example` through a sender that keeps the message in memory and never delivers it; the synthetic bank answers with that link.
 - **Re-runnable:** pacts are matched by name; a re-run adds nothing; "Sync now" (Pull again) re-runs the fixture pull and adds nothing.
 
@@ -120,11 +129,9 @@ scripts/demo-org.sh stage showcase --reset   # rebuild the showcase
 
 ### Left out (not shipped, or no synthetic data yet): never faked
 
-- **Riverside Apartments** (Buildium, AppFolio exports, RentCast market rents and Google Maps on a multifamily pact): T-201, the property-management connectors, has not shipped. Add the pact once it merges.
-- **Signing (DocuSign or BoldSign):** needs agreed terms; the showcase pacts stop at diligence. The main demo organization shows signing.
-- **Pactlab Rinse seller folder (level 3):** the only rinsed synthetic folder is the Harbour Lane multifamily set; a rinsed Northwind set is not in the synthetic data yet.
-- **A buyer seat after the LOI:** needs a countersigned letter with running exclusivity; the showcase records the NDA only. The teaser seat sees the cooked pact at the teaser stage (no NDA).
+- **E-signature (DocuSign or BoldSign):** the showcase signs its letter of intent in Pactlab. The main demo organization shows e-signature.
 - **NetSuite** is shipped but not used: Xero carries the legal-name mismatch.
+- **A recognised AppFolio export layout:** T-201c has not shipped; Riverside's AppFolio export set is imported through the standard multifamily templates.
 
 ### The 5-minute walkthrough (sales demo)
 
@@ -135,7 +142,7 @@ Sign in as kumar+showcase@pactlab.ai.
 3. **1:45 — Claims, then back to the QuickBooks staged view.** The seller's typed FY revenue is a claim (level 1); the same year's revenue on the staged view is pulled (4) and triangulated (5); the Stripe export on Evidence is level 2. "The number is the same; what changed is how much you can rely on it." Press **Pull again**: nothing new, nothing duplicated.
 4. **2:30 — Northwind (cooked) → Findings.** Drafts, each cited: the company file created weeks ago claiming three years, revenue bulk-posted after year end, ledger revenue above bank deposits, a Xero entity whose legal name is someone else. "Pactlab drafts; a person decides."
 5. **3:30 — Cooked → Sources → Verified sources → Independent confirmations.** The bank answered directly, with a different balance, and it became a draft.
-6. **4:15 — Staged disclosure.** On the clean pact's staged view: customers by letter after the NDA, names only where the seller releases them; the clean-team seat reads what the seller marks for it.
+6. **4:15 — Staged disclosure.** On the clean pact the letter of intent is countersigned: the seller released three customers by name, the rest stay lettered (sign in as the LOI seat to see it). On Riverside Apartments → Sources → Verified sources → Buildium: "Unit A-12, Tenant 47" at the NDA stage, and the backdated leases, unpaid occupied units and pre-sale rent bump on Findings.
 7. **4:45 — Close.** "Every connector here is live in the product, through the same path; this organization just can't leave synthetic data."
 
 ## Shared demos (T-113, ADR 0028)

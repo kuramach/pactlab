@@ -1,0 +1,1760 @@
+{
+  "capturedWith": "apps/site/review (T-214)",
+  "viewports": {
+    "desktop": {
+      "width": 1440,
+      "height": 900
+    },
+    "phone": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  "pages": [
+    {
+      "path": "/case-studies/",
+      "locale": "en",
+      "files": [
+        "en/case-studies.desktop.jpg",
+        "en/case-studies.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Case studies: what deal outcomes teach · Pactlab",
+        "description": "Real deals told from the record, every fact cited, and how each lesson becomes a check that protects the next deal.",
+        "canonical": "https://pactlab.ai/case-studies/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "Organization"
+        ],
+        "h1": [
+          "What deal outcomes teach"
+        ],
+        "sections": [
+          "All case studies",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 151,
+        "ctas": [
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book",
+            "aboveFold": true
+          },
+          {
+            "text": "Case 1 · Blocked in courtWhy did the Kroger–Albertsons merger fail?Kroger / Albertsons (2022–2024): blocked by federal and state courts on the same day. The lesson: a remedy has to answer the overlap, and that can be tested before signing.",
+            "href": "/case-studies/kroger-albertsons/",
+            "aboveFold": true
+          },
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book",
+            "aboveFold": false
+          },
+          {
+            "text": "Try a sample deal",
+            "href": "/try/",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book"
+          },
+          {
+            "text": "Case 1 · Blocked in courtWhy did the Kroger–Albertsons merger fail?Kroger / Albertsons (2022–2024): blocked by federal and state courts on the same day. The lesson: a remedy has to answer the overlap, and that can be tested before signing.",
+            "href": "/case-studies/kroger-albertsons/"
+          },
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book"
+          },
+          {
+            "text": "Try a sample deal",
+            "href": "/try/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 8582,
+          "withoutAlt": 0
+        },
+        "lcp": 176,
+        "height": 1976,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Case studies: what deal outcomes teach · Pactlab",
+        "description": "Real deals told from the record, every fact cited, and how each lesson becomes a check that protects the next deal.",
+        "canonical": "https://pactlab.ai/case-studies/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "Organization"
+        ],
+        "h1": [
+          "What deal outcomes teach"
+        ],
+        "sections": [
+          "All case studies",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 151,
+        "ctas": [
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book",
+            "aboveFold": true
+          },
+          {
+            "text": "Case 1 · Blocked in courtWhy did the Kroger–Albertsons merger fail?Kroger / Albertsons (2022–2024): blocked by federal and state courts on the same day. The lesson: a remedy has to answer the overlap, and that can be tested before signing.",
+            "href": "/case-studies/kroger-albertsons/",
+            "aboveFold": false
+          },
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book",
+            "aboveFold": false
+          },
+          {
+            "text": "Try a sample deal",
+            "href": "/try/",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book"
+          },
+          {
+            "text": "Case 1 · Blocked in courtWhy did the Kroger–Albertsons merger fail?Kroger / Albertsons (2022–2024): blocked by federal and state courts on the same day. The lesson: a remedy has to answer the overlap, and that can be tested before signing.",
+            "href": "/case-studies/kroger-albertsons/"
+          },
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book"
+          },
+          {
+            "text": "Try a sample deal",
+            "href": "/try/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 8582,
+          "withoutAlt": 0
+        },
+        "lcp": 40,
+        "height": 3414,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/de/case-studies/",
+      "locale": "de",
+      "files": [
+        "de/case-studies.desktop.jpg",
+        "de/case-studies.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Fallstudien: was Deal-Ergebnisse lehren · Pactlab",
+        "description": "Reale Deals, aus den Akten erzählt und jede Tatsache belegt, und wie jede Lehre zu einer Prüfung wird, die den nächsten Deal schützt.",
+        "canonical": "https://pactlab.ai/de/case-studies/",
+        "robots": "noindex, nofollow",
+        "lang": "de",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "Organization"
+        ],
+        "h1": [
+          "Was die Ergebnisse von Deals lehren"
+        ],
+        "sections": [
+          "Alle Fallstudien",
+          "Pilotprojekte an laufenden Deals, in jeder unserer Branchen"
+        ],
+        "words": 155,
+        "ctas": [
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book",
+            "aboveFold": true
+          },
+          {
+            "text": "Fall 1 · Vor Gericht gestopptWarum ist die Fusion von Kroger und Albertsons gescheitert?Kroger / Albertsons (2022–2024): am selben Tag von Bundes- und Landesgerichten gestoppt. Die Lehre: Eine Abhilfe muss die Überschneidung beantworten, und das lässt sich vor der Unterzeichnung prüfen.",
+            "href": "/case-studies/kroger-albertsons/",
+            "aboveFold": false
+          },
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book",
+            "aboveFold": false
+          },
+          {
+            "text": "Beispiel-Deal ausprobieren",
+            "href": "/try/",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Startseite",
+            "href": "/de/"
+          },
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book"
+          },
+          {
+            "text": "Fall 1 · Vor Gericht gestopptWarum ist die Fusion von Kroger und Albertsons gescheitert?Kroger / Albertsons (2022–2024): am selben Tag von Bundes- und Landesgerichten gestoppt. Die Lehre: Eine Abhilfe muss die Überschneidung beantworten, und das lässt sich vor der Unterzeichnung prüfen.",
+            "href": "/case-studies/kroger-albertsons/"
+          },
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book"
+          },
+          {
+            "text": "Beispiel-Deal ausprobieren",
+            "href": "/try/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 8582,
+          "withoutAlt": 0
+        },
+        "lcp": 28,
+        "height": 2198,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Fallstudien: was Deal-Ergebnisse lehren · Pactlab",
+        "description": "Reale Deals, aus den Akten erzählt und jede Tatsache belegt, und wie jede Lehre zu einer Prüfung wird, die den nächsten Deal schützt.",
+        "canonical": "https://pactlab.ai/de/case-studies/",
+        "robots": "noindex, nofollow",
+        "lang": "de",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "Organization"
+        ],
+        "h1": [
+          "Was die Ergebnisse von Deals lehren"
+        ],
+        "sections": [
+          "Alle Fallstudien",
+          "Pilotprojekte an laufenden Deals, in jeder unserer Branchen"
+        ],
+        "words": 155,
+        "ctas": [
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book",
+            "aboveFold": true
+          },
+          {
+            "text": "Fall 1 · Vor Gericht gestopptWarum ist die Fusion von Kroger und Albertsons gescheitert?Kroger / Albertsons (2022–2024): am selben Tag von Bundes- und Landesgerichten gestoppt. Die Lehre: Eine Abhilfe muss die Überschneidung beantworten, und das lässt sich vor der Unterzeichnung prüfen.",
+            "href": "/case-studies/kroger-albertsons/",
+            "aboveFold": false
+          },
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book",
+            "aboveFold": false
+          },
+          {
+            "text": "Beispiel-Deal ausprobieren",
+            "href": "/try/",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Startseite",
+            "href": "/de/"
+          },
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book"
+          },
+          {
+            "text": "Fall 1 · Vor Gericht gestopptWarum ist die Fusion von Kroger und Albertsons gescheitert?Kroger / Albertsons (2022–2024): am selben Tag von Bundes- und Landesgerichten gestoppt. Die Lehre: Eine Abhilfe muss die Überschneidung beantworten, und das lässt sich vor der Unterzeichnung prüfen.",
+            "href": "/case-studies/kroger-albertsons/"
+          },
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book"
+          },
+          {
+            "text": "Beispiel-Deal ausprobieren",
+            "href": "/try/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 8582,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 3765,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/de/connectors/",
+      "locale": "de",
+      "files": [
+        "de/connectors.desktop.jpg",
+        "de/connectors.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Konnektoren: Nachweise aus führenden Systemen · Pactlab",
+        "description": "Alle Systeme, aus denen Pactlab Nachweise liest: Buchhaltung, Bank, CRM, Property Management, Code, Datenräume, Signatur, Marktdaten und KI-Tools.",
+        "canonical": "https://pactlab.ai/de/connectors/",
+        "robots": "noindex, nofollow",
+        "lang": "de",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "ItemList",
+          "Organization"
+        ],
+        "h1": [
+          "Nachweise aus dem führenden System, nicht aus einer für den Verkauf erstellten Tabelle."
+        ],
+        "sections": [
+          "Was Konnektoren sind",
+          "Warum es für den Verkäufer zählt",
+          "Warum es für den Käufer zählt",
+          "So läuft es ab",
+          "Alle Konnektoren",
+          "Pilotprojekte an laufenden Deals, in jeder unserer Branchen"
+        ],
+        "words": 958,
+        "ctas": [
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book",
+            "aboveFold": true
+          },
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book",
+            "aboveFold": false
+          },
+          {
+            "text": "Beispiel-Deal ausprobieren",
+            "href": "/try/",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book"
+          },
+          {
+            "text": "Pactlab Rinse laden →",
+            "href": "/de/rinse/"
+          },
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book"
+          },
+          {
+            "text": "Beispiel-Deal ausprobieren",
+            "href": "/try/"
+          }
+        ],
+        "images": {
+          "count": 19,
+          "bytes": 36615,
+          "withoutAlt": 0
+        },
+        "lcp": 40,
+        "height": 7148,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Konnektoren: Nachweise aus führenden Systemen · Pactlab",
+        "description": "Alle Systeme, aus denen Pactlab Nachweise liest: Buchhaltung, Bank, CRM, Property Management, Code, Datenräume, Signatur, Marktdaten und KI-Tools.",
+        "canonical": "https://pactlab.ai/de/connectors/",
+        "robots": "noindex, nofollow",
+        "lang": "de",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "ItemList",
+          "Organization"
+        ],
+        "h1": [
+          "Nachweise aus dem führenden System, nicht aus einer für den Verkauf erstellten Tabelle."
+        ],
+        "sections": [
+          "Was Konnektoren sind",
+          "Warum es für den Verkäufer zählt",
+          "Warum es für den Käufer zählt",
+          "So läuft es ab",
+          "Alle Konnektoren",
+          "Pilotprojekte an laufenden Deals, in jeder unserer Branchen"
+        ],
+        "words": 958,
+        "ctas": [
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book",
+            "aboveFold": true
+          },
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book",
+            "aboveFold": false
+          },
+          {
+            "text": "Beispiel-Deal ausprobieren",
+            "href": "/try/",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book"
+          },
+          {
+            "text": "Pactlab Rinse laden →",
+            "href": "/de/rinse/"
+          },
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book"
+          },
+          {
+            "text": "Beispiel-Deal ausprobieren",
+            "href": "/try/"
+          }
+        ],
+        "images": {
+          "count": 19,
+          "bytes": 36615,
+          "withoutAlt": 0
+        },
+        "lcp": 28,
+        "height": 12603,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/de/faq/acquirers/",
+      "locale": "de",
+      "files": [
+        "de/faq--acquirers.desktop.jpg",
+        "de/faq--acquirers.phone.jpg"
+      ],
+      "desktop": {
+        "title": "KI-Due-Diligence für Käufer: FAQ · Pactlab",
+        "description": "Wie KI-gestützte Due Diligence bei einer Software- oder SaaS-Übernahme funktioniert, was Pactlab prüft und wo weiterhin ein Mensch entscheidet.",
+        "canonical": "https://pactlab.ai/de/faq/acquirers/",
+        "robots": "noindex, nofollow",
+        "lang": "de",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "FAQPage",
+          "BreadcrumbList",
+          "Organization"
+        ],
+        "h1": [
+          "KI-gestützte Due Diligence für Käufer: Fragen und Antworten"
+        ],
+        "sections": [
+          "Fragen und Antworten",
+          "Weiterlesen",
+          "Pilotprojekte an laufenden Deals, in jeder unserer Branchen"
+        ],
+        "words": 451,
+        "ctas": [
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book",
+            "aboveFold": true
+          },
+          {
+            "text": "Pactlab für Private-Equity-Firmen (Englisch)→",
+            "href": "/for/pe-firms/",
+            "aboveFold": false
+          },
+          {
+            "text": "Pactlab für Corporate-Development-Teams (Englisch)→",
+            "href": "/for/corp-dev/",
+            "aboveFold": false
+          },
+          {
+            "text": "Leitfaden: Due Diligence bei einer SaaS-Übernahme→",
+            "href": "/de/guides/saas-acquisition-due-diligence/",
+            "aboveFold": false
+          },
+          {
+            "text": "Leitfaden: technische Due Diligence mit KI→",
+            "href": "/de/guides/technical-due-diligence-with-ai/",
+            "aboveFold": false
+          },
+          {
+            "text": "Die Produktmodule (Englisch)→",
+            "href": "/de/product/",
+            "aboveFold": false
+          },
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book",
+            "aboveFold": false
+          },
+          {
+            "text": "Beispiel-Deal ausprobieren",
+            "href": "/try/",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Startseite",
+            "href": "/de/"
+          },
+          {
+            "text": "Fragen und Antworten",
+            "href": "/de/faq/"
+          },
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book"
+          },
+          {
+            "text": "Pactlab für Private-Equity-Firmen (Englisch)→",
+            "href": "/for/pe-firms/"
+          },
+          {
+            "text": "Pactlab für Corporate-Development-Teams (Englisch)→",
+            "href": "/for/corp-dev/"
+          },
+          {
+            "text": "Leitfaden: Due Diligence bei einer SaaS-Übernahme→",
+            "href": "/de/guides/saas-acquisition-due-diligence/"
+          },
+          {
+            "text": "Leitfaden: technische Due Diligence mit KI→",
+            "href": "/de/guides/technical-due-diligence-with-ai/"
+          },
+          {
+            "text": "Die Produktmodule (Englisch)→",
+            "href": "/de/product/"
+          },
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book"
+          },
+          {
+            "text": "Beispiel-Deal ausprobieren",
+            "href": "/try/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 8582,
+          "withoutAlt": 0
+        },
+        "lcp": 32,
+        "height": 3477,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "KI-Due-Diligence für Käufer: FAQ · Pactlab",
+        "description": "Wie KI-gestützte Due Diligence bei einer Software- oder SaaS-Übernahme funktioniert, was Pactlab prüft und wo weiterhin ein Mensch entscheidet.",
+        "canonical": "https://pactlab.ai/de/faq/acquirers/",
+        "robots": "noindex, nofollow",
+        "lang": "de",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "FAQPage",
+          "BreadcrumbList",
+          "Organization"
+        ],
+        "h1": [
+          "KI-gestützte Due Diligence für Käufer: Fragen und Antworten"
+        ],
+        "sections": [
+          "Fragen und Antworten",
+          "Weiterlesen",
+          "Pilotprojekte an laufenden Deals, in jeder unserer Branchen"
+        ],
+        "words": 451,
+        "ctas": [
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book",
+            "aboveFold": true
+          },
+          {
+            "text": "Pactlab für Private-Equity-Firmen (Englisch)→",
+            "href": "/for/pe-firms/",
+            "aboveFold": false
+          },
+          {
+            "text": "Pactlab für Corporate-Development-Teams (Englisch)→",
+            "href": "/for/corp-dev/",
+            "aboveFold": false
+          },
+          {
+            "text": "Leitfaden: Due Diligence bei einer SaaS-Übernahme→",
+            "href": "/de/guides/saas-acquisition-due-diligence/",
+            "aboveFold": false
+          },
+          {
+            "text": "Leitfaden: technische Due Diligence mit KI→",
+            "href": "/de/guides/technical-due-diligence-with-ai/",
+            "aboveFold": false
+          },
+          {
+            "text": "Die Produktmodule (Englisch)→",
+            "href": "/de/product/",
+            "aboveFold": false
+          },
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book",
+            "aboveFold": false
+          },
+          {
+            "text": "Beispiel-Deal ausprobieren",
+            "href": "/try/",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Startseite",
+            "href": "/de/"
+          },
+          {
+            "text": "Fragen und Antworten",
+            "href": "/de/faq/"
+          },
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book"
+          },
+          {
+            "text": "Pactlab für Private-Equity-Firmen (Englisch)→",
+            "href": "/for/pe-firms/"
+          },
+          {
+            "text": "Pactlab für Corporate-Development-Teams (Englisch)→",
+            "href": "/for/corp-dev/"
+          },
+          {
+            "text": "Leitfaden: Due Diligence bei einer SaaS-Übernahme→",
+            "href": "/de/guides/saas-acquisition-due-diligence/"
+          },
+          {
+            "text": "Leitfaden: technische Due Diligence mit KI→",
+            "href": "/de/guides/technical-due-diligence-with-ai/"
+          },
+          {
+            "text": "Die Produktmodule (Englisch)→",
+            "href": "/de/product/"
+          },
+          {
+            "text": "Demo buchen",
+            "href": "/de/demo/#book"
+          },
+          {
+            "text": "Beispiel-Deal ausprobieren",
+            "href": "/try/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 8582,
+          "withoutAlt": 0
+        },
+        "lcp": 24,
+        "height": 6283,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/faq/acquirers/",
+      "locale": "en",
+      "files": [
+        "en/faq--acquirers.desktop.jpg",
+        "en/faq--acquirers.phone.jpg"
+      ],
+      "desktop": {
+        "title": "AI due diligence for acquirers: FAQ · Pactlab",
+        "description": "How AI-assisted diligence works on a software or SaaS acquisition, what Pactlab checks, and where a person still decides.",
+        "canonical": "https://pactlab.ai/faq/acquirers/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "FAQPage",
+          "BreadcrumbList",
+          "Organization"
+        ],
+        "h1": [
+          "AI due diligence for acquirers: questions and answers"
+        ],
+        "sections": [
+          "Questions and answers",
+          "Read next",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 486,
+        "ctas": [
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book",
+            "aboveFold": true
+          },
+          {
+            "text": "Pactlab for private equity firms→",
+            "href": "/for/pe-firms/",
+            "aboveFold": false
+          },
+          {
+            "text": "Pactlab for corporate development teams→",
+            "href": "/for/corp-dev/",
+            "aboveFold": false
+          },
+          {
+            "text": "Guide: how to run due diligence on a SaaS acquisition→",
+            "href": "/guides/saas-acquisition-due-diligence/",
+            "aboveFold": false
+          },
+          {
+            "text": "Guide: technical due diligence with AI→",
+            "href": "/guides/technical-due-diligence-with-ai/",
+            "aboveFold": false
+          },
+          {
+            "text": "The product modules→",
+            "href": "/product/",
+            "aboveFold": false
+          },
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book",
+            "aboveFold": false
+          },
+          {
+            "text": "Try a sample deal",
+            "href": "/try/",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Questions and answers",
+            "href": "/faq/"
+          },
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book"
+          },
+          {
+            "text": "Pactlab for private equity firms→",
+            "href": "/for/pe-firms/"
+          },
+          {
+            "text": "Pactlab for corporate development teams→",
+            "href": "/for/corp-dev/"
+          },
+          {
+            "text": "Guide: how to run due diligence on a SaaS acquisition→",
+            "href": "/guides/saas-acquisition-due-diligence/"
+          },
+          {
+            "text": "Guide: technical due diligence with AI→",
+            "href": "/guides/technical-due-diligence-with-ai/"
+          },
+          {
+            "text": "The product modules→",
+            "href": "/product/"
+          },
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book"
+          },
+          {
+            "text": "Try a sample deal",
+            "href": "/try/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 8582,
+          "withoutAlt": 0
+        },
+        "lcp": 28,
+        "height": 3233,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "AI due diligence for acquirers: FAQ · Pactlab",
+        "description": "How AI-assisted diligence works on a software or SaaS acquisition, what Pactlab checks, and where a person still decides.",
+        "canonical": "https://pactlab.ai/faq/acquirers/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "FAQPage",
+          "BreadcrumbList",
+          "Organization"
+        ],
+        "h1": [
+          "AI due diligence for acquirers: questions and answers"
+        ],
+        "sections": [
+          "Questions and answers",
+          "Read next",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 486,
+        "ctas": [
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book",
+            "aboveFold": true
+          },
+          {
+            "text": "Pactlab for private equity firms→",
+            "href": "/for/pe-firms/",
+            "aboveFold": false
+          },
+          {
+            "text": "Pactlab for corporate development teams→",
+            "href": "/for/corp-dev/",
+            "aboveFold": false
+          },
+          {
+            "text": "Guide: how to run due diligence on a SaaS acquisition→",
+            "href": "/guides/saas-acquisition-due-diligence/",
+            "aboveFold": false
+          },
+          {
+            "text": "Guide: technical due diligence with AI→",
+            "href": "/guides/technical-due-diligence-with-ai/",
+            "aboveFold": false
+          },
+          {
+            "text": "The product modules→",
+            "href": "/product/",
+            "aboveFold": false
+          },
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book",
+            "aboveFold": false
+          },
+          {
+            "text": "Try a sample deal",
+            "href": "/try/",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Questions and answers",
+            "href": "/faq/"
+          },
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book"
+          },
+          {
+            "text": "Pactlab for private equity firms→",
+            "href": "/for/pe-firms/"
+          },
+          {
+            "text": "Pactlab for corporate development teams→",
+            "href": "/for/corp-dev/"
+          },
+          {
+            "text": "Guide: how to run due diligence on a SaaS acquisition→",
+            "href": "/guides/saas-acquisition-due-diligence/"
+          },
+          {
+            "text": "Guide: technical due diligence with AI→",
+            "href": "/guides/technical-due-diligence-with-ai/"
+          },
+          {
+            "text": "The product modules→",
+            "href": "/product/"
+          },
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book"
+          },
+          {
+            "text": "Try a sample deal",
+            "href": "/try/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 8582,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 5672,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/faq/founders/",
+      "locale": "en",
+      "files": [
+        "en/faq--founders.desktop.jpg",
+        "en/faq--founders.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Preparing for investor diligence: FAQ · Pactlab",
+        "description": "How a founder prepares for VC due diligence, what investors check in a seed round, and how Pactlab’s Venture Raise helps you see it first.",
+        "canonical": "https://pactlab.ai/faq/founders/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "FAQPage",
+          "BreadcrumbList",
+          "Organization"
+        ],
+        "h1": [
+          "Preparing for investor diligence: questions founders ask"
+        ],
+        "sections": [
+          "Questions and answers",
+          "Read next",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 375,
+        "ctas": [
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book",
+            "aboveFold": true
+          },
+          {
+            "text": "Pactlab for founders→",
+            "href": "/for/founders/",
+            "aboveFold": false
+          },
+          {
+            "text": "Guide: how to prepare for VC due diligence→",
+            "href": "/guides/prepare-for-vc-due-diligence/",
+            "aboveFold": false
+          },
+          {
+            "text": "Venture Raise→",
+            "href": "/industries/venture-raise/",
+            "aboveFold": false
+          },
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book",
+            "aboveFold": false
+          },
+          {
+            "text": "Try a sample deal",
+            "href": "/try/",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Questions and answers",
+            "href": "/faq/"
+          },
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book"
+          },
+          {
+            "text": "Pactlab for founders→",
+            "href": "/for/founders/"
+          },
+          {
+            "text": "Guide: how to prepare for VC due diligence→",
+            "href": "/guides/prepare-for-vc-due-diligence/"
+          },
+          {
+            "text": "Venture Raise→",
+            "href": "/industries/venture-raise/"
+          },
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book"
+          },
+          {
+            "text": "Try a sample deal",
+            "href": "/try/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 8582,
+          "withoutAlt": 0
+        },
+        "lcp": 32,
+        "height": 2845,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Preparing for investor diligence: FAQ · Pactlab",
+        "description": "How a founder prepares for VC due diligence, what investors check in a seed round, and how Pactlab’s Venture Raise helps you see it first.",
+        "canonical": "https://pactlab.ai/faq/founders/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "FAQPage",
+          "BreadcrumbList",
+          "Organization"
+        ],
+        "h1": [
+          "Preparing for investor diligence: questions founders ask"
+        ],
+        "sections": [
+          "Questions and answers",
+          "Read next",
+          "Pilots on live deals, in every industry we cover"
+        ],
+        "words": 375,
+        "ctas": [
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book",
+            "aboveFold": true
+          },
+          {
+            "text": "Pactlab for founders→",
+            "href": "/for/founders/",
+            "aboveFold": false
+          },
+          {
+            "text": "Guide: how to prepare for VC due diligence→",
+            "href": "/guides/prepare-for-vc-due-diligence/",
+            "aboveFold": false
+          },
+          {
+            "text": "Venture Raise→",
+            "href": "/industries/venture-raise/",
+            "aboveFold": false
+          },
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book",
+            "aboveFold": false
+          },
+          {
+            "text": "Try a sample deal",
+            "href": "/try/",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "/"
+          },
+          {
+            "text": "Questions and answers",
+            "href": "/faq/"
+          },
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book"
+          },
+          {
+            "text": "Pactlab for founders→",
+            "href": "/for/founders/"
+          },
+          {
+            "text": "Guide: how to prepare for VC due diligence→",
+            "href": "/guides/prepare-for-vc-due-diligence/"
+          },
+          {
+            "text": "Venture Raise→",
+            "href": "/industries/venture-raise/"
+          },
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book"
+          },
+          {
+            "text": "Try a sample deal",
+            "href": "/try/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 8582,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 4878,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/ja/case-studies/",
+      "locale": "ja",
+      "files": [
+        "ja/case-studies.desktop.jpg",
+        "ja/case-studies.phone.jpg"
+      ],
+      "desktop": {
+        "title": "ケーススタディ：ディールの結末が教えること · Pactlab",
+        "description": "良い結末と悪い結末から Pactlab が学ぶこと。すべての事実に出典を付けて記録から語る実際のディールと、その教訓が将来のディールを守るチェックになるまで。",
+        "canonical": "https://pactlab.ai/ja/case-studies/",
+        "robots": "noindex, nofollow",
+        "lang": "ja",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "Organization"
+        ],
+        "h1": [
+          "ディールの結末が教えること"
+        ],
+        "sections": [
+          "すべてのケーススタディ",
+          "対象のすべての業界で、進行中のディールのパイロット"
+        ],
+        "words": 250,
+        "ctas": [
+          {
+            "text": "デモを予約",
+            "href": "/ja/demo/#book",
+            "aboveFold": true
+          },
+          {
+            "text": "ケース 1・裁判所が差し止めクローガーとアルバートソンズの合併はなぜ失敗したのか？クローガー／アルバートソンズ（2022〜2024 年）：同じ日に連邦裁判所と州裁判所が差し止め。教訓：是正措置は重複に応えなければならず、それは署名前に検証できる。",
+            "href": "/case-studies/kroger-albertsons/",
+            "aboveFold": true
+          },
+          {
+            "text": "デモを予約",
+            "href": "/ja/demo/#book",
+            "aboveFold": false
+          },
+          {
+            "text": "サンプル・ディールを試す",
+            "href": "/try/",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "ホーム",
+            "href": "/ja/"
+          },
+          {
+            "text": "デモを予約",
+            "href": "/ja/demo/#book"
+          },
+          {
+            "text": "ケース 1・裁判所が差し止めクローガーとアルバートソンズの合併はなぜ失敗したのか？クローガー／アルバートソンズ（2022〜2024 年）：同じ日に連邦裁判所と州裁判所が差し止め。教訓：是正措置は重複に応えなければならず、それは署名前に検証できる。",
+            "href": "/case-studies/kroger-albertsons/"
+          },
+          {
+            "text": "デモを予約",
+            "href": "/ja/demo/#book"
+          },
+          {
+            "text": "サンプル・ディールを試す",
+            "href": "/try/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 8582,
+          "withoutAlt": 0
+        },
+        "lcp": 64,
+        "height": 2078,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "ケーススタディ：ディールの結末が教えること · Pactlab",
+        "description": "良い結末と悪い結末から Pactlab が学ぶこと。すべての事実に出典を付けて記録から語る実際のディールと、その教訓が将来のディールを守るチェックになるまで。",
+        "canonical": "https://pactlab.ai/ja/case-studies/",
+        "robots": "noindex, nofollow",
+        "lang": "ja",
+        "hreflang": [
+          "en",
+          "de",
+          "fr",
+          "ja",
+          "x-default"
+        ],
+        "structuredData": [
+          "BreadcrumbList",
+          "Organization"
+        ],
+        "h1": [
+          "ディールの結末が教えること"
+        ],
+        "sections": [
+          "すべてのケーススタディ",
+          "対象のすべての業界で、進行中のディールのパイロット"
+        ],
+        "words": 250,
+        "ctas": [
+          {
+            "text": "デモを予約",
+            "href": "/ja/demo/#book",
+            "aboveFold": true
+          },
+          {
+            "text": "ケース 1・裁判所が差し止めクローガーとアルバートソンズの合併はなぜ失敗したのか？クローガー／アルバートソンズ（2022〜2024 年）：同じ日に連邦裁判所と州裁判所が差し止め。教訓：是正措置は重複に応えなければならず、それは署名前に検証できる。",
+            "href": "/case-studies/kroger-albertsons/",
+            "aboveFold": false
+          },
+          {
+            "text": "デモを予約",
+            "href": "/ja/demo/#book",
+            "aboveFold": false
+          },
+          {
+            "text": "サンプル・ディールを試す",
+            "href": "/try/",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "ホーム",
+            "href": "/ja/"
+          },
+          {
+            "text": "デモを予約",
+            "href": "/ja/demo/#book"
+          },
+          {
+            "text": "ケース 1・裁判所が差し止めクローガーとアルバートソンズの合併はなぜ失敗したのか？クローガー／アルバートソンズ（2022〜2024 年）：同じ日に連邦裁判所と州裁判所が差し止め。教訓：是正措置は重複に応えなければならず、それは署名前に検証できる。",
+            "href": "/case-studies/kroger-albertsons/"
+          },
+          {
+            "text": "デモを予約",
+            "href": "/ja/demo/#book"
+          },
+          {
+            "text": "サンプル・ディールを試す",
+            "href": "/try/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 8582,
+          "withoutAlt": 0
+        },
+        "lcp": 20,
+        "height": 3727,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    },
+    {
+      "path": "/try/",
+      "locale": "en",
+      "files": [
+        "en/try.desktop.jpg",
+        "en/try.phone.jpg"
+      ],
+      "desktop": {
+        "title": "Try it with synthetic data · Pactlab",
+        "description": "Pick a deal, download its synthetic data room and extracts, and follow the steps: Pactlab finds the planted problems and prices them, end to end.",
+        "canonical": "https://pactlab.ai/try/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [],
+        "structuredData": [
+          "Organization"
+        ],
+        "h1": [
+          "Run a deal on synthetic data"
+        ],
+        "sections": [
+          "Pick a deal"
+        ],
+        "words": 304,
+        "ctas": [
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book",
+            "aboveFold": true
+          },
+          {
+            "text": "Software and SaaSA data room and 1 extract, step by step.Walk me through it",
+            "href": "/try/software-saas/",
+            "aboveFold": true
+          },
+          {
+            "text": "FintechA data room and 5 extracts, step by step.Walk me through it",
+            "href": "/try/fintech/",
+            "aboveFold": true
+          },
+          {
+            "text": "Healthcare services and healthtechA data room and 7 extracts, step by step.Walk me through it",
+            "href": "/try/healthcare/",
+            "aboveFold": true
+          },
+          {
+            "text": "Telecom and mediaA data room and 6 extracts, step by step.Walk me through it",
+            "href": "/try/telecom-media/",
+            "aboveFold": false
+          },
+          {
+            "text": "IT and professional servicesA data room and 5 extracts, step by step.Walk me through it",
+            "href": "/try/professional-services/",
+            "aboveFold": false
+          },
+          {
+            "text": "Pharma and biotechA data room and 6 extracts, step by step.Walk me through it",
+            "href": "/try/pharma-biotech/",
+            "aboveFold": false
+          },
+          {
+            "text": "E-commerce and DTCA data room and 5 extracts, step by step.Walk me through it",
+            "href": "/try/ecommerce-dtc/",
+            "aboveFold": false
+          },
+          {
+            "text": "MultifamilyA data room and 7 extracts, step by step.Walk me through it",
+            "href": "/try/multifamily/",
+            "aboveFold": false
+          },
+          {
+            "text": "Commercial propertyA data room and 5 extracts, step by step.Walk me through it",
+            "href": "/try/commercial-property/",
+            "aboveFold": false
+          },
+          {
+            "text": "Hotels and hospitalityA data room and 6 extracts, step by step.Walk me through it",
+            "href": "/try/hotels/",
+            "aboveFold": false
+          },
+          {
+            "text": "Small clinicsA data room and 10 extracts, step by step.Walk me through it",
+            "href": "/try/small-clinics/",
+            "aboveFold": false
+          },
+          {
+            "text": "HospitalsA data room and 8 extracts, step by step.Walk me through it",
+            "href": "/try/hospitals/",
+            "aboveFold": false
+          },
+          {
+            "text": "Venture RaiseA data room and 3 extracts, step by step.Walk me through it",
+            "href": "/try/venture-raise/",
+            "aboveFold": false
+          },
+          {
+            "text": "Music rightsA data room and 5 extracts, step by step.Walk me through it",
+            "href": "/try/music-rights/",
+            "aboveFold": false
+          },
+          {
+            "text": "Energy generation & rightsA data room and 6 extracts, step by step.Walk me through it",
+            "href": "/try/energy-generation/",
+            "aboveFold": false
+          },
+          {
+            "text": "Startup equity SPVA data room and 3 extracts, step by step.Walk me through it",
+            "href": "/try/startup-spv/",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book"
+          },
+          {
+            "text": "Software and SaaSA data room and 1 extract, step by step.Walk me through it",
+            "href": "/try/software-saas/"
+          },
+          {
+            "text": "FintechA data room and 5 extracts, step by step.Walk me through it",
+            "href": "/try/fintech/"
+          },
+          {
+            "text": "Healthcare services and healthtechA data room and 7 extracts, step by step.Walk me through it",
+            "href": "/try/healthcare/"
+          },
+          {
+            "text": "Telecom and mediaA data room and 6 extracts, step by step.Walk me through it",
+            "href": "/try/telecom-media/"
+          },
+          {
+            "text": "IT and professional servicesA data room and 5 extracts, step by step.Walk me through it",
+            "href": "/try/professional-services/"
+          },
+          {
+            "text": "Pharma and biotechA data room and 6 extracts, step by step.Walk me through it",
+            "href": "/try/pharma-biotech/"
+          },
+          {
+            "text": "E-commerce and DTCA data room and 5 extracts, step by step.Walk me through it",
+            "href": "/try/ecommerce-dtc/"
+          },
+          {
+            "text": "MultifamilyA data room and 7 extracts, step by step.Walk me through it",
+            "href": "/try/multifamily/"
+          },
+          {
+            "text": "Commercial propertyA data room and 5 extracts, step by step.Walk me through it",
+            "href": "/try/commercial-property/"
+          },
+          {
+            "text": "Hotels and hospitalityA data room and 6 extracts, step by step.Walk me through it",
+            "href": "/try/hotels/"
+          },
+          {
+            "text": "Small clinicsA data room and 10 extracts, step by step.Walk me through it",
+            "href": "/try/small-clinics/"
+          },
+          {
+            "text": "HospitalsA data room and 8 extracts, step by step.Walk me through it",
+            "href": "/try/hospitals/"
+          },
+          {
+            "text": "Venture RaiseA data room and 3 extracts, step by step.Walk me through it",
+            "href": "/try/venture-raise/"
+          },
+          {
+            "text": "Music rightsA data room and 5 extracts, step by step.Walk me through it",
+            "href": "/try/music-rights/"
+          },
+          {
+            "text": "Energy generation & rightsA data room and 6 extracts, step by step.Walk me through it",
+            "href": "/try/energy-generation/"
+          },
+          {
+            "text": "Startup equity SPVA data room and 3 extracts, step by step.Walk me through it",
+            "href": "/try/startup-spv/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 8582,
+          "withoutAlt": 0
+        },
+        "lcp": 28,
+        "height": 2450,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      },
+      "phone": {
+        "title": "Try it with synthetic data · Pactlab",
+        "description": "Pick a deal, download its synthetic data room and extracts, and follow the steps: Pactlab finds the planted problems and prices them, end to end.",
+        "canonical": "https://pactlab.ai/try/",
+        "robots": "noindex, nofollow",
+        "lang": "en",
+        "hreflang": [],
+        "structuredData": [
+          "Organization"
+        ],
+        "h1": [
+          "Run a deal on synthetic data"
+        ],
+        "sections": [
+          "Pick a deal"
+        ],
+        "words": 304,
+        "ctas": [
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book",
+            "aboveFold": true
+          },
+          {
+            "text": "Software and SaaSA data room and 1 extract, step by step.Walk me through it",
+            "href": "/try/software-saas/",
+            "aboveFold": true
+          },
+          {
+            "text": "FintechA data room and 5 extracts, step by step.Walk me through it",
+            "href": "/try/fintech/",
+            "aboveFold": false
+          },
+          {
+            "text": "Healthcare services and healthtechA data room and 7 extracts, step by step.Walk me through it",
+            "href": "/try/healthcare/",
+            "aboveFold": false
+          },
+          {
+            "text": "Telecom and mediaA data room and 6 extracts, step by step.Walk me through it",
+            "href": "/try/telecom-media/",
+            "aboveFold": false
+          },
+          {
+            "text": "IT and professional servicesA data room and 5 extracts, step by step.Walk me through it",
+            "href": "/try/professional-services/",
+            "aboveFold": false
+          },
+          {
+            "text": "Pharma and biotechA data room and 6 extracts, step by step.Walk me through it",
+            "href": "/try/pharma-biotech/",
+            "aboveFold": false
+          },
+          {
+            "text": "E-commerce and DTCA data room and 5 extracts, step by step.Walk me through it",
+            "href": "/try/ecommerce-dtc/",
+            "aboveFold": false
+          },
+          {
+            "text": "MultifamilyA data room and 7 extracts, step by step.Walk me through it",
+            "href": "/try/multifamily/",
+            "aboveFold": false
+          },
+          {
+            "text": "Commercial propertyA data room and 5 extracts, step by step.Walk me through it",
+            "href": "/try/commercial-property/",
+            "aboveFold": false
+          },
+          {
+            "text": "Hotels and hospitalityA data room and 6 extracts, step by step.Walk me through it",
+            "href": "/try/hotels/",
+            "aboveFold": false
+          },
+          {
+            "text": "Small clinicsA data room and 10 extracts, step by step.Walk me through it",
+            "href": "/try/small-clinics/",
+            "aboveFold": false
+          },
+          {
+            "text": "HospitalsA data room and 8 extracts, step by step.Walk me through it",
+            "href": "/try/hospitals/",
+            "aboveFold": false
+          },
+          {
+            "text": "Venture RaiseA data room and 3 extracts, step by step.Walk me through it",
+            "href": "/try/venture-raise/",
+            "aboveFold": false
+          },
+          {
+            "text": "Music rightsA data room and 5 extracts, step by step.Walk me through it",
+            "href": "/try/music-rights/",
+            "aboveFold": false
+          },
+          {
+            "text": "Energy generation & rightsA data room and 6 extracts, step by step.Walk me through it",
+            "href": "/try/energy-generation/",
+            "aboveFold": false
+          },
+          {
+            "text": "Startup equity SPVA data room and 3 extracts, step by step.Walk me through it",
+            "href": "/try/startup-spv/",
+            "aboveFold": false
+          }
+        ],
+        "links": [
+          {
+            "text": "Book a demo",
+            "href": "/demo/#book"
+          },
+          {
+            "text": "Software and SaaSA data room and 1 extract, step by step.Walk me through it",
+            "href": "/try/software-saas/"
+          },
+          {
+            "text": "FintechA data room and 5 extracts, step by step.Walk me through it",
+            "href": "/try/fintech/"
+          },
+          {
+            "text": "Healthcare services and healthtechA data room and 7 extracts, step by step.Walk me through it",
+            "href": "/try/healthcare/"
+          },
+          {
+            "text": "Telecom and mediaA data room and 6 extracts, step by step.Walk me through it",
+            "href": "/try/telecom-media/"
+          },
+          {
+            "text": "IT and professional servicesA data room and 5 extracts, step by step.Walk me through it",
+            "href": "/try/professional-services/"
+          },
+          {
+            "text": "Pharma and biotechA data room and 6 extracts, step by step.Walk me through it",
+            "href": "/try/pharma-biotech/"
+          },
+          {
+            "text": "E-commerce and DTCA data room and 5 extracts, step by step.Walk me through it",
+            "href": "/try/ecommerce-dtc/"
+          },
+          {
+            "text": "MultifamilyA data room and 7 extracts, step by step.Walk me through it",
+            "href": "/try/multifamily/"
+          },
+          {
+            "text": "Commercial propertyA data room and 5 extracts, step by step.Walk me through it",
+            "href": "/try/commercial-property/"
+          },
+          {
+            "text": "Hotels and hospitalityA data room and 6 extracts, step by step.Walk me through it",
+            "href": "/try/hotels/"
+          },
+          {
+            "text": "Small clinicsA data room and 10 extracts, step by step.Walk me through it",
+            "href": "/try/small-clinics/"
+          },
+          {
+            "text": "HospitalsA data room and 8 extracts, step by step.Walk me through it",
+            "href": "/try/hospitals/"
+          },
+          {
+            "text": "Venture RaiseA data room and 3 extracts, step by step.Walk me through it",
+            "href": "/try/venture-raise/"
+          },
+          {
+            "text": "Music rightsA data room and 5 extracts, step by step.Walk me through it",
+            "href": "/try/music-rights/"
+          },
+          {
+            "text": "Energy generation & rightsA data room and 6 extracts, step by step.Walk me through it",
+            "href": "/try/energy-generation/"
+          },
+          {
+            "text": "Startup equity SPVA data room and 3 extracts, step by step.Walk me through it",
+            "href": "/try/startup-spv/"
+          }
+        ],
+        "images": {
+          "count": 18,
+          "bytes": 8582,
+          "withoutAlt": 0
+        },
+        "lcp": 28,
+        "height": 5154,
+        "horizontalOverflow": false,
+        "smallTargets": 1
+      }
+    }
+  ],
+  "chrome": []
+}

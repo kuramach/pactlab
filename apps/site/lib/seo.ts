@@ -180,7 +180,7 @@ export const offerCatalogJsonLd = () => ({
   itemListElement: [
     ...PRICE_BOOKS.books.map((book) => ({
       '@type': 'Offer',
-      name: `Pact (${book.market})`,
+      name: `One deal (${book.market})`,
       description: `One deal, priced in the ${book.market} book: the fixed fee plus basis points on enterprise value in declining bands, the variable capped at ${book.variableCap} ${book.currency}.`,
       priceSpecification: { '@type': 'PriceSpecification', minPrice: book.fixedFee, maxPrice: addAmounts(book.fixedFee, book.variableCap), priceCurrency: book.currency },
       price: book.fixedFee,
@@ -252,7 +252,7 @@ export function llmsText(): string {
     '',
     '## Case studies',
     '',
-    'What Pactlab learns from good and bad pact outcomes, and how each lesson becomes a check that protects future pacts.',
+    'What Pactlab learns from good and bad deal outcomes, and how each lesson becomes a check that protects future deals.',
     '',
     ...CASE_STUDIES.map((study) => `- [${study.title}](${absolute(`/case-studies/${study.slug}`)}): ${study.description}`),
     '',
@@ -265,7 +265,7 @@ export function llmsText(): string {
     '',
     `- [Security](${absolute('/security')}): ${SECURITY.intro}${translationsNote('/security')}`,
     `- [API and MCP server](${absolute('/api')}): ${API_PAGE.metaDescription} Per-person OAuth (device flow or authorization code with PKCE), no shared keys; reference at ${API_ORIGIN}/v1/openapi.json.`,
-    `- [Try it with synthetic data](${absolute('/try')}): pick a pact (${TRY_PACKS.map((pack) => pack.name).join(', ')}), download a synthetic data room and extracts, and follow the steps.`,
+    `- [Try it with synthetic data](${absolute('/try')}): pick a deal (${TRY_PACKS.map((pack) => pack.name).join(', ')}), download a synthetic data room and extracts, and follow the steps.`,
     `- [Pricing](${absolute('/pricing')}): ${PRICING.title} ${PLANS.map((plan) => `${plan.name}: ${plan.price ? `${plan.price} ${plan.cadence}` : 'talk to us'}`).join('; ')}. Counterparty guests are free.`,
     ...(TRAINING_LISTED
       ? [`- [${TRAINING_PAGE.title}](${absolute('/training')}): ${TRAINING_PAGE.description} Published: ${TRAINING_SERIES.entries.filter(isPublished).map((entry) => entry.title).join('; ') || 'none yet'}.`]

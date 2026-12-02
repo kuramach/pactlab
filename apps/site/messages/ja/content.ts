@@ -190,8 +190,8 @@ export const content: Catalog['content'] = {
     findings: { name: '所見とレビュー', summary: 'すべての論点を起案し、裏付け、価格に反映し、判断する一つの場所。' },
     valuation: { name: 'Sextant：バリュエーションとディール条件', summary: 'Sextant は承認されたリスクをシナリオと購入価格ブリッジに変えます。提出時に凍結され、別の担当者が承認します。' },
     close: { name: '双方向のクロージング', summary: '双方が一か所で提案、対案、合意した条件を、自社の DocuSign で署名し、資金の着金を確認します。' },
-    reports: { name: 'レポート', summary: 'すべてのディールを横断する経営層向けビューと、転送できる PDF にまとめた一つのパクトの完全な記録。' },
-    assistant: { name: 'AI アシスタントの中の Pactlab', summary: 'Claude などの MCP 対応アシスタントにパクトについて質問すると、Pactlab から、エビデンスへの引用付きで回答が返ります。' },
+    reports: { name: 'レポート', summary: 'すべてのディールを横断する経営層向けビューと、転送できる PDF にまとめた一つのディールの完全な記録。' },
+    assistant: { name: 'AI アシスタントの中の Pactlab', summary: 'Claude などの MCP 対応アシスタントにディールについて質問すると、Pactlab から、エビデンスへの引用付きで回答が返ります。' },
   },
   pactCards: {
     technology: { name: 'テクノロジー買収', line: 'ソフトウェア企業を最初から最後まで精査：コード、契約、財務、バリュエーション。' },

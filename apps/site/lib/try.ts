@@ -3,7 +3,7 @@ import type { IconName } from './icons';
 import { PUBLISHED_INDUSTRIES } from './industry-stories';
 
 /**
- * "Try it with synthetic data" (Kumar, 2026-11-13): pick a pact, download its synthetic data
+ * "Try it with synthetic data" (Kumar, 2026-11-13): pick a deal, download its synthetic data
  * room and extracts from the public demo data, and follow the steps. Every name and figure in
  * the files is invented; nothing here is a customer's.
  */
@@ -36,7 +36,7 @@ export const TRY_PACKS: readonly TryPack[] = PUBLISHED_INDUSTRIES.flatMap((indus
 
 export const findTryPack = (slug: string) => TRY_PACKS.find((pack) => pack.slug === slug);
 
-/** The walk through one pact, from an empty account to terms, with what each step shows. */
+/** The walk through one deal, from an empty account to terms, with what each step shows. */
 export function trySteps(pack: TryPack): readonly TryStep[] {
   const label = COMPANY_TYPE_LABELS[pack.type];
   const raise = pack.type === 'VENTURE_RAISE';
@@ -76,7 +76,7 @@ export function trySteps(pack: TryPack): readonly TryStep[] {
     },
     {
       icon: 'Handshake',
-      title: raise ? 'Start a raise' : 'Start a pact',
+      title: raise ? 'Start a raise' : 'Start a deal',
       where: 'Start a Pact',
       do: raise
         ? ['Name the round and choose the company type “Venture Raise”.', 'Your startup is the company being diligenced; investors are the other side.']
