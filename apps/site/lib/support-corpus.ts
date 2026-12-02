@@ -81,7 +81,7 @@ export function siteSupportArticles(): SiteArticle[] {
       text: lines(`${plan.name}: ${plan.audience}.`, plan.price ? `${plan.price} ${plan.cadence}.` : `Price: ${plan.cadence}.`, plan.alternatives.length ? `Also: ${plan.alternatives.join('; ')}.` : undefined, plan.includes),
     });
   }
-  add({ id: 'trust:overview', kind: 'TRUST', title: SECURITY.title, url: absolute('/security'), text: lines(SECURITY.intro, features(SECURITY.items)) });
+  add({ id: 'trust:overview', kind: 'TRUST', title: SECURITY.title, url: absolute('/security'), text: lines(SECURITY.intro, ...SECURITY.facts.map((fact) => `${fact.label}: ${fact.value}`)) });
   return articles;
 }
 

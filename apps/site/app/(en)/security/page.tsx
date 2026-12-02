@@ -1,22 +1,24 @@
 import type { Metadata } from 'next';
+import { CopyFacts } from '../../../components/copy-facts';
 import { CtaBand } from '../../../components/cta';
-import { FeatureGrid } from '../../../components/features';
 import { PageHero, Section } from '../../../components/page-hero';
-import { PILOT, PRINCIPLES, SECURITY } from '../../../lib/content';
+import { FactTable } from '../../../components/sections';
+import { PILOT, SECURITY } from '../../../lib/content';
+import { securityFactsText } from '../../../lib/security';
 import { pageMetadata } from '../../../lib/seo';
 
-/** Security (was Trust, T-214 item 13: the rename; the facts table is its own slice). /trust answers a 301 here. */
 export const metadata: Metadata = pageMetadata({ title: 'Security', description: SECURITY.intro, path: '/security' });
 
+/** Security (T-214 item 13): the hero, one facts table a reviewer can copy, and the closing band. */
 export default function SecurityPage() {
   return (
     <>
       <PageHero eyebrow="Security" title={SECURITY.title} body={SECURITY.intro} icon="Lock" />
-      <Section title="Controls enforced where they cannot be bypassed">
-        <FeatureGrid features={SECURITY.items} />
-      </Section>
-      <Section title={PRINCIPLES.title} body={PRINCIPLES.body} tone="navy">
-        <FeatureGrid features={PRINCIPLES.items} columns={2} tone="dark" />
+      <Section title={SECURITY.factsTitle} body={SECURITY.factsBody}>
+        <FactTable columns={SECURITY.columns} rows={SECURITY.facts} caption={SECURITY.factsTitle} />
+        <div className="mt-6">
+          <CopyFacts text={securityFactsText()} label={SECURITY.copyLabel} copied={SECURITY.copiedLabel} />
+        </div>
       </Section>
       <CtaBand title={PILOT.title} body={PILOT.body} />
     </>

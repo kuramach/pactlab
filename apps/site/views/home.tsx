@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { DemoButton } from '../components/cta';
+import { LinkList, StepsDiagram } from '../components/sections';
 import { site } from '../lib/i18n/catalog';
 import { fill } from '../lib/i18n/localize';
 import { localeHref, type Locale } from '../lib/i18n/locales';
@@ -135,17 +136,9 @@ export function HomePage({ locale }: { locale: Locale }) {
           <h2 id="steps-title" className="text-3xl font-extrabold tracking-tight">
             {words.stepsTitle}
           </h2>
-          <ol className="mt-10 grid gap-5 md:grid-cols-4">
-            {words.steps.map((step, index) => (
-              <li key={step.title} className="flex flex-col gap-2 rounded-2xl border border-indigo/60 bg-white/5 p-6">
-                <span className="font-extrabold">
-                  <span className="mr-2 text-indigo">{index + 1}</span>
-                  {step.title}
-                </span>
-                <span className="leading-relaxed text-white/80">{step.body}</span>
-              </li>
-            ))}
-          </ol>
+          <div className="mt-10">
+            <StepsDiagram steps={words.steps} />
+          </div>
           <Link href={href('/product')} className="mt-8 inline-flex min-h-6 items-center font-bold text-indigo underline-offset-4 hover:underline">
             {words.seeHow}
           </Link>
@@ -157,20 +150,12 @@ export function HomePage({ locale }: { locale: Locale }) {
           <h2 id="industries-title" className="text-3xl font-extrabold tracking-tight">
             {words.industriesTitle}
           </h2>
-          <ul className="mt-8 grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-4">
-            {industries.map((industry) => (
-              <li key={industry.slug}>
-                <Link href={href(`/industries/${industry.slug}`)} className="inline-flex min-h-8 items-center font-semibold hover:text-indigo-ink hover:underline">
-                  {industry.name}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link href={href('/industries')} className="inline-flex min-h-8 items-center font-bold text-indigo-ink hover:underline">
-                {fill(words.allPacts, { count })} →
-              </Link>
-            </li>
-          </ul>
+          <div className="mt-8">
+            <LinkList
+              links={industries.map((industry) => ({ href: href(`/industries/${industry.slug}`), label: industry.name }))}
+              more={{ href: href('/industries'), label: fill(words.allPacts, { count }) }}
+            />
+          </div>
         </div>
       </section>
 
