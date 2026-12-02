@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { NAV } from '../lib/content';
+import { NAV, RESOURCES } from '../lib/content';
 import { LOCALE_NAMES, localeHref, PUBLISHED_LOCALES } from '../lib/i18n/locales';
 import './globals.css';
 
@@ -13,8 +13,8 @@ import './globals.css';
 export const metadata: Metadata = { title: 'Page not found · Pactlab', robots: { index: false, follow: false } };
 
 /** The main pages a lost visitor most likely wanted, in the top bar's words. */
-const MAIN = ['/product', '/industries', '/how-it-works', '/pricing', '/trust'] as const;
-const MAIN_LINKS = MAIN.map((href) => NAV.find((item) => item.href === href) ?? { href, label: href });
+const MAIN = ['/product', '/industries', '/pricing', '/security', '/try'] as const;
+const MAIN_LINKS = MAIN.map((href) => [...NAV, ...RESOURCES].find((item) => item.href === href) ?? { href, label: href });
 
 export default function GlobalNotFound() {
   return (

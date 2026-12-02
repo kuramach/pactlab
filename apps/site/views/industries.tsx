@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Breadcrumbs } from '../components/breadcrumbs';
-import { CtaBand, PilotButton } from '../components/cta';
+import { CtaBand, DemoButton } from '../components/cta';
 import { Icon } from '../components/icon';
 import { PageHero, Section } from '../components/page-hero';
 import { INDUSTRY_SCREENS, industryArt, industryIcon } from '../lib/content';
@@ -111,7 +111,7 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
             <p className="max-w-2xl text-lg leading-relaxed text-white/85">{story.subhead}</p>
             {planned ? <p className="max-w-md text-sm text-white/70">{content.plannedNote}</p> : null}
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-              <PilotButton locale={locale} label={planned ? ui.cta.designPartner : ui.cta.requestPilot} />
+              <DemoButton locale={locale} label={planned ? ui.cta.designPartner : ui.cta.bookDemo} />
               {sample && !planned ? (
                 <Link href={localeHref('en', `/try/${sample.slug}`)} className="inline-flex min-h-11 items-center font-bold text-indigo underline-offset-4 hover:underline">
                   {words.trySample}
@@ -223,7 +223,7 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
         title={planned ? fill(words.buyingIn, { name: industry.name }) : content.pilot.title}
         body={planned ? words.designPartners : content.pilot.body}
         locale={locale}
-        {...(planned ? { label: ui.shell.talkToUs } : {})}
+        {...(planned ? { label: ui.cta.designPartner } : {})}
       />
     </>
   );

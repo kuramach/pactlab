@@ -13,33 +13,6 @@ export function aboutMetadata(locale: Locale) {
   return pageMetadata({ title: ui.about.metaTitle, description: ui.about.metaDescription, path: '/about', locale });
 }
 
-export function AboutPage({ locale }: { locale: Locale }) {
-  const { content, ui } = site(locale);
-  const { nameStory } = content;
-  return (
-    <>
-      <PageHero eyebrow={ui.about.eyebrow} title={nameStory.title} body={nameStory.teaser} icon="Handshake" locale={locale} />
-      <section className="bg-mist">
-        <ul className="mx-auto grid max-w-6xl gap-5 px-6 py-20 md:grid-cols-3">
-          {content.aboutPages.map((page) => (
-            <li key={page.href}>
-              <Link
-                href={localeHref(locale, page.href)}
-                className="flex h-full flex-col gap-4 rounded-2xl border border-navy/10 bg-white p-7 transition hover:-translate-y-0.5 hover:border-indigo hover:shadow-lg hover:shadow-indigo/10"
-              >
-                <IconTile name={page.icon} />
-                <h2 className="text-xl font-bold">{page.label}</h2>
-                <p className="text-slate-text">{page.detail}</p>
-                <span className="mt-auto text-sm font-bold text-indigo-ink">{ui.about.read}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </>
-  );
-}
-
 export function storyMetadata(locale: Locale) {
   const words = site(locale).ui.about;
   return pageMetadata({ title: words.storyMetaTitle, description: words.storyMetaDescription, path: '/about/story', locale });
@@ -82,13 +55,11 @@ export function StoryPage({ locale }: { locale: Locale }) {
   );
 }
 
-export function visionMetadata(locale: Locale) {
-  const { content, ui } = site(locale);
-  return pageMetadata({ title: ui.about.visionMetaTitle, description: content.founder.title, path: '/about/vision', locale });
-}
-
-/** The founder's vision for Pactlab, in his own voice. */
-export function VisionPage({ locale }: { locale: Locale }) {
+/**
+ * About, as one page (T-214 item 16): the founder's vision in his own voice, then the story of the name, which keeps
+ * its own page (/about/story ranks for its own question). /about/vision answers a 301 here.
+ */
+export function AboutPage({ locale }: { locale: Locale }) {
   const { content, ui } = site(locale);
   const founder = content.founder;
   const portrait = fill(ui.home.portrait, { name: founder.name });
@@ -97,7 +68,7 @@ export function VisionPage({ locale }: { locale: Locale }) {
       <section className="bg-navy text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 md:grid-cols-[1.4fr_1fr] md:py-20">
           <div className="flex flex-col gap-5">
-            <p className="text-sm font-bold uppercase tracking-widest text-indigo">{ui.about.visionEyebrow}</p>
+            <p className="text-sm font-bold uppercase tracking-widest text-indigo">{ui.about.eyebrow}</p>
             <h1 className="text-4xl font-extrabold leading-tight tracking-tight md:text-5xl">{founder.title}</h1>
             <p className="max-w-2xl text-lg leading-relaxed text-white/85">{founder.intro}</p>
           </div>
@@ -200,9 +171,20 @@ export function VisionPage({ locale }: { locale: Locale }) {
               {founder.name}
             </a>
           </p>
-          <Link href={localeHref(locale, '/about/story')} className="font-semibold text-indigo underline-offset-4 hover:underline">
-            {ui.about.whyName}
-          </Link>
+        </div>
+      </section>
+
+      <section className="bg-white">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-20 md:grid-cols-[1fr_1.6fr]">
+          <img src="/illustrations/fides-coin.svg" alt={ui.home.coinAlt} width={320} height={320} loading="lazy" className="mx-auto h-auto w-full max-w-60" />
+          <div className="flex flex-col gap-4">
+            <p className="text-sm font-bold uppercase tracking-widest text-indigo-ink">{content.nameStory.eyebrow}</p>
+            <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{content.nameStory.title}</h2>
+            <p className="text-lg leading-relaxed text-slate-text">{content.nameStory.teaser}</p>
+            <Link href={localeHref(locale, '/about/story')} className="font-semibold text-indigo-ink underline-offset-4 hover:underline">
+              {ui.about.whyName}
+            </Link>
+          </div>
         </div>
       </section>
 

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CtaBand, demoHref, PilotButton, SignUpLink } from '../../../components/cta';
+import { CtaBand, demoHref, DemoButton, SignUpLink } from '../../../components/cta';
 import { Section } from '../../../components/page-hero';
 import { PricingPlans, type PlanCard } from '../../../components/pricing-plans';
 import { siteConfig } from '../../../lib/config';
@@ -45,7 +45,7 @@ export default function PricingPage() {
       price: team.price ?? '',
       note: `${team.cadence}, or ${team.alternatives.join(' · ')}`,
       includes: team.includes,
-      action: <PilotButton />,
+      action: <DemoButton />,
       highlighted: true,
       usdNote: 'Subscriptions are priced in US dollars.',
     },

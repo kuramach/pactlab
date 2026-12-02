@@ -58,9 +58,10 @@ describe('the home page (T-214c)', () => {
 });
 
 describe('copy shared with the rest of the site', () => {
-  it('stays word for word until the navigation slice (T-214b) renames it', () => {
-    expect(ANNOUNCEMENT).toEqual({ text: 'Now onboarding design partners for live deals.', link: { href: '/pilot', label: 'Request a pilot' } });
-    expect(POSITIONING).toBe('The deal platform for private equity and corporate development: manage and execute acquisitions end to end, with diligence, valuation, terms and closing in one place.');
-    expect(TAGLINE).toBe('AI rigor. Human judgment.');
+  it('uses the navigation slice\'s words (T-214b): one tagline, one positioning line, Book a demo', () => {
+    expect(ANNOUNCEMENT).toEqual({ text: 'Now onboarding design partners for live deals.', link: { href: '/demo', label: 'Book a demo' } });
+    expect(POSITIONING.startsWith('Due diligence for buyers and sellers: ')).toBe(true);
+    expect(TAGLINE).toBe('Test the pact before you sign it.');
+    expect(en.home.title).toBe(TAGLINE);
   });
 });
