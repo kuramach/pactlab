@@ -404,6 +404,86 @@ export const SITE_CORPUS: readonly HelpArticle[] = [
     "locale": "en"
   },
   {
+    "id": "product:rinse",
+    "kind": "PRODUCT",
+    "title": "Pactlab Rinse: the free desktop app that prepares deal documents",
+    "url": "https://pactlab.ai/rinse/",
+    "text": "A free desktop app that converts, checks and completes your deal documents on your own computer, so you upload one finished folder.\nDrop in the whole folder. Pactlab Rinse converts every file, checks each conversion against the original, shows what the buyer will ask for, and lets you close the gaps before you upload.\nPactlab Rinse is a free desktop app for macOS, Windows and Linux. It is the document-prep bench: you open the folder of deal documents on your own computer, Rinse converts, checks and completes the set, and you hand over one finished folder. Download it at pactlab.ai/rinse.\nHow it works: Three steps, on your own computer.\nDrop your documents in\nRinse\nClose the gaps, then upload\nWhat you get\nYour files stay with you\nChecked, not just converted\nThe buyer’s checklist up front\nHand entries are labelled\nFewer follow-up questions",
+    "locale": "en"
+  },
+  {
+    "id": "product:rinse-who-and-cost",
+    "kind": "PRODUCT",
+    "title": "Who Pactlab Rinse is for, and what it costs",
+    "url": "https://pactlab.ai/rinse/",
+    "text": "Pactlab Rinse is for sellers and the people who prepare a sale’s documents (preparers). It is not a paid seat and has no separate billing: downloading and using it is free. You sign in with a free Pactlab preparer account, which gives no access to any pact. A buyer-side prep invite, a link to pactlab.ai/rinse, brings a preparer straight there and binds their set to that pact; an invite is single use and expires after 14 days.\nFree to download. You sign in with a free Pactlab preparer account; a prep invite from the buyer’s side brings you straight here.\nDoes it cost anything? No. Downloading and using it is free.",
+    "locale": "en"
+  },
+  {
+    "id": "product:rinse-download",
+    "kind": "PRODUCT",
+    "title": "Where to download Pactlab Rinse",
+    "url": "https://pactlab.ai/rinse/",
+    "text": "Download Pactlab Rinse for free at pactlab.ai/rinse, for macOS (Apple Silicon or Intel), Windows or Linux. Each installer is listed with its release notes and SHA-256 checksum, and says whether it is signed. If no release is listed yet, the page says the installers are not published yet.\nFree to download. You sign in with a free Pactlab preparer account; a prep invite from the buyer’s side brings you straight here.\nCheck the download against its SHA-256 checksum before you open it.\nComputer: macOS (Apple Silicon or Intel), Windows or Linux. Each release states the oldest version it runs on.\nFiles it reads: PDFs, scans, Word documents, and Excel and CSV exports. Older Office formats (.doc, .xls) are flagged: save them as .docx or .xlsx and add them again.\nSize: Files up to 200 MB each. A zip may hold up to 500 files and 500 MB once unpacked.\nAccount: A free Pactlab preparer account. It gives no access to any pact.",
+    "locale": "en"
+  },
+  {
+    "id": "product:rinse-what-it-does",
+    "kind": "PRODUCT",
+    "title": "What Pactlab Rinse does to a document set",
+    "url": "https://pactlab.ai/rinse/",
+    "text": "Rinse converts each file on your computer into a canonical PDF with page anchors; originals are never changed and the copies sit beside them in a folder called rinsed. It checks for corrupt files, legacy formats, duplicates and near-duplicates, and pages with no text layer (scans) that need OCR. It compares the set against the pack’s expected-document list, so you see which documents a buyer will ask for and what is missing. A conversion audit re-reads each original independently and compares figures, dates, names, page counts and whether tables foot; a conversion mismatch blocks ready until it is fixed. Spreadsheets and statements are not flattened to PDF: they travel as they are. The finished folder carries a pactlab-manifest.json that lists every document, its checks and the gaps.\nDoes it work offline? Reading, converting, checking and the checklist do. AI steps wait on your computer and run when you are back online and signed in.\nWhat happens to my original files? They are never changed. The converted copies are written beside them, in a folder called rinsed.\nDoes it turn my spreadsheets into PDFs? No. Spreadsheets and statements travel as they are, and the figures are read from their cells.\nWhat if I do not have a document the buyer expects? Add the file, type the details in by hand, or note why it does not exist. A hand entry is labelled hand-sourced and is not documentary evidence.\nWhere does the finished folder go? To a folder you choose. The buyer’s side then reads that folder; Pactlab does not need access to your storage.\nDoes it cost anything? No. Downloading and using it is free.",
+    "locale": "en"
+  },
+  {
+    "id": "product:rinse-hand-entries",
+    "kind": "PRODUCT",
+    "title": "What happens to data typed in by hand in Pactlab Rinse",
+    "url": "https://pactlab.ai/rinse/",
+    "text": "When a document the buyer expects does not exist, you can type the details in by hand, add the file, or note why it does not exist. A hand entry is stamped “Hand-sourced” with who entered it, their organization and the date, and stays editable until upload. It closes the completeness gap but is never documentary evidence: when the set is brought into a pact it becomes a seller claim, labelled unverified and “Pactlab Rinse; not documentary evidence”, never a verified document.",
+    "locale": "en"
+  },
+  {
+    "id": "product:rinse-privacy",
+    "kind": "PRODUCT",
+    "title": "Privacy: what is sent, and when",
+    "url": "https://pactlab.ai/rinse/",
+    "text": "Reading, converting, checking and the buyer’s checklist run on your computer and work with no connection. The one thing that leaves it earlier is the work an AI step needs, such as classifying a document or reading a scanned page, and only when you are online and signed in. Those jobs run under Pactlab’s data terms and queue on your computer while you are offline. Your files leave your computer only when you upload the finished folder.\nRinse does not upload your documents to Pactlab. Your files leave your computer only when you choose where the finished folder goes: your own folder, or your own Google Drive, OneDrive or Box, signed in with that provider separately from your Pactlab login. Pactlab needs no access to your storage. The only data that leaves earlier is an AI step, such as classifying a document or reading a scanned page, and only when you are online and signed in.",
+    "locale": "en"
+  },
+  {
+    "id": "product:rinse-into-a-pact",
+    "kind": "PRODUCT",
+    "title": "How a rinsed set gets into a pact",
+    "url": "https://pactlab.ai/rinse/",
+    "text": "Rinse never pushes anything into a deal. After the preparer saves the finished set to a folder or drive, the person on the pact’s side connects that folder as a document source on the pact’s Documents page and syncs it: injection is always their act. On sync the manifest is checked, every file is matched to its recorded SHA-256 and anything unlisted or changed since the rinse is refused; the preparer’s classification is only a proposal.",
+    "locale": "en"
+  },
+  {
+    "id": "guide:for-pe-firms",
+    "kind": "GUIDE",
+    "title": "Screen out the deals that will not survive diligence, before you pay for it",
+    "url": "https://pactlab.ai/for/pe-firms/",
+    "text": "Pactlab for private equity: a recorded screening verdict before the diligence spend, cited findings a person accepts, and findings that move the price.\nRun the same screen, the same evidence-to-price rigour and the same register on every deal in the pipeline, whoever on the team runs it.\nWhere the diligence budget goes\nDeals die late: A problem that was visible at the teaser is found after the diligence spend, when walking away costs the most.\nQuality depends on who ran it: Each deal team keeps its own checklist and its own spreadsheet, so two deals are never read the same way.\nFindings do not reach the price: What diligence found sits in a report; how it changed the price lives in someone’s model.\nWhat Pactlab does about it\nA screen that ends in a verdict: Pre-Diligence records the teaser, the headline numbers, your rough range and the red flags, then a Go, No-go or Needs more verdict with a name and a reason. Go carries every red flag forward as a claim to verify.\nYour red lines on every deal: Write your firm’s standards once; each one is rated Good, Even, Bad or No evidence on every pact, with the evidence beside it.\nCited findings a person accepts: AI reads the documents and drafts findings. None is accepted without a citation that resolves to its source and a named reviewer.\nFindings that move the price: An accepted finding becomes an explicit assumption, a valuation scenario and a proposed term: a price reduction, an escrow, an indemnity or a remediation cost.",
+    "locale": "en"
+  },
+  {
+    "id": "guide:for-corp-dev",
+    "kind": "GUIDE",
+    "title": "One register from the first screen to after close",
+    "url": "https://pactlab.ai/for/corp-dev/",
+    "text": "Pactlab for corporate development: one record from screening to post-close, a claims register, and post-close registers drawn from diligence.\nKeep what each deal found in one place, and check after close that the business kept what you bought it for.\nWhere deal knowledge goes\nIt scatters: Diligence knowledge ends up across the data room, email and whoever ran the last deal.\nNobody owns it after close: The deal team moves on; the reasons you paid what you paid are not checked again.\nWindows close quietly: Escrow releases and indemnity claim windows pass without anyone watching the date.\nWhat Pactlab does about it\nThree phases, one record: A pact moves through Pre-Diligence, Diligence and Post-Close. Red flags become claims; accepted findings become post-close items, with no re-entry.\nSaid against observed: The claims register tests what the seller said against the evidence: unverified, verified or contradicted, each with its source.\nPost-close registers from diligence: Assets to preserve, actions to carry out and items to watch are drawn from accepted findings at close, each with a review rhythm or a date.\nReports that keep their sources: Versioned reports carry every figure back to the evidence and the reviewer who accepted it.",
+    "locale": "en"
+  },
+  {
+    "id": "guide:for-founders",
+    "kind": "GUIDE",
+    "title": "See what the investor will find, first",
+    "url": "https://pactlab.ai/for/founders/",
+    "text": "Pactlab Venture Raise for founders: the investor checklist by investor type, your numbers tied to their sources, and every offer modelled side by side.\nRead your own data room the way an investor will, before the raise, while a gap is still cheap to close.\nWhere a raise gets expensive\nYou are diligenced blind: You learn what investors think of the cap table and the metrics during the raise, when every surprise costs time or terms.\nEach investor asks for something else: An angel, an incubator and a venture firm do not ask for the same documents.\nDilution hides in the terms: SAFE conversion and the option-pool shuffle change founder ownership more than the headline valuation suggests.\nWhat Venture Raise does about it\nThe checklist for the investor in front of you: The documents each kind of investor asks for, and why, checked against what your data room already holds.\nYour deck against your records: The metrics in the deck are tied to the billing export, the cap table to the certificate of incorporation, and runway to the monthly financials.\nEvery offer modelled: Each offer’s round is modelled, including SAFE and note conversion and the option-pool shuffle, in shares and percent, side by side. You decide; there is no recommended offer.",
+    "locale": "en"
+  },
+  {
     "id": "pricing:overview",
     "kind": "PRICING",
     "title": "Priced per deal. Unlimited users.",
