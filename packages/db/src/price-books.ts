@@ -1,4 +1,4 @@
-import { currencyMinorUnits, type PriceBook, type PriceBookAllowance, type StoredQuoteLine } from '@pactlab/domain';
+import { currencyMinorUnits, type PriceBook, type PriceBookAllowance, type PricePlanId, type StoredQuoteLine } from '@pactlab/domain';
 import { asApp } from './auth-role';
 import type { PrismaClient } from './client';
 import { OperatorRequiredError } from './ops';
@@ -178,6 +178,7 @@ function bookFrom(row: Json): StoredPriceBook {
     variableCap: money(row['variableCap']),
     pilotFlat: money(row['pilotFlat']),
     rounding: decimalText(row['rounding'] as string, 'trim') ?? '1',
+    ...plansFrom(row['plans'] as Json[] | null | undefined, money),
     basedOnVersionId: (row['basedOnVersionId'] as string | null) ?? null,
     suggestedFrom: (row['suggestedFrom'] as StoredPriceBook['suggestedFrom']) ?? null,
     seededFrom: (row['seededFrom'] as StoredPriceBook['seededFrom']) ?? null,
@@ -186,6 +187,20 @@ function bookFrom(row: Json): StoredPriceBook {
     publishedBy: (row['publishedBy'] as string | null) ?? null,
     publishedAt: iso(row['publishedAt']),
     firstQuotedAt: iso(row['firstQuotedAt']),
+  };
+}
+
+/** A version's plans (T-215), Team first; a version with none has no `plans` key, as the engine reads it. */
+function plansFrom(rows: Json[] | null | undefined, money: (value: unknown) => string): Pick<PriceBook, 'plans'> {
+  if (!rows || rows.length === 0) return {};
+  return {
+    plans: rows.map((plan) => ({
+      plan: plan['plan'] as PricePlanId,
+      fixedDiscountPct: decimalText(plan['fixedDiscountPct'] as string, 'trim') ?? '0',
+      variableDiscountPct: decimalText(plan['variableDiscountPct'] as string, 'trim') ?? '0',
+      includedPacts: Number(plan['includedPacts']),
+      prepaidAmount: money(plan['prepaidAmount']),
+    })),
   };
 }
 
@@ -265,7 +280,7 @@ function quoteFrom(row: Json): StoredQuote {
 
 /** The book as the database stores it (the engine's shape; effective time is set at publish). */
 function bookJson(book: Omit<PriceBook, 'effectiveFrom' | 'version'>): string {
-  return JSON.stringify({ market: book.market, currency: book.currency, fixedFee: book.fixedFee, variableCap: book.variableCap, pilotFlat: book.pilotFlat, rounding: book.rounding, baseIncludes: book.baseIncludes, bands: book.bands });
+  return JSON.stringify({ market: book.market, currency: book.currency, fixedFee: book.fixedFee, variableCap: book.variableCap, pilotFlat: book.pilotFlat, rounding: book.rounding, baseIncludes: book.baseIncludes, bands: book.bands, plans: book.plans ?? [] });
 }
 
 function pageOf<T>(rows: Json[], request: PageRequest, map: (row: Json) => T, keyField = 'created_at'): PageResult<T> {

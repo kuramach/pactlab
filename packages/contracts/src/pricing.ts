@@ -1,4 +1,4 @@
-import { PRICING_MARKET_CURRENCY, PRICING_MARKETS, priceBookProblems, type CheckoutPrice, type PactQuote } from '@pactlab/domain';
+import { PRICE_PLANS, PRICING_MARKET_CURRENCY, PRICING_MARKETS, priceBookProblems, type CheckoutPrice, type PactQuote } from '@pactlab/domain';
 import { z } from 'zod';
 import { pageQuerySchema } from './pagination';
 
@@ -13,6 +13,10 @@ const allowanceSchema = z.strictObject({ documents: z.number().int().min(0).max(
 const market = z.enum(PRICING_MARKETS);
 /** In a book the domain's checks name an unknown market, or a currency that is not the market's. */
 const bookMarket = z.string().regex(/^[A-Z]{2}$/);
+/** Team and Firm in a book (T-215): percentages off the formula, a commitment and its prepayment. */
+const pct = z.string().trim().regex(/^\d{1,2}(\.\d{1,2})?$/, 'A percentage, like 20 or 22.5.');
+const planTermsSchema = z.strictObject({ plan: z.enum(PRICE_PLANS), fixedDiscountPct: pct, variableDiscountPct: pct, includedPacts: z.number().int().min(1).max(1000), prepaidAmount: amount });
+const plansSchema = z.array(planTermsSchema).max(PRICE_PLANS.length);
 
 export const priceBookSchema = z
   .strictObject({
@@ -26,6 +30,7 @@ export const priceBookSchema = z
     variableCap: amount,
     pilotFlat: amount,
     rounding: amount,
+    plans: plansSchema.optional(),
   })
   .superRefine((book, ctx) => {
     for (const problem of priceBookProblems(book)) ctx.addIssue({ code: 'custom', path: problem.path.split('.').map((part) => (/^\d+$/.test(part) ? Number(part) : part)), message: problem.message });
@@ -78,6 +83,7 @@ const bookBody = z.strictObject({
   variableCap: amount,
   pilotFlat: amount,
   rounding: amount,
+  plans: plansSchema.optional(),
 });
 
 /** A draft's book: the stored shape without a version (counted by the database) or an effective time (set at publish). */

@@ -2,10 +2,17 @@
 
 Stripe is the source of truth for money. Pactlab mirrors it to decide whether a pact can start. Card details never reach Pactlab: Checkout and the Customer Portal are hosted by Stripe.
 
+## Team and Firm plans in the price book (T-215)
+- **Where:** each price book version carries its plans (`price_book_plans`): percent off the fixed fee, percent off the size fee, included pacts and the prepaid amount, in the book's currency. `GET /v1/pricing/books/:market` and the public books return them; the site reads them at build time.
+- **Changing them:** draft a new version of the market's book from the console or `POST /v1/admin/pricing/books/drafts` with `plans` in the book; publish. A published version's plans never change (`VERSION_PUBLISHED`), and a `PUT` of a draft replaces its plans (omit them to remove the plans).
+- **Confirm after the migration:** `20270219000000_price_book_plans` set the standard terms on every market's live version (the prepayment = the commitment × the book's discounted fixed fee). Check each market's figures in the console and publish a corrected version where needed.
+- **The arithmetic** (`packages/domain/src/pricing/plans.ts`): a plan quote itemizes the discount as its own line; `drawPlanCredit` draws a pact's plan fee from the balance and bills the rest at the plan rate, never less.
+
 ## How it works
 - **Plans:** the price book is the `billing_plans` table, seeded with ADR 0025's prices.
   - **Self-serve:** Pact, Team and Venture Raise.
   - **On request:** Firm and Sell-side (an operator comps or arranges these).
+  - **Re-priced (T-215, ADR 0025 addendum):** Team and Firm are now a discount on the per-pact formula, set in each market's price book (Team 20% off every pact, 10-pact commitment prepaid as credit, US $40,000; Firm 30% off, 30 pacts, US $105,000). The `billing_plans` rows for TEAM_ANNUAL, TEAM_MONTHLY and FIRM still hold ADR 0025's old prices and are not sold until T-215b moves Team and Firm onto the book (the credit balance, its draws and expiry, and Stripe prices from the book). Do not sell the old Team price meanwhile; arrange a Team or Firm customer by hand (a comped allowance or credits) and record the plan terms from the book.
 - **Starting a pact** is paid for, in order, by:
   1. **Pilot:** the organization's `pilotMode` flag; always free;
   2. **Subscription allowance:** Team is 10 per period;

@@ -1,5 +1,5 @@
 import { publicPriceBooksSchema } from '@pactlab/contracts';
-import { formatAmount, quotePact, type PriceBook } from '@pactlab/domain';
+import { formatAmount, planYear, quotePact, type PriceBook, type PricePlanId, type PricePlanTerms } from '@pactlab/domain';
 import stored from './price-books.json';
 import type { StoredPriceBooks } from './price-books-seed';
 
@@ -48,18 +48,36 @@ export function usQuote(enterpriseValue: string): { size: string; total: string;
 }
 
 /**
- * The prices that are not in the per-deal book, each with the record that sets it. Subscriptions are the
- * billing plans the app sells (ADR 0025, seeded in T-087's billing migration); the SSO add-on is the decision
- * in docs/pricing-research.md ("Enterprise SSO pricing (decided 2026-11-28)"). Tests check both records.
+ * A plan's terms in a book (T-215): Team and Firm are a percentage off every deal and a yearly commitment,
+ * prepaid as credit, set per market in its own currency. Read from the book, never typed.
  */
-export const PLAN_PRICES = {
-  teamMonthlyBilledYearly: '1500',
-  teamYearly: '18000',
-  teamMonthly: '1800',
-  extraPact: '1500',
-  ventureMonthly: '99',
-  ventureYearly: '990',
-  ventureRound: '500',
+export function bookPlan(book: PriceBook, plan: PricePlanId): PricePlanTerms {
+  const terms = book.plans?.find((entry) => entry.plan === plan);
+  if (!terms) throw new Error(`The ${book.market} book has no ${plan} plan`);
+  return terms;
+}
+
+/** "20%": a plan's discount as the site says it (the fixed and size discounts are one figure on every book so far). */
+export function planDiscount(terms: PricePlanTerms): string {
+  if (terms.fixedDiscountPct !== terms.variableDiscountPct) throw new Error(`The ${terms.plan} plan discounts the fixed and size fees differently; say both`);
+  return `${terms.fixedDiscountPct}%`;
+}
+
+/** The worked year (T-215's check): `count` deals of one size, one at a time and on a plan, from the US book. */
+export function usPlanYear(plan: PricePlanId, count: number, enterpriseValue: string) {
+  const year = planYear(US_BOOK, plan, Array.from({ length: count }, () => enterpriseValue));
+  return { size: usdSize(enterpriseValue), single: usd(year.single), plan: usd(year.total), creditUsed: usd(year.creditUsed), billed: usd(year.billed) };
+}
+
+/**
+ * The prices that are not in the per-deal book, each with the record that sets it. Venture Raise is the billing
+ * plan the app sells (ADR 0025, seeded in T-087's billing migration); the SSO add-on is the decision in
+ * docs/pricing-research.md ("Enterprise SSO pricing (decided 2026-11-28)"). Tests check both records.
+ */
+export const VENTURE_PRICES = {
+  monthly: '99',
+  yearly: '990',
+  round: '500',
 } as const;
 
 export const SSO_ADD_ON = { setup: '2500', perConnectionYearly: '3600' } as const;

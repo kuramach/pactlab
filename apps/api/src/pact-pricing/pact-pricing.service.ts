@@ -89,6 +89,7 @@ function engineBook(stored: StoredPriceBook): PriceBook {
     variableCap: stored.variableCap,
     pilotFlat: stored.pilotFlat,
     rounding: stored.rounding,
+    ...(stored.plans ? { plans: stored.plans } : {}),
   };
 }
 
@@ -106,6 +107,7 @@ function versionView(stored: StoredPriceBook): PriceBookVersionView {
     variableCap: stored.variableCap,
     pilotFlat: stored.pilotFlat,
     rounding: stored.rounding,
+    ...(stored.plans ? { plans: stored.plans } : {}),
     basedOnVersionId: stored.basedOnVersionId,
     suggestedFrom: stored.suggestedFrom,
     seededFrom: stored.seededFrom,
@@ -184,6 +186,7 @@ export class PactPricingService {
         variableCap: live.variableCap,
         pilotFlat: live.pilotFlat,
         rounding: live.rounding,
+        ...(live.plans ? { plans: live.plans } : {}),
       });
     }
     return { books };

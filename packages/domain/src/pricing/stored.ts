@@ -80,6 +80,7 @@ export function reshowQuote(stored: StoredQuoteHeader): { quote: PactQuote; pric
         cap: show(cap),
         amount: show(subtotal - fixed),
       },
+      plan: null,
       total: show(subtotal),
       includes: stored.includes,
     },

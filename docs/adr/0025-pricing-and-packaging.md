@@ -77,3 +77,23 @@ Per-deal pricing is the core unit, with subscriptions for repeat buyers. Every p
 - **Not leaked across tenants.** The guard only answers for a pact in the caller's tenant scope; anyone else still gets DealAccess's 404.
 - **Refunds.** A one-time purchase records its Stripe payment intent. A full `charge.refunded` voids the credit if it is unused (`pact_credits.voided_at`, never deleted). A credit that already paid for a pact stays used, and the pact keeps its live period. Partial refunds void nothing.
 - **Nightly reconcile.** An EventBridge-scheduled ECS task on stage and live runs `src/ops/billing-reconcile.ts` with the schema owner's credentials and Stripe's keys. The keys come from one Secrets Manager secret per environment, and its `unset` placeholder means no Stripe.
+
+## Addendum: Team and Firm as a volume discount on the per-pact formula (T-215, Kumar, 2026-12-02)
+- **Supersedes** the Team and Firm rows of the table above (Team $18,000 a year for 10 pacts, Firm $42,000 for 30, extra pacts $1,500). Since T-177 those had fallen far below the per-pact formula: ten $100M deals cost $325,000 as single pacts and $18,000 on Team, and an extra pact cost less than the fixed fee. Kumar: *"Adopt the proposal"*.
+- **The decision** (each market's book, in its own currency):
+
+  | | Single pact | **Team** | **Firm** |
+  |---|---|---|---|
+  | Fixed fee per pact | the book's (US $5,000) | 20% off (US $4,000) | 30% off (US $3,500) |
+  | Size fee per pact | the book's bands, capped | the same formula, 20% off (the cap 20% lower) | the same formula, 30% off (the cap 30% lower) |
+  | Commitment | none | 10 pacts a year, prepaid (US $40,000) | 30 pacts a year, prepaid (US $105,000) |
+  | The prepayment | — | a credit balance each pact draws its discounted fee from; once used up, pacts are billed at the Team rate | the same, at the Firm rate |
+  | Extra pacts | — | the Team rate | the Firm rate |
+  | Users | unlimited | unlimited | unlimited, plus company SSO, priority support, invoice billing |
+
+- **Worked check (US book):** ten $100M deals cost $325,000 single and $260,000 on Team ($40,000 credit used, $220,000 billed at the Team rate); a test runs it (`packages/domain/src/pricing/plans.test.ts`). The brief's second check (ten $10M deals at $55,000 and $44,000) assumes a $500 size fee at $10M; the stored US book charges $5,000 there (5 bps), so at this book the figures are $100,000 and $80,000. The discount is 20% either way; flagged for Kumar.
+- **In the book, not in code.** Each book version carries its plans (`price_book_plans`: percent off the fixed fee, percent off the size fee, included pacts, prepaid amount), frozen with the version like its bands, edited in the console as a new version. The engine (`quotePact(book, { plan })`) itemizes the plan discount as its own line; `drawPlanCredit` draws a pact's plan fee from the balance and bills the rest at the plan rate, so `drawn + billed` is always the plan fee.
+- **Every market:** the same discounts; the prepayment is the commitment at the book's own discounted fixed fee, rounded to its unit (UK £32,000 / £84,000; Germany €36,000 / €94,500; France €28,000 / €73,500; Japan ¥6,000,000 / ¥15,750,000; India ₹16,00,000 / ₹42,00,000; Canada and Australia 60,000 / 157,500 in their dollars). Never a conversion. The migration (`20270219000000_price_book_plans`) filled these onto each market's live version, as T-195 filled in the market: plans change no single-pact price, so every quote already made re-shows as it was. Kumar confirms each book's plans in the console.
+- **Unchanged:** design partners' 50% first-year coupon now applies to the new Team; Venture Raise and Sell-side; partner and promo codes apply to the discounted price by the single-better-discount rule. No live subscriber exists yet; one that does when this ships stays on its plan until renewal.
+- **Built here:** the engine, the plans in every book (stored, versioned, served by the API and the public books), the plan fields in the admin pricing screen (edit, history, figures), and the site (plans read from the book per market, a Team column in the worked table, the OfferCatalog and the help corpus).
+- **Not yet built (T-215b):** the credit balance stored per organization with its draws and expiry (visible to the organization's admin, audited), Stripe products and prices for the plans following the book, and checkout on a plan (the plan line and the remaining credit). Until then plans are priced and published but not sold; the old `billing_plans` Team and Firm rows must not be sold meanwhile (docs/runbooks/billing.md).

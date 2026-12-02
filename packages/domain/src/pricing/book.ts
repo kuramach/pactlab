@@ -1,6 +1,7 @@
 import { currencyMinorUnits, isCurrencyCode } from '../money/currencies';
 import { FACTOR, fromScaled, roundToUnit, toScaled } from './decimal';
 import { isPricingMarket, marketCurrency, PRICING_MARKETS } from './markets';
+import { planTermsProblems, type PricePlanTerms } from './plans';
 
 /**
  * The per-deal price book (T-177, ADR 0025 addendum): a fixed fee per pact plus a small variable on the
@@ -49,6 +50,11 @@ export interface PriceBook {
   pilotFlat: string;
   /** The unit every amount is rounded to: "0.01" for cents, "1" for whole yen or round rupees. */
   rounding: string;
+  /**
+   * The subscription plans priced off this book (T-215): Team and Firm as a percentage off the formula, a
+   * yearly commitment and its prepayment, in this book's currency. A book without them offers no plan.
+   */
+  plans?: PricePlanTerms[];
 }
 
 /** A band's basis points must sit in 0–100 (0% to 1% of the slice): a guard against a stray zero. */
@@ -123,6 +129,7 @@ export function priceBookProblems(book: PriceBook): PriceBookProblem[] {
     if (bps === null || bps < 0n || bps > maxBps) problems.push({ path: `${path}.bps`, message: `Between 0 and ${MAX_BAND_BPS} basis points.` });
     allowance(problems, `${path}.includes`, band.includes, unit);
   });
+  if (book.plans) problems.push(...planTermsProblems(book.plans, unit));
   return problems;
 }
 
@@ -187,6 +194,7 @@ export function suggestConvertedBook(source: PriceBook, target: { market: string
       variableCap: convert(source.variableCap),
       pilotFlat: convert(source.pilotFlat),
       rounding: target.rounding,
+      ...(source.plans ? { plans: source.plans.map((terms) => ({ ...terms, prepaidAmount: convert(terms.prepaidAmount) })) } : {}),
     },
     suggestedFrom: { market: source.market, currency: source.currency, version: source.version, rate: target.rate, rateDate: target.rateDate },
   };

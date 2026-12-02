@@ -187,7 +187,23 @@ export const offerCatalogJsonLd = () => ({
       priceCurrency: book.currency,
       eligibleRegion: book.market,
     })),
-    ...PLANS.filter((plan) => plan.id !== 'pact' && plan.amount !== null).map((plan) => ({
+    // Team and Firm (T-215): priced in every market's book, so one offer per market at its prepaid commitment.
+    ...PLANS.filter((plan) => plan.bookPlan !== undefined).flatMap((plan) =>
+      PRICE_BOOKS.books.flatMap((book) => {
+        const terms = book.plans?.find((entry) => entry.plan === plan.bookPlan);
+        return terms
+          ? [{
+              '@type': 'Offer',
+              name: `${plan.name} (${book.market})`,
+              description: `${plan.audience}. ${terms.fixedDiscountPct}% off every deal in the ${book.market} book, with a ${terms.includedPacts}-deal yearly commitment prepaid as credit.`,
+              price: terms.prepaidAmount,
+              priceCurrency: book.currency,
+              eligibleRegion: book.market,
+            }]
+          : [];
+      }),
+    ),
+    ...PLANS.filter((plan) => plan.id !== 'pact' && plan.bookPlan === undefined && plan.amount !== null).map((plan) => ({
       '@type': 'Offer',
       name: plan.name,
       description: `${plan.audience}. ${plan.cadence}.`,

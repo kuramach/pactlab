@@ -44,8 +44,19 @@ describe('draftFromForm', () => {
         variableCap: '50000',
         pilotFlat: '5000',
         rounding: '0.01',
+        plans: [],
       },
     });
+  });
+
+  it('reads Team and Firm (T-215); a plan with no fixed-fee discount is left out, and a plan’s problem is named by the plan', () => {
+    const team = { 'plan-TEAM-fixedDiscountPct': '20', 'plan-TEAM-variableDiscountPct': '20', 'plan-TEAM-includedPacts': '10', 'plan-TEAM-prepaidAmount': '40,000' };
+    expect(draftFromForm(form({ ...usd, ...team, 'plan-FIRM-fixedDiscountPct': '' }), 'US')).toMatchObject({ ok: true, book: { plans: [{ plan: 'TEAM', fixedDiscountPct: '20', variableDiscountPct: '20', includedPacts: 10, prepaidAmount: '40000' }] } });
+    const firm = { 'plan-FIRM-fixedDiscountPct': '30', 'plan-FIRM-variableDiscountPct': '30', 'plan-FIRM-includedPacts': '', 'plan-FIRM-prepaidAmount': '105000' };
+    expect(draftFromForm(form({ ...usd, ...firm }), 'US')).toEqual({ ok: false, field: 'plans.FIRM.includedPacts' });
+    expect(fieldLabel('plans.FIRM.includedPacts')).toBe('Firm: pacts a year');
+    expect(fieldLabel('plans.TEAM.prepaidAmount')).toBe('Team: prepaid amount');
+    expect(fieldLabel('plans.TEAM')).toBe('Team plan');
   });
 
   it('names the first field the domain refuses', () => {

@@ -488,7 +488,7 @@ export const SITE_CORPUS: readonly HelpArticle[] = [
     "kind": "PRICING",
     "title": "Priced per deal. Unlimited users.",
     "url": "https://pactlab.ai/pricing/",
-    "text": "One deal is $5,000 plus a small share of its size, capped. Your whole team, and everyone you invite from the other side, is included.\nWhat counts as the size of a deal? The enterprise value you declare when you buy the deal. The price is worked out then and is not adjusted later.\nWhat happens after 12 months? The deal becomes read-only for good. Pactlab never deletes it: your team can still open it, read every finding and export the report.\nDoes the seller pay too? No. People you invite from the other side of the deal are guests, and guests are free.\nWhich currency am I charged in? A deal is priced in its own market’s book and currency: the United States, the UK, Germany, France, Japan, India, Canada or Australia. Subscriptions are priced in US dollars. Prices are before tax; UK and EU businesses account for VAT under the reverse charge.\nSingle sign-on: what does it cost? $2,500 once per organization, then $3,600 a year for each identity-provider connection, with SCIM provisioning included. It is optional: every plan works with passwordless sign-in and MFA.\nDo you run pilots or offer discounts? Design partners run a live deal free while their pilot agreement runs. If we gave you a promo code, enter it when you sign up for a discount or free deals.",
+    "text": "One deal is $5,000 plus a small share of its size, capped. Your whole team, and everyone you invite from the other side, is included.\nWhat counts as the size of a deal? The enterprise value you declare when you buy the deal. The price is worked out then and is not adjusted later.\nWhat happens after 12 months? The deal becomes read-only for good. Pactlab never deletes it: your team can still open it, read every finding and export the report.\nDoes the seller pay too? No. People you invite from the other side of the deal are guests, and guests are free.\nWhich currency am I charged in? A deal is priced in its own market’s book and currency: the United States, the UK, Germany, France, Japan, India, Canada or Australia. Team and Firm are priced in the same book and currency. Venture Raise is priced in US dollars. Prices are before tax; UK and EU businesses account for VAT under the reverse charge.\nHow do Team and Firm work? Each is a discount on every deal: 20% off the fixed fee and the size share on Team, 30% off on Firm. You commit to 10 or 30 deals a year and prepay them as credit; each deal draws its discounted price from the credit, and once it is used up, further deals are billed at the same discount. $100M deals: $325,000 for 10 one at a time, $260,000 on Team.\nSingle sign-on: what does it cost? $2,500 once per organization, then $3,600 a year for each identity-provider connection, with SCIM provisioning included. It is optional: every plan works with passwordless sign-in and MFA.\nDo you run pilots or offer discounts? Design partners run a live deal free while their pilot agreement runs. If we gave you a promo code, enter it when you sign up for a discount or free deals.",
     "locale": "en"
   },
   {
@@ -504,7 +504,7 @@ export const SITE_CORPUS: readonly HelpArticle[] = [
     "kind": "PRICING",
     "title": "The Team plan",
     "url": "https://pactlab.ai/pricing/",
-    "text": "Team: For firms that buy often.\n$1,500 a month, billed yearly ($18,000).\nAlso: $1,800 billed monthly.\n10 deals a year\nExtra deals $1,500 each\nExecutive report across every deal\nEverything in One deal\nUnlimited users; counterparty guests free",
+    "text": "Team: For firms that buy often.\n20% off every deal, with a 10-deal commitment ($40,000 a year).\n10 deals a year, $40,000 prepaid as credit each deal draws from\nExtra deals at the same 20% off\n$100M deals: $260,000 for 10 on Team, against $325,000 one at a time\nEverything in One deal, plus the executive report across every deal\nUnlimited users; counterparty guests free",
     "locale": "en"
   },
   {
@@ -518,9 +518,9 @@ export const SITE_CORPUS: readonly HelpArticle[] = [
   {
     "id": "pricing:firm",
     "kind": "PRICING",
-    "title": "The Firm and Enterprise plan",
+    "title": "The Firm plan",
     "url": "https://pactlab.ai/pricing/",
-    "text": "Firm and Enterprise: Many deals, company sign-in, invoicing.\nPrice: talk to us.\nHigher deal volumes\nCompany single sign-on, set up on request\nSell-side deals for running a sale\nInvoice billing and priority support\nConfidential data in your AI assistant",
+    "text": "Firm: Many deals, company sign-in, invoicing.\n30% off every deal, with a 30-deal commitment ($105,000 a year).\n30 deals a year, $105,000 prepaid as credit each deal draws from\nExtra deals at the same 30% off\nCompany single sign-on, priority support and invoice billing\nConfidential data in your AI assistant\nEnterprise and sell-side deals: talk to us",
     "locale": "en"
   },
   {

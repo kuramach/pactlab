@@ -1,6 +1,7 @@
 import { currencyMinorUnits } from '../money/currencies';
 import { assertPriceBook, type PriceBook, type PriceBookAllowance } from './book';
 import { FACTOR, fromScaled, roundToUnit, toScaled } from './decimal';
+import { percentOfAmount, type PricePlanId } from './plans';
 
 /** One band's line of the variable: the slice of enterprise value it priced, and what it added. */
 export interface QuoteBandLine {
@@ -33,8 +34,26 @@ export interface PactQuote {
     cap: string;
     amount: string;
   };
+  /**
+   * The buyer's plan discount (T-215), itemized as its own line: the fixed and size fees above are the
+   * single-pact prices, and this is what the plan takes off them. Null without a plan, and for a pilot.
+   */
+  plan: QuotePlanLine | null;
+  /** What the pact costs: fixed + variable, less the plan discount. */
   total: string;
   includes: PriceBookAllowance;
+}
+
+export interface QuotePlanLine {
+  plan: PricePlanId;
+  fixedDiscountPct: string;
+  variableDiscountPct: string;
+  /** What comes off the fixed fee. */
+  fixedDiscount: string;
+  /** What comes off the size fee (after the cap, so the cap falls by the same share). */
+  variableDiscount: string;
+  /** The discount line: fixed + variable discount. */
+  amount: string;
 }
 
 export class QuoteInputError extends Error {}
@@ -44,7 +63,7 @@ export class QuoteInputError extends Error {}
  * currency on the deal's enterprise value as declared at purchase; a pilot quotes the flat rate at
  * any size. No true-up later: the quote is what is collected (T-177 non-goal).
  */
-export function quotePact(book: PriceBook, input: { enterpriseValue: string | null; pilot?: boolean }): PactQuote {
+export function quotePact(book: PriceBook, input: { enterpriseValue: string | null; pilot?: boolean; plan?: PricePlanId | null }): PactQuote {
   assertPriceBook(book);
   const unit = toScaled(book.rounding) ?? 1n;
   const decimals = Math.min(currencyMinorUnits(book.currency), 6);
@@ -60,6 +79,7 @@ export function quotePact(book: PriceBook, input: { enterpriseValue: string | nu
       enterpriseValue: null,
       fixed: show(toScaled(book.pilotFlat) ?? 0n),
       variable: { bands: [], uncapped: show(0n), capped: false, cap: show(cap), amount: show(0n) },
+      plan: null,
       total: show(toScaled(book.pilotFlat) ?? 0n),
       includes: book.baseIncludes,
     };
@@ -90,6 +110,24 @@ export function quotePact(book: PriceBook, input: { enterpriseValue: string | nu
   const capped = uncapped > cap;
   const variable = capped ? cap : uncapped;
   const fixed = toScaled(book.fixedFee) ?? 0n;
+
+  let plan: QuotePlanLine | null = null;
+  let planAmount = 0n;
+  if (input.plan) {
+    const terms = book.plans?.find((entry) => entry.plan === input.plan);
+    if (!terms) throw new QuoteInputError(`The ${book.market} book offers no ${input.plan} plan.`);
+    const fixedDiscount = percentOfAmount(fixed, terms.fixedDiscountPct, unit);
+    const variableDiscount = percentOfAmount(variable, terms.variableDiscountPct, unit);
+    planAmount = fixedDiscount + variableDiscount;
+    plan = {
+      plan: terms.plan,
+      fixedDiscountPct: terms.fixedDiscountPct,
+      variableDiscountPct: terms.variableDiscountPct,
+      fixedDiscount: show(fixedDiscount),
+      variableDiscount: show(variableDiscount),
+      amount: show(planAmount),
+    };
+  }
   return {
     market: book.market,
     currency: book.currency,
@@ -98,7 +136,8 @@ export function quotePact(book: PriceBook, input: { enterpriseValue: string | nu
     enterpriseValue: value === null ? null : show(ev),
     fixed: show(fixed),
     variable: { bands, uncapped: show(uncapped), capped, cap: show(cap), amount: show(variable) },
-    total: show(fixed + variable),
+    plan,
+    total: show(fixed + variable - planAmount),
     includes,
   };
 }

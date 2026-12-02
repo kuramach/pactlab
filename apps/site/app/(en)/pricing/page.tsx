@@ -6,7 +6,7 @@ import { CtaBand, demoHref, DemoButton, SignUpLink } from '../../../components/c
 import { Section } from '../../../components/page-hero';
 import { PricingPlans, type PlanCard } from '../../../components/pricing-plans';
 import { siteConfig } from '../../../lib/config';
-import { PILOT, PLANS, PRICING } from '../../../lib/content';
+import { PILOT, PLANS, PRICING, TEAM_YEAR } from '../../../lib/content';
 import { MARKET_PRICING } from '../../../lib/pricing-page';
 import { faqPageJsonLd, jsonLdScript, offerCatalogJsonLd, pageMetadata } from '../../../lib/seo';
 
@@ -48,18 +48,19 @@ export default function PricingPage() {
       includes: pact.includes.slice(1),
       action: <SignUpLink />,
     },
+    // Team and Firm (T-215): the discount and the commitment come from the chosen market's book; the
+    // lines here carry no money (the first, in US dollars, is the commitment the card shows per market).
     {
       id: team.id,
       name: team.name,
       audience: team.audience,
       price: team.price ?? '',
-      note: `${team.cadence}, or ${team.alternatives.join(' · ')}`,
-      includes: team.includes,
+      note: '',
+      includes: [team.includes[1] ?? '', ...team.includes.slice(3)],
       action: <DemoButton />,
       highlighted: true,
-      usdNote: 'Subscriptions are priced in US dollars.',
     },
-    { id: firm.id, name: firm.name, audience: firm.audience, price: 'Talk to us', note: 'Annual contract', includes: firm.includes, action: talk },
+    { id: firm.id, name: firm.name, audience: firm.audience, price: firm.price ?? '', note: '', includes: firm.includes.slice(1), action: talk },
   ];
 
   return (
@@ -81,9 +82,12 @@ export default function PricingPage() {
             plans={cards}
             marketLabel="Show prices for"
             dealCostTitle="What one deal costs"
-            columns={{ size: 'Deal size (enterprise value)', fixed: 'Fixed fee', share: 'Share of deal size', total: 'Price' }}
+            columns={{ size: 'Deal size (enterprise value)', fixed: 'Fixed fee', share: 'Share of deal size', total: 'Price', team: 'On Team' }}
             capNote="cap"
           />
+          <p className="text-center text-slate-text">
+            {TEAM_YEAR.size} deals, a year of them: <strong className="text-navy">{TEAM_YEAR.single}</strong> one at a time, <strong className="text-navy">{TEAM_YEAR.plan}</strong> on Team ({TEAM_YEAR.creditUsed} prepaid credit used, {TEAM_YEAR.billed} billed at the Team rate).
+          </p>
           <p className="text-center text-slate-text">
             Founders raising a round: <strong className="text-navy">{venture.name}</strong>, {venture.price} {venture.cadence} ({venture.alternatives.join(' or ')}).{' '}
             {venture.includes[0]}.
