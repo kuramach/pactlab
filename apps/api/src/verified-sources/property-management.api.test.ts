@@ -15,6 +15,8 @@ import { createApp } from '../app';
 import { JwtIdentityVerifier } from '../auth/identity';
 import { InMemoryObjectStore } from '../documents/testing';
 import { SignatureMalwareScanner } from '../documents/upload-policy';
+import { pdfOf } from '../packs/acceptance-kit';
+import { briarwoodLeaseFiles, PLANTED_CONCESSION } from './briarwood-lease-files';
 
 const ISSUER = 'https://pactlab-test.example/';
 const AUDIENCE = 'https://api.pactlab.test';
@@ -29,7 +31,7 @@ type View = {
   units: Unit[];
 };
 type Source = { id: string; trustLevel: number; provenance: { sha256: string; requestId: string | null; bodyRetained: boolean }[] };
-type Result = { check: string; outcome: string; title: string };
+type Result = { check: string; key: string; outcome: string; direction: number; title: string };
 
 /**
  * T-201 acceptance: the seller connects Buildium (a synthetic account) and Pactlab pulls the rent roll,
@@ -37,7 +39,9 @@ type Result = { check: string; outcome: string; title: string };
  * buyer and with no tenant contact or payment details kept. The buyer sees aggregates at the teaser,
  * "Unit A-12, Tenant 47" after the NDA and real units and names only where the seller released them after
  * the LOI. The planted account raises its four multifamily drafts once; rent collected that disagrees with
- * the owner's books is a draft; the clean twin reconciles to the books (level 5) and to the T-12.
+ * the owner's books is a draft; the clean twin reconciles to the books (level 5) and to the T-12. The signed
+ * lease files in the data room are read against the system (T-201d): the planted concession missing from the
+ * rent roll is a cited draft naming no one, and the clean twin's files agree.
  */
 describe('property-management connectors: Buildium (T-201)', { timeout: 300_000 }, () => {
   let db: TestDatabase;
@@ -85,6 +89,19 @@ describe('property-management connectors: Buildium (T-201)', { timeout: 300_000 
     const months = ['2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'];
     await importCsv(which, 'MULTIFAMILY_T12', 't12.csv', ['month,rental_income,other_income,operating_expenses,net_operating_income', ...months.map((m) => `${m},${monthly},0,1000,${(cents / 100 - 1000).toFixed(2)}`)].join('\n'));
     await importCsv(which, 'MULTIFAMILY_OCCUPANCY', 'occupancy-history.csv', ['period,unit_type,units,occupied_units,average_rent,concessions', ...months.map((m) => `${m},All,${roll.length},${occupied.length},1800,0`)].join('\n'));
+  }
+  /** The account's signed lease files, put in the pact's data room as PDFs; their document ids by file name. */
+  async function uploadLeaseFiles(which: 'planted' | 'clean', account: 'briarwood-planted' | 'briarwood-clean') {
+    const pull = await pullPropertyManagement(new BuildiumFixtureTransport(account, { now: () => NOW }));
+    const files = briarwoodLeaseFiles(pull.records, { planted: account === 'briarwood-planted' });
+    expect(files.length).toBeGreaterThanOrEqual(8);
+    const ids: Record<string, string> = {};
+    for (const file of files) {
+      const uploaded = await call(`${which}Lead`, 'POST', deal(which, '/documents'), { fileName: file.fileName, contentType: 'application/pdf', contentBase64: pdfOf(file.markdown).toString('base64'), dataClass: 'BUSINESS' });
+      expect(uploaded.status, uploaded.text).toBe(201);
+      ids[file.fileName] = uploaded.body['id'] as string;
+    }
+    return { files, ids };
   }
 
   beforeAll(async () => {
@@ -213,28 +230,41 @@ describe('property-management connectors: Buildium (T-201)', { timeout: 300_000 
 
   it('forensics on the planted account raise the four drafts once; the books disagree with rent collected', async () => {
     await importBooks('planted', 'briarwood-planted');
+    const leaseFiles = await uploadLeaseFiles('planted', 'briarwood-planted');
     expect((await call('seller', 'POST', deal('planted', '/verified-sources/quickbooks'), { company: 'briarwood-books' })).status).toBe(201);
     expect((await call('seller', 'POST', deal('planted', `/verified-sources/${sources.planted}/forensics`))).status).toBe(403);
     const run = await call('lead', 'POST', deal('planted', `/verified-sources/${sources.planted}/forensics`));
     expect(run.status, run.text).toBe(201);
     const results = run.body['results'] as Result[];
-    const outcome = (check: string) => results.find((r) => r.check === check)?.outcome;
+    const outcome = (check: string, key?: string) => results.find((r) => r.check === check && (!key || r.key === key))?.outcome;
     for (const check of ['PROPERTY_ADDED_LATE', 'LEASE_BACKDATING', 'OCCUPIED_NO_PAYMENTS', 'RENT_BUMP_CLUSTER', 'TRIANGULATION']) expect(outcome(check), check).toBe('FLAG');
-    expect(outcome('CONCESSION_MISMATCH')).toBe('NOT_AVAILABLE');
+    // T-201d: the planted concession is in a signed lease file and missing from the rent roll; the rest agree.
+    expect(results.find((r) => r.key === 'concession-mismatch')).toMatchObject({ check: 'CONCESSION_MISMATCH', outcome: 'FLAG', direction: -1, title: '1 concession in the signed leases missing from the system' });
+    expect(outcome('CONCESSION_MISMATCH', 'lease-file-terms')).toBe('PASS');
     expect(outcome('RENT_ROLL_VS_T12')).toBe('PASS');
     expect(outcome('OCCUPANCY_VS_HISTORY')).toBe('PASS');
     const drafted = run.body['drafted'] as number;
-    expect(drafted).toBe(5);
+    expect(drafted).toBe(6);
     const findings = await db.owner.query<{ title: string; status: string; description: string; evidence_item_id: string }>(
-      `SELECT f.title, f.status, f.description, l.evidence_item_id FROM findings f JOIN finding_evidence_links l ON l.finding_id = f.id WHERE f.deal_id = $1 AND f.fingerprint LIKE 'forensics:%'`,
+      `SELECT f.title, f.status, f.description, l.evidence_item_id FROM findings f JOIN finding_evidence_links l ON l.finding_id = f.id WHERE f.deal_id = $1 AND f.fingerprint LIKE 'forensics:%' AND l.evidence_item_id IS NOT NULL`,
       [pacts.planted],
     );
-    expect(findings.rows).toHaveLength(5);
+    expect(findings.rows).toHaveLength(6);
     expect(findings.rows.every((r) => r.status === 'DRAFT' && r.description.includes('Read from Buildium server to server'))).toBe(true);
     // Drafts never name a tenant or a unit number (rule 7); each cites evidence the buyer can open.
     expect(JSON.stringify(findings.rows)).not.toMatch(/\(synthetic\)|"[A-D]-1\d\d"/);
     const cited = await call('lead', 'GET', deal('planted', `/evidence/${findings.rows[0]?.evidence_item_id}`));
     expect(cited.status, cited.text).toBe(200);
+    // The concession draft cites the lease file's clause, verified on its page, and names no one.
+    const quoted = await db.owner.query<{ title: string; description: string; citation: { documentId: string; pageNumber: number; quote: string } }>(
+      `SELECT f.title, f.description, l.document_citation AS citation FROM findings f JOIN finding_evidence_links l ON l.finding_id = f.id WHERE f.deal_id = $1 AND f.fingerprint LIKE 'forensics:%' AND l.document_citation IS NOT NULL`,
+      [pacts.planted],
+    );
+    expect(quoted.rows).toHaveLength(1);
+    const plantedFile = leaseFiles.files.find((f) => f.markdown.includes(`$${PLANTED_CONCESSION}`))!;
+    expect(quoted.rows[0]).toMatchObject({ title: '1 concession in the signed leases missing from the system', citation: { documentId: leaseFiles.ids[plantedFile.fileName], pageNumber: 2, quote: `rent concession of $${PLANTED_CONCESSION} a month for the term.` } });
+    expect(quoted.rows[0]?.description).toContain('against the signed lease files in the data room');
+    expect(JSON.stringify(quoted.rows)).not.toMatch(/\(synthetic\)|[A-D]-1\d\d/);
     expect((await call('lead', 'POST', deal('planted', `/verified-sources/${sources.planted}/forensics`))).body['drafted']).toBe(0);
     expect((await call('seller', 'GET', deal('planted', '/findings'))).text).not.toContain('backdated');
     expect((await view('lead')).trust.level).toBe(4);
@@ -246,10 +276,16 @@ describe('property-management connectors: Buildium (T-201)', { timeout: 300_000 
     sources.clean = (connected.body as unknown as Source).id;
     expect((await call('cleanSeller', 'POST', deal('clean', '/verified-sources/quickbooks'), { company: 'briarwood-books' })).status).toBe(201);
     await importBooks('clean', 'briarwood-clean');
+    await uploadLeaseFiles('clean', 'briarwood-clean');
     const run = await call('cleanLead', 'POST', deal('clean', `/verified-sources/${sources.clean}/forensics`));
     expect(run.status, run.text).toBe(201);
     const results = run.body['results'] as Result[];
     expect(results.filter((r) => r.outcome === 'FLAG').map((r) => r.check)).toEqual([]);
+    // The signed lease files agree with the system: rent, dates and concessions (T-201d).
+    expect(results.filter((r) => r.check === 'CONCESSION_MISMATCH').map((r) => [r.key, r.outcome])).toEqual([
+      ['lease-file-terms', 'PASS'],
+      ['concession-mismatch', 'PASS'],
+    ]);
     expect(results.find((r) => r.check === 'TRIANGULATION')).toMatchObject({ outcome: 'PASS', title: expect.stringMatching(/^Rent collected verified against the books: matches within/) });
     expect(run.body['drafted']).toBe(0);
     const teaser = await view('cleanLead', 'clean');

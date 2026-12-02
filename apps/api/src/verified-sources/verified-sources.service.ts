@@ -1,4 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { SourceIndex } from '@pactlab/ai';
 import {
   ForbiddenException,
   Inject,
@@ -15,9 +16,13 @@ import {
   depositsByMonth,
   occupancyVsHistoryCheck,
   propertyForensics,
+  readLeaseFiles,
   rentCollectedByMonth,
   rentRollVsT12Check,
+  type ForensicQuote,
+  type KeyedLeaseFile,
   type PmLease,
+  type PmLeaseTerms,
   type PmLedgerEntry,
   type PmUnit,
   bankDeposits,
@@ -212,6 +217,7 @@ import {
   type DealRole,
   type DisclosureRelease,
   type DisclosureStage,
+  type DocumentCitation,
   type EvidenceSource,
   type NormalizedEvidence,
   type ProposedFinding,
@@ -223,6 +229,7 @@ import { PactEndHooks, type PactEndReason } from '../deals/pact-end';
 import type { EmailSender } from '../email-login/email-sender';
 import type { DocumentObjectStore } from '../documents/documents.repository';
 import { FindingsService } from '../findings/findings.service';
+import { RULE_READABLE_CLASSES } from '../findings/pack-rules';
 import { PRISMA } from '../tokens';
 import { assertNotFixtureOnly } from '../connections/fixture-only';
 
@@ -380,6 +387,9 @@ const MAX_EDGES_PER_RESULT = 25;
 const MAX_COUNTERPARTIES = 50;
 const MAX_RELEASES_SHOWN = 50;
 const MAX_UNITS_SHOWN = 500;
+/** Lease files read against a property-management pull (T-201d): one a unit, with room for renewals; and their pages. */
+const MAX_LEASE_FILES = 2_000;
+const MAX_LEASE_FILE_PAGES = 40_000;
 /** The imported pack evidence the property cross-checks compare against (read buyer-side, never restricted). */
 const T12_EVIDENCE = 'multifamily.t12_month';
 const OCCUPANCY_EVIDENCE = 'property.occupancy_period';
@@ -2110,9 +2120,9 @@ export class VerifiedSourcesService implements OnModuleInit {
     if (isCrm(provider)) return this.runClosedWon(tenant, dealId, connectionId, provider, input.records, requestId);
     if (isPropertyManager(provider)) {
       const label = PROPERTY_MANAGERS[provider].label;
-      const results = await this.propertyResults(tenant, dealId, connectionId, input.records);
+      const { results, cite } = await this.propertyResults(tenant, dealId, connectionId, input.records);
       const pullIds = [...new Set(input.records.map((r) => r.providerPullId).filter((id): id is string => !!id))];
-      return this.draftAndStore(tenant, dealId, connectionId, { checks: label, readFrom: label }, results, pullIds, () => [], requestId);
+      return this.draftAndStore(tenant, dealId, connectionId, { checks: label, readFrom: label }, results, pullIds, () => [], requestId, cite);
     }
     const ledger = ledgerOf(provider);
     const key = this.pactKey(dealId, connectionId);
@@ -2163,7 +2173,7 @@ export class VerifiedSourcesService implements OnModuleInit {
     dealId: string,
     connectionId: string,
     records: readonly VerifiedRecord[],
-  ): Promise<ForensicResult[]> {
+  ): Promise<{ results: ForensicResult[]; cite: (quote: ForensicQuote) => DocumentCitation | null }> {
     const of = (type: string) => records.filter((r) => r.evidenceType === type);
     const properties = of(PM_PROPERTY_EVIDENCE).map((r) => ({ evidenceId: r.id, ref: r.canonical.property_ref ?? '', createdAt: r.canonical.created_at ?? null }));
     if (properties.length === 0) throw refused('NOTHING_PULLED', 'Nothing has been pulled from this source yet.');
@@ -2176,7 +2186,31 @@ export class VerifiedSourcesService implements OnModuleInit {
     const ledger: PmLedgerEntry[] = of(PM_LEDGER_ENTRY_EVIDENCE).flatMap((r) =>
       r.canonical.date && r.canonical.amount ? [{ evidenceId: r.id, leaseRef: r.canonical.lease_ref ?? null, unitRef: r.canonical.unit_ref ?? null, kind: r.canonical.kind ?? '', date: r.canonical.date, amount: r.canonical.amount }] : [],
     );
-    const results = propertyForensics({ properties, leases, units, ledger, pulledAt: this.now() });
+    // The signed lease files in the data room (T-201d), read by fixed sentences; each quote is verified on its page.
+    const leasePages = await withTenant(this.prisma, tenant, (tx) => this.leaseFilePages(tx, dealId));
+    const index = new SourceIndex(leasePages.map((page) => ({ citationId: `${page.documentId}:${page.pageNumber}`, documentId: page.documentId, documentName: page.documentName, pageNumber: page.pageNumber, text: page.text, classification: page.classification })));
+    const cite = (quote: ForensicQuote): DocumentCitation | null => {
+      const check = index.verify({ citationId: `${quote.documentId}:${quote.pageNumber}`, quote: quote.quote });
+      if (!check.ok) return null;
+      const { citationId: _id, ...citation } = check.citation;
+      return citation;
+    };
+    // Files and the system meet only through the per-pact unit key: the unit a file names, found on the rent roll.
+    const key = this.pactKey(dealId, connectionId);
+    const unitName = (unit: string) => unit.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const unitRefOf = new Map(of(PM_RENT_ROLL_EVIDENCE).flatMap((r) => (r.canonical.unit ? [[unitName(r.canonical.unit), r.canonical.unit_ref ?? r.sourceRecordId] as const] : [])));
+    const leaseFiles: KeyedLeaseFile[] = readLeaseFiles(leasePages).flatMap(({ unit, ...file }) => {
+      const quotes = [file.termQuote, file.rentQuote, file.concessionQuote].filter((q): q is ForensicQuote => q !== null);
+      if (quotes.some((q) => !cite(q))) return [];
+      const ref = unitRefOf.get(unitName(unit));
+      return [{ ...file, unitKey: ref ? key(ref) : null }];
+    });
+    const leaseTerms: PmLeaseTerms[] = of(PM_LEASE_EVIDENCE).flatMap((r) =>
+      r.canonical.start && r.canonical.rent && r.canonical.unit_ref
+        ? [{ evidenceId: r.id, unitKey: key(r.canonical.unit_ref), status: r.canonical.status ?? null, start: r.canonical.start, end: r.canonical.end ?? null, rent: r.canonical.rent, rentChangedOn: r.canonical.rent_changed_on ?? null, concessionMonthly: r.canonical.concession_monthly ?? null }]
+        : [],
+    );
+    const results = propertyForensics({ properties, leases, units, ledger, pulledAt: this.now(), leaseFiles, leaseTerms });
     const imported = await withTenant(this.prisma, tenant, async (tx) => {
       // The seller's imported T-12 and occupancy history (buyer-visible imports, never this restricted source),
       // newest first, one evidence type at a time so evidence_items_deal_type_created_idx serves the order.
@@ -2226,7 +2260,29 @@ export class VerifiedSourcesService implements OnModuleInit {
       );
       results.push(outcome.result);
     }
-    return results;
+    return { results, cite };
+  }
+
+  /**
+   * The pages of the pact's residential lease files: documents whose first page names a lease, from the
+   * classes a rule may read (never HR, pay or performance), as the caller's own access lets it read them.
+   */
+  private async leaseFilePages(tx: Parameters<Parameters<typeof withTenant>[2]>[0], dealId: string) {
+    const readable = { status: 'AVAILABLE' as const, dataClass: { in: [...RULE_READABLE_CLASSES] } };
+    const firstPages = await tx.documentPage.findMany({
+      where: { dealId, pageNumber: 1, text: { contains: 'lease', mode: 'insensitive' }, document: readable },
+      select: { documentId: true },
+      orderBy: { documentId: 'asc' },
+      take: MAX_LEASE_FILES,
+    });
+    if (firstPages.length === 0) return [];
+    const rows = await tx.documentPage.findMany({
+      where: { dealId, documentId: { in: firstPages.map((p) => p.documentId) }, text: { not: null }, document: readable },
+      select: { documentId: true, pageNumber: true, text: true, document: { select: { fileName: true, dataClass: true } } },
+      orderBy: [{ documentId: 'asc' }, { pageNumber: 'asc' }],
+      take: MAX_LEASE_FILE_PAGES,
+    });
+    return rows.flatMap((page) => (page.text ? [{ documentId: page.documentId, pageNumber: page.pageNumber, text: page.text, documentName: page.document.fileName, classification: page.document.dataClass }] : []));
   }
 
   // ---------------------------------------------------------------- internals
@@ -2355,9 +2411,12 @@ export class VerifiedSourcesService implements OnModuleInit {
     pullIds: readonly string[],
     alsoOn: (result: ForensicResult) => readonly string[],
     requestId: string,
+    cite: (quote: ForensicQuote) => DocumentCitation | null = () => null,
   ): Promise<{ results: readonly ForensicResult[]; drafted: number; existing: number }> {
+    // A result resting on document clauses is drafted only once every clause is verified on its page.
+    const citationsOf = new Map(results.map((r) => [r.key, (r.quotes ?? []).map(cite)]));
     // Each FLAG becomes a buyer-side evidence item a finding can cite, with lineage to the restricted records.
-    const flags = results.filter((r) => r.outcome === 'FLAG');
+    const flags = results.filter((r) => r.outcome === 'FLAG' && !(citationsOf.get(r.key) ?? []).some((c) => c === null));
     const evidenceIds = flags.length
       ? await this.recordResultEvidence(tenant, dealId, connectionId, labels.checks, flags, pullIds, requestId)
       : new Map<string, string>();
@@ -2378,7 +2437,7 @@ export class VerifiedSourcesService implements OnModuleInit {
                 ? `Bank deposits read from ${BANK_LABEL} server to server (level 4), against the pact's Stripe invoice lines, by complete calendar quarter, allowing for Stripe's fees.`
                 : result.check === 'TRIANGULATION' && result.title.includes(STRIPE_SYSTEM)
                   ? `Ledger invoices read from ${labels.readFrom} server to server (level 4), against the pact's Stripe invoice lines, by calendar quarter.`
-                  : `Read from ${result.key.startsWith('deal-edits:') ? labels.checks : labels.readFrom} server to server (level 4: pulled from the system of record).`
+                  : `Read from ${result.key.startsWith('deal-edits:') ? labels.checks : labels.readFrom} server to server (level 4: pulled from the system of record)${result.quotes?.length ? ', against the signed lease files in the data room, read by fixed sentences and each clause cited verified on its page' : ''}.`
           } A deterministic check (${result.version}); what it means is for a person to decide.`,
           severity: result.direction === -1 ? 'HIGH' : 'MEDIUM',
           confidence: 'HIGH',
@@ -2396,6 +2455,11 @@ export class VerifiedSourcesService implements OnModuleInit {
               lineStart: null,
               lineEnd: null,
             },
+            ...(citationsOf.get(result.key) ?? []).flatMap((documentCitation) =>
+              documentCitation
+                ? [{ evidenceItemId: null, documentCitation, commitSha: null, toolName: 'pactlab-forensics', toolVersion: result.version, rulesetVersion: null, path: null, lineStart: null, lineEnd: null }]
+                : [],
+            ),
           ],
           pricedRisk: null,
           direction: direction === 1 ? 0 : direction,
