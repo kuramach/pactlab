@@ -55,7 +55,6 @@ export function PricingPlans({
   };
   const chosen = markets.find((entry) => entry.market === market) ?? markets[0];
   if (!chosen) return null;
-  const abroad = chosen.market !== markets[0]?.market;
   // One deal shows the market's fixed fee; Team and Firm the market's commitment (T-215), all from its book.
   const figures = (plan: PlanCard): { price: string; note: string } => {
     if (plan.id === 'pact') return { price: chosen.fixed, note: plan.note };
@@ -95,7 +94,6 @@ export function PricingPlans({
             <div>
               <p className="text-4xl font-extrabold tracking-tight text-foreground">{figures(plan).price}</p>
               <p className="mt-1 text-sm text-slate-text">{figures(plan).note}</p>
-              {abroad && plan.usdNote ? <p className="mt-1 text-sm text-slate-text">{plan.usdNote}</p> : null}
             </div>
             <ul className="flex flex-col gap-2 text-sm">
               {plan.includes.map((line) => (
