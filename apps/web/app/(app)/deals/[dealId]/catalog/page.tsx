@@ -1,6 +1,6 @@
 import type { Page } from '@pactlab/contracts';
 import { MUSIC_ITEM_KINDS, MUSIC_ITEM_REGISTRY, type MusicItemKind, formatAmount } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, DateField } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { I18n } from '../../../../../lib/i18n';
@@ -338,7 +338,7 @@ export default async function CatalogPage({ params, searchParams }: { params: Pr
                 {MUSIC_ITEM_REGISTRY[item.kind].work ? <input name="work" defaultValue={item.work ?? ''} aria-label={c.toConfirm.work} className={`${inputClass} w-32`} /> : null}
                 {MUSIC_ITEM_REGISTRY[item.kind].detail ? <input name="detail" defaultValue={item.detail ?? ''} aria-label={MUSIC_ITEM_REGISTRY[item.kind].detail ?? c.toConfirm.detail} className={`${inputClass} w-40`} /> : null}
                 {MUSIC_ITEM_REGISTRY[item.kind].value !== 'NONE' ? <input name="value" defaultValue={item.value ?? ''} aria-label={c.toConfirm.figure} className={`${inputClass} w-28`} /> : null}
-                {MUSIC_ITEM_REGISTRY[item.kind].date ? <input name="date" defaultValue={item.date ?? ''} aria-label={MUSIC_ITEM_REGISTRY[item.kind].date ?? c.toConfirm.date} placeholder={c.toConfirm.datePlaceholder} className={`${inputClass} w-32`} /> : null}
+                {MUSIC_ITEM_REGISTRY[item.kind].date ? <DateField name="date" defaultValue={item.date ?? ''} aria-label={MUSIC_ITEM_REGISTRY[item.kind].date ?? c.toConfirm.date} className={`${inputClass} w-40`} clock={t.clock} /> : null}
                 <input name="note" placeholder={c.toConfirm.notePlaceholder} aria-label={c.toConfirm.note} className={`${inputClass} w-56`} />
                 <Button type="submit" size="sm" name="decision" value="CONFIRM">
                   {c.toConfirm.confirm}
@@ -393,7 +393,7 @@ export default async function CatalogPage({ params, searchParams }: { params: Pr
               <input name="work" placeholder={c.entries.workPlaceholder} aria-label={c.toConfirm.work} className={inputClass} />
               <input name="detail" placeholder={c.entries.detailPlaceholder} aria-label={c.toConfirm.detail} className={inputClass} />
               <input name="value" placeholder={c.entries.figurePlaceholder} aria-label={c.toConfirm.figure} className={inputClass} />
-              <input name="date" placeholder={c.entries.datePlaceholder} aria-label={c.toConfirm.date} className={inputClass} />
+              <DateField name="date" aria-label={c.toConfirm.date} className={inputClass} clock={t.clock} />
               <textarea name="quote" placeholder={c.entries.quotePlaceholder} aria-label={c.entries.quote} className={`${inputClass} sm:col-span-4`} rows={2} />
               <div>
                 <Button type="submit" size="sm">

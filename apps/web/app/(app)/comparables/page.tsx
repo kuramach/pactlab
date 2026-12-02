@@ -1,6 +1,6 @@
 import type { ComparableView, Page } from '@pactlab/contracts';
 import { COMPANY_TYPE_LABELS, COMPANY_TYPES } from '@pactlab/domain';
-import { Badge, Button, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, Glossed, PageHeader, Stat } from '@pactlab/ui';
+import { Badge, Button, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle, DateField, EmptyState, Glossed, PageHeader, Stat, type DateFieldClock } from '@pactlab/ui';
 import { Building2, Database, FlaskConical, Library, PenLine, Plug, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../_components/pager';
@@ -21,14 +21,18 @@ const ORIGIN_ICONS = { OWN_DEAL: Library, ENTERED: PenLine, PROVIDER: Plug, SYNT
 const ORIGIN_ACCENTS = { OWN_DEAL: 'indigo', ENTERED: 'teal', PROVIDER: 'navy', SYNTHETIC: 'amber' } as const;
 const inputClass = 'w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring';
 
-function Field({ label, name, required, placeholder, hint, type = 'text' }: { label: string; name: string; required?: boolean; placeholder?: string; hint?: string; type?: string }) {
+function Field({ label, name, required, placeholder, hint, type = 'text', clock }: { label: string; name: string; required?: boolean; placeholder?: string; hint?: string; type?: string; clock?: DateFieldClock }) {
   return (
     <label className="flex flex-col gap-1 text-sm font-medium">
       <span>
         <Glossed text={label} />
         {required ? <span className="text-rose"> *</span> : null}
       </span>
-      <input name={name} type={type} required={required} placeholder={placeholder} className={inputClass} autoComplete="off" />
+      {type === 'date' && clock ? (
+        <DateField name={name} required={required} className={inputClass} autoComplete="off" clock={clock} />
+      ) : (
+        <input name={name} type={type} required={required} placeholder={placeholder} className={inputClass} autoComplete="off" />
+      )}
       {hint ? <span className="text-xs font-normal text-muted-foreground">{hint}</span> : null}
     </label>
   );
@@ -243,7 +247,7 @@ export default async function ComparablesPage({ searchParams }: { searchParams: 
                   <Field label={c.form.name} name="name" required placeholder={c.form.namePlaceholder} />
                   <Field label={c.form.target} name="targetName" required />
                   <Field label={c.form.acquirer} name="acquirerName" hint={c.form.acquirerHint} />
-                  <Field label={c.form.date} name="announcedOn" type="date" hint={c.form.dateHint} />
+                  <Field label={c.form.date} name="announcedOn" type="date" hint={c.form.dateHint} clock={t.clock} />
                   <label className="flex flex-col gap-1 text-sm font-medium">
                     {c.form.companyType}
                     <select name="companyType" className={inputClass} defaultValue="SOFTWARE_SAAS">

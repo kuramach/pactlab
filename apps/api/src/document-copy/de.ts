@@ -165,7 +165,7 @@ export const DE_DOCUMENTS = {
       driver: (label, range) => `${label}: schwankt um ${range}`,
       peg: 'Vorgeschlagener Zielwert',
       derivation: 'Herleitung',
-      pegNote: 'Der Zielwert wirkt nur als vorgeschlagene Bedingung (eine Anpassung des Umlaufvermögens) auf den Deal; er verändert nie die Kaufpreisüberleitung.',
+      pegNote: 'Der Zielwert wirkt nur als vorgeschlagene Bedingung (eine Anpassung des Umlaufvermögens) auf den Pact; er verändert nie die Kaufpreisüberleitung.',
       page: (document, page, quote) => `${document} S. ${page}: „${quote}“`,
       document: 'Dokument',
       categories: {

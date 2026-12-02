@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, ConfirmButton, EmptyState } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, ConfirmButton, EmptyState, DateField } from '@pactlab/ui';
 import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet } from '../../_lib/api';
 import { OutcomeBanner } from '../../_lib/outcome';
@@ -291,7 +291,7 @@ export default async function BiddersPage({ params, searchParams }: { params: Pr
               </label>
               <label className="flex flex-col gap-1">
                 {c.process.deadline}
-                <input name="offerDeadline" type="datetime-local" defaultValue={process.offerDeadline ? t.toLocalInput(process.offerDeadline) : ''} className={`${inputClass} w-64`} />
+                <DateField name="offerDeadline" type="datetime-local" defaultValue={process.offerDeadline ? t.toLocalInput(process.offerDeadline) : ''} className={`${inputClass} w-64`} clock={t.clock} />
               </label>
               <p className="text-xs text-muted-foreground">{c.process.documents}</p>
               <div>

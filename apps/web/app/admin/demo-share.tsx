@@ -5,6 +5,7 @@ import { useActionState, useState } from 'react';
 import type { Messages } from '../../lib/i18n';
 import { Rich } from '../(app)/developers/_lib/code';
 import { demoLinks, shareDemo, type DemoLinksState, type DemoShareState } from './demo-actions';
+import { readerDateTime, type ReaderClock } from '../../lib/i18n/dates';
 
 type Copy = Messages['admin']['demo'];
 
@@ -48,7 +49,7 @@ function CopyText({ label, text, copy }: { label: string; text: string; copy: Co
 }
 
 /** Share a demo (T-113): who it is for and how long; the two links are shown here once. */
-export function DemoShareForm({ copy }: { copy: Copy }) {
+export function DemoShareForm({ copy, clock }: { copy: Copy; clock: ReaderClock }) {
   const [state, action, pending] = useActionState<DemoShareState, FormData>(shareDemo, { kind: 'idle' });
   return (
     <div className="flex flex-col gap-4 text-sm">
@@ -88,7 +89,7 @@ export function DemoShareForm({ copy }: { copy: Copy }) {
         <Notice tone="success">
           <div className="flex flex-col gap-3">
           <p>
-            <Rich text={fill(copy.sharedUntil, { slot: state.slot, name: `<strong>${state.sharedWith}</strong>`, until: new Date(state.endsAt).toUTCString() })} />
+            <Rich text={fill(copy.sharedUntil, { slot: state.slot, name: `<strong>${state.sharedWith}</strong>`, until: readerDateTime(state.endsAt, clock) })} />
           </p>
           <p className="font-semibold">
             {state.emailed === 'SENT'

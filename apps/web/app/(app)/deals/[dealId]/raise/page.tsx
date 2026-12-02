@@ -1,6 +1,6 @@
 import type { OfferView, VentureSettingsView } from '@pactlab/contracts';
 import { COUNTERPARTY_LABELS, COUNTERPARTY_TYPES, OFFER_STATUSES, ROUND_LABELS, ROUND_TYPES } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DateField, type DateFieldClock } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getI18n } from '../../../../../lib/i18n/server';
@@ -39,11 +39,15 @@ interface Readiness {
 
 const pct = (fraction: string | null) => (fraction === null ? '' : String(Number(fraction) * 100).replace(/\.0+$/, ''));
 
-function Field({ label, name, defaultValue, hint, type = 'text' }: { label: string; name: string; defaultValue?: string | number | null; hint?: string; type?: string }) {
+function Field({ label, name, defaultValue, hint, type = 'text', clock }: { label: string; name: string; defaultValue?: string | number | null; hint?: string; type?: string; clock?: DateFieldClock }) {
   return (
     <label className="flex flex-col gap-1 text-sm font-medium">
       {label}
-      <input name={name} type={type} defaultValue={defaultValue ?? ''} className={inputClass} autoComplete="off" />
+      {type === 'date' && clock ? (
+        <DateField name={name} defaultValue={defaultValue == null ? '' : String(defaultValue)} className={inputClass} autoComplete="off" clock={clock} />
+      ) : (
+        <input name={name} type={type} defaultValue={defaultValue ?? ''} className={inputClass} autoComplete="off" />
+      )}
       {hint ? <span className="text-xs font-normal text-muted-foreground">{hint}</span> : null}
     </label>
   );
@@ -240,7 +244,7 @@ export default async function RaisePage({ params, searchParams }: { params: Prom
             <Field label={c.offers.poolTarget} name="poolTargetPct" hint={c.offers.poolHint} />
             <Field label={c.offers.liquidation} name="liquidationMultiple" defaultValue="1" />
             <Field label={c.offers.boardSeats} name="investorBoardSeats" />
-            <Field label={c.offers.receivedOn} name="receivedOn" type="date" />
+            <Field label={c.offers.receivedOn} name="receivedOn" type="date" clock={t.clock} />
             <div className="flex flex-wrap items-center gap-4 sm:col-span-3">
               <label className="flex items-center gap-2">
                 <input type="checkbox" name="participating" /> {c.offers.participating}

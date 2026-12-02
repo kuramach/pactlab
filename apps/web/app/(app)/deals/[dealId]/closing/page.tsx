@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, HumanBadge } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, HumanBadge, DateField } from '@pactlab/ui';
 import Link from 'next/link';
 import { SigningPanel } from '../../_lib/signing-panel';
 import type { I18n } from '../../../../../lib/i18n';
@@ -202,7 +202,7 @@ function Checklist({ dealId, view, t }: { dealId: string; view: CloseView; t: I1
             ) : item.kind === 'FUNDS' ? (
               me === 'BUYER' && !item.paid ? (
                 <form action={recordPayment.bind(null, dealId, item.id)} className="grid gap-2 sm:grid-cols-[10rem_1fr_auto]">
-                  <input type="date" name="paidOn" required className={inputClass} aria-label={c.checklist.paymentDate} />
+                  <DateField name="paidOn" required className={inputClass} aria-label={c.checklist.paymentDate} clock={t.clock} />
                   <input name="reference" required maxLength={120} placeholder={c.checklist.paymentReferencePlaceholder} className={inputClass} aria-label={c.checklist.paymentReference} />
                   <Button type="submit" size="sm">
                     {c.checklist.recordPayment}

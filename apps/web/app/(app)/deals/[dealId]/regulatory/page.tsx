@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, DateField } from '@pactlab/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { I18n } from '../../../../../lib/i18n';
@@ -78,6 +78,8 @@ const ENTRY_FIELDS = [
 const scopeLabel = (c: I18n['m']['regulatory'], scope: string) => (c.scope as Record<string, string>)[scope] ?? scope.replaceAll('_', ' ').toLowerCase();
 const effortsLabel = (c: I18n['m']['regulatory'], standard: string) => (c.efforts as Record<string, string>)[standard] ?? standard.replaceAll('_', ' ').toLowerCase();
 const inputClass = 'rounded-md border border-border bg-background px-2 py-1 text-sm';
+/** Entry fields that hold a calendar date: typed with the shared date field, read back in the reader's language. */
+const DATE_FIELDS: ReadonlySet<string> = new Set(['date', 'signedOn', 'outsideDate']);
 
 /**
  * Regulatory & deal certainty (T-091): the Pre-screen (who can block this
@@ -419,9 +421,13 @@ export default async function RegulatoryPage({ params, searchParams }: { params:
             <details key={kind} className="rounded-md border border-border p-3">
               <summary className="cursor-pointer font-medium">{form.label}</summary>
               <form action={addEntry.bind(null, dealId, kind)} className="mt-2 grid gap-2 sm:grid-cols-2">
-                {names.map((name) => (
-                  <input key={name} name={name} placeholder={fields[name]} aria-label={fields[name]} className={inputClass} />
-                ))}
+                {names.map((name) =>
+                  DATE_FIELDS.has(name) ? (
+                    <DateField key={name} name={name} aria-label={fields[name]} className={inputClass} clock={t.clock} />
+                  ) : (
+                    <input key={name} name={name} placeholder={fields[name]} aria-label={fields[name]} className={inputClass} />
+                  ),
+                )}
                 <select name="documentId" required aria-label={c.entry.documentAria} className={inputClass}>
                   {docs.map((document) => (
                     <option key={document.id} value={document.id}>

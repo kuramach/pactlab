@@ -124,6 +124,7 @@ export function BalanceSheetCard({ dealId, view, currency, t = EN }: { dealId: s
                         item={item}
                         submitLabel={c.saveRevision}
                         copy={t.m.valuation.balanceSheetForm}
+                        clock={t.clock}
                       />
                       <form action={withdrawBalanceSheetItem.bind(null, dealId, item.id)} className="mt-3 flex flex-wrap items-end gap-2">
                         <input type="hidden" name="expectedVersion" value={item.version} />
@@ -145,7 +146,7 @@ export function BalanceSheetCard({ dealId, view, currency, t = EN }: { dealId: s
             <p className="text-sm text-muted-foreground">{c.uploadFirst}</p>
           ) : (
             <>
-            <BalanceSheetReader dealId={dealId} documents={view.documents} currency={currency} copy={t.m.valuation.balanceSheetReader} />
+            <BalanceSheetReader dealId={dealId} documents={view.documents} currency={currency} copy={t.m.valuation.balanceSheetReader} clock={t.clock} />
             {view.documentsTotal > view.documents.length ? (
               <p className="text-xs text-muted-foreground">
                 <Slots
@@ -169,6 +170,7 @@ export function BalanceSheetCard({ dealId, view, currency, t = EN }: { dealId: s
                 currency={currency}
                 submitLabel={c.recordItem}
                 copy={t.m.valuation.balanceSheetForm}
+                        clock={t.clock}
               />
             </details>
             </>

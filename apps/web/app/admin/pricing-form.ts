@@ -1,5 +1,6 @@
 import { priceBookDraftBodySchema, type PriceBookDraftBody } from '@pactlab/contracts';
 import { isPricingMarket, marketCurrency } from '@pactlab/domain';
+import { DEFAULT_TIME_ZONE, zonedLocalToUtc } from '@pactlab/ui';
 import { EN, type I18n } from '../../lib/i18n';
 
 /** The most bands a book holds (the contract's limit). */
@@ -62,11 +63,13 @@ export function fieldLabel(field: string, t: I18n = EN): string {
   return t.fill(band[2] ? (parts[band[2]] ?? words.band) : words.band, { n: Number(band[1]) + 1 });
 }
 
-/** A datetime-local value (read as UTC, as the console shows times) to an ISO instant; blank is now (null). */
-export function effectiveFromInput(value: string): { ok: true; at: string | null } | { ok: false } {
+/**
+ * A datetime-local value, typed in the operator's own zone (T-213e2, as the console now shows times), to an ISO
+ * instant; blank is now (null).
+ */
+export function effectiveFromInput(value: string, timeZone = DEFAULT_TIME_ZONE): { ok: true; at: string | null } | { ok: false } {
   const trimmed = value.trim();
   if (trimmed === '') return { ok: true, at: null };
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(trimmed)) return { ok: false };
-  const at = new Date(`${trimmed}:00Z`);
-  return Number.isNaN(at.getTime()) ? { ok: false } : { ok: true, at: at.toISOString() };
+  const at = zonedLocalToUtc(trimmed, timeZone);
+  return at && !Number.isNaN(at.getTime()) ? { ok: true, at: at.toISOString() } : { ok: false };
 }

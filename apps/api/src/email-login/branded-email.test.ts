@@ -83,7 +83,7 @@ describe('the shared-demo invitation (T-113)', () => {
 
   it('says who sent it, what Pactlab is, which link to open, what to try, until when and whom to ask', () => {
     expect(invite.subject).toBe('Kumar shared a Pactlab demo with you');
-    for (const part of ['Hi Jane,', 'deal platform for private equity and corporate development', 'synthetic', 'Open as the buyer: https://app.pactlab.ai/demo/buyer-token', 'Open as the seller: https://app.pactlab.ai/demo/seller-token', 'Take the tour', '2026-11-20 12:00 UTC', 'kumar@pactlab.ai', 'No sign-up needed']) {
+    for (const part of ['Hi Jane,', 'M&A platform for private equity and corporate development', 'synthetic', 'Open as the buyer: https://app.pactlab.ai/demo/buyer-token', 'Open as the seller: https://app.pactlab.ai/demo/seller-token', 'Take the tour', '2026-11-20 12:00 UTC', 'kumar@pactlab.ai', 'No sign-up needed']) {
       expect(invite.text, part).toContain(part);
     }
   });
