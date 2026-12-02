@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { apiSend } from '../deals/_lib/api';
 
-const back = (outcome: string) => redirect(`/settings?billing=${encodeURIComponent(outcome)}#billing`);
+const back = (outcome: string) => redirect(`/settings/billing?billing=${encodeURIComponent(outcome)}`);
 
 /** To Stripe's hosted Checkout (T-087). Pactlab never sees card details. */
 export async function startCheckout(plan: string): Promise<void> {
@@ -23,7 +23,7 @@ export async function openPortal(): Promise<void> {
 export async function redeemPromo(formData: FormData): Promise<void> {
   const code = String(formData.get('code') ?? '').trim();
   const result = await apiSend('POST', '/v1/billing/promo', { code });
-  revalidatePath('/settings');
+  revalidatePath('/settings/billing');
   if (result.kind === 'ok') back('promo-ok');
   back(result.kind === 'invalid' && result.code ? result.code.toLowerCase() : 'promo_unknown');
 }

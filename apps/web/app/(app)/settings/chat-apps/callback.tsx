@@ -10,8 +10,8 @@ export async function finishChatInstall(provider: 'slack' | 'teams', searchParam
   const query = await searchParams;
   const code = typeof query['code'] === 'string' ? query['code'] : '';
   const state = typeof query['state'] === 'string' ? query['state'] : '';
-  if (!code || !state) redirect(`/settings?outcome=chat-${provider}-cancelled#chat-apps`);
+  if (!code || !state) redirect(`/settings/organization?outcome=chat-${provider}-cancelled#chat-apps`);
   const result = await apiSend('POST', `/v1/organization/chat-apps/${provider}/callback`, { code, state });
   const outcome = result.kind === 'ok' ? 'installed' : 'code' in result && result.code === 'INSTALL_TAKEN' ? 'taken' : 'failed';
-  redirect(`/settings?outcome=chat-${provider}-${outcome}#chat-apps`);
+  redirect(`/settings/organization?outcome=chat-${provider}-${outcome}#chat-apps`);
 }

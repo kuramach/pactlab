@@ -6,9 +6,23 @@ export const appSettings: Localized<typeof source> = {
   page: {
     home: 'ホーム',
     title: '設定',
-    description: 'プロフィール、組織、およびその管理設定。',
+    description: 'プロフィール、連絡先、言語、通知、サインイン。',
     signInRequired: 'サインインが必要です',
     signInDescription: '設定を管理するにはサインインしてください。',
+    nav: {
+      label: '設定ページ',
+      you: 'あなた',
+      youHint: 'プロフィール、言語、通知、サインイン',
+      organization: 'あなたの組織',
+      organizationHint: 'ブランド、署名、アプリ、管理',
+      billing: '請求',
+      billingHint: 'プランとパートナーコード',
+    },
+    organizationPage: {
+      title: 'あなたの組織',
+      description: '組織の見え方、価格設定、署名、接続の設定です。変更はオーナーと管理者が行い、全員が閲覧できます。',
+    },
+    billingPage: { title: '請求', description: 'プラン、残りのパクト数、お支払い方法。お支払いページはすべて Stripe が提供します。' },
     profile: { title: 'プロフィール', description: 'レビュー、承認、監査ログでの表示のされ方。', name: '名前', role: '役割', owner: 'オーナー', admin: '管理者', member: 'メンバー' },
     yourProfile: {
       title: 'あなたのプロフィール',

@@ -6,9 +6,23 @@ export const appSettings: Localized<typeof source> = {
   page: {
     home: 'Accueil',
     title: 'Paramètres',
-    description: 'Votre profil, votre organisation et ses réglages.',
+    description: 'Votre profil, vos coordonnées, la langue, les notifications et la connexion.',
     signInRequired: 'Connexion requise',
     signInDescription: 'Connectez-vous pour gérer vos paramètres.',
+    nav: {
+      label: 'Pages des paramètres',
+      you: 'Vous',
+      youHint: 'Profil, langue, notifications, connexion',
+      organization: 'Votre organisation',
+      organizationHint: 'Marque, signature, applications et contrôles',
+      billing: 'Facturation',
+      billingHint: 'Formule et code partenaire',
+    },
+    organizationPage: {
+      title: 'Votre organisation',
+      description: 'Comment votre organisation se présente, valorise, signe et se connecte. Les propriétaires et administrateurs font les modifications ; tout le monde peut les voir.',
+    },
+    billingPage: { title: 'Facturation', description: 'Votre formule, les pacts qu’il vous reste et votre mode de paiement. Stripe héberge chaque page de paiement.' },
     profile: { title: 'Profil', description: 'Comment vous apparaissez dans les revues, les approbations et le journal d’audit.', name: 'Nom', role: 'Rôle', owner: 'Propriétaire', admin: 'Administrateur', member: 'Membre' },
     yourProfile: {
       title: 'Votre profil',

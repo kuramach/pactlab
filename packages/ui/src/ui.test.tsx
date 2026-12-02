@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { ChatMark, chatMarkFacing, AiBadge, AiMark, AppShell, Badge, Breadcrumbs, Button, cn, ConfirmButton, EmptyState, FileDrop, Glossed, HumanBadge, HumanMark, StageTrack, StepPanel, TabNav, Term } from './index';
+import { ChatMark, chatMarkFacing, AiBadge, AiMark, AppShell, Badge, Breadcrumbs, Button, cn, ConfirmButton, EmptyState, FileDrop, Glossed, HumanBadge, HumanMark, SideNav, StageTrack, StepPanel, TabNav, Term } from './index';
 
 describe('ui', () => {
   it('chat icon: one drawing, mirrored by placement (T-186)', () => {
@@ -171,5 +171,26 @@ describe('StepPanel on a phone (T-213a)', () => {
     const html = renderToStaticMarkup(<StepPanel label="Tour" icon={null} title="Title" actions={<button type="button">Next</button>} />);
     expect(html).toContain('flex-col gap-3 sm:flex-row');
     expect(html).toMatch(/data-step-panel-actions/);
+  });
+});
+
+describe('SideNav (T-213d)', () => {
+  it('lists every page, marks the current one for assistive technology, and keeps the hint for wide screens', () => {
+    const html = renderToStaticMarkup(
+      <SideNav
+        label="Settings"
+        items={[
+          { href: '/settings', label: 'You', hint: 'Profile and sign-in', current: true },
+          { href: '/settings/organization', label: 'Your organization' },
+          { href: '/settings/billing', label: 'Billing' },
+        ]}
+      />,
+    );
+    expect(html).toContain('aria-label="Settings"');
+    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(html).toMatch(/href="\/settings"[^>]*aria-current="page"/);
+    expect(html).toContain('href="/settings/billing"');
+    expect(html).toContain('md:block');
+    expect(html).toContain('md:flex-col');
   });
 });
