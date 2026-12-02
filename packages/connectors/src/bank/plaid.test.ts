@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BANK_ACCOUNT_EVIDENCE, BANK_TRANSACTION_EVIDENCE, bankAccountKeyer, normalizeIdentity, normalizeTransactionsPage, plaidWindow, pullPlaid, sha256Text } from './plaid';
 import { PlaidFixtureTransport, plaidFixtureAccountCount } from './plaid.fixture';
 import { PlaidClient, PlaidLiveTransport } from './plaid.live';
+import { buildiumFixtureCollectedByMonth } from '../property-management/buildium.fixture';
 
 const now = new Date('2026-11-29T12:00:00Z');
 const keyer = bankAccountKeyer('test-secret-test-secret', 'deal-1');
@@ -46,6 +47,22 @@ describe('the fixture pull', () => {
   });
   it('holds six accounts in the bank that tests the cap', () => {
     expect(plaidFixtureAccountCount('northwind-many-accounts')).toBe(6);
+  });
+});
+
+describe('the Riverside rent bank (T-202b)', () => {
+  it('receives each month the rent the synthetic Buildium account records as collected, and only that', async () => {
+    const pull = await pullPlaid(new PlaidFixtureTransport('briarwood-rent', { now: () => now }), { accountKey: keyer, now });
+    const inByMonth = new Map<string, number>();
+    for (const record of pull.records)
+      if (record.evidenceType === BANK_TRANSACTION_EVIDENCE && record.canonical.direction === 'IN' && String(record.canonical.counterparty ?? '').includes('RENT DEPOSIT'))
+        inByMonth.set(String(record.canonical.date).slice(0, 7), (inByMonth.get(String(record.canonical.date).slice(0, 7)) ?? 0) + Math.round(Number(record.canonical.amount) * 100));
+    const collected = buildiumFixtureCollectedByMonth('briarwood-planted');
+    const window = [...collected].filter(([month]) => inByMonth.has(month));
+    expect(window.length).toBeGreaterThan(12);
+    for (const [month, dollars] of window) expect(inByMonth.get(month), month).toBe(Math.round(dollars * 100));
+    expect(plaidFixtureAccountCount('briarwood-rent')).toBe(2);
+    expect(JSON.stringify(pull.records)).toContain('Briarwood Commons LLC (synthetic)');
   });
 });
 

@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { defaultPromptRegistry, ScriptedModelTransport, TransportClaudeGateway } from '@pactlab/ai';
-import { FixturePropertyProvider } from '@pactlab/connectors';
+import { FixturePropertyProvider, type MarketRentProvider, type PropertyPhotoProvider, type PropertyRecordProvider } from '@pactlab/connectors';
 import { operatorOps, prismaExecutor, resolvePrincipal } from '@pactlab/db';
 import { createSyntheticTenant, startTestDatabase, type SyntheticTenant, type TestDatabase } from '@pactlab/db/testing';
 import type { TenantContext } from '@pactlab/domain';
@@ -17,7 +17,10 @@ import { DocumentSourcesService } from '../documents/document-sources.service';
 import { InMemoryObjectStore } from '../documents/testing';
 import { SignatureMalwareScanner } from '../documents/upload-policy';
 import { VerifiedSourcesService } from '../verified-sources/verified-sources.service';
-import { CapturingEmailSender, runShowcase, SHOWCASE_LEFT_OUT, SHOWCASE_ORG, SHOWCASE_PACTS } from './demo-showcase';
+import { DealAccess } from '../deals/deal-access';
+import { MarketRentsService } from '../market-rents/market-rents.service';
+import { PropertyProfileService } from '../property-profile/property-profile.service';
+import { CapturingEmailSender, RELEASED_CUSTOMERS, runShowcase, SHOWCASE_LEFT_OUT, SHOWCASE_ORG, SHOWCASE_PACTS } from './demo-showcase';
 
 type Row = Record<string, unknown>;
 
@@ -32,7 +35,7 @@ async function refusalCode(call: Promise<unknown>): Promise<string | null> {
   }
 }
 
-describe('connector showcase (T-202)', () => {
+describe('connector showcase (T-202, T-202b)', () => {
   let db: TestDatabase;
   let app: NestFastifyApplication;
   let bystander: SyntheticTenant;
@@ -80,13 +83,122 @@ describe('connector showcase (T-202)', () => {
     await db?.stop();
   });
 
-  it('builds the showcase organization, marked DEMO, with both Northwind pacts and no failure', async () => {
+  it('builds the showcase organization, marked DEMO, with the Northwind pacts and Riverside Apartments, and no failure', async () => {
     expect(first.filter((line) => line.includes('FAILED'))).toEqual([]);
     const [org] = await rows(`SELECT name, slug, created_via FROM organizations WHERE id = $1`, [SHOWCASE_ORG.id]);
     expect(org).toEqual({ name: SHOWCASE_ORG.name, slug: SHOWCASE_ORG.slug, created_via: 'DEMO' });
     for (const pact of Object.values(SHOWCASE_PACTS)) expect(await dealOf(pact.name)).toMatch(/^[0-9a-f-]{36}$/);
     // Never a faked connector: what has not shipped is named, not built.
     for (const left of SHOWCASE_LEFT_OUT) expect(first).toContain(`left out: ${left.what}. ${left.why}`);
+  });
+
+  it('Northwind (clean): terms agreed and a letter of intent countersigned, exclusivity running', async () => {
+    const dealId = await dealOf(SHOWCASE_PACTS.clean.name);
+    const [letter] = await rows(`SELECT status, exclusivity_ends_at FROM loi_versions WHERE deal_id = $1 ORDER BY version DESC LIMIT 1`, [dealId]);
+    expect(letter?.['status']).toBe('COUNTERSIGNED');
+    expect(new Date(String(letter?.['exclusivity_ends_at'])).getTime()).toBeGreaterThan(Date.now());
+  });
+
+  it('the LOI seat reads the names the seller released and letters for the rest; it cannot release, and sees no other pact', async () => {
+    const dealId = await dealOf(SHOWCASE_PACTS.clean.name);
+    const verified = app.get(VerifiedSourcesService);
+    const loi = await principal(SHOWCASE_ORG.loi.id);
+    const ledger = (await verified.list(loi, dealId, 'test')).items.find((source) => source.provider === 'quickbooks')!;
+    const view = await verified.disclosure(loi, dealId, ledger.id, {}, 'test');
+    expect(view.stage).toBe('LOI');
+    const named = view.customers.filter((customer) => customer.name !== null);
+    expect(named).toHaveLength(RELEASED_CUSTOMERS);
+    expect(named.every((customer) => customer.name?.endsWith('(synthetic)'))).toBe(true);
+    expect(view.customers.length).toBeGreaterThan(RELEASED_CUSTOMERS);
+    expect(view.customers.filter((customer) => customer.name === null).every((customer) => /^Customer [A-Z]+$/.test(customer.label))).toBe(true);
+    // Every read that shows a name is audited as an unmasked read.
+    expect(await rows(`SELECT 1 FROM audit_events WHERE deal_id = $1 AND action = 'disclosure.unmasked_read' AND actor_user_id = $2`, [dealId, SHOWCASE_ORG.loi.id])).not.toHaveLength(0);
+    // Only the seller releases; the LOI seat has no seat on the other pacts.
+    expect(await refusalCode(verified.release(loi, dealId, ledger.id, { scope: 'ALL', audience: 'BUYER' }, 'test'))).not.toBeNull();
+    const cooked = await dealOf(SHOWCASE_PACTS.cooked.name);
+    expect(await refusalCode(verified.list(loi, cooked, 'test'))).not.toBeNull();
+  });
+
+  it('Northwind (clean): the seller\'s folder finished in Pactlab Rinse came in at level 3, its hand entry a claim', async () => {
+    const dealId = await dealOf(SHOWCASE_PACTS.clean.name);
+    expect(await rows(`SELECT 1 FROM rinse_sets WHERE deal_id = $1`, [dealId])).not.toHaveLength(0);
+    const provenance = await rows(`SELECT p.document_id FROM document_provenance p JOIN documents d ON d.id = p.document_id WHERE p.deal_id = $1 AND d.visibility = 'SHARED'`, [dealId]);
+    expect(provenance.length).toBeGreaterThanOrEqual(3);
+    expect(await rows(`SELECT 1 FROM deal_claims WHERE deal_id = $1 AND origin = 'HAND_SOURCED'`, [dealId])).toHaveLength(1);
+  });
+
+  it('Riverside Apartments: Buildium, the books and the rent account at level 4; the planted drafts cited once, nothing accepted', async () => {
+    const dealId = await dealOf(SHOWCASE_PACTS.riverside.name);
+    const lead = await principal(SHOWCASE_ORG.lead.id);
+    const sources = (await app.get(VerifiedSourcesService).list(lead, dealId, 'test')).items;
+    expect(new Set(sources.map((source) => source.provider))).toEqual(new Set(['buildium', 'quickbooks', 'plaid']));
+    expect(sources.every((source) => source.trustLevel === 4 && source.mode === 'FIXTURE')).toBe(true);
+    const flags = await rows(`SELECT check_name, finding_id FROM forensic_results WHERE deal_id = $1 AND outcome = 'FLAG'`, [dealId]);
+    const checks = new Set(flags.map((row) => String(row['check_name'])));
+    for (const check of ['LEASE_BACKDATING', 'OCCUPIED_NO_PAYMENTS', 'RENT_BUMP_CLUSTER']) expect(checks, check).toContain(check);
+    for (const flag of flags) {
+      expect(flag['finding_id'], String(flag['check_name'])).not.toBeNull();
+      expect(await rows(`SELECT 1 FROM finding_evidence_links WHERE finding_id = $1`, [flag['finding_id']])).not.toHaveLength(0);
+    }
+    const drafts = await rows(`SELECT title, description FROM findings WHERE deal_id = $1 AND fingerprint LIKE 'forensics:%'`, [dealId]);
+    expect(new Set(drafts.map((row) => row['title'])).size).toBe(drafts.length);
+    expect(JSON.stringify(drafts)).not.toMatch(/\(synthetic\)/);
+    expect(await rows(`SELECT 1 FROM findings WHERE deal_id = $1 AND status = 'ACCEPTED'`, [dealId])).toHaveLength(0);
+    // The AppFolio export set came in through the import pipeline; market rents and photos from the fixtures.
+    expect(await rows(`SELECT 1 FROM source_uploads WHERE deal_id = $1 AND status = 'IMPORTED'`, [dealId])).toHaveLength(3);
+    expect(await rows(`SELECT 1 FROM evidence_items WHERE deal_id = $1 AND evidence_type = 'market.rent_estimate'`, [dealId])).not.toHaveLength(0);
+    const [profile] = await rows(`SELECT record_source, photos_source, jsonb_array_length(photos) AS photos FROM deal_property_profiles WHERE deal_id = $1`, [dealId]);
+    expect(String(profile?.['record_source'])).toMatch(/fixture/);
+    expect(String(profile?.['photos_source'])).toMatch(/fixture/);
+    expect(Number(profile?.['photos'])).toBeGreaterThan(0);
+  });
+
+  it('Riverside Apartments: tenants stay pseudonymised for the buyer until the seller releases them after an LOI; the seller sees names', async () => {
+    const dealId = await dealOf(SHOWCASE_PACTS.riverside.name);
+    const verified = app.get(VerifiedSourcesService);
+    const lead = await principal(SHOWCASE_ORG.lead.id);
+    const seller = await principal(SHOWCASE_ORG.seller.id);
+    const buildium = (await verified.list(lead, dealId, 'test')).items.find((source) => source.provider === 'buildium')!;
+    const buyerView = await verified.propertyDisclosure(lead, dealId, buildium.id, 'test');
+    expect(buyerView).toMatchObject({ stage: 'NDA', viewer: 'BUYER' });
+    const occupied = buyerView.units.find((unit) => unit.status === 'occupied')!;
+    expect(occupied.label).toMatch(/^Unit [A-Z]-\d+$/);
+    expect(occupied.tenantLabel).toMatch(/^Tenant \d+$/);
+    expect(JSON.stringify(buyerView)).not.toContain('(synthetic)');
+    for (const seat of [SHOWCASE_ORG.analyst.id, SHOWCASE_ORG.teaser.id, SHOWCASE_ORG.cleanTeam.id])
+      expect(JSON.stringify(await verified.propertyDisclosure(await principal(seat), dealId, buildium.id, 'test'))).not.toContain('(synthetic)');
+    // The seller's own view names the tenants; a release before the LOI still names no one to the buyer.
+    expect((await verified.propertyDisclosure(seller, dealId, buildium.id, 'test')).units.find((unit) => unit.status === 'occupied')?.tenant).toMatch(/\(synthetic\)$/);
+    expect(await refusalCode(verified.release(lead, dealId, buildium.id, { scope: 'ALL', audience: 'BUYER' }, 'test'))).not.toBeNull();
+    // Another tenant reads none of it.
+    expect(await refusalCode(verified.propertyDisclosure(bystander.context, dealId, buildium.id, 'test'))).not.toBeNull();
+    expect(await rows(`SELECT 1 FROM evidence_items WHERE deal_id = $1 AND visibility <> 'SELLER_RESTRICTED' AND connection_id = $2`, [dealId, buildium.id])).toHaveLength(0);
+  });
+
+  it('a demo organization never reaches RentCast or Google Maps, whatever keys the environment holds; another organization does', async () => {
+    const live = (name: string) => ({ name, version: 'live-stub', mode: 'LIVE' as const });
+    const refuse = async () => {
+      throw new Error('A demo organization must never call a live provider.');
+    };
+    const rents = { ...live('RentCast (live stub)'), estimateRent: vi.fn(refuse) } as unknown as MarketRentProvider;
+    const records = { ...live('RentCast records (live stub)'), fetchRecord: vi.fn(refuse) } as unknown as PropertyRecordProvider;
+    const photos = { ...live('Google Maps (live stub)'), photos: vi.fn(refuse), image: vi.fn(refuse) } as unknown as PropertyPhotoProvider;
+    const access = new DealAccess(db.prisma);
+    const market = new MarketRentsService(db.prisma, access, rents, null);
+    const profile = new PropertyProfileService(db.prisma, access, records, photos);
+    const dealId = await dealOf(SHOWCASE_PACTS.riverside.name);
+    const lead = await principal(SHOWCASE_ORG.lead.id);
+    expect((await market.status(lead, dealId, 'test')).source).toMatch(/fixture/);
+    await profile.refreshPhotos(lead, dealId, 'test');
+    const view = await profile.populate(lead, dealId, null, 'test');
+    expect(view.metadata.source).toMatch(/fixture/);
+    expect(view.photos.source).toMatch(/fixture/);
+    expect((await profile.photoImage(lead, dealId, 0, 'test')).bytes.length).toBeGreaterThan(0);
+    expect(rents.estimateRent).not.toHaveBeenCalled();
+    expect(records.fetchRecord).not.toHaveBeenCalled();
+    expect(photos.photos).not.toHaveBeenCalled();
+    // An ordinary organization keeps its configured provider.
+    expect((await market.status(bystander.context, bystander.dealId, 'test')).source).toBe('RentCast (live stub)');
   });
 
   it('made no network call, and sent no email: the bank confirmation went to a capturing sender only', async () => {

@@ -1,6 +1,6 @@
 import { Inject, Injectable, NotFoundException, ServiceUnavailableException, UnprocessableEntityException } from '@nestjs/common';
 import { RENT_ROLL_UNIT } from '@pactlab/calculations';
-import { PropertyDataError, type PropertyPhoto, type PropertyPhotoImage, type PropertyPhotoProvider, type PropertyRecordProvider } from '@pactlab/connectors';
+import { FixturePhotoProvider, FixturePropertyRecordProvider, PropertyDataError, type PropertyPhoto, type PropertyPhotoImage, type PropertyPhotoProvider, type PropertyRecordProvider } from '@pactlab/connectors';
 import { appendAuditEvent, withTenant, type Prisma, type PrismaClient, type TransactionClient } from '@pactlab/db';
 import {
   addressCountry,
@@ -19,6 +19,7 @@ import {
   type ProfileField,
   type TenantContext,
 } from '@pactlab/domain';
+import { isFixtureOnly } from '../connections/fixture-only';
 import { DealAccess } from '../deals/deal-access';
 import { loadPackEvidence } from '../packs/pack-evidence';
 import { PRISMA } from '../tokens';
@@ -71,6 +72,11 @@ const today = () => new Date().toISOString();
  * a seller document: contradictions with the rent roll become claims (finding inputs), not overwrites. Photos are
  * illustrative references (Street View + Places), never evidence. Reads of the profile (owner data) are audited.
  */
+interface Providers {
+  readonly records: PropertyRecordProvider | null;
+  readonly photos: PropertyPhotoProvider | null;
+}
+
 @Injectable()
 export class PropertyProfileService {
   constructor(
@@ -80,17 +86,30 @@ export class PropertyProfileService {
     @Inject(PROPERTY_PHOTO_PROVIDER) private readonly photoSource: PropertyPhotoProvider | null,
   ) {}
 
+  private fixtures: Providers | null = null;
+
+  /**
+   * A demo organization never reaches RentCast or Google Maps, whatever keys this environment holds (T-202b):
+   * it always gets the synthetic record and photos, checked server-side from the organization.
+   */
+  private async providersFor(tenant: TenantContext): Promise<Providers> {
+    if (await isFixtureOnly(this.prisma, tenant)) return (this.fixtures ??= { records: new FixturePropertyRecordProvider(), photos: new FixturePhotoProvider() });
+    return { records: this.records, photos: this.photoSource };
+  }
+
   async view(tenant: TenantContext, dealId: string, requestId: string): Promise<PropertyProfileView> {
     await this.access.require(tenant, dealId, canRead, { action: 'property_profile.viewed', requestId });
+    const providers = await this.providersFor(tenant);
     return withTenant(this.prisma, tenant, async (tx) => {
       await this.requireMultifamily(tx, dealId);
       await appendAuditEvent(tx, { organizationId: tenant.organizationId, dealId, actorUserId: tenant.userId, action: 'property_profile.viewed', targetType: 'deal', targetId: dealId, outcome: 'SUCCEEDED', requestId });
-      return this.build(tx, dealId);
+      return this.build(tx, dealId, providers);
     });
   }
 
   async populate(tenant: TenantContext, dealId: string, address: string | null, requestId: string): Promise<PropertyProfileView> {
     await this.access.require(tenant, dealId, canRun, { action: 'property_profile.populated', requestId });
+    const providers = await this.providersFor(tenant);
     const known = await withTenant(this.prisma, tenant, async (tx) => {
       await this.requireMultifamily(tx, dealId);
       return this.addressOf(tx, dealId);
@@ -99,7 +118,7 @@ export class PropertyProfileService {
     if (!target) throw new UnprocessableEntityException({ code: 'PROPERTY_ADDRESS_NEEDED' });
     // Non-US: no population attempt, the honest explanation instead.
     if (addressCountry(target) !== 'US') throw new UnprocessableEntityException({ code: 'METADATA_US_ONLY', message: US_ONLY });
-    const provider = this.records;
+    const provider = providers.records;
     if (!provider) throw new ServiceUnavailableException({ code: 'PROPERTY_RECORD_OFF' });
 
     let record;
@@ -125,12 +144,13 @@ export class PropertyProfileService {
       if (existing) await tx.dealPropertyProfile.update({ where: { id: existing.id }, data: { ...data, status: existing.status === 'ACCEPTED' ? 'ACCEPTED' : 'PROPOSED', version: { increment: 1 } } });
       else await tx.dealPropertyProfile.create({ data: { ...data, id: newId(), organizationId: tenant.organizationId, dealId, status: 'PROPOSED' } });
       await appendAuditEvent(tx, { organizationId: tenant.organizationId, dealId, actorUserId: tenant.userId, action: 'property_profile.populated', targetType: 'deal', targetId: dealId, outcome: 'SUCCEEDED', requestId });
-      return this.build(tx, dealId);
+      return this.build(tx, dealId, providers);
     });
   }
 
   async accept(tenant: TenantContext, dealId: string, body: AcceptBody, requestId: string): Promise<PropertyProfileView> {
     await this.access.require(tenant, dealId, canRun, { action: 'property_profile.accepted', requestId });
+    const providers = await this.providersFor(tenant);
     const view = await withTenant(this.prisma, tenant, async (tx) => {
       await this.requireMultifamily(tx, dealId);
       const row = await tx.dealPropertyProfile.findFirst({ where: { dealId } });
@@ -147,7 +167,7 @@ export class PropertyProfileService {
       }
       await tx.dealPropertyProfile.update({ where: { id: row.id }, data: { accepted: accepted as unknown as Prisma.InputJsonValue, status: 'ACCEPTED', acceptedBy: tenant.userId, acceptedAt: new Date(), updatedBy: tenant.userId, updatedAt: new Date(), version: { increment: 1 } } });
       await appendAuditEvent(tx, { organizationId: tenant.organizationId, dealId, actorUserId: tenant.userId, action: 'property_profile.accepted', targetType: 'deal', targetId: dealId, outcome: 'SUCCEEDED', requestId });
-      return this.build(tx, dealId);
+      return this.build(tx, dealId, providers);
     });
     // A contradiction with an imported document surfaces right away; the document keeps its value.
     await this.recordContradictions(tenant, dealId, view.contradictions, requestId);
@@ -156,9 +176,10 @@ export class PropertyProfileService {
 
   async check(tenant: TenantContext, dealId: string, requestId: string): Promise<PropertyProfileView & { claims: number }> {
     await this.access.require(tenant, dealId, canRun, { action: 'property_profile.checked', requestId });
+    const providers = await this.providersFor(tenant);
     const view = await withTenant(this.prisma, tenant, async (tx) => {
       await this.requireMultifamily(tx, dealId);
-      return this.build(tx, dealId);
+      return this.build(tx, dealId, providers);
     });
     const claims = await this.recordContradictions(tenant, dealId, view.contradictions, requestId);
     return { ...view, claims };
@@ -166,12 +187,13 @@ export class PropertyProfileService {
 
   async refreshPhotos(tenant: TenantContext, dealId: string, requestId: string): Promise<PropertyProfileView> {
     await this.access.require(tenant, dealId, canRun, { action: 'property_profile.photos_fetched', requestId });
+    const providers = await this.providersFor(tenant);
     const known = await withTenant(this.prisma, tenant, async (tx) => {
       await this.requireMultifamily(tx, dealId);
       return this.addressOf(tx, dealId);
     });
     if (!known.address) throw new UnprocessableEntityException({ code: 'PROPERTY_ADDRESS_NEEDED' });
-    const provider = this.photoSource;
+    const provider = providers.photos;
     if (!provider) throw new ServiceUnavailableException({ code: 'PROPERTY_PHOTOS_OFF' });
     let set;
     try {
@@ -187,14 +209,15 @@ export class PropertyProfileService {
       if (existing) await tx.dealPropertyProfile.update({ where: { id: existing.id }, data: { ...data, version: { increment: 1 } } });
       else await tx.dealPropertyProfile.create({ data: { ...data, id: newId(), organizationId: tenant.organizationId, dealId, address: known.address as string, status: 'EMPTY' } });
       await appendAuditEvent(tx, { organizationId: tenant.organizationId, dealId, actorUserId: tenant.userId, action: 'property_profile.photos_fetched', targetType: 'deal', targetId: dealId, outcome: 'SUCCEEDED', requestId });
-      return this.build(tx, dealId);
+      return this.build(tx, dealId, providers);
     });
   }
 
   /** One stored photo's bytes: looked up by position in the pact's own gallery, never by a caller-supplied reference. */
   async photoImage(tenant: TenantContext, dealId: string, index: number, requestId: string): Promise<PropertyPhotoImage> {
     await this.access.require(tenant, dealId, canRead, { action: 'property_profile.photo_read', requestId });
-    const provider = this.photoSource;
+    const providers = await this.providersFor(tenant);
+    const provider = providers.photos;
     if (!provider) throw new NotFoundException();
     const photos = await withTenant(this.prisma, tenant, async (tx) => ((await tx.dealPropertyProfile.findFirst({ where: { dealId }, select: { photos: true } }))?.photos ?? []) as unknown as PropertyPhoto[]);
     const photo = photos[index];
@@ -222,7 +245,7 @@ export class PropertyProfileService {
     return listing?.propertyAddress ? { address: listing.propertyAddress, addressFrom: 'LISTING' } : { address: null, addressFrom: null };
   }
 
-  private async build(tx: TransactionClient, dealId: string): Promise<PropertyProfileView> {
+  private async build(tx: TransactionClient, dealId: string, providers: Providers): Promise<PropertyProfileView> {
     const [{ address, addressFrom }, row] = await Promise.all([this.addressOf(tx, dealId), tx.dealPropertyProfile.findFirst({ where: { dealId } })]);
     const accepted = (row?.accepted ?? {}) as unknown as Record<string, AcceptedValue>;
     const units = await loadPackEvidence(tx, dealId, [RENT_ROLL_UNIT]);
@@ -233,8 +256,8 @@ export class PropertyProfileService {
     return {
       address,
       addressFrom,
-      metadata: { offered: country !== 'OTHER', note: country === 'OTHER' ? US_ONLY : null, available: this.records !== null, source: this.records?.name ?? null },
-      photos: { available: this.photoSource !== null, offered: this.photoSource !== null, source: row?.photosSource ?? this.photoSource?.name ?? null, items: photos, placeName: row?.photosPlaceName ?? null, fetchedAt: row?.photosFetchedAt?.toISOString() ?? null },
+      metadata: { offered: country !== 'OTHER', note: country === 'OTHER' ? US_ONLY : null, available: providers.records !== null, source: providers.records?.name ?? null },
+      photos: { available: providers.photos !== null, offered: providers.photos !== null, source: row?.photosSource ?? providers.photos?.name ?? null, items: photos, placeName: row?.photosPlaceName ?? null, fetchedAt: row?.photosFetchedAt?.toISOString() ?? null },
       referenceLabel: REFERENCE_DATA_LABEL,
       status: (row?.status ?? 'EMPTY') as PropertyProfileView['status'],
       proposed: (row?.proposed ?? []) as unknown as ProfileField[],
