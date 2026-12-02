@@ -41,4 +41,14 @@ describe('bookChanges', () => {
     ]);
     expect(bookChanges(after, book).at(-1)).toEqual({ field: 'bands.2', from: '1 bps up to no limit', to: null });
   });
+
+  it('names plan terms changed, and a plan added or removed as one line (T-215)', () => {
+    const team = { plan: 'TEAM' as const, fixedDiscountPct: '20', variableDiscountPct: '20', includedPacts: 10, prepaidAmount: '40000.00' };
+    const before = { ...book, plans: [team] };
+    expect(bookChanges(before, { ...book, plans: [{ ...team, fixedDiscountPct: '25', prepaidAmount: '37500.00' }] })).toEqual([
+      { field: 'plans.TEAM.fixedDiscountPct', from: '20', to: '25' },
+      { field: 'plans.TEAM.prepaidAmount', from: '40000.00', to: '37500.00' },
+    ]);
+    expect(bookChanges(book, before)).toEqual([{ field: 'plans.TEAM', from: null, to: '20% / 20% off, 10 pacts, 40000.00 prepaid' }]);
+  });
 });

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { newId, RESEARCH_PRICE_BOOKS } from '@pactlab/domain';
+import { newId, RESEARCH_PRICE_BOOKS, SEEDED_PRICE_BOOKS } from '@pactlab/domain';
 import { promoCodes } from './billing';
 import { OperatorRequiredError } from './ops';
 import { pactQuotes, PricingStorageError, priceBooks, pricingPromos, type QuoteRecordInput, type StoredPriceBook } from './price-books';
@@ -213,5 +213,31 @@ describe('price books, promos and quotes (database)', () => {
     expect(audit.filter((a) => a === 'pricing.quote_voided')).toHaveLength(1);
     // A voided quote never moves again.
     await expect(db.owner.query(`UPDATE pact_quotes SET status = 'CONSUMED', voided_at = NULL WHERE id = $1`, [id])).rejects.toThrow(/QUOTE_FROZEN/);
+  });
+
+  it('every live book carries the standard Team and Firm plans in its own currency; they freeze with the version; a draft carries its plans (T-215)', async () => {
+    for (const seeded of SEEDED_PRICE_BOOKS) {
+      const live = await priceBooks.live(db.prisma, seeded.market);
+      const plain = (value: string) => (value.includes('.') ? value.replace(/\.?0+$/, '') : value);
+      expect(live?.plans?.map((plan) => ({ ...plan, prepaidAmount: plain(plan.prepaidAmount) })), seeded.market).toEqual(seeded.plans);
+    }
+    expect((await priceBooks.live(db.prisma, 'US'))?.plans).toEqual([
+      { plan: 'TEAM', fixedDiscountPct: '20', variableDiscountPct: '20', includedPacts: 10, prepaidAmount: '40000.00' },
+      { plan: 'FIRM', fixedDiscountPct: '30', variableDiscountPct: '30', includedPacts: 30, prepaidAmount: '105000.00' },
+    ]);
+    expect((await priceBooks.live(db.prisma, 'JP'))?.plans?.[0]?.prepaidAmount).toBe('6000000');
+    await expect(db.owner.query(`UPDATE price_book_plans SET prepaid_amount = 1 WHERE version_id = $1`, [SEED])).rejects.toThrow(/VERSION_PUBLISHED/);
+    await expect(db.owner.query(`DELETE FROM price_book_plans WHERE version_id = $1`, [SEED])).rejects.toThrow(/VERSION_PUBLISHED/);
+
+    const gb = (await priceBooks.live(db.prisma, 'GB'))!;
+    const draftId = await priceBooks.createDraft(db.prisma, operator, { ...gb, plans: [{ plan: 'TEAM', fixedDiscountPct: '25', variableDiscountPct: '15', includedPacts: 12, prepaidAmount: '36000.00' }] }, { basedOnVersionId: gb.id, suggestedFrom: null });
+    expect((await priceBooks.get(db.prisma, operator, draftId))?.plans).toEqual([{ plan: 'TEAM', fixedDiscountPct: '25', variableDiscountPct: '15', includedPacts: 12, prepaidAmount: '36000.00' }]);
+    await priceBooks.updateDraft(db.prisma, operator, draftId, { ...gb, plans: [] });
+    expect((await priceBooks.get(db.prisma, operator, draftId))?.plans).toBeUndefined();
+    expect(await priceBooks.discardDraft(db.prisma, operator, draftId)).toBe(true);
+    await expect(db.prisma.$transaction(async (tx) => {
+      await tx.$executeRawUnsafe('SET LOCAL ROLE pactlab_app');
+      return tx.$queryRawUnsafe('SELECT 1 FROM price_book_plans LIMIT 1');
+    })).rejects.toThrow(/permission denied/i);
   });
 });

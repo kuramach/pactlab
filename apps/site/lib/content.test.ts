@@ -302,15 +302,17 @@ describe('new features and pricing (2026-11-09)', () => {
     expect(content.SECURITY.facts.find((fact) => fact.label === 'Sign-in')?.value).toContain('passkeys');
   });
 
-  it('shows the price book (ADR 0025, T-177 addendum), with Firm and Enterprise on request', () => {
+  it('shows the price book (ADR 0025, T-177 and T-215 addenda): Team and Firm as a discount on every deal', () => {
     // The committed books are the seeded ones: one deal from the US book's $5,000 fixed fee (T-214 item 5).
     expect(content.PLANS.map((plan) => [plan.name, plan.price])).toEqual([
       ['One deal', '$5,000'],
-      ['Team', '$1,500'],
+      ['Team', '20% off'],
       ['Venture Raise', '$99'],
-      ['Firm and Enterprise', null],
+      ['Firm', '30% off'],
     ]);
-    expect(content.PLANS.find((plan) => plan.id === 'team')!.cadence).toContain('$18,000');
+    expect(content.PLANS.find((plan) => plan.id === 'team')!.cadence).toBe('every deal, with a 10-deal commitment ($40,000 a year)');
+    expect(content.PLANS.find((plan) => plan.id === 'firm')!.cadence).toBe('every deal, with a 30-deal commitment ($105,000 a year)');
+    expect(content.TEAM_YEAR).toMatchObject({ size: '$100M', single: '$325,000', plan: '$260,000', creditUsed: '$40,000', billed: '$220,000' });
     expect(content.NAV.map((item) => item.href)).toContain('/pricing');
     expect(routeExists('/pricing')).toBe(true);
   });

@@ -1,4 +1,5 @@
 import type { PriceBook } from './book';
+import { STANDARD_PLANS, standardPlanTerms } from './plans';
 import { RESEARCH_PRICE_BOOKS } from './research-books';
 
 /** A book's numbers without its version and effective time: what a migration seeds as version 1. */
@@ -25,5 +26,17 @@ export const SEEDED_US_PRICE_BOOK: SeededPriceBook = {
   rounding: '0.01',
 };
 
-/** Version 1 of every market's book, as seeded: the US book (T-177a) and the seven local books (T-195). */
-export const SEEDED_PRICE_BOOKS: readonly SeededPriceBook[] = [SEEDED_US_PRICE_BOOK, ...RESEARCH_PRICE_BOOKS];
+/**
+ * A book with the standard Team and Firm plans (T-215): 20% and 30% off the fixed and size fees, commitments
+ * of 10 and 30 pacts, each prepaid at the discounted fixed fee in the book's own currency (US: $40,000 and
+ * $105,000). The migration seeds these terms onto every market's live book for Kumar to confirm or edit.
+ */
+export function withStandardPlans(book: SeededPriceBook): SeededPriceBook {
+  return { ...book, plans: STANDARD_PLANS.map((plan) => standardPlanTerms(book, plan)) };
+}
+
+/**
+ * Every market's live book as seeded: the US book (T-177a) and the seven local books (T-195), each with the
+ * standard plans the T-215 migration added to it.
+ */
+export const SEEDED_PRICE_BOOKS: readonly SeededPriceBook[] = [SEEDED_US_PRICE_BOOK, ...RESEARCH_PRICE_BOOKS].map(withStandardPlans);

@@ -5,7 +5,7 @@ import { quotePact } from '@pactlab/domain';
 import { describe, expect, it } from 'vitest';
 import { PLANS, PRICING } from './content';
 import stored from './price-books.json';
-import { PLAN_PRICES, PRICE_BOOKS, seededPriceBooks, SSO_ADD_ON, US_BOOK, usd } from './price-books';
+import { bookPlan, PRICE_BOOKS, seededPriceBooks, SSO_ADD_ON, US_BOOK, usd, VENTURE_PRICES } from './price-books';
 import { offerCatalogJsonLd } from './seo';
 import { siteSupportArticles } from './support-corpus';
 
@@ -70,16 +70,41 @@ describe('the site quotes the price book (T-214 item 5)', () => {
     expect(said).not.toMatch(/2,500 per pact|\$2,500 per pact|"price":"2500"/);
   });
 
-  it('takes the subscription prices from the plans ADR 0025 sets and the billing migration seeds', () => {
+  it('takes Team and Firm from every market book, as the T-215 addendum to ADR 0025 records them (T-215)', () => {
+    const adr = readFileSync(join(REPO, 'docs/adr/0025-pricing-and-packaging.md'), 'utf8');
+    const addendum = adr.slice(adr.indexOf('## Addendum: Team and Firm as a volume discount'));
+    const team = bookPlan(US_BOOK, 'TEAM');
+    const firm = bookPlan(US_BOOK, 'FIRM');
+    expect(addendum).toContain(`10 pacts a year, prepaid (US ${usd(team.prepaidAmount)})`);
+    expect(addendum).toContain(`30 pacts a year, prepaid (US ${usd(firm.prepaidAmount)})`);
+    expect([team.fixedDiscountPct, team.variableDiscountPct, team.includedPacts, firm.fixedDiscountPct, firm.includedPacts]).toEqual(['20', '20', 10, '30', 30]);
+    expect(addendum).toContain('ten $100M deals cost $325,000 single and $260,000 on Team');
+    // Every book has both plans; nothing on the site types a Team or Firm price.
+    for (const book of PRICE_BOOKS.books) expect(book.plans?.map((plan) => plan.plan), book.market).toEqual(['TEAM', 'FIRM']);
+    for (const retired of ['18,000', '42,000', '1,800']) expect(JSON.stringify([PLANS, offerCatalogJsonLd(), siteSupportArticles()])).not.toContain(retired);
+  });
+
+  it('takes Venture Raise from the plan ADR 0025 sets and the billing migration seeds', () => {
     const adr = readFileSync(join(REPO, 'docs/adr/0025-pricing-and-packaging.md'), 'utf8');
     const row = (plan: string) => adr.split('\n').find((line) => line.startsWith(`| **${plan}**`)) ?? '';
-    expect(row('Team')).toContain(`${usd(PLAN_PRICES.teamYearly)} a year (shown as ${usd(PLAN_PRICES.teamMonthlyBilledYearly)} a month), or ${usd(PLAN_PRICES.teamMonthly)} monthly`);
-    expect(row('Team')).toContain(`extra pacts ${usd(PLAN_PRICES.extraPact)} each`);
-    expect(row('Venture Raise')).toContain(`${usd(PLAN_PRICES.ventureMonthly)} a month, ${usd(PLAN_PRICES.ventureYearly)} a year, or ${usd(PLAN_PRICES.ventureRound)} per round`);
+    expect(row('Venture Raise')).toContain(`${usd(VENTURE_PRICES.monthly)} a month, ${usd(VENTURE_PRICES.yearly)} a year, or ${usd(VENTURE_PRICES.round)} per round`);
     const migration = readFileSync(join(REPO, 'packages/db/prisma/migrations/20261130000000_billing/migration.sql'), 'utf8');
-    for (const [key, amount] of [['TEAM_ANNUAL', PLAN_PRICES.teamYearly], ['TEAM_MONTHLY', PLAN_PRICES.teamMonthly], ['VENTURE_MONTHLY', PLAN_PRICES.ventureMonthly], ['VENTURE_ANNUAL', PLAN_PRICES.ventureYearly], ['VENTURE_ROUND', PLAN_PRICES.ventureRound]] as const) {
+    for (const [key, amount] of [['VENTURE_MONTHLY', VENTURE_PRICES.monthly], ['VENTURE_ANNUAL', VENTURE_PRICES.yearly], ['VENTURE_ROUND', VENTURE_PRICES.round]] as const) {
       expect(migration, key).toMatch(new RegExp(`\\('${key}', '[A-Z_]+', (?:'\\w+'|NULL), ${amount}\\.00, 'USD'`));
     }
+  });
+
+  it('lists Team and Firm in the structured data once per market, at each book’s commitment in its currency (T-215)', () => {
+    const offers = offerCatalogJsonLd().itemListElement;
+    for (const book of PRICE_BOOKS.books) {
+      for (const plan of ['TEAM', 'FIRM'] as const) {
+        const name = `${plan === 'TEAM' ? 'Team' : 'Firm'} (${book.market})`;
+        expect(offers.find((offer) => offer.name === name), name).toMatchObject({ price: bookPlan(book, plan).prepaidAmount, priceCurrency: book.currency, eligibleRegion: book.market });
+      }
+    }
+    const help = siteSupportArticles().find((article) => article.id === 'pricing:team')?.text ?? '';
+    expect(help).toContain('20% off');
+    expect(help).toContain(usd(bookPlan(US_BOOK, 'TEAM').prepaidAmount));
   });
 
   it('shows the SSO add-on only at the figures the 2026-11-28 decision record sets', () => {

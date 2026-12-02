@@ -111,6 +111,7 @@ describe('pact pricing storage', () => {
       pilotFlat: plain(book.pilotFlat),
       rounding: plain(book.rounding),
       bands: book.bands.map((band) => ({ upTo: plain(band.upTo), bps: band.bps })),
+      plans: book.plans?.map((plan) => ({ ...plan, prepaidAmount: plain(plan.prepaidAmount) })),
     });
     for (const seeded of SEEDED_PRICE_BOOKS) {
       const live = parsed.books.find((book) => book.market === seeded.market);
@@ -168,8 +169,8 @@ describe('pact pricing storage', () => {
     const draft = await call('POST', '/v1/admin/pricing/books/drafts', { fromVersionId: v1['id'] }, opsToken);
     expect(draft.status, JSON.stringify(draft.body)).toBe(201);
     const book = draft.body;
-    const edited = await call('PUT', `/v1/admin/pricing/books/drafts/${draft.body['id']}`, { book: { market: 'US', currency: 'USD', fixedFee: '6000', baseIncludes: book['baseIncludes'], bands: book['bands'], variableCap: book['variableCap'], pilotFlat: book['pilotFlat'], rounding: book['rounding'] } }, opsToken);
-    expect(edited.body).toMatchObject({ status: 'DRAFT', version: 2, fixedFee: '6000.00', basedOnVersionId: v1['id'] });
+    const edited = await call('PUT', `/v1/admin/pricing/books/drafts/${draft.body['id']}`, { book: { market: 'US', currency: 'USD', fixedFee: '6000', baseIncludes: book['baseIncludes'], bands: book['bands'], variableCap: book['variableCap'], pilotFlat: book['pilotFlat'], rounding: book['rounding'], plans: book['plans'] } }, opsToken);
+    expect(edited.body).toMatchObject({ status: 'DRAFT', version: 2, fixedFee: '6000.00', basedOnVersionId: v1['id'], plans: [{ plan: 'TEAM', prepaidAmount: '40000.00' }, { plan: 'FIRM' }] });
     expect((await call('POST', `/v1/admin/pricing/books/drafts/${draft.body['id']}/preview`, { enterpriseValues: ['100000000'] }, opsToken)).body).toMatchObject({ draft: [{ total: '33500.00' }], live: [{ total: '32500.00' }] });
     const published = await call('POST', `/v1/admin/pricing/books/drafts/${draft.body['id']}/publish`, {}, opsToken);
     expect(published.body).toMatchObject({ status: 'PUBLISHED', version: 2 });

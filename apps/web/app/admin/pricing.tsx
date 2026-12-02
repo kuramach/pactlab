@@ -1,5 +1,5 @@
 import { PRICING_CURRENCIES, previewSampleSizes, type Page, type PriceBookHistoryView, type PriceBookPreviewView, type PriceBookVersionView, type PricingPromoView } from '@pactlab/contracts';
-import { isPricingMarket, marketCurrency, PRICING_MARKETS, type PactQuote, type PricingMarket } from '@pactlab/domain';
+import { isPricingMarket, marketCurrency, PRICE_PLANS, PRICING_MARKETS, type PactQuote, type PricingMarket } from '@pactlab/domain';
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DataTable, Notice, SectionChips, TBody, Td, TEmpty, Th, THead, Tr, DateField } from '@pactlab/ui';
 import Link from 'next/link';
 import { apiGet, apiPost } from '../(app)/deals/_lib/api';
@@ -178,7 +178,7 @@ function VersionBadge({ version, liveId, t }: { version: PriceBookHistoryView; l
 }
 
 /** Amounts in a change (fees, caps, budgets and band bounds) shown as money; counts and basis points as they are. */
-const AMOUNT_FIELD = /(Fee|Cap|Flat|aiBudget|upTo)$/;
+const AMOUNT_FIELD = /(Fee|Cap|Flat|aiBudget|upTo|prepaidAmount)$/;
 
 function Changes({ version, t, f }: { version: PriceBookHistoryView; t: I18n; f: Formats }) {
   const words = f.words.history;
@@ -201,7 +201,7 @@ function Changes({ version, t, f }: { version: PriceBookHistoryView; t: I18n; f:
 }
 
 /** The figures of one book: the fixed fee and what it includes, the bands, the cap, pilot pricing and rounding. */
-function BookFigures({ book, label, t, f }: { book: Pick<PriceBookVersionView, 'currency' | 'fixedFee' | 'baseIncludes' | 'bands' | 'variableCap' | 'pilotFlat' | 'rounding'>; label: string; t: I18n; f: Formats }) {
+function BookFigures({ book, label, t, f }: { book: Pick<PriceBookVersionView, 'currency' | 'fixedFee' | 'baseIncludes' | 'bands' | 'variableCap' | 'pilotFlat' | 'rounding' | 'plans'>; label: string; t: I18n; f: Formats }) {
   const words = f.words.figures;
   const lowerBounds = book.bands.map((_, index) => (index === 0 ? '0' : (book.bands[index - 1]?.upTo ?? '0')));
   return (
@@ -271,6 +271,33 @@ function BookFigures({ book, label, t, f }: { book: Pick<PriceBookVersionView, '
           })}
         </TBody>
       </DataTable>
+      {/* Team and Firm (T-215): percent off every pact and a yearly commitment prepaid as credit. */}
+      {book.plans && book.plans.length > 0 ? (
+        <DataTable label={t.fill(words.plans, { label })}>
+          <THead>
+            <Tr>
+              <Th>{words.plan}</Th>
+              <Th>{words.fixedDiscount}</Th>
+              <Th>{words.variableDiscount}</Th>
+              <Th>{words.includedPacts}</Th>
+              <Th>{words.prepaid}</Th>
+            </Tr>
+          </THead>
+          <TBody>
+            {book.plans.map((plan) => (
+              <Tr key={plan.plan}>
+                <Td>{words.planNames[plan.plan]}</Td>
+                <Td data-numeric>{t.fill(words.percent, { n: plan.fixedDiscountPct })}</Td>
+                <Td data-numeric>{t.fill(words.percent, { n: plan.variableDiscountPct })}</Td>
+                <Td data-numeric>{t.number(plan.includedPacts)}</Td>
+                <Td data-numeric>{f.money(plan.prepaidAmount, book.currency)}</Td>
+              </Tr>
+            ))}
+          </TBody>
+        </DataTable>
+      ) : (
+        <p className="text-muted-foreground">{words.noPlans}</p>
+      )}
     </div>
   );
 }
@@ -394,6 +421,35 @@ function DraftEditor({ market, draft, t, f }: { market: Market; draft: PriceBook
                   <label className="flex flex-col gap-1 text-xs">
                     {t.fill(words.aiBudget, { n })}
                     <input name={`band-${index}-aiBudget`} inputMode="decimal" defaultValue={band?.includes.aiBudget ?? ''} className={`${field} w-28`} />
+                  </label>
+                </div>
+              );
+            })}
+          </fieldset>
+          <fieldset className="flex flex-col gap-2 rounded-md border border-border p-3">
+            <legend className="px-1 font-medium">{words.plans}</legend>
+            <p className="text-xs text-muted-foreground">{t.fill(words.plansHelp, { market: currency })}</p>
+            {PRICE_PLANS.map((id) => {
+              const plan = draft.plans?.find((entry) => entry.plan === id);
+              const name = t.m.consolePricing.figures.planNames[id];
+              return (
+                <div key={id} className="flex flex-wrap items-end gap-2">
+                  <span className="w-16 pb-2 text-xs text-muted-foreground">{name}</span>
+                  <label className="flex flex-col gap-1 text-xs">
+                    {t.fill(words.planFixed, { plan: name })}
+                    <input name={`plan-${id}-fixedDiscountPct`} inputMode="decimal" defaultValue={plan?.fixedDiscountPct ?? ''} className={`${field} w-24`} />
+                  </label>
+                  <label className="flex flex-col gap-1 text-xs">
+                    {t.fill(words.planVariable, { plan: name })}
+                    <input name={`plan-${id}-variableDiscountPct`} inputMode="decimal" defaultValue={plan?.variableDiscountPct ?? ''} className={`${field} w-24`} />
+                  </label>
+                  <label className="flex flex-col gap-1 text-xs">
+                    {t.fill(words.planPacts, { plan: name })}
+                    <input name={`plan-${id}-includedPacts`} inputMode="numeric" defaultValue={plan?.includedPacts ?? ''} className={`${field} w-24`} />
+                  </label>
+                  <label className="flex flex-col gap-1 text-xs">
+                    {t.fill(words.planPrepaid, { plan: name, market: currency })}
+                    <input name={`plan-${id}-prepaidAmount`} inputMode="decimal" defaultValue={plan?.prepaidAmount ?? ''} className={`${field} w-32`} />
                   </label>
                 </div>
               );

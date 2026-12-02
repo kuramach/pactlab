@@ -1,5 +1,5 @@
 import { capReachedAt, defaultMoneyLocale, formatAmount, formatNumber, quotePact, type PriceBook } from '@pactlab/domain';
-import { bpsPercent, PRICE_BOOKS } from './price-books';
+import { bookPlan, bpsPercent, planDiscount, PRICE_BOOKS } from './price-books';
 
 /**
  * What the Pricing page shows for each market (T-214 item 14), worked out at build time from that market's
@@ -16,7 +16,19 @@ export interface MarketPricing {
   fixed: string;
   /** The schedule in one sentence: the bands and the cap. */
   schedule: string;
-  rows: { size: string; fixed: string; share: string; total: string; capped: boolean }[];
+  /** Each row: the deal's price one at a time, and on Team (T-215). */
+  rows: { size: string; fixed: string; share: string; total: string; team: string; capped: boolean }[];
+  /** Team and Firm in this market's book (T-215): the discount and the commitment, in its own currency. */
+  plans: { team: MarketPlan; firm: MarketPlan };
+}
+
+export interface MarketPlan {
+  /** `20% off`. */
+  discount: string;
+  /** The commitment in words: the deals a year and the prepayment, in the market’s currency. */
+  commitment: string;
+  /** The prepayment as a decimal, for structured data. */
+  prepaid: string;
 }
 
 const MARKET_NAMES: Record<string, string> = {
@@ -52,7 +64,12 @@ export function marketPricing(book: PriceBook): MarketPricing {
   const size = (amount: string) => `${symbol}${formatNumber(amount, { compact: true, maximumFractionDigits: 2, locale: defaultMoneyLocale(book.currency) })}`;
   const row = (enterpriseValue: string, label = size(enterpriseValue)) => {
     const quote = quotePact(book, { enterpriseValue });
-    return { size: label, fixed: money(quote.fixed), share: money(quote.variable.amount), total: money(quote.total), capped: quote.variable.capped || quote.variable.amount === quote.variable.cap };
+    const team = quotePact(book, { enterpriseValue, plan: 'TEAM' });
+    return { size: label, fixed: money(quote.fixed), share: money(quote.variable.amount), total: money(quote.total), team: money(team.total), capped: quote.variable.capped || quote.variable.amount === quote.variable.cap };
+  };
+  const plan = (id: 'TEAM' | 'FIRM'): MarketPlan => {
+    const terms = bookPlan(book, id);
+    return { discount: `${planDiscount(terms)} off`, commitment: `${terms.includedPacts} deals a year, ${money(terms.prepaidAmount)} prepaid as credit`, prepaid: terms.prepaidAmount };
   };
 
   const capAt = capReachedAt(book);
@@ -75,6 +92,7 @@ export function marketPricing(book: PriceBook): MarketPricing {
     fixed: money(book.fixedFee),
     schedule: `${money(book.fixedFee)} per deal, plus a share of the deal’s size: ${listed}, at most ${money(book.variableCap)} in all.`,
     rows,
+    plans: { team: plan('TEAM'), firm: plan('FIRM') },
   };
 }
 

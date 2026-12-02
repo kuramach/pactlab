@@ -20,6 +20,11 @@ describe('the Pricing page’s market switch and worked table (T-214 item 14)', 
       ['$100M', usd(quotePact(US_BOOK, { enterpriseValue: '100000000' }).total), false],
       ['$325M and above', usd(quotePact(US_BOOK, { enterpriseValue: '900000000' }).total), true],
     ]);
+    expect(us.rows.map((row) => row.team)).toEqual(['$8,000', '$14,000', '$18,000', '$26,000', '$44,000']);
+    expect(us.plans).toEqual({
+      team: { discount: '20% off', commitment: '10 deals a year, $40,000 prepaid as credit', prepaid: '40000' },
+      firm: { discount: '30% off', commitment: '30 deals a year, $105,000 prepaid as credit', prepaid: '105000' },
+    });
     expect(us.schedule).toBe('$5,000 per deal, plus a share of the deal’s size: 0.05% of the first $25M, 0.02% from $25M to $100M and 0.01% above $100M, at most $50,000 in all.');
   });
 
@@ -31,6 +36,8 @@ describe('the Pricing page’s market switch and worked table (T-214 item 14)', 
       expect(market.rows.every((row) => row.fixed === market.fixed), market.market).toBe(true);
       if (book.currency !== 'USD') expect(JSON.stringify(market)).not.toContain('$5,000');
     }
+    expect(MARKET_PRICING.find((market) => market.market === 'GB')!.plans.team.commitment).toBe('10 deals a year, £32,000 prepaid as credit');
+    expect(MARKET_PRICING.find((market) => market.market === 'JP')!.plans.firm.commitment).toBe('30 deals a year, ¥15,750,000 prepaid as credit');
     expect(MARKET_PRICING.find((market) => market.market === 'JP')!.rows.map((row) => row.size)).toEqual(['¥1.2B', '¥3B', '¥7.5B', '¥15B', '¥51B and above']);
   });
 

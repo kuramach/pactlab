@@ -16,15 +16,13 @@ export interface PlanCard {
   /** The card's one action, rendered on the server. */
   action: ReactNode;
   highlighted?: boolean;
-  /** Shown under the note when the chosen market is not the US: what is billed in US dollars. */
-  usdNote?: string;
 }
 
 const MARKET_PARAM = 'market';
 
 /**
  * The Pricing page's plans and worked table (T-214 item 14, the review's pricing mock): a market switch over
- * three plans, one highlighted, and a table of what one deal costs in the chosen market. Every figure is
+ * three plans, one highlighted, and a table of what one deal costs in the chosen market, alone and on Team. Every figure is
  * worked out at build time from the market's price book (lib/pricing-page.ts); the switch only chooses.
  * The chosen market is kept in the address (`?market=GB`), so a link opens it.
  */
@@ -40,7 +38,7 @@ export function PricingPlans({
   plans: readonly PlanCard[];
   marketLabel: string;
   dealCostTitle: string;
-  columns: { size: string; fixed: string; share: string; total: string };
+  columns: { size: string; fixed: string; share: string; total: string; team: string };
   capNote: string;
 }) {
   const [market, setMarket] = useState(markets[0]?.market ?? 'US');
@@ -57,7 +55,13 @@ export function PricingPlans({
   };
   const chosen = markets.find((entry) => entry.market === market) ?? markets[0];
   if (!chosen) return null;
-  const abroad = chosen.market !== markets[0]?.market;
+  // One deal shows the market's fixed fee; Team and Firm the market's commitment (T-215), all from its book.
+  const figures = (plan: PlanCard): { price: string; note: string } => {
+    if (plan.id === 'pact') return { price: chosen.fixed, note: plan.note };
+    if (plan.id === 'team') return { price: chosen.plans.team.discount, note: `every deal · ${chosen.plans.team.commitment}` };
+    if (plan.id === 'firm') return { price: chosen.plans.firm.discount, note: `every deal · ${chosen.plans.firm.commitment}` };
+    return { price: plan.price, note: plan.note };
+  };
 
   return (
     <div className="flex flex-col gap-12">
@@ -88,9 +92,8 @@ export function PricingPlans({
               <p className="text-sm text-slate-text">{plan.audience}</p>
             </div>
             <div>
-              <p className="text-4xl font-extrabold tracking-tight text-foreground">{plan.id === 'pact' ? chosen.fixed : plan.price}</p>
-              <p className="mt-1 text-sm text-slate-text">{plan.note}</p>
-              {abroad && plan.usdNote ? <p className="mt-1 text-sm text-slate-text">{plan.usdNote}</p> : null}
+              <p className="text-4xl font-extrabold tracking-tight text-foreground">{figures(plan).price}</p>
+              <p className="mt-1 text-sm text-slate-text">{figures(plan).note}</p>
             </div>
             <ul className="flex flex-col gap-2 text-sm">
               {plan.includes.map((line) => (
@@ -122,6 +125,7 @@ export function PricingPlans({
                 <th scope="col" className="hidden px-5 py-3 text-right font-bold sm:table-cell">{columns.fixed}</th>
                 <th scope="col" className="hidden px-5 py-3 text-right font-bold sm:table-cell">{columns.share}</th>
                 <th scope="col" className="px-5 py-3 text-right font-bold">{columns.total}</th>
+                <th scope="col" className="px-5 py-3 text-right font-bold">{columns.team}</th>
               </tr>
             </thead>
             <tbody className="tabular-nums">
@@ -134,6 +138,7 @@ export function PricingPlans({
                     {row.capped ? <span className="ml-1 text-xs font-bold text-indigo-ink">{capNote}</span> : null}
                   </td>
                   <td className="px-5 py-3 text-right font-extrabold text-foreground">{row.total}</td>
+                  <td className="px-5 py-3 text-right font-semibold text-indigo-ink">{row.team}</td>
                 </tr>
               ))}
             </tbody>

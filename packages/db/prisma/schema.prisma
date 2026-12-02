@@ -3349,6 +3349,7 @@ model PriceBookVersion {
   basedOn PriceBookVersion?  @relation("PriceBookLineage", fields: [basedOnVersionId], references: [id], onDelete: Restrict, map: "price_book_versions_based_on_fkey")
   derived PriceBookVersion[] @relation("PriceBookLineage")
   bands   PriceBookBand[]
+  plans   PriceBookPlan[]
   quotes  PactQuote[]
 
   @@unique([market, version], map: "price_book_versions_market_version_key")
@@ -3368,6 +3369,21 @@ model PriceBookBand {
 
   @@id([versionId, position])
   @@map("price_book_bands")
+}
+
+/// Team and Firm on a price book version (T-215): percent off the formula, a commitment and its prepayment.
+model PriceBookPlan {
+  versionId           String  @map("version_id") @db.Uuid
+  plan                String
+  fixedDiscountPct    Decimal @map("fixed_discount_pct") @db.Decimal(5, 2)
+  variableDiscountPct Decimal @map("variable_discount_pct") @db.Decimal(5, 2)
+  includedPacts       Int     @map("included_pacts")
+  prepaidAmount       Decimal @map("prepaid_amount") @db.Decimal(21, 6)
+
+  version PriceBookVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, map: "price_book_plans_version_fkey")
+
+  @@id([versionId, plan])
+  @@map("price_book_plans")
 }
 
 /// A promo code that changes a pact's price (T-177a): one namespace with promo_codes.

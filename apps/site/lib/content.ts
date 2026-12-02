@@ -5,7 +5,7 @@
  * (founder decision, 2026-10-22: all packs are released together).
  */
 import type { IconName } from './icons';
-import { bpsPercent, PLAN_PRICES, SSO_ADD_ON, US_BOOK, usd, usQuote } from './price-books';
+import { bookPlan, bpsPercent, planDiscount, SSO_ADD_ON, US_BOOK, usd, usPlanYear, usQuote, VENTURE_PRICES } from './price-books';
 
 export type { IconName };
 
@@ -1485,16 +1485,23 @@ export interface Plan {
   readonly alternatives: readonly string[];
   readonly includes: readonly string[];
   readonly highlighted?: boolean;
+  /** Team and Firm (T-215): priced in every market's book, so structured data lists one offer per market. */
+  readonly bookPlan?: 'TEAM' | 'FIRM';
 }
 
 const [firstBand] = US_BOOK.bands;
 /** One worked example, from the engine: what a $100M deal costs. */
 const WORKED = usQuote('100000000');
+const TEAM = bookPlan(US_BOOK, 'TEAM');
+const FIRM = bookPlan(US_BOOK, 'FIRM');
+/** The worked year (T-215): ten $100M deals, one at a time and on Team. */
+export const TEAM_YEAR = usPlanYear('TEAM', TEAM.includedPacts, '100000000');
 
 /**
- * The plans, in US dollars (ADR 0025). Nothing here is a typed price: a pact is the US price book
- * (lib/price-books.ts, read from the app at build time) and the subscriptions are PLAN_PRICES, the billing
- * plans the app sells. A test fails on any price typed into the site's copy.
+ * The plans, in US dollars (ADR 0025, T-215). Nothing here is a typed price: one deal is the US price book
+ * (lib/price-books.ts, read from the app at build time), Team and Firm are that book's plans (a percentage off
+ * every deal and a prepaid commitment), and Venture Raise is VENTURE_PRICES, the billing plan the app sells.
+ * A test fails on any price typed into the site's copy.
  */
 export const PLANS: readonly Plan[] = [
   {
@@ -1519,34 +1526,48 @@ export const PLANS: readonly Plan[] = [
     icon: 'Users',
     name: 'Team',
     audience: 'For firms that buy often',
-    price: usd(PLAN_PRICES.teamMonthlyBilledYearly),
-    amount: PLAN_PRICES.teamYearly,
-    cadence: `a month, billed yearly (${usd(PLAN_PRICES.teamYearly)})`,
-    alternatives: [`${usd(PLAN_PRICES.teamMonthly)} billed monthly`],
-    includes: ['10 deals a year', `Extra deals ${usd(PLAN_PRICES.extraPact)} each`, 'Executive report across every deal', 'Everything in One deal', 'Unlimited users; counterparty guests free'],
+    price: `${planDiscount(TEAM)} off`,
+    amount: TEAM.prepaidAmount,
+    cadence: `every deal, with a ${TEAM.includedPacts}-deal commitment (${usd(TEAM.prepaidAmount)} a year)`,
+    alternatives: [],
+    includes: [
+      `${TEAM.includedPacts} deals a year, ${usd(TEAM.prepaidAmount)} prepaid as credit each deal draws from`,
+      `Extra deals at the same ${planDiscount(TEAM)} off`,
+      `${TEAM_YEAR.size} deals: ${TEAM_YEAR.plan} for ${TEAM.includedPacts} on Team, against ${TEAM_YEAR.single} one at a time`,
+      'Everything in One deal, plus the executive report across every deal',
+      'Unlimited users; counterparty guests free',
+    ],
     highlighted: true,
+    bookPlan: 'TEAM',
   },
   {
     id: 'venture-raise',
     icon: 'Rocket',
     name: 'Venture Raise',
     audience: 'Founders raising a round',
-    price: usd(PLAN_PRICES.ventureMonthly),
-    amount: PLAN_PRICES.ventureMonthly,
+    price: usd(VENTURE_PRICES.monthly),
+    amount: VENTURE_PRICES.monthly,
     cadence: 'a month',
-    alternatives: [`${usd(PLAN_PRICES.ventureYearly)} a year`, `${usd(PLAN_PRICES.ventureRound)} per round`],
+    alternatives: [`${usd(VENTURE_PRICES.yearly)} a year`, `${usd(VENTURE_PRICES.round)} per round`],
     includes: ['The readiness screen is free', 'See what an investor will find, first', 'Cap table, SAFEs and investor views', 'Share a view with nothing confidential in it'],
   },
   {
     id: 'firm',
     icon: 'Landmark',
-    name: 'Firm and Enterprise',
+    name: 'Firm',
     audience: 'Many deals, company sign-in, invoicing',
-    price: null,
-    amount: null,
-    cadence: 'talk to us',
+    price: `${planDiscount(FIRM)} off`,
+    amount: FIRM.prepaidAmount,
+    cadence: `every deal, with a ${FIRM.includedPacts}-deal commitment (${usd(FIRM.prepaidAmount)} a year)`,
     alternatives: [],
-    includes: ['Higher deal volumes', 'Company single sign-on, set up on request', 'Sell-side deals for running a sale', 'Invoice billing and priority support', 'Confidential data in your AI assistant'],
+    includes: [
+      `${FIRM.includedPacts} deals a year, ${usd(FIRM.prepaidAmount)} prepaid as credit each deal draws from`,
+      `Extra deals at the same ${planDiscount(FIRM)} off`,
+      'Company single sign-on, priority support and invoice billing',
+      'Confidential data in your AI assistant',
+      'Enterprise and sell-side deals: talk to us',
+    ],
+    bookPlan: 'FIRM',
   },
 ];
 
@@ -1571,7 +1592,11 @@ export const PRICING = {
     { q: 'Does the seller pay too?', a: 'No. People you invite from the other side of the deal are guests, and guests are free.' },
     {
       q: 'Which currency am I charged in?',
-      a: 'A deal is priced in its own market’s book and currency: the United States, the UK, Germany, France, Japan, India, Canada or Australia. Subscriptions are priced in US dollars. Prices are before tax; UK and EU businesses account for VAT under the reverse charge.',
+      a: 'A deal is priced in its own market’s book and currency: the United States, the UK, Germany, France, Japan, India, Canada or Australia. Team and Firm are priced in the same book and currency. Venture Raise is priced in US dollars. Prices are before tax; UK and EU businesses account for VAT under the reverse charge.',
+    },
+    {
+      q: 'How do Team and Firm work?',
+      a: `Each is a discount on every deal: ${planDiscount(TEAM)} off the fixed fee and the size share on Team, ${planDiscount(FIRM)} off on Firm. You commit to ${TEAM.includedPacts} or ${FIRM.includedPacts} deals a year and prepay them as credit; each deal draws its discounted price from the credit, and once it is used up, further deals are billed at the same discount. ${TEAM_YEAR.size} deals: ${TEAM_YEAR.single} for ${TEAM.includedPacts} one at a time, ${TEAM_YEAR.plan} on Team.`,
     },
     {
       q: 'Single sign-on: what does it cost?',

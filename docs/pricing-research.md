@@ -94,6 +94,8 @@ These are reproduced exactly by the quote tests (`packages/domain/src/pricing/pr
 - **Public copy:** the site may say "a fixed per-deal fee plus a small size-based component — a $10M deal and a $100M deal don't cost the same", with the $5,000 fixed fee and the pilot rate. The full band table is shown at checkout and in the sales conversation. Reseller commission figures stay non-public (T-093).
 - **Venture Raise** uses the same shape on the raise size.
 
+**Subscriptions now follow the formula (Kumar, 2026-12-02, T-215).** T-177 changed the single pact but left Team ($18,000 a year for 10 pacts, extra pacts $1,500) and Firm ($42,000 for 30) as ADR 0025 set them, so a plan priced pacts at a fraction of the formula: ten $100M deals cost $325,000 one at a time and $18,000 on Team, a 94% discount, and an extra pact cost less than the fixed fee. Adopted instead: **Team is 20% off every pact** (the fixed fee and the size fee, so the cap falls 20% too) **with a 10-pact commitment prepaid as credit** ($40,000 a year in the US book); **Firm is 30% off with a 30-pact commitment** ($105,000). Each pact draws its discounted fee from the credit; once it is used up, pacts are billed at the plan rate, never below it. Ten $100M deals now cost **$260,000 on Team**. Each market's book carries its own plans in its own currency, the prepayment set at the book's discounted fixed fee. Record: ADR 0025 addendum "T-215".
+
 
 ## Enterprise SSO pricing (decided 2026-11-28)
 

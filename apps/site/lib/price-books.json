@@ -38,6 +38,22 @@
       "variableCap": "50000",
       "pilotFlat": "5000",
       "rounding": "0.01",
+      "plans": [
+        {
+          "plan": "TEAM",
+          "fixedDiscountPct": "20",
+          "variableDiscountPct": "20",
+          "includedPacts": 10,
+          "prepaidAmount": "40000"
+        },
+        {
+          "plan": "FIRM",
+          "fixedDiscountPct": "30",
+          "variableDiscountPct": "30",
+          "includedPacts": 30,
+          "prepaidAmount": "105000"
+        }
+      ],
       "version": 1,
       "effectiveFrom": "2026-11-28T00:00:00Z"
     },
@@ -78,6 +94,22 @@
       "variableCap": "40000",
       "pilotFlat": "4000",
       "rounding": "0.01",
+      "plans": [
+        {
+          "plan": "TEAM",
+          "fixedDiscountPct": "20",
+          "variableDiscountPct": "20",
+          "includedPacts": 10,
+          "prepaidAmount": "32000"
+        },
+        {
+          "plan": "FIRM",
+          "fixedDiscountPct": "30",
+          "variableDiscountPct": "30",
+          "includedPacts": 30,
+          "prepaidAmount": "84000"
+        }
+      ],
       "version": 1,
       "effectiveFrom": "2026-11-28T00:00:00Z"
     },
@@ -118,6 +150,22 @@
       "variableCap": "45000",
       "pilotFlat": "4500",
       "rounding": "0.01",
+      "plans": [
+        {
+          "plan": "TEAM",
+          "fixedDiscountPct": "20",
+          "variableDiscountPct": "20",
+          "includedPacts": 10,
+          "prepaidAmount": "36000"
+        },
+        {
+          "plan": "FIRM",
+          "fixedDiscountPct": "30",
+          "variableDiscountPct": "30",
+          "includedPacts": 30,
+          "prepaidAmount": "94500"
+        }
+      ],
       "version": 1,
       "effectiveFrom": "2026-11-28T00:00:00Z"
     },
@@ -158,6 +206,22 @@
       "variableCap": "35000",
       "pilotFlat": "3500",
       "rounding": "0.01",
+      "plans": [
+        {
+          "plan": "TEAM",
+          "fixedDiscountPct": "20",
+          "variableDiscountPct": "20",
+          "includedPacts": 10,
+          "prepaidAmount": "28000"
+        },
+        {
+          "plan": "FIRM",
+          "fixedDiscountPct": "30",
+          "variableDiscountPct": "30",
+          "includedPacts": 30,
+          "prepaidAmount": "73500"
+        }
+      ],
       "version": 1,
       "effectiveFrom": "2026-11-28T00:00:00Z"
     },
@@ -198,6 +262,22 @@
       "variableCap": "7500000",
       "pilotFlat": "750000",
       "rounding": "1",
+      "plans": [
+        {
+          "plan": "TEAM",
+          "fixedDiscountPct": "20",
+          "variableDiscountPct": "20",
+          "includedPacts": 10,
+          "prepaidAmount": "6000000"
+        },
+        {
+          "plan": "FIRM",
+          "fixedDiscountPct": "30",
+          "variableDiscountPct": "30",
+          "includedPacts": 30,
+          "prepaidAmount": "15750000"
+        }
+      ],
       "version": 1,
       "effectiveFrom": "2026-11-28T00:00:00Z"
     },
@@ -238,6 +318,22 @@
       "variableCap": "2000000",
       "pilotFlat": "100000",
       "rounding": "1",
+      "plans": [
+        {
+          "plan": "TEAM",
+          "fixedDiscountPct": "20",
+          "variableDiscountPct": "20",
+          "includedPacts": 10,
+          "prepaidAmount": "1600000"
+        },
+        {
+          "plan": "FIRM",
+          "fixedDiscountPct": "30",
+          "variableDiscountPct": "30",
+          "includedPacts": 30,
+          "prepaidAmount": "4200000"
+        }
+      ],
       "version": 1,
       "effectiveFrom": "2026-11-28T00:00:00Z"
     },
@@ -278,6 +374,22 @@
       "variableCap": "70000",
       "pilotFlat": "7500",
       "rounding": "0.01",
+      "plans": [
+        {
+          "plan": "TEAM",
+          "fixedDiscountPct": "20",
+          "variableDiscountPct": "20",
+          "includedPacts": 10,
+          "prepaidAmount": "60000"
+        },
+        {
+          "plan": "FIRM",
+          "fixedDiscountPct": "30",
+          "variableDiscountPct": "30",
+          "includedPacts": 30,
+          "prepaidAmount": "157500"
+        }
+      ],
       "version": 1,
       "effectiveFrom": "2026-11-28T00:00:00Z"
     },
@@ -318,6 +430,22 @@
       "variableCap": "75000",
       "pilotFlat": "7500",
       "rounding": "0.01",
+      "plans": [
+        {
+          "plan": "TEAM",
+          "fixedDiscountPct": "20",
+          "variableDiscountPct": "20",
+          "includedPacts": 10,
+          "prepaidAmount": "60000"
+        },
+        {
+          "plan": "FIRM",
+          "fixedDiscountPct": "30",
+          "variableDiscountPct": "30",
+          "includedPacts": 30,
+          "prepaidAmount": "157500"
+        }
+      ],
       "version": 1,
       "effectiveFrom": "2026-11-28T00:00:00Z"
     }
