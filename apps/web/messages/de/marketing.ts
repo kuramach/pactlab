@@ -51,4 +51,16 @@ export const marketing: Localized<typeof source> = {
     none: 'Noch keine bestätigten Leads.',
     stepOf: '{step} von 5',
   },
+  demoRequests: {
+    title: 'Demo-Anfragen',
+    intro: 'Aus dem Formular „Demo buchen“ der Website. Bei jeder Anfrage geht eine E-Mail an die Team-Adresse; antworten Sie aus Ihrem eigenen Postfach. Gelöscht 12 Monate nach Eingang.',
+    table: 'Demo-Anfragen, neueste zuerst',
+    columns: { received: 'Eingang', person: 'Person', company: 'Unternehmen', role: 'Rolle', industry: 'Branche', note: 'Notiz', emailed: 'E-Mail' },
+    roles: { BUYING: 'Kauf', SELLING: 'Verkauf', ADVISING: 'Beratung' },
+    emailed: 'Ja',
+    notEmailed: 'Nein: keine Team-Adresse, oder der Versand ist fehlgeschlagen',
+    none: 'Noch keine Anfragen.',
+    pages: 'Demo-Anfragen',
+    notSaid: '—',
+  },
 };

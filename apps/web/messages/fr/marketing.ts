@@ -51,4 +51,16 @@ export const marketing: Localized<typeof source> = {
     none: 'Aucun prospect confirmé pour l’instant.',
     stepOf: '{step} sur 5',
   },
+  demoRequests: {
+    title: 'Demandes de démo',
+    intro: 'Depuis le formulaire « Réserver une démo » du site. Chaque demande est envoyée par e-mail à l’adresse de l’équipe ; répondez depuis votre propre messagerie. Supprimées 12 mois après réception.',
+    table: 'Demandes de démo, les plus récentes d’abord',
+    columns: { received: 'Reçue', person: 'Personne', company: 'Société', role: 'Rôle', industry: 'Secteur', note: 'Note', emailed: 'E-mail envoyé' },
+    roles: { BUYING: 'Acquisition', SELLING: 'Cession', ADVISING: 'Conseil' },
+    emailed: 'Oui',
+    notEmailed: 'Non : aucune adresse d’équipe, ou l’envoi a échoué',
+    none: 'Aucune demande pour l’instant.',
+    pages: 'Demandes de démo',
+    notSaid: '—',
+  },
 };

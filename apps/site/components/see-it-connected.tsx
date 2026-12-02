@@ -1,7 +1,5 @@
-import Link from 'next/link';
-import { siteConfig } from '../lib/config';
 import { site } from '../lib/i18n/catalog';
-import { localeHref, type Locale } from '../lib/i18n/locales';
+import type { Locale } from '../lib/i18n/locales';
 import { PilotButton } from './cta';
 import { Section } from './page-hero';
 
@@ -22,14 +20,7 @@ export function SeeItConnected({ locale = 'en', tone = 'mist' }: { locale?: Loca
       </ul>
       <p className="mt-4 text-sm text-slate-text">{words.note}</p>
       <div className="mt-6">
-        {siteConfig().contactHref ? (
-          <PilotButton label={words.action} locale={locale} />
-        ) : (
-          // No contact address configured: the pilot page, which carries the request.
-          <Link href={localeHref(locale, '/pilot')} className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white hover:bg-indigo-ink">
-            {words.action}
-          </Link>
-        )}
+        <PilotButton label={words.action} locale={locale} className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white hover:bg-indigo-ink" />
       </div>
     </Section>
   );

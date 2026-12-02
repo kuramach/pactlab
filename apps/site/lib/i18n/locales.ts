@@ -52,7 +52,7 @@ export const COUNTRY_LOCALE: Readonly<Record<string, Locale>> = { DE: 'de', AT: 
 
 /** Set by the switcher only. Once present it always wins over country detection. */
 export const LOCALE_COOKIE = 'pactlab_locale';
-/** Set at the edge from the viewer's country; read by the pilot request to pre-select the country. */
+/** Set at the edge from the viewer's country. The site no longer reads it: the Book a demo form (T-214g) asks for no country. */
 export const COUNTRY_COOKIE = 'pactlab_country';
 /** A year: a manual language choice is remembered. */
 export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
@@ -62,7 +62,7 @@ export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
  * pricing, trust, try, pilot, case-study bodies, legal) is English only, and
  * links to it from a translated page go to the English page.
  */
-const LOCALIZED = [/^\/$/, /^\/how-it-works$/, /^\/rinse$/, /^\/connectors$/, /^\/guides(\/[^/]+)?$/, /^\/faq(\/[^/]+)?$/, /^\/compare\/[^/]+$/, /^\/about(\/(story|vision))?$/, /^\/case-studies$/, /^\/industries(\/[^/]+)?$/, /^\/resellers$/];
+const LOCALIZED = [/^\/$/, /^\/how-it-works$/, /^\/rinse$/, /^\/connectors$/, /^\/guides(\/[^/]+)?$/, /^\/faq(\/[^/]+)?$/, /^\/compare\/[^/]+$/, /^\/about(\/(story|vision))?$/, /^\/case-studies$/, /^\/industries(\/[^/]+)?$/, /^\/resellers$/, /^\/demo$/];
 
 /** Strip a trailing slash (except the root) so `/faq/` and `/faq` compare equal. */
 const normalize = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path);

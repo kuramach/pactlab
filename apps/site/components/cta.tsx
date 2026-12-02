@@ -1,24 +1,21 @@
 import Link from 'next/link';
 import { siteConfig } from '../lib/config';
 import { site } from '../lib/i18n/catalog';
-import { HTML_LANG, localeHref, type Locale } from '../lib/i18n/locales';
-import { PilotRequest } from './pilot-request';
+import { localeHref, type Locale } from '../lib/i18n/locales';
+
+/** The Book a demo page (T-214g): the form, in the page's language. Every main button opens it, never an email app. */
+export const demoHref = (locale: Locale) => `${localeHref(locale, '/demo')}#book`;
 
 /**
- * Primary call to action. The pilot button renders only when a contact
- * address is configured; otherwise the band links to the pilot page.
+ * Primary call to action: opens the Book a demo form. It renders only when the site has a way to take
+ * the request (the app's address for the form, or a contact address for the fallback).
  */
-export function PilotButton({ label, locale = 'en' }: { label?: string; locale?: Locale }) {
-  const { contactHref } = siteConfig();
-  if (!contactHref) return null;
+export function PilotButton({ label, locale = 'en', className = 'inline-flex items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-white' }: { label?: string; locale?: Locale; className?: string }) {
+  if (!siteConfig().demoAvailable) return null;
   return (
-    <PilotRequest
-      href={contactHref}
-      className="inline-flex items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-white"
-      label={label ?? site(locale).ui.cta.requestPilot}
-      countryLabel={site(locale).ui.cta.country}
-      language={HTML_LANG[locale]}
-    />
+    <Link href={demoHref(locale)} className={className}>
+      {label ?? site(locale).ui.cta.requestPilot}
+    </Link>
   );
 }
 

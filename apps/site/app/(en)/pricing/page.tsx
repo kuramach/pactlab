@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { CtaBand, PilotButton, SignUpLink } from '../../../components/cta';
+import Link from 'next/link';
+import { CtaBand, demoHref, PilotButton, SignUpLink } from '../../../components/cta';
 import { FeatureGrid } from '../../../components/features';
 import { Icon, IconTile } from '../../../components/icon';
 import { PageHero, Section } from '../../../components/page-hero';
@@ -12,7 +13,8 @@ import { jsonLdScript, offerCatalogJsonLd, pageMetadata } from '../../../lib/seo
 export const metadata: Metadata = pageMetadata({ title: 'Pricing', description: PRICING.body, path: '/pricing' });
 
 export default function PricingPage() {
-  const { contactHref } = siteConfig();
+  // The enterprise and SSO links open the Book a demo form (T-214g), never an email app.
+  const { demoAvailable } = siteConfig();
   const sso = site('en').ui.pricingSso;
   return (
     <>
@@ -56,10 +58,10 @@ export default function PricingPage() {
                   </li>
                 ))}
               </ul>
-              {plan.price === null && contactHref ? (
-                <a href={contactHref} className="mt-auto font-semibold text-indigo-ink underline-offset-4 hover:underline">
+              {plan.price === null && demoAvailable ? (
+                <Link href={demoHref('en')} className="mt-auto font-semibold text-indigo-ink underline-offset-4 hover:underline">
                   Talk to us →
-                </a>
+                </Link>
               ) : null}
             </li>
           ))}
@@ -88,10 +90,10 @@ export default function PricingPage() {
                 </li>
               ))}
             </ul>
-            {contactHref ? (
-              <a href={contactHref} className="font-semibold text-indigo-ink underline-offset-4 hover:underline">
+            {demoAvailable ? (
+              <Link href={demoHref('en')} className="font-semibold text-indigo-ink underline-offset-4 hover:underline">
                 {sso.cta}
-              </a>
+              </Link>
             ) : null}
           </div>
         </div>

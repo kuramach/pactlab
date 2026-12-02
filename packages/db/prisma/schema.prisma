@@ -5215,6 +5215,42 @@ model MarketingLeadFiling {
   @@map("marketing_lead_filings")
 }
 
+/// T-214g: a request from the website's Book a demo form. Not a tenant: no organization. Reached only through
+/// the app_demo_request_* (pactlab_public) and app_ops_demo_requests_page (pactlab_ops) functions; FORCE RLS,
+/// no app policy. Deleted 12 months after it was made.
+model DemoRequest {
+  id         String    @id @db.Uuid
+  email      String
+  emailHash  String    @map("email_hash") @db.Char(64)
+  name       String
+  company    String
+  /// BUYING | SELLING | ADVISING
+  role       String
+  /// An industry slug from the site, or null.
+  industry   String?
+  note       String?
+  /// en | de | fr | ja: the page the form was on.
+  locale     String
+  ipHash     String    @map("ip_hash") @db.Char(64)
+  notifiedAt DateTime? @map("notified_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt, id], map: "demo_requests_created_idx")
+  @@map("demo_requests")
+}
+
+/// T-214g: one Book a demo submission, hashed only, for the rate limits; kept a day.
+model DemoRequestFiling {
+  id        String   @id @db.Uuid
+  ipHash    String   @map("ip_hash") @db.Char(64)
+  emailHash String   @map("email_hash") @db.Char(64)
+  at        DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([ipHash, at], map: "demo_request_filings_ip_idx")
+  @@index([emailHash, at], map: "demo_request_filings_email_idx")
+  @@map("demo_request_filings")
+}
+
 /// T-200 (ADR 0078 §2): one provider response a verified-source pull read. Insert-only.
 model ProviderPull {
   id             String   @id @db.Uuid

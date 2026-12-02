@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Manrope } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { demoHref } from '../components/cta';
 import { HelpLauncher } from '../components/help-launcher';
 import { SiteFooter } from '../components/site-footer';
 import { SiteHeader, type Menus } from '../components/site-header';
@@ -86,7 +87,7 @@ function menus(locale: Locale): Menus {
 const TOP_NAV: readonly string[] = ['/product', '/industries', '/how-it-works', '/pricing'];
 
 export function SiteShell({ locale, children }: { locale: Locale; children: ReactNode }) {
-  const { loginUrl, signUpUrl, contactHref, assistantUrl, analyticsToken } = siteConfig();
+  const { loginUrl, signUpUrl, demoAvailable, assistantUrl, analyticsToken } = siteConfig();
   const { content, ui } = site(locale);
   return (
     <html lang={HTML_LANG[locale]} className={manrope.variable}>
@@ -100,7 +101,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
         <SiteHeader
           loginUrl={loginUrl}
           signUpUrl={signUpUrl}
-          contactHref={contactHref}
+          demoHref={demoAvailable ? demoHref(locale) : null}
           locale={locale}
           words={ui.shell}
           nav={content.nav.filter((item) => TOP_NAV.includes(item.href))}

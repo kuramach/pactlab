@@ -34,6 +34,16 @@ An unknown value stops the API at startup (`apps/api/src/leads/marketing-config.
 - **A complaint or bounce** is on the do-not-send list (ADR 0032): the sweep stops that lead's series without sending.
 - **Data requests:** a lead's address is kept until 12 months after the last email, or until unsubscribe; unconfirmed requests go after 7 days. The CSV export is personal data: import it into the pipeline table and delete the file.
 
+## Book a demo requests (T-214g)
+
+Not marketing, and **always on**: the site's `/demo` page (every language) posts to the app's `/demo/request` → `POST /v1/demo-requests`. Every main button on the site opens it; no button opens an email app.
+
+- **Where they arrive:** an email to `SUPPORT_TEAM_EMAIL` (else `OPERATOR_EMAIL`), subject `Demo request: <company>`, and Admin → Leads → *Book a demo requests*, newest first. Reply from your own mailbox; Pactlab sends the visitor nothing.
+- **"Not emailed" in the console:** no team address is set, or the send failed (the API logs `demo_request.email_failed` by error class). The request is stored either way; reply from the console.
+- **The site has no app address** (`NEXT_PUBLIC_APP_URL` unset): `/demo` shows "The form opens here soon" with the `NEXT_PUBLIC_CONTACT_EMAIL` link instead.
+- **Spam:** a hidden honeypot field and rate limits (5 a client address an hour, 3 an address a day); the visitor always sees "received". No captcha.
+- **Data requests:** a request holds only what the form asks for and is deleted 12 months after it arrives (on the next submission's housekeeping). To delete one sooner, as the schema owner: `DELETE FROM demo_requests WHERE email = '<address>'`.
+
 ## Turning marketing on
 
 Do these in order; each step has its check. Stop at any step to keep the rest off.
