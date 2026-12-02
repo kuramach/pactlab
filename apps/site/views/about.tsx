@@ -45,6 +45,7 @@ export function StoryPage({ locale }: { locale: Locale }) {
       />
       <section className="bg-white">
         <div className="mx-auto max-w-3xl px-6 py-20">
+          {/* A story told in four chapters, not steps to follow: not a StepsDiagram (T-214f2). */}
           <ol className="relative flex flex-col gap-12 border-l-2 border-indigo/30 pl-8">
             {nameStory.chapters.map((chapter, index) => (
               <li key={chapter.title} className="relative">
@@ -158,6 +159,7 @@ export function AboutPage({ locale }: { locale: Locale }) {
             <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{founder.visionTitle}</h2>
             <p className="mt-5 text-xl leading-relaxed text-slate-text">{founder.vision}</p>
           </div>
+          {/* The vision's three deal phases, each named and drawn rather than numbered: not a StepsDiagram (T-214f2). */}
           <ol className="mt-12 grid gap-5 md:grid-cols-3">
             {founder.phases.map((phase, index) => (
               <li key={phase.phase} className="relative flex flex-col gap-3 rounded-2xl border border-indigo/20 p-7">

@@ -255,8 +255,11 @@ export const PRINCIPLES = {
  * planned. A row that stops being true leaves the table in the same change.
  */
 export const SECURITY = {
+  eyebrow: 'Security',
   title: 'Your deal data stays yours.',
   intro: 'Each firm’s data is walled off in the database itself, every sensitive action is recorded, and AI never decides.',
+  ladderTitle: 'Every figure says where it came from',
+  ladderBody: 'The higher the level, the less anyone had to type or trust.',
   factsTitle: 'The facts',
   factsBody: 'What runs today, one row each. Copy it into your security questionnaire.',
   columns: ['Area', 'What Pactlab does'],
@@ -281,8 +284,11 @@ export const SECURITY = {
     },
   ],
 } as const satisfies {
+  eyebrow: string;
   title: string;
   intro: string;
+  ladderTitle: string;
+  ladderBody: string;
   factsTitle: string;
   factsBody: string;
   columns: readonly [string, string];

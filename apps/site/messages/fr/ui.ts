@@ -32,7 +32,7 @@ export const ui: Catalog['ui'] = {
     compareExcel: 'Comparé à Excel et Copilot',
     academy: 'Academy (en anglais)',
     legal: 'Mentions légales',
-    security: 'Sécurité (en anglais)',
+    security: 'Sécurité',
     privacy: 'Politique de confidentialité (en anglais)',
     terms: 'Conditions d’utilisation (en anglais)',
   },
