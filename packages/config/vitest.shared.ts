@@ -8,7 +8,9 @@ import { defineConfig } from 'vitest/config';
  * nothing near it (#433, #448, #456, #459, #461, 2026-11-29/30). Locally the defaults stay, so a
  * genuinely slow test is still noticed. A config's own explicit timeout wins over these.
  */
-export const ciTimeouts = process.env['CI'] ? { testTimeout: 30_000, hookTimeout: 300_000 } : {};
+// The task runner sets PACTLAB_BUSY_HOST: two runner lanes share one machine (2026-12-01), so its local checks are as
+// contended as CI and get the same timeouts.
+export const ciTimeouts = process.env['CI'] || process.env['PACTLAB_BUSY_HOST'] ? { testTimeout: 30_000, hookTimeout: 300_000 } : {};
 
 /** Unit tests: hermetic, no network, no external services. */
 export const unitConfig = defineConfig({
