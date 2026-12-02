@@ -1,5 +1,5 @@
 import type { Page, PrepInviteView, RinseSetView, SourcePlanResponse } from '@pactlab/contracts';
-import { Glossed, IconTile, type Accent } from '@pactlab/ui';
+import { type Accent, Glossed, IconTile, Notice } from '@pactlab/ui';
 import { Factory, FileText, GitBranch, ListChecks, Receipt } from 'lucide-react';
 import { Badge, Button, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ProviderButton, type ProviderId } from '@pactlab/ui';
 import { COMPANY_TYPE_LABELS, IMPORT_TARGET_DEFINITIONS, type ImportTarget, formatNumber } from '@pactlab/domain';
@@ -9,7 +9,6 @@ import { getI18n } from '../../../../../lib/i18n/server';
 import type { I18n } from '../../../../../lib/i18n';
 import { apiGet, dealsApi } from '../../_lib/api';
 import { Slots } from '../../_lib/slots';
-import { EmptyMarkIcon } from '../../_lib/empty-marks';
 import { isUuidParam } from '../../_lib/filters';
 import { describeLookback } from '../../_lib/lookback';
 import { LookbackField } from './lookback-field';
@@ -89,7 +88,7 @@ function SourcePlan({ plan, dealId, t }: { plan: SourcePlanResponse; dealId: str
   return (
     <section className="flex flex-col gap-3" aria-labelledby="source-plan">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="source-plan" className="text-lg font-semibold tracking-tight">
+        <h2 id="source-plan" className="text-section font-bold tracking-tight">
           {c.title}
         </h2>
         <span className="text-sm text-muted-foreground">
@@ -116,7 +115,7 @@ function SourcePlan({ plan, dealId, t }: { plan: SourcePlanResponse; dealId: str
                       </IconTile>
                       <div className="flex flex-col">
                         <span className="text-xs font-bold uppercase tracking-wide text-slate-text">{source.label}</span>
-                        <CardTitle className="text-base">{source.providerLabel}</CardTitle>
+                        <CardTitle>{source.providerLabel}</CardTitle>
                       </div>
                     </div>
                     <Badge variant={source.status === 'CONNECTED' ? 'calculation' : 'neutral'}>
@@ -248,18 +247,18 @@ export default async function DealSourcesPage({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">{c.title}</h2>
+        <h2 className="text-section font-bold tracking-tight">{c.title}</h2>
         <p className="text-sm text-muted-foreground">{c.description}</p>
       </div>
 
       {started ? (
-        <p role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+        <Notice tone="success">
           {c.started}
-        </p>
+        </Notice>
       ) : null}
 
       {imported ? (
-        <p role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+        <Notice tone="success">
           {replayed ? (
             <>{t.fill(c.replayed, { label: importedLabel })}</>
           ) : (
@@ -292,7 +291,7 @@ export default async function DealSourcesPage({
               )}
             </>
           )}
-        </p>
+        </Notice>
       ) : null}
       {cancelled ? (
         <p role="status" className="rounded-md border border-border bg-muted px-3 py-2 text-sm">
@@ -313,7 +312,7 @@ export default async function DealSourcesPage({
       {documentSources.kind === 'ok' ? (
         <Card id="data-room">
           <CardHeader>
-            <CardTitle className="text-base">{documentSources.data.seller ? docs.page.driveFolders : docs.page.dataRoom}</CardTitle>
+            <CardTitle>{documentSources.data.seller ? docs.page.driveFolders : docs.page.dataRoom}</CardTitle>
           </CardHeader>
           <CardContent>
             <SourcesPanel clock={t.clock} copy={docs.sourcesPanel} folderCopy={docs.folder} dealId={dealId} sources={documentSources.data} aiOn={aiOn} justConnected={typeof search['source'] === 'string' ? search['source'] : null} />
@@ -324,7 +323,7 @@ export default async function DealSourcesPage({
       {documentSources.kind === 'ok' && (writer || documentSources.data.seller) ? (
         <Card id="rinse">
           <CardHeader>
-            <CardTitle className="text-base">{docs.page.rinseTitle}</CardTitle>
+            <CardTitle>{docs.page.rinseTitle}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-6">
             {rinseSets.kind === 'ok' ? (
@@ -400,12 +399,12 @@ export default async function DealSourcesPage({
         </p>
       ) : null}
 
-      <h2 className="text-lg font-semibold tracking-tight">{c.connectedTitle}</h2>
+      <h2 className="text-section font-bold tracking-tight">{c.connectedTitle}</h2>
 
       {sources.kind !== 'ok' ? (
         <ApiState result={sources} />
       ) : sources.data.items.length === 0 ? (
-        <EmptyState icon={<EmptyMarkIcon name="sources" />} title={c.emptyTitle} description={c.emptyDescription} />
+        <EmptyState title={c.emptyTitle} description={c.emptyDescription} />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {sources.data.items.map((source) => {
@@ -419,7 +418,7 @@ export default async function DealSourcesPage({
                       <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         <Glossed text={PROVIDER_LABELS[source.provider] ?? source.provider} />
                       </span>
-                      <CardTitle className="text-base">{source.displayName}</CardTitle>
+                      <CardTitle>{source.displayName}</CardTitle>
                     </div>
                     <Badge variant={HEALTH_VARIANT[health]}>{HEALTH_TEXT[health]}</Badge>
                   </div>
@@ -498,14 +497,14 @@ export default async function DealSourcesPage({
       )}
 
       <section aria-labelledby="imports" className="flex flex-col gap-3">
-        <h2 id="imports" className="text-lg font-semibold tracking-tight">
+        <h2 id="imports" className="text-section font-bold tracking-tight">
           {c.importsTitle}
         </h2>
         <p className="text-sm text-muted-foreground">{c.importsDescription}</p>
         {uploads.kind !== 'ok' ? (
           <ApiState result={uploads} />
         ) : uploads.data.items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{c.noFiles}</p>
+          <EmptyState title={c.noFiles} description={c.noFilesDescription} />
         ) : (
           <div className="rounded-md border border-border">
             <ul className="divide-y divide-border text-sm">

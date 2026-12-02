@@ -75,7 +75,7 @@ export function FeatureCardTray({ cards, copy }: { cards: readonly FeatureCardVi
       >
         <Sparkles aria-hidden className="h-5 w-5" />
         {count > 0 ? (
-          <span aria-hidden data-testid="feature-card-badge" className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo px-1 text-[11px] font-extrabold text-navy ring-2 ring-background">
+          <span aria-hidden data-testid="feature-card-badge" className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo px-1 text-label font-extrabold text-navy ring-2 ring-background">
             {count}
           </span>
         ) : null}

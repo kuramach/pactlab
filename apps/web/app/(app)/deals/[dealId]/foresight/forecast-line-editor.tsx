@@ -93,7 +93,7 @@ export function ForecastLineEditor({
           {ticks.map((tick) => (
             <g key={tick}>
               <line x1={PAD.left} x2={WIDTH - PAD.right} y1={y(tick)} y2={y(tick)} className="stroke-border" strokeWidth={1} />
-              <text x={PAD.left - 6} y={y(tick) + 4} textAnchor="end" className="fill-muted-foreground text-[11px]">
+              <text x={PAD.left - 6} y={y(tick) + 4} textAnchor="end" className="fill-muted-foreground text-label">
                 {formatValue(tick)}%
               </text>
             </g>
@@ -103,14 +103,14 @@ export function ForecastLineEditor({
           {ai ? <path d={path(ai.map(Number))} fill="none" className="stroke-indigo" strokeWidth={2} strokeDasharray="3 3" /> : null}
           <path d={path(values)} fill="none" className="stroke-teal" strokeWidth={3} />
           {years.map((year, index) => (
-            <text key={year} x={x(index)} y={HEIGHT - 6} textAnchor="middle" className="fill-muted-foreground text-[11px]">
+            <text key={year} x={x(index)} y={HEIGHT - 6} textAnchor="middle" className="fill-muted-foreground text-label">
               {year}
             </text>
           ))}
           {values.map((value, index) => (
             <g key={years[index]}>
               {dragging === index ? (
-                <text x={x(index)} y={y(value) - 12} textAnchor="middle" className="fill-foreground text-[12px] font-bold">
+                <text x={x(index)} y={y(value) - 12} textAnchor="middle" className="fill-foreground text-label font-bold">
                   {formatValue(value)}%
                 </text>
               ) : null}

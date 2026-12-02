@@ -86,10 +86,10 @@ export default async function BiddersPage({ params, searchParams }: { params: Pr
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{c.board.title}</CardTitle>
+          <CardTitle>{c.board.title}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4 text-sm">
-          {bids.length === 0 ? <p className="text-muted-foreground">{c.board.none}</p> : null}
+          {bids.length === 0 ? <EmptyState title={c.board.noneTitle} description={c.board.none} /> : null}
           <ul className="flex flex-col divide-y divide-border">
             {bids.map((bid) => (
               <li key={bid.id} className="flex flex-col gap-2 py-3">
@@ -185,7 +185,7 @@ export default async function BiddersPage({ params, searchParams }: { params: Pr
       {offers.length > 0 ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.offers.title}</CardTitle>
+            <CardTitle>{c.offers.title}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2 text-sm">
             <p className="text-xs text-muted-foreground">{c.offers.note}</p>
@@ -234,10 +234,10 @@ export default async function BiddersPage({ params, searchParams }: { params: Pr
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{c.questions.title}{unanswered.length > 0 ? t.fill(c.questions.toAnswer, { count: unanswered.length }) : ''}</CardTitle>
+          <CardTitle>{c.questions.title}{unanswered.length > 0 ? t.fill(c.questions.toAnswer, { count: unanswered.length }) : ''}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 text-sm">
-          {questions.length === 0 ? <p className="text-muted-foreground">{c.questions.none}</p> : null}
+          {questions.length === 0 ? <EmptyState title={c.questions.noneTitle} description={c.questions.none} /> : null}
           {questions.map((question) => (
             <div key={question.id} className="flex flex-col gap-2 rounded-md border border-border p-3">
               <div className="text-xs text-muted-foreground">
@@ -273,7 +273,7 @@ export default async function BiddersPage({ params, searchParams }: { params: Pr
       {canRun && open ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.process.title}</CardTitle>
+            <CardTitle>{c.process.title}</CardTitle>
           </CardHeader>
           <CardContent>
             <form action={saveProcess.bind(null, dealId)} className="flex flex-col gap-3 text-sm">

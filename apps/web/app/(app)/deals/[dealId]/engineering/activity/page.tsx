@@ -126,7 +126,7 @@ export default async function EngineeringActivityPage({ params, searchParams }: 
       {kind === 'code' && view.committers ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.whoTitle}</CardTitle>
+            <CardTitle>{c.whoTitle}</CardTitle>
             <CardDescription>
               {t.fill(c.whoDescription, { who: view.committerCount > view.committers.length ? t.fill(c.whoMost, { shown: view.committers.length, total: view.committerCount }) : t.fill(c.whoAll, { total: view.committerCount }) })}
             </CardDescription>
@@ -158,7 +158,7 @@ export default async function EngineeringActivityPage({ params, searchParams }: 
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-end gap-3">
           <div className="mr-auto flex flex-col gap-1">
-            <CardTitle className="text-base">{kind === 'delivery' ? c.issuesTitle : c.pullsTitle}</CardTitle>
+            <CardTitle>{kind === 'delivery' ? c.issuesTitle : c.pullsTitle}</CardTitle>
             <CardDescription>
               {kind === 'delivery' ? c.issuesDescription : c.pullsDescription}
             </CardDescription>

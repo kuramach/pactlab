@@ -1,7 +1,7 @@
 'use client';
 
 import { permissionsForDealRole, sectionApplies, type CompanyType, type DealRole, type Permission } from '@pactlab/domain';
-import { TabNav, Visibility } from '@pactlab/ui';
+import { SectionChips, TabNav, Visibility } from '@pactlab/ui';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { en, type Messages } from '../../../../messages/en';
@@ -222,18 +222,11 @@ export function DealTabs({
         })}
       />
       {sections.length > 1 ? (
-        <nav aria-label={words.sectionsLabel.replace('{group}', words.groups[group.key])} className="flex flex-wrap gap-2 text-sm">
-          {sections.map((section) => (
-            <Link
-              key={section.path}
-              href={`/deals/${dealId}${section.path}`}
-              aria-current={section.path === active ? 'page' : undefined}
-              className={`rounded-full border px-3 py-1 ${section.path === active ? 'border-primary bg-muted font-semibold' : 'border-border hover:bg-muted'}`}
-            >
-              {section.label}
-            </Link>
-          ))}
-        </nav>
+        <SectionChips
+          label={words.sectionsLabel.replace('{group}', words.groups[group.key])}
+          link={Link}
+          items={sections.map((section) => ({ href: `/deals/${dealId}${section.path}`, label: section.label, current: section.path === active }))}
+        />
       ) : null}
       {confidentialNote && CONFIDENTIAL_SECTIONS.has(active) ? (
         <Visibility confidential tone="light">

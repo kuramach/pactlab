@@ -1,5 +1,5 @@
 import type { MyBugReportView } from '@pactlab/contracts';
-import { Badge, Card, CardContent, EmptyState, PageHeader } from '@pactlab/ui';
+import { Badge, Card, CardContent, EmptyState, PageHeader, SectionChips } from '@pactlab/ui';
 import { ChevronRight, MessageSquareReply } from 'lucide-react';
 import Link from 'next/link';
 import { apiGet } from '../../deals/_lib/api';
@@ -34,13 +34,11 @@ export default async function BugsSubmittedPage({ searchParams }: { searchParams
         <EmptyState title={c.emptyTitle} description={c.emptyDescription} />
       ) : (
         <>
-          <nav aria-label={c.filter} className="flex gap-1 text-sm">
-            {TABS.map((key) => (
-              <Link key={key} href={key === 'all' ? '/settings/bug-reports' : `/settings/bug-reports?show=${key}`} aria-current={tab === key ? 'page' : undefined} className={`rounded-full px-3 py-1 ${tab === key ? 'bg-navy text-white' : 'text-muted-foreground hover:bg-muted'}`}>
-                {c.tabs[key]} ({counts[key]})
-              </Link>
-            ))}
-          </nav>
+          <SectionChips
+            label={c.filter}
+            link={Link}
+            items={TABS.map((key) => ({ href: key === 'all' ? '/settings/bug-reports' : `/settings/bug-reports?show=${key}`, label: `${c.tabs[key]} (${counts[key]})`, current: tab === key }))}
+          />
           <Card section="bug-reports">
             <CardContent className="p-0">
               {items.length === 0 ? (

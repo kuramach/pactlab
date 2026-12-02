@@ -1,11 +1,10 @@
 import type { ExamAttemptSummaryView, Page } from '@pactlab/contracts';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, DataTable, TBody, Td, Th, THead, Tr } from '@pactlab/ui';
 import { apiGet } from '../(app)/deals/_lib/api';
 import { publishExam, setCertification, setTrainingVideo } from './reseller-actions';
 import { resellerCopy as copy } from './reseller-copy';
 
 type Search = Record<string, string | string[] | undefined>;
-const cell = 'px-3 py-2 align-top';
 const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''));
 const day = (iso: string | null) => (iso ? iso.slice(0, 10) : '');
 
@@ -50,18 +49,18 @@ export async function ResellerCertification({ search }: { search: Search }) {
       <CardContent className="flex flex-col gap-4 p-0">
         <section className="flex flex-col gap-2 px-4 text-sm" aria-label={copy.examVersions}>
           <h3 className="font-medium">{copy.examVersions}</h3>
-          <table className="w-full text-left" aria-label={copy.examVersionsTable}>
-            <thead className="text-xs uppercase text-muted-foreground"><tr>{copy.examVersionColumns.map((column) => <th key={column} className={cell}>{column}</th>)}</tr></thead>
-            <tbody className="divide-y divide-border">
+          <DataTable label={copy.examVersionsTable}>
+            <THead><Tr>{copy.examVersionColumns.map((column) => <Th key={column}>{column}</Th>)}</Tr></THead>
+            <TBody>
               {overview.data.published.map((row) => (
-                <tr key={row.version}>
-                  <td className={cell}>{row.version}</td>
-                  <td className={cell}>{day(row.publishedAt)}</td>
-                  <td className={cell}>{row.matchesRepo ? copy.bankMatches : copy.bankMissing}</td>
-                </tr>
+                <Tr key={row.version}>
+                  <Td>{row.version}</Td>
+                  <Td>{day(row.publishedAt)}</Td>
+                  <Td>{row.matchesRepo ? copy.bankMatches : copy.bankMissing}</Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
           {next ? (
             <form action={publishExam.bind(null, next)} className="flex flex-col gap-1">
               <p>{copy.publishNote}</p>
@@ -91,20 +90,20 @@ export async function ResellerCertification({ search }: { search: Search }) {
           <Button variant="outline" size="sm" type="submit">{copy.filter}</Button>
         </form>
         {rows.kind === 'ok' ? (
-          <table className="w-full text-left text-sm" aria-label={copy.certTable}>
-            <thead className="text-xs uppercase text-muted-foreground"><tr>{copy.certColumns.map((column) => <th key={column} className={cell}>{column}</th>)}</tr></thead>
-            <tbody className="divide-y divide-border">
+          <DataTable label={copy.certTable}>
+            <THead><Tr>{copy.certColumns.map((column) => <Th key={column}>{column}</Th>)}</Tr></THead>
+            <TBody>
               {rows.data.items.map((row) => (
-                <tr key={row.id}>
-                  <td className={cell}>{row.name}<code className="block font-mono text-xs text-muted-foreground">{row.code}</code></td>
-                  <td className={cell}>
+                <Tr key={row.id}>
+                  <Td>{row.name}<code className="block font-mono text-xs text-muted-foreground">{row.code}</code></Td>
+                  <Td>
                     <Badge variant={row.state === 'CERTIFIED' ? 'reviewed' : 'neutral'}>{copy.certStates[row.state] ?? row.state}</Badge>
                     {row.exemptVersion ? <span className="block text-xs">{fill(copy.exempt, { version: row.exemptVersion, note: row.note ?? '' })}</span> : null}
-                  </td>
-                  <td className={cell}>{row.certifiedVersion ? fill(copy.certified, { version: row.certifiedVersion, date: day(row.certifiedAt) }) : ''}</td>
-                  <td className={cell}><a className="underline" href={`/admin?tab=resellers&attempts=${row.id}${state ? `&cert=${state}` : ''}`}>{row.attempts}</a></td>
-                  <td className={cell}>{row.lastStatus ? fill(copy.latest, { status: copy.attemptStatuses[row.lastStatus] ?? row.lastStatus, score: row.lastScore ?? '', total: row.lastTotal ?? '' }) : ''}</td>
-                  <td className={cell}>
+                  </Td>
+                  <Td>{row.certifiedVersion ? fill(copy.certified, { version: row.certifiedVersion, date: day(row.certifiedAt) }) : ''}</Td>
+                  <Td><a className="underline" href={`/admin?tab=resellers&attempts=${row.id}${state ? `&cert=${state}` : ''}`}>{row.attempts}</a></Td>
+                  <Td>{row.lastStatus ? fill(copy.latest, { status: copy.attemptStatuses[row.lastStatus] ?? row.lastStatus, score: row.lastScore ?? '', total: row.lastTotal ?? '' }) : ''}</Td>
+                  <Td>
                     <form action={setCertification.bind(null, row.id)} className="flex flex-col gap-1">
                       <input name="reason" required minLength={3} maxLength={500} aria-label={copy.reason} placeholder={copy.reason} className="rounded-md border border-border px-2 py-1" />
                       <div className="flex gap-1">
@@ -112,29 +111,29 @@ export async function ResellerCertification({ search }: { search: Search }) {
                         {row.state === 'RECERT_REQUIRED' ? <Button size="sm" variant="outline" type="submit" name="action" value="EXEMPT">{copy.exemptAction}</Button> : null}
                       </div>
                     </form>
-                  </td>
-                </tr>
+                  </Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
         ) : null}
         {history && history.kind === 'ok' ? (
           <section className="flex flex-col gap-2 px-4 pb-4 text-sm" aria-label={copy.history}>
             <h3 className="font-medium">{copy.history}</h3>
-            <table className="w-full text-left" aria-label={copy.historyTable}>
-              <thead className="text-xs uppercase text-muted-foreground"><tr>{copy.historyColumns.map((column) => <th key={column} className={cell}>{column}</th>)}</tr></thead>
-              <tbody className="divide-y divide-border">
+            <DataTable label={copy.historyTable}>
+              <THead><Tr>{copy.historyColumns.map((column) => <Th key={column}>{column}</Th>)}</Tr></THead>
+              <TBody>
                 {history.data.items.map((attempt) => (
-                  <tr key={attempt.id}>
-                    <td className={cell}>{attempt.startedAt.slice(0, 16).replace('T', ' ')}</td>
-                    <td className={cell}>{attempt.examVersion}</td>
-                    <td className={cell}>{copy.attemptStatuses[attempt.status] ?? attempt.status}</td>
-                    <td className={cell}>{attempt.score === null ? '' : `${attempt.score}/${attempt.total ?? ''}`}</td>
-                    <td className={cell}>{attempt.restudy.map((r) => r.title).join(', ')}</td>
-                  </tr>
+                  <Tr key={attempt.id}>
+                    <Td>{attempt.startedAt.slice(0, 16).replace('T', ' ')}</Td>
+                    <Td>{attempt.examVersion}</Td>
+                    <Td>{copy.attemptStatuses[attempt.status] ?? attempt.status}</Td>
+                    <Td>{attempt.score === null ? '' : `${attempt.score}/${attempt.total ?? ''}`}</Td>
+                    <Td>{attempt.restudy.map((r) => r.title).join(', ')}</Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           </section>
         ) : null}
       </CardContent>

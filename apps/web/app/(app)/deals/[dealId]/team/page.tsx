@@ -52,7 +52,7 @@ export default async function TeamPage({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">{c.title}</h2>
+        <h2 className="text-section font-bold tracking-tight">{c.title}</h2>
         <p className="text-sm text-muted-foreground">{c.intro}</p>
       </div>
       {unsent ? (
@@ -100,7 +100,7 @@ export default async function TeamPage({
         {manager ? (
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{c.invite.title}</CardTitle>
+              <CardTitle>{c.invite.title}</CardTitle>
             </CardHeader>
             <CardContent className="text-sm">
               <form action={inviteByEmail.bind(null, dealId)} className="flex flex-col gap-3">
@@ -165,7 +165,7 @@ export default async function TeamPage({
         ) : null}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.add.title}</CardTitle>
+            <CardTitle>{c.add.title}</CardTitle>
           </CardHeader>
           <CardContent className="text-sm">
             {manager && organization.kind === 'ok' && (organization.data.total > candidates.length || personQuery) ? (

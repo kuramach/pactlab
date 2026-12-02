@@ -34,7 +34,8 @@ export const bidders: Localized<typeof source> = {
   },
   board: {
     title: 'Soumissionnaires',
-    none: 'Aucun soumissionnaire pour l’instant. Ajoutez les sociétés que vous souhaitez inviter.',
+    noneTitle: 'Aucun soumissionnaire pour l’instant',
+    none: 'Ajoutez les sociétés que vous souhaitez inviter. Chacune ne voit que sa propre offre.',
     openQuestions: '{count} question(s) ouverte(s)',
     people: 'Personnes : {names}',
     nobody: 'Personne n’a encore rejoint',
@@ -72,7 +73,8 @@ export const bidders: Localized<typeof source> = {
   questions: {
     title: 'Questions des soumissionnaires',
     toAnswer: ' · {count} à traiter',
-    none: 'Aucune question pour l’instant.',
+    noneTitle: 'Aucune question pour l’instant',
+    none: 'Les questions des soumissionnaires arrivent ici dès qu’ils ont accepté l’accord de confidentialité.',
     answeredToAll: 'Réponse à tous les soumissionnaires',
     answeredPrivately: 'Réponse privée',
     answerAria: 'Réponse',

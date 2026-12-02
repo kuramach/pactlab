@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '../utils';
 import { gloss } from './term';
+import { TYPE_SCALE } from './type-scale';
 
 export interface Crumb {
   readonly href?: string;
@@ -81,8 +82,8 @@ export function PageHeader({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
           {eyebrow ? <p className="text-xs font-bold uppercase tracking-widest text-indigo-ink">{eyebrow}</p> : null}
-          <h1 className="text-2xl font-extrabold tracking-tight">{gloss(title)}</h1>
-          {description ? <p className="max-w-3xl text-sm text-muted-foreground">{gloss(description)}</p> : null}
+          <h1 className={TYPE_SCALE.title}>{gloss(title)}</h1>
+          {description ? <p className={cn('max-w-3xl text-muted-foreground', TYPE_SCALE.body)}>{gloss(description)}</p> : null}
           {meta ? <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">{meta}</div> : null}
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
@@ -139,8 +140,8 @@ export function Section({
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-0.5">
-          <h2 className="text-base font-bold tracking-tight">{gloss(title)}</h2>
-          {description ? <p className="text-sm text-muted-foreground">{gloss(description)}</p> : null}
+          <h2 className={TYPE_SCALE.section}>{gloss(title)}</h2>
+          {description ? <p className={cn('text-muted-foreground', TYPE_SCALE.small)}>{gloss(description)}</p> : null}
         </div>
         {actions}
       </div>
@@ -185,7 +186,7 @@ export function Stat({
     <div className="flex items-start gap-4 rounded-2xl border border-navy/10 bg-card p-5 shadow-sm shadow-navy/5">
       {icon ? <IconTile accent={accent}>{icon}</IconTile> : null}
       <div className="flex min-w-0 flex-col gap-1">
-        <span className="text-xs font-bold uppercase tracking-wide text-slate-text">{label}</span>
+        <span className={cn(TYPE_SCALE.label, 'text-slate-text')}>{label}</span>
         <span className="text-2xl font-extrabold tracking-tight" data-numeric>
           {value}
         </span>

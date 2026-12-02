@@ -44,7 +44,7 @@ export default async function ScreeningPage({ params, searchParams }: { params: 
   return (
     <div className="flex max-w-4xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">{c.title}</h2>
+        <h2 className="text-section font-bold tracking-tight">{c.title}</h2>
         <p className="text-sm text-muted-foreground">
           <Slots text={c.description} slots={{ grade: <strong>{c.grade}</strong> }} />
         </p>
@@ -53,7 +53,7 @@ export default async function ScreeningPage({ params, searchParams }: { params: 
       {regulatory.kind === 'ok' && regulatory.data.inputs.sites > 0 ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{c.clearance.title}</CardTitle>
+            <CardTitle>{c.clearance.title}</CardTitle>
             <CardDescription>
               {regulatory.data.clearance.band === 'GO'
                 ? c.clearance.go
