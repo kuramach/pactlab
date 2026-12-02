@@ -212,9 +212,9 @@ export const content: Catalog['content'] = {
       short: 'Claude fragen',
       eyebrow: 'Pactlab in Ihrem KI-Assistenten',
       title: 'Fragen Sie Claude nach Ihrem Deal.',
-      body: 'Verbinden Sie Pactlab mit Claude oder jedem Assistenten, der MCP unterstützt. Fragen Sie, welche Risiken noch offen sind, wie die Brücke aussieht oder wie der Preis bei einem anderen Multiple wäre, und erhalten Sie Antworten aus Ihren Pakten, mit Belegen aus der Evidenz und mit Ihren Berechtigungen.',
+      body: 'Verbinden Sie Pactlab mit Claude oder jedem Assistenten, der MCP unterstützt. Fragen Sie, welche Risiken noch offen sind, wie die Brücke aussieht oder wie der Preis bei einem anderen Multiple wäre, und erhalten Sie Antworten aus Ihren Deals, mit Belegen aus der Evidenz und mit Ihren Berechtigungen.',
       points: ['Feststellungen, Aussagen und Bewertung auf Anfrage', 'Was-wäre-wenn-Preise aus denselben Berechnungen', 'Nur lesend, jeder Aufruf protokolliert'],
-      imageAlt: 'Ein Chat mit einem KI-Assistenten, der aus einem Pactlab-Pakt antwortet, mit einem Beleg aus dem Quelldokument',
+      imageAlt: 'Ein Chat mit einem KI-Assistenten, der aus einem Deal in Pactlab antwortet, mit einem Beleg aus dem Quelldokument',
       link: { label: 'Ihren Assistenten verbinden (Englisch)' },
     },
   ],
@@ -251,11 +251,11 @@ export const content: Catalog['content'] = {
     },
     reports: {
       name: 'Berichte',
-      summary: 'Ein Überblick für die Geschäftsleitung über alle Deals und die vollständige Akte eines Pakts als PDF zum Weiterleiten.',
+      summary: 'Ein Überblick für die Geschäftsleitung über alle Deals und die vollständige Akte eines Deals als PDF zum Weiterleiten.',
     },
     assistant: {
       name: 'Pactlab in Ihrem KI-Assistenten',
-      summary: 'Fragen Sie Claude oder einen anderen MCP-fähigen Assistenten nach Ihren Pakten – mit Antworten aus Pactlab, belegt mit der Evidenz.',
+      summary: 'Fragen Sie Claude oder einen anderen MCP-fähigen Assistenten nach Ihren Deals – mit Antworten aus Pactlab, belegt mit der Evidenz.',
     },
   },
   pactCards: {
@@ -285,7 +285,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab liest den wiederkehrenden Umsatz, den Code, die Lieferhistorie und die Verträge, gleicht sie mit den Zahlen des Verkäufers ab und überträgt jede akzeptierte Feststellung in die Bewertung von Sextant.',
       points: ['ARR und Churn mit den Rechnungen abgestimmt', 'Code, Lizenzen und Schlüsselpersonen nachverfolgt', 'Akzeptierte Feststellungen in die Brücke eingepreist'],
       imageAlt: 'Software und SaaS: Code, wiederkehrender Umsatz und Commit-Historie',
-      linkLabel: 'Einen Technologie-Pakt durchführen',
+      linkLabel: 'Einen Technologie-Deal durchführen',
     },
     multifamily: {
       short: 'Mehrfamilienhäuser',
@@ -293,7 +293,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab gleicht die Mieterliste, die T-12 und die Mietvertragsakten Wohnung für Wohnung mit dem Angebotsmemorandum ab, damit Mietdifferenz zum Markt, Zahlungsrückstände und aufgeschobene Instandhaltung im Nettobetriebsergebnis stehen, bevor Sie bieten.',
       points: ['Mieterliste und T-12 mit dem Memorandum abgeglichen', 'Mietdifferenz und Zahlungsrückstände je Wohnung', 'Investitionen je Einheit als Sanierung bepreist'],
       imageAlt: 'Mehrfamilienhäuser: Wohngebäude, die Mieterliste und das Nettobetriebsergebnis',
-      linkLabel: 'Einen Mehrfamilienhaus-Pakt durchführen',
+      linkLabel: 'Einen Mehrfamilienhaus-Deal durchführen',
     },
     'energy-generation': {
       short: 'Energie',
@@ -301,7 +301,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab stellt jede Schätzung für Sanierung, Kohleasche und Rückbau dem gegenüber, was der Verkäufer verbucht hat, prüft die Förderung gegen das Reservengutachten und die Division Orders gegen die Pachtverträge – bevor Sie unterschreiben.',
       points: ['Nicht verbuchte Sanierung und ARO-Fehlbeträge bepreist', 'Auslaufende Pachten und Anteilsfehler beziffert', 'Reserven so, wie das Drittgutachten sie angibt'],
       imageAlt: 'Energieerzeugung und -rechte: ein Kraftwerk, ein Bohrplatz und eine Verbindlichkeitenaufstellung',
-      linkLabel: 'Einen Energie-Pakt durchführen',
+      linkLabel: 'Einen Energie-Deal durchführen',
     },
     healthcare: {
       short: 'Gesundheit',
@@ -309,7 +309,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab berechnet Einnahmen, Ablehnungen und den Kostenträgermix aus den Zahlungsavisen neu, prüft die Zulassung jedes Behandlers anhand der Verifizierungsunterlagen und den Einnahmenanteil jedes Behandlers anhand der Wettbewerbsverbotsübersicht – bevor Sie bieten.',
       points: ['Ablehnungen und Kostenträgermix je Jahr neu berechnet', 'Behandler, die nach Ablauf der Zulassung abrechnen', 'Konzentration ohne hinterlegtes Wettbewerbsverbot'],
       imageAlt: 'Gesundheitsdienstleistungen: ein Praxisgebäude, eine Herzschlaglinie und eine Abrechnungs-Checkliste',
-      linkLabel: 'Einen Gesundheits-Pakt durchführen',
+      linkLabel: 'Einen Gesundheits-Deal durchführen',
     },
     'commercial-property': {
       short: 'Gewerbe',
@@ -317,7 +317,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab berechnet die Miete jedes Mieters aus seinem Mietvertrag neu, prüft Jahr für Jahr die NNN- und Nebenkostenumlagen, die die Mietverträge erlauben, zeigt, wie viel Miete in jedem Jahr der Haltedauer ausläuft, und liest das Zustandsgutachten gegen den Investitionsplan des Verkäufers.',
       points: ['Mieterliste Vertrag für Vertrag neu berechnet', 'Fehlbeträge bei Umlagen über jedes Abrechnungsjahr', 'Zustandspunkte, die der Investitionsplan auslässt, bepreist'],
       imageAlt: 'Gewerbeimmobilien: ein Büro- und Gewerbepark, eine Zeitachse der auslaufenden Mietverträge und ein Zustandsgutachten',
-      linkLabel: 'Einen Gewerbeimmobilien-Pakt durchführen',
+      linkLabel: 'Einen Gewerbeimmobilien-Deal durchführen',
     },
     hotels: {
       short: 'Hotels',
@@ -325,7 +325,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab misst das Enddatum der Franchise ab dem Closing und nennt die Strafe für das Verlassen der Marke, stellt jede PIP-Position dem Investitionsbudget des Eigentümers gegenüber und prüft den RevPAR-Index der Präsentation am STR-Bericht, bevor Sie bepreisen.',
       points: ['Franchiselaufzeit ab dem Closing gemessen', 'Ungedeckte PIP-Positionen als Treuhandeinbehalt', 'RevPAR-Index-Angaben gegen den STR-Bericht'],
       imageAlt: 'Hotels: ein Hotelgebäude, ein RevPAR-Diagramm und ein Markenvertrag',
-      linkLabel: 'Einen Hotel-Pakt durchführen',
+      linkLabel: 'Einen Hotel-Deal durchführen',
     },
     'pharma-biotech': {
       short: 'Pharma',
@@ -333,7 +333,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab prüft die angegebene Phase und das Datum der Ergebnisse jedes Programms an den Registereinträgen und der Korrespondenz, die Sie bereitstellen, datiert jedes Patent gegen die Haltedauer nach dem Closing und sucht jeden Meilenstein, den die Lizenzverträge verlangen, im Modell des Verkäufers.',
       points: ['Angegebene Phasen gegen die Registereinträge', 'Patentklippen innerhalb der Haltedauer, bepreist', 'Meilensteine, die im Modell des Verkäufers fehlen'],
       imageAlt: 'Pharma und Biotech: eine DNA-Helix, eine Kapsel und ein Patentdokument mit einem Kalender',
-      linkLabel: 'Einen Pharma-Pakt durchführen',
+      linkLabel: 'Einen Pharma-Deal durchführen',
     },
     'telecom-media': {
       short: 'Telekom',
@@ -341,7 +341,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab berechnet Abonnenten, Churn und ARPU aus den Abrechnungsexporten neu und hält sie gegen die Präsentation, liest das Enddatum jedes Content-, Affiliate- und Einspeisungsvertrags gegen das Closing und misst, wer die Werbe- und Affiliate-Umsätze trägt – bevor Sie bieten.',
       points: ['Churn und ARPU neu berechnet, gegen die Präsentation', 'Verträge, die innerhalb eines Jahres nach dem Closing enden', 'Content-Kosten je Abonnent gegen stagnierenden ARPU'],
       imageAlt: 'Telekommunikation und Medien: ein Sendemast, ein Videoplayer und eine Reihe von Abonnenten',
-      linkLabel: 'Einen Telekom-Pakt durchführen',
+      linkLabel: 'Einen Telekom-Deal durchführen',
     },
     'professional-services': {
       short: 'Dienstleistungen',
@@ -349,7 +349,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab berechnet Auslastung, Realisierung und Honorare je Kunde und je Partnerbestand aus den Zeit- und Abrechnungsexporten neu, prüft sie gegen die Obergrenzen der Präsentation und liest, welche Umsatzträger an ein Wettbewerbs- oder Abwerbeverbot gebunden sind – bevor Sie bieten.',
       points: ['Kunden- und Partnerkonzentration gegen die Präsentation', 'Realisierung je Jahr, mit der GuV abgestimmt', 'Umsatzträger ohne hinterlegte Klausel'],
       imageAlt: 'IT- und professionelle Dienstleistungen: eine Aktentasche, ein Auslastungsdiagramm und ein kleines Team, aggregiert dargestellt',
-      linkLabel: 'Einen Dienstleistungs-Pakt durchführen',
+      linkLabel: 'Einen Dienstleistungs-Deal durchführen',
     },
     'ecommerce-dtc': {
       short: 'E-Commerce',
@@ -357,7 +357,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab berechnet den Umsatz je Kanal aus den Shop- und Marktplatzexporten neu, berechnet den Lifetime Value auf Deckungsbeitragsbasis gegen die Präsentation und liest, wer jedes Shop-, Marktplatz- und Werbekonto hält – bevor Sie bieten.',
       points: ['LTV auf Deckungsbeitragsbasis neu berechnet, gegen die Präsentation', 'Konten, die der Gründer persönlich hält', 'Lagerbestand älter als 180 Tage, bepreist'],
       imageAlt: 'E-Commerce und DTC: ein Ladengeschäft, eine Einkaufstasche mit Wiederholungspfeil und Wiederkäufe je Kohorte',
-      linkLabel: 'Einen E-Commerce-Pakt durchführen',
+      linkLabel: 'Einen E-Commerce-Deal durchführen',
     },
     'startup-spv': {
       short: 'Start-up-SPV',
@@ -365,7 +365,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab berechnet die Cap Table des Start-ups mit jedem umgewandelten SAFE neu, prüft jede Aussage der Präsentation an ihrer Evidenz, berechnet Gebühr und Carry Ihres Vehikels neu und veröffentlicht an Investoren nur, was Sie auswählen.',
       points: ['Cap Table und SAFE-Umwandlungen neu berechnet', 'Gebühr und Carry gegen die Investorenzusammenfassung geprüft', 'Eine eingefrorene Investorenansicht, nie die Konditionen eines anderen Investors'],
       imageAlt: 'Start-up-Beteiligungs-SPV: Investoren, gebündelt in einem Vehikel auf der Cap Table eines Start-ups',
-      linkLabel: 'Einen Start-up-SPV-Pakt durchführen',
+      linkLabel: 'Einen Start-up-SPV-Deal durchführen',
     },
   },
 };

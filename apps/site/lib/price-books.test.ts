@@ -63,7 +63,7 @@ describe('the site quotes the price book (T-214 item 5)', () => {
   it('gives search engines and AI assistants the book’s prices, never the retired $2,500 per pact', () => {
     const offers = offerCatalogJsonLd().itemListElement;
     for (const book of PRICE_BOOKS.books) {
-      const offer = offers.find((entry) => entry.name === `Pact (${book.market})`);
+      const offer = offers.find((entry) => entry.name === `One deal (${book.market})`);
       expect(offer, book.market).toMatchObject({ price: book.fixedFee, priceCurrency: book.currency, eligibleRegion: book.market });
     }
     const said = [JSON.stringify(offerCatalogJsonLd()), ...siteSupportArticles().map((article) => article.text)].join('\n');

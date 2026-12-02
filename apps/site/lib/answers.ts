@@ -61,6 +61,8 @@ export const ALL_FAQS: readonly FaqPage[] = [
       },
     ],
     related: [
+      { href: '/for/pe-firms', label: 'Pactlab for private equity firms' },
+      { href: '/for/corp-dev', label: 'Pactlab for corporate development teams' },
       { href: '/guides/saas-acquisition-due-diligence', label: 'Guide: how to run due diligence on a SaaS acquisition' },
       { href: '/guides/technical-due-diligence-with-ai', label: 'Guide: technical due diligence with AI' },
       { href: '/product', label: 'The product modules' },
@@ -95,6 +97,7 @@ export const ALL_FAQS: readonly FaqPage[] = [
       },
     ],
     related: [
+      { href: '/for/founders', label: 'Pactlab for founders' },
       { href: '/guides/prepare-for-vc-due-diligence', label: 'Guide: how to prepare for VC due diligence' },
       { href: '/industries/venture-raise', label: 'Venture Raise' },
     ],
@@ -385,7 +388,7 @@ export const COMPARISONS: readonly Comparison[] = [
       { topic: 'What the AI does', them: 'Q&A drafting, document navigation, semantic search, summaries and redaction inside the room, with answers linked to the document they draw from and reviewed by the deal team before they go to buyers.', pactlab: 'Findings drafted from the evidence, each with a citation, accepted or rejected by a named reviewer, and carried into valuation and proposed deal terms.' },
       { topic: 'Valuation', them: 'Not described on its product pages.', pactlab: 'Versioned scenarios with accepted findings linked to the purchase-price bridge.' },
       { topic: 'Verification', them: 'Seller documents are taken as uploaded; its pages describe checks on AI answers, not on the documents.', pactlab: 'A trust ladder: pulls from the system of record, triangulation across independent systems, and forensics on the source itself.' },
-      { topic: 'Sides', them: 'Workspaces for sell-side and buy-side teams, with permissions set in the room.', pactlab: 'Per-pact roles, with a confidential layer for the buyer and another for the seller in the same platform.' },
+      { topic: 'Sides', them: 'Workspaces for sell-side and buy-side teams, with permissions set in the room.', pactlab: 'Per-deal roles, with a confidential layer for the buyer and another for the seller in the same platform.' },
       { topic: 'Price', them: 'Customised and quoted for each transaction.', pactlab: 'Per deal, published.' },
       { topic: 'Scale and proof', them: 'Claims more than 16,000 new transactions a year, ISO/IEC security certifications and an independent audit attestation, and a support team available 24/7/365. Pactlab does not match that record.', pactlab: 'Newer and smaller: it has not run thousands of transactions, and it does not claim Datasite’s certification record. If you need a room with that track record and round-the-clock human support, Datasite is the stronger choice.' },
     ],
@@ -424,12 +427,12 @@ export const COMPARISONS: readonly Comparison[] = [
       {
         topic: 'Errors and versions',
         them: 'Formula errors, broken links and files named final_v7.xlsx are the team’s to catch; an audit trail is whatever the team keeps.',
-        pactlab: 'Versioned assumptions, one record per pact and an audit trail of who decided what.',
+        pactlab: 'Versioned assumptions, one record per deal and an audit trail of who decided what.',
       },
       {
         topic: 'Confidentiality',
         them: 'The workbook goes wherever it is emailed.',
-        pactlab: 'Per-pact roles, with buyer and seller confidential layers enforced on the server.',
+        pactlab: 'Per-deal roles, with buyer and seller confidential layers enforced on the server.',
       },
       {
         topic: 'Output',

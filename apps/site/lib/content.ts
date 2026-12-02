@@ -194,7 +194,7 @@ export const MODULES: readonly ProductModule[] = [
     summary: 'Terms proposed, countered and agreed by both sides in one place, signed through your own DocuSign, with funds confirmed.',
     question: 'Did both sides agree to the same thing?',
     intro:
-      'The negotiation and the close happen in the pact, not across email threads. Either side proposes, the other answers, and the version both sides sign is the version the price came from.',
+      'The negotiation and the close happen in the deal, not across email threads. Either side proposes, the other answers, and the version both sides sign is the version the price came from.',
     features: [
       { icon: 'ArrowLeftRight', title: 'Propose and counter', body: 'Buyer or seller proposes a version; the other side accepts, rejects or counters each term, starting with the headline price.' },
       { icon: 'Link2', title: 'Terms tied to risk', body: 'Each escrow, indemnity or price adjustment keeps its link to the finding that justified it.' },
@@ -209,13 +209,13 @@ export const MODULES: readonly ProductModule[] = [
     slug: 'reports',
     icon: 'FileStack',
     name: 'Reports',
-    summary: 'An executive view across every deal, and the complete record of one pact as a PDF you can forward.',
+    summary: 'An executive view across every deal, and the complete record of one deal as a PDF you can forward.',
     question: 'What do I send the investment committee?',
     intro:
       'Reports turn what the deal team has already reviewed into a document for the people who were not in the room. Each report is a versioned snapshot: generate a new one and the old one stays exactly as it was.',
     features: [
-      { icon: 'ChartPie', title: 'Executive report', body: 'Every pact your organization can see, by phase, with priced exposure and the largest open risks, totals traceable to the pacts below them.' },
-      { icon: 'FileText', title: 'Pact report', body: 'One pact end to end: evidence, findings with their priced impact, valuation and bridge, terms and the post-close register.' },
+      { icon: 'ChartPie', title: 'Executive report', body: 'Every deal your organization can see, by phase, with priced exposure and the largest open risks, totals traceable to the deals below them.' },
+      { icon: 'FileText', title: 'Pact report', body: 'One deal end to end: evidence, findings with their priced impact, valuation and bridge, terms and the post-close register.' },
       { icon: 'Snowflake', title: 'Versioned snapshots', body: 'Every report is numbered and never rewritten, stamped with when its data was taken and who generated it.' },
       { icon: 'EyeOff', title: 'Your side’s view only', body: 'A report holds only what the person who generated it may see. A seller’s report never shows the buyer’s pricing.' },
       { icon: 'FingerprintPattern', title: 'Audited', body: 'Every generation and every download is recorded in the audit trail.' },
@@ -227,10 +227,10 @@ export const MODULES: readonly ProductModule[] = [
     slug: 'assistant',
     icon: 'MessagesSquare',
     name: 'Pactlab in your AI assistant',
-    summary: 'Ask Claude or another MCP-ready assistant about your pacts, with answers drawn from Pactlab and cited to the evidence.',
+    summary: 'Ask Claude or another MCP-ready assistant about your deals, with answers drawn from Pactlab and cited to the evidence.',
     question: 'Can I ask about the deal where I already work?',
     intro:
-      'Pactlab has an MCP server, so Claude and other assistants that support MCP can read your pacts on your behalf. You sign in to Pactlab once, approve the connection, and the assistant sees exactly what you can see.',
+      'Pactlab has an MCP server, so Claude and other assistants that support MCP can read your deals on your behalf. You sign in to Pactlab once, approve the connection, and the assistant sees exactly what you can see.',
     features: [
       { icon: 'Plug', title: 'Connect in a minute', body: 'Add Pactlab as a connector, sign in, approve. Disconnect any time from Settings.' },
       { icon: 'ClipboardList', title: 'Findings, claims and valuation', body: 'List your deals, read findings and the claims register, and walk through the purchase-price bridge.' },
@@ -239,7 +239,7 @@ export const MODULES: readonly ProductModule[] = [
       { icon: 'Lock', title: 'Your permissions, read-only', body: 'The assistant reads with your access and changes nothing. Confidential value data needs a separate grant.' },
       { icon: 'FingerprintPattern', title: 'Every call audited', body: 'Each tool the assistant uses is recorded, by person, app and deal. Questions and answers are never logged.' },
     ],
-    output: 'Answers about your pacts inside the assistant you already use, with Pactlab’s permissions and audit trail behind every one.',
+    output: 'Answers about your deals inside the assistant you already use, with Pactlab’s permissions and audit trail behind every one.',
   },
 ];
 
@@ -634,7 +634,7 @@ export const INDUSTRIES: readonly Industry[] = [
       { icon: 'Calculator', title: 'Obligations recomputed', body: 'Milestones, royalties and fees read from the agreements and looked for in the seller’s model.' },
       { icon: 'Link2', title: 'Dependence', body: 'Single-source manufacturing from the supply agreements, and key-scientist concentration from the roster.' },
       { icon: 'TrendingUp', title: 'Five years of history', body: 'Each product’s billed revenue and R&D by year, beside the P&L, with how many years each figure rests on; a missing year is asked of the seller.' },
-      { icon: 'Database', title: 'The AI-platform module', body: 'For a company that discovers or designs with AI, switched on per pact: its code through the same GitHub connector and analyses as Software & SaaS, and its dataset and model registers, checked for data rights, provenance, model licences, lab validation, key engineers and platform revenue. Metadata only: no source code, sequences, structures or compounds are kept.' },
+      { icon: 'Database', title: 'The AI-platform module', body: 'For a company that discovers or designs with AI, switched on per deal: its code through the same GitHub connector and analyses as Software & SaaS, and its dataset and model registers, checked for data rights, provenance, model licences, lab validation, key engineers and platform revenue. Metadata only: no source code, sequences, structures or compounds are kept.' },
     ],
   },
   {
@@ -854,7 +854,7 @@ export const INDUSTRIES: readonly Industry[] = [
       { icon: 'Link2', title: 'Referral concentration', body: 'Visits by referral source recomputed from the schedule export.' },
       { icon: 'KeyRound', title: 'The lease as evidence', body: 'The term left after closing, the renewal option and assignment on a sale, each quoted from the lease.' },
       { icon: 'TrendingUp', title: 'Five years of history', body: 'Visits, the commercial share and the denial rate by year, beside the P&L, with how many years each figure rests on; a missing year is asked of the seller.' },
-      { icon: 'Layers', title: 'The dental practice variant', body: 'For a dental practice, switched on per pact: gross production by owner, associates and hygiene, per clinical day and per operatory; collections against production, the write-off rate and the payer mix across PPO plans, fee-for-service and Medicaid; active patients, hygiene recall and new patients; each associate’s share and what retains them; and the DSO and dentist-owned practice structure, read against each state’s rules as counsel states them. Every year side by side, each figure named by its import year.' },
+      { icon: 'Layers', title: 'The dental practice variant', body: 'For a dental practice, switched on per deal: gross production by owner, associates and hygiene, per clinical day and per operatory; collections against production, the write-off rate and the payer mix across PPO plans, fee-for-service and Medicaid; active patients, hygiene recall and new patients; each associate’s share and what retains them; and the DSO and dentist-owned practice structure, read against each state’s rules as counsel states them. Every year side by side, each figure named by its import year.' },
     ],
   },
   {
@@ -1185,7 +1185,7 @@ export const PACT_SLIDE_COPY: Readonly<Record<string, Pick<Slide, 'short' | 'tit
       'seller’s numbers, and carries every accepted finding into Sextant’s valuation.',
     points: ['ARR and churn reconciled to the invoices', 'Code, licenses and key people traced', 'Accepted findings priced into the bridge'],
     imageAlt: 'Software and SaaS: code, recurring revenue and commit history',
-    linkLabel: 'Run a technology pact',
+    linkLabel: 'Run a technology deal',
   },
   multifamily: {
     short: 'Multifamily',
@@ -1196,7 +1196,7 @@ export const PACT_SLIDE_COPY: Readonly<Record<string, Pick<Slide, 'short' | 'tit
       'delinquency and deferred maintenance are in the net operating income before you bid.',
     points: ['Rent roll and T-12 tied to the memorandum', 'Loss-to-lease and delinquency by unit', 'Capital expenditure per door priced as remediation'],
     imageAlt: 'Multifamily: apartment buildings, the rent roll and net operating income',
-    linkLabel: 'Run a multifamily pact',
+    linkLabel: 'Run a multifamily deal',
   },
   'energy-generation': {
     short: 'Energy',
@@ -1207,7 +1207,7 @@ export const PACT_SLIDE_COPY: Readonly<Record<string, Pick<Slide, 'short' | 'tit
       'production against the reserve report and the division orders against the leases, before you sign.',
     points: ['Unbooked remediation and ARO shortfalls priced', 'Lease expiry and decimal errors quantified', 'Reserves as the third-party report states them'],
     imageAlt: 'Energy generation and rights: a power plant, a well site and a liability schedule',
-    linkLabel: 'Run an energy pact',
+    linkLabel: 'Run an energy deal',
   },
   healthcare: {
     short: 'Healthcare',
@@ -1218,7 +1218,7 @@ export const PACT_SLIDE_COPY: Readonly<Record<string, Pick<Slide, 'short' | 'tit
       'against the verification documents and each clinician’s share of collections against the non-compete schedule, before you bid.',
     points: ['Denials and payer mix recomputed by year', 'Clinicians collecting after a licence expired', 'Concentration without a non-compete on file'],
     imageAlt: 'Healthcare services: a clinic building, a heartbeat line and a claims checklist',
-    linkLabel: 'Run a healthcare pact',
+    linkLabel: 'Run a healthcare deal',
   },
   'commercial-property': {
     short: 'Commercial',
@@ -1229,7 +1229,7 @@ export const PACT_SLIDE_COPY: Readonly<Record<string, Pick<Slide, 'short' | 'tit
       'shows how much rent expires in each year of the hold and reads the condition report against the seller’s capex schedule.',
     points: ['Rent roll recomputed lease by lease', 'Recovery shortfalls across every statement year', 'Condition items the capex schedule omits, priced'],
     imageAlt: 'Commercial property: an office and industrial park, a lease rollover timeline and a condition report',
-    linkLabel: 'Run a commercial property pact',
+    linkLabel: 'Run a commercial property deal',
   },
   hotels: {
     short: 'Hotels',
@@ -1240,7 +1240,7 @@ export const PACT_SLIDE_COPY: Readonly<Record<string, Pick<Slide, 'short' | 'tit
       'capex budget and checks the deck’s RevPAR index against the STR report, before you price.',
     points: ['Franchise term measured from the closing', 'Unfunded PIP items held back in escrow', 'RevPAR index claims against the STR report'],
     imageAlt: 'Hotels: a hotel building, a RevPAR chart and a brand agreement',
-    linkLabel: 'Run a hotel pact',
+    linkLabel: 'Run a hotel deal',
   },
   'pharma-biotech': {
     short: 'Pharma',
@@ -1251,7 +1251,7 @@ export const PACT_SLIDE_COPY: Readonly<Record<string, Pick<Slide, 'short' | 'tit
       'dates every patent against the hold after closing and looks for every milestone the licence agreements require in the seller’s model.',
     points: ['Claimed phases against the registry filings', 'Patent cliffs inside the hold, priced', 'Milestones missing from the seller’s model'],
     imageAlt: 'Pharma and biotech: a DNA helix, a capsule and a patent document with a calendar',
-    linkLabel: 'Run a pharma pact',
+    linkLabel: 'Run a pharma deal',
   },
   'telecom-media': {
     short: 'Telecom',
@@ -1262,7 +1262,7 @@ export const PACT_SLIDE_COPY: Readonly<Record<string, Pick<Slide, 'short' | 'tit
       'agreement’s end date against the closing, and measures who carries the advertising and affiliate revenue before you bid.',
     points: ['Churn and ARPU recomputed, against the deck', 'Agreements ending within a year of the closing', 'Content cost per subscriber against flat ARPU'],
     imageAlt: 'Telecom and media: a broadcast tower, a video player and a row of subscribers',
-    linkLabel: 'Run a telecom pact',
+    linkLabel: 'Run a telecom deal',
   },
   'professional-services': {
     short: 'Services',
@@ -1273,7 +1273,7 @@ export const PACT_SLIDE_COPY: Readonly<Record<string, Pick<Slide, 'short' | 'tit
       'checks them against the deck’s ceilings, and reads which rainmakers are bound by a non-compete or non-solicit before you bid.',
     points: ['Client and partner concentration against the deck', 'Realization by year, reconciled to the P&L', 'Rainmakers with no covenant on file'],
     imageAlt: 'IT and professional services: a briefcase, a utilization chart and a small team shown in aggregate',
-    linkLabel: 'Run a services pact',
+    linkLabel: 'Run a services deal',
   },
   'ecommerce-dtc': {
     short: 'E-commerce',
@@ -1284,7 +1284,7 @@ export const PACT_SLIDE_COPY: Readonly<Record<string, Pick<Slide, 'short' | 'tit
       'against the deck, and reads who holds each storefront, marketplace and ad account before you bid.',
     points: ['LTV recomputed on contribution, against the deck', 'Accounts the founder holds personally', 'Stock older than 180 days, priced'],
     imageAlt: 'E-commerce and DTC: a storefront, a shopping bag with a repeat arrow and repeat purchase by cohort',
-    linkLabel: 'Run an e-commerce pact',
+    linkLabel: 'Run an e-commerce deal',
   },
   'startup-spv': {
     short: 'Startup SPV',
@@ -1295,7 +1295,7 @@ export const PACT_SLIDE_COPY: Readonly<Record<string, Pick<Slide, 'short' | 'tit
       'recomputes your vehicle’s fee and carry, and publishes to investors only what you choose.',
     points: ['Cap table and SAFE conversions recomputed', 'Fee and carry checked against the investor summary', 'A frozen investor view, never another investor’s terms'],
     imageAlt: 'Startup equity SPV: investors pooled into one vehicle on a startup’s cap table',
-    linkLabel: 'Run a startup SPV pact',
+    linkLabel: 'Run a startup SPV deal',
   },
 };
 
@@ -1317,13 +1317,13 @@ export function pactSlide(card: PactCard): Slide {
     group: 'pact',
     short: copy?.short ?? card.name,
     icon: copy?.icon ?? industry?.icon,
-    eyebrow: `${card.name} pact`,
+    eyebrow: `${card.name} deal`,
     title: copy?.title ?? card.name,
     body: copy?.body ?? card.line,
     points: copy?.points ?? industry?.pack?.findings ?? [],
     image: card.image,
     imageAlt: copy?.imageAlt ?? `${card.name} illustration`,
-    link: { href: card.href, label: copy?.linkLabel ?? `Run a ${card.name.toLowerCase()} pact` },
+    link: { href: card.href, label: copy?.linkLabel ?? `Run a ${card.name.toLowerCase()} deal` },
   };
 }
 
@@ -1636,10 +1636,10 @@ export const CAROUSEL: readonly Slide[] = [
     title: 'Ask about your deal from Claude.',
     body:
       'Connect Pactlab to Claude or any assistant that supports MCP. Ask which risks are still open, what the bridge looks like, or what the price ' +
-      'would be at a different multiple, and get answers drawn from your pacts, cited to the evidence, with your permissions.',
+      'would be at a different multiple, and get answers drawn from your deals, cited to the evidence, with your permissions.',
     points: ['Findings, claims and valuation on request', 'What-if pricing from the same calculations', 'Read-only, with every call audited'],
     image: '/illustrations/slide-assistant.svg',
-    imageAlt: 'A chat with an AI assistant answering from a Pactlab pact, with a citation to the source document',
+    imageAlt: 'A chat with an AI assistant answering from a deal in Pactlab, with a citation to the source document',
     link: { href: '/product/assistant', label: 'Connect your assistant' },
   },
 ];
@@ -1861,7 +1861,7 @@ export const PLANS: readonly Plan[] = [
     amount: null,
     cadence: 'talk to us',
     alternatives: [],
-    includes: ['Higher deal volumes', 'Company single sign-on, set up on request', 'Sell-side pacts for running a sale', 'Invoice billing and priority support', 'Confidential data in your AI assistant'],
+    includes: ['Higher deal volumes', 'Company single sign-on, set up on request', 'Sell-side deals for running a sale', 'Invoice billing and priority support', 'Confidential data in your AI assistant'],
   },
 ];
 

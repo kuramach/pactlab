@@ -212,9 +212,9 @@ export const content: Catalog['content'] = {
       short: 'Demander à Claude',
       eyebrow: 'Pactlab dans votre assistant IA',
       title: 'Interrogez Claude sur votre deal.',
-      body: 'Connectez Pactlab à Claude ou à tout assistant compatible MCP. Demandez quels risques restent ouverts, à quoi ressemble le pont ou quel serait le prix avec un autre multiple, et obtenez des réponses tirées de vos pactes, citées à partir des preuves, avec vos autorisations.',
+      body: 'Connectez Pactlab à Claude ou à tout assistant compatible MCP. Demandez quels risques restent ouverts, à quoi ressemble le pont ou quel serait le prix avec un autre multiple, et obtenez des réponses tirées de vos deals, citées à partir des preuves, avec vos autorisations.',
       points: ['Constats, affirmations et évaluation à la demande', 'Prix en simulation, à partir des mêmes calculs', 'En lecture seule, chaque appel audité'],
-      imageAlt: 'Une conversation avec un assistant IA qui répond à partir d’un pacte Pactlab, avec une citation du document source',
+      imageAlt: 'Une conversation avec un assistant IA qui répond à partir d’un deal dans Pactlab, avec une citation du document source',
       link: { label: 'Connecter votre assistant (en anglais)' },
     },
   ],
@@ -249,10 +249,10 @@ export const content: Catalog['content'] = {
       name: 'Closing bilatéral',
       summary: 'Des conditions proposées, contre-proposées et convenues par les deux parties au même endroit, signées via votre propre DocuSign, avec la confirmation des fonds.',
     },
-    reports: { name: 'Rapports', summary: 'Une vue de direction sur tous les deals, et le dossier complet d’un pacte en PDF à transmettre.' },
+    reports: { name: 'Rapports', summary: 'Une vue de direction sur tous les deals, et le dossier complet d’un deal en PDF à transmettre.' },
     assistant: {
       name: 'Pactlab dans votre assistant IA',
-      summary: 'Interrogez Claude ou un autre assistant compatible MCP sur vos pactes, avec des réponses tirées de Pactlab et citées à partir des preuves.',
+      summary: 'Interrogez Claude ou un autre assistant compatible MCP sur vos deals, avec des réponses tirées de Pactlab et citées à partir des preuves.',
     },
   },
   pactCards: {
@@ -282,7 +282,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab lit les revenus récurrents, le code, l’historique de livraison et les contrats, les rapproche des chiffres du vendeur et reporte chaque constat accepté dans l’évaluation de Sextant.',
       points: ['ARR et churn rapprochés des factures', 'Code, licences et personnes clés retracés', 'Constats acceptés chiffrés dans le pont'],
       imageAlt: 'Logiciel et SaaS : code, revenus récurrents et historique des commits',
-      linkLabel: 'Lancer un pacte technologique',
+      linkLabel: 'Lancer un deal technologique',
     },
     multifamily: {
       short: 'Résidentiel',
@@ -290,7 +290,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab rapproche l’état locatif, le T-12 et les dossiers de baux du mémorandum d’offre, logement par logement, pour que l’écart aux loyers du marché, les impayés et l’entretien différé figurent dans le résultat net d’exploitation avant votre offre.',
       points: ['État locatif et T-12 rapprochés du mémorandum', 'Écart aux loyers du marché et impayés par logement', 'Travaux par logement chiffrés en remise en état'],
       imageAlt: 'Résidentiel collectif : des immeubles d’habitation, l’état locatif et le résultat net d’exploitation',
-      linkLabel: 'Lancer un pacte résidentiel',
+      linkLabel: 'Lancer un deal résidentiel',
     },
     'energy-generation': {
       short: 'Énergie',
@@ -298,7 +298,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab confronte chaque estimation de dépollution, de cendres de charbon et de démantèlement à ce que le vendeur a comptabilisé, contrôle la production au regard du rapport sur les réserves et les division orders au regard des baux, avant que vous ne signiez.',
       points: ['Dépollution non comptabilisée et insuffisances d’ARO chiffrées', 'Échéances de baux et erreurs de quotes-parts quantifiées', 'Réserves telles que les énonce le rapport indépendant'],
       imageAlt: 'Production d’énergie et droits : une centrale, un site de forage et un tableau des passifs',
-      linkLabel: 'Lancer un pacte énergie',
+      linkLabel: 'Lancer un deal énergie',
     },
     healthcare: {
       short: 'Santé',
@@ -306,7 +306,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab recalcule les encaissements, les refus et le mix payeurs à partir des relevés de remboursement, contrôle l’autorisation d’exercer de chaque praticien au regard des pièces de vérification et la part des encaissements de chacun au regard du tableau des clauses de non-concurrence, avant votre offre.',
       points: ['Refus et mix payeurs recalculés par année', 'Praticiens qui facturent après l’expiration de leur autorisation', 'Concentration sans clause de non-concurrence au dossier'],
       imageAlt: 'Services de santé : un cabinet, une ligne de battement de cœur et une check-list de facturation',
-      linkLabel: 'Lancer un pacte santé',
+      linkLabel: 'Lancer un deal santé',
     },
     'commercial-property': {
       short: 'Commercial',
@@ -314,7 +314,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab recalcule le loyer de chaque locataire à partir de son bail, vérifie année par année les refacturations NNN et de charges communes que les baux permettent, montre la part du loyer qui arrive à échéance chaque année de la détention et lit le rapport d’état face au plan de travaux du vendeur.',
       points: ['L’état locatif recalculé bail par bail', 'Des refacturations insuffisantes chaque année de reddition', 'Les points du rapport d’état omis par le plan de travaux, valorisés'],
       imageAlt: 'Immobilier commercial : un parc de bureaux et d’activités, une frise des échéances de baux et un rapport d’état',
-      linkLabel: 'Lancer un pacte immobilier commercial',
+      linkLabel: 'Lancer un deal immobilier commercial',
     },
     hotels: {
       short: 'Hôtels',
@@ -322,7 +322,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab mesure la date de fin de la franchise depuis le closing et indique la pénalité de sortie de l’enseigne, confronte chaque poste du PIP au budget d’investissement du propriétaire et vérifie l’indice RevPAR de la présentation face au rapport STR, avant que vous fixiez le prix.',
       points: ['Durée de la franchise mesurée depuis le closing', 'Postes du PIP non financés retenus en séquestre', 'Indice RevPAR annoncé face au rapport STR'],
       imageAlt: 'Hôtellerie : un bâtiment d’hôtel, un graphique de RevPAR et un contrat de marque',
-      linkLabel: 'Lancer un pacte hôtelier',
+      linkLabel: 'Lancer un deal hôtelier',
     },
     'pharma-biotech': {
       short: 'Pharma',
@@ -330,7 +330,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab contrôle la phase annoncée et la date de résultats de chaque programme au regard des fiches de registre et de la correspondance que vous fournissez, date chaque brevet par rapport à la période de détention après le closing et recherche dans le modèle du vendeur chaque jalon exigé par les accords de licence.',
       points: ['Phases annoncées face aux dépôts au registre', 'Falaises de brevets pendant la détention, chiffrées', 'Jalons absents du modèle du vendeur'],
       imageAlt: 'Pharma et biotech : une double hélice d’ADN, une gélule et un document de brevet avec un calendrier',
-      linkLabel: 'Lancer un pacte pharma',
+      linkLabel: 'Lancer un deal pharma',
     },
     'telecom-media': {
       short: 'Télécoms',
@@ -338,7 +338,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab recalcule les abonnés, le churn et l’ARPU à partir des exports de facturation et les confronte à la présentation, lit la date de fin de chaque contrat de contenu, d’affiliation et de distribution au regard du closing et mesure qui porte les revenus publicitaires et d’affiliation, avant votre offre.',
       points: ['Churn et ARPU recalculés, face à la présentation', 'Contrats qui prennent fin dans l’année suivant le closing', 'Coût des contenus par abonné face à un ARPU stable'],
       imageAlt: 'Télécoms et médias : une tour de diffusion, un lecteur vidéo et une rangée d’abonnés',
-      linkLabel: 'Lancer un pacte télécoms',
+      linkLabel: 'Lancer un deal télécoms',
     },
     'professional-services': {
       short: 'Services',
@@ -346,7 +346,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab recalcule l’utilisation, la réalisation et les honoraires par client et par portefeuille d’associé à partir des exports temps et facturation, les confronte aux plafonds de la présentation et lit quels apporteurs d’affaires sont tenus par une clause de non-concurrence ou de non-sollicitation, avant votre offre.',
       points: ['Concentration clients et associés face à la présentation', 'Réalisation par année, rapprochée du compte de résultat', 'Apporteurs d’affaires sans clause au dossier'],
       imageAlt: 'Services informatiques et professionnels : une mallette, un graphique d’utilisation et une petite équipe présentée de façon agrégée',
-      linkLabel: 'Lancer un pacte services',
+      linkLabel: 'Lancer un deal services',
     },
     'ecommerce-dtc': {
       short: 'E-commerce',
@@ -354,7 +354,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab recalcule les revenus par canal à partir des exports de la boutique et des marketplaces, recalcule la valeur vie client sur la base de la marge de contribution face à la présentation et lit qui détient chaque compte de boutique, de marketplace et publicitaire, avant votre offre.',
       points: ['LTV recalculée sur la contribution, face à la présentation', 'Comptes détenus personnellement par le fondateur', 'Stock de plus de 180 jours, chiffré'],
       imageAlt: 'E-commerce et DTC : une vitrine, un sac de courses avec une flèche de rachat et les rachats par cohorte',
-      linkLabel: 'Lancer un pacte e-commerce',
+      linkLabel: 'Lancer un deal e-commerce',
     },
     'startup-spv': {
       short: 'SPV start-up',
@@ -362,7 +362,7 @@ export const content: Catalog['content'] = {
       body: 'Pactlab recalcule la table de capitalisation de la start-up avec chaque SAFE converti, contrôle chaque affirmation de la présentation au regard de ses preuves, recalcule les frais et le carried de votre véhicule et ne publie aux investisseurs que ce que vous choisissez.',
       points: ['Table de capitalisation et conversions des SAFE recalculées', 'Frais et carried contrôlés face au résumé investisseurs', 'Une vue investisseur figée, jamais les conditions d’un autre investisseur'],
       imageAlt: 'SPV d’investissement en start-up : des investisseurs réunis dans un véhicule sur la table de capitalisation d’une start-up',
-      linkLabel: 'Lancer un pacte SPV start-up',
+      linkLabel: 'Lancer un deal SPV start-up',
     },
   },
 };
