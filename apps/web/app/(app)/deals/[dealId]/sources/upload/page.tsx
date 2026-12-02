@@ -20,13 +20,14 @@ export default async function BillingUploadPage({
   searchParams,
 }: {
   params: Promise<{ dealId: string }>;
-  searchParams: Promise<{ error?: string; target?: string }>;
+  searchParams: Promise<{ error?: string; target?: string; system?: string }>;
 }) {
   const { dealId } = await params;
   const t = await getI18n();
   const c = t.m.sources.upload;
   const ERRORS: Record<string, string> = c.errors;
-  const { error, target } = await searchParams;
+  // `system` pre-selects the export's format, from Collect's connector list (T-213g).
+  const { error, target, system: chosen } = await searchParams;
   if (!isUuidParam(dealId)) notFound();
   const [systems, targets] = await Promise.all([dealsApi.billingSystems(), dealsApi.importTargets(dealId)]);
   const upload = uploadBillingExport.bind(null, dealId);
@@ -112,7 +113,7 @@ export default async function BillingUploadPage({
                   <label key={system.system} className="flex cursor-pointer flex-col gap-1 rounded-lg border border-border p-3 text-sm has-[:checked]:border-indigo-ink has-[:checked]:bg-muted">
                     <span className="flex items-center justify-between gap-2 font-medium">
                       <span className="flex items-center gap-2">
-                        <input type="radio" name="system" value={system.system} required />
+                        <input type="radio" name="system" value={system.system} defaultChecked={system.system === chosen} required />
                         <SystemLogo system={system.system} label={system.label} />
                         {system.label}
                       </span>

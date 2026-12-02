@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { SHOWCASE, TOUR_PATHS } from '../../../../lib/showcase';
 import { dealsHub } from '../../../../messages/en/dealsHub';
 import { hideGuide } from '../../_lib/guide-actions';
-import { DEAL_SECTIONS, openSections } from './deal-tabs';
+import { DEAL_SECTIONS, openSections, sectionPaths } from './deal-tabs';
 
 const TOUR_KEY = 'pactlab_tour_step';
 const read = (key: string) => {
@@ -56,7 +56,7 @@ export function Showcase({
   // Tabs this app has and this pact shows (copy can arrive before its tab does).
   // A seller guest's summary is their own (T-213c), so the buyer's words about it are not shown to them.
   const counterparty = role === 'TARGET_CONTRIBUTOR';
-  const open = new Set(openSections(DEAL_SECTIONS, { companyType, sellerLed, packModules, counterparty, role }).map((entry) => entry.path));
+  const open = new Set(openSections(DEAL_SECTIONS, { companyType, sellerLed, packModules, counterparty, role }).flatMap((entry) => sectionPaths(entry)));
   const steps = TOUR_PATHS.filter((path) => open.has(path) && !(counterparty && path === ''));
   const [touring, setTouring] = useState(false);
   useEffect(() => setTouring(read(TOUR_KEY) === dealId), [dealId]);

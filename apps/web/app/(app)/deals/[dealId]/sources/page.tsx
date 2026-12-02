@@ -1,8 +1,8 @@
-import type { Page, PrepInviteView, RinseSetView, SourcePlanResponse } from '@pactlab/contracts';
+import type { Page, PrepInviteView, RinseSetView, SourcePlanResponse, VerifiedSourcesList } from '@pactlab/contracts';
 import { type Accent, Glossed, IconTile, Notice } from '@pactlab/ui';
 import { Factory, FileText, GitBranch, ListChecks, Receipt } from 'lucide-react';
 import { Badge, Button, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ProviderButton, type ProviderId } from '@pactlab/ui';
-import { COMPANY_TYPE_LABELS, IMPORT_TARGET_DEFINITIONS, type ImportTarget, formatNumber } from '@pactlab/domain';
+import { COMPANY_TYPE_LABELS, IMPORT_TARGET_DEFINITIONS, type ImportTarget, formatNumber, packFor } from '@pactlab/domain';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getI18n } from '../../../../../lib/i18n/server';
@@ -23,6 +23,8 @@ import { SourcesPanel, type SourcesView } from '../documents/sources-panel';
 import { PrepInvites } from '../documents/prep-invites';
 import { RinseImport } from '../documents/rinse-import';
 import { RinseSets } from '../documents/rinse-provenance';
+import { catalogIdOf, collectConnectors } from '../../_lib/connector-collect';
+import { ConnectorCatalog } from './connector-catalog';
 
 // Per-user data: never prerender.
 export const dynamic = 'force-dynamic';
@@ -223,7 +225,7 @@ export default async function DealSourcesPage({
   const importedLabel = imported && imported in IMPORT_TARGET_DEFINITIONS ? IMPORT_TARGET_DEFINITIONS[imported as ImportTarget].label : 'Billing export';
   if (!isUuidParam(dealId)) notFound();
   const deal = `/v1/deals/${encodeURIComponent(dealId)}`;
-  const [sources, plan, synthetic, targets, viewer, ai, intake, documentSources, rinseSets] = await Promise.all([
+  const [sources, plan, synthetic, targets, viewer, ai, intake, documentSources, rinseSets, verified] = await Promise.all([
     dealsApi.sources(dealId),
     dealsApi.sourcePlan(dealId),
     apiGet<{ allowed: boolean }>('/v1/synthetic-sources'),
@@ -233,6 +235,7 @@ export default async function DealSourcesPage({
     apiGet<IntakeView>(`${deal}/intake`),
     apiGet<SourcesView>(`${deal}/document-sources`),
     apiGet<Page<RinseSetView>>(`${deal}/rinse-sets?${pageApiQuery(setsAt)}`),
+    apiGet<VerifiedSourcesList>(`${deal}/verified-sources`),
   ]);
   // Prep invites for Pactlab Rinse preparers (T-178b): the pact's own side only.
   const prepInvites = documentSources.kind === 'ok' && !documentSources.data.seller ? await apiGet<Page<PrepInviteView>>(`${deal}/rinse/prep-invites?${pageApiQuery(invitesAt)}`) : null;
@@ -243,6 +246,26 @@ export default async function DealSourcesPage({
   const uploads = await dealsApi.uploads(dealId, importsAt.cursor);
   // Industry-pack extracts (ADR 0010); billing has its own card above.
   const packTargets = targets.kind === 'ok' ? targets.data.items.filter((item) => item.target !== 'BILLING_INVOICE_LINE') : [];
+  // Every connector Pactlab supports (T-213g): what is connected on this pact, and what is live in this environment.
+  const companyType = plan.kind === 'ok' ? plan.data.companyType : null;
+  const connectedHere = new Set<string>([
+    ...(sources.kind === 'ok' ? sources.data.items.map((source) => catalogIdOf(source.provider)) : []),
+    ...(documentSources.kind === 'ok' ? documentSources.data.items.map((source) => source.provider) : []),
+    ...(verified.kind === 'ok' ? verified.data.items.map((source) => catalogIdOf(source.provider)) : []),
+    ...(rinseSets.kind === 'ok' && rinseSets.data.items.length > 0 ? ['rinse'] : []),
+  ]);
+  const v = verified.kind === 'ok' ? verified.data : null;
+  const liveHere = new Set<string>([
+    ...(v?.liveConsent ? ['quickbooks'] : []),
+    ...(v?.xeroConsent ? ['xero'] : []),
+    ...(v?.netSuiteLiveConsent ? ['netsuite'] : []),
+    ...(v?.hubSpotLiveConsent ? ['hubspot'] : []),
+    ...(v?.salesforceLiveConsent ? ['salesforce'] : []),
+    ...(v?.bankLink ? ['plaid'] : []),
+    ...(plan.kind === 'ok' && plan.data.sources.some((source) => source.kind === 'CODE' && source.methods.some((method) => method.method === 'API' && method.availability === 'AVAILABLE')) ? ['github'] : []),
+    ...(documentSources.kind === 'ok' ? (documentSources.data.providers ?? []).map((provider) => provider.provider) : []),
+  ]);
+  const collect = collectConnectors({ dealId, industry: companyType ? packFor(companyType).slug : null, connected: connectedHere, switches: { buildiumLive: v?.buildiumLive ?? false }, liveHere });
 
   return (
     <div className="flex flex-col gap-6">
@@ -370,6 +393,8 @@ export default async function DealSourcesPage({
           </CardContent>
         </Card>
       ) : null}
+
+      <ConnectorCatalog view={collect} industry={companyType ? t.m.common.companyTypes[companyType] : null} t={t} />
 
       <p className="text-sm text-muted-foreground">
         <Slots

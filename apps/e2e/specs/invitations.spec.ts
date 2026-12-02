@@ -61,10 +61,10 @@ test('a seller invited by email joins one pact as a guest, from their own accoun
   await expect(guest.getByText(/Sextant/)).toHaveCount(0);
   // Only tabs the seller can open (T-213c): no Findings or Scenarios, so no "No access" dead end.
   await guest.goto(`/deals/${dealId}/documents`);
-  const sections = guest.getByRole('navigation', { name: 'Diligence sections' });
-  await expect(sections.getByRole('link', { name: 'Documents' })).toBeVisible();
-  await expect(sections.getByRole('link', { name: 'Findings' })).toHaveCount(0);
-  await expect(sections.getByRole('link', { name: 'Finances' })).toHaveCount(0);
+  // Documents is the Evidence area's Review step (T-213g); the seller opens no other Diligence section.
+  await expect(guest.getByRole('navigation', { name: 'Evidence steps' }).getByRole('link', { name: /Review/ })).toHaveAttribute('aria-current', 'step');
+  await expect(guest.getByRole('navigation', { name: /sections/ }).getByRole('link', { name: 'Findings', exact: true })).toHaveCount(0);
+  await expect(guest.getByRole('navigation', { name: /sections/ }).getByRole('link', { name: 'Finances', exact: true })).toHaveCount(0);
 
   // Seller side: no buyer-only valuation even by its address, and no other deals of the inviting organization.
   await guest.goto(`/deals/${dealId}/valuation`);

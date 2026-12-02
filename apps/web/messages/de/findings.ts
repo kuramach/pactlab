@@ -154,6 +154,8 @@ export const findings: Localized<typeof source> = {
       neutralWhy: 'Neutral: warum er keinen Wert bewegt',
       save: 'Richtung speichern',
     },
+    /** Where the finding lands in the valuation (T-213g, item 26). */
+    lands: { title: 'Wo es landet', inScenario: 'In {scenario}:', notLinked: 'Noch in keinem letzten Lauf eines Szenarios. Verknüpfen Sie es im Formular eines Szenarios und führen Sie es dann aus.', notAccepted: 'Es erreicht ein Szenario, sobald eine Person es annimmt.' },
     price: {
       title: 'Bepreistes Risiko',
       notYet: 'Noch nicht bepreist.',

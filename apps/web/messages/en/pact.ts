@@ -12,6 +12,7 @@ export const pact = {
     acquiring: 'acquiring',
   },
   report: 'Report',
+  reportIncludes: { summary: 'What’s included', team: 'A versioned PDF of this pact as your team sees it now: the overview, evidence, findings, seller statements, valuation, quality of earnings, terms, financing and the post-close register. A section with nothing in it is left out.', guest: 'A versioned PDF of what you see on this pact now: the overview, the documents and evidence shared with you, the proposed terms and the financing. The buyer’s analysis is never in it.' },
   /** One stage track in the pact header (T-213a): the deal lead moves it from there, after a confirmation. */
   /** A seller-led pact's header in the seller's words (T-213b item 15). */
   sellerSide: {
@@ -82,6 +83,14 @@ export const pact = {
     suggestionsCount: 'Suggestions ({count})',
     groups: { overview: 'Overview', diligence: 'Diligence', valuation: 'Valuation', close: 'Close' },
     /** By the section's path under the pact. */
+    /** The Evidence area's chip and its steps (T-213g, item 24). */
+    evidenceArea: 'Evidence',
+    evidenceSteps: {
+      label: 'Evidence steps',
+      collect: { title: 'Collect', hint: 'Every way evidence arrives' },
+      review: { title: 'Review', hint: 'Files waiting for a person' },
+      browse: { title: 'Browse', hint: 'Every record and its source' },
+    },
     sections: {
       '': 'Summary',
       '/bidders': 'Bidders',

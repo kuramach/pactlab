@@ -154,6 +154,8 @@ export const findings: Localized<typeof source> = {
       neutralWhy: '中立:価値を動かさない理由',
       save: '方向を保存',
     },
+    /** Where the finding lands in the valuation (T-213g, item 26). */
+    lands: { title: '反映先', inScenario: '{scenario}:', notLinked: 'まだどのシナリオの最新の実行にも含まれていません。シナリオのフォームで関連付けてから実行してください。', notAccepted: '担当者が承認すると、シナリオに反映されます。' },
     price: {
       title: '価格付きリスク',
       notYet: 'まだ価格が付いていません。',

@@ -159,6 +159,8 @@ export const findings = {
       neutralWhy: 'Neutral: why it moves no value',
       save: 'Save direction',
     },
+    /** Where the finding lands in the valuation (T-213g, item 26). */
+    lands: { title: 'Where it lands', inScenario: 'In {scenario}:', notLinked: 'Not in any scenario\'s latest run yet. Link it from a scenario\'s form, then run it.', notAccepted: 'It reaches a scenario once a person accepts it.' },
     price: {
       title: 'Priced risk',
       notYet: 'Not priced yet.',
