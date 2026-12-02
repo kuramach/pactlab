@@ -2,8 +2,8 @@ import type { LeadMagnet, LeadSegment } from '@pactlab/domain';
 import { magnetDocument } from '@pactlab/domain';
 import { siteConfig } from '../lib/config';
 
-const field = 'mt-1 w-full rounded-lg border border-navy/20 bg-white px-3 py-2 text-navy';
-const label = 'block text-sm font-semibold text-navy';
+const field = 'mt-1 w-full rounded-lg border border-foreground/20 bg-card px-3 py-2 text-foreground';
+const label = 'block text-sm font-semibold text-foreground';
 
 /**
  * The guide request form (T-088): a plain form that posts to the app's /guides/request (the static site
@@ -31,7 +31,7 @@ export function GuideForm({ segment, magnet }: { segment: LeadSegment; magnet: L
       {/* Never shown: filled only by bots, and dropped. */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       <p className="text-sm text-slate-text sm:col-span-2">We’ll email the guide and a short series (5 emails over about 3 weeks). Unsubscribe any time.</p>
-      <button type="submit" className="inline-flex items-center justify-center rounded-lg bg-navy px-5 py-3 font-bold text-white hover:bg-navy/90 sm:col-span-2 sm:justify-self-start">
+      <button type="submit" className="inline-flex items-center justify-center rounded-lg bg-navy px-5 py-3 font-bold text-white dark:ring-1 dark:ring-white/25 hover:bg-navy/90 sm:col-span-2 sm:justify-self-start">
         Email me the guide
       </button>
     </form>

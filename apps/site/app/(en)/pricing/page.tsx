@@ -34,7 +34,7 @@ export default function PricingPage() {
   const firm = plan('firm');
   const venture = plan('venture-raise');
   const talk = demoAvailable ? (
-    <Link href={demoHref('en')} className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-navy/25 px-5 py-3 font-bold text-navy hover:border-navy">
+    <Link href={demoHref('en')} className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-foreground/25 px-5 py-3 font-bold text-foreground hover:border-foreground">
       Talk to us
     </Link>
   ) : null;
@@ -66,10 +66,10 @@ export default function PricingPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(offerCatalogJsonLd()) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqPageJsonLd(PRICING.questions)) }} />
-      <section className="bg-white">
+      <section className="bg-card">
         <div className="mx-auto flex max-w-6xl flex-col gap-10 px-6 pb-16 pt-12 md:pt-16">
           <div className="mx-auto max-w-3xl text-center">
-            <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-navy md:text-5xl">{PRICING.title}</h1>
+            <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-foreground md:text-5xl">{PRICING.title}</h1>
             <p className="mt-4 text-lg leading-relaxed text-slate-text md:text-xl">{PRICING.subhead}</p>
           </div>
           {/* What every plan includes, shown before the prices (T-214h). */}
@@ -85,13 +85,13 @@ export default function PricingPage() {
             capNote="cap"
           />
           <p className="text-center text-slate-text">
-            Founders raising a round: <strong className="text-navy">{venture.name}</strong>, {venture.price} {venture.cadence} ({venture.alternatives.join(' or ')}).{' '}
+            Founders raising a round: <strong className="text-foreground">{venture.name}</strong>, {venture.price} {venture.cadence} ({venture.alternatives.join(' or ')}).{' '}
             {venture.includes[0]}.
           </p>
         </div>
       </section>
       <Section title="Questions">
-        <div className="flex max-w-3xl flex-col divide-y divide-navy/10 rounded-2xl border border-navy/10">
+        <div className="flex max-w-3xl flex-col divide-y divide-foreground/10 rounded-2xl border border-foreground/10">
           {PRICING.questions.map((item) => (
             <details key={item.q} className="group p-5 [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex min-h-6 cursor-pointer list-none items-center justify-between gap-4 font-bold">

@@ -16,11 +16,11 @@ export function FeatureGrid({
       {features.map((feature) => (
         <li
           key={feature.title}
-          className={`flex gap-4 rounded-2xl p-6 ${dark ? 'border border-white/10 bg-white/5' : 'border border-navy/10 bg-white'}`}
+          className={`flex gap-4 rounded-2xl p-6 ${dark ? 'border border-white/10 bg-white/5' : 'border border-foreground/10 bg-card'}`}
         >
           <IconTile name={feature.icon} tone={tone} />
           <div>
-            <h3 className={`font-bold ${dark ? 'text-white' : 'text-navy'}`}>{feature.title}</h3>
+            <h3 className={`font-bold ${dark ? 'text-white' : 'text-foreground'}`}>{feature.title}</h3>
             <p className={`mt-1 text-sm leading-relaxed ${dark ? 'text-white/75' : 'text-slate-text'}`}>{feature.body}</p>
           </div>
         </li>

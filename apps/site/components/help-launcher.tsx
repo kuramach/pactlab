@@ -24,7 +24,7 @@ export function HelpLauncher({ assistantUrl, label }: { assistantUrl: string; la
       onClick={open}
       aria-label={label}
       title={label}
-      className="fixed bottom-3 right-3 z-30 flex h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-white p-2 text-sm font-semibold text-navy shadow-lg ring-1 ring-navy/20 hover:bg-white/90 focus:outline-none focus:ring-2 focus:ring-indigo min-[1600px]:pl-3 min-[1600px]:pr-4"
+      className="fixed bottom-3 right-3 z-30 flex h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-card p-2 text-sm font-semibold text-foreground shadow-lg ring-1 ring-foreground/20 hover:bg-mist focus:outline-none focus:ring-2 focus:ring-indigo min-[1600px]:pl-3 min-[1600px]:pr-4"
     >
       {/* Bottom-right button: the left-facing artwork looks into the page, toward the visitor (T-186). */}
       <ChatMark placement="right" className="h-8 w-8 shrink-0" />

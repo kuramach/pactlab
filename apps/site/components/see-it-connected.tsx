@@ -13,14 +13,14 @@ export function SeeItConnected({ locale = 'en', tone = 'mist' }: { locale?: Loca
     <Section title={words.title} body={words.body} tone={tone}>
       <ul className="grid gap-3 sm:grid-cols-3">
         {words.points.map((point) => (
-          <li key={point} className="rounded-lg border border-navy/10 bg-white p-4 text-slate-text">
+          <li key={point} className="rounded-lg border border-foreground/10 bg-card p-4 text-slate-text">
             {point}
           </li>
         ))}
       </ul>
       <p className="mt-4 text-sm text-slate-text">{words.note}</p>
       <div className="mt-6">
-        <DemoButton label={words.action} locale={locale} className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white hover:bg-indigo-ink" />
+        <DemoButton label={words.action} locale={locale} className="inline-flex items-center rounded-lg bg-navy px-5 py-3 font-bold text-white dark:ring-1 dark:ring-white/25 hover:bg-indigo hover:text-navy dark:ring-1 dark:ring-white/25" />
       </div>
     </Section>
   );

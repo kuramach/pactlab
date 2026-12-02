@@ -33,7 +33,7 @@ export async function RinsePage({ locale, releases }: { locale: Locale; releases
   return (
     <>
       <PageHero eyebrow={words.eyebrow} title={words.title} body={words.body} icon="Sparkles" locale={locale} visual={hasScreen('rinse-window') ? <ScreenFigure id="rinse-window" locale={locale} tone="dark" priority /> : undefined}>
-        <a href="#download" className="inline-flex w-fit items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-white">
+        <a href="#download" className="inline-flex w-fit items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-indigo-soft">
           {words.downloadTitle}
         </a>
       </PageHero>
@@ -52,21 +52,21 @@ export async function RinsePage({ locale, releases }: { locale: Locale; releases
                 if (!found) return [];
                 const { asset, release } = found;
                 return [
-                  <li key={platform} className="flex flex-col gap-3 rounded-2xl border border-navy/10 bg-white p-6">
-                    <h3 className="text-lg font-bold text-navy">{words.platforms[PLATFORM_WORD[platform]]}</h3>
+                  <li key={platform} className="flex flex-col gap-3 rounded-2xl border border-foreground/10 bg-card p-6">
+                    <h3 className="text-lg font-bold text-foreground">{words.platforms[PLATFORM_WORD[platform]]}</h3>
                     <p className="text-sm text-slate-text">
                       {fill(words.version, { version: release.version })} · {fill(words.released, { date: release.publishedAt.slice(0, 10) })}
                       {asset.sizeBytes ? ` · ${formatMegabytes(asset.sizeBytes)}` : ''}
                     </p>
                     {release.version !== newest.version ? <p className="text-sm text-slate-text">{fill(words.olderRelease, { version: release.version })}</p> : null}
-                    <p className="text-sm font-semibold text-navy">{asset.signed ? words.signed : words.unsigned}</p>
+                    <p className="text-sm font-semibold text-foreground">{asset.signed ? words.signed : words.unsigned}</p>
                     {asset.minimumOs ? <p className="text-sm text-slate-text">{fill(words.minimumOs, { os: asset.minimumOs })}</p> : null}
                     <p className="text-xs text-slate-text">
                       {words.checksum}: <code className="break-all font-mono">{asset.sha256}</code>
                     </p>
                     <a
                       href={asset.url}
-                      className="mt-auto inline-flex items-center justify-center gap-2 rounded-lg bg-navy px-5 py-3 font-bold text-white hover:bg-navy/90"
+                      className="mt-auto inline-flex items-center justify-center gap-2 rounded-lg bg-navy px-5 py-3 font-bold text-white dark:ring-1 dark:ring-white/25 hover:bg-navy/90"
                       aria-label={`${words.download}: ${words.platforms[PLATFORM_WORD[platform]]}`}
                     >
                       <Icon name="Download" className="h-4 w-4" />
@@ -78,7 +78,7 @@ export async function RinsePage({ locale, releases }: { locale: Locale; releases
             </ul>
             <p className="text-sm text-slate-text">{words.verify}</p>
             <div>
-              <h3 className="text-xl font-bold text-navy">{words.notesTitle}</h3>
+              <h3 className="text-xl font-bold text-foreground">{words.notesTitle}</h3>
               <p className="mt-1 text-sm text-slate-text">{fill(words.version, { version: newest.version })}</p>
               <ul className="mt-3 flex list-disc flex-col gap-1 pl-5 text-slate-text">
                 {newest.notes.map((note) => (
@@ -88,8 +88,8 @@ export async function RinsePage({ locale, releases }: { locale: Locale; releases
             </div>
           </div>
         ) : (
-          <div className="max-w-2xl rounded-2xl border border-navy/10 bg-white p-6">
-            <h3 className="text-lg font-bold text-navy">{words.notYetTitle}</h3>
+          <div className="max-w-2xl rounded-2xl border border-foreground/10 bg-card p-6">
+            <h3 className="text-lg font-bold text-foreground">{words.notYetTitle}</h3>
             <p className="mt-2 text-slate-text">{words.notYetBody}</p>
           </div>
         )}

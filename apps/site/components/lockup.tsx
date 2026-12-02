@@ -19,13 +19,17 @@ export function Lockup({
     <span className="inline-flex min-w-0 items-center gap-3">
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className={`relative block ${width} ${height} overflow-hidden`}>
-          <img
-            src={tone === 'onDark' ? '/brand/pactlab-logo-light.svg' : '/brand/pactlab-logo.svg'}
-            alt="Pactlab"
-            width={393}
-            height={150}
-            className="absolute left-0 top-[-25%] h-[150%] w-auto max-w-none"
-          />
+          <picture>
+            {/* On a light surface the dark wordmark, which turns light when the device is dark (T-213h2). */}
+            {tone === 'onLight' ? <source media="(prefers-color-scheme: dark)" srcSet="/brand/pactlab-logo-light.svg" /> : null}
+            <img
+              src={tone === 'onDark' ? '/brand/pactlab-logo-light.svg' : '/brand/pactlab-logo.svg'}
+              alt="Pactlab"
+              width={393}
+              height={150}
+              className="absolute left-0 top-[-25%] h-[150%] w-auto max-w-none"
+            />
+          </picture>
         </span>
         {withTagline ? (
           <span

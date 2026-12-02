@@ -33,7 +33,7 @@ export function ScreenFigure({ id, locale, priority = false, tone = 'light', nam
   const sizes = '(min-width: 1024px) 560px, calc(100vw - 48px)';
   return (
     <figure className="flex flex-col gap-3" data-screen={id}>
-      <div className={`overflow-hidden rounded-2xl border bg-white ${dark ? 'border-white/10 shadow-2xl shadow-black/30' : 'border-navy/10 shadow-xl shadow-navy/10'}`}>
+      <div className={`overflow-hidden rounded-2xl border bg-card ${dark ? 'border-white/10 shadow-2xl shadow-black/30' : 'border-foreground/10 shadow-xl shadow-navy/10'}`}>
         <div aria-hidden="true" className={`flex gap-1.5 px-4 py-2.5 ${dark ? 'bg-mist' : 'bg-navy'}`}>
           <span className={`h-2.5 w-2.5 rounded-full ${dark ? 'bg-navy/20' : 'bg-white/40'}`} />
           <span className={`h-2.5 w-2.5 rounded-full ${dark ? 'bg-navy/20' : 'bg-white/40'}`} />
@@ -76,7 +76,7 @@ export function ScreenFigure({ id, locale, priority = false, tone = 'light', nam
               <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo text-xs font-extrabold text-navy">
                 {index + 1}
               </span>
-              <span className={dark ? 'text-white' : 'text-navy'}>{callout}</span>
+              <span className={dark ? 'text-white' : 'text-foreground'}>{callout}</span>
             </li>
           ))}
         </ol>
@@ -96,7 +96,7 @@ export function IconRow({ items, tone = 'light', narrow = false }: { items: read
           <span className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${dark ? 'bg-indigo/15 text-indigo' : 'bg-indigo/10 text-indigo-ink'}`}>
             <Icon name={item.icon} className="h-5 w-5" />
           </span>
-          <span className={`font-semibold leading-snug ${dark ? 'text-white' : 'text-navy'}`}>{item.label}</span>
+          <span className={`font-semibold leading-snug ${dark ? 'text-white' : 'text-foreground'}`}>{item.label}</span>
         </li>
       ))}
     </ul>
@@ -110,7 +110,7 @@ export function BigNumbers({ items, tone = 'light' }: { items: readonly { figure
     <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {items.map((item) => (
         <li key={item.label} className="flex flex-col gap-1">
-          <span className={`text-3xl font-extrabold tracking-tight ${dark ? 'text-white' : 'text-navy'}`}>{item.figure}</span>
+          <span className={`text-3xl font-extrabold tracking-tight ${dark ? 'text-white' : 'text-foreground'}`}>{item.figure}</span>
           <span className={`text-sm ${dark ? 'text-white/75' : 'text-slate-text'}`}>{item.label}</span>
         </li>
       ))}

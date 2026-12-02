@@ -43,7 +43,7 @@ export function StoryPage({ locale }: { locale: Locale }) {
         locale={locale}
         visual={<FidesCoin locale={locale} />}
       />
-      <section className="bg-white">
+      <section className="bg-card">
         <div className="mx-auto max-w-3xl px-6 py-20">
           {/* A story told in four chapters, not steps to follow: not a StepsDiagram (T-214f2). */}
           <ol className="relative flex flex-col gap-12 border-l-2 border-indigo/30 pl-8">
@@ -105,12 +105,12 @@ export function AboutPage({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section className="bg-white">
+      <section className="bg-card">
         <div className="mx-auto max-w-6xl px-6 py-20">
           <p className="max-w-3xl text-xl font-semibold leading-relaxed">{founder.dealsIntro}</p>
           <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {founder.deals.map((deal) => (
-              <li key={deal.title} className="flex flex-col gap-3 rounded-2xl border border-navy/10 bg-mist p-6">
+              <li key={deal.title} className="flex flex-col gap-3 rounded-2xl border border-foreground/10 bg-mist p-6">
                 <IconTile name={deal.icon as IconName} />
                 <h2 className="text-lg font-bold">{deal.title}</h2>
                 <p className="text-slate-text">{deal.body}</p>
@@ -143,7 +143,7 @@ export function AboutPage({ locale }: { locale: Locale }) {
           <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{founder.problemTitle}</h2>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {founder.problems.map((problem, index) => (
-              <article key={problem.title} className="flex flex-col gap-3 rounded-2xl bg-white p-7 shadow-sm">
+              <article key={problem.title} className="flex flex-col gap-3 rounded-2xl bg-card p-7 shadow-sm">
                 <span className="text-sm font-bold text-indigo-ink">{String(index + 1).padStart(2, '0')}</span>
                 <h3 className="text-xl font-bold">{problem.title}</h3>
                 <p className="leading-relaxed text-slate-text">{problem.body}</p>
@@ -153,7 +153,7 @@ export function AboutPage({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section className="bg-white">
+      <section className="bg-card">
         <div className="mx-auto max-w-6xl px-6 py-20">
           <div className="max-w-3xl">
             <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{founder.visionTitle}</h2>
@@ -190,7 +190,7 @@ export function AboutPage({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section className="bg-white">
+      <section className="bg-card">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-20 md:grid-cols-[1fr_1.6fr]">
           <img src="/illustrations/fides-coin.svg" alt={ui.home.coinAlt} width={320} height={320} loading="lazy" className="mx-auto h-auto w-full max-w-60" />
           <div className="flex flex-col gap-4">
