@@ -80,7 +80,7 @@ export function Section({
   /** Optional: a short block may be a heading and a paragraph only. */
   children?: ReactNode;
 }) {
-  const background = { white: 'bg-white', mist: 'bg-mist', cloud: 'bg-cloud', navy: 'bg-navy text-white' }[tone];
+  const background = { white: 'bg-card', mist: 'bg-mist', cloud: 'bg-cloud', navy: 'bg-navy text-white' }[tone];
   return (
     <section id={id} className={background}>
       <div className="mx-auto max-w-6xl px-6 py-16 md:py-20">

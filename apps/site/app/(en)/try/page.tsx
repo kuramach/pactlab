@@ -17,8 +17,8 @@ export default function TryPage() {
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {TRY_PACKS.map((pack) => (
             <li key={pack.slug}>
-              <Link href={`/try/${pack.slug}`} className="flex h-full flex-col gap-2 rounded-2xl border border-navy/10 bg-white p-6 hover:border-indigo">
-                <span className="text-lg font-extrabold text-navy">{pack.name}</span>
+              <Link href={`/try/${pack.slug}`} className="flex h-full flex-col gap-2 rounded-2xl border border-foreground/10 bg-card p-6 hover:border-indigo">
+                <span className="text-lg font-extrabold text-foreground">{pack.name}</span>
                 <span className="text-sm text-slate-text">
                   A data room and {pack.extracts.length} extract{pack.extracts.length === 1 ? '' : 's'}, step by step.
                 </span>

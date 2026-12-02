@@ -19,7 +19,7 @@ export type FactRow = {
 /** A two-column table: the checks a pack runs, the plans, the security facts. The first column names each row. */
 export function FactTable({ columns, rows, caption }: { columns: readonly [string, string]; rows: readonly FactRow[]; caption?: string }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-navy/10">
+    <div className="overflow-x-auto rounded-2xl border border-foreground/10">
       <table className="w-full text-left">
         {caption ? <caption className="sr-only">{caption}</caption> : null}
         <thead className="bg-navy text-white">
@@ -34,7 +34,7 @@ export function FactTable({ columns, rows, caption }: { columns: readonly [strin
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.label} className="border-t border-navy/10 align-top even:bg-mist">
+            <tr key={row.label} className="border-t border-foreground/10 align-top even:bg-mist">
               <th scope="row" className="w-1/3 px-5 py-4 font-semibold">
                 {row.label}
               </th>
@@ -75,7 +75,7 @@ export function ExampleFinding({
   words: ExampleFindingWords;
 }) {
   return (
-    <article className="flex max-w-3xl flex-col gap-4 rounded-2xl bg-white p-6 text-navy md:p-8">
+    <article className="flex max-w-3xl flex-col gap-4 rounded-2xl bg-card p-6 text-foreground md:p-8">
       <div className="flex items-center justify-between gap-3">
         <span className={`rounded-full px-3 py-1 text-xs font-bold ${high ? 'bg-navy text-white' : 'bg-indigo/15 text-indigo-ink'}`}>{words.severity}</span>
         <span className="text-xs font-semibold uppercase tracking-wide text-slate-text">{words.label}</span>
@@ -145,7 +145,7 @@ export function LinkList({ links, more }: { links: readonly { href: string; labe
 /** The questions, collapsed: each opens in place. FAQ structured data, where wanted, is the page's to add. */
 export function Questions({ items }: { items: readonly { q: string; a: string }[] }) {
   return (
-    <div className="flex max-w-3xl flex-col divide-y divide-navy/10 rounded-2xl border border-navy/10">
+    <div className="flex max-w-3xl flex-col divide-y divide-foreground/10 rounded-2xl border border-foreground/10">
       {items.map((item) => (
         <details key={item.q} className="group p-5 [&_summary::-webkit-details-marker]:hidden">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold">

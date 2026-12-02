@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return pack ? pageMetadata({ title: `Try the ${pack.name} deal`, description: `Download a synthetic ${pack.name} data room and run it through Pactlab, step by step.`, path: `/try/${pack.slug}` }) : {};
 }
 
-const download = 'inline-flex items-center rounded-lg border border-navy/25 px-4 py-2 text-sm font-bold text-navy hover:border-navy';
+const download = 'inline-flex items-center rounded-lg border border-foreground/25 px-4 py-2 text-sm font-bold text-foreground hover:border-foreground';
 
 export default async function TryPackPage({ params }: { params: Promise<{ slug: string }> }) {
   const pack = findTryPack((await params).slug);
@@ -39,7 +39,7 @@ export default async function TryPackPage({ params }: { params: Promise<{ slug: 
         {/* One way in for a layman (T-214d, item 15): the sample deal's files open in the browser, no account needed. */}
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-4">
-            <a href={pack.folderUrl} className="inline-flex items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-white">
+            <a href={pack.folderUrl} className="inline-flex items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-indigo-soft">
               Open the sample deal
             </a>
             <SignUpLink tone="dark" />
@@ -64,13 +64,13 @@ export default async function TryPackPage({ params }: { params: Promise<{ slug: 
       <Section title="Step by step" tone="mist">
         <ol className="flex flex-col gap-4">
           {steps.map((step, index) => (
-            <li key={step.title} className="flex gap-4 rounded-2xl border border-navy/10 bg-white p-6">
+            <li key={step.title} className="flex gap-4 rounded-2xl border border-foreground/10 bg-card p-6">
               <IconTile name={step.icon} />
               <div className="flex flex-col gap-2">
                 <p className="text-xs font-bold uppercase tracking-widest text-indigo-ink">
                   Step {index + 1} · {step.where}
                 </p>
-                <h3 className="text-lg font-extrabold text-navy">{step.title}</h3>
+                <h3 className="text-lg font-extrabold text-foreground">{step.title}</h3>
                 <ul className="list-disc pl-5 text-sm text-slate-text">
                   {step.do.map((line) => (
                     <li key={line}>{line}</li>

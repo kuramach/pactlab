@@ -55,6 +55,7 @@ export function PricingPlans({
   };
   const chosen = markets.find((entry) => entry.market === market) ?? markets[0];
   if (!chosen) return null;
+  const abroad = chosen.market !== markets[0]?.market;
   // One deal shows the market's fixed fee; Team and Firm the market's commitment (T-215), all from its book.
   const figures = (plan: PlanCard): { price: string; note: string } => {
     if (plan.id === 'pact') return { price: chosen.fixed, note: plan.note };
@@ -67,15 +68,15 @@ export function PricingPlans({
     <div className="flex flex-col gap-12">
       <fieldset className="mx-auto">
         <legend className="sr-only">{marketLabel}</legend>
-        <div className="flex flex-wrap justify-center gap-1 rounded-3xl border border-navy/10 bg-mist p-1">
+        <div className="flex flex-wrap justify-center gap-1 rounded-3xl border border-foreground/10 bg-mist p-1">
           {markets.map((entry) => (
             <label
               key={entry.market}
-              className="relative inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm font-bold text-navy has-[:checked]:bg-navy has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-indigo"
+              className="group relative inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm font-bold text-foreground has-[:checked]:bg-navy has-[:checked]:text-white dark:has-[:checked]:bg-indigo dark:has-[:checked]:text-navy has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-indigo"
             >
               <input type="radio" name="pricing-market" value={entry.market} checked={entry.market === chosen.market} onChange={() => choose(entry.market)} className="sr-only" />
               {entry.name}
-              <span className="font-semibold opacity-70">{entry.currency}</span>
+              <span className="font-semibold opacity-70 dark:group-has-[:checked]:opacity-100">{entry.currency}</span>
             </label>
           ))}
         </div>
@@ -85,15 +86,16 @@ export function PricingPlans({
         {plans.map((plan) => (
           <li
             key={plan.id}
-            className={`relative flex flex-col gap-5 rounded-2xl bg-white p-7 ${plan.highlighted ? 'border-[3px] border-indigo shadow-lg lg:-my-4 lg:py-11' : 'border border-navy/10'}`}
+            className={`relative flex flex-col gap-5 rounded-2xl bg-card p-7 ${plan.highlighted ? 'border-[3px] border-indigo shadow-lg lg:-my-4 lg:py-11' : 'border border-foreground/10'}`}
           >
             <div>
-              <h3 className="text-xl font-extrabold text-navy">{plan.name}</h3>
+              <h3 className="text-xl font-extrabold text-foreground">{plan.name}</h3>
               <p className="text-sm text-slate-text">{plan.audience}</p>
             </div>
             <div>
-              <p className="text-4xl font-extrabold tracking-tight text-navy">{figures(plan).price}</p>
+              <p className="text-4xl font-extrabold tracking-tight text-foreground">{figures(plan).price}</p>
               <p className="mt-1 text-sm text-slate-text">{figures(plan).note}</p>
+              {abroad && plan.usdNote ? <p className="mt-1 text-sm text-slate-text">{plan.usdNote}</p> : null}
             </div>
             <ul className="flex flex-col gap-2 text-sm">
               {plan.includes.map((line) => (
@@ -110,11 +112,11 @@ export function PricingPlans({
 
       {/* On a phone the table keeps the size and the price; the sentence above it gives the fixed fee and the share. */}
       <section aria-labelledby="deal-cost" className="mt-6">
-        <h2 id="deal-cost" className="text-3xl font-extrabold tracking-tight text-navy">
+        <h2 id="deal-cost" className="text-3xl font-extrabold tracking-tight text-foreground">
           {dealCostTitle}
         </h2>
         <p className="mt-3 max-w-3xl text-lg leading-relaxed text-slate-text">{chosen.schedule}</p>
-        <div className="mt-8 overflow-x-auto rounded-2xl border border-navy/10">
+        <div className="mt-8 overflow-x-auto rounded-2xl border border-foreground/10">
           <table className="w-full text-left">
             <caption className="sr-only">
               {dealCostTitle} ({chosen.name}, {chosen.currency})
@@ -130,14 +132,14 @@ export function PricingPlans({
             </thead>
             <tbody className="tabular-nums">
               {chosen.rows.map((row) => (
-                <tr key={row.size} className="border-t border-navy/10 odd:bg-mist">
+                <tr key={row.size} className="border-t border-foreground/10 odd:bg-mist">
                   <th scope="row" className="px-5 py-3 font-semibold">{row.size}</th>
                   <td className="hidden px-5 py-3 text-right text-slate-text sm:table-cell">{row.fixed}</td>
                   <td className="hidden px-5 py-3 text-right text-slate-text sm:table-cell">
                     {row.share}
                     {row.capped ? <span className="ml-1 text-xs font-bold text-indigo-ink">{capNote}</span> : null}
                   </td>
-                  <td className="px-5 py-3 text-right font-extrabold text-navy">{row.total}</td>
+                  <td className="px-5 py-3 text-right font-extrabold text-foreground">{row.total}</td>
                   <td className="px-5 py-3 text-right font-semibold text-indigo-ink">{row.team}</td>
                 </tr>
               ))}

@@ -53,7 +53,7 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
         <FeatureGrid features={module.features} />
       </Section>
       <Section title="What the reviewer gets" tone="mist">
-        <p className="max-w-3xl rounded-2xl border-l-4 border-indigo bg-white p-6 text-lg font-semibold">{module.output}</p>
+        <p className="max-w-3xl rounded-2xl border-l-4 border-indigo bg-card p-6 text-lg font-semibold">{module.output}</p>
       </Section>
       <Section title="Where it sits in the loop" tone="navy">
         <Flow tone="dark" highlight={FLOW_STEPS[module.slug] ?? []} />
@@ -62,7 +62,7 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {others.map((other) => (
             <li key={other.slug}>
-              <Link href={`/product/${other.slug}`} className="flex h-full flex-col gap-3 rounded-xl border border-navy/10 p-4 hover:border-indigo">
+              <Link href={`/product/${other.slug}`} className="flex h-full flex-col gap-3 rounded-xl border border-foreground/10 p-4 hover:border-indigo">
                 <ModuleMark name={other.icon} />
                 <span className="text-sm font-semibold">{other.name}</span>
               </Link>

@@ -62,14 +62,14 @@ function MegaMenu({ href, active, menus, locale, allOf, pad }: { href: string; a
   return (
     <details ref={ref} className="group relative [&_summary::-webkit-details-marker]:hidden">
       <summary
-        className={`flex cursor-pointer list-none items-center gap-1 whitespace-nowrap rounded-md ${pad} py-2 text-sm font-semibold hover:text-navy ${
-          active ? 'text-indigo-ink' : 'text-navy/75'
+        className={`flex cursor-pointer list-none items-center gap-1 whitespace-nowrap rounded-md ${pad} py-2 text-sm font-semibold hover:text-foreground ${
+          active ? 'text-indigo-ink' : 'text-foreground/75'
         }`}
       >
         {menu.title}
         <ChevronDown aria-hidden className="h-4 w-4 transition-transform group-open:rotate-180" />
       </summary>
-      <div className="absolute left-1/2 top-full z-50 mt-3 w-[40rem] -translate-x-1/2 rounded-2xl border border-navy/10 bg-white p-4 shadow-2xl shadow-navy/10">
+      <div className="absolute left-1/2 top-full z-50 mt-3 w-[40rem] -translate-x-1/2 rounded-2xl border border-foreground/10 bg-card p-4 shadow-2xl shadow-navy/10">
         <div className="grid grid-cols-2 gap-1">
           {menu.items.map((item) => (
             <Link key={item.href} href={localeHref(locale, item.href)} className="flex gap-3 rounded-xl p-3 hover:bg-mist">
@@ -82,7 +82,7 @@ function MegaMenu({ href, active, menus, locale, allOf, pad }: { href: string; a
                 </span>
               )}
               <span className="flex flex-col">
-                <span className="text-sm font-bold text-navy">{item.label}</span>
+                <span className="text-sm font-bold text-foreground">{item.label}</span>
                 <span className="line-clamp-2 text-xs text-slate-text">{item.detail}</span>
               </span>
             </Link>
@@ -140,7 +140,7 @@ export function SiteHeader({
           </Link>
         </p>
       </div>
-      <header className="sticky top-0 z-40 border-b border-navy/10 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-foreground/10 bg-card/95 backdrop-blur">
         {/* The full menu needs about 1,150px: it shows from xl (1,280px); below that, the compact menu. Labels never wrap. */}
         <nav aria-label={words.primaryNav} className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3">
           <Link href={href('/')} aria-label={words.homeLabel} className="min-w-0 shrink">
@@ -155,7 +155,7 @@ export function SiteHeader({
                   key={item.href}
                   href={href(item.href)}
                   aria-current={isActive(pathname, item.href) ? 'page' : undefined}
-                  className={`whitespace-nowrap rounded-md ${pad} py-2 text-sm font-semibold text-navy/75 hover:text-navy aria-[current=page]:text-indigo-ink`}
+                  className={`whitespace-nowrap rounded-md ${pad} py-2 text-sm font-semibold text-foreground/75 hover:text-foreground aria-[current=page]:text-indigo-ink`}
                 >
                   {item.label}
                 </Link>
@@ -165,23 +165,23 @@ export function SiteHeader({
           <div className="hidden shrink-0 items-center gap-2 xl:flex">
             <LanguageSwitcher locale={locale} languages={languages} label={words.language} />
             {loginUrl ? (
-              <a href={loginUrl} className={`whitespace-nowrap rounded-md ${pad} py-2 text-sm font-semibold text-navy/75 hover:text-navy`}>
+              <a href={loginUrl} className={`whitespace-nowrap rounded-md ${pad} py-2 text-sm font-semibold text-foreground/75 hover:text-foreground`}>
                 {words.logIn}
               </a>
             ) : null}
-            <DemoLink demo={demo} className="whitespace-nowrap rounded-lg bg-navy px-4 py-2 text-sm font-bold text-white hover:bg-indigo hover:text-navy" />
+            <DemoLink demo={demo} className="whitespace-nowrap rounded-lg bg-navy px-4 py-2 text-sm font-bold text-white dark:ring-1 dark:ring-white/25 hover:bg-indigo hover:text-navy" />
           </div>
           <div className="flex items-center gap-2 xl:hidden">
             <LanguageSwitcher locale={locale} languages={languages} label={words.language} />
             <details ref={mobile} className="relative [&_summary::-webkit-details-marker]:hidden">
-              <summary aria-label={words.menu} className="flex cursor-pointer list-none items-center rounded-lg border border-navy/20 p-2">
+              <summary aria-label={words.menu} className="flex cursor-pointer list-none items-center rounded-lg border border-foreground/20 p-2">
                 <Menu aria-hidden className="h-5 w-5" />
               </summary>
-              <div className="absolute right-0 mt-2 flex max-h-[80vh] w-64 flex-col overflow-y-auto rounded-xl border border-navy/10 bg-white p-2 shadow-xl">
+              <div className="absolute right-0 mt-2 flex max-h-[80vh] w-64 flex-col overflow-y-auto rounded-xl border border-foreground/10 bg-card p-2 shadow-xl">
                 {nav.map((item) =>
                   menus[item.href]?.hub === false ? (
                     // A menu with no page (Resources): its links, under its name.
-                    <div key={item.href} className="mt-1 flex flex-col border-t border-navy/10 pt-1">
+                    <div key={item.href} className="mt-1 flex flex-col border-t border-foreground/10 pt-1">
                       <p className="px-3 pb-1 pt-2 text-xs font-bold uppercase tracking-widest text-slate-text">{item.label}</p>
                       {menus[item.href]?.items.map((link) => (
                         <Link key={link.href} href={href(link.href)} className="rounded-md px-3 py-2 text-sm font-semibold">
@@ -196,11 +196,11 @@ export function SiteHeader({
                   ),
                 )}
                 {loginUrl ? (
-                  <a href={loginUrl} className="mt-1 rounded-md border-t border-navy/10 px-3 py-2 text-sm font-semibold">
+                  <a href={loginUrl} className="mt-1 rounded-md border-t border-foreground/10 px-3 py-2 text-sm font-semibold">
                     {words.logIn}
                   </a>
                 ) : null}
-                <DemoLink demo={demo} className="mt-1 rounded-lg bg-navy px-3 py-2 text-center text-sm font-bold text-white" />
+                <DemoLink demo={demo} className="mt-1 rounded-lg bg-navy px-3 py-2 text-center text-sm font-bold text-white dark:ring-1 dark:ring-white/25" />
               </div>
             </details>
           </div>
