@@ -198,6 +198,15 @@ describe('billing CSV import through the API', { timeout: 30_000 }, () => {
     const imported = await call('POST', `/v1/deals/${own.dealId}/uploads/${keptId}/import`, bearer, { mapping: kept.body['suggestedMapping'] });
     expect(imported.status).toBe(200);
     expect((await call('POST', `/v1/deals/${own.dealId}/uploads/${keptId}/cancel`, bearer)).status).toBe(409);
+
+    // Only the imports still waiting for a person, counted across pages (T-213g2).
+    const waiting = await upload(own, bearer, csv, 'pactlab_standard', 'waiting.csv');
+    const waitingList = await call('GET', `/v1/deals/${own.dealId}/uploads?status=UPLOADED&limit=1`, bearer);
+    expect(waitingList.status).toBe(200);
+    expect(waitingList.body).toMatchObject({ total: 1, nextCursor: null, items: [{ id: waiting.body['id'], status: 'UPLOADED' }] });
+    expect((await call('GET', `/v1/deals/${own.dealId}/uploads`, bearer)).body['total']).toBe(3);
+    expect((await call('GET', `/v1/deals/${own.dealId}/uploads?status=WAITING`, bearer)).status).toBe(400);
+    expect((await call('GET', `/v1/deals/${own.dealId}/uploads?status=UPLOADED`, await token(outsider.subject, outsider))).status).toBe(404);
   });
 
   it('lists billing systems and says which have verified column templates', async () => {

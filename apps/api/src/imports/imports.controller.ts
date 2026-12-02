@@ -9,15 +9,15 @@ import {
   type ImportProgressView,
   mappingBodySchema,
   uploadParamsSchema,
-  pageQuerySchema,
   uploadQuerySchema,
+  uploadsQuerySchema,
   type BillingSystemView,
   type ImportMappingBody,
   type ImportPreviewView,
   type ImportTargetView,
   type Page,
-  type PageQuery,
   type UploadQuery,
+  type UploadsQuery,
 } from '@pactlab/contracts';
 import type { ImportLineageEntry, ImportTarget, TenantContext, WithdrawalResultView } from '@pactlab/domain';
 import { Tenant } from '../auth/tenant.decorator';
@@ -91,7 +91,7 @@ export class ImportsController {
     @Tenant() tenant: TenantContext,
     @RequestId() requestId: string,
     @Param(new ZodValidationPipe(dealParamsSchema)) params: { dealId: string },
-    @Query(new ZodValidationPipe(pageQuerySchema)) query: PageQuery,
+    @Query(new ZodValidationPipe(uploadsQuerySchema)) query: UploadsQuery,
   ): Promise<Page<UploadView>> {
     return this.imports.list(tenant, params.dealId, query, requestId);
   }

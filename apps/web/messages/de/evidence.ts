@@ -17,7 +17,7 @@ export const evidence: Localized<typeof source> = {
     apply: 'Anwenden',
   },
   empty: { title: 'Keine Nachweise', description: 'Keine Nachweise passen zu diesen Filtern. Starten Sie eine Synchronisierung über eine Verbindung, um Quelldatensätze zu übernehmen.' },
-  table: { sourceRecord: 'Quelldatensatz', type: 'Typ', source: 'Quelle', observed: 'Beobachtet', visibility: 'Sichtbarkeit', sharedShort: 'Geteilt' },
+  table: { sourceRecord: 'Quelldatensatz', type: 'Typ', source: 'Quelle', observed: 'Beobachtet', visibility: 'Sichtbarkeit', sharedShort: 'Geteilt', trust: 'Vertrauen' },
   lineage: {
     sourceRecordCrumb: 'Quelldatensatz {id}',
     sourceRecord: 'Quelldatensatz',

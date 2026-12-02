@@ -6,6 +6,7 @@ import {
   type SourceLocator,
   type SyncRunStatus,
 } from './types';
+import type { TrustLevel } from './trust';
 
 /** API view of one evidence item. Raw provider payloads are never included. */
 export interface EvidenceItemView {
@@ -20,6 +21,8 @@ export interface EvidenceItemView {
   readonly connectionId: string;
   readonly createdAt: string;
   readonly canonical: Readonly<Record<string, string | null>>;
+  /** Where the record came from on the trust ladder (T-200): the stored level, or the one its source gives. */
+  readonly trustLevel: Exclude<TrustLevel, 5>;
 }
 
 export interface EvidenceLineage {

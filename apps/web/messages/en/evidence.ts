@@ -14,7 +14,7 @@ export const evidence = {
     apply: 'Apply',
   },
   empty: { title: 'No evidence', description: 'No evidence matches these filters. Run a sync from a connection to ingest source records.' },
-  table: { sourceRecord: 'Source record', type: 'Type', source: 'Source', observed: 'Observed', visibility: 'Visibility', sharedShort: 'Shared' },
+  table: { sourceRecord: 'Source record', type: 'Type', source: 'Source', observed: 'Observed', visibility: 'Visibility', sharedShort: 'Shared', trust: 'Trust' },
   lineage: {
     sourceRecordCrumb: 'Source record {id}',
     sourceRecord: 'Source record',

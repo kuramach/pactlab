@@ -68,6 +68,19 @@ describe('source uploads persistence and RLS', () => {
     await expect(upload(b.context, 'BUYER_ONLY', a)).rejects.toThrow();
   });
 
+  it('pages only the imports in one status, the total counting the same and later pages reachable', async () => {
+    const c = await createSyntheticTenant(db.owner, 'Charlie');
+    const waitingOld = await upload(c.context, 'BUYER_ONLY', c);
+    const cancelled = await upload(c.context, 'BUYER_ONLY', c);
+    const waitingNew = await upload(c.context, 'SHARED', c);
+    expect(await inTenant(c.context, (tx) => sourceUploads.markCancelled(tx, cancelled.id))).toBe(true);
+    const first = await inTenant(c.context, (tx) => sourceUploads.page(tx, c.dealId, { limit: 1, status: 'UPLOADED' }));
+    expect(first).toMatchObject({ total: 2, items: [{ id: waitingNew.id }] });
+    const second = await inTenant(c.context, (tx) => sourceUploads.page(tx, c.dealId, { limit: 1, status: 'UPLOADED', cursor: first.nextCursor ?? undefined }));
+    expect(second).toMatchObject({ total: 2, items: [{ id: waitingOld.id }], nextCursor: null });
+    expect((await inTenant(c.context, (tx) => sourceUploads.page(tx, c.dealId, { limit: 100 }))).total).toBe(3);
+  });
+
   it('records an import with its connection and sync run, reusing one connection per system and visibility', async () => {
     const created = await upload(a.context, 'BUYER_ONLY');
     await inTenant(a.context, async (tx) => {

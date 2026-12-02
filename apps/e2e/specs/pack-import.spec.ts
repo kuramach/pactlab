@@ -25,6 +25,32 @@ test('a fintech loan tape maps to loan fields, not billing ones', { tag: '@regre
   await expect(page.getByRole('status')).toContainText('Industry checks ran on them');
 });
 
+// Review holds the imports waiting for a person; Browse shows each record's trust (T-213g2).
+test('an import waits on Review until confirmed; its records show their trust on Browse', { tag: '@regression' }, async ({ page }) => {
+  const dealId = await startPact(page, 'Fintech');
+  await page.getByRole('link', { name: 'Upload loan tape' }).click();
+  await page.locator('input[type="file"]').setInputFiles(demoFile('fintech', 'USD', 'loan-tape.csv'));
+  await page.getByRole('button', { name: 'Upload and map columns' }).click();
+  await expect(page.getByText('2. Map columns to the loan tape')).toBeVisible();
+
+  await page.goto(`/deals/${dealId}/documents`);
+  const waiting = page.getByRole('region', { name: 'Imports waiting for you' });
+  await expect(waiting.getByText('Not imported yet')).toBeVisible();
+  await waiting.getByRole('link', { name: 'loan-tape.csv' }).click();
+  await expect(page.getByText('2. Map columns to the loan tape')).toBeVisible();
+  await page.getByRole('button', { name: 'Check every row' }).click();
+  await page.getByRole('button', { name: 'Import 120 rows' }).click();
+  await expect(page.getByRole('status')).toContainText('Loan tape imported: 120 new records');
+
+  await page.goto(`/deals/${dealId}/documents`);
+  await expect(page.getByRole('heading', { name: 'Documents' }).first()).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Imports waiting for you' })).toHaveCount(0);
+
+  await page.goto(`/deals/${dealId}/evidence`);
+  await expect(page.getByRole('columnheader', { name: 'Trust' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Level 2 · Uploaded' }).first()).toBeVisible();
+});
+
 test('importing an extract runs the fintech checks: a cited draft, drafted once', { tag: '@smoke' }, async ({ page }) => {
   const dealId = await startPact(page, 'Fintech');
   await importPackExtract(page, dealId, 'AML alerts', demoFile('fintech', 'USD', 'aml-alerts.csv'), 80);

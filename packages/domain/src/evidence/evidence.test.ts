@@ -129,6 +129,7 @@ describe('lineageTrail', () => {
         connectionId: 'k1',
         createdAt: '2026-10-01T00:00:00.000Z',
         canonical: {},
+        trustLevel: 2,
       },
       citations: [
         {

@@ -5,6 +5,7 @@ import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../../
 import type { I18n } from '../../../../../lib/i18n';
 import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet, dealsApi } from '../../_lib/api';
+import { ImportList } from '../../_lib/import-list';
 import { RinseProvenance } from './rinse-provenance';
 import { Slots } from '../../_lib/slots';
 import { OutcomeBanner } from '../../_lib/outcome';
@@ -67,6 +68,7 @@ export default async function DocumentsPage({
   const library = libraryQuery(search);
   const docsAt = readPage(search, 'docs');
   const queueAt = readPage(search, 'queue');
+  const waitingAt = readPage(search, 'imp');
   const decidedTab = search['queue'] === 'decided';
   if (!view.dealId) {
     return (
@@ -82,7 +84,7 @@ export default async function DocumentsPage({
   const outcomeParam = (await searchParams)['outcome'];
   const outcome = typeof outcomeParam === 'string' ? outcomeParam : undefined;
   const drafted = outcome?.match(/^ok-drafted-(\d+)$/)?.[1];
-  const [documents, findings, page, viewer, ai, intake, requests, pact] = await Promise.all([
+  const [documents, findings, page, viewer, ai, intake, requests, pact, waiting] = await Promise.all([
     apiGet<Page<DocumentListItem & { findings: number; pending: number }>>(`${deal(dealId)}/documents?${[library.api, pageApiQuery(docsAt)].filter(Boolean).join('&')}`),
     apiGet<Page<DocumentFindingItem & { documentName: string }>>(`${deal(dealId)}/document-findings?decided=${decidedTab}${docsQuery(pageApiQuery(queueAt))}`),
     view.documentId
@@ -95,6 +97,8 @@ export default async function DocumentsPage({
     apiGet<IntakeView>(`${deal(dealId)}/intake`),
     apiGet<{ items: DocumentRequestView[] }>(`${deal(dealId)}/document-requests`),
     dealsApi.get(dealId),
+    // Imports uploaded and not yet mapped or confirmed (T-213g2): the same rows as Collect's list, paged by the API.
+    dealsApi.uploads(dealId, waitingAt.cursor, 'UPLOADED'),
   ]);
   // The open document, wherever it sits in the library's pages.
   const [opened, provenance] = await Promise.all([
@@ -218,6 +222,21 @@ export default async function DocumentsPage({
       ) : null}
 
       {intake.kind === 'ok' ? <IntakePanel copy={c.intake} dealId={dealId} intake={intake.data} writer={writer} aiOn={aiOn} hasSeller={hasSeller} part="review" /> : null}
+
+      {waiting.kind !== 'ok' ? (
+        <ApiState result={waiting} />
+      ) : waiting.data.total > 0 ? (
+        <section aria-labelledby="waiting-imports" className="flex flex-col gap-2">
+          <h3 id="waiting-imports" className="text-base font-semibold">
+            {p.waitingImportsTitle}
+          </h3>
+          <p className="text-sm text-muted-foreground">{p.waitingImportsDescription}</p>
+          <div className="rounded-md border border-border">
+            <ImportList uploads={waiting.data.items} dealId={dealId} t={t} />
+            <Pager label={p.waitingImportsPages} base={`/deals/${dealId}/documents`} links={pagerLinks({ ...waiting.data, itemCount: waiting.data.items.length }, waitingAt, keepParams(search), 'imp')} />
+          </div>
+        </section>
+      ) : null}
 
       {documents.kind !== 'ok' ? (
         <ApiState result={documents} />

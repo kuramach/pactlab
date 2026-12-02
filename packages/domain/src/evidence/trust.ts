@@ -61,6 +61,11 @@ export function trustLevelOf(source: TrustSource): Exclude<TrustLevel, 5> {
   }
 }
 
+/** The level stored on a record when it has a valid one (1–4); otherwise the level its source gives. */
+export function storedTrustLevel(stored: number | null, source: TrustSource): Exclude<TrustLevel, 5> {
+  return stored !== null && Number.isInteger(stored) && stored >= 1 && stored <= 4 ? (stored as Exclude<TrustLevel, 5>) : trustLevelOf(source);
+}
+
 /** A figure takes its weakest source; with no source it has no level. */
 export function figureTrustLevel(levels: Iterable<TrustLevel>): TrustLevel | null {
   let lowest: TrustLevel | null = null;

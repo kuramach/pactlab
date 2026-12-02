@@ -295,7 +295,11 @@ export const dealsApi = {
     ),
   startPact: (command: StartPactCommand) => apiPost<DealSummary>('/v1/pacts', command),
   billingSystems: () => apiGet<{ items: BillingSystemView[] }>('/v1/billing-import/systems'),
-  uploads: (dealId: string, cursor?: string) => apiGet<Page<UploadRecordView>>(`/v1/deals/${encodeURIComponent(dealId)}/uploads${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`),
+  /** A page of the pact's imports; `UPLOADED` keeps those still waiting for a person (T-213g2). */
+  uploads: (dealId: string, cursor?: string, status?: 'UPLOADED') => {
+    const query = new URLSearchParams({ ...(cursor ? { cursor } : {}), ...(status ? { status } : {}) }).toString();
+    return apiGet<Page<UploadRecordView>>(`/v1/deals/${encodeURIComponent(dealId)}/uploads${query ? `?${query}` : ''}`);
+  },
   upload: (dealId: string, uploadId: string) =>
     apiGet<UploadDetailRecord>(`/v1/deals/${encodeURIComponent(dealId)}/uploads/${encodeURIComponent(uploadId)}`),
   /** Withdraw an import with a reason (T-154): its data stops counting; what used it is flagged. */
