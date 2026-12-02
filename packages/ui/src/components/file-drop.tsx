@@ -106,7 +106,7 @@ export function FileDrop({
       className={cn(
         'flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed text-center text-sm transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2',
         compact ? 'px-4 py-4' : 'px-6 py-8',
-        over ? 'border-indigo-ink bg-indigo/10' : chosen.length > 0 ? 'border-emerald-400 bg-emerald-50' : 'border-navy/20 bg-mist hover:border-indigo-ink',
+        over ? 'border-indigo-ink bg-indigo/10' : chosen.length > 0 ? 'border-emerald-400 bg-emerald-50' : 'border-foreground/20 bg-mist hover:border-indigo-ink',
         className,
       )}
     >
@@ -124,12 +124,12 @@ export function FileDrop({
       />
       {chosen.length === 1 ? (
         <>
-          <span className="font-semibold text-navy">{chosen[0]?.name}</span>
+          <span className="font-semibold text-foreground">{chosen[0]?.name}</span>
           <span className="text-xs text-slate-text">{size(total)} · {copy.replace}</span>
         </>
       ) : chosen.length > 1 ? (
         <>
-          <span className="font-semibold text-navy">{copy.many.replace('{count}', String(chosen.length))}</span>
+          <span className="font-semibold text-foreground">{copy.many.replace('{count}', String(chosen.length))}</span>
           <span className="text-xs text-slate-text">{size(total)} · {copy.replace}</span>
         </>
       ) : (
@@ -141,7 +141,7 @@ export function FileDrop({
       {formats?.length || hint ? (
         <span className="flex flex-wrap items-center justify-center gap-1.5 text-xs text-muted-foreground">
           {formats?.map((format) => (
-            <span key={format} className="rounded-full border border-navy/15 px-2 py-0.5 font-semibold">
+            <span key={format} className="rounded-full border border-foreground/15 px-2 py-0.5 font-semibold">
               {format}
             </span>
           ))}

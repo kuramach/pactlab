@@ -40,7 +40,7 @@ export function StepPanel({
             {icon}
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <p className="font-semibold text-navy">
+            <p className="font-semibold text-foreground">
               {eyebrow ? <span className="mr-2 text-xs font-bold uppercase tracking-wide text-indigo-ink">{eyebrow}</span> : null}
               {title}
             </p>

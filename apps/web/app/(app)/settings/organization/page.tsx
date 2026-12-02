@@ -43,7 +43,7 @@ async function DealStyleCard() {
                 <PersonaCard
                   option={option}
                   selected={option.persona === effective}
-                  control={<input type="radio" name="persona" value={option.persona} defaultChecked={option.persona === (defaultPersona ?? effective)} className="mt-1 h-4 w-4 accent-navy" aria-label={option.label} />}
+                  control={<input type="radio" name="persona" value={option.persona} defaultChecked={option.persona === (defaultPersona ?? effective)} className="mt-1 h-4 w-4 accent-foreground" aria-label={option.label} />}
                 />
               </label>
             ))}

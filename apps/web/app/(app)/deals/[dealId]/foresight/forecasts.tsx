@@ -179,7 +179,7 @@ function AddMetric({ dealId, t }: { dealId: string; t: I18n }) {
           <legend className="mb-1 font-medium">{c.howMoves}</legend>
           {EFFECT_KEYS.map((effect, index) => (
             <label key={effect} className="flex items-center gap-2">
-              <input type="radio" name="effect" value={effect} defaultChecked={index === 0} className="h-4 w-4 accent-navy" />
+              <input type="radio" name="effect" value={effect} defaultChecked={index === 0} className="h-4 w-4 accent-foreground" />
               {c.effects[effect]}
             </label>
           ))}

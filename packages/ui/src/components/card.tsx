@@ -16,7 +16,7 @@ export function Card({ className, section, accent, style, ...props }: CardProps)
   return (
     <div
       className={cn(
-        'rounded-2xl border border-navy/10 bg-card text-card-foreground shadow-sm shadow-navy/5',
+        'rounded-2xl border border-foreground/10 bg-card text-card-foreground shadow-sm shadow-navy/5',
         key && 'border-l-4 border-l-[var(--section-accent)] [&>[data-card-header]]:rounded-tr-2xl [&>[data-card-header]]:bg-[color-mix(in_srgb,var(--section-accent)_9%,var(--color-card))]',
         className,
       )}

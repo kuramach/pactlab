@@ -9,7 +9,7 @@ export const buttonVariants = cva(
       variant: {
         default: 'bg-indigo text-navy hover:bg-navy hover:text-white',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
-        outline: 'border border-navy/20 bg-background text-navy hover:border-navy',
+        outline: 'border border-foreground/20 bg-background text-foreground hover:border-foreground',
         ghost: 'hover:bg-muted',
         destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
         /** A quiet action that reads as a link (remove, retry, close): same font, no box. */

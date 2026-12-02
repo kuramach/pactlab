@@ -1,6 +1,6 @@
 import type { ClaimView } from '@pactlab/contracts';
 import { PRICED_RISK_TYPES, type Finding, type FindingReview, type SourceWithdrawnFlag } from '@pactlab/domain';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@pactlab/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Fade } from '@pactlab/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { directionText, directionVariant, formatPricedRisk, statusVariant } from '../../../../findings/_lib/view';
@@ -73,7 +73,9 @@ export default async function FindingPage({
       <OutcomeBanner outcome={outcome} messages={outcomes} t={t} />
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={statusVariant(finding.status)}>{words.statuses[finding.status]}</Badge>
+          <Fade as="span" key={finding.status}>
+            <Badge variant={statusVariant(finding.status)}>{words.statuses[finding.status]}</Badge>
+          </Fade>
           <Badge>{words.domains[finding.domain]}</Badge>
           <Badge variant={finding.severity === 'CRITICAL' || finding.severity === 'HIGH' ? 'danger' : 'neutral'}>
             {t.fill(page.severity, { severity: words.severities[finding.severity] })}

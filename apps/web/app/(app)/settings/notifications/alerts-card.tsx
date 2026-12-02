@@ -42,7 +42,7 @@ export function AlertsCard({ t, config, on, linked, devices, outcome }: { t: I18
               <legend className="mb-1 font-medium">{words.channelsLegend}</legend>
               {offered.map((channel) => (
                 <label key={channel} className="flex items-center gap-2">
-                  <input type="checkbox" name="channel" value={channel} defaultChecked={on.includes(channel)} className="h-4 w-4 accent-navy" />
+                  <input type="checkbox" name="channel" value={channel} defaultChecked={on.includes(channel)} className="h-4 w-4 accent-foreground" />
                   <span>{words.channels[channel]}</span>
                   {linked.has(channel) ? null : <span className="text-muted-foreground">({words.notLinked})</span>}
                 </label>

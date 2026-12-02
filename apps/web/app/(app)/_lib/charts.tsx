@@ -1,9 +1,10 @@
 'use client';
 
 import type { ECharts } from 'echarts';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { labelRows } from './label-rows';
 import { formatAmount, formatNumber } from '@pactlab/domain';
+import { ChartSummary, chartEarnsSpace } from '@pactlab/ui';
 
 /**
  * Brand charts on ECharts (the project's settled visual library), rendered
@@ -39,8 +40,79 @@ const toNumber = (value: string | number | null) => (value === null ? null : typ
 
 type Option = Record<string, unknown>;
 
+/**
+ * Dark mode (T-213h): whether the page is drawn dark, by the person's choice (`data-theme` on <html>) or, with none,
+ * by the device. Charts redraw when it changes.
+ */
+function readDark(): boolean {
+  const chosen = document.documentElement.dataset['theme'];
+  if (chosen === 'dark') return true;
+  if (chosen === 'light') return false;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+function subscribeDark(onChange: () => void): () => void {
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  media.addEventListener('change', onChange);
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  return () => {
+    media.removeEventListener('change', onChange);
+    observer.disconnect();
+  };
+}
+
+function useDark(): boolean {
+  return useSyncExternalStore(subscribeDark, readDark, () => false);
+}
+
+/**
+ * The charts' light colours and their dark counterparts (the tokens of styles.css): ink, hairlines, white borders and
+ * pale fills. Series colours (indigo, teal, amber, rose, slate) read on both and stay.
+ */
+const DARK_COLORS: Record<string, string> = {
+  '#081127': '#c7cce0',
+  '#4b5568': '#a5adc7',
+  '#e3e8f2': '#1f2a4d',
+  '#eef1f6': '#16204a',
+  '#eef1ff': '#1f2a4d',
+  '#fff': '#0e1733',
+  '#ffffff': '#0e1733',
+  '#2b3245': '#d7dbea',
+  '#c3c9da': '#3a4566',
+  '#b8c0d6': '#56618a',
+  '#92400e': '#fcd34d',
+  '#fde2e4': '#4c1d24',
+  '#cbd5e1': '#3a4566',
+};
+
+/** The option with every light colour swapped for its dark one, including a colour with an alpha suffix. */
+export function darkOption<T>(value: T): T {
+  if (typeof value === 'string') {
+    const lower = value.toLowerCase();
+    const exact = DARK_COLORS[lower];
+    if (exact) return exact as T;
+    const base = DARK_COLORS[lower.slice(0, 7)];
+    if (base && /^#[0-9a-f]{8}$/.test(lower)) return `${base}${lower.slice(7)}` as T;
+    return value;
+  }
+  if (Array.isArray(value)) return value.map((entry) => darkOption(entry)) as T;
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, darkOption(entry)])) as T;
+  }
+  return value;
+}
+
+/** Defaults for a chart drawn dark: the tooltip, legend and titles on the dark card. */
+const DARK_BASE = {
+  backgroundColor: 'transparent',
+  tooltip: { backgroundColor: '#121c3d', borderColor: '#1f2a4d', textStyle: { color: '#f2f4fb' } },
+  legend: { textStyle: { color: '#a5adc7' } },
+};
+
 function useChart(build: () => Option, deps: readonly unknown[], bind?: (chart: ECharts) => void) {
   const ref = useRef<HTMLDivElement>(null);
+  const dark = useDark();
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
@@ -49,12 +121,14 @@ function useChart(build: () => Option, deps: readonly unknown[], bind?: (chart: 
     void import('echarts').then((echarts) => {
       if (disposed) return;
       const chart = echarts.init(element, undefined, { renderer: 'svg' });
-      chart.setOption({
+      const option: Option = {
         color: SERIES,
         textStyle: { fontFamily: 'var(--font-manrope), ui-sans-serif, system-ui', color: '#4b5568' },
         animationDuration: 600,
         ...build(),
-      });
+      };
+      chart.setOption(dark ? { ...darkOption(option), backgroundColor: DARK_BASE.backgroundColor } : option);
+      if (dark) chart.setOption({ ...(option['tooltip'] ? { tooltip: DARK_BASE.tooltip } : {}), ...(option['legend'] ? { legend: DARK_BASE.legend } : {}) });
       bind?.(chart);
       const observer = new ResizeObserver(() => chart.resize());
       observer.observe(element);
@@ -67,8 +141,33 @@ function useChart(build: () => Option, deps: readonly unknown[], bind?: (chart: 
       disposed = true;
       dispose();
     };
-  }, deps);
+  }, [...deps, dark]);
   return ref;
+}
+
+/** A chart's figures as text, when there are too few to draw (fewer than three values). */
+function summaryValue(value: string | number | null, format: ValueFormat, currency: string): string {
+  if (value === null) return '–';
+  const text = String(value);
+  return format === 'money'
+    ? formatAmount(text, currency)
+    : format === 'percent'
+      ? `${(Number(text) * 100).toFixed(1)}%`
+      : formatNumber(Number(text), { maximumFractionDigits: 1 });
+}
+
+function categorySummary(
+  categories: readonly string[],
+  series: readonly { name: string; values: readonly (string | number | null)[] }[],
+  format: ValueFormat,
+  currency: string,
+): { name: string; value: string }[] {
+  return categories.flatMap((category, index) =>
+    series.map((entry) => ({
+      name: series.length > 1 ? [category, entry.name].join(' · ') : category,
+      value: summaryValue(entry.values[index] ?? null, format, currency),
+    })),
+  );
 }
 
 function Frame({ label, height, chartRef }: { label: string; height: number; chartRef: React.RefObject<HTMLDivElement | null> }) {
@@ -165,6 +264,21 @@ export function BarChart({
       })),
     };
   }, [JSON.stringify({ categories, series, format, currency, horizontal, links })], drillTo(links, horizontal));
+  // A bar of nothing is not a value: four statuses with one non-zero read better as a line.
+  const drawnBars = categories.filter((_, index) =>
+    series.some((entry) => {
+      const value = toNumber(entry.values[index] ?? null);
+      return value !== null && value !== 0;
+    }),
+  );
+  if (!chartEarnsSpace(drawnBars.length)) {
+    return (
+      <>
+        <ChartSummary label={label} items={categorySummary(categories, series, format, currency)} />
+        <DrillLinks label={label} categories={categories} links={links} />
+      </>
+    );
+  }
   return (
     <>
       <Frame label={label} height={height} chartRef={ref} />
@@ -231,6 +345,10 @@ export function DonutChart({
       ],
     };
   }, [JSON.stringify({ slices, centerLabel })]);
+  const drawn = slices.filter((slice) => slice.value > 0);
+  if (!chartEarnsSpace(drawn.length)) {
+    return <ChartSummary label={label} items={(drawn.length > 0 ? drawn : slices).map((slice) => ({ name: slice.name, value: formatNumber(slice.value) }))} />;
+  }
   return <Frame label={label} height={height} chartRef={ref} />;
 }
 
@@ -276,6 +394,14 @@ export function LineChart({
       }),
     };
   }, [JSON.stringify({ categories, series, format, currency, links })], drillTo(links));
+  if (!chartEarnsSpace(categories.length)) {
+    return (
+      <>
+        <ChartSummary label={label} items={categorySummary(categories, series, format, currency)} />
+        <DrillLinks label={label} categories={categories} links={links} />
+      </>
+    );
+  }
   return (
     <>
       <Frame label={label} height={height} chartRef={ref} />

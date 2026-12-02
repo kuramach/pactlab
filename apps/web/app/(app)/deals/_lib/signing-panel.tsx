@@ -29,7 +29,7 @@ export async function SigningPanel({ dealId, subject }: { dealId: string; subjec
   if (envelopes.length === 0) return null;
   return (
     <section aria-label={c.title} className="flex flex-col gap-3">
-      <h3 className="text-sm font-bold text-navy">{c.title}</h3>
+      <h3 className="text-sm font-bold text-foreground">{c.title}</h3>
       <ul className="flex flex-col gap-3">
         {envelopes.map((envelope) => (
           <li key={envelope.id} className="flex flex-col gap-2 rounded-lg border border-border p-3 text-sm">

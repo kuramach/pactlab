@@ -158,7 +158,7 @@ export function LongRunFigures({ figures, t = EN }: { figures: NonNullable<PackH
       <h4 className="text-sm font-semibold">{t.m.dealsHub.property.fullHistory}</h4>
       <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {figures.map((figure) => (
-          <div key={figure.key} className="flex flex-col gap-1 rounded-xl border border-navy/10 p-3">
+          <div key={figure.key} className="flex flex-col gap-1 rounded-xl border border-foreground/10 p-3">
             <dt className="text-xs font-bold uppercase tracking-wide text-slate-text">{figure.label}</dt>
             <dd className="text-lg font-extrabold tracking-tight" data-numeric>
               {figure.value === null ? '—' : formatRatio(figure.value)}
@@ -235,7 +235,7 @@ export function PropertyMetricsCard({
             const needs = metric.value === null ? (metric.needs ?? []).filter((need) => need !== MARKET_RENTS_NEED) : [];
             const asked = needs.length > 0 && needs.every((id) => requested.has(id));
             return (
-              <div key={metric.key} className={`flex flex-col gap-1 rounded-xl border p-4 ${metric.value === null ? 'border-dashed border-amber/40 bg-amber/5' : 'border-navy/10'}`}>
+              <div key={metric.key} className={`flex flex-col gap-1 rounded-xl border p-4 ${metric.value === null ? 'border-dashed border-amber/40 bg-amber/5' : 'border-foreground/10'}`}>
                 <dt className="text-xs font-bold uppercase tracking-wide text-slate-text">{metric.label}</dt>
                 <dd className="text-2xl font-extrabold tracking-tight" data-numeric>
                   {shown(metric, report.currency)}

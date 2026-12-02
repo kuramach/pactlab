@@ -1,4 +1,4 @@
-import { PACTLAB_TAGLINE } from '@pactlab/ui';
+import { APPEARANCE_COOKIE, PACTLAB_TAGLINE, themeAttribute } from '@pactlab/ui';
 import type { Metadata } from 'next';
 import { Inter, Manrope, Source_Serif_4 } from 'next/font/google';
 import type { ReactNode } from 'react';
@@ -30,8 +30,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // The reader's language (T-172), so assistive technology reads German text as German.
   const [{ lang }, store] = await Promise.all([getI18n(), cookies()]);
   return (
-    <html lang={lang} className={`${manrope.variable} ${inter.variable} ${sourceSerif.variable}`}>
-      <body className="font-sans antialiased">
+    // Light or dark (T-213h): the person's choice on this device; with none, the stylesheet follows the device.
+    <html lang={lang} data-theme={themeAttribute(store.get(APPEARANCE_COOKIE)?.value)} className={`${manrope.variable} ${inter.variable} ${sourceSerif.variable}`}>
+      <body className="bg-background font-sans text-foreground antialiased">
         <TimeZoneCookie current={store.get(APP_TIME_ZONE_COOKIE)?.value ?? null} />
         {children}
       </body>

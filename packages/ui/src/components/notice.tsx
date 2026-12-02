@@ -5,7 +5,7 @@ import { TYPE_SCALE } from './type-scale';
 export type NoticeTone = 'info' | 'warning' | 'success' | 'error';
 
 const TONES: Record<NoticeTone, { box: string; icon: string }> = {
-  info: { box: 'border-indigo/30 bg-mist text-navy', icon: 'text-indigo-ink' },
+  info: { box: 'border-indigo/30 bg-mist text-foreground', icon: 'text-indigo-ink' },
   warning: { box: 'border-amber-300 bg-amber-50 text-amber-950', icon: 'text-amber-700' },
   success: { box: 'border-emerald-200 bg-emerald-50 text-emerald-950', icon: 'text-emerald-700' },
   error: { box: 'border-red-200 bg-red-50 text-red-950', icon: 'text-destructive' },

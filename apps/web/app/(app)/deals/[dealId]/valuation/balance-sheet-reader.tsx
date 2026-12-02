@@ -57,7 +57,7 @@ export function BalanceSheetReader({ dealId, documents, currency, copy = valuati
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-navy/15 p-4 text-sm">
+    <div className="flex flex-col gap-3 rounded-2xl border border-foreground/15 p-4 text-sm">
       <p className="font-bold">{copy.title}</p>
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1">

@@ -118,7 +118,7 @@ export default async function NotificationSettingsPage({ searchParams }: { searc
               </label>
             </fieldset>
             <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="actNowThroughQuiet" defaultChecked={person.actNowThroughQuiet} className="h-4 w-4 accent-navy" />
+              <input type="checkbox" name="actNowThroughQuiet" defaultChecked={person.actNowThroughQuiet} className="h-4 w-4 accent-foreground" />
               {c.throughQuiet}
             </label>
             <div>

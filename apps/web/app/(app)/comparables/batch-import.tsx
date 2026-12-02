@@ -114,7 +114,7 @@ export function BatchImport({ copy, lang, fileDrop }: { copy: Copy; lang: string
               </thead>
               <tbody>
                 {preview.rows.map((row) => (
-                  <tr key={row.line} className="border-t border-navy/5 align-top">
+                  <tr key={row.line} className="border-t border-foreground/5 align-top">
                     <td className="px-3 py-2 font-mono text-xs">{row.line}</td>
                     <td className="px-3 py-2">
                       <Badge variant={STATUS[row.status].variant}>{copy.status[STATUS[row.status].key]}</Badge>

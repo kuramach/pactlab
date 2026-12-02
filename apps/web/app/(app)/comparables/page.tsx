@@ -163,7 +163,7 @@ export default async function ComparablesPage({ searchParams }: { searchParams: 
                   <tbody>
                     {result.data.items
                       .map((item) => (
-                        <tr key={item.id} className="border-t border-navy/5 align-top">
+                        <tr key={item.id} className="border-t border-foreground/5 align-top">
                           <td className="py-2">
                             <div className="font-semibold">{item.name}</div>
                             <div className="text-xs text-muted-foreground">

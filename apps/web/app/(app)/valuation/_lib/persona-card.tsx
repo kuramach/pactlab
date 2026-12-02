@@ -17,9 +17,9 @@ export function PersonaIcon({ icon, className = 'h-5 w-5' }: { icon: PersonaOpti
  */
 export function PersonaCard({ option, selected, control, footer }: { option: PersonaOption; selected: boolean; control?: ReactNode; footer?: ReactNode }) {
   return (
-    <div className={`flex h-full flex-col gap-2 rounded-xl border p-4 text-sm transition-colors ${selected ? 'border-indigo-ink bg-indigo/10' : 'border-border hover:border-navy/40'}`}>
+    <div className={`flex h-full flex-col gap-2 rounded-xl border p-4 text-sm transition-colors ${selected ? 'border-indigo-ink bg-indigo/10' : 'border-border hover:border-foreground/40'}`}>
       <div className="flex items-start justify-between gap-2">
-        <span className={`inline-flex h-11 w-11 items-center justify-center rounded-full ${selected ? 'bg-navy text-indigo' : 'bg-muted text-navy'}`}>
+        <span className={`inline-flex h-11 w-11 items-center justify-center rounded-full ${selected ? 'bg-navy text-indigo' : 'bg-muted text-foreground'}`}>
           <PersonaIcon icon={option.icon} className="h-6 w-6" />
         </span>
         {control}

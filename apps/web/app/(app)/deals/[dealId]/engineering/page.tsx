@@ -261,7 +261,7 @@ export default async function EngineeringPage({
                     </Link>
                   ) : null}
                   {view.keyPersonFindings.length > 0 ? (
-                    <div className="flex flex-wrap gap-2 border-t border-navy/5 pt-3">
+                    <div className="flex flex-wrap gap-2 border-t border-foreground/5 pt-3">
                       {view.keyPersonFindings.map((finding) => (
                         <Link key={finding.id} href={`/deals/${dealId}/findings/${finding.id}`}>
                           <Badge variant="evidence">{finding.title}</Badge>
@@ -278,7 +278,7 @@ export default async function EngineeringPage({
                   <Badge variant={view.people.enabled ? 'reviewed' : 'neutral'}>{view.people.enabled ? c.people.shown : c.people.hidden}</Badge>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-4">
-                  <nav aria-label={c.people.viewAria} className="inline-flex w-fit rounded-lg border border-navy/10 bg-mist p-1 text-sm font-semibold">
+                  <nav aria-label={c.people.viewAria} className="inline-flex w-fit rounded-lg border border-foreground/10 bg-mist p-1 text-sm font-semibold">
                     {(
                       [
                         ['map', c.people.map],
@@ -289,7 +289,7 @@ export default async function EngineeringPage({
                         key={key}
                         href={`/deals/${dealId}/engineering?people=${key}#people`}
                         aria-current={peopleView === key ? 'page' : undefined}
-                        className={peopleView === key ? 'rounded-md bg-white px-3 py-1.5 text-navy shadow-sm' : 'rounded-md px-3 py-1.5 text-slate-text hover:text-navy'}
+                        className={peopleView === key ? 'rounded-md bg-card px-3 py-1.5 text-foreground shadow-sm' : 'rounded-md px-3 py-1.5 text-slate-text hover:text-foreground'}
                       >
                         {title}
                       </Link>
@@ -316,7 +316,7 @@ export default async function EngineeringPage({
                       <PeopleNetwork points={view.points} areas={view.areas} dealId={dealId} copy={c.network} />
                     </>
                   )}
-                  <details id="details" open={filtering} className="group scroll-mt-6 rounded-2xl border border-navy/10">
+                  <details id="details" open={filtering} className="group scroll-mt-6 rounded-2xl border border-foreground/10">
                     <summary className="cursor-pointer select-none px-4 py-3 text-sm font-bold">{c.people.details}</summary>
                     <div className="flex flex-col gap-3 px-4 pb-4">
                       <form method="get" action={`/deals/${dealId}/engineering#details`} className="flex flex-wrap items-end gap-2 text-sm">
@@ -370,7 +370,7 @@ export default async function EngineeringPage({
                               </thead>
                               <tbody>
                                 {people.data.items.map((profile) => (
-                                  <tr key={profile.contributorKey} className="border-t border-navy/5 align-top">
+                                  <tr key={profile.contributorKey} className="border-t border-foreground/5 align-top">
                                     <td className="py-2">
                                       <Link href={`/deals/${dealId}/engineering/contributors/${profile.contributorKey}`} className="font-semibold text-indigo-ink hover:underline">
                                         {displayName(profile)}
@@ -420,7 +420,7 @@ export default async function EngineeringPage({
                     </div>
                   </details>
 
-                  <div className="flex flex-col gap-2 rounded-2xl border border-navy/10 p-4 text-sm">
+                  <div className="flex flex-col gap-2 rounded-2xl border border-foreground/10 p-4 text-sm">
                     <span className="font-bold">{c.people.names}</span>
                     {view.people.decidedAt ? (
                       <p className="text-slate-text">

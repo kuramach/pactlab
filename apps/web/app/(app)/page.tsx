@@ -212,7 +212,7 @@ export default async function HomePage() {
                         </div>
                         <Badge>{STAGE_LABELS[deal.stage] ?? deal.stage}</Badge>
                       </div>
-                      <div className="mt-auto flex items-end justify-between gap-2 border-t border-navy/10 pt-3">
+                      <div className="mt-auto flex items-end justify-between gap-2 border-t border-foreground/10 pt-3">
                         <span className="text-xs font-semibold text-slate-text">
                           {DEAL_TYPE_LABELS[deal.transactionType] ?? deal.transactionType}
                         </span>
@@ -336,7 +336,7 @@ export default async function HomePage() {
           <ol className="flex flex-wrap items-center gap-2 text-sm">
             {Object.values(c.loop).map((step, index, steps) => (
               <li key={step} className="flex items-center gap-2">
-                <span className="rounded-full border border-indigo/30 bg-white px-3 py-1.5 font-semibold text-navy shadow-sm">
+                <span className="rounded-full border border-indigo/30 bg-card px-3 py-1.5 font-semibold text-foreground shadow-sm">
                   <Glossed text={step} />
                 </span>
                 {index < steps.length - 1 ? (

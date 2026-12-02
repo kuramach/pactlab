@@ -246,7 +246,7 @@ export function SextantExplanation({
                   .map((adjustment) => {
                     const line = priced.find((entry) => entry.findingId === adjustment.findingId);
                     return (
-                      <li key={adjustment.findingId} className="rounded-xl border border-navy/10 p-3">
+                      <li key={adjustment.findingId} className="rounded-xl border border-foreground/10 p-3">
                         <Link href={`/deals/${dealId}/findings/${adjustment.findingId}`} className="font-semibold text-indigo-ink hover:underline">
                           {titles.get(adjustment.findingId) ?? c.acceptedFinding}
                         </Link>

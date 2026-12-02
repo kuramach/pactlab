@@ -206,7 +206,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
                 </label>
               </div>
               <label className="flex items-start gap-2 text-sm">
-                <input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4 accent-navy" />
+                <input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4 accent-foreground" />
                 <span>{me.whatsappConsentText}</span>
               </label>
               <div>

@@ -152,7 +152,7 @@ export function ReviewQueue({
             {finding.status === 'DRAFT' ? copy.awaiting : null}
           </p>
           {finding.status !== 'DRAFT' ? (
-            <p className="rounded-lg border border-navy/10 bg-mist px-3 py-2 text-xs">
+            <p className="rounded-lg border border-foreground/10 bg-mist px-3 py-2 text-xs">
               <span className="font-semibold">
                 {fill(copy.decidedBy, { status: finding.status === 'ACCEPTED' ? copy.accepted : copy.rejected, name: finding.reviewer?.displayName ?? reviewerName })}
                 {finding.decidedAt ? fill(copy.on, { date: readerDate(finding.decidedAt, clock) }) : ''}

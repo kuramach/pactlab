@@ -23,7 +23,7 @@ export function TeamButton({ dealId, members }: { dealId: string; members: reado
           <span
             key={member.userId}
             title={`${member.displayName} · ${member.role.toLowerCase().replaceAll('_', ' ')}`}
-            className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-navy text-xs font-bold ${member.role === 'TARGET_CONTRIBUTOR' ? 'bg-amber-200 text-navy' : 'bg-indigo text-navy'}`}
+            className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-navy text-xs font-bold ${member.role === 'TARGET_CONTRIBUTOR' ? 'bg-amber-200 text-foreground' : 'bg-indigo text-navy'}`}
           >
             {initials(member.displayName)}
           </span>

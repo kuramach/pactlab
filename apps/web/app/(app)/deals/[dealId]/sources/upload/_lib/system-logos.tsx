@@ -57,7 +57,7 @@ export function SystemLogo({ system, label }: { system: string; label: string })
     <span
       aria-hidden="true"
       data-logo={mark.kind}
-      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-navy/5 text-navy ring-1 ring-inset ring-navy/10"
+      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-foreground/5 text-foreground ring-1 ring-inset ring-foreground/10"
     >
       {mark.kind === 'brand' ? (
         <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor" focusable="false">

@@ -199,7 +199,7 @@ function PropertyCard({ dealId, listing, lookupAddress, lookupCountry, lookup, t
             <span className="text-xs text-muted-foreground">{c.tick}</span>
             {proposals.facts.map((fact, index) => (
               <div key={fact.key} className="grid items-center gap-2 sm:grid-cols-[1.5rem_10rem_1fr_8rem]">
-                <input type="checkbox" name={`use-${index}`} defaultChecked aria-label={t.fill(c.show, { label: fact.label })} className="h-4 w-4 accent-navy" />
+                <input type="checkbox" name={`use-${index}`} defaultChecked aria-label={t.fill(c.show, { label: fact.label })} className="h-4 w-4 accent-foreground" />
                 <span>{fact.label}</span>
                 <input name={`value-${index}`} defaultValue={fact.value} maxLength={120} className={inputClass} aria-label={t.fill(c.valueOf, { label: fact.label })} />
                 <span className="text-xs text-muted-foreground">{fact.source}</span>
