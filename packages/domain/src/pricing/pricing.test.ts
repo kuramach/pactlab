@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { liveBook, priceBookProblems, suggestConvertedBook, type PriceBook } from './book';
 import { marketsOfCurrency, soleMarketOf } from './markets';
 import { priceCheckout, type CheckoutPromo } from './discounts';
-import { quotePact } from './quote';
+import { capReachedAt, quotePact } from './quote';
 import { checkoutPromo, quoteLines, reshowQuote } from './stored';
 
 /** Kumar's schedule (2026-11-26) as a stored book would hold it; a test fixture, never a code default. */
@@ -273,5 +273,19 @@ describe('stored quotes: kept as lines, re-shown exactly (T-177a)', () => {
   it('stores one line for the fixed fee, one per band and one per discount', () => {
     const { lines } = reshow(USD, '100000000', false, checkoutPromo({ code: 'TEN', effect: 'WAIVE_VARIABLE', percent: null, amount: null, pilotFlat: null, currency: null, markets: [], stackable: false }));
     expect(lines.map((entry) => [entry.kind, entry.amount])).toEqual([['FIXED', '5000.00'], ['BAND', '12500.00'], ['BAND', '15000.00'], ['PROMO', '27500.00']]);
+  });
+});
+
+describe('capReachedAt: where the cap starts to bind (T-214 item 14)', () => {
+  it('is $325M on the US schedule: $12,500 + $15,000 + 0.01% of $225M = the $50,000 cap', () => {
+    expect(capReachedAt(USD)).toBe('325000000');
+    expect(quotePact(USD, { enterpriseValue: '325000000' }).total).toBe('55000.00');
+    expect(quotePact(USD, { enterpriseValue: '324000000' }).variable.amount).toBe('49900.00');
+    expect(quotePact(USD, { enterpriseValue: '900000000' }).total).toBe('55000.00');
+  });
+
+  it('binds inside a bounded band, and is null when the bands never reach the cap', () => {
+    expect(capReachedAt({ ...USD, variableCap: '10000' })).toBe('20000000');
+    expect(capReachedAt({ ...USD, bands: [{ upTo: '1000000', bps: '5', includes: USD.baseIncludes }, { upTo: null, bps: '0', includes: USD.baseIncludes }] })).toBeNull();
   });
 });
