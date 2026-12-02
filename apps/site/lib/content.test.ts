@@ -335,7 +335,7 @@ describe('new features and pricing (2026-11-09)', () => {
     expect(content.MODULES.map((module) => module.slug)).toEqual(['revenue', 'technology', 'delivery', 'documents', 'findings', 'valuation', 'close', 'reports', 'assistant']);
     expect(content.CAROUSEL.map((slide) => slide.id)).toContain('assistant');
     expect(existsSync(join(APP, '../../public/illustrations/slide-assistant.svg'))).toBe(true);
-    expect(content.SECURITY.items.map((item) => item.title)).toContain('Passkeys');
+    expect(content.SECURITY.facts.find((fact) => fact.label === 'Sign-in')?.value).toContain('passkeys');
   });
 
   it('shows the price book (ADR 0025, T-177 addendum), with Firm and Enterprise on request', () => {
