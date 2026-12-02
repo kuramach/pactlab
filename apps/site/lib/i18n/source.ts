@@ -15,8 +15,6 @@ export const CONTENT_SOURCE = {
   descriptor: content.DESCRIPTOR,
   positioning: content.POSITIONING,
   story: content.STORY,
-  pillar: content.PILLAR,
-  home: { eyebrow: content.HOME.eyebrow, body: content.HOME.body },
   flow: content.FLOW,
   principles: content.PRINCIPLES,
   sources: content.SOURCES,
@@ -24,12 +22,9 @@ export const CONTENT_SOURCE = {
   pilot: { title: content.PILOT.title, body: content.PILOT.body },
   industryCore: content.INDUSTRY_CORE,
   plannedNote: content.PLANNED_NOTE,
-  closing: content.CLOSING,
   announcement: content.ANNOUNCEMENT,
   nameStory: content.NAME_STORY,
   founder: content.FOUNDER,
-  demos: content.DEMOS,
-  carousel: content.CAROUSEL,
   nav: content.NAV,
   resources: content.RESOURCES,
   /** Names and one-liners only: the module pages themselves are English. */
@@ -39,7 +34,6 @@ export const CONTENT_SOURCE = {
   pactCards: Object.fromEntries(content.PACT_CARDS.map((card) => [card.id, { name: card.name, line: card.line }])) as Readonly<
     Record<string, { readonly name: string; readonly line: string }>
   >,
-  pactSlides: content.PACT_SLIDE_COPY,
 };
 export type ContentSource = typeof CONTENT_SOURCE;
 

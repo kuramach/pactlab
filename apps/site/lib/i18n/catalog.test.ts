@@ -47,7 +47,7 @@ describe('catalog completeness (T-171)', () => {
           for (const name of names(text)) expect(names(english.get(path) ?? ''), `${locale} ${path}`).toContain(name);
         }
         // Counts and positions always appear.
-        for (const path of ['$.home.allPacts', '$.carousel.position', '$.cases.case']) {
+        for (const path of ['$.home.allPacts', '$.cases.case']) {
           expect(strings(CATALOGS[locale].ui).get(path), path).toMatch(/\{count\}|\{position\}|\{number\}/);
         }
       });
@@ -64,7 +64,6 @@ describe('catalog completeness (T-171)', () => {
         expect(translated.industries.map((industry) => industry.slug)).toEqual(english.industries.map((industry) => industry.slug));
         expect(translated.faqs.map((page) => [page.slug, page.related.map((link) => link.href)])).toEqual(english.faqs.map((page) => [page.slug, page.related.map((link) => link.href)]));
         expect(translated.guides.map((guide) => guide.slug)).toEqual(english.guides.map((guide) => guide.slug));
-        expect(translated.content.carousel.map((slide) => slide.link.href)).toEqual(english.content.carousel.map((slide) => slide.link.href));
         expect(Object.keys(translated.stories).sort()).toEqual(Object.keys(english.stories).sort());
       });
     });
