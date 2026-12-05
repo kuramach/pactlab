@@ -207,7 +207,7 @@ export const ui: Catalog['ui'] = {
       { title: 'La divulgation par étapes régit ce que voit l’acheteur', body: 'Avant la LOI, des agrégats et des lots pseudonymisés. Ensuite, les noms et le détail seulement là où le vendeur les dévoile.' },
     ],
     listTitle: 'Tous les connecteurs',
-    listBody: 'Regroupés selon ce qu’ils prouvent. En production : actif dans Pactlab aujourd’hui. Synthétique : construit et utilisé avec des sociétés synthétiques en attendant l’accès en production du fournisseur. Import de fichier : l’export standard du fournisseur.',
+    listBody: 'Regroupés selon ce qu’ils prouvent. En production : actif dans Pactlab aujourd’hui. Bientôt : construit, et en production dès que l’accès de Pactlab auprès du fournisseur est en place. Import de fichier : l’export standard du fournisseur.',
     filterLabel: 'Afficher les connecteurs pour',
     all: 'Tous',
     categories: {
@@ -223,7 +223,7 @@ export const ui: Catalog['ui'] = {
       notifications: { title: 'Notifications', body: 'L’activité du deal et les alertes urgentes, là où l’équipe échange déjà.' },
     },
     methods: { 'sign-in': 'Connexion chez le fournisseur', 'api-key': 'Clé d’API en lecture seule', export: 'Export de fichier', server: 'Côté serveur' },
-    statuses: { live: 'En production', synthetic: 'Synthétique', export: 'Import de fichier' },
+    statuses: { live: 'En production', soon: 'Bientôt', export: 'Import de fichier' },
     proves: {
       quickbooks: 'Chiffre d’affaires, factures et dossier de la société, depuis les comptes.',
       xero: 'Chiffre d’affaires et entité juridique, depuis les comptes.',

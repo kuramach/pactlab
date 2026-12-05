@@ -149,75 +149,78 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
 
       <LineCard t={t} profile={me} />
 
-      <Card id="whatsapp">
-        <CardHeader>
-          <CardTitle>{t.m.settings.alerts.channels.WHATSAPP}</CardTitle>
-          <CardDescription>{p.whatsapp.description}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          {whatsapp ? (
-            <>
-              <p className="text-sm">
-                <span className="font-medium">{whatsapp.label}</span> · <span className="text-emerald-800">{p.shared.verified}</span>
-                {whatsapp.consentedAt ? <span className="text-muted-foreground"> · {t.fill(p.whatsapp.agreed, { date: when(whatsapp.consentedAt) })}</span> : null}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <form action={testChannel.bind(null, whatsapp.id)}>
-                  <Button type="submit" size="sm" variant="outline">
-                    {p.shared.sendTest}
-                  </Button>
-                </form>
-                <form action={disconnectChannel.bind(null, whatsapp.id)}>
-                  <Button type="submit" size="sm" variant="ghost">
-                    {p.whatsapp.disconnect}
-                  </Button>
-                </form>
-              </div>
-            </>
-          ) : !me.available.whatsapp ? (
-            <p className="text-sm text-muted-foreground">{p.whatsapp.off}</p>
-          ) : step === 'whatsapp-code' ? (
-            <form action={confirmWhatsApp} className="flex flex-wrap items-end gap-2">
-              <label className="flex flex-col gap-1 text-sm">
-                <span className="font-medium">{p.whatsapp.code}</span>
-                <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required className={`${fieldClass} w-32`} />
-              </label>
-              <Button type="submit" size="sm">
-                {p.email.confirm}
-              </Button>
-            </form>
-          ) : (
-            <form action={startWhatsApp} className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-end gap-2">
+      {/* WhatsApp is deferred (Kumar 2026-11-27, T-214j): shown only once it is on here, or to someone already linked. */}
+      {whatsapp || me.available.whatsapp ? (
+        <Card id="whatsapp">
+          <CardHeader>
+            <CardTitle>{t.m.settings.alerts.channels.WHATSAPP}</CardTitle>
+            <CardDescription>{p.whatsapp.description}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            {whatsapp ? (
+              <>
+                <p className="text-sm">
+                  <span className="font-medium">{whatsapp.label}</span> · <span className="text-emerald-800">{p.shared.verified}</span>
+                  {whatsapp.consentedAt ? <span className="text-muted-foreground"> · {t.fill(p.whatsapp.agreed, { date: when(whatsapp.consentedAt) })}</span> : null}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <form action={testChannel.bind(null, whatsapp.id)}>
+                    <Button type="submit" size="sm" variant="outline">
+                      {p.shared.sendTest}
+                    </Button>
+                  </form>
+                  <form action={disconnectChannel.bind(null, whatsapp.id)}>
+                    <Button type="submit" size="sm" variant="ghost">
+                      {p.whatsapp.disconnect}
+                    </Button>
+                  </form>
+                </div>
+              </>
+            ) : !me.available.whatsapp ? (
+              <p className="text-sm text-muted-foreground">{p.whatsapp.off}</p>
+            ) : step === 'whatsapp-code' ? (
+              <form action={confirmWhatsApp} className="flex flex-wrap items-end gap-2">
                 <label className="flex flex-col gap-1 text-sm">
-                  <span className="font-medium">{p.whatsapp.country}</span>
-                  <select name="dial" defaultValue="" className={fieldClass}>
-                    <option value="">{p.whatsapp.numberStartsWith}</option>
-                    {PHONE_COUNTRIES.map((country) => (
-                      <option key={country.iso} value={country.dial}>
-                        {country.name} (+{country.dial})
-                      </option>
-                    ))}
-                  </select>
+                  <span className="font-medium">{p.whatsapp.code}</span>
+                  <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required className={`${fieldClass} w-32`} />
                 </label>
-                <label className="flex flex-col gap-1 text-sm">
-                  <span className="font-medium">{p.whatsapp.number}</span>
-                  <input name="number" type="tel" autoComplete="tel" maxLength={32} required className={`${fieldClass} w-56`} />
-                </label>
-              </div>
-              <label className="flex items-start gap-2 text-sm">
-                <input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4 accent-foreground" />
-                <span>{me.whatsappConsentText}</span>
-              </label>
-              <div>
                 <Button type="submit" size="sm">
-                  {p.whatsapp.sendCode}
+                  {p.email.confirm}
                 </Button>
-              </div>
-            </form>
-          )}
-        </CardContent>
-      </Card>
+              </form>
+            ) : (
+              <form action={startWhatsApp} className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-end gap-2">
+                  <label className="flex flex-col gap-1 text-sm">
+                    <span className="font-medium">{p.whatsapp.country}</span>
+                    <select name="dial" defaultValue="" className={fieldClass}>
+                      <option value="">{p.whatsapp.numberStartsWith}</option>
+                      {PHONE_COUNTRIES.map((country) => (
+                        <option key={country.iso} value={country.dial}>
+                          {country.name} (+{country.dial})
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="flex flex-col gap-1 text-sm">
+                    <span className="font-medium">{p.whatsapp.number}</span>
+                    <input name="number" type="tel" autoComplete="tel" maxLength={32} required className={`${fieldClass} w-56`} />
+                  </label>
+                </div>
+                <label className="flex items-start gap-2 text-sm">
+                  <input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4 accent-foreground" />
+                  <span>{me.whatsappConsentText}</span>
+                </label>
+                <div>
+                  <Button type="submit" size="sm">
+                    {p.whatsapp.sendCode}
+                  </Button>
+                </div>
+              </form>
+            )}
+          </CardContent>
+        </Card>
+      ) : null}
 
       {chats.map((chat) => (
         <Card key={chat.provider} id={chat.provider}>

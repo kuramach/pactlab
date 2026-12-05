@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { startTestDatabase, type TestDatabase } from '@pactlab/db/testing';
-import { publicPriceBooksSchema } from '@pactlab/contracts';
+import { publicConnectorStatusSchema, publicPriceBooksSchema } from '@pactlab/contracts';
 import { newId, PRICING_MARKETS, RESEARCH_PRICE_BOOKS, RESEARCH_WORKED_TOTALS, SEEDED_PRICE_BOOKS, type PriceBook } from '@pactlab/domain';
 import { createLogger } from '@pactlab/observability';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -120,6 +120,14 @@ describe('pact pricing storage', () => {
     }
     // Nothing but the numbers: no ids, operators or history.
     expect(JSON.stringify(response.json())).not.toMatch(/"id"|createdBy|publishedBy|seededFrom|firstQuotedAt/);
+  });
+
+  it('the connector status (T-214j): public with no sign-in; the app’s copy only behind sign-in', async () => {
+    const open = await app.inject({ method: 'GET', url: '/v1/public/connectors/status' });
+    expect(open.statusCode).toBe(200);
+    expect(publicConnectorStatusSchema.parse(open.json())).toEqual({ connectors: [], switches: { buildiumLive: false } });
+    expect((await call('GET', '/v1/connectors/status')).status).toBe(401);
+    expect(publicConnectorStatusSchema.parse((await call('GET', '/v1/connectors/status', undefined, buyer)).body)).toEqual(open.json());
   });
 
   it('the eight market books are live, the seven local ones version 1 attributed to the 2026-11-28 research', async () => {

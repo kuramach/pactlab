@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { I18n } from '../../../../../lib/i18n';
 import type { CollectGroup, CollectRow, CollectView } from '../../_lib/connector-collect';
 
-const STATUS_VARIANT = { live: 'calculation', synthetic: 'draft', export: 'neutral' } as const;
+const STATUS_VARIANT = { live: 'calculation', soon: 'draft', export: 'neutral' } as const;
 
 function Action({ row, t }: { row: CollectRow; t: I18n }) {
   const c = t.m.sources.connectors;
@@ -20,7 +20,7 @@ function Action({ row, t }: { row: CollectRow; t: I18n }) {
     );
   }
   if (action.kind === 'waiting') {
-    // Said in words, never a dead button (T-213a): live access waits on the provider.
+    // Said in words, never a dead button (T-213a): coming soon, live once Pactlab's key is loaded.
     return (
       <p className="text-small text-muted-foreground">
         {t.fill(c.waiting, { name: entry.name })}{' '}
@@ -69,7 +69,7 @@ function Groups({ groups, t }: { groups: readonly CollectGroup[]; t: I18n }) {
 
 /**
  * Every connector Pactlab supports, in the Collect step (T-213g): the pact's industry first, then the rest, folded.
- * The same `CONNECTOR_CATALOG` the site's `/connectors` page reads, so neither can list a connector the product lacks.
+ * The same `SHOWN_CONNECTORS` the site's `/connectors` page reads, so neither can list a connector the product lacks.
  */
 export function ConnectorCatalog({ view, industry, t }: { view: CollectView; industry: string | null; t: I18n }) {
   const c = t.m.sources.connectors;

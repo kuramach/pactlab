@@ -207,7 +207,7 @@ export const ui: Catalog['ui'] = {
       { title: '段階的な開示が買い手に見えるものを決める', body: 'LOI の前は集計と仮名化した住戸。その後は、売り手が開示した範囲でのみ名前と詳細。' },
     ],
     listTitle: 'すべてのコネクター',
-    listBody: '証明する内容ごとに分類しています。本番：現在 Pactlab で利用可能。合成：構築済みで、提供元が本番アクセスを承認するまで合成企業のデータで動作。ファイル取り込み：提供元の標準エクスポート。',
+    listBody: '証明する内容ごとに分類しています。本番：現在 Pactlab で利用可能。近日対応：構築済みで、提供元への Pactlab のアクセスが整い次第、本番で利用可能。ファイル取り込み：提供元の標準エクスポート。',
     filterLabel: '表示するコネクター',
     all: 'すべて',
     categories: {
@@ -223,7 +223,7 @@ export const ui: Catalog['ui'] = {
       notifications: { title: '通知', body: 'チームが普段使う場所に、ディールの動きと緊急アラートを届けます。' },
     },
     methods: { 'sign-in': '提供元でサインイン', 'api-key': '読み取り専用 API キー', export: 'ファイルエクスポート', server: 'サーバー側' },
-    statuses: { live: '本番', synthetic: '合成', export: 'ファイル取り込み' },
+    statuses: { live: '本番', soon: '近日対応', export: 'ファイル取り込み' },
     proves: {
       quickbooks: '帳簿から、売上、請求書、会社ファイル。',
       xero: '帳簿から、売上と法人情報。',

@@ -14,7 +14,7 @@ interface Labels {
 /** Status in words, never colour alone. */
 const STATUS_STYLE: Readonly<Record<string, string>> = {
   live: 'bg-indigo text-navy',
-  synthetic: 'border border-foreground/20 text-foreground/70',
+  soon: 'border border-foreground/20 text-foreground/70',
   export: 'border border-foreground/20 bg-mist text-foreground',
 };
 

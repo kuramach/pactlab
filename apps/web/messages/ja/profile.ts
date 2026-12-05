@@ -108,7 +108,7 @@ export const profile: Localized<typeof source> = {
     failed: 'うまくいきませんでした。もう一度お試しください。繰り返し失敗する場合は、ランブックの手順どおりにアプリが設定されているか確認してください。',
     slackHelp: '送信専用の権限で、ワークスペースにPactlabアプリをインストールします。',
     teamsHelp: 'Microsoftでサインインしてテナントをリンクし、Teams管理センターからPactlabアプリを配布します。',
-    notSetUp: 'このPactlabでは、まだ設定されていません。',
+    notSetUp: '近日対応予定です。',
     installed: 'インストール済み',
     installedSince: 'インストール済み · {date}から',
     linked: { one: '{count}人のメンバーが接続済み', other: '{count}人のメンバーが接続済み' },

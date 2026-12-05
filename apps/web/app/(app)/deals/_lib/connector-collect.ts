@@ -1,17 +1,17 @@
-import { CONNECTOR_CATALOG, CONNECTOR_CATEGORIES, connectorStatus, type ConnectorCatalogEntry, type ConnectorCategoryId, type ConnectorStatus, type LiveConnectorSwitches } from '@pactlab/ui/connectors';
+import { CONNECTOR_CATEGORIES, connectorStatus, SHOWN_CONNECTORS, type ConnectorCatalogEntry, type ConnectorCategoryId, type ConnectorStatus, type LiveConnectorSwitches } from '@pactlab/ui/connectors';
 
 /**
- * Every connector Pactlab supports, in the pact's Collect step (T-213g, Kumar 2026-12-01): the same `CONNECTOR_CATALOG`
- * the site's `/connectors` page reads, grouped by category, the pact's own industry first and then the rest. Each entry
+ * Every connector Pactlab supports, in the pact's Collect step (T-213g, Kumar 2026-12-01): the same `SHOWN_CONNECTORS`
+ * the site's `/connectors` page reads (never a hidden one, T-214j), grouped by category, the pact's own industry first and then the rest. Each entry
  * says what it proves, the trust level it reaches, whether it is connected on this pact, and what a person can do now:
- * open its connect flow (live), import its export (file import), or read that live access waits on the provider
- * (synthetic), never a button that does nothing.
+ * open its connect flow (live), import its export (file import), or read that it is coming soon (Pactlab's key for it
+ * isn't loaded yet), never a button that does nothing.
  */
 
 export type CollectAction =
   /** Open the connect flow (or the import, for a file export). */
   | { readonly kind: 'connect' | 'import'; readonly href: string }
-  /** Live access waits on the provider; `href` is where to try it on a synthetic company, where Pactlab has one. */
+  /** Coming soon: live access waits on Pactlab's key; `href` is where to try it on a synthetic company, where Pactlab has one. */
   | { readonly kind: 'waiting'; readonly href: string | null }
   /** Set up outside this pact, or nothing to do here (Pactlab's own signing, a server-side feed). */
   | { readonly kind: 'none' };
@@ -46,6 +46,8 @@ export interface CollectInput {
   readonly switches: LiveConnectorSwitches;
   /** Connectors whose live flow is set up in this environment (Pactlab's client keys present). */
   readonly liveHere: ReadonlySet<string>;
+  /** Connectors whose key is loaded, as the API's connector status reports them: the same status the site shows (T-214j). */
+  readonly configured: ReadonlySet<string>;
 }
 
 /** Connectors that hold this pact's evidence, so "connected on this pact" means something. */
@@ -81,7 +83,6 @@ export function connectHref(id: string, dealId: string): string | null {
       return '/settings/organization';
     case 'line':
     case 'telegram':
-    case 'whatsapp':
       return '/settings/profile';
     default:
       return null;
@@ -106,13 +107,13 @@ function actionFor(entry: ConnectorCatalogEntry, status: ConnectorStatus, input:
   }
   const href = connectHref(entry.id, input.dealId);
   if (status === 'live') return href ? { kind: 'connect', href } : { kind: 'none' };
-  // Synthetic: the verified-source providers have synthetic companies to try on Verified sources.
+  // Coming soon: the verified-source providers have synthetic companies to try on Verified sources.
   return { kind: 'waiting', href: VERIFIED.has(entry.id) ? href : null };
 }
 
 export function collectConnectors(input: CollectInput): CollectView {
-  const rows = CONNECTOR_CATALOG.map((entry) => {
-    const status: ConnectorStatus = input.liveHere.has(entry.id) ? 'live' : connectorStatus(entry, input.switches);
+  const rows = SHOWN_CONNECTORS.map((entry) => {
+    const status: ConnectorStatus = input.liveHere.has(entry.id) ? 'live' : connectorStatus(entry, input.switches, input.configured);
     const forPact = appliesTo(entry, input.industry);
     const row: CollectRow = { entry, status, connected: PER_PACT.has(entry.id) ? input.connected.has(entry.id) : null, action: actionFor(entry, status, input, forPact) };
     return { row, forPact };

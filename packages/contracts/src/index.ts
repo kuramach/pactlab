@@ -40,3 +40,4 @@ export * from './demo-requests';
 export * from './agent-evidence';
 export * from './verified-sources';
 export * from './connections-overview';
+export * from './connector-status';

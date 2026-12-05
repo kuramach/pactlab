@@ -458,11 +458,11 @@ export const sources = {
     trust: 'Trust level {level}',
     connect: 'Connect {name}',
     importIt: 'Import a {name} export',
-    waiting: 'Live access is waiting on {name}. Until then it runs on synthetic companies.',
+    waiting: '{name} is coming soon. Until then it runs on synthetic companies.',
     trySynthetic: 'Try it on a synthetic company',
     none: 'Nothing to connect on this pact.',
     list: '{category} connectors',
-    statuses: { live: 'Live', synthetic: 'Synthetic', export: 'File import' },
+    statuses: { live: 'Live', soon: 'Coming soon', export: 'File import' },
     categories: {
       ledgers: 'Ledgers',
       bank: 'Bank and payments',

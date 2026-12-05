@@ -15,6 +15,7 @@ import { relyingParty } from './app.module';
 import { createAuth0Verifier, DisabledIdentityVerifier } from './auth/identity';
 import { Auth0UserInfo } from './contacts/auth0-userinfo';
 import { channelAdapters } from './contacts/channels-config';
+import { publicConnectorStatus } from './connector-status/connector-keys';
 import { FileSystemObjectStore } from './documents/storage-adapters';
 import { BullMqImportQueue } from './imports/bullmq-import-queue';
 import { LocalFileEmailSender } from './email-login/email-sender';
@@ -265,6 +266,8 @@ const app = await createApp(
       ...channelAdapters(process.env, config.APP_ENV),
     },
     webFetcher,
+    // Which connectors are live here (T-214j): whether each of Pactlab's keys is loaded, read once at startup.
+    connectorStatus: publicConnectorStatus(process.env, { buildiumLive: config.BUILDIUM_LIVE }),
     // Verified sources (T-200b, T-200i, T-200k, T-200l, T-200j): live QuickBooks, NetSuite, HubSpot, Salesforce and Xero consent once Pactlab's client is set and a credential store exists.
     // The bank feed (T-200d): live Plaid Links once Pactlab's Plaid keys are set (paid per connection; Kumar approved 2026-11-29).
     verifiedSources: {

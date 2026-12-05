@@ -213,7 +213,7 @@ export const en = {
       { title: 'Staged disclosure governs what the buyer sees', body: 'Before the LOI, aggregates and pseudonymised units. After it, names and detail only where the seller releases them.' },
     ],
     listTitle: 'Every connector',
-    listBody: 'Grouped by what it proves. Live: on in Pactlab today. Synthetic: built and running on synthetic companies while the provider approves live access. File import: the provider’s standard export.',
+    listBody: 'Grouped by what it proves. Live: on in Pactlab today. Coming soon: built, and live once Pactlab’s access to the provider is in place. File import: the provider’s standard export.',
     filterLabel: 'Show connectors for',
     all: 'All',
     categories: {
@@ -229,7 +229,7 @@ export const en = {
       notifications: { title: 'Notifications', body: 'Deal activity and urgent alerts where the team already talks.' },
     },
     methods: { 'sign-in': 'Sign in at the provider', 'api-key': 'Read-only API key', export: 'File export', server: 'Server-side' },
-    statuses: { live: 'Live', synthetic: 'Synthetic', export: 'File import' },
+    statuses: { live: 'Live', soon: 'Coming soon', export: 'File import' },
     proves: Object.fromEntries(CONNECTOR_CATALOG.map((entry) => [entry.id, entry.proves])) as Readonly<Record<string, string>>,
     exportsNote: 'An export is read the way a person confirms the first time, then saved and reused with no AI. Pactlab never reads a figure from a model.',
   },

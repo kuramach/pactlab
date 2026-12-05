@@ -118,7 +118,7 @@ export const profile = {
     failed: 'That did not work. Try again; if it keeps failing, check the app is set up as the runbook says.',
     slackHelp: 'Installs the Pactlab app in your workspace with send-only permissions.',
     teamsHelp: 'Sign in with Microsoft to link your tenant, then deploy the Pactlab app from the Teams admin centre.',
-    notSetUp: 'Not set up on this Pactlab yet.',
+    notSetUp: 'Coming soon.',
     installed: 'Installed',
     installedSince: 'Installed · since {date}',
     linked: { one: '{count} member connected', other: '{count} members connected' },
