@@ -162,6 +162,10 @@ const driverTrend = (findingDomain: DirectionRule['findingDomain']): DirectionRu
  * clean diligence confirms the thesis; it never raises the price.
  */
 export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly DirectionRule[]>> = {
+  'multifamily.insurance_quote': [
+    { signal: 'premium-repricing', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'deductible-exposure', findingDomain: 'PROPERTY', defaultDirection: 0, channel: 'INFORMATIONAL', rationale: 'A deductible figure is compared with the supplied insured value; this is not an insurance adequacy opinion.' },
+  ],
   // Verified-source forensics (T-200, ADR 0078 §3): is the system itself genuine? Drafts a person decides.
   [LEDGER_COMPANY_EVIDENCE]: [
     // The company file is younger than the history it holds (or a migration nobody has evidenced).

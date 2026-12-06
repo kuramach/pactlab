@@ -15,6 +15,7 @@ export const IMPORT_TARGETS = [
   'MULTIFAMILY_INSPECTION',
   'MULTIFAMILY_OCCUPANCY',
   'MULTIFAMILY_RENT_ROLL_HISTORY',
+  'MULTIFAMILY_INSURANCE_QUOTE',
   'HEALTHCARE_CLAIMS_SUMMARY',
   'HEALTHCARE_PROVIDER_ROSTER',
   'HEALTHCARE_REMITTANCES',
@@ -387,6 +388,21 @@ export const MULTIFAMILY_RENT_ROLL_HISTORY: TargetDefinition = {
     { name: 'type', label: 'Unit type', kind: 'text', required: false, hint: 'e.g. 1BR, 2BR.' },
     { name: 'status', label: 'Status', kind: 'code', required: true, hint: 'occupied or vacant.' },
     { name: 'in_place_rent', label: 'In-place rent', kind: 'money', required: true, hint: `Monthly rent on the lease at that date; 0 when vacant. ${IN_BASE_CURRENCY}` },
+  ],
+};
+
+export const MULTIFAMILY_INSURANCE_QUOTE: TargetDefinition = {
+  target: 'MULTIFAMILY_INSURANCE_QUOTE', label: 'Insurance quote', fileName: 'insurance-quote.csv', people: 'NONE',
+  refusesPeopleColumns: true, evidenceType: 'multifamily.insurance_quote', recordIdField: 'policy_term', observedAtFields: [],
+  fields: [
+    { name: 'quote_status', label: 'Quote status', kind: 'code', required: true, hint: 'BOUND renewal quote or INDICATION broker indication.' },
+    { name: 'total_premium', label: 'Total annual premium', kind: 'money', required: true, hint: IN_BASE_CURRENCY },
+    { name: 'property_premium', label: 'Property premium', kind: 'money', required: true, hint: IN_BASE_CURRENCY },
+    { name: 'liability_premium', label: 'Liability premium', kind: 'money', required: true, hint: IN_BASE_CURRENCY },
+    { name: 'deductible', label: 'Deductible', kind: 'money', required: true, hint: IN_BASE_CURRENCY },
+    { name: 'insured_value', label: 'Insured value', kind: 'money', required: true, hint: IN_BASE_CURRENCY },
+    { name: 'named_storm_deductible', label: 'Named-storm deductible', kind: 'money', required: false, hint: `Separate named-storm/wind deductible. ${IN_BASE_CURRENCY}` },
+    { name: 'policy_term', label: 'Policy term', kind: 'text', required: true, hint: 'Policy start and end dates.' },
   ],
 };
 
@@ -2136,6 +2152,7 @@ export const IMPORT_TARGET_DEFINITIONS: Readonly<Record<ImportTarget, TargetDefi
   MULTIFAMILY_INSPECTION,
   MULTIFAMILY_OCCUPANCY,
   MULTIFAMILY_RENT_ROLL_HISTORY,
+  MULTIFAMILY_INSURANCE_QUOTE,
   HEALTHCARE_CLAIMS_SUMMARY,
   HEALTHCARE_PROVIDER_ROSTER,
   HEALTHCARE_REMITTANCES,

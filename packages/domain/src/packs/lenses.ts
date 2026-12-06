@@ -67,6 +67,17 @@ export const PACK_LENSES: LensRegistry = {
     evidenceTypes: ['energy.abs_structure', 'energy.hedge'],
     importTargets: [],
   },
+  'multifamily.insurance-repricing': {
+    id: 'multifamily.insurance-repricing', version: 1, companyType: 'MULTIFAMILY',
+    title: 'Insurance repricing',
+    appliesWhen: 'the deal is priced off a T-12 or pro forma whose insurance line may not match what the property will actually be charged at renewal.',
+    introduction: 'Compares the property’s insurance figures and deductibles with the quote evidence supplied for the deal.',
+    example: 'A seller’s T-12 uses last year’s premium while the renewal quote is higher.',
+    evidenceAsked: 'A confirmed renewal quote or broker indication, including premium, cover split, deductibles, insured value and policy term.',
+    whenOn: 'Insurance differences and deductible exposure are shown as evidence-based findings for reviewer decision.',
+    defaultOn: false, available: true, findingRules: ['multifamily-insurance-repricing'],
+    evidenceTypes: ['multifamily.insurance_quote'], importTargets: ['MULTIFAMILY_INSURANCE_QUOTE'],
+  },
 };
 
 const lensesOf = (registry: LensRegistry) => Object.values(registry);

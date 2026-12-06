@@ -4,6 +4,42 @@ import { MULTIFAMILY_HISTORY_RULES } from './history-rules';
 import { MARKET_RENT, marketComparison } from './market-rents';
 import { amount, DELINQUENCY, grouped, INSPECTION, lossToLease, of, pct, T12, total, UNIT } from './shared';
 
+export const MULTIFAMILY_INSURANCE_THRESHOLDS = { premiumMaterialityPct: '0.10', deductiblePct: '0.05' } as const;
+
+export const MULTIFAMILY_INSURANCE_REPRICING: PackRule = {
+  id: 'multifamily-insurance-repricing', version: '1', evidenceTypes: ['multifamily.insurance_quote', 'finance.pnl_line'],
+  detect: ({ evidence }) => {
+    const quotes = of(evidence, 'multifamily.insurance_quote');
+    const pnl = of(evidence, 'finance.pnl_line').filter((row) => /insurance/i.test(row.canonical['account'] ?? ''));
+    const inPlace = total(pnl, 'amount');
+    const doors = of(evidence, UNIT).length;
+    if (pnl.length === 0) return [];
+    if (quotes.length === 0) return [{
+      key: 'insurance-quote-missing', domain: 'FINANCIAL', title: 'Insurance renewal quote not evidenced',
+      description: `The T-12 insurance line is ${grouped(inPlace)}; a renewal quote is not in evidence, so the priced premium cannot be compared.`,
+      severity: 'MEDIUM', confidence: 'HIGH', direction: 0, evidenceIds: pnl.slice(0, MAX_CITED).map((row) => row.id),
+    }];
+    const quote = quotes[0]!;
+    const premium = amount(quote, 'total_premium');
+    const delta = premium.minus(inPlace);
+    const threshold = new D(MULTIFAMILY_INSURANCE_THRESHOLDS.premiumMaterialityPct);
+    const findings: ReturnType<PackRule['detect']>[number][] = [];
+    if (premium.greaterThan(inPlace) && delta.div(inPlace.isZero() ? 1 : inPlace).greaterThanOrEqualTo(threshold)) findings.push({
+      key: `insurance-stale:${quote.id}`, domain: 'FINANCIAL', title: 'T-12 insurance premium below quote',
+      description: `The T-12 insurance line is ${grouped(inPlace)} and the ${quote.canonical['quote_status'] === 'BOUND' ? 'bound renewal quote' : 'broker indication (unbound)'} is ${grouped(premium)}; the increase is ${grouped(delta)} (${doors ? `${grouped(delta.div(doors))} per door` : 'per-door delta unavailable without a unit count'}).`,
+      severity: 'HIGH', confidence: 'HIGH', direction: -1, directionRationale: 'The in-place insurance line is materially below the supplied renewal figure.', evidenceIds: [quote.id, ...pnl.slice(0, MAX_CITED - 1).map((row) => row.id)],
+    });
+    const storm = amount(quote, 'named_storm_deductible');
+    const insured = amount(quote, 'insured_value');
+    if (storm.greaterThan(0) && insured.greaterThan(0) && storm.div(insured).greaterThan(new D(MULTIFAMILY_INSURANCE_THRESHOLDS.deductiblePct))) findings.push({
+      key: `insurance-storm-deductible:${quote.id}`, domain: 'PROPERTY', title: 'Named-storm deductible exposure',
+      description: `The named-storm deductible is ${grouped(storm)} (${pct(storm.div(insured))} of insured value ${grouped(insured)}). This is an informational comparison of supplied figures.`,
+      severity: 'INFO', confidence: 'HIGH', direction: 0, evidenceIds: [quote.id],
+    });
+    return findings;
+  },
+};
+
 /**
  * Multifamily pack rules (T-059, ADR 0008 pack 7). Deterministic, versioned,
  * decimal-only; drafts for a reviewer. Upside (loss-to-lease) is confirmed
@@ -182,4 +218,4 @@ export const MULTIFAMILY_BELOW_MARKET_RANGE: PackRule = {
   },
 };
 
-export const MULTIFAMILY_RULES: readonly PackRule[] = [MULTIFAMILY_OM_NOI, MULTIFAMILY_DEFERRED_MAINTENANCE, MULTIFAMILY_DELINQUENCY_CONCENTRATION, MULTIFAMILY_LOSS_TO_LEASE, MULTIFAMILY_BELOW_MARKET_RANGE, ...MULTIFAMILY_HISTORY_RULES];
+export const MULTIFAMILY_RULES: readonly PackRule[] = [MULTIFAMILY_OM_NOI, MULTIFAMILY_DEFERRED_MAINTENANCE, MULTIFAMILY_DELINQUENCY_CONCENTRATION, MULTIFAMILY_LOSS_TO_LEASE, MULTIFAMILY_BELOW_MARKET_RANGE, ...MULTIFAMILY_HISTORY_RULES, MULTIFAMILY_INSURANCE_REPRICING];
