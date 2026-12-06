@@ -8,11 +8,12 @@ export const pactWizard: Localized<typeof source> = {
   title: 'Démarrer un pacte',
   description: 'Chaque pacte est un pacte. Dites-nous qui achète et qui vend ; Pactlab détermine le type de deal et active les sources qui valent la peine d’être collectées.',
   steps: 'Étapes',
-  stepTitles: { pact: 'Nommer le pacte', buyer: 'Entité acheteuse', seller: 'Entité vendeuse', asking: 'Prix demandé', review: 'Vérifier et démarrer' },
+  stepTitles: { pact: 'Nommer le pacte', buyer: 'Entité acheteuse', seller: 'Entité vendeuse', lenses: 'Lentilles', asking: 'Prix demandé', review: 'Vérifier et démarrer' },
   stepDescriptions: {
     pact: 'Un nom de travail que votre équipe reconnaîtra — la plupart des équipes utilisent un nom de code.',
     buyer: 'Qui acquiert ? En général votre organisation, ou un fonds ou une société de son portefeuille qu’elle gère.',
     seller: 'Qui est acquis ? Son type détermine les sources que Pactlab active.',
+    lenses: 'Des vérifications facultatives pour la forme de cette transaction : ce que chacune examine, quand elle s’applique et ce qu’elle demandera.',
     asking: 'Le prix du vendeur. Chaque scénario de valorisation est testé par rapport à lui, et les révisions sont conservées.',
     review: 'Vérifiez les détails. Le type de deal est figé au démarrage du pacte.',
   },

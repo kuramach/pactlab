@@ -40,6 +40,7 @@ import {
   type TenantContext,
   phaseOf,
 } from '@pactlab/domain';
+import { LensesService } from '../lenses/lenses.service';
 import { DealAccess } from '../deals/deal-access';
 import { PACK_RELEASE, PRISMA } from '../tokens';
 
@@ -68,6 +69,7 @@ export class PactsService {
     @Inject(DealAccess) private readonly access: DealAccess,
     @Inject(PACK_RELEASE) private readonly release: { readonly preview: boolean },
     @Inject(BillingService) private readonly billingService: BillingService,
+    @Inject(LensesService) private readonly lenses: LensesService,
   ) {}
 
   /** Any active organization member may start a Pact; they become its DEAL_LEAD. */
@@ -139,6 +141,8 @@ export class PactsService {
         });
         if (!paidBy) throw new UnprocessableEntityException({ code: 'PAYMENT_REQUIRED' });
         if (created.packModules.length > 0) await this.auditModules(tx, tenant, created.id, requestId);
+        // The starting lens selection made in the creation flow (T-218), recorded with the pact.
+        await this.lenses.recordStart(tx, tenant, created.id, command.seller.companyType, command.lenses, requestId);
         await appendAuditEvent(tx, {
           organizationId: tenant.organizationId,
           dealId: created.id,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { lensesOffered } from '@pactlab/domain';
 import { pactFromForm, problemUpTo, stepsFor } from './form';
 
 function form(values: Record<string, string>) {
@@ -56,6 +57,7 @@ describe('pactFromForm', () => {
         linkedSale: null,
         persona: null,
         packModules: [],
+        lenses: null,
       },
     });
   });
@@ -139,5 +141,20 @@ describe('deal-making style (T-105)', () => {
     expect(pactFromForm(form(VALID))).toMatchObject({ ok: true, command: { persona: null } });
     const { 'buyer.name': _name, 'buyer.ownership': _ownership, ...rest } = VALID;
     expect(pactFromForm(form({ ...rest, initiatedBy: 'SELLER', persona: 'GRAVE_DANCER' }))).toMatchObject({ ok: true, command: { persona: null } });
+  });
+});
+
+describe('pack lenses at creation (T-218)', () => {
+  it('sends the starting selection shown in the lens step, and none when no lens was shown', () => {
+    expect(pactFromForm(form({ ...VALID, 'lens.energy.abs': 'on', 'lens.energy.carve-out': 'off' }))).toMatchObject({
+      ok: true,
+      command: { lenses: [{ id: 'energy.abs', enabled: true }, { id: 'energy.carve-out', enabled: false }] },
+    });
+    expect(pactFromForm(form(VALID))).toMatchObject({ ok: true, command: { lenses: null } });
+  });
+
+  it('adds the lens step only for a company type with lenses to offer (none is offered until its rules ship)', () => {
+    expect(stepsFor({ 'seller.companyType': 'SOFTWARE_SAAS' })).not.toContain('lenses');
+    expect(stepsFor({ 'seller.companyType': 'ENERGY_GENERATION' })).toEqual(['pact', 'buyer', 'seller', ...(lensesOffered('ENERGY_GENERATION').length > 0 ? ['lenses'] : []), 'asking', 'review']);
   });
 });

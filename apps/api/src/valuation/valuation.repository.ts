@@ -1,3 +1,4 @@
+import type { LensSelectionStamp } from '@pactlab/domain';
 import type {
   AccretionDilutionAssumptions,
   AdjustmentPoint,
@@ -77,6 +78,8 @@ export interface ValuationRun {
   readonly result: ValuationResult;
   readonly ranBy: string;
   readonly ranAt: string;
+  /** The pack lens selection it ran under (T-218); null on runs made before lenses existed. */
+  readonly lensSelection?: LensSelectionStamp | null;
 }
 
 /** A frozen submission. `canonical` is stored and returned byte-for-byte. */

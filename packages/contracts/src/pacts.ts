@@ -2,6 +2,7 @@ import { COMPANY_TYPES, CONNECT_METHODS, modulesOffered, OWNERSHIPS, PACK_MODULE
 import { z } from 'zod';
 import { isoCurrencySchema } from './common';
 import { transactionTypeSchema } from './deals';
+import { lensStartSchema } from './lenses';
 
 /** Blank form fields arrive as ''; treat them as absent. */
 const optionalText = (max: number) =>
@@ -100,6 +101,11 @@ export const startPactSchema = z
     persona: z.enum(['QUALITY_COMPOUNDER', 'VALUE_INVESTOR', 'GRAVE_DANCER']).nullable().default(null),
     /** Optional pack modules (T-199, T-210): the AI-platform module on a pharma and biotech pact, the dental practice variant on a small clinics pact. Only the seller's pack's. */
     packModules: z.array(z.enum(PACK_MODULE_IDS)).max(PACK_MODULE_IDS.length).default([]),
+    /**
+     * The starting lens selection made at creation (T-218): every lens offered to the seller's company type, on or
+     * off. Null: none was shown, and the pact follows the organization's defaults.
+     */
+    lenses: lensStartSchema.nullable().default(null),
   })
   .superRefine((pact, ctx) => {
     if (pact.initiatedBy === 'BUYER' && !pact.buyer) ctx.addIssue({ code: 'custom', path: ['buyer'], message: 'Say who is buying' });

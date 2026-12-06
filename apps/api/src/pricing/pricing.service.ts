@@ -29,10 +29,11 @@ import {
   type TermMix,
 } from '@pactlab/calculations';
 import { appendAuditEvent, withTenant, type PactEventInput, type Prisma, type PrismaClient, type TransactionClient } from '@pactlab/db';
-import { isCounterpartyRole, newId, permissionsForDealRole, type DealRole, type TenantContext } from '@pactlab/domain';
+import { isCounterpartyRole, newId, permissionsForDealRole, type DealRole, type LensRegistry, type TenantContext } from '@pactlab/domain';
 import { DealAccess } from '../deals/deal-access';
 import { outputLanguageColumns } from '../documents/prisma-documents.repository';
 import { FINDINGS_REPOSITORY, type FindingsRepository } from '../findings/findings.repository';
+import { LENS_REGISTRY, readLensSelection } from '../lenses/lens-selection';
 import { PRISMA } from '../tokens';
 import { ValuationService } from '../valuation/valuation.service';
 import type { ContingencyBody, EvaluateBody, PersonaBody, SellerDraftBody, SellerNotesBody, TermResponsesBody } from './pricing.schemas';
@@ -211,6 +212,7 @@ export class PricingService {
     @Inject(ValuationService) private readonly valuation: ValuationService,
     @Inject(FINDINGS_REPOSITORY) private readonly findings: FindingsRepository,
     @Inject(PRICING_DEPENDENCIES) private readonly deps: PricingDependencies,
+    @Inject(LENS_REGISTRY) private readonly lenses: LensRegistry,
   ) {}
 
   private audit(tx: TransactionClient, tenant: TenantContext, dealId: string, action: string, targetType: string, targetId: string, requestId: string, notify?: PactEventInput | readonly PactEventInput[]) {
@@ -343,6 +345,8 @@ export class PricingService {
     const runIds = priced.map((run) => run.runId);
     const evaluationId = newId();
     await withTenant(this.prisma, tenant, async (tx) => {
+      // The lens selection these runs ran under (T-218), stamped on each as on every valuation run.
+      const lensSelection = json((await readLensSelection(tx, dealId, this.lenses)).stamp);
       for (const run of priced) {
         await tx.valuationRun.create({
           data: {
@@ -356,6 +360,7 @@ export class PricingService {
             persona: run.persona,
             personaVersion: run.personaVersion,
             personaRouting: json(run.routing),
+            lensSelection,
             ranBy: tenant.userId,
             ranAt: now,
           },

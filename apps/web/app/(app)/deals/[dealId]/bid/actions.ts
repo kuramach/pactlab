@@ -127,6 +127,8 @@ export async function startLinkedPact(dealId: string): Promise<void> {
     // The winner's organization default prices it (T-105).
     persona: null,
     packModules: [],
+    // The winner's organization defaults choose its lenses (T-218).
+    lenses: null,
   };
   const started = await dealsApi.startPact(command);
   if (started.kind === 'conflict') redirect('/deals?outcome=already-linked');

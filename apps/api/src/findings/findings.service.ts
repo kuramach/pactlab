@@ -15,6 +15,7 @@ import {
   canDraftFindings,
   canReadFindings,
   canReviewFindings,
+  applyLenses,
   applyModules,
   createDraft,
   decide,
@@ -29,6 +30,7 @@ import {
   type Finding,
   type FindingActor,
   type FindingEvidenceLink,
+  type LensRegistry,
   type DocumentCitation,
   type ProposedFinding,
   type ReviewDecision,
@@ -37,6 +39,7 @@ import {
 import { DealAccess } from '../deals/deal-access';
 import { loadPackEvidence, TooMuchPackEvidenceError } from '../packs/pack-evidence';
 import { PRISMA } from '../tokens';
+import { LENS_REGISTRY, readLensSelection } from '../lenses/lens-selection';
 import { PACK_REGISTRY, RULE_READABLE_CLASSES, type PackRegistry } from './pack-rules';
 import {
   FINDINGS_REPOSITORY,
@@ -88,6 +91,7 @@ export class FindingsService {
     @Inject(DealAccess) private readonly access: DealAccess,
     @Inject(FINDINGS_REPOSITORY) private readonly findings: FindingsRepository,
     @Inject(PACK_REGISTRY) private readonly packs: PackRegistry,
+    @Inject(LENS_REGISTRY) private readonly lenses: LensRegistry,
   ) {}
 
   private human(tenant: TenantContext, role: DealRole): FindingActor {
@@ -364,8 +368,10 @@ export class FindingsService {
       const seller = await tx.dealParty.findFirst({ where: { dealId, role: 'SELLER' }, select: { companyType: true } });
       const deal = await tx.deal.findFirst({ where: { id: dealId }, select: { packModules: true } });
       const type = seller?.companyType;
-      // The pack's rules, then those of the modules the pact switched on (T-199); with none, the pack as it is.
-      const pack = applyModules(this.packs.packs[type && type !== 'OTHER' ? type : 'SOFTWARE_SAAS'], type, deal?.packModules ?? []);
+      // The pack's rules, then those of the modules the pact switched on (T-199), then those of the lenses its
+      // selection has on (T-218); a lens that is off adds nothing, so its rules never run.
+      const lenses = await readLensSelection(tx, dealId, this.lenses);
+      const pack = applyLenses(applyModules(this.packs.packs[type && type !== 'OTHER' ? type : 'SOFTWARE_SAAS'], type, deal?.packModules ?? []), type, lenses.enabled, this.lenses);
       const types = [...new Set(pack.findingRules.flatMap((id) => findingRule(id, this.packs.rules).evidenceTypes))];
       let found;
       try {
