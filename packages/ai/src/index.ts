@@ -21,3 +21,4 @@ export * from './jobs';
 export * from './languages';
 export * from './retrieval';
 export * from './support';
+export * from './public-routing';

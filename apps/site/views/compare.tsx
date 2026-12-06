@@ -73,7 +73,7 @@ export function ComparePage({ locale, slug }: { locale: Locale; slug: string }) 
         </p>
       </Section>
       <Section title={ui.guides.readNext} tone="mist">
-        <RelatedLinks links={words.related} locale={locale} />
+        <RelatedLinks links={[...words.related, { href: '/product/ai', label: ui.footer.aiRouting }]} locale={locale} />
       </Section>
       <CtaBand title={content.pilot.title} body={content.pilot.body} locale={locale} />
     </>

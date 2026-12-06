@@ -6,7 +6,7 @@ import { PageHero, Section } from '../components/page-hero';
 import { SeeItConnected } from '../components/see-it-connected';
 import { IconRow, ScreenFigure } from '../components/visuals';
 import { site } from '../lib/i18n/catalog';
-import type { Locale } from '../lib/i18n/locales';
+import { localeHref, type Locale } from '../lib/i18n/locales';
 import { pageMetadata } from '../lib/seo';
 
 const OUTPUT_ICONS = ['ArrowLeftRight', 'ClipboardList', 'Snowflake', 'Handshake'] as const;
@@ -72,7 +72,11 @@ export function ProductPage({ locale }: { locale: Locale }) {
         </ul>
       </Section>
       {/* T-133: best-of-breed model routing, in one short block, after the numbered steps. */}
-      <Section title={content.modelRouting.howItWorks.title} body={content.modelRouting.howItWorks.body} />
+      <Section title={content.modelRouting.howItWorks.title} body={content.modelRouting.howItWorks.body}>
+        <Link href={localeHref(locale, '/product/ai')} className="inline-flex min-h-6 items-center font-bold text-indigo-ink underline-offset-4 hover:underline">
+          {ui.aiPage.link}
+        </Link>
+      </Section>
       <SeeItConnected locale={locale} tone="mist" />
       <CtaBand title={content.pilot.title} body={content.pilot.body} locale={locale} />
     </>

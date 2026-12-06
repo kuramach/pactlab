@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { TRY_PACKS } from './try';
+import { aiRoutingSummary } from './ai-routing';
 import { DESCRIPTOR, INDUSTRY_CORE, MODULES, PILOT, PLANS, PRICING, TAGLINE, SECURITY } from './content';
 import { COMPARISONS, FAQS, GUIDES } from './answers';
 import { API_ORIGIN, API_PAGE } from './api-docs';
@@ -27,6 +28,7 @@ export const absolute = (path: string) => new URL(path === '/' ? '/' : `${path.r
 export const SITE_ROUTES: readonly string[] = [
   '/',
   '/product',
+  '/product/ai',
   ...MODULES.map((module) => `/product/${module.slug}`),
   '/industries',
   ...PUBLISHED_INDUSTRIES.map((industry) => `/industries/${industry.slug}`),
@@ -239,6 +241,7 @@ export function llmsText(): string {
     '## Product modules',
     '',
     `- [How Pactlab works](${absolute('/product')}): four steps from source evidence to deal terms, with a person deciding every step that matters, and the nine modules.`,
+    `- [How Pactlab routes AI](${absolute('/product/ai')}): ${aiRoutingSummary()}${translationsNote('/product/ai')}`,
     ...MODULES.map((module) => `- [${module.name}](${absolute(`/product/${module.slug}`)}): ${module.summary}`),
     '',
     '## Industries',

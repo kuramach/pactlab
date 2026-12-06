@@ -62,7 +62,7 @@ export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
  * pricing, try, case-study bodies, legal) is English only, and
  * links to it from a translated page go to the English page.
  */
-const LOCALIZED = [/^\/$/, /^\/product$/, /^\/rinse$/, /^\/connectors$/, /^\/guides(\/[^/]+)?$/, /^\/faq(\/[^/]+)?$/, /^\/compare\/[^/]+$/, /^\/about(\/story)?$/, /^\/case-studies$/, /^\/industries(\/[^/]+)?$/, /^\/resellers$/, /^\/demo$/, /^\/security$/];
+const LOCALIZED = [/^\/$/, /^\/product$/, /^\/product\/ai$/, /^\/rinse$/, /^\/connectors$/, /^\/guides(\/[^/]+)?$/, /^\/faq(\/[^/]+)?$/, /^\/compare\/[^/]+$/, /^\/about(\/story)?$/, /^\/case-studies$/, /^\/industries(\/[^/]+)?$/, /^\/resellers$/, /^\/demo$/, /^\/security$/];
 
 /** Strip a trailing slash (except the root) so `/faq/` and `/faq` compare equal. */
 const normalize = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path);

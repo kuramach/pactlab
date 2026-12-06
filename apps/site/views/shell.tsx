@@ -63,7 +63,11 @@ function menus(locale: Locale): Menus {
   return {
     '/product': {
       title: content.nav.find((item) => item.href === '/product')?.label ?? ui.footer.product,
-      items: modules.map((module) => ({ href: `/product/${module.slug}`, label: module.name, detail: module.summary, icon: module.icon })),
+      items: [
+        // How Pactlab routes AI (T-214k), first: it explains every module's AI.
+        { href: '/product/ai', label: ui.footer.aiRouting, detail: ui.aiPage.body, icon: 'Layers' },
+        ...modules.map((module) => ({ href: `/product/${module.slug}`, label: module.name, detail: module.summary, icon: module.icon })),
+      ],
     },
     '/industries': {
       title: content.nav.find((item) => item.href === '/industries')?.label ?? ui.footer.industries,
