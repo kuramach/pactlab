@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { MAIL_DIR } from '../support/env';
 import { latestCode } from '../support/mail';
+import { passLensStep } from '../support/deals';
 
 /** The newest link of a kind emailed to an address. */
 async function linkIn(address: string, after: number, pattern: RegExp): Promise<string> {
@@ -33,6 +34,7 @@ async function startSellerLed(page: Page, tag: string): Promise<string> {
   await page.getByRole('radio', { name: 'Private' }).check();
   await page.getByRole('radio', { name: /^Software & SaaS/ }).check();
   await page.getByRole('button', { name: 'Next' }).click();
+  await passLensStep(page);
   await page.getByRole('radio', { name: 'Not known yet' }).check();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Start a Pact' }).click();

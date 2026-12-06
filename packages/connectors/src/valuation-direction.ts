@@ -125,6 +125,9 @@ export const ENERGY_PRODUCTION_EVIDENCE_TYPE = 'energy.production';
 /** Energy securitization lens (T-217): the structure's stated terms and the hedge positions on the securitized volumes. */
 export const ENERGY_ABS_STRUCTURE_EVIDENCE_TYPE = 'energy.abs_structure';
 export const ENERGY_HEDGE_EVIDENCE_TYPE = 'energy.hedge';
+/** Software pricing-model lens (T-219): each billing line's pricing model as its invoice or contract states it, and seats per customer. */
+export const SAAS_PRICING_TAG_EVIDENCE_TYPE = 'software.pricing_tag';
+export const SAAS_SEAT_COUNT_EVIDENCE_TYPE = 'software.seat_count';
 
 /**
  * Five years of history (T-184, T-184b, ADR 0057): an operating driver moving the adverse way every year (take
@@ -955,6 +958,19 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
       rationale: 'No hedge confirmation in the room is named missing evidence, never an assumed hedge and never a price term until the confirmations say what is hedged.',
     },
   ],
+  // The pricing-model lens (T-219): a stated ARR composition that does not add up to billing is a drag on the ARR the
+  // multiple rests on; per-seat exposure alone is informational; the drag on durability needs the seat-erosion evidence.
+  [SAAS_PRICING_TAG_EVIDENCE_TYPE]: [
+    { signal: 'composition-unreconciled', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    {
+      signal: 'per-seat-exposure',
+      findingDomain: 'COMMERCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A high per-seat share of ARR is exposure stated with its computed share, never a price term by itself: the drag needs seats eroding at a top customer.',
+    },
+  ],
+  [SAAS_SEAT_COUNT_EVIDENCE_TYPE]: [{ signal: 'seat-erosion', findingDomain: 'COMMERCIAL', defaultDirection: -1, channel: 'ASSUMPTION' }],
   [DOCUMENT_FINDING_EVIDENCE_TYPE]: [
     // A law firm's claims-made malpractice policy with no tail on file, or ending near the closing (T-209).
     {

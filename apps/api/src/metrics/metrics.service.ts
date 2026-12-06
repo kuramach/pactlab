@@ -3,12 +3,17 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
   PayloadTooLargeException,
   UnprocessableEntityException,
 } from '@nestjs/common';
 import {
   computeCohorts,
   computeSaasMetrics,
+  INVOICE_LINE,
+  pricingModelAnalysis,
+  SAAS_PRICING_EVIDENCE_TYPES,
+  type PricingModelAnalysis,
   METRIC_CALCULATORS,
   SAAS_METRICS_CALCULATOR,
   SOFTWARE_HISTORY_EVIDENCE,
@@ -34,12 +39,15 @@ import {
 import {
   activeModules,
   isBuyerSideRole,
+  PACK_LENSES,
   packFor,
   permissionsForDealRole,
   type DealRole,
+  type LensRegistry,
   type TenantContext,
 } from '@pactlab/domain';
 import { DealAccess } from '../deals/deal-access';
+import { LENS_REGISTRY, readLensSelection } from '../lenses/lens-selection';
 import { loadPackEvidence, TooMuchPackEvidenceError } from '../packs/pack-evidence';
 import { PRISMA } from '../tokens';
 import {
@@ -79,6 +87,33 @@ export interface HistoryStartView {
 }
 
 export type PackMetricsView = PackMetricsReport & { readonly historyStart: HistoryStartView };
+
+/** The pricing-model lens's id in the lens registry (T-219, ADR 0083). */
+export const PRICING_MODEL_LENS = 'software.pricing-model';
+
+/**
+ * The pricing-model decomposition (T-219), shown beside the billed-ARR check: ARR by model per month, the months
+ * whose tags do not add up, and seat trends at the top customers. Rows are cited by evidence id; null with the lens
+ * off, and when no line carries a tag yet.
+ */
+export interface PricingModelView {
+  readonly lens: string;
+  readonly version: string;
+  readonly currency: string;
+  readonly latest: string;
+  readonly periods: PricingModelAnalysis['periods'];
+  readonly latestShares: PricingModelAnalysis['latestShares'];
+  readonly untaggedLines: number;
+  readonly unmatchedTags: number;
+  readonly unrecognisedTags: number;
+  readonly mismatchedLines: readonly { readonly lineId: string; readonly customer: string; readonly lineAmount: string; readonly taggedAmount: string; readonly months: readonly string[]; readonly evidenceIds: readonly string[] }[];
+  readonly seatTrends: readonly (Omit<PricingModelAnalysis['seatTrends'][number], 'rows'> & { readonly evidenceIds: readonly string[] })[];
+  readonly thresholds: PricingModelAnalysis['thresholds'];
+  readonly conventions: readonly string[];
+}
+
+/** Months the decomposition lists: the tagged ones, newest last (a pact's billing spans a few years at most). */
+const MAX_PRICING_PERIODS = 36;
 
 export interface MetricsSummary {
   report: SaasMetricsReport;
@@ -134,6 +169,7 @@ export class MetricsService {
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(DealAccess) private readonly access: DealAccess,
+    @Optional() @Inject(LENS_REGISTRY) private readonly lenses: LensRegistry = PACK_LENSES,
   ) {}
 
   private async load(tx: TransactionClient, dealId: string, asOf: string | undefined) {
@@ -177,6 +213,43 @@ export class MetricsService {
       const input: PackMetricsInput = { currency: deal.baseCurrency, evidence, historyStartYear: deal.historyStartYear, packModules: activeModules(seller?.companyType ?? null, deal.packModules) };
       const report = saas ? softwareHistoryReport(input, SAAS_METRICS_CALCULATOR) : (calculator as unknown as MetricCalculator<PackMetricsInput, PackMetricsReport>).compute(input);
       return { ...report, historyStart };
+    });
+  }
+
+  /**
+   * The pricing-model lens's decomposition (T-219): null unless the pact's lens selection has the lens on, so a pact
+   * with it off reads and shows nothing of it. Deterministic over the billing lines, the tags and the seat counts.
+   */
+  async pricingModel(tenant: TenantContext, dealId: string, requestId: string): Promise<PricingModelView | null> {
+    await this.access.require(tenant, dealId, canReadMetrics, { action: 'metrics.viewed', requestId });
+    return withTenant(this.prisma, tenant, async (tx) => {
+      if (!(await readLensSelection(tx, dealId, this.lenses)).enabled.includes(PRICING_MODEL_LENS)) return null;
+      let evidence;
+      try {
+        evidence = await loadPackEvidence(tx, dealId, [INVOICE_LINE, ...SAAS_PRICING_EVIDENCE_TYPES]);
+      } catch (error) {
+        if (error instanceof TooMuchPackEvidenceError) throw new PayloadTooLargeException('Too much evidence for one metrics run');
+        throw error;
+      }
+      const analysis = pricingModelAnalysis(evidence);
+      if (!analysis) return null;
+      await this.audit(tx, tenant, dealId, 'metrics.viewed', 'deal', dealId, requestId);
+      const ids = (rows: readonly { id: string }[]) => [...new Set(rows.map((row) => row.id))];
+      return {
+        lens: PRICING_MODEL_LENS,
+        version: analysis.version,
+        currency: analysis.currency,
+        latest: analysis.latest,
+        periods: analysis.periods.filter((period) => period.tagged).slice(-MAX_PRICING_PERIODS),
+        latestShares: analysis.latestShares,
+        untaggedLines: analysis.untaggedLines,
+        unmatchedTags: analysis.unmatchedTags.length,
+        unrecognisedTags: analysis.unrecognisedTags.length,
+        mismatchedLines: analysis.mismatchedLines.slice(0, 20).map(({ rows, ...line }) => ({ ...line, evidenceIds: ids(rows) })),
+        seatTrends: analysis.seatTrends.map(({ rows, ...trend }) => ({ ...trend, evidenceIds: ids(rows) })),
+        thresholds: analysis.thresholds,
+        conventions: analysis.conventions,
+      };
     });
   }
 

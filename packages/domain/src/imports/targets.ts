@@ -80,6 +80,8 @@ export const IMPORT_TARGETS = [
   'ENERGY_LIABILITIES',
   'ENERGY_ABS_STRUCTURE',
   'ENERGY_HEDGES',
+  'SAAS_PRICING_TAGS',
+  'SAAS_SEAT_COUNTS',
   'LAW_OFFICES',
   'LAW_ENTITY_MAP',
   'LAW_MATTER_BILLING',
@@ -1893,6 +1895,56 @@ export const ENERGY_HEDGES: TargetDefinition = {
 };
 
 /**
+ * Software pricing-model lens (T-219): the pricing model of each billing line (`billing.invoice_line`), as the invoice
+ * or contract it was read from states it — one row per line and model; a line billed under two models (a platform fee
+ * and seats) is two rows, each with its share of the line. A confirmed entry, traced to its source: the pack never
+ * classifies a contract's pricing model itself, and a line with no row is reported as untagged, never inferred.
+ * Imported only on a pact whose lens selection has `software.pricing-model` on.
+ */
+export const SAAS_PRICING_TAGS: TargetDefinition = {
+  target: 'SAAS_PRICING_TAGS',
+  label: 'Pricing-model tags',
+  fileName: 'pricing-tags.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'software.pricing_tag',
+  recordIdField: 'line_id',
+  recordIdFields: ['line_id', 'pricing_model'],
+  observedAtFields: [],
+  fields: [
+    { name: 'line_id', label: 'Invoice line id', kind: 'text', required: true, hint: 'The line id in the billing import this tag belongs to.' },
+    { name: 'pricing_model', label: 'Pricing model', kind: 'code', required: true, hint: 'per_seat, usage, outcome or platform_flat, as the invoice or contract states it.' },
+    { name: 'amount', label: 'Amount under this model', kind: 'money', required: false, hint: 'The part of the line billed under this model, in the line\'s currency; blank when the whole line is.' },
+    { name: 'source', label: 'Source document', kind: 'text', required: true, hint: 'The invoice or contract the model was read from, e.g. an invoice number or "Order form OF-2025-014 §3".' },
+  ],
+};
+
+/**
+ * Software pricing-model lens (T-219): seats per customer and period, from billing or licence exports — counts only,
+ * never a user. Customers are keyed as the billing import names them (customer id, or the name), the identities the
+ * revenue-concentration check ranks. Imported only on a pact whose lens selection has `software.pricing-model` on.
+ */
+export const SAAS_SEAT_COUNTS: TargetDefinition = {
+  target: 'SAAS_SEAT_COUNTS',
+  label: 'Seat counts',
+  fileName: 'seat-counts.csv',
+  people: 'AGGREGATE',
+  refusesPeopleColumns: true,
+  evidenceType: 'software.seat_count',
+  recordIdField: 'customer_id',
+  recordIdFields: ['customer_id', 'period'],
+  observedAtFields: [],
+  fields: [
+    { name: 'customer_id', label: 'Customer id', kind: 'text', required: true, hint: 'The customer id the billing import uses.' },
+    { name: 'customer_name', label: 'Customer name', kind: 'text', required: false, hint: 'Optional; matched to the billing import when it has no customer id.' },
+    { name: 'period', label: 'Period', kind: 'text', required: true, hint: 'YYYY-MM.' },
+    { name: 'seats_contracted', label: 'Seats contracted', kind: 'decimal', required: true, hint: 'Seats the customer is contracted and billed for in the period.' },
+    { name: 'seats_active', label: 'Seats active', kind: 'decimal', required: false, hint: 'Seats in use in the period, from the licence export; blank when the export has none.' },
+    { name: 'source', label: 'Source export', kind: 'text', required: false, hint: 'The billing or licence export the count was read from.' },
+  ],
+};
+
+/**
  * Multifamily syndication (T-106): the sponsor's prior deals, projected and
  * actual side by side. Blank actuals stay blank — absence is shown as absence,
  * never filled in. Deals, not people.
@@ -2267,6 +2319,8 @@ export const IMPORT_TARGET_DEFINITIONS: Readonly<Record<ImportTarget, TargetDefi
   ENERGY_LIABILITIES,
   ENERGY_ABS_STRUCTURE,
   ENERGY_HEDGES,
+  SAAS_PRICING_TAGS,
+  SAAS_SEAT_COUNTS,
   LAW_OFFICES,
   LAW_ENTITY_MAP,
   LAW_MATTER_BILLING,

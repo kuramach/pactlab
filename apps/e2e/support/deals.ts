@@ -23,6 +23,20 @@ export type Seller =
   | 'Startup equity SPV';
 
 /**
+ * The wizard's lens step (T-218) appears only for a company type with a lens to offer (Software & SaaS, Energy):
+ * keep the organization's defaults and move on. Call it right after the seller step's Next.
+ */
+export async function passLensStep(page: Page): Promise<void> {
+  const keep = page.getByRole('button', { name: 'Not sure — keep the defaults' });
+  const asking = page.getByRole('radio', { name: 'Not known yet' });
+  await expect(keep.or(asking)).toBeVisible();
+  if ((await keep.count()) === 0) return;
+  await keep.click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(asking).toBeVisible();
+}
+
+/**
  * Start a fresh Pact through the real five-step wizard, so every spec owns
  * its deal. Returns the new deal's id.
  */
@@ -42,6 +56,7 @@ export async function startPact(page: Page, seller: Seller, currency = 'USD'): P
   // A pack whose name starts another's ('Multifamily' / 'Multifamily syndication', T-106) must not match both.
   await page.getByRole('radio', { name: new RegExp(`^${seller.replace(/[&]/g, '\\$&')}(?! syndication)`, 'i') }).check();
   await page.getByRole('button', { name: 'Next' }).click();
+  await passLensStep(page);
 
   await page.getByRole('radio', { name: 'Not known yet' }).check();
   await page.getByRole('button', { name: 'Next' }).click();

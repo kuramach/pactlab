@@ -41,6 +41,16 @@ export class MetricsController {
     return this.service.packMetrics(tenant, params.dealId, requestId);
   }
 
+  /** The pricing-model lens's ARR decomposition (T-219); null with the lens off. Buyer side, like every metric. */
+  @Get('pricing-model')
+  async pricingModel(
+    @Tenant() tenant: TenantContext,
+    @RequestId() requestId: string,
+    @Param(new ZodValidationPipe(dealParamsSchema)) params: { dealId: string },
+  ) {
+    return { pricingModel: await this.service.pricingModel(tenant, params.dealId, requestId) };
+  }
+
   /** The year the business started (T-185): the pact never asks for years before it. Deal lead or analyst; audited. */
   @Put('history-start')
   async historyStart(

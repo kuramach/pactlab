@@ -154,7 +154,9 @@ describe('pack lenses at creation (T-218)', () => {
   });
 
   it('adds the lens step only for a company type with lenses to offer (none is offered until its rules ship)', () => {
-    expect(stepsFor({ 'seller.companyType': 'SOFTWARE_SAAS' })).not.toContain('lenses');
+    expect(stepsFor({ 'seller.companyType': 'HOTELS' })).not.toContain('lenses');
+    // The pricing-model lens (T-219) is offered for software.
+    expect(stepsFor({ 'seller.companyType': 'SOFTWARE_SAAS' })).toContain('lenses');
     expect(stepsFor({ 'seller.companyType': 'ENERGY_GENERATION' })).toEqual(['pact', 'buyer', 'seller', ...(lensesOffered('ENERGY_GENERATION').length > 0 ? ['lenses'] : []), 'asking', 'review']);
   });
 });

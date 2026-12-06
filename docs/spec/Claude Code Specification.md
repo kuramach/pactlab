@@ -578,6 +578,14 @@ Implement ARR, MRR, new MRR, expansion, contraction, churn, reactivation, GRR, N
 - **Valuation.** FX assumptions are explicit, visible inputs to every scenario. Either project cash flows in the target's functional currency and convert at spot or forward rates, or convert inputs first and document the choice; either way the assumed rates are stored on the scenario version. Supported scenarios include FX shocks (for example ±10%) on the valuation.
 - **Display.** Show the original currency alongside converted values; users can toggle the view currency.
 
+### Pricing-model lens (T-219, lens `software.pricing-model`, ADR 0083 addendum)
+
+- **When.** The target sells software priced wholly or partly per seat, and the buyer is underwriting ARR durability against AI substitution. A lens of the Software & SaaS pack, off by default; off, the pack is unchanged.
+- **Evidence (CSV, ADR 0010):** `SAAS_PRICING_TAGS` (→ `software.pricing_tag`: each billing line's pricing model — per seat, usage, outcome or platform fee — and its share of the line, traced to the invoice or contract it was read from) and `SAAS_SEAT_COUNTS` (→ `software.seat_count`: seats contracted and active per customer and month, from billing or licence exports). Never estimated and never model-inferred; an untagged line is stated as untagged.
+- **Decomposition:** ARR by pricing model per month beside the ARR reconciliation; a month whose tags do not add up to billed ARR is a −1 draft (`saas-pricing-reconciliation`). Per-seat share of ARR is informational (0, `saas-pricing-exposure`).
+- **Seat erosion:** a top customer's contracted seats falling 15% or more while its ARR holds or rises on price is a −1 draft (`saas-seat-erosion`), stating the customer, seat trend, ARR and price per seat.
+- **Acceptance:** `apps/api/src/packs/saas-pricing.acceptance.api.test.ts` (planted seat erosion masked by a price rise and one mistagged month; a usage-priced customer clean; the lens off is silent).
+
 ### Valuation engine
 
 Support ARR-multiple and DCF methods in the first release. Each scenario has versioned assumptions and outputs. Use `decimal.js` or another fixed-precision library in TypeScript.

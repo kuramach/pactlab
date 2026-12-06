@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { BUILDS, buildBoth, ReleaseProxy, SKEW_WEB_ORIGIN, SkewServer } from '../support/version-skew';
+import { passLensStep } from '../support/deals';
 
 /**
  * Hot deploys (T-205b, ADR 0079): a tab opened on one release keeps working when the next one replaces it.
@@ -69,6 +70,7 @@ test('a tab opened before a deploy loads its files, keeps navigating, and its st
   await acting.getByRole('radio', { name: 'Private' }).check();
   await acting.getByRole('radio', { name: /^Software & SaaS/ }).check();
   await acting.getByRole('button', { name: 'Next' }).click();
+  await passLensStep(acting);
   await acting.getByRole('radio', { name: 'Not known yet' }).check();
   await acting.getByRole('button', { name: 'Next' }).click();
   await expect(acting.getByRole('button', { name: 'Start a Pact' })).toBeVisible();

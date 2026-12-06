@@ -50,7 +50,7 @@ describe('pack lenses (T-218)', () => {
     expect(abs).toMatchObject({ available: true, defaultOn: false, importTargets: ['ENERGY_ABS_STRUCTURE', 'ENERGY_HEDGES'], documentCategories: ['ABS_TERM_SHEET', 'HEDGE_CONFIRMATION'] });
     expect(abs?.findingRules).toEqual(['energy-abs-pdp-eligibility', 'energy-abs-advance-rate', 'energy-abs-coverage', 'energy-abs-concentration', 'energy-abs-hedge-cover']);
     expect(lensesOffered('ENERGY_GENERATION')).toEqual(lensesFor('ENERGY_GENERATION').filter((lens) => lens.available));
-    expect(lensesOffered('SOFTWARE_SAAS')).toEqual([]);
+    expect(lensesOffered('HOTELS')).toEqual([]);
     expect(lensesOffered(null)).toEqual([]);
     expect(companyTypesWithLenses(REGISTRY)).toEqual(['ENERGY_GENERATION']);
   });
@@ -110,6 +110,33 @@ describe('pack lenses (T-218)', () => {
     expect(missing(on)).toEqual(expect.arrayContaining(['ABS_TERM_SHEET', 'HEDGE_CONFIRMATION']));
     expect(rinseGaps(pack, [], []).map((gap) => gap.input)).not.toContain('ABS_TERM_SHEET');
     expect(lensOfRule('energy-abs-hedge-cover')?.id).toBe('energy.abs');
+  });
+
+  it('software.pricing-model (T-219): SOFTWARE_SAAS only, off by default; off it asks for neither tags nor seats', () => {
+    const lens = PACK_LENSES['software.pricing-model'];
+    expect(lens).toMatchObject({
+      companyType: 'SOFTWARE_SAAS',
+      available: true,
+      defaultOn: false,
+      appliesWhen: 'The target sells software priced wholly or partly per seat, and the buyer is underwriting ARR durability against AI substitution.',
+      findingRules: ['saas-pricing-reconciliation', 'saas-pricing-exposure', 'saas-seat-erosion'],
+      importTargets: ['SAAS_PRICING_TAGS', 'SAAS_SEAT_COUNTS'],
+    });
+    expect(lensesOffered('SOFTWARE_SAAS').map((entry) => entry.id)).toEqual(['software.pricing-model']);
+    // Fintech runs the software path but is its own company type: the lens is not offered there.
+    expect(lensesOffered('FINTECH')).toEqual([]);
+    const pack = PACKS.SOFTWARE_SAAS;
+    expect(applyLenses(pack, 'SOFTWARE_SAAS', [])).toBe(pack);
+    const on = applyLenses(pack, 'SOFTWARE_SAAS', ['software.pricing-model']);
+    expect(on.importTargets).toEqual([...pack.importTargets, 'SAAS_PRICING_TAGS', 'SAAS_SEAT_COUNTS']);
+    expect(on.findingRules.slice(0, pack.findingRules.length)).toEqual(pack.findingRules);
+    const inputs = (p: typeof pack) => expectedInputs(p).map((input) => input.id);
+    for (const id of ['SAAS_PRICING_TAGS', 'SAAS_SEAT_COUNTS']) {
+      expect(inputs(pack)).not.toContain(id);
+      expect(rinseGaps(pack, [], []).map((gap) => gap.input)).not.toContain(id);
+    }
+    expect(inputs(on)).toEqual(expect.arrayContaining(['SAAS_PRICING_TAGS', 'SAAS_SEAT_COUNTS']));
+    expect(lensOfRule('saas-seat-erosion')?.id).toBe('software.pricing-model');
   });
 
   it('a lens never applies to another company type, nor while unavailable', () => {

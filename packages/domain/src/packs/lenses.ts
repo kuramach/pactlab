@@ -67,6 +67,24 @@ export const PACK_LENSES: LensRegistry = {
     importTargets: ['ENERGY_ABS_STRUCTURE', 'ENERGY_HEDGES'],
     documentCategories: ['ABS_TERM_SHEET', 'HEDGE_CONFIRMATION'],
   },
+  // T-219: per-seat ARR underwritten against AI substitution of seats.
+  'software.pricing-model': {
+    id: 'software.pricing-model',
+    version: 1,
+    companyType: 'SOFTWARE_SAAS',
+    title: 'Pricing-model ARR decomposition',
+    appliesWhen: 'The target sells software priced wholly or partly per seat, and the buyer is underwriting ARR durability against AI substitution.',
+    introduction:
+      'Splits ARR by pricing model (per seat, usage, outcome, platform fee) from the billing lines as their invoices or contracts state them, checks the split adds up to the billed ARR, and follows seat counts at the largest customers to see whether ARR is held up by price rises on a shrinking seat base.',
+    example: 'Most of the target’s ARR is per-seat licences, and you are pricing the risk that customers need fewer seats as AI agents do the work.',
+    evidenceAsked: 'The pricing model of each billing line, traced to its invoice or contract, and seats contracted and active per customer and month from billing or licence exports.',
+    whenOn: 'ARR is shown by pricing model beside the billed-ARR check, a split that does not add up is a finding, and seats shrinking at a top customer while its ARR holds on price is a finding.',
+    defaultOn: false,
+    available: true,
+    findingRules: ['saas-pricing-reconciliation', 'saas-pricing-exposure', 'saas-seat-erosion'],
+    evidenceTypes: ['software.pricing_tag', 'software.seat_count'],
+    importTargets: ['SAAS_PRICING_TAGS', 'SAAS_SEAT_COUNTS'],
+  },
 };
 
 const lensesOf = (registry: LensRegistry) => Object.values(registry);

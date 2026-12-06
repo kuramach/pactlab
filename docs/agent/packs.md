@@ -218,4 +218,14 @@ The source plan then adds **Industry data** (`pack_upload` connections) automati
   | `hedgeRequiredShare`, `hedgeRequiredMonths` | 0.70, 36 | the next twelve months are hedged below it, or the hedges run shorter, where the term sheet is silent |
 
 - **A lens may decorate core rules, never duplicate them.** `LENS_FEED_INS` (`packages/calculations/src/packs/energy/securitization.ts`) names the core rules a lens adds a sentence to when it is on; `withLensFeedIns` keeps their id, version and keys, so fingerprints do not change. Readers that run rules apply it with the pact's enabled lenses.
+- **Second lens: `software.pricing-model` (T-219).** Thresholds beside the rules (`SAAS_PRICING_THRESHOLDS`):
+
+  | Constant | Value | Drafts when |
+  |---|---|---|
+  | `reconciliationTolerance` | 0.005 | a tagged month's composed ARR differs from billed ARR by more than this share |
+  | `perSeatExposureShare` | 0.5 | per-seat ARR is this share of the latest month or more (informational) |
+  | `seatErosionShare`, `arrFlatTolerance` | 0.15, 0.02 | a top customer's contracted seats fall 15% or more while its ARR holds within 2% or rises |
+  | `topCustomers` | 5 | the customers the revenue-concentration ranking puts first in the latest month |
+
+- **A lens may add a companion import keyed to a core one** (the pricing tags name `billing.invoice_line` rows by line id) rather than a column on the core target, so the core template and mapping stay unchanged with the lens off.
 

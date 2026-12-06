@@ -6,6 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { MAIL_DIR } from '../support/env';
 import { LEAD } from '../support/login';
 import { latestCode } from '../support/mail';
+import { passLensStep } from '../support/deals';
 
 /** The newest invitation link emailed to an address. */
 async function inviteLink(address: string, after: number): Promise<string> {
@@ -37,6 +38,7 @@ async function startSellerLed(page: Page): Promise<string> {
   await page.getByRole('radio', { name: 'Private' }).check();
   await page.getByRole('radio', { name: /^Software & SaaS/ }).check();
   await page.getByRole('button', { name: 'Next' }).click();
+  await passLensStep(page);
   await page.getByRole('radio', { name: 'Not known yet' }).check();
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText(/Bid process — you invite buyers once the pact starts/)).toBeVisible();

@@ -10,7 +10,7 @@ import { Slots } from '../../_lib/slots';
 import { isUuidParam } from '../../_lib/filters';
 import { withReturn } from '../../_lib/return-to';
 import { ApiState } from '../../_lib/states';
-import { metricsApi, type MetricView, type MetricsSummaryView, type PackMetricsView, type SourceRef } from '../../../metrics/_lib/api';
+import { metricsApi, type MetricView, type MetricsSummaryView, type PackMetricsView, type PricingModelView, type SourceRef } from '../../../metrics/_lib/api';
 import {
   EXCLUSION_LABELS,
   formatDecimal,
@@ -370,6 +370,103 @@ function PackMetricsCard({ dealId, report, marketRents, canWrite, t }: { dealId:
   );
 }
 
+const PRICING_MODELS = ['per_seat', 'usage', 'outcome', 'platform_flat'] as const;
+/** Months the decomposition table shows (newest last); the API returns every tagged month. */
+const PRICING_MONTHS = 12;
+
+/**
+ * The pricing-model lens's ARR decomposition (T-219), beside the ARR reconciliation: shares by model at the latest
+ * month, ARR by model per month against billed ARR, and seat trends at the top customers. Shown only with the lens
+ * on; the API returns nothing otherwise.
+ */
+function PricingModelCard({ view, t }: { view: PricingModelView; t: I18n }) {
+  const c = t.m.finances.pricingModel;
+  const money = (amount: string | null) => (amount === null ? '—' : formatMoney({ amount, currency: view.currency }));
+  const months = view.periods.slice(-PRICING_MONTHS);
+  return (
+    <Card id="pricing-model" className="scroll-mt-6">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          {c.title}
+          {view.periods.some((period) => !period.reconciles) ? <Badge variant="danger">{c.unreconciled}</Badge> : <Badge variant="calculation">{c.reconciled}</Badge>}
+        </CardTitle>
+        <CardDescription>{t.fill(c.description, { month: view.latest })}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4 text-sm">
+        <dl className="grid gap-2 sm:grid-cols-5">
+          {[...PRICING_MODELS, 'untagged' as const].map((model) => (
+            <div key={model} className="flex flex-col">
+              <dt className="text-muted-foreground">{c.models[model]}</dt>
+              <dd className="font-medium">{formatRatio(view.latestShares[model])}</dd>
+            </div>
+          ))}
+        </dl>
+        {view.untaggedLines > 0 ? <p className="text-muted-foreground">{t.fill(c.untagged, { count: String(view.untaggedLines) })}</p> : null}
+        <DataTable label={c.periodsAria} scroll>
+          <THead>
+            <Tr>
+              <Th>{c.month}</Th>
+              {PRICING_MODELS.map((model) => (
+                <Th key={model}>{c.models[model]}</Th>
+              ))}
+              <Th>{c.models.untagged}</Th>
+              <Th>{c.composed}</Th>
+              <Th>{c.billed}</Th>
+              <Th>{c.status}</Th>
+            </Tr>
+          </THead>
+          <TBody>
+            {months.map((period) => (
+              <Tr key={period.month}>
+                <Td>{period.month}</Td>
+                {PRICING_MODELS.map((model) => (
+                  <Td key={model}>{money(period.byModel[model])}</Td>
+                ))}
+                <Td>{money(period.untaggedArr)}</Td>
+                <Td>{money(period.composedArr)}</Td>
+                <Td>{money(period.billedArr)}</Td>
+                <Td>{period.reconciles ? <Badge variant="calculation">{c.reconciles}</Badge> : <Badge variant="danger">{c.doesNotReconcile}</Badge>}</Td>
+              </Tr>
+            ))}
+          </TBody>
+        </DataTable>
+        {view.mismatchedLines.length > 0 ? (
+          <ul className="flex flex-col gap-1">
+            {view.mismatchedLines.map((line) => (
+              <li key={line.lineId}>{t.fill(c.mismatch, { line: line.lineId, customer: line.customer, tagged: money(line.taggedAmount), amount: money(line.lineAmount) })}</li>
+            ))}
+          </ul>
+        ) : null}
+        <DataTable label={c.seatsAria}>
+          <THead>
+            <Tr>
+              <Th>{c.customer}</Th>
+              <Th>{c.seats}</Th>
+              <Th>{c.arr}</Th>
+              <Th>{c.pricePerSeat}</Th>
+              <Th>{c.status}</Th>
+            </Tr>
+          </THead>
+          <TBody>
+            {view.seatTrends.map((trend) => (
+              <Tr key={trend.customer}>
+                <Td>{trend.customer}</Td>
+                <Td>{trend.seatsFirst !== null ? `${trend.seatsFirst} → ${trend.seatsLast ?? '—'}` : '—'}</Td>
+                <Td>{trend.arrFirst !== null ? `${money(trend.arrFirst)} → ${money(trend.arrLast)}` : '—'}</Td>
+                <Td>{trend.pricePerSeatFirst !== null ? `${money(trend.pricePerSeatFirst)} → ${money(trend.pricePerSeatLast)}` : '—'}</Td>
+                <Td>
+                  <Badge variant={trend.status === 'ERODING' ? 'danger' : 'neutral'}>{c.seatStatus[trend.status]}</Badge>
+                </Td>
+              </Tr>
+            ))}
+          </TBody>
+        </DataTable>
+        <p className="text-xs text-muted-foreground">{c.note}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
 export default async function DealFinancesPage({
   params,
   searchParams,
@@ -386,13 +483,16 @@ export default async function DealFinancesPage({
   const asOf = parseMonthParam(search['asOf']);
   const open = typeof search['open'] === 'string' && SECTION_ID.test(search['open']) ? search['open'] : undefined;
   const outcome = typeof search['outcome'] === 'string' ? outcomes[search['outcome']] : undefined;
-  const [result, cohorts, pack, balanceSheet, parties] = await Promise.all([
+  const [result, cohorts, pack, balanceSheet, parties, pricing] = await Promise.all([
     metricsApi.summary(dealId, asOf),
     metricsApi.cohorts(dealId, asOf),
     metricsApi.pack(dealId),
     apiGet<BalanceSheetView>(`/v1/deals/${encodeURIComponent(dealId)}/balance-sheet-items`),
     dealsApi.parties(dealId),
+    metricsApi.pricingModel(dealId),
   ]);
+  // The pricing-model lens (T-219): present only when the pact's lens selection has it on.
+  const pricingModel = pricing.kind === 'ok' ? pricing.data.pricingModel : null;
   const packMetrics = pack.kind === 'ok' ? pack.data : null;
   // Market rents (T-158): offered on a multifamily pact's metrics to the buyer team's writers; the API re-checks.
   const viewerRole = packMetrics ? (await dealViewer(dealId)).role : null;
@@ -499,6 +599,8 @@ export default async function DealFinancesPage({
           </div>
 
           <Reconciliation dealId={dealId} data={result.data} pageAsOf={asOf} t={t} />
+
+          {pricingModel ? <PricingModelCard view={pricingModel} t={t} /> : null}
 
           {result.data.draftFinding ? (
             <Card id="draft-finding" className="scroll-mt-6">

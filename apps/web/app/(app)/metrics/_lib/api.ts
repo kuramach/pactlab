@@ -175,7 +175,37 @@ export interface PackHistoryView {
   conventions: string[];
 }
 
+/** The pricing-model lens's ARR decomposition (T-219); null with the lens off or before any line is tagged. */
+export interface PricingModelView {
+  lens: string;
+  version: string;
+  currency: string;
+  latest: string;
+  periods: { month: string; billedArr: string; byModel: Record<'per_seat' | 'usage' | 'outcome' | 'platform_flat', string>; untaggedArr: string; composedArr: string; difference: string; tagged: boolean; reconciles: boolean }[];
+  latestShares: Record<'per_seat' | 'usage' | 'outcome' | 'platform_flat' | 'untagged', string>;
+  untaggedLines: number;
+  unmatchedTags: number;
+  unrecognisedTags: number;
+  mismatchedLines: { lineId: string; customer: string; lineAmount: string; taggedAmount: string; months: string[]; evidenceIds: string[] }[];
+  seatTrends: {
+    customer: string;
+    status: 'ERODING' | 'HOLDING' | 'NOT_PER_SEAT' | 'NO_SEATS';
+    perSeatShare: string | null;
+    firstPeriod: string | null;
+    lastPeriod: string | null;
+    seatsFirst: string | null;
+    seatsLast: string | null;
+    arrFirst: string | null;
+    arrLast: string | null;
+    pricePerSeatFirst: string | null;
+    pricePerSeatLast: string | null;
+    evidenceIds: string[];
+  }[];
+  conventions: string[];
+}
+
 export const metricsApi = {
+  pricingModel: (dealId: string) => apiGet<{ pricingModel: PricingModelView | null }>(`${base(dealId)}/pricing-model`),
   pack: (dealId: string) => apiGet<PackMetricsView>(`${base(dealId)}/pack`),
   summary: (dealId: string, asOf?: string) =>
     apiGet<MetricsSummaryView>(`${base(dealId)}/summary${query(asOf)}`),
