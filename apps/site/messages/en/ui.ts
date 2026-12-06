@@ -119,6 +119,13 @@ export const en = {
     modulesTitle: 'Nine modules, one decision loop',
     modulesBody: 'Each answers a question a deal team has to settle before signing, and hands its answer on with the evidence attached.',
     readMore: 'Read more →',
+    lensesTitle: 'Pick the diligence that fits the deal',
+    lensesBody: 'A lens is a set of checks for one deal shape: a carve-out, a securitization exit, a target that is the operator.',
+    lenses: [
+      { title: 'Choose at pact creation, with an example beside each lens' },
+      { title: 'Your organization sets defaults for each company type' },
+      { title: 'A lens that is off asks for nothing and says nothing' },
+    ],
   },
   seeItConnected: {
     title: 'See it connected',
@@ -340,6 +347,8 @@ export const en = {
     connectorsLine: 'Selling a property? Connect its property-management system and let the rent roll and ledgers speak for themselves.',
     connectorsLink: 'How connectors work →',
     buyersAsk: 'Questions buyers ask',
+    lensesTitle: 'Lenses for this deal',
+    lensesBody: 'Choose the ones that fit when you create the pact.',
     others: 'Other industries',
     sameCore: 'Every pack runs on the same core.',
     seeModules: 'See the product modules →',
