@@ -1,4 +1,4 @@
-import type { Page, PrepInviteView, RinseSetView, SourcePlanResponse, VerifiedSourcesList } from '@pactlab/contracts';
+import { configuredConnectors, type Page, type PrepInviteView, type PublicConnectorStatus, type RinseSetView, type SourcePlanResponse, type VerifiedSourcesList } from '@pactlab/contracts';
 import { type Accent, Glossed, IconTile, Notice } from '@pactlab/ui';
 import { Factory, FileText, GitBranch, ListChecks, Receipt } from 'lucide-react';
 import { Badge, Button, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ProviderButton, type ProviderId } from '@pactlab/ui';
@@ -226,7 +226,7 @@ export default async function DealSourcesPage({
   const importedLabel = imported && imported in IMPORT_TARGET_DEFINITIONS ? IMPORT_TARGET_DEFINITIONS[imported as ImportTarget].label : 'Billing export';
   if (!isUuidParam(dealId)) notFound();
   const deal = `/v1/deals/${encodeURIComponent(dealId)}`;
-  const [sources, plan, synthetic, targets, viewer, ai, intake, documentSources, rinseSets, verified] = await Promise.all([
+  const [sources, plan, synthetic, targets, viewer, ai, intake, documentSources, rinseSets, verified, connectorStatus] = await Promise.all([
     dealsApi.sources(dealId),
     dealsApi.sourcePlan(dealId),
     apiGet<{ allowed: boolean }>('/v1/synthetic-sources'),
@@ -237,6 +237,8 @@ export default async function DealSourcesPage({
     apiGet<SourcesView>(`${deal}/document-sources`),
     apiGet<Page<RinseSetView>>(`${deal}/rinse-sets?${pageApiQuery(setsAt)}`),
     apiGet<VerifiedSourcesList>(`${deal}/verified-sources`),
+    // Which connectors' keys are loaded here (T-214j): the status the site shows, read behind sign-in.
+    apiGet<PublicConnectorStatus>('/v1/connectors/status'),
   ]);
   // Prep invites for Pactlab Rinse preparers (T-178b): the pact's own side only.
   const prepInvites = documentSources.kind === 'ok' && !documentSources.data.seller ? await apiGet<Page<PrepInviteView>>(`${deal}/rinse/prep-invites?${pageApiQuery(invitesAt)}`) : null;
@@ -266,7 +268,8 @@ export default async function DealSourcesPage({
     ...(plan.kind === 'ok' && plan.data.sources.some((source) => source.kind === 'CODE' && source.methods.some((method) => method.method === 'API' && method.availability === 'AVAILABLE')) ? ['github'] : []),
     ...(documentSources.kind === 'ok' ? (documentSources.data.providers ?? []).map((provider) => provider.provider) : []),
   ]);
-  const collect = collectConnectors({ dealId, industry: companyType ? packFor(companyType).slug : null, connected: connectedHere, switches: { buildiumLive: v?.buildiumLive ?? false }, liveHere });
+  const configured = connectorStatus.kind === 'ok' ? configuredConnectors(connectorStatus.data) : new Set<string>();
+  const collect = collectConnectors({ dealId, industry: companyType ? packFor(companyType).slug : null, connected: connectedHere, switches: { buildiumLive: v?.buildiumLive ?? false }, liveHere, configured });
 
   return (
     <div className="flex flex-col gap-6">

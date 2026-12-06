@@ -108,7 +108,7 @@ export const profile: Localized<typeof source> = {
     failed: 'Das hat nicht funktioniert. Versuchen Sie es erneut; wenn es weiter fehlschlägt, prüfen Sie, ob die App wie im Runbook beschrieben eingerichtet ist.',
     slackHelp: 'Installiert die Pactlab-App in Ihrem Workspace mit reinen Sendeberechtigungen.',
     teamsHelp: 'Melden Sie sich mit Microsoft an, um Ihren Tenant zu verknüpfen, und stellen Sie die Pactlab-App dann im Teams-Admin-Center bereit.',
-    notSetUp: 'Für dieses Pactlab noch nicht eingerichtet.',
+    notSetUp: 'Demnächst.',
     installed: 'Installiert',
     installedSince: 'Installiert · seit {date}',
     linked: { one: '{count} Mitglied verbunden', other: '{count} Mitglieder verbunden' },

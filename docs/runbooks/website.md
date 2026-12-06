@@ -22,6 +22,14 @@ Publishing: `.github/workflows/site.yml`.
 - A book published in Admin → Pricing reaches the site at its next publish.
 - To build from the seeded books on purpose (no app reachable): `SITE_PRICE_BOOKS=seed`. The log says which it used.
 
+## Connector status comes from the app (T-214j)
+
+- Every site build reads which connectors are live before `next build` (`apps/site/scripts/connector-status.ts`): from `SITE_CONNECTOR_STATUS_URL`, else `<NEXT_PUBLIC_APP_URL>/v1/public/connectors/status`, into `apps/site/lib/connector-status.json`.
+- The endpoint answers, per connector that waits on a key of Pactlab's, only whether that key is loaded (set and not `unset`), plus the Buildium switch. No values, secret names or ids. It is cached for five minutes and rate-limited per address; the signed-in app reads the same answer at `/v1/connectors/status`.
+- A key loaded with `scripts/channel-key.sh` (or a connector key script) restarts the API, and the connector shows **Live** at the next site build, with no code change. Until then it shows **Coming soon**.
+- If the app can't be reached, the build logs a warning and uses the static gate (everything waiting on a key shows "coming soon"). It never fails the build. To use the static gate on purpose: `SITE_CONNECTOR_STATUS=static`.
+- A catalog entry with `hidden` (WhatsApp, deferred by Kumar 2026-11-27) never appears on the site or in the app's Collect step. Remove the flag to show it.
+
 ## Product screens (T-214h)
 
 The site shows real app screens on synthetic data, never mocks, one set per language (en, de, fr, ja).

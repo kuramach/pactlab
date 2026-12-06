@@ -207,7 +207,7 @@ export const ui: Catalog['ui'] = {
       { title: 'Die gestufte Offenlegung steuert, was der Käufer sieht', body: 'Vor dem LOI Summen und pseudonymisierte Einheiten. Danach Namen und Details nur, wo der Verkäufer sie freigibt.' },
     ],
     listTitle: 'Alle Konnektoren',
-    listBody: 'Gruppiert nach dem, was sie belegen. Live: heute in Pactlab aktiv. Synthetisch: gebaut und mit synthetischen Unternehmen in Betrieb, bis der Anbieter den Live-Zugang freigibt. Dateiimport: der Standardexport des Anbieters.',
+    listBody: 'Gruppiert nach dem, was sie belegen. Live: heute in Pactlab aktiv. Demnächst: gebaut und live, sobald Pactlabs Zugang beim Anbieter eingerichtet ist. Dateiimport: der Standardexport des Anbieters.',
     filterLabel: 'Konnektoren anzeigen für',
     all: 'Alle',
     categories: {
@@ -223,7 +223,7 @@ export const ui: Catalog['ui'] = {
       notifications: { title: 'Benachrichtigungen', body: 'Aktivitäten im Deal und dringende Hinweise dort, wo das Team schon kommuniziert.' },
     },
     methods: { 'sign-in': 'Anmeldung beim Anbieter', 'api-key': 'Schreibgeschützter API-Schlüssel', export: 'Dateiexport', server: 'Serverseitig' },
-    statuses: { live: 'Live', synthetic: 'Synthetisch', export: 'Dateiimport' },
+    statuses: { live: 'Live', soon: 'Demnächst', export: 'Dateiimport' },
     proves: {
       quickbooks: 'Umsatz, Rechnungen und die Unternehmensdatei, aus den Büchern.',
       xero: 'Umsatz und die juristische Einheit, aus den Büchern.',

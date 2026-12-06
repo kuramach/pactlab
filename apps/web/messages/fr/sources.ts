@@ -460,11 +460,11 @@ export const sources: Localized<typeof source> = {
     trust: 'Niveau de confiance {level}',
     connect: 'Connecter {name}',
     importIt: 'Importer un export {name}',
-    waiting: 'L’accès en production attend {name}. D’ici là, il fonctionne sur des entreprises synthétiques.',
+    waiting: '{name} arrive bientôt. D’ici là, il fonctionne sur des entreprises synthétiques.',
     trySynthetic: 'L’essayer sur une entreprise synthétique',
     none: 'Rien à connecter sur ce pacte.',
     list: 'Connecteurs : {category}',
-    statuses: { live: 'En production', synthetic: 'Synthétique', export: 'Import de fichier' },
+    statuses: { live: 'En production', soon: 'Bientôt', export: 'Import de fichier' },
     categories: {
       ledgers: 'Comptabilité',
       bank: 'Banque et paiements',

@@ -460,11 +460,11 @@ export const sources: Localized<typeof source> = {
     trust: '信頼レベル {level}',
     connect: '{name} に接続',
     importIt: '{name} のエクスポートを取り込む',
-    waiting: '本番アクセスは {name} の承認待ちです。それまでは合成企業で動作します。',
+    waiting: '{name} は近日対応予定です。それまでは合成企業で動作します。',
     trySynthetic: '合成企業で試す',
     none: 'このパクトで接続するものはありません。',
     list: '{category} のコネクター',
-    statuses: { live: '本番', synthetic: '合成', export: 'ファイル取り込み' },
+    statuses: { live: '本番', soon: '近日対応', export: 'ファイル取り込み' },
     categories: {
       ledgers: '会計',
       bank: '銀行・決済',

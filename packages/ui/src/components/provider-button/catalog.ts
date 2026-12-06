@@ -10,9 +10,14 @@ import { PROVIDER_BRANDS, type ProviderBrand, type ProviderId, type ProviderMark
  * - `own`: Pactlab's own service, on wherever Pactlab runs.
  * - `public`: a public source that needs no credential (the IMF's DataMapper API, `MACRO_FORECAST_SOURCE=imf` by default).
  * - `switch`: a flag in the live environment's config (`buildiumLive`).
- * - `credential`: a live adapter is built, and live access waits on the provider (an app review, a partner approval or
- *   Pactlab's account key, each created `unset` by the deploy); until then it runs on the synthetic companies.
+ * - `credential`: a live adapter is built; it is live once Pactlab's key for it is loaded in the live environment (an app
+ *   review, a partner approval or Pactlab's account key, each created `unset` by the deploy). The API says which keys are
+ *   loaded (`GET /v1/public/connectors/status`, T-214j); until then it is "coming soon" (and runs on the synthetic
+ *   companies in the app).
  * - `export`: the provider's standard file export is imported (ADR 0042); no live adapter.
+ *
+ * A `hidden` entry stays in the catalog (the registry holds it there) but is never shown, on the site or in the app,
+ * until Kumar turns it on (`SHOWN_CONNECTORS`).
  */
 
 export const CONNECTOR_CATEGORIES = ['ledgers', 'bank', 'crm', 'property', 'code', 'documents', 'signing', 'market', 'ai', 'notifications'] as const;
@@ -22,7 +27,8 @@ export type ConnectorCategoryId = (typeof CONNECTOR_CATEGORIES)[number];
 export const CONNECTOR_METHODS = ['sign-in', 'api-key', 'export', 'server'] as const;
 export type ConnectorMethod = (typeof CONNECTOR_METHODS)[number];
 
-export const CONNECTOR_STATUSES = ['live', 'synthetic', 'export'] as const;
+/** `soon`: built, waiting on Pactlab's key or the provider (said "coming soon", never "synthetic": that is internal language). */
+export const CONNECTOR_STATUSES = ['live', 'soon', 'export'] as const;
 export type ConnectorStatus = (typeof CONNECTOR_STATUSES)[number];
 
 /** The live environment's connector switches, as `infra/cdk/config/prod.ts` sets them. */
@@ -45,6 +51,8 @@ interface ConnectorRow {
   /** The site's industry slugs that use it, or every industry. */
   readonly industries: 'all' | readonly string[];
   readonly gate: ConnectorGate;
+  /** Why it is off every page for now, with who decided and when; a hidden entry never renders. */
+  readonly hidden?: string;
 }
 
 export interface ConnectorCatalogEntry extends ConnectorRow {
@@ -86,7 +94,7 @@ const ROWS: readonly ConnectorRow[] = [
   { id: 'teams', category: 'notifications', method: 'sign-in', proves: 'Pact activity and urgent alerts in a channel.', level: null, industries: 'all', gate: 'credential' },
   { id: 'line', category: 'notifications', method: 'sign-in', proves: 'Pact activity and urgent alerts in LINE.', level: null, industries: 'all', gate: 'credential' },
   { id: 'telegram', category: 'notifications', method: 'sign-in', proves: 'Pact activity and urgent alerts in Telegram.', level: null, industries: 'all', gate: 'credential' },
-  { id: 'whatsapp', category: 'notifications', method: 'server', proves: 'Urgent alerts to a verified phone number.', level: null, industries: 'all', gate: 'credential' },
+  { id: 'whatsapp', category: 'notifications', method: 'server', proves: 'Urgent alerts to a verified phone number.', level: null, industries: 'all', gate: 'credential', hidden: 'deferred by Kumar 2026-11-27' },
 ];
 
 const isBrand = (id: string): id is ProviderId => Object.hasOwn(PROVIDER_BRANDS, id);
@@ -101,12 +109,22 @@ export const CONNECTOR_CATALOG: readonly ConnectorCatalogEntry[] = CONNECTOR_CAT
   }),
 );
 
-export function connectorStatus(entry: Pick<ConnectorRow, 'gate'>, live: LiveConnectorSwitches): ConnectorStatus {
+/** Every connector a page may show: the catalog without its hidden entries. */
+export const SHOWN_CONNECTORS: readonly ConnectorCatalogEntry[] = CONNECTOR_CATALOG.filter((entry) => !entry.hidden);
+
+/** The shown connectors whose live access waits on a key of Pactlab's: the ones the API's status endpoint answers for. */
+export const CREDENTIAL_CONNECTORS: readonly string[] = SHOWN_CONNECTORS.filter((entry) => entry.gate === 'credential').map((entry) => entry.id);
+
+/**
+ * A connector's status. `configured`: the credential-gated connectors whose key is loaded in the live environment, as
+ * the API reports them (T-214j); without it (the API unreachable) every credential-gated connector is "coming soon".
+ */
+export function connectorStatus(entry: Pick<ConnectorRow, 'id' | 'gate'>, live: LiveConnectorSwitches, configured: ReadonlySet<string> = new Set()): ConnectorStatus {
   const { gate } = entry;
   if (gate === 'own' || gate === 'public') return 'live';
   if (gate === 'export') return 'export';
-  if (gate === 'credential') return 'synthetic';
-  return live[gate.switch] ? 'live' : 'synthetic';
+  if (gate === 'credential') return configured.has(entry.id) ? 'live' : 'soon';
+  return live[gate.switch] ? 'live' : 'soon';
 }
 
 /** The provider's mark and its colour on a light page, as the site's list and the app's Collect step draw it; null without a brand row. */
