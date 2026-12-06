@@ -80,6 +80,9 @@ export const IMPORT_TARGETS = [
   'ENERGY_LIABILITIES',
   'ENERGY_ABS_STRUCTURE',
   'ENERGY_HEDGES',
+  'SOFTWARE_AI_COST',
+  'SOFTWARE_AI_ARR',
+  'SOFTWARE_AI_PROVIDER_TERMS',
   'LAW_OFFICES',
   'LAW_ENTITY_MAP',
   'LAW_MATTER_BILLING',
@@ -1893,6 +1896,73 @@ export const ENERGY_HEDGES: TargetDefinition = {
 };
 
 /**
+ * Software AI inference-cost lens (T-220): what the target pays model providers, one row per provider and month,
+ * from the providers' invoices and usage exports. Figures are the invoices', never estimated from headcount,
+ * feature counts or token guesses; the seller's plan figure for the same row is optional. Imported only on a pact
+ * whose lens selection has `software.ai-cost` on.
+ */
+export const SOFTWARE_AI_COST: TargetDefinition = {
+  target: 'SOFTWARE_AI_COST',
+  label: 'AI provider spend',
+  fileName: 'ai-cost.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'software.ai_cost',
+  recordIdField: 'line_id',
+  observedAtFields: ['period'],
+  fields: [
+    { name: 'line_id', label: 'Line id', kind: 'text', required: true, hint: 'Unique id of the row (provider and month, or the invoice number).' },
+    { name: 'provider', label: 'Provider', kind: 'text', required: true, hint: 'The model provider that billed it, e.g. a cloud model service or a model lab. A business, never a person.' },
+    { name: 'model', label: 'Model', kind: 'text', required: false, hint: 'The model or product the usage was on, if the export names it.' },
+    { name: 'period', label: 'Month', kind: 'date', required: true, hint: 'First day of the month the invoice or usage covers.' },
+    { name: 'currency', label: 'Currency', kind: 'currency', required: true, hint: 'ISO 4217 code such as USD or EUR.' },
+    { name: 'spend', label: 'Spend', kind: 'money', required: true, hint: 'What the provider invoiced for the month, before tax.' },
+    { name: 'usage_units', label: 'Usage units', kind: 'decimal', required: false, hint: 'Units the export reports for the month (e.g. millions of tokens); blank when it reports none.' },
+    { name: 'usage_unit', label: 'Usage unit', kind: 'code', required: false, hint: 'What one usage unit is (e.g. mtokens, requests).' },
+    { name: 'plan_spend', label: 'Plan spend', kind: 'money', required: false, hint: 'The seller\'s own plan or budget for this provider and month, as the seller states it; blank when none is stated.' },
+  ],
+};
+
+/** Software AI inference-cost lens (T-220): the AI-attributed ARR the seller states. The pack never attributes revenue to AI features itself. */
+export const SOFTWARE_AI_ARR: TargetDefinition = {
+  target: 'SOFTWARE_AI_ARR',
+  label: 'AI-attributed ARR',
+  fileName: 'ai-arr.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'software.ai_attributed_arr',
+  recordIdField: 'statement_id',
+  observedAtFields: ['period'],
+  fields: [
+    { name: 'statement_id', label: 'Statement id', kind: 'text', required: true, hint: 'Unique id of the statement.' },
+    { name: 'period', label: 'As of month', kind: 'date', required: true, hint: 'First day of the month the figure is stated for.' },
+    { name: 'currency', label: 'Currency', kind: 'currency', required: true, hint: 'ISO 4217 code such as USD or EUR.' },
+    { name: 'ai_arr', label: 'AI-attributed ARR', kind: 'money', required: true, hint: 'The ARR the seller attributes to AI features, as the seller states it.' },
+    { name: 'source', label: 'Where it is stated', kind: 'text', required: true, hint: 'The seller material that states it (document and page), so the figure traces to it.' },
+  ],
+};
+
+/** Software AI inference-cost lens (T-220): what each provider contract states about price protection. */
+export const SOFTWARE_AI_PROVIDER_TERMS: TargetDefinition = {
+  target: 'SOFTWARE_AI_PROVIDER_TERMS',
+  label: 'AI provider contract terms',
+  fileName: 'ai-provider-terms.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'software.ai_provider_terms',
+  recordIdField: 'term_id',
+  observedAtFields: [],
+  fields: [
+    { name: 'term_id', label: 'Term id', kind: 'text', required: true, hint: 'Unique id of the row (the contract or order form).' },
+    { name: 'provider', label: 'Provider', kind: 'text', required: true, hint: 'The model provider, spelled as in the spend export.' },
+    { name: 'price_protection', label: 'Price protection', kind: 'code', required: true, hint: 'fixed (price fixed for the term), capped (increases capped) or none.' },
+    { name: 'protected_until', label: 'Protected until', kind: 'date', required: false, hint: 'Last day the protection holds; blank when it runs for the whole contract.' },
+    { name: 'protection_terms', label: 'Terms as written', kind: 'text', required: false, hint: 'The contract\'s wording of the price term (a short quote).' },
+    { name: 'contract_ref', label: 'Contract reference', kind: 'text', required: false, hint: 'The agreement or order form the term comes from.' },
+  ],
+};
+
+/**
  * Multifamily syndication (T-106): the sponsor's prior deals, projected and
  * actual side by side. Blank actuals stay blank — absence is shown as absence,
  * never filled in. Deals, not people.
@@ -2267,6 +2337,9 @@ export const IMPORT_TARGET_DEFINITIONS: Readonly<Record<ImportTarget, TargetDefi
   ENERGY_LIABILITIES,
   ENERGY_ABS_STRUCTURE,
   ENERGY_HEDGES,
+  SOFTWARE_AI_COST,
+  SOFTWARE_AI_ARR,
+  SOFTWARE_AI_PROVIDER_TERMS,
   LAW_OFFICES,
   LAW_ENTITY_MAP,
   LAW_MATTER_BILLING,

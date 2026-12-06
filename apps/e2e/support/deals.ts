@@ -22,6 +22,9 @@ export type Seller =
   | 'Energy generation & rights'
   | 'Startup equity SPV';
 
+/** Sellers whose pack offers at least one lens (`software.ai-cost`, `energy.abs`): the wizard shows its Lenses step. */
+const SELLERS_WITH_LENSES: readonly Seller[] = ['Software & SaaS', 'Energy generation & rights'];
+
 /**
  * Start a fresh Pact through the real five-step wizard, so every spec owns
  * its deal. Returns the new deal's id.
@@ -42,6 +45,12 @@ export async function startPact(page: Page, seller: Seller, currency = 'USD'): P
   // A pack whose name starts another's ('Multifamily' / 'Multifamily syndication', T-106) must not match both.
   await page.getByRole('radio', { name: new RegExp(`^${seller.replace(/[&]/g, '\\$&')}(?! syndication)`, 'i') }).check();
   await page.getByRole('button', { name: 'Next' }).click();
+
+  // A pack with lenses to offer adds a step (T-218); the defaults stand, so nothing optional is on.
+  if (SELLERS_WITH_LENSES.includes(seller)) {
+    await expect(page.getByText('Optional checks for this deal’s shape', { exact: false })).toBeVisible();
+    await page.getByRole('button', { name: 'Next' }).click();
+  }
 
   await page.getByRole('radio', { name: 'Not known yet' }).check();
   await page.getByRole('button', { name: 'Next' }).click();

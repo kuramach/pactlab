@@ -125,6 +125,8 @@ export const ENERGY_PRODUCTION_EVIDENCE_TYPE = 'energy.production';
 /** Energy securitization lens (T-217): the structure's stated terms and the hedge positions on the securitized volumes. */
 export const ENERGY_ABS_STRUCTURE_EVIDENCE_TYPE = 'energy.abs_structure';
 export const ENERGY_HEDGE_EVIDENCE_TYPE = 'energy.hedge';
+/** Software AI inference-cost lens (T-220): provider invoices and usage exports, tested against plan and the provider terms. */
+export const SOFTWARE_AI_COST_EVIDENCE_TYPE = 'software.ai_cost';
 
 /**
  * Five years of history (T-184, T-184b, ADR 0057): an operating driver moving the adverse way every year (take
@@ -953,6 +955,26 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
       defaultDirection: 0,
       channel: 'INFORMATIONAL',
       rationale: 'No hedge confirmation in the room is named missing evidence, never an assumed hedge and never a price term until the confirmations say what is hedged.',
+    },
+  ],
+  // The AI inference-cost lens (T-220): evidenced spend tested against the seller's plan and the contracts' stated terms.
+  // The drags land on the margin assumption for AI-attributed revenue; gaps are missing evidence to close.
+  [SOFTWARE_AI_COST_EVIDENCE_TYPE]: [
+    { signal: 'ai-spend-over-plan', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'ai-provider-unprotected', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    {
+      signal: 'ai-provider-protected',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'The contract states price protection that covers the concentration: recorded with the protection, never a cushion on price.',
+    },
+    {
+      signal: 'ai-provider-contract-missing',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'No provider contract in the room is named missing evidence, never an assumed protection and never a price term until the contract says what is protected.',
     },
   ],
   [DOCUMENT_FINDING_EVIDENCE_TYPE]: [
