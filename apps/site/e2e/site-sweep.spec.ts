@@ -148,7 +148,7 @@ test.describe('colour contrast, by axe (WCAG 2 AA) @regression', () => {
   for (const [viewport, colorScheme] of [[PHONE, 'light'], [{ width: 1440, height: 900 }, 'light'], [PHONE, 'dark'], [{ width: 1440, height: 900 }, 'dark']] as const) {
     test.describe(`at ${viewport.width} px, ${colorScheme}`, () => {
       test.use({ viewport, colorScheme });
-      for (const path of ['/', '/pricing/', '/industries/', '/industries/hotels/', '/product/', '/api/', '/security/', '/try/', '/de/', '/fr/faq/', '/ja/industries/software-saas/', '/no-such-page/']) {
+      for (const path of ['/', '/pricing/', '/industries/', '/industries/hotels/', '/product/', '/product/ai/', '/ja/product/ai/', '/api/', '/security/', '/try/', '/de/', '/fr/faq/', '/ja/industries/software-saas/', '/no-such-page/']) {
         test(path, async ({ page }) => {
           await page.goto(path);
           // Contrast is read on what settles: a slide fading in (600 ms) blends its colours while it moves.
@@ -160,6 +160,33 @@ test.describe('colour contrast, by axe (WCAG 2 AA) @regression', () => {
       }
     });
   }
+});
+
+test.describe('How Pactlab routes AI (T-214k) @regression', () => {
+  for (const path of ['/product/ai/', '/de/product/ai/', '/fr/product/ai/', '/ja/product/ai/']) {
+    test(`${path}: no WCAG 2 AA violations, the diagram drawn on a desktop`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.locator('figure svg').first()).toBeVisible();
+      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+      expect(results.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`)).toEqual([]);
+    });
+  }
+
+  test('on a phone, the routing is a list and every target is big enough', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto('/product/ai/');
+    await expect(page.getByRole('list', { name: 'How AI work is routed' })).toBeVisible();
+    await expect(page.locator('figure svg').first()).toBeHidden();
+    expect(await smallTargets(page)).toEqual([]);
+  });
+
+  test('is in the Product menu and the footer', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await expect(page.locator('footer').getByRole('link', { name: 'How Pactlab routes AI' })).toHaveAttribute('href', /\/product\/ai\/?$/);
+  });
 });
 
 test.describe('navigation and moved pages (T-214b) @smoke', () => {

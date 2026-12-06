@@ -1,0 +1,84 @@
+{
+  "scorecardDate": "2026-12-02",
+  "jobs": [
+    {
+      "id": "deep_review",
+      "fallback": true
+    },
+    {
+      "id": "contract_checks",
+      "fallback": true
+    },
+    {
+      "id": "extraction",
+      "fallback": true
+    },
+    {
+      "id": "sorting",
+      "fallback": true
+    },
+    {
+      "id": "cited_answers",
+      "fallback": true
+    },
+    {
+      "id": "images",
+      "fallback": true
+    },
+    {
+      "id": "quick_tasks",
+      "fallback": true
+    }
+  ],
+  "claudeRunsOn": "AWS_BEDROCK",
+  "usDataResidency": true,
+  "otherProviders": [
+    "OpenAI",
+    "Google"
+  ],
+  "families": [
+    "Claude",
+    "GPT",
+    "Gemini"
+  ],
+  "boards": [
+    {
+      "name": "legalbenchmarks.ai",
+      "url": "https://legalbenchmarks.ai/leaderboard/models",
+      "jobs": [
+        "deep_review",
+        "extraction",
+        "quick_tasks"
+      ]
+    },
+    {
+      "name": "Harvey LAB-AA (Artificial Analysis)",
+      "url": "https://artificialanalysis.ai/evaluations/harvey-lab-aa",
+      "jobs": [
+        "deep_review"
+      ]
+    },
+    {
+      "name": "Vals AI legal benchmarks",
+      "url": "https://www.vals.ai",
+      "jobs": [
+        "sorting",
+        "cited_answers"
+      ]
+    },
+    {
+      "name": "Artificial Analysis leaderboards",
+      "url": "https://artificialanalysis.ai/leaderboards/models",
+      "jobs": [
+        "cited_answers"
+      ]
+    },
+    {
+      "name": "BenchLM multimodal & grounded",
+      "url": "https://benchlm.ai/multimodal-grounded",
+      "jobs": [
+        "images"
+      ]
+    }
+  ]
+}

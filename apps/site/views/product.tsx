@@ -76,7 +76,11 @@ export function ProductPage({ locale }: { locale: Locale }) {
         <IconRow items={words.lenses.map((lens, index) => ({ icon: LENS_ICONS[index] ?? 'ClipboardCheck', label: lens.title }))} />
       </Section>
       {/* T-133: best-of-breed model routing, in one short block, after the numbered steps. */}
-      <Section title={content.modelRouting.howItWorks.title} body={content.modelRouting.howItWorks.body} />
+      <Section title={content.modelRouting.howItWorks.title} body={content.modelRouting.howItWorks.body}>
+        <Link href={localeHref(locale, '/product/ai')} className="inline-flex min-h-6 items-center font-bold text-indigo-ink underline-offset-4 hover:underline">
+          {ui.aiPage.link}
+        </Link>
+      </Section>
       <SeeItConnected locale={locale} tone="mist" />
       <CtaBand title={content.pilot.title} body={content.pilot.body} locale={locale} />
     </>

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { CopyFacts } from '../components/copy-facts';
 import { CtaBand } from '../components/cta';
 import { TrustLadderDiagram } from '../components/diagrams';
@@ -19,7 +20,7 @@ export function securityMetadata(locale: Locale) {
  * closing band. Show, then say (T-214h): a verified source beside the promise, and the trust ladder before the facts.
  */
 export function SecurityPage({ locale }: { locale: Locale }) {
-  const { content } = site(locale);
+  const { content, ui } = site(locale);
   const words = content.security;
   // A fact's link goes to the page in this language where one exists (the privacy policy is English only).
   const rows = words.facts.map((fact) => ('link' in fact ? { ...fact, link: { ...fact.link, href: localeHref(locale, fact.link.href) } } : fact));
@@ -34,6 +35,12 @@ export function SecurityPage({ locale }: { locale: Locale }) {
         <div className="mt-6">
           <CopyFacts text={securityFactsText(locale)} label={words.copyLabel} copied={words.copiedLabel} />
         </div>
+        {/* Which model does which job, and where it runs (T-214k). */}
+        <p className="mt-6">
+          <Link href={localeHref(locale, '/product/ai')} className="inline-flex min-h-6 items-center font-bold text-indigo-ink underline-offset-4 hover:underline">
+            {ui.aiPage.link}
+          </Link>
+        </p>
       </Section>
       <CtaBand title={content.pilot.title} body={content.pilot.body} locale={locale} />
     </>

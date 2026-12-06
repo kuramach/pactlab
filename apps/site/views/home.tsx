@@ -136,9 +136,15 @@ export function HomePage({ locale }: { locale: Locale }) {
           <div className="mt-10">
             <StepsDiagram steps={words.steps} />
           </div>
-          <Link href={href('/product')} className="mt-8 inline-flex min-h-6 items-center font-bold text-indigo underline-offset-4 hover:underline">
-            {words.seeHow}
-          </Link>
+          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-2">
+            <Link href={href('/product')} className="inline-flex min-h-6 items-center font-bold text-indigo underline-offset-4 hover:underline">
+              {words.seeHow}
+            </Link>
+            {/* The Check step's AI: which model does which job (T-214k). */}
+            <Link href={href('/product/ai')} className="inline-flex min-h-6 items-center font-bold text-indigo underline-offset-4 hover:underline">
+              {ui.aiPage.link}
+            </Link>
+          </div>
         </div>
       </section>
 
