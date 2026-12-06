@@ -66,15 +66,17 @@ export PERF_DATABASE_URL=postgresql://pactlab_api:pactlab_api_local@localhost:54
 pnpm perf                       # drop, create, migrate, seed, run the worker's jobs and every GET route, report
 PERF_SCALE=0.1 pnpm perf        # a tenth of the per-pact volumes: a quicker local run
 PERF_SKIP_SEED=1 pnpm perf      # measure again over the data already seeded
+PERF_SKIP_SEED=1 PERF_ROUTES='anchors|benchmark' pnpm perf   # only these routes, while fixing a breach (never rewrites the baseline)
+PERF_LOG_LEVEL=error …          # print the API's errors (a route answering 5xx is also named on stderr)
 ```
 
 The database's name must contain `perf`: the seed drops and recreates it. **Disk:** the full scale needs about 8 GB free for Postgres; `PERF_SCALE=0.1` about 1 GB. Drop the database afterwards (`DROP DATABASE pactlab_perf`) on a laptop.
 
 ### What it does
 
-1. **Seeds** (`scripts/perf-seed.ts` → `packages/db/src/perf/perf-seed.ts`): deterministic, synthetic, `generate_series` server-side as the schema owner with row triggers off, then `ANALYZE`. Volumes are the named constants in `PERF_VOLUMES`: 200 organizations; a big firm with 2,000 pacts and 500 members; the big pact with 1,000,000 evidence items (invoice lines, five years of monthly P&L, delivery issues), 50,000 documents, 20,000 findings, 5,000 claims, 200 valuation runs, 2,000,000 audit events and 100,000 notifications; a long tail of five small pacts in each other organization. A full seed takes a few minutes.
+1. **Seeds** (`scripts/perf-seed.ts` → `packages/db/src/perf/perf-seed.ts`): deterministic, synthetic, `generate_series` server-side as the schema owner with row triggers off, then `ANALYZE`. Volumes are the named constants in `PERF_VOLUMES`: 200 organizations; a big firm with 2,000 pacts, 500 members and 1,000 bug reports; the big pact with 1,000,000 evidence items (invoice lines, five years of monthly P&L, delivery issues), 50,000 documents, 20,000 findings, 5,000 claims, 20 valuation scenarios and 200 runs, 2,000,000 audit events and 100,000 notifications; a long tail of five small pacts in each other organization. A full seed takes a few minutes.
 2. **Runs the worker's jobs** (`apps/worker/src/perf/perf-jobs.ts`): a sync-run lifecycle on the big pact and the signing poll sweep.
-3. **Drives every GET route** (`apps/api/src/perf/perf-run.ts`): the API boots in-process; the routes come from the Nest router itself (a new route is covered automatically). Four people: the big firm's deal lead, an analyst and the seller on the big pact, and a small organization's user on its own pact. Path parameters besides `:dealId` are filled from the person's own pact; a route needing one the seed does not hold is listed under "Not driven". Lists are walked through their keyset pages (`PERF_PAGES`, default 5) and tried with `?q=`. The notification digest runs once. A request over `PERF_GIVE_UP_MS` (5 s) is not repeated and its other people and variants are skipped; each statement is capped at `PERF_STATEMENT_TIMEOUT_MS` (15 s, `statement_timeout`), and a statement that reaches it is reported at that time.
+3. **Drives every GET route** (`apps/api/src/perf/perf-run.ts`): the API boots in-process; the routes come from the Nest router itself (a new route is covered automatically). Four people: the big firm's deal lead, an analyst and the seller on the big pact, and a small organization's user on its own pact. Path parameters besides `:dealId` are filled from the person's own pact (`:organizationId` from their organization; a bug, a market, an import target, a metered dimension and a page number from the seed's own values); a route needing one the seed does not hold is listed under "Not driven". Lists are walked through their keyset pages (`PERF_PAGES`, default 5) and tried with `?q=`. The notification digest runs once. A request over `PERF_GIVE_UP_MS` (5 s) is not repeated and its other people and variants are skipped; each statement is capped at `PERF_STATEMENT_TIMEOUT_MS` (15 s, `statement_timeout`), and a statement that reaches it is reported at that time.
 4. **Measures** at the driver (`pg_stat_statements` is not loaded in the local or CI Postgres): every statement's duration, rows returned, request and call site. Every distinct statement is planned again with its first call's values and its transaction's tenant settings; one over budget also runs under `EXPLAIN (ANALYZE, BUFFERS)` in a transaction that is rolled back.
 
 ### Budgets (`PERF_BUDGETS`, `packages/db/src/perf/perf-report.ts`)
@@ -93,13 +95,15 @@ The database's name must contain `perf`: the seed drops and recreates it. **Disk
 
 On a new breach the nightly job opens (or comments on) the `[env-triage:perf]` issue, labelled `env-triage` and `perf-breach`. Label it `triage-approved` to file the task (`triage-to-task.yml`).
 
+**Valuation runs are the engine's (T-204c).** Each seeded scenario has an assumption set and runs whose `inputs` and `result` come from the valuation engine: `apps/api/src/perf/perf-valuation.ts` defines the inputs (ARR multiple and DCF, each with a sensitivity grid), and `packages/db/src/perf/perf-valuation-runs.ts` holds them with the engine's results (the seed cannot depend on `@pactlab/calculations`). `apps/api/src/perf/perf-valuation.test.ts` fails when the two drift apart; rewrite the file with `PERF_WRITE_VALUATION_RUNS=1 pnpm --filter @pactlab/api exec vitest run src/perf/perf-valuation.test.ts`.
+
 ### The baseline
 
 ```bash
 PERF_SKIP_SEED=1 PERF_UPDATE_BASELINE=1 pnpm perf     # rewrite apps/api/src/perf/perf-baseline.json
 ```
 
-New entries are filed under `PERF_BASELINE_FOLLOW_UP` (default `T-204c`). A run at `PERF_SCALE` other than 1 fails only on new breaches; it cannot say a known one is fixed. Never change a query's results to meet a budget.
+New entries are filed under `PERF_BASELINE_FOLLOW_UP` (default `T-204c`). An entry may carry `calculationInput`: the whole set a calculation reads by design (a pact's team, the caller's pact ids, every accepted finding a valuation prices), never returned as a list, with the reason it cannot be a page or an aggregate. Write it by hand in the JSON; a rewrite keeps it. A run at `PERF_SCALE` other than 1 fails only on new breaches; it cannot say a known one is fixed. Never change a query's results to meet a budget.
 
 ## Adding an index on live
 
@@ -112,5 +116,20 @@ New entries are filed under `PERF_BASELINE_FOLLOW_UP` (default `T-204c`). A run 
 ## Follow-ups
 
 - `T-204b` (done): the RLS predicates evaluated per row (ADR 0080), and the Layer 1 entries for documents, comparables, the members console, `/v1/me` and the signing sweep.
-- `T-204c`: the Layer 2 baseline, rebaselined from the first full-scale nightly run; includes the statements T-204b made measurable (whole-pact reads into the application).
+- `T-204c` (done): the first full-scale baseline, 28 entries (31 before; run locally at scale 1, two runs in a row with no change: the nightly fails before it seeds, below), and its fixes:
+  - the organization's audit trail reads the new `audit_events_organization_chain_idx` backwards: 4 s → under 1 ms (`?dealId=` already read the pact's chain);
+  - the evidence types are a loose index scan: a million rows into the application → one probe per type;
+  - the metrics cap is checked from ids, in no order, before any payload: a 500 (Prisma's 32,767-parameter limit, reached at 10,923 rows by the citations include) became the intended 422, in about 60 ms; a pact under the cap reads its citations in batches;
+  - valuation, anchors and benchmark read a pact's asking price and its value-confirming findings once per list, filtered in the database, and present scenarios one at a time: 500s (transaction timeouts) → about 200 ms;
+  - the connections overview counts without its sync-run lookups; the comparables reader check groups memberships by role (2,000 rows → a handful);
+  - the seed's valuation runs are the engine's, so those routes are measured; bug reports and the missing route parameters are seeded, so their routes are driven;
+  - 12 baseline entries are marked `calculationInput`, each with its reason.
+- `T-204e` (to file): what T-204c leaves.
+  - Exact counts over a million-row pact (the evidence browser's total, each connection's evidence count, the criticals evidence mark): 0.4–1.5 s however indexed, because RLS and the void check run per row. They need a maintained count, or a capped one ("over 100,000"): a product decision.
+  - The intake's customer gaps read the first 50,000 invoice lines in no order: on a big pact a sampled result, not only a slow one.
+  - A seller's evidence browser on a pact where nothing is shared walks every row (visibility is an enum, which RLS cannot use as an index condition).
+  - "My bug reports" (`app_bug_mine_list`, `GET /v1/bug-reports/mine`) returns every report unpaged (500 in the benchmark): page it (T-126).
+  - The intake (1.5 s) and the pack metrics (1.3 s) are whole-pact calculations; they need the counts above or a cached result.
+  - Layer 1 entry `85efb7bb31df1c7a` (a pact's audit trail, `?dealId=`): planned generically, the policy's `OR (deal_id IS NULL …)` makes the planner prefer the organization chain filtered to the pact. The application's statements are planned with their values (unnamed statements), where it reads `audit_events_deal_chain_idx` (0.7 ms at scale 1); a generic plan of the same read was already a bitmap scan of the pact's 2 million events before the new index.
+- **The nightly (`perf.yml`) fails before it seeds**: it never runs `pnpm --filter @pactlab/db generate`, so `@pactlab/db` cannot load its generated client. One step before "Benchmark" fixes it (outside T-204c's paths).
 - `T-204d` (to file): the two Layer 1 entries left, `evidence_voids` (withdrawal flags) and `evidence_edges` (lineage). The benchmark seeds no voids or edges, so their cost at volume is unmeasured; seed them, then rewrite each as a per-row lookup if the hashed subplan holds.

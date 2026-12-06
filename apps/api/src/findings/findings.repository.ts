@@ -6,6 +6,8 @@ export const FINDINGS_REPOSITORY = Symbol('FINDINGS_REPOSITORY');
 export interface FindingFilter {
   readonly status?: FindingStatus;
   readonly domain?: Finding['domain'];
+  /** Only cushions that confirm value (direction +1 with a value driver), read in the database (T-204c). */
+  readonly valueConfirmations?: true;
 }
 
 export interface FindingWithReviews {

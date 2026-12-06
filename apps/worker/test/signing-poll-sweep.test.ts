@@ -51,8 +51,9 @@ describe('signing.poll-sweep', () => {
     const outcome = await processSigningPollSweep(deps);
     expect(outcome.failed).toBeGreaterThanOrEqual(1);
     await processSigningPollSweep(deps, () => Date.now() + 3_600_000);
-    const audits = await withTenant(db.prisma, tenant.context, (tx) => tx.auditEvent.count({ where: { dealId: tenant.dealId, action: 'signing.poll_failed', targetId: row.id } }));
-    expect(audits).toBe(1);
+    // Read as the owner, like the fixtures above: an assertion, not an application read.
+    const audits = await db.owner.query<{ n: number }>(`SELECT count(*)::int AS n FROM audit_events WHERE deal_id = $1 AND action = 'signing.poll_failed' AND target_id = $2`, [tenant.dealId, row.id]);
+    expect(audits.rows[0]?.n).toBe(1);
   });
 
   it('leaves an envelope alone when its provider is not configured here', async () => {

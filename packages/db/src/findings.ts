@@ -17,6 +17,8 @@ export interface FindingRowFilter {
   readonly domain?: Finding['domain'] | undefined;
   /** Only findings brought in from document review (fingerprint `document:`). */
   readonly source?: 'document-review' | undefined;
+  /** Only cushions that confirm value: direction +1 with a value driver (T-204c). */
+  readonly valueConfirmations?: true | undefined;
 }
 
 /** What a page of findings can be narrowed by, in the database (T-126). */
@@ -185,6 +187,7 @@ export const findings = {
         ...(filter.status ? { status: filter.status } : {}),
         ...(filter.domain ? { domain: filter.domain } : {}),
         ...(filter.source === 'document-review' ? { fingerprint: { startsWith: 'document:' } } : {}),
+        ...(filter.valueConfirmations ? { direction: 1, valueDriver: { not: null } } : {}),
       },
       include: findingInclude,
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],

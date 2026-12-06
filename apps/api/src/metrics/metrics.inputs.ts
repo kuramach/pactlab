@@ -5,7 +5,7 @@ import type {
   SourceRef,
 } from '@pactlab/calculations';
 import { INVOICE_LINE_EVIDENCE_TYPE, parseInvoiceLine } from '@pactlab/connectors';
-import { ACTIVE_EVIDENCE, type TransactionClient } from '@pactlab/db';
+import { ACTIVE_EVIDENCE, ACTIVE_EVIDENCE_SQL, type TransactionClient } from '@pactlab/db';
 
 export const FX_RATE_EVIDENCE_TYPE = 'fx.rate';
 export const MANAGEMENT_KPI_EVIDENCE_TYPE = 'management.kpi';
@@ -42,23 +42,28 @@ export async function loadMetricsEvidence(
 ): Promise<MetricsEvidence | null> {
   const deal = await tx.deal.findFirst({ where: { id: dealId }, select: { baseCurrency: true } });
   if (!deal) return null;
+  const where = {
+    dealId,
+    evidenceType: {
+      in: [INVOICE_LINE_EVIDENCE_TYPE, FX_RATE_EVIDENCE_TYPE, MANAGEMENT_KPI_EVIDENCE_TYPE],
+    },
+    // A withdrawn import's records stop counting (T-154); an earlier version still held counts again.
+    ...ACTIVE_EVIDENCE,
+  };
+  // The cap first (T-204c): a pact over it is refused after reading the cap's worth of index entries, in no order and
+  // with the void check as a per-row lookup (ACTIVE_EVIDENCE_SQL), before any payload is read or the pact's rows sorted.
+  const over = await tx.$queryRawUnsafe<{ over: number }[]>(
+    `SELECT 1 AS over FROM evidence_items WHERE deal_id = $1::uuid AND evidence_type = ANY($2::text[]) AND ${ACTIVE_EVIDENCE_SQL} OFFSET $3 LIMIT 1`,
+    dealId,
+    [INVOICE_LINE_EVIDENCE_TYPE, FX_RATE_EVIDENCE_TYPE, MANAGEMENT_KPI_EVIDENCE_TYPE],
+    MAX_METRIC_EVIDENCE_ROWS,
+  );
+  if (over.length > 0) throw new TooMuchEvidenceError();
+  // whole-set: the metrics engine reads every current billing, FX and KPI record (at most MAX_METRIC_EVIDENCE_ROWS)
+  // void-ok: `where` carries ACTIVE_EVIDENCE.
   const rows = await tx.evidenceItem.findMany({
-    where: {
-      dealId,
-      evidenceType: {
-        in: [INVOICE_LINE_EVIDENCE_TYPE, FX_RATE_EVIDENCE_TYPE, MANAGEMENT_KPI_EVIDENCE_TYPE],
-      },
-      // A withdrawn import's records stop counting (T-154); an earlier version still held counts again.
-      ...ACTIVE_EVIDENCE,
-    },
-    select: {
-      id: true,
-      connectionId: true,
-      evidenceType: true,
-      sourceRecordId: true,
-      canonical: true,
-      citations: { select: { id: true }, orderBy: { createdAt: 'asc' }, take: 1 },
-    },
+    where,
+    select: { id: true, connectionId: true, evidenceType: true, sourceRecordId: true, canonical: true },
     orderBy: { id: 'asc' },
     take: MAX_METRIC_EVIDENCE_ROWS + 1,
   });
@@ -67,6 +72,7 @@ export async function loadMetricsEvidence(
   const latest = new Map<string, (typeof rows)[number]>();
   for (const row of rows)
     latest.set(`${row.connectionId}|${row.evidenceType}|${row.sourceRecordId}`, row);
+  const citations = await firstCitations(tx, dealId, [...latest.values()].map((row) => row.id));
 
   const evidence: MetricsEvidence = {
     baseCurrency: deal.baseCurrency,
@@ -79,7 +85,7 @@ export async function loadMetricsEvidence(
     const ref: SourceRef = {
       evidenceId: row.id,
       sourceRecordId: row.sourceRecordId,
-      citationId: row.citations[0]?.id ?? null,
+      citationId: citations.get(row.id) ?? null,
     };
     if (row.evidenceType === INVOICE_LINE_EVIDENCE_TYPE) {
       const line = parseInvoiceLine(canonical);
@@ -138,4 +144,22 @@ export function defaultAsOfMonth(evidence: MetricsEvidence, now: Date = new Date
     .toISOString()
     .slice(0, 7);
   return reported.at(-1) ?? billed.at(-1) ?? fallback;
+}
+
+/** Ids per citation read: a relation include sends three parameters per row (organization, pact, id) and overflows Postgres's 32,767 at 10,923 rows. */
+const CITATION_BATCH = 5_000;
+
+/** Each evidence item's first citation (the oldest), as the relation include `citations: { orderBy: { createdAt: 'asc' }, take: 1 }` read it. */
+async function firstCitations(tx: TransactionClient, dealId: string, evidenceIds: string[]): Promise<Map<string, string>> {
+  const first = new Map<string, string>();
+  for (let start = 0; start < evidenceIds.length; start += CITATION_BATCH) {
+    // whole-set: the citations of the records the metrics engine reads, one batch of ids at a time
+    const rows = await tx.citation.findMany({
+      where: { dealId, evidenceItemId: { in: evidenceIds.slice(start, start + CITATION_BATCH) } },
+      select: { id: true, evidenceItemId: true },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
+    for (const row of rows) if (!first.has(row.evidenceItemId)) first.set(row.evidenceItemId, row.id);
+  }
+  return first;
 }

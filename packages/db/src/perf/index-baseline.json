@@ -8,6 +8,14 @@
       "callSite": "packages/db/src/withdrawal.ts",
       "sql": "SELECT DISTINCT l.finding_id::text AS finding_id, u.id::text AS upload_id, u.file_name, u.withdrawn_at, u.withdrawal_reason AS reason FROM finding_evidence_links l JOIN evidence_voids v ON v.evidence_item_id = l.evidence_item_id AND v.voide"
     },
+    "85efb7bb31df1c7a": {
+      "flags": [
+        "TENANT_ONLY_INDEX:audit_events"
+      ],
+      "followUp": "T-204e",
+      "callSite": "packages/db/src/audit.ts",
+      "sql": "SELECT \"public\".\"audit_events\".\"id\", \"public\".\"audit_events\".\"chain_seq\", \"public\".\"audit_events\".\"occurred_at\", \"public\".\"audit_events\".\"action\", \"public\".\"audit_events\".\"outcome\", \"public\".\"audit_events\".\"target_type\", \"public\".\"audit_eve"
+    },
     "c0efa03b0223542b": {
       "flags": [
         "TENANT_ONLY_INDEX:evidence_edges"

@@ -1,4 +1,5 @@
 import pg from 'pg';
+import { PERF_VALUATION_RUNS } from './perf-valuation-runs';
 
 /**
  * The large-data seed (T-204, Layer 2). Deterministic and synthetic: every row is generated
@@ -21,10 +22,13 @@ export const PERF_VOLUMES = {
     documentPages: 20_000,
     findings: 20_000,
     claims: 5_000,
+    /** One per input set in PERF_VALUATION_RUNS (the valuation engine's own results). */
     valuationScenarios: 20,
     valuationRuns: 200,
     auditEvents: 2_000_000,
     notifications: 100_000,
+    /** Filed in the big firm by its deal lead (the bug inbox and "my reports"). */
+    bugReports: 1_000,
     /** Five years of monthly P&L (T-183). */
     historyMonths: 60,
     pnlLines: 20,
@@ -72,7 +76,14 @@ const KIND = {
   audit: 15,
   notificationEvent: 16,
   notification: 17,
+  assumptionSet: 18,
+  bug: 19,
 } as const;
+
+/** A JSON value as a SQL literal (synthetic, generated data only; quotes doubled). */
+function sqlJson(value: unknown): string {
+  return `'${JSON.stringify(value).replace(/'/g, "''")}'::jsonb`;
+}
 
 export interface PerfSeedSummary {
   seconds: number;
@@ -105,6 +116,7 @@ function seedStatements(scale: number): { label: string; sql: string }[] {
     notifications: Math.round(v.bigPact.notifications * scale),
     issues: Math.round(v.bigPact.deliveryIssues * scale),
     customers: Math.max(10, Math.round(v.bigPact.customers * scale)),
+    bugs: Math.max(10, Math.round(v.bigPact.bugReports * scale)),
   };
   const orgs = v.organizations;
   const tailOrgs = orgs - 1;
@@ -284,14 +296,37 @@ function seedStatements(scale: number): { label: string; sql: string }[] {
     },
     {
       label: 'valuation scenarios and runs (big pact)',
-      sql: `WITH s AS (
+      // Each scenario's inputs and the valuation engine's result for them (perf-valuation-runs.ts, generated and checked
+      // by apps/api/src/perf/perf-valuation.test.ts), so the valuation, anchors and benchmark routes read real runs.
+      sql: `WITH v AS (
+          SELECT ordinality AS s, run -> 'inputs' AS inputs, run -> 'result' AS result
+          FROM jsonb_array_elements(${sqlJson(PERF_VALUATION_RUNS)}) WITH ORDINALITY AS r(run, ordinality)),
+        s AS (
           INSERT INTO valuation_scenarios (id, organization_id, deal_id, name, currency, transaction_type, assumption_version, created_by, created_at, updated_at, version)
-          SELECT ${id('scenario', 'n')}, ${id('org', '1')}, ${id('deal', '1')}, 'Scenario ' || n, 'USD', 'PRIVATE_ACQUIRER', 1, ${id('user', '1')}, now(), now(), 1
-          FROM generate_series(1, ${v.bigPact.valuationScenarios}) AS n RETURNING id)
+          SELECT ${id('scenario', 's')}, ${id('org', '1')}, ${id('deal', '1')}, 'Scenario ' || s, 'USD', 'PRIVATE_ACQUIRER', 1, ${id('user', '1')}, now(), now(), 1
+          FROM v RETURNING id),
+        a AS (
+          INSERT INTO valuation_assumption_sets (id, organization_id, deal_id, scenario_id, version, values, created_by, created_at)
+          SELECT ${id('assumptionSet', 's')}, ${id('org', '1')}, ${id('deal', '1')}, ${id('scenario', 's')}, 1,
+                 jsonb_build_object('assumptions', inputs -> 'assumptions', 'bridge', inputs -> 'bridge', 'stockConsiderationShare', inputs -> 'stockConsiderationShare',
+                   'findingLinks', '[]'::jsonb, 'balanceSheetLinks', '[]'::jsonb, 'lbo', inputs -> 'lbo', 'accretionDilution', inputs -> 'accretionDilution',
+                   'sensitivity', inputs -> 'sensitivity'),
+                 ${id('user', '1')}, timestamptz '2026-04-01'
+          FROM v RETURNING id)
         INSERT INTO valuation_runs (id, organization_id, deal_id, scenario_id, assumption_version, inputs, result, ran_by, ran_at)
-        SELECT ${id('run', 'n')}, ${id('org', '1')}, ${id('deal', '1')}, ${id('scenario', `1 + n % ${v.bigPact.valuationScenarios}`)}, 1, '{}'::jsonb, '{}'::jsonb, ${id('user', '1')},
+        SELECT ${id('run', 'n')}, ${id('org', '1')}, ${id('deal', '1')}, ${id('scenario', `1 + n % ${v.bigPact.valuationScenarios}`)}, 1, v.inputs, v.result, ${id('user', '1')},
                timestamptz '2026-04-01' + n * interval '1 hour'
-        FROM generate_series(1, ${big.runs}) AS n`,
+        FROM generate_series(1, ${big.runs}) AS n JOIN v ON v.s = 1 + n % ${v.bigPact.valuationScenarios}`,
+    },
+    {
+      label: 'bug reports (big firm)',
+      sql: `INSERT INTO bug_reports (id, number, organization_id, deal_id, reporter_user_id, trigger, fingerprint, title, what_happened, severity, status, first_seen_at, last_seen_at, updated_at)
+        SELECT ${id('bug', 'n')}, n, ${id('org', '1')}, CASE WHEN n % 2 = 0 THEN ${id('deal', '1')} END, ${id('user', '1')},
+               (ARRAY['USER_REPORT','FRONTEND_EXCEPTION','BACKEND_EXCEPTION','JOB_EXHAUSTED'])[1 + n % 4], 'perf:' || n,
+               'Synthetic bug ' || n, 'A synthetic report for the benchmark.', (ARRAY['LOW','MEDIUM','HIGH','BLOCKER'])[1 + n % 4],
+               (ARRAY['NEW','TRIAGED','IN_PROGRESS','RESOLVED','WONT_FIX'])[1 + n % 5],
+               timestamptz '2026-06-01' + n * interval '1 hour', timestamptz '2026-06-01' + n * interval '1 hour', timestamptz '2026-06-01' + n * interval '1 hour'
+        FROM generate_series(1, ${big.bugs}) AS n`,
     },
     {
       label: 'audit events',
@@ -337,6 +372,7 @@ function assertPerfDatabase(connectionString: string): void {
 export async function seedPerfDatabase(connectionString: string, options: { scale?: number; log?: (line: string) => void } = {}): Promise<PerfSeedSummary> {
   assertPerfDatabase(connectionString);
   const scale = options.scale ?? 1;
+  if (PERF_VALUATION_RUNS.length !== PERF_VOLUMES.bigPact.valuationScenarios) throw new Error('perf seed: PERF_VALUATION_RUNS holds one input set per valuation scenario; regenerate it');
   const log = options.log ?? (() => undefined);
   const client = new pg.Client({ connectionString, options: '-c TimeZone=UTC' });
   await client.connect();

@@ -219,8 +219,21 @@ export class ValuationService {
     return inputs;
   }
 
-  private async present(tenant: TenantContext, record: ScenarioRecord) {
+  /** What every scenario of a pact is shown against: the seller's current asking price and the accepted cushions. */
+  private async pactContext(tenant: TenantContext, dealId: string) {
+    const asking = (await withTenant(this.prisma, tenant, (tx) => askingPrices.currentFor(tx, [dealId]))).get(dealId);
+    // Accepted cushions: value confirmed, not price paid. Buyer-only and report-only —
+    // nothing here reaches the bridge, the price or any seller-facing term.
+    const cushions = (await this.findings.list(tenant, dealId, { status: 'ACCEPTED', valueConfirmations: true })).filter(
+      (finding) => finding.direction === 1 && finding.valueConfirmation,
+    );
+    return { asking, cushions };
+  }
+
+  /** One scenario's view; `pact` is read once by `list` for all of a pact's scenarios (T-204c), else here. */
+  private async present(tenant: TenantContext, record: ScenarioRecord, pact?: Awaited<ReturnType<ValuationService['pactContext']>>) {
     const run = record.latestRun;
+    const { asking, cushions } = pact ?? (await this.pactContext(tenant, record.scenario.dealId));
     const reasons = run
       ? staleReasons({
           resultAssumptionVersion: run.assumptionVersion,
@@ -239,15 +252,6 @@ export class ValuationService {
           ),
         })
       : [];
-    // The seller's current asking price, tested against the latest run on its basis.
-    const asking = run
-      ? (await withTenant(this.prisma, tenant, (tx) => askingPrices.currentFor(tx, [record.scenario.dealId]))).get(record.scenario.dealId)
-      : undefined;
-    // Accepted cushions: value confirmed, not price paid. Buyer-only and report-only —
-    // nothing here reaches the bridge, the price or any seller-facing term.
-    const cushions = (await this.findings.list(tenant, record.scenario.dealId, { status: 'ACCEPTED' })).filter(
-      (finding) => finding.direction === 1 && finding.valueConfirmation,
-    );
     return {
       scenario: record.scenario,
       askingComparison:
@@ -307,7 +311,11 @@ export class ValuationService {
       requestId,
     });
     const records = await this.scenarios.list(tenant, dealId);
-    return { items: await Promise.all(records.map((record) => this.present(tenant, record))) };
+    // One scenario at a time: each opens its own transactions, and twenty at once wait on the pool past their timeout.
+    const pact = await this.pactContext(tenant, dealId);
+    const items = [];
+    for (const record of records) items.push(await this.present(tenant, record, pact));
+    return { items };
   }
 
   /**
