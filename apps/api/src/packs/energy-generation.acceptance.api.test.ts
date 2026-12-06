@@ -105,6 +105,10 @@ describe.each(ACCEPTANCE_CURRENCIES)('energy generation & rights pack acceptance
     expect(byTitle[decimalTitle ?? '']).toMatchObject({ domain: 'FINANCIAL', direction: -1 });
     expect(byTitle[decimalTitle ?? '']?.description).toMatch(/overpaid by 0\.03125000/);
     expect(byTitle[`PPA cliff: ${PLANT}`]).toMatchObject({ direction: 0 });
+    // Structure off by default (T-217): an ordinary energy pact runs no securitization rule and shows none.
+    expect((run.body['rules'] as { id: string }[]).some((rule) => rule.id.startsWith('energy-abs-'))).toBe(false);
+    expect(Object.keys(byTitle).some((title) => /securiti[sz]ation|advance rate|hedge evidence/i.test(title))).toBe(false);
+    expect((await deal.call('GET', `/v1/deals/${deal.dealId}/energy`, 'lead')).body['securitization']).toBeNull();
   });
 
   it('five years of production: generation, oil and gas by year, hand-computed, with the plant\'s decline drafted (T-184b)', async () => {

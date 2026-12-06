@@ -1,11 +1,11 @@
 import 'reflect-metadata';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { addSyntheticDealMember, createSyntheticTenant, startTestDatabase, type SyntheticTenant, type TestDatabase } from '@pactlab/db/testing';
-import { IMPORT_TARGET_DEFINITIONS, newId, PACK_IDS, PACKS, packWithModules, type ImportTarget, type PackId, type PackModuleId } from '@pactlab/domain';
+import { applyLenses, IMPORT_TARGET_DEFINITIONS, lensesFor, newId, PACK_IDS, PACKS, packWithModules, type ImportTarget, type PackId, type PackModuleId } from '@pactlab/domain';
 import type { ClaudeGateway } from '@pactlab/ai';
 import type { MarketRentProvider, PropertyPhotoProvider, PropertyRecordProvider } from '@pactlab/connectors';
 import { createLogger } from '@pactlab/observability';
@@ -70,7 +70,7 @@ export function pdfOf(markdown: string): Buffer {
   return Buffer.from(syntheticPdf(markdown.split(/^---page---$/m).map((page) => wrap(page.trim()))));
 }
 
-export async function startAcceptanceDeal(packId: PackId, currency: string, options: { dataClasses?: Record<string, string>; gateway?: ClaudeGateway; marketRents?: MarketRentProvider | null; propertyRecords?: PropertyRecordProvider | null; propertyPhotos?: PropertyPhotoProvider | null; initiatedBy?: 'SELLER'; variant?: string; packModules?: PackModuleId[]; importFirst?: ImportTarget[] } = {}): Promise<AcceptanceDeal> {
+export async function startAcceptanceDeal(packId: PackId, currency: string, options: { dataClasses?: Record<string, string>; gateway?: ClaudeGateway; marketRents?: MarketRentProvider | null; propertyRecords?: PropertyRecordProvider | null; propertyPhotos?: PropertyPhotoProvider | null; initiatedBy?: 'SELLER'; variant?: string; packModules?: PackModuleId[]; importFirst?: ImportTarget[]; lenses?: string[]; prepare?: (folder: string) => void } = {}): Promise<AcceptanceDeal> {
   const repo = resolve(import.meta.dirname, '../../../..');
   const out = mkdtempSync(join(tmpdir(), `pactlab-${packId.toLowerCase()}-`));
   const run = spawnSync('python3', [join(repo, 'scripts/demo-data/generate.py'), out], { encoding: 'utf8' });
@@ -79,6 +79,8 @@ export async function startAcceptanceDeal(packId: PackId, currency: string, opti
   // A variant of the pack's demo lives in a subfolder of each currency (T-199: pharma-biotech/<CUR>/ai-platform).
   const folder = join(out, pack.slug, currency, options.variant ?? '');
   const storeDir = mkdtempSync(join(tmpdir(), 'pactlab-acceptance-uploads-'));
+  // A test may add to the generated folder before it loads (T-217: a lens's own files, written by the test's fixture).
+  options.prepare?.(folder);
 
   const db: TestDatabase = await startTestDatabase();
   const a: SyntheticTenant = await createSyntheticTenant(db.owner, 'Alpha');
@@ -117,6 +119,8 @@ export async function startAcceptanceDeal(packId: PackId, currency: string, opti
     ...(options.initiatedBy === 'SELLER' ? { initiatedBy: 'SELLER', buyer: null } : { buyer: { name: 'Alpha Capital', ownership: 'PRIVATE' } }),
     seller: { name: `${pack.label} target (synthetic)`, ownership: 'PRIVATE', companyType: packId },
     ...(options.packModules ? { packModules: options.packModules } : {}),
+    // The starting lens selection (T-218): the named lenses on, every other lens offered to the pack off.
+    ...(options.lenses ? { lenses: lensesFor(packId).filter((lens) => lens.available).map((lens) => ({ id: lens.id, enabled: options.lenses?.includes(lens.id) ?? false })) } : {}),
   });
   expect(pact.status, JSON.stringify(pact.body)).toBe(201);
   const dealId = pact.body['id'] as string;
@@ -140,7 +144,9 @@ export async function startAcceptanceDeal(packId: PackId, currency: string, opti
     expect(imported.body['syncRun'], file).toMatchObject({ status: 'SUCCEEDED', issuesCount: 0 });
   };
   // A folder's README may import some files first (`importFirst`, in its order): the rest follow in the pack's order.
-  const targets = packWithModules(packId, options.packModules ?? []).importTargets;
+  // A lens's targets import only when its file is in the folder: a planted gap is a file the room does not hold.
+  const core = packWithModules(packId, options.packModules ?? []).importTargets;
+  const targets = applyLenses(packWithModules(packId, options.packModules ?? []), packId, options.lenses ?? []).importTargets.filter((target) => core.includes(target) || existsSync(join(folder, IMPORT_TARGET_DEFINITIONS[target].fileName)));
   const first = (options.importFirst ?? []).filter((target) => targets.includes(target));
   for (const target of [...first, ...targets.filter((target) => !first.includes(target))]) await importCsv(IMPORT_TARGET_DEFINITIONS[target].fileName, target);
   const documents: Record<string, string> = {};

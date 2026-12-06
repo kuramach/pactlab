@@ -122,6 +122,9 @@ export const TELECOM_CAPEX_YEAR_EVIDENCE_TYPE = 'telecom.capex_year';
 /** Music rights (T-140) and energy (T-142): statement lines and production, read by year for the history (T-184b). */
 export const MUSIC_ROYALTY_LINE_EVIDENCE_TYPE = 'music.royalty_line';
 export const ENERGY_PRODUCTION_EVIDENCE_TYPE = 'energy.production';
+/** Energy securitization lens (T-217): the structure's stated terms and the hedge positions on the securitized volumes. */
+export const ENERGY_ABS_STRUCTURE_EVIDENCE_TYPE = 'energy.abs_structure';
+export const ENERGY_HEDGE_EVIDENCE_TYPE = 'energy.hedge';
 
 /**
  * Five years of history (T-184, T-184b, ADR 0057): an operating driver moving the adverse way every year (take
@@ -912,6 +915,46 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
   [TELECOM_CAPEX_YEAR_EVIDENCE_TYPE]: [{ signal: 'capex-squeeze', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' }],
   [MUSIC_ROYALTY_LINE_EVIDENCE_TYPE]: [driverTrend('FINANCIAL')],
   [ENERGY_PRODUCTION_EVIDENCE_TYPE]: [driverTrend('OPERATIONAL')],
+  // The securitization lens (T-217): the structure's own stated terms tested against the evidence. Drags land on the
+  // securitization leg's assumptions (a smaller note, a reserve, a cure), never as a price term on the assets; gaps
+  // are missing evidence to close. The exit comparison is two stated structures side by side, never an opinion.
+  [ENERGY_ABS_STRUCTURE_EVIDENCE_TYPE]: [
+    { signal: 'ineligible-collateral', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'advance-rate-above', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    {
+      signal: 'advance-rate-within',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'The stated leverage sits within what the proved producing value supports: recorded with its rate, never a cushion on price.',
+    },
+    { signal: 'coverage-below', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'concentration-breach', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    {
+      signal: 'structure-gap',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A term the sheet is silent on, or evidence not in the room (no PDP value, no debt service, no field or basin), is a gap to close before relying on the structure, not a price term.',
+    },
+    {
+      signal: 'exit-comparison',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'The securitization’s proceeds beside the outright-sale scenario: two stated structures compared, not a valuation opinion; the buyer-confidential cushion asymmetry is untouched.',
+    },
+  ],
+  [ENERGY_HEDGE_EVIDENCE_TYPE]: [
+    { signal: 'hedge-cover-short', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    {
+      signal: 'hedge-evidence-missing',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'No hedge confirmation in the room is named missing evidence, never an assumed hedge and never a price term until the confirmations say what is hedged.',
+    },
+  ],
   [DOCUMENT_FINDING_EVIDENCE_TYPE]: [
     // A law firm's claims-made malpractice policy with no tail on file, or ending near the closing (T-209).
     {

@@ -49,7 +49,6 @@ export type LensRegistry = Readonly<Record<string, PackLensDefinition>>;
 
 export const PACK_LENSES: LensRegistry = {
   // T-217: a mature oil and gas field exited or refinanced through a securitization of its producing reserves.
-  // Registered here so its help is written once; offered once T-217 ships its rules and evidence.
   'energy.abs': {
     id: 'energy.abs',
     version: 1,
@@ -62,10 +61,11 @@ export const PACK_LENSES: LensRegistry = {
     evidenceAsked: 'The securitization term sheet or note terms, and the hedge positions on the securitized volumes.',
     whenOn: 'Collateral counts producing reserves only, leverage and coverage are checked against the notes, and the scenario output shows the securitization’s proceeds beside an outright sale of the same interests.',
     defaultOn: false,
-    available: false,
-    findingRules: [],
+    available: true,
+    findingRules: ['energy-abs-pdp-eligibility', 'energy-abs-advance-rate', 'energy-abs-coverage', 'energy-abs-concentration', 'energy-abs-hedge-cover'],
     evidenceTypes: ['energy.abs_structure', 'energy.hedge'],
-    importTargets: [],
+    importTargets: ['ENERGY_ABS_STRUCTURE', 'ENERGY_HEDGES'],
+    documentCategories: ['ABS_TERM_SHEET', 'HEDGE_CONFIRMATION'],
   },
 };
 

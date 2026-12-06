@@ -1,4 +1,4 @@
-import { Inject, Injectable, NotFoundException, PayloadTooLargeException, UnprocessableEntityException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Optional, PayloadTooLargeException, UnprocessableEntityException } from '@nestjs/common';
 import { citationStillValid, figuresIn, PROHIBITED_CLASSIFICATIONS, SourceIndex, type CitableSource } from '@pactlab/ai';
 import {
   assumedDecline,
@@ -7,6 +7,11 @@ import {
   decimalChecks,
   documentDecline,
   documentEstimates,
+  ENERGY_ABS_CONVENTIONS,
+  ENERGY_ABS_EVIDENCE_TYPES,
+  ENERGY_ABS_RULES,
+  ENERGY_ABS_THRESHOLDS,
+  ENERGY_ABS_VERSION,
   ENERGY_ASSETS_VERSION,
   ENERGY_CONVENTIONS,
   ENERGY_EVIDENCE_TYPES,
@@ -21,6 +26,9 @@ import {
   recomputedNri,
   reserveReportOnFile,
   reservesByCategory,
+  securitizationModel,
+  withLensFeedIns,
+  type AbsAnalysis,
   type PackRule,
   type PackRuleEvidence,
   type PackRuleQuote,
@@ -35,18 +43,21 @@ import {
   ENERGY_NO_INVENTED_FIGURES,
   ENERGY_RESERVE_LABELS,
   newId,
+  PACK_LENSES,
   permissionsForDealRole,
   ruleProposals,
   type DealRole,
   type DocumentCitation,
   type EnergyItemKind,
   type EnergyLiabilityKind,
+  type LensRegistry,
   type TenantContext,
 } from '@pactlab/domain';
 import { DealAccess } from '../deals/deal-access';
 import { DocumentsService } from '../documents/documents.service';
 import { FindingsService } from '../findings/findings.service';
 import { RULE_READABLE_CLASSES } from '../findings/pack-rules';
+import { LENS_REGISTRY, readLensSelection } from '../lenses/lens-selection';
 import { loadPackEvidence, TooMuchPackEvidenceError } from '../packs/pack-evidence';
 import { PRISMA } from '../tokens';
 import type { AssetsQuery, DecisionBody, ExtractBody, ItemBody, ItemsQuery } from './energy.schemas';
@@ -60,6 +71,10 @@ const ENERGY_DOCUMENT_CATEGORIES = new Set<string>(ENERGY_CATEGORIES);
 const MAX_CONFIRMED = 5_000;
 /** Pages the models read for estimates, the decline assumption, a stated hold and the document checks. */
 const MAX_PAGES = 5_000;
+/** The securitization lens (T-217, ADR 0083): its id in the lens registry. */
+const ABS_LENS = 'energy.abs';
+/** Scenarios the exit comparison sets beside the securitization's proceeds (a pact's scenarios are a handful). */
+const MAX_SCENARIOS = 10;
 
 type Decimal = InstanceType<typeof D>;
 type ItemRow = Awaited<ReturnType<TransactionClient['energyRegisterItem']['findMany']>>[number];
@@ -110,7 +125,13 @@ export class EnergyService {
     @Inject(DealAccess) private readonly access: DealAccess,
     @Inject(DocumentsService) private readonly documents: DocumentsService,
     @Inject(FindingsService) private readonly findings: FindingsService,
+    @Optional() @Inject(LENS_REGISTRY) private readonly lenses: LensRegistry = PACK_LENSES,
   ) {}
+
+  /** Whether the pact's lens selection has the securitization lens on (off, nothing of it is read or shown). */
+  private async absOn(tx: TransactionClient, dealId: string) {
+    return (await readLensSelection(tx, dealId, this.lenses)).enabled.includes(ABS_LENS);
+  }
 
   /** The pact must be an energy package: the section and every route exist only for this pack. */
   private async requireEnergy(tx: TransactionClient, dealId: string) {
@@ -148,10 +169,10 @@ export class EnergyService {
   }
 
   /** Everything the models read: the imported registers and schedules, confirmed entries and readable pages. */
-  private async inputs(tx: TransactionClient, dealId: string, currency: string) {
+  private async inputs(tx: TransactionClient, dealId: string, currency: string, abs = false) {
     let imported: PackRuleEvidence[];
     try {
-      imported = await loadPackEvidence(tx, dealId, ENERGY_EVIDENCE_TYPES);
+      imported = await loadPackEvidence(tx, dealId, abs ? [...ENERGY_EVIDENCE_TYPES, ...ENERGY_ABS_EVIDENCE_TYPES] : ENERGY_EVIDENCE_TYPES);
     } catch (error) {
       if (error instanceof TooMuchPackEvidenceError) throw new PayloadTooLargeException('Too much evidence for one energy package');
       throw error;
@@ -267,7 +288,8 @@ export class EnergyService {
     const role = await this.access.require(tenant, dealId, canRead, { action: 'energy.assets.read', requestId });
     return withTenant(this.prisma, tenant, async (tx) => {
       const deal = await this.requireEnergy(tx, dealId);
-      const { evidence, rulePages, quoted, confirmed, corroborated } = await this.inputs(tx, dealId, deal.baseCurrency);
+      const abs = await this.absOn(tx, dealId);
+      const { evidence, rulePages, quoted, confirmed, corroborated } = await this.inputs(tx, dealId, deal.baseCurrency, abs);
       const analysis = this.analysis(evidence, rulePages, holdYears);
       const { rows, production, hold, leases, decimals, liabilities, cliffs, reserves, decline } = analysis;
       const proposed = await tx.energyRegisterItem.count({ where: { dealId, status: 'PROPOSED' } });
@@ -351,6 +373,7 @@ export class EnergyService {
           conventions: ENERGY_CONVENTIONS.liabilities,
         },
         documents: documents.map((document) => ({ id: document.id, fileName: document.fileName, category: document.category, energy: energyFirst(document.category) === 0 })),
+        securitization: abs ? await this.securitization(tx, dealId, deal.baseCurrency, evidence, rulePages, source) : null,
       };
     });
   }
@@ -494,6 +517,70 @@ export class EnergyService {
   }
 
   /**
+   * The securitization lens's section of the Assets view (T-217): each structure's stated terms tested against the
+   * evidence, and the exit comparison — the structure's proceeds (note amount less the fees and retained interest it
+   * states) beside each scenario's latest enterprise value, each figure traced to its source (the structure's row,
+   * the valuation run). Two stated structures compared, not a valuation opinion.
+   */
+  private async securitization(
+    tx: TransactionClient,
+    dealId: string,
+    currency: string,
+    evidence: readonly PackRuleEvidence[],
+    pages: readonly { documentId: string; pageNumber: number; text: string }[],
+    source: (quote: PackRuleQuote) => { documentId: string; documentName: string | null; pageNumber: number; quote: string },
+  ) {
+    const model = securitizationModel(evidence, pages);
+    // bounded: a pact's scenarios (MAX_SCENARIOS, newest first)
+    const scenarios = await tx.valuationScenario.findMany({ where: { dealId }, select: { id: true, name: true, currency: true }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: MAX_SCENARIOS });
+    const outright = (
+      await Promise.all(
+        scenarios.map(async (scenario) => {
+          // The scenario's own latest run; persona-priced runs are not the scenario's value (T-105).
+          const run = await tx.valuationRun.findFirst({ where: { dealId, scenarioId: scenario.id, persona: null }, select: { id: true, ranAt: true, result: true }, orderBy: [{ ranAt: 'desc' }, { id: 'desc' }] });
+          const value = (run?.result as { enterpriseValue?: { amount?: string; currency?: string } } | undefined)?.enterpriseValue;
+          return run && value?.amount ? [{ scenarioId: scenario.id, scenarioName: scenario.name, runId: run.id, ranAt: run.ranAt.toISOString(), enterpriseValue: value.amount, currency: value.currency ?? scenario.currency }] : [];
+        }),
+      )
+    ).flat();
+    const view = (analysis: AbsAnalysis) => ({
+      structureId: analysis.structure.id,
+      evidenceId: analysis.structure.evidenceId,
+      noteAmount: cash(analysis.structure.noteAmount),
+      eligibility: analysis.structure.eligibility,
+      pooledInterests: analysis.pooled.map((interest) => interest.id),
+      unknownInterests: analysis.unknownIds,
+      ineligible: analysis.ineligible.map((entry) => ({ category: entry.category, volume: entry.volume ? plain(entry.volume) : null, value: entry.value ? cash(entry.value) : null })),
+      advance: analysis.advance ? { rate: ratio(analysis.advance.rate), pdpValue: cash(analysis.advance.pdp), limit: ENERGY_ABS_THRESHOLDS.maxAdvanceRate, above: analysis.advance.above, source: analysis.advance.quote ? source(analysis.advance.quote) : null } : null,
+      coverage: analysis.coverage ? { cashFlow: cash(analysis.coverage.cashFlow), debtService: cash(analysis.coverage.debtService), dscr: analysis.coverage.dscr ? analysis.coverage.dscr.toFixed(2) : null, minimum: analysis.coverage.minimum.toFixed(2), minimumSource: analysis.coverage.minimumSource, below: analysis.coverage.below } : null,
+      concentration: analysis.concentration.map((check) => ({ dimension: check.dimension, largest: check.largest ? { name: check.largest.name, share: ratio(check.largest.share) } : null, missing: check.missing.length, limit: ratio(check.limit), limitSource: check.limitSource, breach: check.breach })),
+      hedging: {
+        hedges: analysis.hedging.hedges.length,
+        cover: ratio(analysis.hedging.cover),
+        tenorMonths: analysis.hedging.tenorMonths,
+        requiredShare: ratio(analysis.hedging.requiredShare),
+        requiredMonths: analysis.hedging.requiredMonths,
+        source: analysis.hedging.source,
+        shortCover: analysis.hedging.shortCover,
+        shortTenor: analysis.hedging.shortTenor,
+      },
+      exit: {
+        absProceeds: { noteAmount: cash(analysis.proceeds.note), fees: analysis.proceeds.fees ? cash(analysis.proceeds.fees) : null, retainedInterest: analysis.proceeds.retained ? cash(analysis.proceeds.retained) : null, net: cash(analysis.proceeds.net), currency, evidenceId: analysis.structure.evidenceId },
+        outrightSale: outright,
+      },
+    });
+    return {
+      lens: ABS_LENS,
+      version: ENERGY_ABS_VERSION,
+      structures: model.analyses.map(view),
+      hedgePositions: model.hedges.length,
+      thresholds: ENERGY_ABS_THRESHOLDS,
+      conventions: ENERGY_ABS_CONVENTIONS,
+      comparisonNote: 'The securitization’s proceeds beside each scenario’s latest enterprise value: two stated structures compared, not a valuation opinion. Like for like only where the scenario values the same interests.',
+    };
+  }
+
+  /**
    * The energy checks: the pack's rules over the imported registers, the confirmed entries and the
    * readable pages. A confirmed entry is cited by its quote, never as evidence it is not. Drafts go
    * to the findings register with the same fingerprints the pack-rule run uses, so running either
@@ -501,9 +588,10 @@ export class EnergyService {
    */
   async runChecks(tenant: TenantContext, dealId: string, requestId: string) {
     await this.access.require(tenant, dealId, canWrite, { action: 'energy.checks_run', requestId });
-    const { evidence, quoted, pages, rulePages } = await withTenant(this.prisma, tenant, async (tx) => {
+    const { evidence, quoted, pages, rulePages, abs } = await withTenant(this.prisma, tenant, async (tx) => {
       const deal = await this.requireEnergy(tx, dealId);
-      return this.inputs(tx, dealId, deal.baseCurrency);
+      const on = await this.absOn(tx, dealId);
+      return { ...(await this.inputs(tx, dealId, deal.baseCurrency, on)), abs: on };
     });
     const index = new SourceIndex(pages.map((page) => ({ citationId: `${page.documentId}:${page.pageNumber}`, documentId: page.documentId, documentName: page.documentName, pageNumber: page.pageNumber, text: page.text, classification: page.classification })));
     const resolve = (quote: PackRuleQuote) => {
@@ -524,8 +612,10 @@ export class EnergyService {
           return { ...proposal, evidenceIds: proposal.evidenceIds.filter((id) => !quoted.has(id)), quotes: [...new Map(quotes.map((quote) => [`${quote.documentId}:${quote.pageNumber}:${quote.quote}`, quote])).values()] };
         }),
     });
-    const runs = ENERGY_RULES.map((rule) => ruleProposals(cited(rule), { evidence, pages: rulePages }, resolve));
+    // The core rules, then the securitization lens's when the pact has it on, with its feed-ins on the core rules (T-217).
+    const rules = withLensFeedIns([...ENERGY_RULES, ...(abs ? ENERGY_ABS_RULES : [])], abs ? [ABS_LENS] : []);
+    const runs = rules.map((rule) => ruleProposals(cited(rule), { evidence, pages: rulePages }, resolve));
     const recorded = await this.findings.recordProposals(tenant, dealId, runs.flatMap((run) => run.proposals), { kind: 'SYSTEM', component: 'pack-rules' }, requestId);
-    return { rules: ENERGY_RULES.map((rule) => ({ id: rule.id, version: rule.version })), evidenceRead: evidence.length, created: recorded.created.length, existing: recorded.existing, unresolvedQuotes: runs.reduce((total, run) => total + run.unresolved, 0) };
+    return { rules: rules.map((rule) => ({ id: rule.id, version: rule.version })), evidenceRead: evidence.length, created: recorded.created.length, existing: recorded.existing, unresolvedQuotes: runs.reduce((total, run) => total + run.unresolved, 0) };
   }
 }

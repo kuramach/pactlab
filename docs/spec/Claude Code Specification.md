@@ -1696,6 +1696,15 @@ An optional module, switched on per pact (`deals.pack_modules`, audited): an AI-
 - **Guardrail.** Diligence support only: not legal, engineering or regulatory advice; no title determination; no certified reserves. A missing report is an explicit gap finding.
 - **Fixtures and acceptance:** `pactlab-demo-data/energy-generation/{USD,EUR,GBP}` (Cinder Ridge Energy, one coal plant and 20 interests) — planted (a) an ash-pond remediation estimate absent from the liability schedule, (b) an ARO underfunded by 40%, (c) 25% of acreage not held by production expiring within 18 months, (d) a division-order decimal error surface as cited drafts once, and the remediation cost and the ARO escrow reach the bridge (`apps/api/src/packs/energy-generation.acceptance.api.test.ts`).
 
+**15a. Energy — the securitization lens (T-217, lens `energy.abs`, ADR 0043 addendum, ADR 0083)**
+
+- **When.** A pact whose interests are sold into, or valued against, an asset-backed securitization of their PDP reserves. A lens of the energy pack, off by default; off, the pack is unchanged.
+- **Import targets (CSV, ADR 0010):** `ENERGY_ABS_STRUCTURE` (→ `energy.abs_structure`: the structure's stated terms, one row per structure) and `ENERGY_HEDGES` (→ `energy.hedge`: hedge confirmations); optional `field` and `basin` on the interest register. Document categories: securitization term sheet, hedge confirmation.
+- **Finding rules (drafts only, cited, `energy-abs-1`):** ineligible (PDNP/PUD) collateral in the pool (−1); advance rate above 70% of the report's PDP value (−1; at or below, 0 with the rate; no PDP value, a gap); debt-service coverage below the stated minimum or 1.25× (−1; no debt service, a gap); a field, operator or basin above its stated limit or the pack's (−1; silence a gap); hedge cover or tenor short of the requirement (−1; no hedge evidence, a gap). With the lens on, the decline-mismatch, ARO-shortfall and reserve-report-missing findings name the securitization consequence on pooled interests (cross-references, never duplicates).
+- **Exit comparison:** the structure's proceeds (note amount less stated fees and retained interest) beside each scenario's latest enterprise value on the Assets tab, each traced to its source; never a valuation opinion, never in the bridge.
+- **Guardrail.** No rating-agency modelling, no rating prediction, no projection.
+- **Acceptance:** `apps/api/src/packs/energy-abs.acceptance.api.test.ts` (planted PUD in the pool, notes at 80% of PDP value, no hedge evidence; the lens off again is silent).
+
 **16. Startup equity SPV (organizer-side; T-141, ADR 0044)**
 
 - **The deal.** An organizer pools investors into one vehicle that takes one line on a startup's cap table for one round. One pact, three parties, two walled directions: the organizer (the pact's own side) diligences the round and runs the vehicle; the startup (a target contributor) sees the vehicle as one investor and never the investor list; investors are seated as guests (deal role `INVESTOR`) and see only their own seat and the published investor view. Company type `STARTUP_SPV`, slug `startup-spv`.

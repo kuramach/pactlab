@@ -208,3 +208,14 @@ The source plan then adds **Industry data** (`pack_upload` connections) automati
 - **Off is silent for free:** every reader of the pact's pack already applies `applyLenses`, so a lens's rules, imports and documents exist only for pacts whose selection has it on. Do not add a per-pact flag of your own.
 - **Bump `version`** when the lens's rules or evidence change; valuation runs stamp it.
 - **Tests:** the lens's rules on with the planted defects drafting once, and off drafting nothing and asking for nothing (`applyLenses` with the lens off, the intake checklist, `rinseGaps`).
+- **First lens built: `energy.abs` (T-217).** Its thresholds live beside the pack's (`ENERGY_ABS_THRESHOLDS`):
+
+  | Constant | Value | Drafts when |
+  |---|---|---|
+  | `maxAdvanceRate` | 0.70 | the note amount ÷ the reserve report's PDP value is above it |
+  | `minDscr` | 1.25 | trailing net revenue ÷ annual debt service is below it (a stated minimum replaces it) |
+  | `maxFieldShare`, `maxOperatorShare`, `maxBasinShare` | 0.35, 0.50, 0.75 | one field, operator or basin carries more of the pool's production, where the term sheet is silent |
+  | `hedgeRequiredShare`, `hedgeRequiredMonths` | 0.70, 36 | the next twelve months are hedged below it, or the hedges run shorter, where the term sheet is silent |
+
+- **A lens may decorate core rules, never duplicate them.** `LENS_FEED_INS` (`packages/calculations/src/packs/energy/securitization.ts`) names the core rules a lens adds a sentence to when it is on; `withLensFeedIns` keeps their id, version and keys, so fingerprints do not change. Readers that run rules apply it with the pact's enabled lenses.
+
