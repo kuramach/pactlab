@@ -219,3 +219,11 @@ The source plan then adds **Industry data** (`pack_upload` connections) automati
 
 - **A lens may decorate core rules, never duplicate them.** `LENS_FEED_INS` (`packages/calculations/src/packs/energy/securitization.ts`) names the core rules a lens adds a sentence to when it is on; `withLensFeedIns` keeps their id, version and keys, so fingerprints do not change. Readers that run rules apply it with the pact's enabled lenses.
 
+- **Second lens built: `software.ai-cost` (T-220).** Three imports (`SOFTWARE_AI_COST` spend by provider and month with the seller's optional plan, `SOFTWARE_AI_ARR` the AI-attributed ARR the seller states and where, `SOFTWARE_AI_PROVIDER_TERMS` price protection) and one document category (`AI_PROVIDER_AGREEMENT`). Two rules, with thresholds beside the pack's (`SOFTWARE_AI_COST_THRESHOLDS`, `packages/calculations/src/packs/software/ai-cost.ts`):
+
+  | Constant | Value | Drafts when |
+  |---|---|---|
+  | `overPlanShare` | 0.10 | a month's AI spend is above the seller's plan for it by more than this share (−1; spend, plan and variance per month) |
+  | `providerConcentrationShare` | 0.60 | one provider carries more of the evidenced AI spend: −1 with no price protection in force, 0 with the protection stated, 0 and a named gap when no provider contract is in the room |
+
+  Inference cost as a share of revenue and per unit of stated AI ARR is `GET /v1/deals/:id/metrics/pack` → `aiCost`, present only while the lens is on. Pactlab never attributes revenue to AI features: an unstated AI ARR is an ask of the seller (`needs: SOFTWARE_AI_ARR`). Import the provider terms first, or the spend alone drafts the missing-contract gap.

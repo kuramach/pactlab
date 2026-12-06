@@ -229,6 +229,8 @@ test('UX review: every screen, every role we can reach', async ({ page, browser 
     await page.getByRole('radio', { name: 'Private' }).check();
     await page.getByRole('radio', { name: /^Software & SaaS/ }).check();
     await page.getByRole('button', { name: 'Next' }).click();
+    // The pack offers a lens, so the wizard has a Lenses step (T-218); the defaults stand.
+    await page.getByRole('button', { name: 'Next' }).click();
     await page.getByRole('radio', { name: 'Not known yet' }).check();
     await page.getByRole('button', { name: 'Next' }).click();
     await page.getByRole('button', { name: 'Start a Pact' }).click();

@@ -69,6 +69,8 @@ test('a tab opened before a deploy loads its files, keeps navigating, and its st
   await acting.getByRole('radio', { name: 'Private' }).check();
   await acting.getByRole('radio', { name: /^Software & SaaS/ }).check();
   await acting.getByRole('button', { name: 'Next' }).click();
+  // The pack offers a lens, so the wizard has a Lenses step (T-218); the defaults stand.
+  await acting.getByRole('button', { name: 'Next' }).click();
   await acting.getByRole('radio', { name: 'Not known yet' }).check();
   await acting.getByRole('button', { name: 'Next' }).click();
   await expect(acting.getByRole('button', { name: 'Start a Pact' })).toBeVisible();

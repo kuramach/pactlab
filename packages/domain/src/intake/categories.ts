@@ -70,6 +70,9 @@ export type EnergyCategory = (typeof ENERGY_CATEGORIES)[number];
  */
 export const SECURITIZATION_CATEGORIES = ['ABS_TERM_SHEET', 'HEDGE_CONFIRMATION'] as const;
 export type SecuritizationCategory = (typeof SECURITIZATION_CATEGORIES)[number];
+/** The software pack's AI inference-cost lens (T-220, lens `software.ai-cost`): the model-provider agreements. Asked for only when the lens is on. */
+export const AI_COST_CATEGORIES = ['AI_PROVIDER_AGREEMENT'] as const;
+export type AiCostCategory = (typeof AI_COST_CATEGORIES)[number];
 /**
  * A fintech target (T-159) is diligenced from its licences and sponsor-bank agreements and from its
  * compliance evidence: the PCI attestation, the KYC/AML programme and regulatory exam reports or
@@ -140,7 +143,7 @@ export type LawCategory = (typeof LAW_CATEGORIES)[number];
 export const DENTAL_CATEGORIES = ['SERVICES_AGREEMENT', 'OWNERSHIP_MEMO', 'MALPRACTICE_CERTIFICATE', 'BOARD_LOOKUP'] as const;
 export type DentalCategory = (typeof DENTAL_CATEGORIES)[number];
 /** Every category a pack may add on top of the common ones. */
-export type PackDocumentCategory = OfferingCategory | MusicCategory | EnergyCategory | SecuritizationCategory | SpvCategory | FintechCategory | HealthcareCategory | PharmaCategory | EcommerceCategory | ServicesCategory | TelecomCategory | HospitalsCategory | LawCategory | DentalCategory;
+export type PackDocumentCategory = OfferingCategory | MusicCategory | EnergyCategory | SecuritizationCategory | AiCostCategory | SpvCategory | FintechCategory | HealthcareCategory | PharmaCategory | EcommerceCategory | ServicesCategory | TelecomCategory | HospitalsCategory | LawCategory | DentalCategory;
 
 export type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number] | PackDocumentCategory;
 
@@ -344,6 +347,14 @@ const DOCUMENT_DEFINITIONS: Readonly<Record<DocumentCategory, CategoryDefinition
     id: 'HEDGE_CONFIRMATION',
     label: 'Hedge confirmation',
     description: 'A commodity swap, collar or put confirmation, or an ISDA schedule of hedge positions: volumes, tenor and floor or strike prices.',
+    route: { kind: 'FILE' },
+    people: false,
+  },
+  // The software AI inference-cost lens (T-220): kept and listed; the spend, ARR and terms import as rows.
+  AI_PROVIDER_AGREEMENT: {
+    id: 'AI_PROVIDER_AGREEMENT',
+    label: 'AI model-provider agreement',
+    description: 'A commercial agreement or order form with a model provider (a cloud model service or a model lab): committed spend, price per unit, price protection or caps, and termination terms.',
     route: { kind: 'FILE' },
     people: false,
   },

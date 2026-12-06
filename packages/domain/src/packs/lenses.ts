@@ -67,6 +67,25 @@ export const PACK_LENSES: LensRegistry = {
     importTargets: ['ENERGY_ABS_STRUCTURE', 'ENERGY_HEDGES'],
     documentCategories: ['ABS_TERM_SHEET', 'HEDGE_CONFIRMATION'],
   },
+  // T-220: the target sells AI features or runs material inference workloads.
+  'software.ai-cost': {
+    id: 'software.ai-cost',
+    version: 1,
+    companyType: 'SOFTWARE_SAAS',
+    title: 'AI inference cost',
+    appliesWhen: 'The target sells AI features or runs material inference workloads, and the buyer is underwriting the gross margin on AI-attributed revenue.',
+    introduction:
+      'Tests what the target pays model providers against the seller’s own plan and the provider contracts: whether AI spend runs over plan, and whether one provider carries most of it with no price protection. It reads inference cost as a share of revenue and per dollar of the AI-attributed ARR the seller states.',
+    example: 'Your target’s product has an AI assistant, and the price assumes the margin on its revenue holds.',
+    evidenceAsked: 'Model-provider invoices or usage exports by month (with the seller’s plan figures), the AI-attributed ARR the seller states and where, and the provider agreements.',
+    whenOn: 'AI spend is tested against plan, provider concentration against the contract terms, and inference cost is shown as a share of revenue beside the pack’s metrics. Revenue is never attributed to AI by Pactlab; only the seller’s statement is used.',
+    defaultOn: false,
+    available: true,
+    findingRules: ['saas-ai-over-plan', 'saas-ai-provider-concentration'],
+    evidenceTypes: ['software.ai_cost', 'software.ai_attributed_arr', 'software.ai_provider_terms'],
+    importTargets: ['SOFTWARE_AI_COST', 'SOFTWARE_AI_ARR', 'SOFTWARE_AI_PROVIDER_TERMS'],
+    documentCategories: ['AI_PROVIDER_AGREEMENT'],
+  },
 };
 
 const lensesOf = (registry: LensRegistry) => Object.values(registry);

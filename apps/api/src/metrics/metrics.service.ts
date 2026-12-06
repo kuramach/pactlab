@@ -3,16 +3,20 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
   PayloadTooLargeException,
   UnprocessableEntityException,
 } from '@nestjs/common';
 import {
+  aiCostMetrics,
   computeCohorts,
   computeSaasMetrics,
   METRIC_CALCULATORS,
   SAAS_METRICS_CALCULATOR,
+  SOFTWARE_AI_COST_EVIDENCE_TYPES,
   SOFTWARE_HISTORY_EVIDENCE,
   softwareHistoryReport,
+  type AiCostReport,
   type MetricCalculator,
   type PackMetricsInput,
   type PackMetricsReport,
@@ -33,6 +37,8 @@ import {
 } from '@pactlab/db';
 import {
   activeModules,
+  PACK_LENSES,
+  type LensRegistry,
   isBuyerSideRole,
   packFor,
   permissionsForDealRole,
@@ -40,6 +46,7 @@ import {
   type TenantContext,
 } from '@pactlab/domain';
 import { DealAccess } from '../deals/deal-access';
+import { LENS_REGISTRY, readLensSelection } from '../lenses/lens-selection';
 import { loadPackEvidence, TooMuchPackEvidenceError } from '../packs/pack-evidence';
 import { PRISMA } from '../tokens';
 import {
@@ -78,7 +85,10 @@ export interface HistoryStartView {
   readonly suggested: { readonly year: number; readonly from: string } | null;
 }
 
-export type PackMetricsView = PackMetricsReport & { readonly historyStart: HistoryStartView };
+/** `aiCost` is present only on a software pact whose lens selection has `software.ai-cost` on (T-220). */
+export type PackMetricsView = PackMetricsReport & { readonly historyStart: HistoryStartView; readonly aiCost?: AiCostReport };
+
+const AI_COST_LENS = 'software.ai-cost';
 
 export interface MetricsSummary {
   report: SaasMetricsReport;
@@ -134,6 +144,7 @@ export class MetricsService {
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(DealAccess) private readonly access: DealAccess,
+    @Optional() @Inject(LENS_REGISTRY) private readonly lenses: LensRegistry = PACK_LENSES,
   ) {}
 
   private async load(tx: TransactionClient, dealId: string, asOf: string | undefined) {
@@ -176,6 +187,11 @@ export class MetricsService {
       await this.audit(tx, tenant, dealId, 'metrics.viewed', 'deal', dealId, requestId);
       const input: PackMetricsInput = { currency: deal.baseCurrency, evidence, historyStartYear: deal.historyStartYear, packModules: activeModules(seller?.companyType ?? null, deal.packModules) };
       const report = saas ? softwareHistoryReport(input, SAAS_METRICS_CALCULATOR) : (calculator as unknown as MetricCalculator<PackMetricsInput, PackMetricsReport>).compute(input);
+      // The AI inference-cost lens (T-220): its section exists only while the pact's selection has it on.
+      if (saas && (await readLensSelection(tx, dealId, this.lenses)).enabled.includes(AI_COST_LENS)) {
+        const lensEvidence = await loadPackEvidence(tx, dealId, SOFTWARE_AI_COST_EVIDENCE_TYPES);
+        return { ...report, historyStart, aiCost: aiCostMetrics([...evidence, ...lensEvidence]) };
+      }
       return { ...report, historyStart };
     });
   }

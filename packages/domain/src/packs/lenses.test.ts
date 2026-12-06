@@ -50,7 +50,8 @@ describe('pack lenses (T-218)', () => {
     expect(abs).toMatchObject({ available: true, defaultOn: false, importTargets: ['ENERGY_ABS_STRUCTURE', 'ENERGY_HEDGES'], documentCategories: ['ABS_TERM_SHEET', 'HEDGE_CONFIRMATION'] });
     expect(abs?.findingRules).toEqual(['energy-abs-pdp-eligibility', 'energy-abs-advance-rate', 'energy-abs-coverage', 'energy-abs-concentration', 'energy-abs-hedge-cover']);
     expect(lensesOffered('ENERGY_GENERATION')).toEqual(lensesFor('ENERGY_GENERATION').filter((lens) => lens.available));
-    expect(lensesOffered('SOFTWARE_SAAS')).toEqual([]);
+    expect(lensesOffered('SOFTWARE_SAAS').map((lens) => lens.id)).toEqual(['software.ai-cost']);
+    expect(lensesOffered('HOTELS')).toEqual([]);
     expect(lensesOffered(null)).toEqual([]);
     expect(companyTypesWithLenses(REGISTRY)).toEqual(['ENERGY_GENERATION']);
   });
@@ -110,6 +111,21 @@ describe('pack lenses (T-218)', () => {
     expect(missing(on)).toEqual(expect.arrayContaining(['ABS_TERM_SHEET', 'HEDGE_CONFIRMATION']));
     expect(rinseGaps(pack, [], []).map((gap) => gap.input)).not.toContain('ABS_TERM_SHEET');
     expect(lensOfRule('energy-abs-hedge-cover')?.id).toBe('energy.abs');
+  });
+
+  it('software.ai-cost off is silent; on, it asks for the spend, the stated AI ARR, the terms and the agreements (T-220)', () => {
+    const pack = PACKS.SOFTWARE_SAAS;
+    expect(PACK_LENSES['software.ai-cost']).toMatchObject({ companyType: 'SOFTWARE_SAAS', available: true, defaultOn: false, findingRules: ['saas-ai-over-plan', 'saas-ai-provider-concentration'] });
+    expect(PACK_LENSES['software.ai-cost']?.appliesWhen).toBe('The target sells AI features or runs material inference workloads, and the buyer is underwriting the gross margin on AI-attributed revenue.');
+    expect(applyLenses(pack, 'SOFTWARE_SAAS', [])).toBe(pack);
+    const on = applyLenses(pack, 'SOFTWARE_SAAS', ['software.ai-cost']);
+    expect(on.importTargets).toEqual([...pack.importTargets, 'SOFTWARE_AI_COST', 'SOFTWARE_AI_ARR', 'SOFTWARE_AI_PROVIDER_TERMS']);
+    expect(on.findingRules).toEqual([...pack.findingRules, 'saas-ai-over-plan', 'saas-ai-provider-concentration']);
+    const missing = (p: typeof pack) => intakeChecklist(p, [], []).filter((item) => item.state === 'MISSING').map((item) => item.id);
+    for (const id of ['AI_PROVIDER_AGREEMENT', 'SOFTWARE_AI_COST', 'SOFTWARE_AI_ARR', 'SOFTWARE_AI_PROVIDER_TERMS']) expect(missing(pack)).not.toContain(id);
+    expect(missing(on)).toEqual(expect.arrayContaining(['AI_PROVIDER_AGREEMENT']));
+    expect(rinseGaps(pack, [], []).map((gap) => gap.input)).not.toContain('AI_PROVIDER_AGREEMENT');
+    expect(lensOfRule('saas-ai-over-plan')?.id).toBe('software.ai-cost');
   });
 
   it('a lens never applies to another company type, nor while unavailable', () => {

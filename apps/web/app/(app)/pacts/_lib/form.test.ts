@@ -153,8 +153,9 @@ describe('pack lenses at creation (T-218)', () => {
     expect(pactFromForm(form(VALID))).toMatchObject({ ok: true, command: { lenses: null } });
   });
 
-  it('adds the lens step only for a company type with lenses to offer (none is offered until its rules ship)', () => {
-    expect(stepsFor({ 'seller.companyType': 'SOFTWARE_SAAS' })).not.toContain('lenses');
+  it('adds the lens step only for a company type with lenses to offer', () => {
+    expect(stepsFor({ 'seller.companyType': 'HOTELS' })).not.toContain('lenses');
+    expect(stepsFor({ 'seller.companyType': 'SOFTWARE_SAAS' })).toContain('lenses');
     expect(stepsFor({ 'seller.companyType': 'ENERGY_GENERATION' })).toEqual(['pact', 'buyer', 'seller', ...(lensesOffered('ENERGY_GENERATION').length > 0 ? ['lenses'] : []), 'asking', 'review']);
   });
 });
