@@ -43,7 +43,7 @@ export const guides: Catalog['guides'] = {
         body: 'Pactlab は請求エクスポートを取り込み、売上元帳を再構築し、リポジトリと文書を読み、引用付きで所見を起案します。指名されたレビュー担当者が一つずつ承認または却下し、承認された所見はバージョン管理されたバリュエーションのシナリオと価格ブリッジに流れ込みます。',
       },
     ],
-    related: [{ label: 'ソフトウェアと SaaS のデューデリジェンス' }, { label: '売上と SaaS 指標（英語）' }, { label: 'Sextant：バリュエーションとディール条件（英語）' }],
+    related: [{ label: 'ソフトウェアと SaaS のデューデリジェンス' }, { label: '売上と SaaS 指標' }, { label: 'Sextant：バリュエーションとディール条件' }],
   },
   'technical-due-diligence-with-ai': {
     title: 'AI を使ってソフトウェア買収の技術デューデリジェンスをどう行うのか？',
@@ -78,7 +78,7 @@ export const guides: Catalog['guides'] = {
         body: 'Pactlab は GitHub と Jira に接続し、メタデータと履歴を読み、オーナーシップ、デリバリーの健全性、キーパーソンリスクをチーム単位で示します。所見は引用を携えてレビューに進み、承認され価格に反映されればバリュエーションに進みます。',
       },
     ],
-    related: [{ label: '技術とコード（英語）' }, { label: 'デリバリーの健全性（英語）' }, { label: 'ソフトウェアと SaaS のデューデリジェンス' }],
+    related: [{ label: '技術とコード' }, { label: 'デリバリーの健全性' }, { label: 'ソフトウェアと SaaS のデューデリジェンス' }],
   },
   'prepare-for-vc-due-diligence': {
     title: '創業者は VC のデューデリジェンスにどう備えるべきか？',

@@ -16,7 +16,7 @@ export const faqs: Catalog['faqs'] = {
       { q: 'Wie werden die Personendaten des Zielunternehmens behandelt?', a: 'Menschen erscheinen standardmäßig als Aggregate. Namentliche Ansichten sind zugangsbeschränkt, Lesezugriffe werden protokolliert, kleine Gruppen werden unterdrückt, und HR-, Vergütungs- und namentliche Beitragsdaten werden nie an ein KI-Modell gesendet.' },
       { q: 'Welche Branchen deckt Pactlab ab?', a: 'Software und SaaS sind der Kern. Branchenpakete ergänzen die Quellen, Prüfungen und Bewertungsmethoden für Fintech, Gesundheitsdienstleistungen, Krankenhäuser, kleine Praxen, Telekommunikation und Medien, professionelle Dienstleistungen, Pharma und Biotech, E-Commerce, Mehrfamilienhäuser, Gewerbeimmobilien und Hotels. Jedes Paket behält dieselben Regeln für Prüfung und Belege.' },
     ],
-    related: [{ label: 'Pactlab für Private-Equity-Firmen (Englisch)' }, { label: 'Pactlab für Corporate-Development-Teams (Englisch)' }, { label: 'Leitfaden: Due Diligence bei einer SaaS-Übernahme' }, { label: 'Leitfaden: technische Due Diligence mit KI' }, { label: 'Die Produktmodule (Englisch)' }],
+    related: [{ label: 'Pactlab für Private-Equity-Firmen' }, { label: 'Pactlab für Corporate-Development-Teams' }, { label: 'Leitfaden: Due Diligence bei einer SaaS-Übernahme' }, { label: 'Leitfaden: technische Due Diligence mit KI' }, { label: 'Die Produktmodule' }],
   },
   founders: {
     audience: 'Gründer',
@@ -30,7 +30,7 @@ export const faqs: Catalog['faqs'] = {
       { q: 'Was sieht ein Investor, wenn ich meinen Pactlab-Arbeitsbereich teile?', a: 'Nur die Investorenansicht, die Sie teilen wollen: bestätigte Zahlen und die Dokumente, die Sie auswählen. Ihre Feststellungen, Ihre Runway-Analyse und die anderen Angebote bleiben auf Ihrer Seite.' },
       { q: 'Sagt mir Pactlab, was mein Unternehmen wert ist?', a: 'Es modelliert, was jedes Angebot für Ihren Anteil bedeutet, und prüft die Evidenz hinter Ihren Zahlen. Die Bewertung selbst ist das, worauf Sie sich mit Ihren Investoren einigen; Pactlab legt sie nie fest.' },
     ],
-    related: [{ label: 'Pactlab für Gründer (Englisch)' }, { label: 'Leitfaden: Vorbereitung auf die VC-Due-Diligence' }, { label: 'Venture Raise' }],
+    related: [{ label: 'Pactlab für Gründer' }, { label: 'Leitfaden: Vorbereitung auf die VC-Due-Diligence' }, { label: 'Venture Raise' }],
   },
   advisors: {
     audience: 'Deal-Berater',

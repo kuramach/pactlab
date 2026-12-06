@@ -12,9 +12,11 @@ const STRUCTURAL: ReadonlySet<string> = new Set(STRUCTURAL_KEYS);
 export type Localized<T> = T extends string
   ? string
   : T extends readonly (infer U)[]
-    ? readonly Localized<U>[]
+    ? [Localized<U>] extends [never]
+      ? never
+      : readonly Localized<U>[]
     : T extends object
-      ? { readonly [K in keyof T as K extends Structural ? never : T[K] extends string | object | undefined ? K : never]: Localized<T[K]> }
+      ? { readonly [K in keyof T as K extends Structural ? never : [Localized<T[K]>] extends [never] ? never : K]: Localized<T[K]> }
       : never;
 
 /** A translation that does not fit its source. The build fails on it: no page ever falls back to English silently. */
@@ -65,4 +67,9 @@ export function fill(template: string, values: Readonly<Record<string, string | 
     if (value === undefined) throw new CatalogError(`No value for ${match} in "${template}"`);
     return lower ? String(value).toLowerCase() : String(value);
   });
+}
+
+/** A translation's module names joined with its module pages, key by key (T-214l): two files, one overlay. */
+export function withPages<N extends Readonly<Record<string, object>>, P extends Readonly<Record<string, object>>>(pages: P, names: N): { readonly [K in keyof N]: N[K] & (K extends keyof P ? P[K] : unknown) } {
+  return Object.fromEntries(Object.entries(names).map(([key, value]) => [key, { ...value, ...pages[key] }])) as { readonly [K in keyof N]: N[K] & (K extends keyof P ? P[K] : unknown) };
 }

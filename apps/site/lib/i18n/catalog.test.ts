@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BANNED_WORDS } from '../content';
 import { CATALOGS, site } from './catalog';
 import { SOURCE_CATALOG } from './source';
-import { isLocalizedPath, localeHref, NATIVE_REVIEW, PUBLISHED_LOCALES, splitLocale, TRANSLATED_LOCALES, edgeLocaleConfig } from './locales';
+import { isEnglishOnlyPath, isLocalizedPath, localeHref, NATIVE_REVIEW, nearestLocalizedPath, PUBLISHED_LOCALES, splitLocale, TRANSLATED_LOCALES, edgeLocaleConfig } from './locales';
 import { CatalogError, fill, localize, stringPaths, STRUCTURAL_KEYS } from './localize';
 
 const PARTS = ['ui', 'content', 'industries', 'stories', 'faqs', 'guides', 'comparisons', 'cases'] as const;
@@ -89,13 +89,25 @@ describe('locale routing (T-171)', () => {
     expect(localeHref('de', '/')).toBe('/de');
     expect(localeHref('fr', '/industries/fintech')).toBe('/fr/industries/fintech');
     expect(localeHref('ja', '/faq/acquirers')).toBe('/ja/faq/acquirers');
-    expect(localeHref('de', '/pricing')).toBe('/pricing');
-    expect(localeHref('de', '/product/revenue')).toBe('/product/revenue');
-    expect(localeHref('de', '/case-studies/kroger-albertsons')).toBe('/case-studies/kroger-albertsons');
+    // Pricing, the module pages, the sample deals, the audience pages and the case studies are translated (T-214l).
+    expect(localeHref('de', '/pricing')).toBe('/de/pricing');
+    expect(localeHref('de', '/product/revenue')).toBe('/de/product/revenue');
+    expect(localeHref('ja', '/try/multifamily')).toBe('/ja/try/multifamily');
+    expect(localeHref('fr', '/for/founders')).toBe('/fr/for/founders');
+    expect(localeHref('de', '/case-studies/kroger-albertsons')).toBe('/de/case-studies/kroger-albertsons');
+    // English-only pages stay English, and say where the reader came from so they can greet them in their language.
+    expect(localeHref('de', '/terms')).toBe('/terms?from=de');
+    expect(localeHref('ja', '/api#mcp')).toBe('/api?from=ja#mcp');
+    expect(localeHref('en', '/terms')).toBe('/terms');
+    expect(isEnglishOnlyPath('/training/')).toBe(true);
+    expect(nearestLocalizedPath('/privacy')).toBe('/');
+    expect(nearestLocalizedPath('/product/ai')).toBe('/product/ai');
+    expect(nearestLocalizedPath('/guides/missing/deeper')).toBe('/guides/missing');
+    expect(nearestLocalizedPath('/unknown/page')).toBe('/');
     expect(localeHref('en', '/faq')).toBe('/faq');
     expect(localeHref('de', 'https://example.test/')).toBe('https://example.test/');
     expect(isLocalizedPath('/about/story/')).toBe(true);
-    // The Product page is translated (it absorbed How it works, T-214 item 6); its module pages stay English.
+    // The Product page is translated (it absorbed How it works, T-214 item 6), and its module pages since T-214l.
     expect(localeHref('fr', '/product')).toBe('/fr/product');
     expect(isLocalizedPath('/how-it-works')).toBe(false);
     expect(splitLocale('/ja/faq/')).toEqual({ locale: 'ja', path: '/faq' });

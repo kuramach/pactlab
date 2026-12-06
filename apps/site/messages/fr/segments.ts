@@ -1,0 +1,65 @@
+/** The audience pages in French (T-214l): machine-made, awaiting native review. Same order as lib/segments.ts. */
+export const segments = {
+  'pe-firms': {
+    eyebrow: 'Pour les fonds de capital-investissement',
+    title: 'Écartez les deals qui ne survivront pas à la due diligence, avant de la payer',
+    body: 'Appliquez le même filtrage, la même rigueur des preuves au prix et le même registre à chaque deal du pipeline, quel que soit le membre de l’équipe qui le mène.',
+    description: 'Pactlab pour le capital-investissement : un verdict de filtrage avant la due diligence, et des constats sourcés et validés qui font bouger le prix.',
+    painTitle: 'Où part le budget de due diligence',
+    pains: [
+      { title: 'Les deals meurent tard', body: 'Un problème visible dès le teaser est découvert après les frais de due diligence, quand se retirer coûte le plus cher.' },
+      { title: 'La qualité dépend de qui l’a mené', body: 'Chaque équipe garde sa propre checklist et son propre tableur, si bien que deux deals ne sont jamais lus de la même façon.' },
+      { title: 'Les constats n’atteignent pas le prix', body: 'Ce que la due diligence a trouvé dort dans un rapport ; la façon dont cela a changé le prix vit dans le modèle de quelqu’un.' },
+    ],
+    truthTitle: 'Ce que Pactlab y change',
+    truths: [
+      { title: 'Un filtrage qui aboutit à un verdict', body: 'La pré-diligence consigne le teaser, les chiffres clés, votre fourchette approximative et les signaux d’alerte, puis un verdict Go, No-go ou Besoin de plus, avec un nom et une raison. Go reporte chaque signal d’alerte comme une déclaration à vérifier.' },
+      { title: 'Vos lignes rouges sur chaque deal', body: 'Écrivez une fois les standards de votre fonds ; chacun est noté Bon, Neutre, Mauvais ou Sans preuve sur chaque deal, avec les preuves à côté.' },
+      { title: 'Des constats sourcés qu’une personne accepte', body: 'L’IA lit les documents et rédige des constats. Aucun n’est accepté sans une citation qui renvoie à sa source et une personne nommée.' },
+      { title: 'Des constats qui font bouger le prix', body: 'Un constat accepté devient une hypothèse explicite, un scénario d’évaluation et une condition proposée : réduction de prix, séquestre, garantie ou coût de remédiation.' },
+    ],
+    magnetPitch: 'La phase de filtrage sous forme de checklist : ce qu’il faut consigner, quels signaux d’alerte lister, comment noter un deal face à vos propres lignes rouges, et les trois verdicts.',
+    guideTitle: 'La checklist de filtrage pré-diligence',
+  },
+  'corp-dev': {
+    eyebrow: 'Pour les équipes de développement corporate',
+    title: 'Un seul registre, du premier filtrage à l’après-closing',
+    body: 'Gardez au même endroit ce que chaque deal a révélé, et vérifiez après le closing que l’entreprise a conservé ce pour quoi vous l’avez achetée.',
+    description: 'Pactlab pour le développement corporate : un dossier du filtrage à l’après-closing, un registre des déclarations et des registres post-closing.',
+    painTitle: 'Où va la connaissance des deals',
+    pains: [
+      { title: 'Elle se disperse', body: 'La connaissance issue de la due diligence finit entre la data room, les e-mails et la personne qui a mené le dernier deal.' },
+      { title: 'Personne n’en a la charge après le closing', body: 'L’équipe du deal passe à autre chose ; les raisons pour lesquelles vous avez payé ce prix ne sont plus vérifiées.' },
+      { title: 'Les délais expirent en silence', body: 'Les libérations de séquestre et les délais de réclamation au titre des garanties passent sans que personne ne surveille la date.' },
+    ],
+    truthTitle: 'Ce que Pactlab y change',
+    truths: [
+      { title: 'Trois phases, un dossier', body: 'Un deal passe par la pré-diligence, la diligence et l’après-closing. Les signaux d’alerte deviennent des déclarations ; les constats acceptés deviennent des éléments post-closing, sans ressaisie.' },
+      { title: 'Le déclaré face à l’observé', body: 'Le registre des déclarations confronte ce que le vendeur a dit aux preuves : non vérifié, vérifié ou contredit, chaque fois avec sa source.' },
+      { title: 'Des registres post-closing issus de la diligence', body: 'Les actifs à préserver, les actions à mener et les points à surveiller sont tirés des constats acceptés au closing, chacun avec un rythme de revue ou une date.' },
+      { title: 'Des rapports qui gardent leurs sources', body: 'Des rapports versionnés font remonter chaque chiffre aux preuves et à la personne qui les a acceptées.' },
+    ],
+    magnetPitch: 'La phase post-closing sous forme de guide : les trois registres, le rythme de revue de chaque élément, et comment lire le prochain deal à la lumière de ce que le dernier a perdu.',
+    guideTitle: 'Le guide de préservation des actifs après le closing',
+  },
+  founders: {
+    eyebrow: 'Pour les fondateurs en levée',
+    title: 'Voyez d’abord ce que l’investisseur trouvera',
+    body: 'Lisez votre propre data room comme le fera un investisseur, avant la levée, tant qu’une lacune coûte encore peu à combler.',
+    description: 'Pactlab Venture Raise pour les fondateurs : la checklist par type d’investisseur, vos chiffres sourcés et chaque offre modélisée côte à côte.',
+    painTitle: 'Où une levée devient coûteuse',
+    pains: [
+      { title: 'Vous êtes examiné à l’aveugle', body: 'Vous découvrez ce que les investisseurs pensent de votre table de capitalisation et de vos indicateurs pendant la levée, quand chaque surprise coûte du temps ou des conditions.' },
+      { title: 'Chaque investisseur demande autre chose', body: 'Un business angel, un incubateur et un fonds de capital-risque ne demandent pas les mêmes documents.' },
+      { title: 'La dilution se cache dans les conditions', body: 'La conversion des SAFE et le rechargement du pool d’options modifient la part des fondateurs plus que la valorisation affichée ne le laisse penser.' },
+    ],
+    truthTitle: 'Ce que Venture Raise y change',
+    truths: [
+      { title: 'La checklist de l’investisseur en face de vous', body: 'Les documents que demande chaque type d’investisseur, et pourquoi, rapprochés de ce que contient déjà votre data room.' },
+      { title: 'Votre présentation face à vos registres', body: 'Les indicateurs de la présentation sont rattachés à l’export de facturation, la table de capitalisation aux statuts, et la trésorerie disponible aux comptes mensuels.' },
+      { title: 'Chaque offre modélisée', body: 'Le tour de chaque offre est modélisé, conversion des SAFE et des obligations convertibles et rechargement du pool d’options compris, en actions et en pourcentage, côte à côte. Vous décidez ; aucune offre n’est recommandée.' },
+    ],
+    magnetPitch: 'Chaque document que demandent business angels, incubateurs et fonds de capital-risque, avec la raison de chaque demande, et les trois vérifications à mener d’abord sur vos propres chiffres.',
+    guideTitle: 'La checklist de préparation à la levée',
+  },
+} as const;

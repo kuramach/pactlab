@@ -35,10 +35,12 @@ A native speaker with deal experience completes this for the language; the PR th
 - [ ] Industry pages: all 17 — headline, deal shape, questions, walkthrough, example findings, deliverables, FAQ.
 - [ ] Guides, questions and answers, the comparison and the case-studies index.
 - [ ] Security (T-214f2): every row of the facts table and what **Copy the table** writes; the region, the scanner (GuardDuty), the 35-day backups and the service providers exactly as the English; no word for certified, compliant or guaranteed.
+- [ ] Pricing (T-214l): the plan names and lines, the questions, the market names and the worked-table labels; every figure is filled from the price book (never typed); "from" the Firm discount kept as a floor, no Firm commitment anywhere.
+- [ ] The nine product module pages, the sample deals (`/try` and each industry's walk-through; the app's screen names, such as "Diligence → Documents", stay as the app shows them), the three audience pages (the guide itself stays English and the page says so) and the case study (quotations translated; sources listed in English, as published) (T-214l).
 - [ ] Deal vocabulary consistent and as practitioners use it (see the glossary below); register consistent (Sie / vous / です・ます).
 - [ ] No claim stronger than the English: "available", "pilot", "never", "only" kept as strong as, and no stronger than, the source; no invented figures or customers.
 - [ ] Regulatory names left as the source states them (Rule 506(b)/(c), §203/§304, HIPAA, Form D, Medicare) and not localized into a different regime.
-- [ ] Links marked as English-only where they lead to an English page.
+- [ ] Links marked as English-only where they lead to an English page (only the API, the legal pages and the Academy since T-214l; `lib/i18n/links.test.ts` enforces it), and the English-only note (`ui.shell.englishOnlyNote`) reads naturally.
 - [ ] Layout checked at 390 px and 1,280 px on home and two industry pages (screenshots in the PR): no clipped or overflowing text, sensible line breaks (Japanese phrases, German compounds).
 - [ ] Pricing page Enterprise SSO add-on block (`ui.pricingSso`): prices, "per organization, not per deal", SCIM included, and "always optional" kept as strong as the English.
 - [ ] Interface words: header, footer, switcher, buttons and their screen-reader labels.

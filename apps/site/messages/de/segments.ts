@@ -1,0 +1,65 @@
+/** The audience pages in German (T-214l): machine-made, awaiting native review. Same order as lib/segments.ts. */
+export const segments = {
+  'pe-firms': {
+    eyebrow: 'Für Private-Equity-Firmen',
+    title: 'Sortieren Sie die Deals aus, die die Due Diligence nicht überstehen, bevor Sie dafür bezahlen',
+    body: 'Wenden Sie bei jedem Deal in der Pipeline dasselbe Screening, dieselbe Sorgfalt von der Evidenz bis zum Preis und dasselbe Register an, egal wer im Team ihn führt.',
+    description: 'Pactlab für Private Equity: ein Screening-Urteil vor den Due-Diligence-Kosten und belegte, von Menschen angenommene Feststellungen, die den Preis bewegen.',
+    painTitle: 'Wohin das Due-Diligence-Budget fließt',
+    pains: [
+      { title: 'Deals scheitern spät', body: 'Ein Problem, das schon im Teaser sichtbar war, wird erst nach den Due-Diligence-Kosten entdeckt, wenn der Ausstieg am teuersten ist.' },
+      { title: 'Die Qualität hängt davon ab, wer ihn geführt hat', body: 'Jedes Deal-Team pflegt seine eigene Checkliste und seine eigene Tabelle, sodass zwei Deals nie gleich gelesen werden.' },
+      { title: 'Feststellungen erreichen den Preis nicht', body: 'Was die Due Diligence gefunden hat, steht in einem Bericht; wie es den Preis verändert hat, steckt im Modell eines Einzelnen.' },
+    ],
+    truthTitle: 'Was Pactlab dagegen tut',
+    truths: [
+      { title: 'Ein Screening, das mit einem Urteil endet', body: 'Pre-Diligence hält den Teaser, die Eckzahlen, Ihre grobe Spanne und die Warnsignale fest, dann ein Urteil Go, No-go oder Mehr Informationen, mit Namen und Begründung. Go überführt jedes Warnsignal in eine zu prüfende Aussage.' },
+      { title: 'Ihre roten Linien bei jedem Deal', body: 'Schreiben Sie die Standards Ihrer Firma einmal auf; jeder wird bei jedem Deal mit Gut, Neutral, Schlecht oder Keine Evidenz bewertet, die Evidenz daneben.' },
+      { title: 'Belegte Feststellungen, die ein Mensch annimmt', body: 'KI liest die Dokumente und entwirft Feststellungen. Keine wird ohne einen Beleg, der auf seine Quelle führt, und eine namentlich genannte prüfende Person angenommen.' },
+      { title: 'Feststellungen, die den Preis bewegen', body: 'Eine angenommene Feststellung wird zu einer ausdrücklichen Annahme, einem Bewertungsszenario und einer vorgeschlagenen Kondition: Preisminderung, Treuhandeinbehalt, Freistellung oder Sanierungskosten.' },
+    ],
+    magnetPitch: 'Die Screening-Phase als Checkliste: was festzuhalten ist, welche Warnsignale aufzulisten sind, wie Sie einen Deal an Ihren eigenen roten Linien messen, und die drei Urteile.',
+    guideTitle: 'Die Pre-Diligence-Screening-Checkliste',
+  },
+  'corp-dev': {
+    eyebrow: 'Für Corporate-Development-Teams',
+    title: 'Ein Register vom ersten Screening bis nach dem Closing',
+    body: 'Halten Sie fest, was jeder Deal ergeben hat, an einem Ort, und prüfen Sie nach dem Closing, ob das Unternehmen behalten hat, wofür Sie es gekauft haben.',
+    description: 'Pactlab für Corporate Development: eine Akte vom Screening bis nach dem Closing, ein Aussagenregister und Register nach dem Closing.',
+    painTitle: 'Wohin das Deal-Wissen geht',
+    pains: [
+      { title: 'Es zerstreut sich', body: 'Das Wissen aus der Due Diligence landet im Datenraum, in E-Mails und bei der Person, die den letzten Deal geführt hat.' },
+      { title: 'Nach dem Closing ist niemand zuständig', body: 'Das Deal-Team zieht weiter; die Gründe, warum Sie gezahlt haben, was Sie gezahlt haben, werden nicht erneut geprüft.' },
+      { title: 'Fristen verstreichen unbemerkt', body: 'Freigaben von Treuhandeinbehalten und Fristen für Freistellungsansprüche verstreichen, ohne dass jemand das Datum im Blick hat.' },
+    ],
+    truthTitle: 'Was Pactlab dagegen tut',
+    truths: [
+      { title: 'Drei Phasen, eine Akte', body: 'Ein Deal durchläuft Pre-Diligence, Diligence und Post-Close. Warnsignale werden zu Aussagen; angenommene Feststellungen werden zu Posten nach dem Closing, ohne erneute Erfassung.' },
+      { title: 'Gesagtes gegen Beobachtetes', body: 'Das Aussagenregister prüft, was der Verkäufer gesagt hat, an der Evidenz: ungeprüft, bestätigt oder widerlegt, jeweils mit Quelle.' },
+      { title: 'Register nach dem Closing aus der Due Diligence', body: 'Zu erhaltende Werte, umzusetzende Maßnahmen und zu beobachtende Punkte werden beim Closing aus angenommenen Feststellungen gebildet, jeweils mit Prüfrhythmus oder Datum.' },
+      { title: 'Berichte, die ihre Quellen behalten', body: 'Versionierte Berichte führen jede Zahl auf die Evidenz und die Person zurück, die sie angenommen hat.' },
+    ],
+    magnetPitch: 'Die Phase nach dem Closing als Leitfaden: die drei Register, der Prüfrhythmus für jeden Posten und wie Sie den nächsten Deal im Licht dessen lesen, was der letzte verloren hat.',
+    guideTitle: 'Der Leitfaden zur Werterhaltung nach dem Closing',
+  },
+  founders: {
+    eyebrow: 'Für Gründer in der Finanzierung',
+    title: 'Sehen Sie zuerst, was der Investor finden wird',
+    body: 'Lesen Sie Ihren eigenen Datenraum so, wie ein Investor es tun wird, vor der Runde, solange eine Lücke noch günstig zu schließen ist.',
+    description: 'Pactlab Venture Raise für Gründer: die Checkliste je Investorentyp, Ihre Zahlen mit ihren Quellen verknüpft und jedes Angebot nebeneinander modelliert.',
+    painTitle: 'Wo eine Runde teuer wird',
+    pains: [
+      { title: 'Sie werden blind geprüft', body: 'Was Investoren von Cap Table und Kennzahlen halten, erfahren Sie während der Runde, wenn jede Überraschung Zeit oder Konditionen kostet.' },
+      { title: 'Jeder Investor will etwas anderes', body: 'Ein Business Angel, ein Inkubator und ein Venture-Fonds verlangen nicht dieselben Dokumente.' },
+      { title: 'Verwässerung versteckt sich in den Konditionen', body: 'Die Umwandlung von SAFEs und die Aufstockung des Optionspools verändern den Anteil der Gründer stärker, als die Bewertung vermuten lässt.' },
+    ],
+    truthTitle: 'Was Venture Raise dagegen tut',
+    truths: [
+      { title: 'Die Checkliste für den Investor vor Ihnen', body: 'Die Dokumente, die jede Art von Investor verlangt, und warum, abgeglichen mit dem, was Ihr Datenraum bereits enthält.' },
+      { title: 'Ihre Präsentation gegen Ihre Unterlagen', body: 'Die Kennzahlen der Präsentation werden mit dem Abrechnungsexport verknüpft, der Cap Table mit der Gründungsurkunde und die Reichweite mit den Monatszahlen.' },
+      { title: 'Jedes Angebot modelliert', body: 'Die Runde jedes Angebots wird modelliert, einschließlich der Umwandlung von SAFEs und Wandeldarlehen und der Aufstockung des Optionspools, in Anteilen und Prozent, nebeneinander. Sie entscheiden; es gibt kein empfohlenes Angebot.' },
+    ],
+    magnetPitch: 'Jedes Dokument, das Business Angels, Inkubatoren und Venture-Fonds verlangen, mit dem Grund dafür, und die drei Prüfungen, die Sie zuerst an Ihren eigenen Zahlen durchführen.',
+    guideTitle: 'Die Checkliste zur Bereitschaft für die Finanzierungsrunde',
+  },
+} as const;

@@ -16,7 +16,7 @@ export const faqs: Catalog['faqs'] = {
       { q: 'Comment les données personnelles de la cible sont-elles traitées ?', a: 'Les personnes apparaissent par défaut sous forme agrégée. Les vues nominatives sont protégées, les lectures sont auditées, les petits groupes sont masqués, et les données RH, de rémunération et de contribution nominative ne sont jamais envoyées à un modèle d’IA.' },
       { q: 'Quels secteurs Pactlab couvre-t-il ?', a: 'Le logiciel et le SaaS constituent le cœur. Les packs sectoriels ajoutent les sources, les contrôles et les méthodes d’évaluation pour la fintech, les services de santé, les hôpitaux, les petits cabinets, les télécoms et médias, les services professionnels, la pharma et la biotech, l’e-commerce, le résidentiel collectif, l’immobilier commercial et l’hôtellerie. Chaque pack conserve les mêmes règles de revue et de citation.' },
     ],
-    related: [{ label: 'Pactlab pour les fonds de capital-investissement (en anglais)' }, { label: 'Pactlab pour les équipes de développement corporate (en anglais)' }, { label: 'Guide : mener la due diligence d’une acquisition SaaS' }, { label: 'Guide : la due diligence technique avec l’IA' }, { label: 'Les modules du produit (en anglais)' }],
+    related: [{ label: 'Pactlab pour les fonds de capital-investissement' }, { label: 'Pactlab pour les équipes de développement corporate' }, { label: 'Guide : mener la due diligence d’une acquisition SaaS' }, { label: 'Guide : la due diligence technique avec l’IA' }, { label: 'Les modules du produit' }],
   },
   founders: {
     audience: 'Fondateurs',
@@ -30,7 +30,7 @@ export const faqs: Catalog['faqs'] = {
       { q: 'Que voit un investisseur si je partage mon espace Pactlab ?', a: 'Uniquement la vue investisseur que vous choisissez de partager : les chiffres vérifiés et les documents que vous sélectionnez. Vos constats, votre analyse de la piste de trésorerie et les autres offres restent de votre côté.' },
       { q: 'Pactlab me dit-il combien vaut ma société ?', a: 'Il modélise ce que chaque offre signifie pour votre participation et contrôle les preuves derrière vos chiffres. La valorisation elle-même est ce dont vous convenez avec vos investisseurs ; Pactlab ne la fixe jamais.' },
     ],
-    related: [{ label: 'Pactlab pour les fondateurs (en anglais)' }, { label: 'Guide : se préparer à la due diligence d’un fonds de capital-risque' }, { label: 'Venture Raise' }],
+    related: [{ label: 'Pactlab pour les fondateurs' }, { label: 'Guide : se préparer à la due diligence d’un fonds de capital-risque' }, { label: 'Venture Raise' }],
   },
   advisors: {
     audience: 'Conseils en M&A',
