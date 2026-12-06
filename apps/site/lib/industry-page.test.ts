@@ -28,7 +28,7 @@ describe('industry pages (T-214d, item 8)', () => {
       for (const industry of PUBLISHED_INDUSTRIES) {
         const html = industryHtml(locale, industry.slug);
         expect(html.match(/<h1[\s>]/g), `${locale} ${industry.slug}`).toHaveLength(1);
-        expect(html.match(/<h2[\s>]/g), `${locale} ${industry.slug}`).toHaveLength(5);
+        expect(html.match(/<h2[\s>]/g), `${locale} ${industry.slug}`).toHaveLength(industry.slug === 'multifamily' ? 6 : 5);
       }
     }
   });

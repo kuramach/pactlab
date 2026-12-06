@@ -1,41 +1,83 @@
 import { D } from '../../metrics/decimal';
-import { findMatch, MAX_CITED, type PackRule } from '../rule-types';
+import { findMatch, MAX_CITED, type PackRule, type PackRuleEvidence, type PackRulePage } from '../rule-types';
 import { MULTIFAMILY_HISTORY_RULES } from './history-rules';
 import { MARKET_RENT, marketComparison } from './market-rents';
 import { amount, DELINQUENCY, grouped, INSPECTION, lossToLease, of, pct, T12, total, UNIT } from './shared';
 
 export const MULTIFAMILY_INSURANCE_THRESHOLDS = { premiumMaterialityPct: '0.10', deductiblePct: '0.05' } as const;
 
+const INSURANCE_PRO_FORMA = /(?:annual\s+)?insurance\s+(?:premium\s+)?(?:assumption|pro[- ]forma)\s*:?\s*([A-Z]{3})\s*([0-9][0-9,]*(?:\.[0-9]+)?)(?:\s*\((declining|flat|level)\))?/i;
+const INSURANCE_RESERVE = /insurance\s+deductible\s+reserve\s*:?\s*([A-Z]{3})\s*([0-9][0-9,]*(?:\.[0-9]+)?)/i;
+const moneyInPage = (pages: readonly PackRulePage[], pattern: RegExp) => findMatch(pages, pattern);
+const insuranceMoney = (value: InstanceType<typeof D>) => {
+  const [whole = '0', fraction = '00'] = value.toFixed(2).split('.');
+  return `${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${fraction}`;
+};
+const isBound = (quote: PackRuleEvidence) => quote.canonical['quote_status']?.toUpperCase() === 'BOUND';
+const sourceLabel = (quote: PackRuleEvidence) => isBound(quote) ? 'bound renewal quote' : 'broker indication (unbound)';
+
 export const MULTIFAMILY_INSURANCE_REPRICING: PackRule = {
-  id: 'multifamily-insurance-repricing', version: '1', evidenceTypes: ['multifamily.insurance_quote', 'finance.pnl_line'],
-  detect: ({ evidence }) => {
+  id: 'multifamily-insurance-repricing', version: '2', evidenceTypes: ['multifamily.insurance_quote', 'finance.pnl_line', UNIT], readsDocuments: true,
+  detect: ({ evidence, pages }) => {
     const quotes = of(evidence, 'multifamily.insurance_quote');
-    const pnl = of(evidence, 'finance.pnl_line').filter((row) => /insurance/i.test(row.canonical['account'] ?? ''));
+    const insuranceLines = of(evidence, 'finance.pnl_line').filter((row) => /insurance/i.test(row.canonical['account'] ?? '') && !/refund/i.test(row.canonical['account'] ?? ''));
+    const periods = [...new Set(insuranceLines.map((row) => row.canonical['month'] ?? ''))].sort();
+    const latestPeriod = periods.at(-1);
+    const trailingPeriods = latestPeriod && /^\d{4}-\d{2}$/.test(latestPeriod) ? new Set(periods.slice(-12)) : new Set(latestPeriod ? [latestPeriod] : []);
+    const pnl = insuranceLines.filter((row) => trailingPeriods.has(row.canonical['month'] ?? ''));
     const inPlace = total(pnl, 'amount');
     const doors = of(evidence, UNIT).length;
-    if (pnl.length === 0) return [];
-    if (quotes.length === 0) return [{
-      key: 'insurance-quote-missing', domain: 'FINANCIAL', title: 'Insurance renewal quote not evidenced',
-      description: `The T-12 insurance line is ${grouped(inPlace)}; a renewal quote is not in evidence, so the priced premium cannot be compared.`,
-      severity: 'MEDIUM', confidence: 'HIGH', direction: 0, evidenceIds: pnl.slice(0, MAX_CITED).map((row) => row.id),
-    }];
-    const quote = quotes[0]!;
-    const premium = amount(quote, 'total_premium');
-    const delta = premium.minus(inPlace);
-    const threshold = new D(MULTIFAMILY_INSURANCE_THRESHOLDS.premiumMaterialityPct);
     const findings: ReturnType<PackRule['detect']>[number][] = [];
-    if (premium.greaterThan(inPlace) && delta.div(inPlace.isZero() ? 1 : inPlace).greaterThanOrEqualTo(threshold)) findings.push({
-      key: `insurance-stale:${quote.id}`, domain: 'FINANCIAL', title: 'T-12 insurance premium below quote',
-      description: `The T-12 insurance line is ${grouped(inPlace)} and the ${quote.canonical['quote_status'] === 'BOUND' ? 'bound renewal quote' : 'broker indication (unbound)'} is ${grouped(premium)}; the increase is ${grouped(delta)} (${doors ? `${grouped(delta.div(doors))} per door` : 'per-door delta unavailable without a unit count'}).`,
-      severity: 'HIGH', confidence: 'HIGH', direction: -1, directionRationale: 'The in-place insurance line is materially below the supplied renewal figure.', evidenceIds: [quote.id, ...pnl.slice(0, MAX_CITED - 1).map((row) => row.id)],
+    if (pnl.length > 0 && quotes.length === 0) findings.push({
+      key: 'insurance-quote-missing', domain: 'FINANCIAL', title: 'Insurance renewal quote not evidenced',
+      description: `The T-12 insurance line is ${insuranceMoney(inPlace)}; a renewal quote is not in evidence, so the priced premium cannot be compared.`,
+      severity: 'MEDIUM', confidence: 'HIGH', direction: 0, directionRationale: 'This is a missing-evidence gap, not a price adjustment.', evidenceIds: pnl.slice(0, MAX_CITED).map((row) => row.id),
     });
-    const storm = amount(quote, 'named_storm_deductible');
-    const insured = amount(quote, 'insured_value');
-    if (storm.greaterThan(0) && insured.greaterThan(0) && storm.div(insured).greaterThan(new D(MULTIFAMILY_INSURANCE_THRESHOLDS.deductiblePct))) findings.push({
-      key: `insurance-storm-deductible:${quote.id}`, domain: 'PROPERTY', title: 'Named-storm deductible exposure',
-      description: `The named-storm deductible is ${grouped(storm)} (${pct(storm.div(insured))} of insured value ${grouped(insured)}). This is an informational comparison of supplied figures.`,
-      severity: 'INFO', confidence: 'HIGH', direction: 0, evidenceIds: [quote.id],
-    });
+    const quote = quotes[0];
+    const premium = quote ? amount(quote, 'total_premium') : new D(0);
+    const threshold = new D(MULTIFAMILY_INSURANCE_THRESHOLDS.premiumMaterialityPct);
+    if (quote && pnl.length > 0 && inPlace.greaterThan(0)) {
+      const delta = premium.minus(inPlace);
+      if (delta.greaterThan(0) && delta.div(inPlace).greaterThanOrEqualTo(threshold)) findings.push({
+        key: `insurance-stale:${quote.id}`, domain: 'FINANCIAL', title: 'T-12 insurance premium below quote',
+        description: `The T-12 insurance line is ${insuranceMoney(inPlace)} and the ${sourceLabel(quote)} is ${insuranceMoney(premium)}; the increase is ${insuranceMoney(delta)} (${doors ? `${insuranceMoney(delta.div(doors))} per door` : 'per-door delta unavailable without a unit count'}).`,
+        severity: 'HIGH', confidence: 'HIGH', direction: -1, directionRationale: 'The in-place insurance line is materially below the supplied renewal figure.', evidenceIds: [quote.id, ...pnl.slice(0, MAX_CITED - 1).map((row) => row.id)],
+      });
+    }
+    const proForma = moneyInPage(pages, INSURANCE_PRO_FORMA);
+    if (proForma && quote && isBound(quote)) {
+      const assumption = figure(proForma.match[2]);
+      const currency = proForma.match[1]?.toUpperCase() ?? '';
+      const trend = (proForma.match[3] ?? '').toLowerCase();
+      if (premium.greaterThan(assumption) && (trend === 'declining' || trend === 'flat' || premium.greaterThan(assumption.times(new D(1).plus(threshold))))) findings.push({
+        key: `insurance-proforma-shortfall:${quote.id}:${proForma.page.documentId}:${proForma.page.pageNumber}`, domain: 'FINANCIAL', title: 'Pro forma insurance assumption below quote',
+        description: `The pro forma insurance assumption is ${currency} ${insuranceMoney(assumption)}${trend ? ` (${trend})` : ''}; the ${sourceLabel(quote)} is ${insuranceMoney(premium)}.`,
+        severity: 'HIGH', confidence: 'HIGH', direction: -1, directionRationale: 'The supplied renewal figure contradicts the pro forma insurance assumption.', evidenceIds: [quote.id],
+        quotes: [{ documentId: proForma.page.documentId, pageNumber: proForma.page.pageNumber, quote: proForma.quote }],
+      });
+      else if (premium.lessThan(assumption)) findings.push({
+        key: `insurance-proforma-cushion:${quote.id}:${proForma.page.documentId}:${proForma.page.pageNumber}`, domain: 'FINANCIAL', title: 'Insurance assumption above verified quote',
+        description: `The pro forma insurance assumption is ${currency} ${insuranceMoney(assumption)} and the ${sourceLabel(quote)} is ${insuranceMoney(premium)}. The difference is ${insuranceMoney(assumption.minus(premium))} of buyer-side cushion, not a price increase.`,
+        severity: 'LOW', confidence: 'HIGH', direction: 1, directionRationale: 'A supplied quote below the buyer assumption confirms a buyer-side cushion only.',
+        valueConfirmation: { valueDriver: 'Insurance assumption above supplied quote', impliedValue: null, basis: `Pro forma ${currency} ${insuranceMoney(assumption)} less ${sourceLabel(quote)} ${insuranceMoney(premium)}; buyer-confidential cushion only.` },
+        evidenceIds: [quote.id], quotes: [{ documentId: proForma.page.documentId, pageNumber: proForma.page.pageNumber, quote: proForma.quote }],
+      });
+    }
+    if (quote) {
+      const storm = amount(quote, 'named_storm_deductible');
+      const insured = amount(quote, 'insured_value');
+      if (storm.greaterThan(0) && insured.greaterThan(0) && storm.div(insured).greaterThan(new D(MULTIFAMILY_INSURANCE_THRESHOLDS.deductiblePct))) {
+        const reserve = moneyInPage(pages, INSURANCE_RESERVE);
+        const reserved = reserve ? figure(reserve.match[2]) : new D(0);
+        const unreserved = storm.minus(reserved).greaterThan(0);
+        findings.push({
+          key: `insurance-storm-deductible:${quote.id}`, domain: 'PROPERTY', title: unreserved ? 'Named-storm deductible exposure is not reserved' : 'Named-storm deductible exposure',
+          description: `The named-storm deductible is ${insuranceMoney(storm)} (${pct(storm.div(insured))} of insured value ${insuranceMoney(insured)}); the capital plan reserves ${insuranceMoney(reserved)}${unreserved ? `, leaving ${insuranceMoney(storm.minus(reserved))} unreserved` : ''}. This compares supplied figures and is not an insurance adequacy opinion.`,
+          severity: unreserved ? 'HIGH' : 'INFO', confidence: 'HIGH', direction: unreserved ? -1 : 0, directionRationale: unreserved ? 'The capital plan does not reserve the supplied deductible exposure.' : 'The deductible is compared with the supplied insured value as information only.',
+          evidenceIds: [quote.id], ...(reserve ? { quotes: [{ documentId: reserve.page.documentId, pageNumber: reserve.page.pageNumber, quote: reserve.quote }] } : {}),
+        });
+      }
+    }
     return findings;
   },
 };

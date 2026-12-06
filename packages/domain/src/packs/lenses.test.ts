@@ -49,7 +49,7 @@ describe('pack lenses (T-218)', () => {
     expect(lensesOffered('ENERGY_GENERATION')).toEqual(lensesFor('ENERGY_GENERATION').filter((lens) => lens.available));
     expect(lensesOffered('SOFTWARE_SAAS')).toEqual([]);
     expect(lensesOffered(null)).toEqual([]);
-    expect(companyTypesWithLenses(REGISTRY)).toEqual(['ENERGY_GENERATION']);
+    expect(companyTypesWithLenses(REGISTRY)).toEqual(['MULTIFAMILY', 'ENERGY_GENERATION']);
   });
 
   it('every lens is fully described and belongs to a pack; its rules are not the pack’s core rules', () => {
@@ -101,6 +101,21 @@ describe('pack lenses (T-218)', () => {
     expect(applyLenses(PACKS.HOTELS, 'HOTELS', [TEST_LENS.id], REGISTRY)).toBe(PACKS.HOTELS);
     const unavailable = { ...REGISTRY, [TEST_LENS.id]: { ...TEST_LENS, available: false } };
     expect(applyLenses(PACKS.ENERGY_GENERATION, 'ENERGY_GENERATION', [TEST_LENS.id], unavailable)).toBe(PACKS.ENERGY_GENERATION);
+  });
+
+  it('the multifamily insurance lens alone adds the quote import and Rinse request', () => {
+    const lens = PACK_LENSES['multifamily.insurance-repricing'];
+    expect(lens).toMatchObject({ available: true, appliesWhen: 'the deal is priced off a T-12 or pro forma whose insurance line may not match what the property will actually be charged at renewal.' });
+    const pack = PACKS.MULTIFAMILY;
+    const off = applyLenses(pack, 'MULTIFAMILY', []);
+    const on = applyLenses(pack, 'MULTIFAMILY', ['multifamily.insurance-repricing']);
+    expect(off).toBe(pack);
+    expect(off.importTargets).not.toContain('MULTIFAMILY_INSURANCE_QUOTE');
+    expect(off.findingRules).not.toContain('multifamily-insurance-repricing');
+    expect(rinseGaps(off, [], []).map((gap) => gap.input)).not.toContain('MULTIFAMILY_INSURANCE_QUOTE');
+    expect(on.importTargets).toContain('MULTIFAMILY_INSURANCE_QUOTE');
+    expect(on.findingRules).toContain('multifamily-insurance-repricing');
+    expect(rinseGaps(on, [], []).map((gap) => gap.input)).toContain('MULTIFAMILY_INSURANCE_QUOTE');
   });
 
   it('the help every surface renders is the registry’s own words', () => {

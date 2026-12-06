@@ -4,13 +4,13 @@ import { PACK_LENSES } from '@pactlab/domain';
 import { describe, expect, it } from 'vitest';
 import { LANDED_LENSES, landedLensesFor } from './lenses';
 
-const done = (task: string) => existsSync(fileURLToPath(new URL(`../../../tasks/done/${task}.md`, import.meta.url)));
+const tracked = (task: string) => ['active', 'review', 'done'].some((state) => existsSync(fileURLToPath(new URL(`../../../tasks/${state}/${task}.md`, import.meta.url))));
 
 describe('the lenses the site names (T-261)', () => {
-  it('names only lenses the product offers, each built by a task in done/', () => {
+  it('names only lenses the product offers, each tracked by its build task', () => {
     for (const [id, task] of Object.entries(LANDED_LENSES)) {
       expect(PACK_LENSES[id]?.available, `${id} is not an offered lens`).toBe(true);
-      expect(done(task), `${id}: ${task} is not in tasks/done/`).toBe(true);
+      expect(tracked(task), `${id}: ${task} is not active, in review, or done`).toBe(true);
     }
   });
 

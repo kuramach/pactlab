@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { PackRuleEvidence, PackRulePage } from '../rule-types';
 import { floorPlanGroups, floorPlanOf, latestEstimates, median } from './market-rents';
 import { multifamilyMetrics } from './metrics';
-import { BELOW_MARKET_RANGE_SHARE, MULTIFAMILY_BELOW_MARKET_RANGE, MULTIFAMILY_DEFERRED_MAINTENANCE, MULTIFAMILY_DELINQUENCY_CONCENTRATION, MULTIFAMILY_LOSS_TO_LEASE, MULTIFAMILY_OM_NOI } from './rules';
+import { BELOW_MARKET_RANGE_SHARE, MULTIFAMILY_BELOW_MARKET_RANGE, MULTIFAMILY_DEFERRED_MAINTENANCE, MULTIFAMILY_DELINQUENCY_CONCENTRATION, MULTIFAMILY_INSURANCE_REPRICING, MULTIFAMILY_LOSS_TO_LEASE, MULTIFAMILY_OM_NOI } from './rules';
 
 const row = (id: string, evidenceType: string, canonical: Record<string, string>): PackRuleEvidence => ({ id, evidenceType, sourceRecordId: id, canonical });
 const unit = (id: string, building: string, status: string, inPlace: string, market: string) =>
@@ -25,7 +25,7 @@ describe('multifamily metrics', () => {
   it('computes occupancy, loss-to-lease, NOI, delinquency and repairs per door in decimals', () => {
     const report = multifamilyMetrics({ currency: 'USD', evidence });
     const value = Object.fromEntries(report.metrics.map((metric) => [metric.key, metric.value]));
-    expect(report).toMatchObject({ calculator: 'multifamily-metrics', version: 'multifamily-metrics-4', currency: 'USD' });
+    expect(report).toMatchObject({ calculator: 'multifamily-metrics', version: 'multifamily-metrics-5', currency: 'USD' });
     expect(value).toMatchObject({
       occupancy: '0.7500',
       units: '4',
@@ -51,13 +51,52 @@ describe('multifamily metrics', () => {
     expect(needs).toMatchObject({ market_rent_annual: ['MULTIFAMILY_RENT_ROLL'] });
     const full = multifamilyMetrics({ currency: 'USD', evidence: [...evidence, ...estimates] });
     // The current-year figures are all there; the five-year figures (T-183) still ask for the history.
-    expect(full.metrics.filter((metric) => metric.coverage === undefined).every((metric) => metric.needs === undefined)).toBe(true);
+    expect(full.metrics.filter((metric) => metric.coverage === undefined && metric.key !== 'insurance_quote_premium').every((metric) => metric.needs === undefined)).toBe(true);
     expect(full.metrics.find((metric) => metric.key === 'noi_cagr')?.needs).toEqual(['INCOME_STATEMENT']);
     expect(full.metrics.find((metric) => metric.key === 'occupancy_average')?.needs).toEqual(['MULTIFAMILY_OCCUPANCY']);
   });
 });
 
 describe('multifamily rules', () => {
+  it('compares the trailing twelve-month insurance line with a confirmed quote, states the per-door delta, and labels indications', () => {
+    const pnl = (id: string, month: string, amount: string) => row(id, 'finance.pnl_line', { account: 'Insurance', month, amount, line_kind: 'OPEX' });
+    const quote = row('Q1', 'multifamily.insurance_quote', { quote_status: 'BOUND', total_premium: '160000.00', insured_value: '10000000.00', named_storm_deductible: '600000.00' });
+    const units = Array.from({ length: 10 }, (_, index) => unit(`U${index}`, 'A', 'occupied', '1000', '1000'));
+    const monthly = Array.from({ length: 12 }, (_, index) => pnl(`m${index}`, `2025-${String(index + 1).padStart(2, '0')}`, '10000.00'));
+    const [stale, deductible] = MULTIFAMILY_INSURANCE_REPRICING.detect({ evidence: [pnl('old', '2024', '60000'), pnl('new', '2025', '100000'), ...monthly, quote, ...units], pages: [] });
+    expect(stale).toMatchObject({ title: 'T-12 insurance premium below quote', direction: -1, evidenceIds: expect.arrayContaining(['Q1', 'm0', 'm11']) });
+    expect(stale?.description).toContain('120,000');
+    expect(stale?.description).toContain('160,000');
+    expect(stale?.description).toContain('4,000.00 per door');
+    expect(deductible).toMatchObject({ title: 'Named-storm deductible exposure is not reserved', direction: -1 });
+    const [reserved] = MULTIFAMILY_INSURANCE_REPRICING.detect({ evidence: [quote], pages: [{ documentId: 'capital', pageNumber: 1, text: 'Insurance deductible reserve: USD 600000.00.' }] });
+    expect(reserved).toMatchObject({ title: 'Named-storm deductible exposure', direction: 0 });
+
+    const indication = row('Q2', 'multifamily.insurance_quote', { quote_status: 'INDICATION', total_premium: '140000.00', insured_value: '10000000.00' });
+    const [indicationFinding] = MULTIFAMILY_INSURANCE_REPRICING.detect({ evidence: [pnl('new', '2025', '100000'), indication, ...units], pages: [] });
+    expect(indicationFinding?.description).toContain('broker indication (unbound)');
+  });
+
+  it('flags unsupported pro-forma declines and keeps a lower quote as buyer-side confirmed value', () => {
+    const quote = row('Q1', 'multifamily.insurance_quote', { quote_status: 'BOUND', total_premium: '140000.00', insured_value: '10000000.00' });
+    const page = { documentId: 'om', pageNumber: 2, text: 'Annual insurance assumption: USD 100,000 (declining).' };
+    const [finding] = MULTIFAMILY_INSURANCE_REPRICING.detect({ evidence: [quote], pages: [page] });
+    expect(finding).toMatchObject({ title: 'Pro forma insurance assumption below quote', direction: -1, quotes: [{ documentId: 'om', pageNumber: 2 }] });
+    expect(finding?.description).toContain('100,000');
+    expect(finding?.description).toContain('140,000');
+
+    const clean = row('Q2', 'multifamily.insurance_quote', { quote_status: 'BOUND', total_premium: '90000.00', insured_value: '10000000.00' });
+    const [cushion] = MULTIFAMILY_INSURANCE_REPRICING.detect({ evidence: [clean], pages: [{ ...page, text: 'Annual insurance assumption: USD 100,000.' }] });
+    expect(cushion).toMatchObject({ title: 'Insurance assumption above verified quote', direction: 1, valueConfirmation: { valueDriver: 'Insurance assumption above supplied quote' } });
+    expect(cushion?.description).toContain('buyer-side cushion, not a price increase');
+  });
+
+  it('does not call a supported renewal a repricing finding', () => {
+    const quote = row('Q1', 'multifamily.insurance_quote', { quote_status: 'BOUND', total_premium: '100000.00', insured_value: '10000000.00' });
+    const lines = [row('new', 'finance.pnl_line', { account: 'Insurance', month: '2025', amount: '100000.00', line_kind: 'OPEX' })];
+    expect(MULTIFAMILY_INSURANCE_REPRICING.detect({ evidence: [...lines, quote], pages: [] })).toEqual([]);
+  });
+
   it('memorandum NOI above the T-12 is a neutral finding citing both', () => {
     const [finding] = MULTIFAMILY_OM_NOI.detect({ evidence, pages: [memorandum] });
     expect(finding).toMatchObject({ domain: 'FINANCIAL', direction: 0, severity: 'HIGH' });
@@ -131,6 +170,15 @@ describe('market rents (T-158)', () => {
     expect(euro.metrics.find((metric) => metric.key === 'loss_to_lease_market')).toMatchObject({ value: null, unavailableReason: 'Market estimates are in USD; this pact reports in EUR.' });
     const otherPlan = multifamilyMetrics({ currency: 'USD', evidence: [...units, estimate('E9', '3BR', '2000.00', '1900.00', '2100.00')] });
     expect(otherPlan.metrics.find((metric) => metric.key === 'market_rent_annual')).toMatchObject({ value: null, needs: ['MARKET_RENTS'] });
+  });
+
+  it('feeds imported insurance quote evidence into a versioned pack metric', () => {
+    const quote = row('Q1', 'multifamily.insurance_quote', { quote_status: 'INDICATION', total_premium: '140000.00', insured_value: '10000000.00' });
+    const withQuote = multifamilyMetrics({ currency: 'USD', evidence: [quote] }).metrics.find((metric) => metric.key === 'insurance_quote_premium');
+    expect(withQuote).toMatchObject({ value: '140000.00', source: 'Insurance quote import', evidenceIds: ['Q1'] });
+    const withoutQuote = multifamilyMetrics({ currency: 'USD', evidence: [] }).metrics.find((metric) => metric.key === 'insurance_quote_premium');
+    expect(withoutQuote?.value).toBeNull();
+    expect(withoutQuote?.needs).toBeUndefined();
   });
 
   it('drafts the below-range finding at the named share, citing the estimates and the units', () => {

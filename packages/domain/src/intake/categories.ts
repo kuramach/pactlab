@@ -587,6 +587,7 @@ const IMPORT_DESCRIPTIONS: Partial<Record<ImportTarget, string>> = {
   MULTIFAMILY_RENT_ROLL: 'Residential rent roll: one row per unit with tenant, rent and lease dates.',
   CRE_RENT_ROLL: 'Commercial rent roll: one row per tenant or suite with area, rent and lease expiry.',
   MULTIFAMILY_T12: 'Trailing-twelve-month operating statement for a residential property, month by month.',
+  MULTIFAMILY_INSURANCE_QUOTE: 'Confirmed annual insurance renewal quote or broker indication, with coverage split, deductibles, insured value and policy term.',
 };
 
 function importDefinition(target: ImportTarget): CategoryDefinition {

@@ -11,7 +11,7 @@ import { DELINQUENCY, INSPECTION, lossToLease, occupied, of, T12, total, UNIT } 
  * 3 (T-183): five years of history — income, NOI, the expense ratio, occupancy and rent by year, growth rates and coverage.
  * 4 (T-185): every year provided (up to 30), never asking for years before the history start; long-run figures over the full history.
  */
-export const MULTIFAMILY_METRICS_VERSION = 'multifamily-metrics-4';
+export const MULTIFAMILY_METRICS_VERSION = 'multifamily-metrics-5';
 
 /** The history figures (T-183): each by year where it has one, with its coverage; a missing figure names the import it needs. */
 function historyMetrics(history: MultifamilyHistory): PackMetric[] {
@@ -148,6 +148,7 @@ export function multifamilyMetrics(input: PackMetricsInput): PackMetricsReport {
   const RENT_ROLL = ['MULTIFAMILY_RENT_ROLL'];
   const vsMarket = marketComparison(units, input.evidence);
   const estimates = of(input.evidence, MARKET_RENT);
+  const insuranceQuotes = of(input.evidence, 'multifamily.insurance_quote');
   const coverage = `${vsMarket.covered.length} of ${vsMarket.occupied} occupied units have an estimate`;
   // A market figure: missing until the rent roll and the estimates are in, and only in the estimates' currency.
   const market = (value: () => string) =>
@@ -163,6 +164,15 @@ export function multifamilyMetrics(input: PackMetricsInput): PackMetricsReport {
   const cited = { source: 'RentCast', evidenceIds: vsMarket.estimates.map((row) => row.id), sourceCount: vsMarket.covered.length + vsMarket.estimates.length };
   const history = multifamilyHistory(input.evidence, input.currency, input);
   const metrics: PackMetric[] = [
+    {
+      key: 'insurance_quote_premium', label: 'Supplied annual insurance premium', unit: 'MONEY',
+      formula: 'Confirmed quote total premium; indications remain labelled as unbound',
+      ...(insuranceQuotes.length ? { source: 'Insurance quote import' } : {}),
+      sourceCount: insuranceQuotes.length, evidenceIds: insuranceQuotes.map((row) => row.id),
+      ...(insuranceQuotes.length
+        ? { value: cash(insuranceQuotes.reduce((sum, row) => sum.plus(new D(row.canonical['total_premium'] ?? 0)), new D(0))) }
+        : { value: null, unavailableReason: 'No insurance quote evidence was imported.' }),
+    },
     {
       key: 'occupancy',
       label: 'Physical occupancy',
@@ -254,6 +264,6 @@ export function multifamilyMetrics(input: PackMetricsInput): PackMetricsReport {
 export const MULTIFAMILY_METRICS_CALCULATOR: MetricCalculator<PackMetricsInput, PackMetricsReport> = {
   id: 'multifamily-metrics',
   version: MULTIFAMILY_METRICS_VERSION,
-  evidenceTypes: [UNIT, T12, DELINQUENCY, INSPECTION, MARKET_RENT, PNL_LINE, OCCUPANCY, UNIT_SNAPSHOT],
+  evidenceTypes: [UNIT, T12, DELINQUENCY, INSPECTION, MARKET_RENT, PNL_LINE, OCCUPANCY, UNIT_SNAPSHOT, 'multifamily.insurance_quote'],
   compute: multifamilyMetrics,
 };

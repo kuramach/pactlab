@@ -412,6 +412,14 @@ export const SITE_CORPUS: readonly HelpArticle[] = [
     "locale": "en"
   },
   {
+    "id": "product:lenses-multifamily",
+    "kind": "PRODUCT",
+    "title": "Lenses for Multifamily deals",
+    "url": "https://pactlab.ai/industries/multifamily/",
+    "text": "Insurance repricing: Compares the property’s insurance figures and deductibles with the quote evidence supplied for the deal.",
+    "locale": "en"
+  },
+  {
     "id": "product:rinse",
     "kind": "PRODUCT",
     "title": "Pactlab Rinse: the free desktop app that prepares deal documents",

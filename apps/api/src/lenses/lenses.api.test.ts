@@ -94,12 +94,15 @@ describe('pack lens selection (T-218)', () => {
   it('lists the lens with its registry help under the organization defaults; only an owner or admin sets them', async () => {
     const listed = await call('GET', '/v1/organization/lenses', 'lead');
     expect(listed.status).toBe(200);
-    expect(listed.body).toMatchObject({ canEdit: true, items: [{ companyType: 'SOFTWARE_SAAS', lenses: [{ lens: { id: LENS.id, introduction: LENS.introduction, example: LENS.example }, enabled: false, source: 'PLATFORM_DEFAULT' }] }] });
+    expect(listed.body['canEdit']).toBe(true);
+    const organizationLenses = listed.body['items'] as { companyType: string; lenses: { lens: { id: string; introduction: string; example: string }; enabled: boolean; source: string }[] }[];
+    expect(organizationLenses.find((item) => item.companyType === 'SOFTWARE_SAAS')?.lenses).toMatchObject([{ lens: { id: LENS.id, introduction: LENS.introduction, example: LENS.example }, enabled: false, source: 'PLATFORM_DEFAULT' }]);
+    expect(organizationLenses.find((item) => item.companyType === 'MULTIFAMILY')?.lenses.some((item) => item.lens.id === 'multifamily.insurance-repricing' && !item.enabled)).toBe(true);
     expect((await call('PUT', `/v1/organization/lenses/SOFTWARE_SAAS/${LENS.id}`, 'reviewer', { enabled: true })).status).toBe(403);
     expect((await call('PUT', `/v1/organization/lenses/HOTELS/${LENS.id}`, 'lead', { enabled: true })).status).toBe(422);
     const set = await call('PUT', `/v1/organization/lenses/SOFTWARE_SAAS/${LENS.id}`, 'lead', { enabled: true });
     expect(set.status).toBe(200);
-    expect(set.body).toMatchObject({ items: [{ lenses: [{ enabled: true, source: 'ORG_DEFAULT' }] }] });
+    expect((set.body['items'] as { companyType: string; lenses: { lens: { id: string }; enabled: boolean; source: string }[] }[]).find((item) => item.companyType === 'SOFTWARE_SAAS')?.lenses).toMatchObject([{ enabled: true, source: 'ORG_DEFAULT' }]);
     const audit = await db.owner.query(`SELECT outcome FROM audit_events WHERE action = 'organization.lens_default_set' ORDER BY occurred_at, id`);
     expect((audit.rows as { outcome: string }[]).map((row) => row.outcome)).toEqual(['DENIED', 'SUCCEEDED']);
   });

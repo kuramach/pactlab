@@ -208,3 +208,10 @@ The source plan then adds **Industry data** (`pack_upload` connections) automati
 - **Off is silent for free:** every reader of the pact's pack already applies `applyLenses`, so a lens's rules, imports and documents exist only for pacts whose selection has it on. Do not add a per-pact flag of your own.
 - **Bump `version`** when the lens's rules or evidence change; valuation runs stamp it.
 - **Tests:** the lens's rules on with the planted defects drafting once, and off drafting nothing and asking for nothing (`applyLenses` with the lens off, the intake checklist, `rinseGaps`).
+
+### Multifamily insurance repricing (T-240)
+
+- `multifamily.insurance-repricing` is available but off by default. Its selection follows ADR 0083; it adds `MULTIFAMILY_INSURANCE_QUOTE` to imports and Rinse only when enabled.
+- The confirmed quote import records a bound renewal quote or explicitly unbound broker indication, its property/liability split, deductible dollars, insured value and policy term. Calculated findings show the deductible share; money is the pact's base currency.
+- The versioned multifamily calculator exposes supplied premium evidence. The lens rule compares the newest imported insurance line with the quote, reads fixed insurance-assumption and deductible-reserve sentences from business/financial pages, and never gives insurance advice. Thresholds live in `MULTIFAMILY_INSURANCE_THRESHOLDS`.
+- A bound quote below the OM assumption is a buyer-side confirmed cushion only. A broker indication is labelled as unbound wherever cited. A deductible beyond threshold is informational unless the capital plan leaves it unreserved.

@@ -76,7 +76,7 @@ export const PACK_LENSES: LensRegistry = {
     evidenceAsked: 'A confirmed renewal quote or broker indication, including premium, cover split, deductibles, insured value and policy term.',
     whenOn: 'Insurance differences and deductible exposure are shown as evidence-based findings for reviewer decision.',
     defaultOn: false, available: true, findingRules: ['multifamily-insurance-repricing'],
-    evidenceTypes: ['multifamily.insurance_quote'], importTargets: ['MULTIFAMILY_INSURANCE_QUOTE'],
+    evidenceTypes: ['multifamily.insurance_quote', 'finance.pnl_line', 'multifamily.unit'], importTargets: ['MULTIFAMILY_INSURANCE_QUOTE'],
   },
 };
 

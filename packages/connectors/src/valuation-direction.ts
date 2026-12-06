@@ -164,7 +164,10 @@ const driverTrend = (findingDomain: DirectionRule['findingDomain']): DirectionRu
 export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly DirectionRule[]>> = {
   'multifamily.insurance_quote': [
     { signal: 'premium-repricing', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'proforma-repricing', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'proforma-cushion', findingDomain: 'FINANCIAL', defaultDirection: 1, channel: 'CONFIRMATION' },
     { signal: 'deductible-exposure', findingDomain: 'PROPERTY', defaultDirection: 0, channel: 'INFORMATIONAL', rationale: 'A deductible figure is compared with the supplied insured value; this is not an insurance adequacy opinion.' },
+    { signal: 'deductible-unreserved', findingDomain: 'PROPERTY', defaultDirection: -1, channel: 'ASSUMPTION' },
   ],
   // Verified-source forensics (T-200, ADR 0078 §3): is the system itself genuine? Drafts a person decides.
   [LEDGER_COMPANY_EVIDENCE]: [
