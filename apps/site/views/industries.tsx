@@ -116,7 +116,7 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <DemoButton locale={locale} label={planned ? ui.cta.designPartner : ui.cta.bookDemo} />
               {sample && !planned ? (
-                <Link href={localeHref('en', `/try/${sample.slug}`)} className="inline-flex min-h-11 items-center font-bold text-indigo underline-offset-4 hover:underline">
+                <Link href={localeHref(locale, `/try/${sample.slug}`)} className="inline-flex min-h-11 items-center font-bold text-indigo underline-offset-4 hover:underline">
                   {words.trySample}
                 </Link>
               ) : null}

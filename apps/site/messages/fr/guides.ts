@@ -47,7 +47,7 @@ export const guides: Catalog['guides'] = {
         body: 'Pactlab importe l’export de facturation, reconstruit le grand livre des revenus, lit le dépôt et les documents, et rédige des constats avec leurs citations. Un réviseur désigné accepte ou rejette chacun ; les constats acceptés alimentent des scénarios d’évaluation versionnés et le pont de prix.',
       },
     ],
-    related: [{ label: 'Due diligence logiciel et SaaS' }, { label: 'Revenus et indicateurs SaaS (en anglais)' }, { label: 'Sextant : évaluation et conditions du deal (en anglais)' }],
+    related: [{ label: 'Due diligence logiciel et SaaS' }, { label: 'Revenus et indicateurs SaaS' }, { label: 'Sextant : évaluation et conditions du deal' }],
   },
   'technical-due-diligence-with-ai': {
     title: 'Comment mener la due diligence technique d’une acquisition de logiciel avec l’IA ?',
@@ -82,7 +82,7 @@ export const guides: Catalog['guides'] = {
         body: 'Pactlab se connecte à GitHub et à Jira, lit les métadonnées et l’historique, et présente les responsabilités, la santé de la livraison et le risque lié aux personnes clés à l’échelle des équipes. Les constats portent leurs citations jusqu’à la revue et, une fois acceptés et chiffrés, jusqu’à l’évaluation.',
       },
     ],
-    related: [{ label: 'Technologie et code (en anglais)' }, { label: 'Santé de la livraison (en anglais)' }, { label: 'Due diligence logiciel et SaaS' }],
+    related: [{ label: 'Technologie et code' }, { label: 'Santé de la livraison' }, { label: 'Due diligence logiciel et SaaS' }],
   },
   'prepare-for-vc-due-diligence': {
     title: 'Comment un fondateur doit-il se préparer à la due diligence d’un fonds de capital-risque ?',

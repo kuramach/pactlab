@@ -1,5 +1,10 @@
 import { capReachedAt, defaultMoneyLocale, formatAmount, formatNumber, quotePact, type PriceBook } from '@pactlab/domain';
+import { en, type Messages } from '../messages/en/ui';
+import { fill } from './i18n/localize';
 import { bookPlan, bpsPercent, planDiscount, PRICE_BOOKS } from './price-books';
+
+/** The words a market's figures are set in (messages/<locale>/ui.ts `pricing.market`). */
+export type MarketWords = Messages['pricing']['market'];
 
 /**
  * What the Pricing page shows for each market (T-214 item 14), worked out at build time from that market's
@@ -31,17 +36,6 @@ export interface MarketPlan {
   commitment: string;
 }
 
-const MARKET_NAMES: Record<string, string> = {
-  US: 'US',
-  GB: 'UK',
-  DE: 'Germany',
-  FR: 'France',
-  JP: 'Japan',
-  IN: 'India',
-  CA: 'Canada',
-  AU: 'Australia',
-};
-
 /**
  * Round deal sizes from the book's band edges, in whole units: two fifths of the first edge, then each edge
  * with the point halfway to it from zero. On the US book: $10M, $25M, $50M, $100M.
@@ -56,7 +50,7 @@ export function sampleSizes(book: PriceBook): string[] {
   return sizes.map(String);
 }
 
-export function marketPricing(book: PriceBook): MarketPricing {
+export function marketPricing(book: PriceBook, words: MarketWords = en.pricing.market): MarketPricing {
   const money = (amount: string) => formatAmount(amount, book.currency, { display: 'symbol', fraction: 'trim' });
   // A deal size, shortened with up to two decimals in every currency (a money format would round ¥1.2B to the yen's
   // whole units, ¥1B): the market's symbol before the short figure, as the locale writes it.
@@ -71,26 +65,31 @@ export function marketPricing(book: PriceBook): MarketPricing {
 
   const capAt = capReachedAt(book);
   const below = sampleSizes(book).filter((amount) => capAt === null || BigInt(amount) < BigInt(capAt));
-  const rows = [...below.map((amount) => row(amount)), ...(capAt === null ? [] : [row(capAt, `${size(capAt)} and above`)])];
+  const rows = [...below.map((amount) => row(amount)), ...(capAt === null ? [] : [row(capAt, fill(words.andAbove, { size: size(capAt) }))])];
 
   let from: string | null = null;
   const bands = book.bands.map((band, index) => {
     const rate = bpsPercent(band.bps);
     const text =
-      band.upTo === null ? `${rate} above ${size(from ?? '0')}` : index === 0 ? `${rate} of the first ${size(band.upTo)}` : `${rate} from ${size(from ?? '0')} to ${size(band.upTo)}`;
+      band.upTo === null
+        ? fill(words.bandLast, { rate, from: size(from ?? '0') })
+        : index === 0
+          ? fill(words.bandFirst, { rate, to: size(band.upTo) })
+          : fill(words.bandMiddle, { rate, from: size(from ?? '0'), to: size(band.upTo) });
     from = band.upTo;
     return text;
   });
-  const listed = bands.length > 1 ? `${bands.slice(0, -1).join(', ')} and ${bands.at(-1)}` : (bands[0] ?? '');
+  const listed = bands.length > 1 ? `${bands.slice(0, -1).join(words.listSeparator)}${words.listLast}${bands.at(-1)}` : (bands[0] ?? '');
+  const names: Readonly<Record<string, string>> = words.names;
   return {
     market: book.market,
-    name: MARKET_NAMES[book.market] ?? book.market,
+    name: names[book.market] ?? book.market,
     currency: book.currency,
     fixed: money(book.fixedFee),
-    schedule: `${money(book.fixedFee)} per deal, plus a share of the deal’s size: ${listed}, at most ${money(book.variableCap)} in all.`,
+    schedule: fill(words.schedule, { fixed: money(book.fixedFee), bands: listed, cap: money(book.variableCap) }),
     rows,
-    team: { discount: `${planDiscount(team)} off`, commitment: `${team.includedPacts}-deal commitment (${money(team.prepaidAmount)} a year, credited against your deals)` },
-    firmFrom: `From ${planDiscount(bookPlan(book, 'FIRM'))} off`,
+    team: { discount: fill(words.teamDiscount, { discount: planDiscount(team) }), commitment: fill(words.teamCommitment, { deals: team.includedPacts, prepaid: money(team.prepaidAmount) }) },
+    firmFrom: fill(words.firmFrom, { discount: planDiscount(bookPlan(book, 'FIRM')) }),
   };
 }
 
@@ -102,4 +101,7 @@ export const teamSignUpUrl = (signUpUrl: string): string => {
 };
 
 /** Every market the site has a book for, US first, in the books' order. */
-export const MARKET_PRICING: readonly MarketPricing[] = PRICE_BOOKS.books.map(marketPricing);
+export const MARKET_PRICING: readonly MarketPricing[] = PRICE_BOOKS.books.map((book) => marketPricing(book));
+
+/** Every market, in one language's words (T-214l): the same figures, from the same books. */
+export const marketPricings = (words: MarketWords): readonly MarketPricing[] => PRICE_BOOKS.books.map((book) => marketPricing(book, words));

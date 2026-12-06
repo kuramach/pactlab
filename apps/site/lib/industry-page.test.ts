@@ -3,6 +3,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { IndustriesPage, IndustryPage } from '../views/industries';
+import { TryPackPage } from '../views/try';
+import { site } from './i18n/catalog';
 import { industryScreen, screenFile } from './screens';
 import { LOCALES } from './i18n/locales';
 import { PUBLISHED_INDUSTRIES } from './industry-stories';
@@ -74,9 +76,12 @@ describe('the industries index (T-214d, item 12)', () => {
 
 describe('try pages (T-214d, item 15)', () => {
   it('open the sample deal from one button above the downloads', () => {
-    const page = readFileSync(new URL('../app/(en)/try/[slug]/page.tsx', import.meta.url), 'utf8');
-    expect(page.indexOf('Open the sample deal')).toBeGreaterThan(-1);
-    expect(page.indexOf('Open the sample deal')).toBeLessThan(page.indexOf('title="The files"'));
+    for (const locale of LOCALES) {
+      const html = renderToStaticMarkup(createElement(TryPackPage, { locale, slug: 'multifamily' }));
+      const words = site(locale).ui.tryPage;
+      expect(html.indexOf(words.open), locale).toBeGreaterThan(-1);
+      expect(html.indexOf(words.open), locale).toBeLessThan(html.indexOf(`>${words.filesTitle}<`));
+    }
     expect(TRY_PACKS.every((pack) => pack.folderUrl.startsWith('https://github.com/'))).toBe(true);
   });
 });

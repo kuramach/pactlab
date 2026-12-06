@@ -5,7 +5,9 @@
  * (founder decision, 2026-10-22: all packs are released together).
  */
 import type { IconName } from './icons';
-import { bookPlan, bpsPercent, planDiscount, SSO_ADD_ON, US_BOOK, usd, usPlanYear, usQuote, VENTURE_PRICES } from './price-books';
+import { en as enUi } from '../messages/en/ui';
+import { bookPlan, US_BOOK, VENTURE_PRICES } from './price-books';
+import { pricingCopy, TEAM_YEAR } from './pricing-copy';
 
 export type { IconName };
 
@@ -1488,13 +1490,9 @@ export interface Plan {
   readonly bookPlan?: 'TEAM';
 }
 
-const [firstBand] = US_BOOK.bands;
-/** One worked example, from the engine: what a $100M deal costs. */
-const WORKED = usQuote('100000000');
-const TEAM = bookPlan(US_BOOK, 'TEAM');
-const FIRM = bookPlan(US_BOOK, 'FIRM');
-/** The worked year (T-215): ten $100M deals, one at a time and on Team. */
-export const TEAM_YEAR = usPlanYear('TEAM', TEAM.includedPacts, '100000000');
+/** The pricing words with the book's figures (lib/pricing-copy.ts): the same in English and every translation. */
+const COPY = pricingCopy(enUi.pricing);
+export { TEAM_YEAR };
 
 /**
  * The plans, in US dollars (ADR 0025, T-215). Nothing here is a typed price: one deal is the US price book
@@ -1504,105 +1502,18 @@ export const TEAM_YEAR = usPlanYear('TEAM', TEAM.includedPacts, '100000000');
  * never published. A test fails on any price typed into the site's copy, and on any Firm figure.
  */
 export const PLANS: readonly Plan[] = [
-  {
-    id: 'pact',
-    icon: 'Target',
-    name: 'One deal',
-    audience: 'For a buyer with a deal in hand',
-    price: usd(US_BOOK.fixedFee),
-    amount: US_BOOK.fixedFee,
-    cadence: `per deal, plus up to ${bpsPercent(firstBand?.bps ?? '0')} of deal value on a declining scale, at most ${usd(US_BOOK.variableCap)} more`,
-    alternatives: [],
-    includes: [
-      `A ${WORKED.size} deal: ${WORKED.total} in all`,
-      'Every module, from evidence to close',
-      'Live for 12 months, then read-only for good',
-      'Pactlab in your AI assistant',
-      'Unlimited users; counterparty guests free',
-    ],
-  },
-  {
-    id: 'team',
-    icon: 'Users',
-    name: 'Team',
-    audience: 'For firms that buy often',
-    price: `${planDiscount(TEAM)} off`,
-    amount: TEAM.prepaidAmount,
-    cadence: `every deal, with a ${TEAM.includedPacts}-deal commitment (${usd(TEAM.prepaidAmount)} a year, credited against your deals)`,
-    alternatives: [],
-    includes: [
-      `${TEAM.includedPacts} deals a year, ${usd(TEAM.prepaidAmount)} prepaid as credit each deal draws from`,
-      `Extra deals at the same ${planDiscount(TEAM)} off`,
-      `${TEAM_YEAR.size} deals: ${TEAM_YEAR.plan} for ${TEAM.includedPacts} on Team, against ${TEAM_YEAR.single} one at a time`,
-      'Everything in One deal, plus the executive report across every deal',
-      'Unlimited users; counterparty guests free',
-    ],
-    highlighted: true,
-    bookPlan: 'TEAM',
-  },
-  {
-    id: 'venture-raise',
-    icon: 'Rocket',
-    name: 'Venture Raise',
-    audience: 'Founders raising a round',
-    price: usd(VENTURE_PRICES.monthly),
-    amount: VENTURE_PRICES.monthly,
-    cadence: 'a month',
-    alternatives: [`${usd(VENTURE_PRICES.yearly)} a year`, `${usd(VENTURE_PRICES.round)} per round`],
-    includes: ['The readiness screen is free', 'See what an investor will find, first', 'Cap table, SAFEs and investor views', 'Share a view with nothing confidential in it'],
-  },
-  {
-    id: 'firm',
-    icon: 'Landmark',
-    name: 'Firm and Enterprise',
-    audience: 'Many deals, company sign-in, invoicing',
-    price: `From ${planDiscount(FIRM)} off`,
-    amount: null,
-    cadence: 'every deal, on a commitment agreed with you: talk to us',
-    alternatives: [],
-    includes: [
-      'Everything in Team',
-      'Company single sign-on, priority support and invoice billing',
-      'Confidential data in your AI assistant',
-      'Enterprise and sell-side deals',
-    ],
-  },
+  { id: 'pact', icon: 'Target', amount: US_BOOK.fixedFee, ...COPY.plans.pact },
+  { id: 'team', icon: 'Users', amount: bookPlan(US_BOOK, 'TEAM').prepaidAmount, ...COPY.plans.team, highlighted: true, bookPlan: 'TEAM' },
+  { id: 'venture-raise', icon: 'Rocket', amount: VENTURE_PRICES.monthly, ...COPY.plans['venture-raise'] },
+  { id: 'firm', icon: 'Landmark', amount: null, ...COPY.plans.firm },
 ];
 
-export const PRICING = {
-  title: 'Priced per deal. Unlimited users.',
+export const PRICING: { readonly title: string; readonly body: string; readonly subhead: string; readonly questions: readonly { readonly q: string; readonly a: string }[] } = {
+  title: COPY.title,
   /** The page's description and the help corpus's summary, with the price. */
-  body:
-    `One deal is ${usd(US_BOOK.fixedFee)} plus a small share of its size, capped. ` +
-    'Your whole team, and everyone you invite from the other side, is included.',
+  body: COPY.body,
   /** The line under the heading (T-214 item 14). */
-  subhead: 'Your whole team and everyone you invite from the other side are included.',
+  subhead: COPY.subhead,
   /** The questions under the plans, collapsed (the review's pricing mock), with the FAQ structured data. */
-  questions: [
-    {
-      q: 'What counts as the size of a deal?',
-      a: 'The enterprise value you declare when you buy the deal. The price is worked out then and is not adjusted later.',
-    },
-    {
-      q: 'What happens after 12 months?',
-      a: 'The deal becomes read-only for good. Pactlab never deletes it: your team can still open it, read every finding and export the report.',
-    },
-    { q: 'Does the seller pay too?', a: 'No. People you invite from the other side of the deal are guests, and guests are free.' },
-    {
-      q: 'Which currency am I charged in?',
-      a: 'A deal is priced in its own market’s book and currency: the United States, the UK, Germany, France, Japan, India, Canada or Australia. Team and Firm are priced in the same book and currency. Venture Raise is priced in US dollars. Prices are before tax; UK and EU businesses account for VAT under the reverse charge.',
-    },
-    {
-      q: 'How do Team, Firm and Enterprise work?',
-      a: `Each is a discount on every deal. Team is ${planDiscount(TEAM)} off the fixed fee and the size share: you commit to ${TEAM.includedPacts} deals a year and prepay them as credit; each deal draws its discounted price from the credit, and once it is used up, further deals are billed at the same discount. ${TEAM_YEAR.size} deals: ${TEAM_YEAR.single} for ${TEAM.includedPacts} one at a time, ${TEAM_YEAR.plan} on Team. Firm and Enterprise start at ${planDiscount(FIRM)} off, on a commitment we agree with you: book a demo and we will work it out together.`,
-    },
-    {
-      q: 'Single sign-on: what does it cost?',
-      a: `${usd(SSO_ADD_ON.setup)} once per organization, then ${usd(SSO_ADD_ON.perConnectionYearly)} a year for each identity-provider connection, with SCIM provisioning included. It is optional: every plan works with passwordless sign-in and MFA.`,
-    },
-    {
-      q: 'Do you run pilots or offer discounts?',
-      a: 'Design partners run a live deal free while their pilot agreement runs. If we gave you a promo code, enter it when you sign up for a discount or free deals.',
-    },
-  ],
-} as const satisfies { title: string; body: string; subhead: string; questions: readonly { q: string; a: string }[] };
+  questions: COPY.questions,
+};

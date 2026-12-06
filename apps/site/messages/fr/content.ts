@@ -1,3 +1,6 @@
+import { withPages } from '../../lib/i18n/localize';
+import { modulePages } from './modules';
+import { segments } from './segments';
 import type { Catalog } from '../../lib/i18n/catalog';
 
 /** French site copy (machine translation, T-171; native review: docs/runbooks/site-translations.md). */
@@ -174,16 +177,16 @@ export const content: Catalog['content'] = {
     { label: 'Ressources' },
   ],
   resources: [
-    { label: 'Deals d’exemple', detail: 'Ouvrez un deal synthétique et suivez-le des preuves jusqu’aux conditions (en anglais).' },
+    { label: 'Deals d’exemple', detail: 'Ouvrez un deal synthétique et suivez-le des preuves jusqu’aux conditions.' },
     { label: 'Études de cas', detail: 'De vrais deals tirés des sources publiques, chaque fait cité.' },
     { label: 'Guides', detail: 'Des listes de contrôle pour les questions que posent les équipes de deal et les fondateurs.' },
     { label: 'Questions et réponses', detail: 'Des réponses pour les acheteurs, les fondateurs et les conseils.' },
     { label: 'Comparaisons', detail: 'Pactlab face aux logiciels d’évaluation, et face à Excel et Copilot.' },
     { label: 'Connecteurs', detail: 'Des preuves tirées directement des systèmes du vendeur.' },
-    { label: 'API', detail: 'Vos deals dans vos propres outils et votre assistant IA (en anglais).' },
+    { label: 'API', detail: 'Vos deals dans vos propres outils et votre assistant IA.' },
     { label: 'Pactlab Rinse', detail: 'Une application de bureau gratuite qui nettoie les documents du deal avant l’envoi.' },
   ],
-  modules: {
+  modules: withPages(modulePages, {
     revenue: { name: 'Revenus et indicateurs SaaS', summary: 'Des revenus récurrents reconstruits à partir des données de facturation et rapprochés de ce que déclare la direction.' },
     technology: { name: 'Technologie et code', summary: 'Historique des commits, responsabilités et exposition aux licences, lus dans le dépôt plutôt que dans l’entretien.' },
     delivery: { name: 'Santé de la livraison', summary: 'L’historique des sprints et des tickets, qui montre si la feuille de route est tenue.' },
@@ -195,14 +198,15 @@ export const content: Catalog['content'] = {
     },
     close: {
       name: 'Closing bilatéral',
-      summary: 'Des conditions proposées, contre-proposées et convenues par les deux parties au même endroit, signées via votre propre DocuSign, avec la confirmation des fonds.',
+      summary: 'Des conditions proposées, contre-proposées et convenues par les deux parties au même endroit, signées via votre DocuSign, avec les fonds confirmés.',
     },
     reports: { name: 'Rapports', summary: 'Une vue de direction sur tous les deals, et le dossier complet d’un deal en PDF à transmettre.' },
     assistant: {
       name: 'Pactlab dans votre assistant IA',
       summary: 'Interrogez Claude ou un autre assistant compatible MCP sur vos deals, avec des réponses tirées de Pactlab et citées à partir des preuves.',
     },
-  },
+  }),
+  segments,
   pactCards: {
     technology: { name: 'Acquisition technologique', line: 'Passer un éditeur de logiciels au crible de bout en bout : code, contrats, finances et évaluation.' },
     fintech: { name: 'Fintech', line: 'Contrôler le volume de paiements, les agréments et les taux de pertes au regard des preuves avant de signer.' },

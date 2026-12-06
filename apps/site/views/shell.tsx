@@ -1,15 +1,15 @@
 import type { Metadata } from 'next';
 import { Manrope } from 'next/font/google';
 import type { ReactNode } from 'react';
-import { demoHref } from '../components/cta';
+import { EnglishOnlyNote } from '../components/english-only-note';
 import { HelpLauncher } from '../components/help-launcher';
 import { SiteFooter } from '../components/site-footer';
-import { SiteHeader, type Menus } from '../components/site-header';
+import { SiteHeader } from '../components/site-header';
 import { siteConfig } from '../lib/config';
-import { industryArt, RESOURCES_MENU } from '../lib/content';
 import { site } from '../lib/i18n/catalog';
-import { HTML_LANG, isPublishedLocale, OG_LOCALE, PUBLISHED_LOCALES, type Locale } from '../lib/i18n/locales';
+import { HTML_LANG, isPublishedLocale, OG_LOCALE, type Locale } from '../lib/i18n/locales';
 import { absolute, jsonLdScript, organizationJsonLd } from '../lib/seo';
+import { englishOnlyNotes, headerProps } from './chrome';
 import '../app/globals.css';
 
 // Brand typeface. Self-hosted at build time by next/font; no runtime request to Google.
@@ -57,40 +57,10 @@ function AnalyticsBeacon({ token }: { token: string }) {
   return <script type="module" src={ANALYTICS_BEACON_SRC} data-cf-beacon={JSON.stringify({ token })} />;
 }
 
-/** The menus, in the page's language. Hrefs are English paths; the header prefixes them. */
-function menus(locale: Locale): Menus {
-  const { content, ui, modules, industries } = site(locale);
-  return {
-    '/product': {
-      title: content.nav.find((item) => item.href === '/product')?.label ?? ui.footer.product,
-      items: [
-        // How Pactlab routes AI (T-214k), first: it explains every module's AI.
-        { href: '/product/ai', label: ui.footer.aiRouting, detail: ui.aiPage.body, icon: 'Layers' },
-        ...modules.map((module) => ({ href: `/product/${module.slug}`, label: module.name, detail: module.summary, icon: module.icon })),
-      ],
-    },
-    '/industries': {
-      title: content.nav.find((item) => item.href === '/industries')?.label ?? ui.footer.industries,
-      items: industries.map((industry) => ({
-        href: `/industries/${industry.slug}`,
-        label: industry.name,
-        detail: industry.status === 'AVAILABLE' ? ui.shell.fullPack : ui.shell.industryPack,
-        icon: industry.icon,
-        image: industryArt(industry.slug),
-      })),
-    },
-    [RESOURCES_MENU]: {
-      title: content.nav.find((item) => item.href === RESOURCES_MENU)?.label ?? ui.footer.resources,
-      items: content.resources.map((page) => ({ href: page.href, label: page.label, detail: page.detail, icon: page.icon })),
-      hub: false,
-    },
-  };
-}
-
 /** The document for one language: `<html lang>`, header with the language switcher, footer and organization JSON-LD. */
 export function SiteShell({ locale, children }: { locale: Locale; children: ReactNode }) {
-  const { loginUrl, demoAvailable, assistantUrl, analyticsToken } = siteConfig();
-  const { content, ui } = site(locale);
+  const { assistantUrl, analyticsToken } = siteConfig();
+  const { ui } = site(locale);
   return (
     <html lang={HTML_LANG[locale]} className={manrope.variable}>
       <body className="bg-card font-sans text-foreground antialiased">
@@ -100,18 +70,12 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
         >
           {ui.shell.skip}
         </a>
-        <SiteHeader
-          loginUrl={loginUrl}
-          demo={demoAvailable ? { href: demoHref(locale), label: ui.cta.bookDemo } : null}
-          locale={locale}
-          words={ui.shell}
-          nav={content.nav}
-          menus={menus(locale)}
-          announcement={content.announcement}
-          tagline={content.tagline}
-          languages={PUBLISHED_LOCALES}
-        />
-        <main id="main">{children}</main>
+        <SiteHeader {...headerProps(locale)} />
+        <main id="main">
+          {/* English pages kept in English on purpose say so in the reader's language (T-214l). */}
+          {locale === 'en' ? <EnglishOnlyNote notes={englishOnlyNotes()} /> : null}
+          {children}
+        </main>
         <SiteFooter locale={locale} />
         {assistantUrl ? <HelpLauncher assistantUrl={assistantUrl} label={ui.shell.askAbout} /> : null}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationJsonLd(locale)) }} />

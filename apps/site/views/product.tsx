@@ -54,12 +54,11 @@ export function ProductPage({ locale }: { locale: Locale }) {
         </div>
       </Section>
       <Section id="modules" title={words.modulesTitle} body={words.modulesBody} tone="mist">
-        {/* The module pages are English: their links stay unprefixed in every language. */}
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {modules.map((module) => (
             <li key={module.slug}>
               <Link
-                href={`/product/${module.slug}`}
+                href={localeHref(locale, `/product/${module.slug}`)}
                 className="flex h-full flex-col gap-3 rounded-2xl border border-foreground/10 bg-card p-6 transition hover:border-indigo hover:shadow-lg hover:shadow-indigo/10"
               >
                 <ModuleMark name={module.icon} />

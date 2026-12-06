@@ -71,7 +71,7 @@ describe('How Pactlab routes AI (T-214k)', () => {
   });
 
   it('is linked from Home, Product, Security, the comparison pages, the footer and the Product menu', () => {
-    for (const file of ['../views/home.tsx', '../views/product.tsx', '../views/security.tsx', '../views/compare.tsx', '../components/site-footer.tsx', '../views/shell.tsx']) {
+    for (const file of ['../views/home.tsx', '../views/product.tsx', '../views/security.tsx', '../views/compare.tsx', '../components/site-footer.tsx', '../views/chrome.tsx']) {
       expect(source(file), file).toContain("'/product/ai'");
     }
   });
