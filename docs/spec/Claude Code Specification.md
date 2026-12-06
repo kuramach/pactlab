@@ -1546,6 +1546,14 @@ An optional module, switched on per pact (`deals.pack_modules`, audited): an AI-
 - **A history start on the pact** (`deals.history_start_year`, audited): the expected years are max(latest − 4, start) … latest, so a business is never asked for years before it existed; with none set the ask adds "…or tell us the business started later".
 - **Fixtures and acceptance:** `pactlab-demo-data/multifamily/{USD,EUR,GBP}` runs FY2007–FY2026 with a 2009 downturn and a recent run above the long-run average (`apps/api/src/packs/multifamily.acceptance.api.test.ts`); `venture-raise/USD` began trading in 2024 and reads "2 of 2 years since the business started" (`apps/api/src/packs/young-company.acceptance.api.test.ts`).
 
+**7d. Multifamily — the build-to-rent lens (T-241, lens `multifamily.build-to-rent`, ADR 0084, ADR 0083)**
+
+- **When.** The target is a build-to-rent community — detached homes or townhomes on platted lots, possibly phased, forward-sold or still leasing up. A lens of the multifamily pack, off by default; off, the pack is unchanged.
+- **Import targets (CSV, ADR 0010):** `MULTIFAMILY_BTR_HOMES` (→ `multifamily.btr_home`: one row per home or lot — build status, lease status and rent, lease dates), `MULTIFAMILY_BTR_EXPENSES` (→ `multifamily.btr_expense`: turns, scattered-site maintenance, HOA and other cost lines by month), `MULTIFAMILY_FORWARD_COMMITMENTS` (→ `multifamily.forward_commitment`: builder, phase, delivery, takeout price and basis, assumed occupancy and absorption, guarantee, conditions) and `MULTIFAMILY_BTR_PRO_FORMA` (→ `multifamily.btr_proforma`: value and per-home costs by phase). Document categories: forward purchase agreement, builder or JV agreement.
+- **Finding rules (drafts only, cited, `multifamily-btr-1`):** stabilised value on unbuilt or unleased phases (−1, the unstabilised share of value stated); absorption trailing the takeout's schedule per delivered phase, month by month (−1); pro forma per-home costs below the history or without per-home turn and scattered-site lines (−1, both figures stated); one builder across every phase (0); a conditional forward sale priced as certain (−1), surfaced when the value does not rest on it (0), or its conditions unevidenced (0, a gap). Thresholds in `MULTIFAMILY_BTR_THRESHOLDS`.
+- **Guardrail.** Forward-commitment terms are the agreements' confirmed entries; the pack never values the builder's credit beyond what the documents state.
+- **Acceptance:** `apps/api/src/packs/multifamily-btr.acceptance.api.test.ts` (planted stabilised value on an unbuilt phase and trailing absorption; a clean, stabilised community passes; the lens off again is silent); apartment pacts unchanged (`multifamily.acceptance.api.test.ts`).
+
 **8. Commercial property (office, retail, industrial)**
 
 - Acquisitions of single assets and portfolios by real-estate funds and REITs.

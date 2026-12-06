@@ -22,6 +22,7 @@
 
 ## Consequences
 - **T-217 is built (2026-12-06, ADR 0043 addendum):** `energy.abs` is offered with its five rules, two import targets and two document categories, and decorates three core energy rules when on (`withLensFeedIns`). Before it: `energy.abs` is registered with its help and `available: false`, no rules; T-217 adds its rules, evidence and imports to the registry entry and sets `available: true`, instead of a per-pact flag of its own. Until then no company type offers a lens, so no surface shows one on a real pact.
+- **T-241 is built (2026-12-06, ADR 0084):** `multifamily.build-to-rent` is offered on `MULTIFAMILY` with five rules, four import targets and two document categories; the e2e wizard helper keeps the defaults on the Lenses step for every seller type with a lens.
 - **Help is English only.** The registry holds the words once; translating lens help is a follow-up (a catalog keyed by lens id, still one copy per language).
 - A seller contributor's uploads never see a lens's import targets (they read no selection): lens evidence is imported by the buyer side.
 - The site copy for lenses is T-261.

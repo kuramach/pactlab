@@ -71,6 +71,13 @@ export type EnergyCategory = (typeof ENERGY_CATEGORIES)[number];
 export const SECURITIZATION_CATEGORIES = ['ABS_TERM_SHEET', 'HEDGE_CONFIRMATION'] as const;
 export type SecuritizationCategory = (typeof SECURITIZATION_CATEGORIES)[number];
 /**
+ * The multifamily pack's build-to-rent lens (T-241, lens `multifamily.build-to-rent`): the forward purchase agreement
+ * (the takeout of a phase) and the builder or joint-venture agreement that delivers the homes. Offered (and asked for)
+ * only on a pact whose selection has the lens on.
+ */
+export const BUILD_TO_RENT_CATEGORIES = ['FORWARD_PURCHASE_AGREEMENT', 'BUILDER_AGREEMENT'] as const;
+export type BuildToRentCategory = (typeof BUILD_TO_RENT_CATEGORIES)[number];
+/**
  * A fintech target (T-159) is diligenced from its licences and sponsor-bank agreements and from its
  * compliance evidence: the PCI attestation, the KYC/AML programme and regulatory exam reports or
  * consent orders. The Payments page reads their status and dates; absence is shown as absence.
@@ -140,7 +147,7 @@ export type LawCategory = (typeof LAW_CATEGORIES)[number];
 export const DENTAL_CATEGORIES = ['SERVICES_AGREEMENT', 'OWNERSHIP_MEMO', 'MALPRACTICE_CERTIFICATE', 'BOARD_LOOKUP'] as const;
 export type DentalCategory = (typeof DENTAL_CATEGORIES)[number];
 /** Every category a pack may add on top of the common ones. */
-export type PackDocumentCategory = OfferingCategory | MusicCategory | EnergyCategory | SecuritizationCategory | SpvCategory | FintechCategory | HealthcareCategory | PharmaCategory | EcommerceCategory | ServicesCategory | TelecomCategory | HospitalsCategory | LawCategory | DentalCategory;
+export type PackDocumentCategory = OfferingCategory | MusicCategory | EnergyCategory | SecuritizationCategory | BuildToRentCategory | SpvCategory | FintechCategory | HealthcareCategory | PharmaCategory | EcommerceCategory | ServicesCategory | TelecomCategory | HospitalsCategory | LawCategory | DentalCategory;
 
 export type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number] | PackDocumentCategory;
 
@@ -344,6 +351,21 @@ const DOCUMENT_DEFINITIONS: Readonly<Record<DocumentCategory, CategoryDefinition
     id: 'HEDGE_CONFIRMATION',
     label: 'Hedge confirmation',
     description: 'A commodity swap, collar or put confirmation, or an ISDA schedule of hedge positions: volumes, tenor and floor or strike prices.',
+    route: { kind: 'FILE' },
+    people: false,
+  },
+  // The multifamily build-to-rent lens (T-241): kept and listed; the commitments' terms import as rows.
+  FORWARD_PURCHASE_AGREEMENT: {
+    id: 'FORWARD_PURCHASE_AGREEMENT',
+    label: 'Forward purchase agreement',
+    description: 'An agreement under which an institution commits to buy a build-to-rent phase on delivery: the phases and delivery dates, the takeout price and its basis, the completion guarantee and the conditions to the takeout.',
+    route: { kind: 'FILE' },
+    people: false,
+  },
+  BUILDER_AGREEMENT: {
+    id: 'BUILDER_AGREEMENT',
+    label: 'Builder or JV agreement',
+    description: 'The builder or programmatic joint-venture agreement that delivers a build-to-rent community: the builder, the phases and their delivery schedule, and the completion obligations.',
     route: { kind: 'FILE' },
     people: false,
   },

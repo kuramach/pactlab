@@ -15,6 +15,10 @@ export const IMPORT_TARGETS = [
   'MULTIFAMILY_INSPECTION',
   'MULTIFAMILY_OCCUPANCY',
   'MULTIFAMILY_RENT_ROLL_HISTORY',
+  'MULTIFAMILY_BTR_HOMES',
+  'MULTIFAMILY_BTR_EXPENSES',
+  'MULTIFAMILY_FORWARD_COMMITMENTS',
+  'MULTIFAMILY_BTR_PRO_FORMA',
   'HEALTHCARE_CLAIMS_SUMMARY',
   'HEALTHCARE_PROVIDER_ROSTER',
   'HEALTHCARE_REMITTANCES',
@@ -389,6 +393,115 @@ export const MULTIFAMILY_RENT_ROLL_HISTORY: TargetDefinition = {
     { name: 'type', label: 'Unit type', kind: 'text', required: false, hint: 'e.g. 1BR, 2BR.' },
     { name: 'status', label: 'Status', kind: 'code', required: true, hint: 'occupied or vacant.' },
     { name: 'in_place_rent', label: 'In-place rent', kind: 'money', required: true, hint: `Monthly rent on the lease at that date; 0 when vacant. ${IN_BASE_CURRENCY}` },
+  ],
+};
+
+/**
+ * Multifamily build-to-rent lens (T-241, lens `multifamily.build-to-rent`): one row per home or lot of the community
+ * — its phase, build status, lease status and rent — at the register's date. Stands in for the single-asset unit grid
+ * on a BTR pact. Residents never appear: a home is a lot, not a person. Imported only on a pact whose lens selection
+ * has the lens on.
+ */
+export const MULTIFAMILY_BTR_HOMES: TargetDefinition = {
+  target: 'MULTIFAMILY_BTR_HOMES',
+  label: 'Build-to-rent home register',
+  fileName: 'btr-homes.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'multifamily.btr_home',
+  recordIdField: 'home_id',
+  observedAtFields: ['as_of'],
+  fields: [
+    { name: 'home_id', label: 'Home id', kind: 'text', required: true, hint: 'The home or lot, e.g. P2-014; never a resident name.' },
+    { name: 'phase', label: 'Phase', kind: 'text', required: true, hint: 'The delivery phase the home belongs to, e.g. Phase 2.' },
+    { name: 'home_type', label: 'Home type', kind: 'code', required: false, hint: 'detached or townhome.' },
+    { name: 'build_status', label: 'Build status', kind: 'code', required: true, hint: 'complete, under_construction or platted (a platted lot with no home yet).' },
+    { name: 'delivered_on', label: 'Delivered on', kind: 'date', required: false, hint: 'The day the home was delivered (certificate of occupancy); blank until complete.' },
+    { name: 'lease_status', label: 'Lease status', kind: 'code', required: true, hint: 'leased, vacant or not_delivered.' },
+    { name: 'monthly_rent', label: 'Monthly rent', kind: 'money', required: false, hint: `Rent on the current lease; blank or 0 when not leased. ${IN_BASE_CURRENCY}` },
+    { name: 'lease_start', label: 'Lease start', kind: 'date', required: false, hint: 'Start of the current lease; blank when not leased.' },
+    { name: 'lease_end', label: 'Lease expiry', kind: 'date', required: false, hint: 'End of the current lease; blank when not leased.' },
+    { name: 'as_of', label: 'As of', kind: 'date', required: true, hint: 'The date of the register the row comes from.' },
+  ],
+};
+
+/**
+ * Multifamily build-to-rent lens (T-241): per-home operating cost lines by month — turns, scattered-site maintenance,
+ * HOA dues and the rest — read against the pro forma's per-home costs. A line may name its home or the community.
+ */
+export const MULTIFAMILY_BTR_EXPENSES: TargetDefinition = {
+  target: 'MULTIFAMILY_BTR_EXPENSES',
+  label: 'Build-to-rent expense lines',
+  fileName: 'btr-home-expenses.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'multifamily.btr_expense',
+  recordIdField: 'line_id',
+  observedAtFields: ['month'],
+  fields: [
+    { name: 'line_id', label: 'Line id', kind: 'text', required: true, hint: 'Unique id of the expense line.' },
+    { name: 'month', label: 'Month', kind: 'date', required: true, hint: 'The last day of the month the cost was incurred in.' },
+    { name: 'home_id', label: 'Home id', kind: 'text', required: false, hint: 'The home the cost belongs to; blank for a community-wide cost.' },
+    { name: 'category', label: 'Category', kind: 'code', required: true, hint: 'turn, scattered_maintenance, hoa, repairs, utilities, management or other.' },
+    { name: 'amount', label: 'Amount', kind: 'money', required: true, hint: IN_BASE_CURRENCY },
+  ],
+};
+
+/**
+ * Multifamily build-to-rent lens (T-241): the forward purchase agreement or builder JV terms, one row per phase, as
+ * the agreement states them — confirmed entries, never estimates. The pack never values the builder's credit beyond
+ * what the documents state.
+ */
+export const MULTIFAMILY_FORWARD_COMMITMENTS: TargetDefinition = {
+  target: 'MULTIFAMILY_FORWARD_COMMITMENTS',
+  label: 'Forward commitments',
+  fileName: 'forward-commitments.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'multifamily.forward_commitment',
+  recordIdField: 'commitment_id',
+  observedAtFields: ['scheduled_delivery'],
+  fields: [
+    { name: 'commitment_id', label: 'Commitment id', kind: 'text', required: true, hint: 'The agreement and phase, e.g. FPA-2025-P2.' },
+    { name: 'kind', label: 'Kind', kind: 'code', required: false, hint: 'forward_purchase or builder_jv.' },
+    { name: 'builder', label: 'Builder', kind: 'text', required: true, hint: 'The builder or developer delivering the phase (a business).' },
+    { name: 'forward_buyer', label: 'Forward buyer', kind: 'text', required: false, hint: 'The institution committed to take the phase out (a business).' },
+    { name: 'phase', label: 'Phase', kind: 'text', required: true, hint: 'The phase the commitment covers, named as in the home register.' },
+    { name: 'homes', label: 'Homes', kind: 'decimal', required: true, hint: 'Homes in the phase.' },
+    { name: 'scheduled_delivery', label: 'Scheduled delivery', kind: 'date', required: true, hint: 'The delivery date the agreement schedules for the phase.' },
+    { name: 'takeout_price', label: 'Takeout price', kind: 'money', required: false, hint: `The price the forward buyer pays for the phase. ${IN_BASE_CURRENCY}` },
+    { name: 'price_basis', label: 'Price basis', kind: 'text', required: false, hint: 'How the takeout price is set, as written (e.g. a stabilised NOI at a stated cap rate).' },
+    { name: 'takeout_occupancy_pct', label: 'Takeout occupancy (%)', kind: 'decimal', required: false, hint: 'The occupancy the takeout price assumes, in percent.' },
+    { name: 'takeout_absorption_per_month', label: 'Assumed absorption (homes a month)', kind: 'decimal', required: false, hint: 'Homes leased a month after delivery that the takeout schedule assumes.' },
+    { name: 'completion_guarantee', label: 'Completion guarantee', kind: 'text', required: false, hint: 'The completion guarantee as written, or none.' },
+    { name: 'conditions', label: 'Conditions to the takeout', kind: 'text', required: false, hint: 'The conditions the agreement sets before the forward buyer must close, as written.' },
+    { name: 'conditions_met', label: 'Conditions met', kind: 'code', required: false, hint: 'yes, partial or no, at the register date.' },
+  ],
+};
+
+/**
+ * Multifamily build-to-rent lens (T-241): the pro forma's value and per-home costs by phase, as the seller's model or
+ * the offering memorandum states them — what the checks test the register, the expense lines and the commitments
+ * against.
+ */
+export const MULTIFAMILY_BTR_PRO_FORMA: TargetDefinition = {
+  target: 'MULTIFAMILY_BTR_PRO_FORMA',
+  label: 'Build-to-rent pro forma',
+  fileName: 'btr-pro-forma.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'multifamily.btr_proforma',
+  recordIdField: 'phase',
+  observedAtFields: [],
+  fields: [
+    { name: 'phase', label: 'Phase', kind: 'text', required: true, hint: 'The phase, named as in the home register.' },
+    { name: 'homes', label: 'Homes', kind: 'decimal', required: true, hint: 'Homes the pro forma counts in the phase.' },
+    { name: 'value_basis', label: 'Value basis', kind: 'code', required: true, hint: 'stabilised (valued at stabilised occupancy), as_is, or forward_sale (valued at the takeout price).' },
+    { name: 'stabilised_occupancy_pct', label: 'Stabilised occupancy (%)', kind: 'decimal', required: false, hint: 'The occupancy the phase value assumes, in percent.' },
+    { name: 'phase_value', label: 'Phase value', kind: 'money', required: true, hint: `The value the pro forma places on the phase. ${IN_BASE_CURRENCY}` },
+    { name: 'opex_per_home', label: 'Operating cost per home (a year)', kind: 'money', required: true, hint: `Annual operating cost per home the pro forma assumes. ${IN_BASE_CURRENCY}` },
+    { name: 'turn_cost_per_home', label: 'Turn cost per home (a year)', kind: 'money', required: false, hint: `Annual turn cost per home within it; blank when the pro forma carries none. ${IN_BASE_CURRENCY}` },
+    { name: 'scattered_maintenance_per_home', label: 'Scattered-site maintenance per home (a year)', kind: 'money', required: false, hint: `Annual scattered-site maintenance per home within it; blank when the pro forma carries none. ${IN_BASE_CURRENCY}` },
   ],
 };
 
@@ -2202,6 +2315,10 @@ export const IMPORT_TARGET_DEFINITIONS: Readonly<Record<ImportTarget, TargetDefi
   MULTIFAMILY_INSPECTION,
   MULTIFAMILY_OCCUPANCY,
   MULTIFAMILY_RENT_ROLL_HISTORY,
+  MULTIFAMILY_BTR_HOMES,
+  MULTIFAMILY_BTR_EXPENSES,
+  MULTIFAMILY_FORWARD_COMMITMENTS,
+  MULTIFAMILY_BTR_PRO_FORMA,
   HEALTHCARE_CLAIMS_SUMMARY,
   HEALTHCARE_PROVIDER_ROSTER,
   HEALTHCARE_REMITTANCES,

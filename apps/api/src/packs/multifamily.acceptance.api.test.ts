@@ -264,6 +264,16 @@ describe.each(ACCEPTANCE_CURRENCIES)('multifamily pack acceptance (%s)', { timeo
     expect(report.history?.asks).toEqual([{ needs: ['INCOME_STATEMENT'], note: 'Ask the seller for FY2019 operating statements.' }]);
   });
 
+  it('an apartment pact: the build-to-rent lens is off, runs nothing and asks for none of its evidence (T-241)', async () => {
+    const lenses = (await deal.call('GET', `/v1/deals/${deal.dealId}/lenses`, 'lead')).body['lenses'] as { lens: { id: string }; enabled: boolean }[];
+    expect(lenses.map((entry) => [entry.lens.id, entry.enabled])).toEqual([['multifamily.build-to-rent', false]]);
+    const run = await deal.call('POST', `/v1/deals/${deal.dealId}/findings/pack-rules/run`, 'lead');
+    expect((run.body['rules'] as { id: string }[]).some((rule) => rule.id.startsWith('multifamily-btr-'))).toBe(false);
+    expect((await findings()).some((finding) => finding.title.startsWith('Build-to-rent:'))).toBe(false);
+    const checklist = (await deal.call('GET', `/v1/deals/${deal.dealId}/intake`, 'lead')).body['checklist'] as { id: string }[];
+    expect(checklist.map((item) => item.id).filter((id) => /BTR|FORWARD|BUILDER_AGREEMENT/.test(id))).toEqual([]);
+  });
+
   it('is refused to a target contributor and invisible to another tenant', async () => {
     expect([403, 404]).toContain((await deal.call('GET', `/v1/deals/${deal.dealId}/metrics/pack`, 'target_contributor')).status);
     expect((await deal.call('GET', `/v1/deals/${deal.dealId}/metrics/pack`, 'other')).status).toBe(404);

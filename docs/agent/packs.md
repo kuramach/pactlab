@@ -217,5 +217,14 @@ The source plan then adds **Industry data** (`pack_upload` connections) automati
   | `maxFieldShare`, `maxOperatorShare`, `maxBasinShare` | 0.35, 0.50, 0.75 | one field, operator or basin carries more of the pool's production, where the term sheet is silent |
   | `hedgeRequiredShare`, `hedgeRequiredMonths` | 0.70, 36 | the next twelve months are hedged below it, or the hedges run shorter, where the term sheet is silent |
 
+- **Second lens: `multifamily.build-to-rent` (T-241, ADR 0084).** Its thresholds live beside the multifamily history thresholds (`MULTIFAMILY_BTR_THRESHOLDS`):
+
+  | Constant | Value | Drafts when |
+  |---|---|---|
+  | `unstabilisedMateriality`, `unstabilisedHigh` | 0.05, 0.25 | value on phases not yet stabilised reaches 5% of the pro forma's total (HIGH at 25%) |
+  | `defaultStabilisedOccupancy`, `stabilisedOccupancyTolerance` | 0.95, 0.03 | a phase counts as stabilised when every home is built and leased within 3 points of the assumed occupancy (95% when the pro forma states none) |
+  | `absorptionTolerance` | 0.10 | homes leased trail the takeout's schedule by more than 10% of it |
+  | `expenseTolerance`, `expenseWindowMonths`, `minExpenseMonths` | 0.15, 12, 3 | the pro forma's per-home cost is 15% or more below the latest 12 months' (at least 3) |
+
 - **A lens may decorate core rules, never duplicate them.** `LENS_FEED_INS` (`packages/calculations/src/packs/energy/securitization.ts`) names the core rules a lens adds a sentence to when it is on; `withLensFeedIns` keeps their id, version and keys, so fingerprints do not change. Readers that run rules apply it with the pact's enabled lenses.
 

@@ -112,6 +112,25 @@ describe('pack lenses (T-218)', () => {
     expect(lensOfRule('energy-abs-hedge-cover')?.id).toBe('energy.abs');
   });
 
+  it('multifamily.build-to-rent: off is silent on an apartment pact; on, it asks for the register, commitments and agreements (T-241)', () => {
+    const btr = PACK_LENSES['multifamily.build-to-rent'];
+    expect(btr).toMatchObject({ companyType: 'MULTIFAMILY', available: true, defaultOn: false });
+    expect(btr?.appliesWhen).toMatch(/build-to-rent community/);
+    expect(lensesOffered('MULTIFAMILY').map((lens) => lens.id)).toEqual(['multifamily.build-to-rent']);
+    // A variant inside MULTIFAMILY, never another company type's.
+    expect(lensesOffered('MULTIFAMILY_SYNDICATION')).toEqual([]);
+    const pack = PACKS.MULTIFAMILY;
+    expect(applyLenses(pack, 'MULTIFAMILY', [])).toBe(pack);
+    const on = applyLenses(pack, 'MULTIFAMILY', ['multifamily.build-to-rent']);
+    expect(on.importTargets).toEqual([...pack.importTargets, 'MULTIFAMILY_BTR_HOMES', 'MULTIFAMILY_BTR_EXPENSES', 'MULTIFAMILY_FORWARD_COMMITMENTS', 'MULTIFAMILY_BTR_PRO_FORMA']);
+    expect(on.findingRules.slice(pack.findingRules.length)).toEqual(btr?.findingRules);
+    const missing = (p: typeof pack) => intakeChecklist(p, [], []).filter((item) => item.state === 'MISSING').map((item) => item.id);
+    for (const id of ['FORWARD_PURCHASE_AGREEMENT', 'BUILDER_AGREEMENT', 'MULTIFAMILY_BTR_HOMES', 'MULTIFAMILY_FORWARD_COMMITMENTS']) expect(missing(pack)).not.toContain(id);
+    expect(missing(on)).toEqual(expect.arrayContaining(['FORWARD_PURCHASE_AGREEMENT', 'BUILDER_AGREEMENT', 'MULTIFAMILY_BTR_HOMES', 'MULTIFAMILY_FORWARD_COMMITMENTS']));
+    expect(rinseGaps(pack, [], []).map((gap) => gap.input)).not.toContain('FORWARD_PURCHASE_AGREEMENT');
+    expect(lensOfRule('multifamily-btr-absorption')?.id).toBe('multifamily.build-to-rent');
+  });
+
   it('a lens never applies to another company type, nor while unavailable', () => {
     expect(applyLenses(PACKS.HOTELS, 'HOTELS', [TEST_LENS.id], REGISTRY)).toBe(PACKS.HOTELS);
     const unavailable = { ...REGISTRY, [TEST_LENS.id]: { ...TEST_LENS, available: false } };

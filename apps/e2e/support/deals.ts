@@ -22,6 +22,9 @@ export type Seller =
   | 'Energy generation & rights'
   | 'Startup equity SPV';
 
+/** Seller types with a lens to choose (T-218, ADR 0083): the wizard adds a Lenses step after the seller for them. */
+const WITH_LENSES: readonly Seller[] = ['Multifamily', 'Energy generation & rights'];
+
 /**
  * Start a fresh Pact through the real five-step wizard, so every spec owns
  * its deal. Returns the new deal's id.
@@ -42,6 +45,12 @@ export async function startPact(page: Page, seller: Seller, currency = 'USD'): P
   // A pack whose name starts another's ('Multifamily' / 'Multifamily syndication', T-106) must not match both.
   await page.getByRole('radio', { name: new RegExp(`^${seller.replace(/[&]/g, '\\$&')}(?! syndication)`, 'i') }).check();
   await page.getByRole('button', { name: 'Next' }).click();
+
+  if (WITH_LENSES.includes(seller)) {
+    // Keep the organization's lens defaults: every lens off unless the organization turned it on.
+    await page.getByRole('button', { name: 'Not sure — keep the defaults' }).click();
+    await page.getByRole('button', { name: 'Next' }).click();
+  }
 
   await page.getByRole('radio', { name: 'Not known yet' }).check();
   await page.getByRole('button', { name: 'Next' }).click();

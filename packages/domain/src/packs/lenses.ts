@@ -67,6 +67,25 @@ export const PACK_LENSES: LensRegistry = {
     importTargets: ['ENERGY_ABS_STRUCTURE', 'ENERGY_HEDGES'],
     documentCategories: ['ABS_TERM_SHEET', 'HEDGE_CONFIRMATION'],
   },
+  // T-241: a build-to-rent community (detached homes or townhomes on platted lots), a variant inside MULTIFAMILY.
+  'multifamily.build-to-rent': {
+    id: 'multifamily.build-to-rent',
+    version: 1,
+    companyType: 'MULTIFAMILY',
+    title: 'Build-to-rent community',
+    appliesWhen: 'The target is a build-to-rent community — detached homes or townhomes on platted lots, possibly phased, forward-sold, or still leasing up.',
+    introduction:
+      'Reads the community home by home instead of as one apartment asset: whether the value assumes stabilised occupancy on phases not yet built or leased, whether homes are leasing as fast as the delivery schedule and the forward buyer’s takeout assume, whether operating costs are underwritten per home (turns, scattered-site maintenance, HOA) rather than per apartment unit, and whether the takeout rests on one builder or on conditions not yet met.',
+    example: 'You are buying 120 townhomes in three phases, one still platted, with a forward buyer committed to take out phase two.',
+    evidenceAsked: 'A register of every home or lot (build status, lease status and rent, lease dates), per-home expense lines, the pro forma by phase, and the forward purchase or builder agreement terms.',
+    whenOn: 'Value placed at stabilised occupancy on unbuilt or unleased phases is flagged with its share of the total, absorption is compared with the takeout schedule phase by phase, per-home costs are tested against the history, and builder and takeout conditions are surfaced.',
+    defaultOn: false,
+    available: true,
+    findingRules: ['multifamily-btr-unstabilised-value', 'multifamily-btr-absorption', 'multifamily-btr-expense-realism', 'multifamily-btr-builder-concentration', 'multifamily-btr-forward-takeout'],
+    evidenceTypes: ['multifamily.btr_home', 'multifamily.btr_expense', 'multifamily.forward_commitment', 'multifamily.btr_proforma'],
+    importTargets: ['MULTIFAMILY_BTR_HOMES', 'MULTIFAMILY_BTR_EXPENSES', 'MULTIFAMILY_FORWARD_COMMITMENTS', 'MULTIFAMILY_BTR_PRO_FORMA'],
+    documentCategories: ['FORWARD_PURCHASE_AGREEMENT', 'BUILDER_AGREEMENT'],
+  },
 };
 
 const lensesOf = (registry: LensRegistry) => Object.values(registry);

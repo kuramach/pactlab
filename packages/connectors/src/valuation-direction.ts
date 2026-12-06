@@ -125,6 +125,11 @@ export const ENERGY_PRODUCTION_EVIDENCE_TYPE = 'energy.production';
 /** Energy securitization lens (T-217): the structure's stated terms and the hedge positions on the securitized volumes. */
 export const ENERGY_ABS_STRUCTURE_EVIDENCE_TYPE = 'energy.abs_structure';
 export const ENERGY_HEDGE_EVIDENCE_TYPE = 'energy.hedge';
+/** Multifamily build-to-rent lens (T-241): the per-home register, per-home expense lines, the forward commitments and the pro forma by phase. */
+export const MULTIFAMILY_BTR_HOME_EVIDENCE_TYPE = 'multifamily.btr_home';
+export const MULTIFAMILY_BTR_EXPENSE_EVIDENCE_TYPE = 'multifamily.btr_expense';
+export const MULTIFAMILY_FORWARD_COMMITMENT_EVIDENCE_TYPE = 'multifamily.forward_commitment';
+export const MULTIFAMILY_BTR_PRO_FORMA_EVIDENCE_TYPE = 'multifamily.btr_proforma';
 
 /**
  * Five years of history (T-184, T-184b, ADR 0057): an operating driver moving the adverse way every year (take
@@ -953,6 +958,40 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
       defaultDirection: 0,
       channel: 'INFORMATIONAL',
       rationale: 'No hedge confirmation in the room is named missing evidence, never an assumed hedge and never a price term until the confirmations say what is hedged.',
+    },
+  ],
+  // The build-to-rent lens (T-241): value and costs the pro forma assumes, tested home by home against the register,
+  // the expense history and the forward commitments. Drags land on the valuation's assumptions (stabilised value on
+  // unbuilt or unleased phases, absorption, per-home costs, a conditional takeout priced as certain); builder
+  // concentration and a conditional takeout the value does not rest on are surfaced; unstated conditions are a gap.
+  [MULTIFAMILY_BTR_PRO_FORMA_EVIDENCE_TYPE]: [
+    { signal: 'stabilised-value-unbuilt', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'expense-understated', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+  ],
+  [MULTIFAMILY_BTR_HOME_EVIDENCE_TYPE]: [{ signal: 'absorption-trailing', findingDomain: 'OPERATIONAL', defaultDirection: -1, channel: 'ASSUMPTION' }],
+  [MULTIFAMILY_BTR_EXPENSE_EVIDENCE_TYPE]: [{ signal: 'expense-understated', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' }],
+  [MULTIFAMILY_FORWARD_COMMITMENT_EVIDENCE_TYPE]: [
+    { signal: 'conditional-takeout-as-certain', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    {
+      signal: 'conditional-takeout',
+      findingDomain: 'COMMERCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A takeout conditional on milestones not yet met, where the value does not rest on it: a timing and certainty point, not a price term.',
+    },
+    {
+      signal: 'single-builder',
+      findingDomain: 'COMMERCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'One builder across every phase is surfaced against the completion guarantees as written; the pack never values the builder’s credit beyond what the documents state.',
+    },
+    {
+      signal: 'conditions-unevidenced',
+      findingDomain: 'LEGAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'The conditions to the takeout are named missing evidence, never assumed satisfied and never a price term until the agreement states them.',
     },
   ],
   [DOCUMENT_FINDING_EVIDENCE_TYPE]: [
