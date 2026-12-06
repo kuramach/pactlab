@@ -1,3 +1,6 @@
+import { withPages } from '../../lib/i18n/localize';
+import { modulePages } from './modules';
+import { segments } from './segments';
 import type { Catalog } from '../../lib/i18n/catalog';
 
 /** Japanese site copy (machine translation, T-171; native review: docs/runbooks/site-translations.md). */
@@ -173,16 +176,16 @@ export const content: Catalog['content'] = {
     { label: 'リソース' },
   ],
   resources: [
-    { label: 'サンプル・ディール', detail: '合成データのディールを開き、エビデンスから条件までたどります（英語）。' },
+    { label: 'サンプル・ディール', detail: '合成データのディールを開き、エビデンスから条件までたどります。' },
     { label: 'ケーススタディ', detail: '公開記録から読み解く実際のディール。すべての事実に出典付き。' },
     { label: 'ガイド', detail: 'ディールチームと創業者が実際に抱く疑問のチェックリスト。' },
     { label: 'よくある質問', detail: '買い手、創業者、アドバイザー向けの回答。' },
     { label: '比較', detail: 'バリュエーション・ソフトウェア、そして Excel と Copilot との比較。' },
     { label: 'コネクタ', detail: '売り手自身のシステムから直接取り込むエビデンス。' },
-    { label: 'API', detail: '自社のツールや AI アシスタントからディールを扱う（英語）。' },
+    { label: 'API', detail: '自社のツールや AI アシスタントからディールを扱う。' },
     { label: 'Pactlab Rinse', detail: 'アップロード前にディール書類を整える無料のデスクトップアプリ。' },
   ],
-  modules: {
+  modules: withPages(modulePages, {
     revenue: { name: '売上と SaaS 指標', summary: '請求記録から経常収益を再構築し、経営陣の報告と照合します。' },
     technology: { name: '技術とコード', summary: 'コミット履歴、オーナーシップ、ライセンスのリスクを、インタビューではなくリポジトリから読み取ります。' },
     delivery: { name: 'デリバリーの健全性', summary: 'ロードマップが実現されているかを示す、スプリントと課題の履歴。' },
@@ -192,7 +195,8 @@ export const content: Catalog['content'] = {
     close: { name: '双方向のクロージング', summary: '双方が一か所で提案、対案、合意した条件を、自社の DocuSign で署名し、資金の着金を確認します。' },
     reports: { name: 'レポート', summary: 'すべてのディールを横断する経営層向けビューと、転送できる PDF にまとめた一つのディールの完全な記録。' },
     assistant: { name: 'AI アシスタントの中の Pactlab', summary: 'Claude などの MCP 対応アシスタントにディールについて質問すると、Pactlab から、エビデンスへの引用付きで回答が返ります。' },
-  },
+  }),
+  segments,
   pactCards: {
     technology: { name: 'テクノロジー買収', line: 'ソフトウェア企業を最初から最後まで精査：コード、契約、財務、バリュエーション。' },
     fintech: { name: 'フィンテック', line: '決済額、ライセンス、損失率を、署名前にエビデンスと照合。' },

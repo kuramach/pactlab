@@ -2,6 +2,7 @@
 
 import { BadgeCheck } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
+import { fill } from '../lib/i18n/localize';
 import type { MarketPricing } from '../lib/pricing-page';
 
 export interface PlanCard {
@@ -33,6 +34,7 @@ export function PricingPlans({
   dealCostTitle,
   columns,
   capNote,
+  everyDeal = 'every deal · {commitment}',
 }: {
   markets: readonly MarketPricing[];
   plans: readonly PlanCard[];
@@ -40,6 +42,8 @@ export function PricingPlans({
   dealCostTitle: string;
   columns: { size: string; fixed: string; share: string; total: string; team: string };
   capNote: string;
+  /** Team's line under its price: `every deal · {commitment}`. */
+  everyDeal?: string;
 }) {
   const [market, setMarket] = useState(markets[0]?.market ?? 'US');
   useEffect(() => {
@@ -59,7 +63,7 @@ export function PricingPlans({
   // of their discount (T-215b), all from the market's book.
   const figures = (plan: PlanCard): { price: string; note: string } => {
     if (plan.id === 'pact') return { price: chosen.fixed, note: plan.note };
-    if (plan.id === 'team') return { price: chosen.team.discount, note: `every deal · ${chosen.team.commitment}` };
+    if (plan.id === 'team') return { price: chosen.team.discount, note: fill(everyDeal, { commitment: chosen.team.commitment }) };
     if (plan.id === 'firm') return { price: chosen.firmFrom, note: plan.note };
     return { price: plan.price, note: plan.note };
   };

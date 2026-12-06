@@ -3,12 +3,13 @@
 import { ChevronDown, Globe } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { HTML_LANG, LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, LOCALE_NAMES, localeHref, splitLocale, type Locale } from '../lib/i18n/locales';
+import { HTML_LANG, LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, LOCALE_NAMES, localeHref, nearestLocalizedPath, splitLocale, type Locale } from '../lib/i18n/locales';
 
 /**
  * The language menu (T-171). Choosing a language stores it in a cookie, which
  * always wins over country detection at the edge, then opens the same page
- * in that language (its home page when the page is English only). Only
+ * in that language: on an English-only page, that language's nearest page (its section root, else its home), never
+ * a 404 (T-214l). Only
  * published languages are offered; with English alone it renders nothing.
  */
 export function LanguageSwitcher({ locale, languages, label }: { locale: Locale; languages: readonly Locale[]; label: string }) {
@@ -34,9 +35,8 @@ export function LanguageSwitcher({ locale, languages, label }: { locale: Locale;
     document.cookie = `${LOCALE_COOKIE}=${next}; Path=/; Max-Age=${LOCALE_COOKIE_MAX_AGE}; SameSite=Lax${secure}`;
   };
   const target = (next: Locale) => {
-    const same = localeHref(next, path);
-    // An English-only page has no translation: the chosen language's home page instead.
-    const href = next !== 'en' && same === path ? localeHref(next, '/') : same;
+    // An English-only page has no translation: the chosen language's nearest page instead.
+    const href = next === 'en' ? path : localeHref(next, nearestLocalizedPath(path));
     // The static export serves directories (trailingSlash): link the canonical form.
     return href.endsWith('/') ? href : `${href}/`;
   };

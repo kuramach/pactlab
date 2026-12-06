@@ -1,3 +1,6 @@
+import { withPages } from '../../lib/i18n/localize';
+import { modulePages } from './modules';
+import { segments } from './segments';
 import type { Catalog } from '../../lib/i18n/catalog';
 
 /** German site copy (machine translation, T-171; native review: docs/runbooks/site-translations.md). */
@@ -174,16 +177,16 @@ export const content: Catalog['content'] = {
     { label: 'Ressourcen' },
   ],
   resources: [
-    { label: 'Beispiel-Deals', detail: 'Einen synthetischen Deal öffnen und ihn von der Evidenz bis zu den Konditionen verfolgen (Englisch).' },
+    { label: 'Beispiel-Deals', detail: 'Einen synthetischen Deal öffnen und ihn von der Evidenz bis zu den Konditionen verfolgen.' },
     { label: 'Fallstudien', detail: 'Echte Deals aus öffentlichen Quellen, jede Tatsache belegt.' },
     { label: 'Leitfäden', detail: 'Checklisten für die Fragen, die Deal-Teams und Gründer stellen.' },
     { label: 'Fragen und Antworten', detail: 'Antworten für Käufer, Gründer und Berater.' },
     { label: 'Vergleiche', detail: 'Pactlab neben Bewertungssoftware sowie neben Excel und Copilot.' },
     { label: 'Konnektoren', detail: 'Evidenz direkt aus den eigenen Systemen des Verkäufers.' },
-    { label: 'API', detail: 'Ihre Deals in Ihren eigenen Werkzeugen und Ihrem KI-Assistenten (Englisch).' },
+    { label: 'API', detail: 'Ihre Deals in Ihren eigenen Werkzeugen und Ihrem KI-Assistenten.' },
     { label: 'Pactlab Rinse', detail: 'Eine kostenlose Desktop-App, die Deal-Unterlagen vor dem Hochladen bereinigt.' },
   ],
-  modules: {
+  modules: withPages(modulePages, {
     revenue: { name: 'Umsatz und SaaS-Kennzahlen', summary: 'Wiederkehrender Umsatz, aus Abrechnungsdaten neu aufgebaut und mit den Angaben des Managements abgestimmt.' },
     technology: { name: 'Technologie und Code', summary: 'Commit-Historie, Verantwortlichkeiten und Lizenzrisiken, aus dem Repository gelesen statt aus dem Interview.' },
     delivery: { name: 'Lieferfähigkeit', summary: 'Sprint- und Ticket-Historie, die zeigt, ob die Roadmap geliefert wird.' },
@@ -195,7 +198,7 @@ export const content: Catalog['content'] = {
     },
     close: {
       name: 'Zweiseitiges Closing',
-      summary: 'Konditionen, von beiden Seiten an einem Ort vorgeschlagen, gekontert und vereinbart, unterzeichnet über Ihr eigenes DocuSign, mit bestätigtem Zahlungseingang.',
+      summary: 'Konditionen, von beiden Seiten an einem Ort vorgeschlagen, gekontert und vereinbart, über Ihr DocuSign unterzeichnet, Zahlungseingang bestätigt.',
     },
     reports: {
       name: 'Berichte',
@@ -205,7 +208,8 @@ export const content: Catalog['content'] = {
       name: 'Pactlab in Ihrem KI-Assistenten',
       summary: 'Fragen Sie Claude oder einen anderen MCP-fähigen Assistenten nach Ihren Deals – mit Antworten aus Pactlab, belegt mit der Evidenz.',
     },
-  },
+  }),
+  segments,
   pactCards: {
     technology: { name: 'Technologieübernahme', line: 'Ein Softwareunternehmen von Anfang bis Ende prüfen: Code, Verträge, Finanzen und Bewertung.' },
     fintech: { name: 'Fintech', line: 'Zahlungsvolumen, Lizenzen und Verlustquoten an der Evidenz prüfen, bevor Sie unterschreiben.' },

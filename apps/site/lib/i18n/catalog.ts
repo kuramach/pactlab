@@ -1,5 +1,6 @@
 import { ALL_FAQS, ALL_GUIDES, COMPARISONS, live, type Comparison, type FaqPage, type Guide } from '../answers';
 import { CASE_STUDIES, type CaseStudy } from '../cases';
+import { SEGMENT_PAGES, segmentMagnet, type SegmentPage } from '../segments';
 import * as content from '../content';
 import type { Industry } from '../content';
 import { INDUSTRY_STORIES, PUBLISHED_INDUSTRIES, type IndustryStory } from '../industry-stories';
@@ -38,6 +39,8 @@ export interface Site {
   readonly guides: readonly Guide[];
   readonly comparisons: readonly Comparison[];
   readonly cases: readonly CaseStudy[];
+  /** The audience pages (T-214l), in navigation order. */
+  readonly segments: readonly (SegmentPage & { readonly guideTitle: string })[];
 }
 
 const records = <V>(source: Readonly<Record<string, V>>, overlay: Readonly<Record<string, Localized<V>>>, name: string) =>
@@ -56,6 +59,7 @@ function build(locale: Locale): Site {
       guides: live(ALL_GUIDES),
       comparisons: COMPARISONS,
       cases: CASE_STUDIES,
+      segments: SEGMENT_PAGES.map((page) => ({ ...page, guideTitle: segmentMagnet(page).title })),
     };
   }
   const catalog = CATALOGS[locale];
@@ -73,10 +77,16 @@ function build(locale: Locale): Site {
     modules: content.MODULES.map((module) => ({ ...module, ...words.modules[module.slug] })),
     industries: PUBLISHED_INDUSTRIES.map((industry) => ({ ...industry, ...industries[industry.slug] })),
     stories: records(INDUSTRY_STORIES, catalog.stories, `${locale}.stories`),
+    segments: SEGMENT_PAGES.map((page) => ({ ...page, guideTitle: segmentMagnet(page).title, ...words.segments[page.slug] })),
     faqs: live(ALL_FAQS.map((page) => faqs[page.slug] ?? page)),
     guides: live(ALL_GUIDES.map((guide) => guides[guide.slug] ?? guide)),
     comparisons: COMPARISONS.map((comparison) => comparisons[comparison.slug] ?? comparison),
-    cases: CASE_STUDIES.map((study) => ({ ...study, ...cases[study.slug] })),
+    cases: CASE_STUDIES.map((study) => {
+      const view = cases[study.slug];
+      if (!view) return study;
+      const { standing, ...rest } = view;
+      return { ...study, ...rest, status: standing };
+    }),
   };
 }
 

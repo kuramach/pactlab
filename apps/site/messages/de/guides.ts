@@ -47,7 +47,7 @@ export const guides: Catalog['guides'] = {
         body: 'Pactlab importiert den Abrechnungsexport, baut das Umsatzhauptbuch neu auf, liest Repository und Dokumente und entwirft Feststellungen mit Belegen. Eine namentlich benannte prüfende Person akzeptiert oder verwirft jede; akzeptierte Feststellungen fließen in versionierte Bewertungsszenarien und die Kaufpreisbrücke.',
       },
     ],
-    related: [{ label: 'Due Diligence für Software und SaaS' }, { label: 'Umsatz und SaaS-Kennzahlen (Englisch)' }, { label: 'Sextant: Bewertung und Deal-Konditionen (Englisch)' }],
+    related: [{ label: 'Due Diligence für Software und SaaS' }, { label: 'Umsatz und SaaS-Kennzahlen' }, { label: 'Sextant: Bewertung und Deal-Konditionen' }],
   },
   'technical-due-diligence-with-ai': {
     title: 'Wie führt man die technische Due Diligence bei einer Softwareübernahme mit KI durch?',
@@ -82,7 +82,7 @@ export const guides: Catalog['guides'] = {
         body: 'Pactlab verbindet sich mit GitHub und Jira, liest Metadaten und Historie und zeigt Verantwortlichkeiten, Lieferfähigkeit und Schlüsselpersonenrisiko auf Teamebene. Feststellungen tragen ihre Belege in die Prüfung und, einmal akzeptiert und bepreist, in die Bewertung.',
       },
     ],
-    related: [{ label: 'Technologie und Code (Englisch)' }, { label: 'Lieferfähigkeit (Englisch)' }, { label: 'Due Diligence für Software und SaaS' }],
+    related: [{ label: 'Technologie und Code' }, { label: 'Lieferfähigkeit' }, { label: 'Due Diligence für Software und SaaS' }],
   },
   'prepare-for-vc-due-diligence': {
     title: 'Wie sollten sich Gründer auf die VC-Due-Diligence vorbereiten?',

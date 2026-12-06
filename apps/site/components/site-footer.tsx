@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { siteConfig } from '../lib/config';
 import { site } from '../lib/i18n/catalog';
-import { localeHref, type Locale } from '../lib/i18n/locales';
+import { fill } from '../lib/i18n/localize';
+import { isEnglishOnlyPath, localeHref, type Locale } from '../lib/i18n/locales';
 import { LEGAL_ENTITY } from '../lib/legal';
-import { SEGMENT_PAGES } from '../lib/segments';
 import { TRAINING_LISTED } from '../lib/training';
 import { demoHref } from './cta';
 import { Lockup } from './lockup';
@@ -25,16 +25,18 @@ const PRODUCT_RESOURCES = ['/connectors', '/api', '/rinse'];
  */
 export function SiteFooter({ locale = 'en' }: { locale?: Locale }) {
   const { demoAvailable } = siteConfig();
-  const { content, ui, modules, industries } = site(locale);
+  const { content, ui, modules, industries, segments } = site(locale);
   const words = ui.footer;
   const href = (path: string) => localeHref(locale, path);
-  const resource = (path: string): FooterLink[] => content.resources.filter((page) => page.href === path).map((page) => ({ href: href(page.href), label: page.label }));
+  // A page kept in English (the API reference) carries the "English" marker from a translation (T-214l).
+  const marked = (path: string, label: string) => (locale !== 'en' && isEnglishOnlyPath(path) ? fill(ui.shell.englishOnlyLink, { label }) : label);
+  const resource = (path: string): FooterLink[] => content.resources.filter((page) => page.href === path).map((page) => ({ href: href(page.href), label: marked(page.href, page.label) }));
   const groups: readonly { title: string; links: readonly FooterLink[]; wide?: boolean }[] = [
     {
       title: words.product,
       links: [
         { href: href('/product'), label: words.overview },
-        ...modules.map((m) => ({ href: `/product/${m.slug}`, label: m.name })),
+        ...modules.map((m) => ({ href: href(`/product/${m.slug}`), label: m.name })),
         ...PRODUCT_RESOURCES.flatMap(resource),
       ],
     },
@@ -52,8 +54,8 @@ export function SiteFooter({ locale = 'en' }: { locale?: Locale }) {
       title: words.resources,
       links: [
         ...resource('/try'),
-        // The audience pages (T-088), published with the navigation (item 22); English only.
-        ...SEGMENT_PAGES.map((page) => ({ href: `/for/${page.slug}`, label: page.eyebrow })),
+        // The audience pages (T-088), published with the navigation (item 22); in every language since T-214l.
+        ...segments.map((page) => ({ href: href(`/for/${page.slug}`), label: page.eyebrow })),
         ...resource('/case-studies'),
         ...resource('/guides'),
         ...resource('/faq'),
@@ -61,14 +63,14 @@ export function SiteFooter({ locale = 'en' }: { locale?: Locale }) {
         { href: href('/compare/datasite'), label: words.compareDatasite },
         { href: href('/compare/excel-and-copilot'), label: words.compareExcel },
         // The Academy, once it is listed (T-185).
-        ...(TRAINING_LISTED ? [{ href: '/training', label: words.academy }] : []),
+        ...(TRAINING_LISTED ? [{ href: href('/training'), label: words.academy }] : []),
       ],
     },
     {
       title: words.legal,
       links: [
-        { href: '/privacy', label: words.privacy },
-        { href: '/terms', label: words.terms },
+        { href: href('/privacy'), label: words.privacy },
+        { href: href('/terms'), label: words.terms },
         { href: href('/security'), label: words.security },
       ],
     },

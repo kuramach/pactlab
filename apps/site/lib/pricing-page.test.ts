@@ -39,8 +39,8 @@ describe('the Pricing page’s market switch and worked table (T-214 item 14)', 
   });
 
   it('builds the page from the plans and questions, with the FAQ structured data and no typed figure', () => {
-    const page = readFileSync(new URL('../app/(en)/pricing/page.tsx', import.meta.url), 'utf8');
-    expect(page).toContain('MARKET_PRICING');
-    expect(page).toContain('faqPageJsonLd(PRICING.questions)');
+    const page = readFileSync(new URL('../views/pricing.tsx', import.meta.url), 'utf8');
+    expect(page).toContain('marketPricings(words.market)');
+    expect(page).toContain('faqPageJsonLd(copy.questions)');
   });
 });

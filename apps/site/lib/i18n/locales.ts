@@ -58,28 +58,81 @@ export const COUNTRY_COOKIE = 'pactlab_country';
 export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 /**
- * Pages that exist in every language. Everything else (the product module pages,
- * pricing, try, case-study bodies, legal) is English only, and
- * links to it from a translated page go to the English page.
+ * Pages that exist in every language (T-214l: pricing, the module pages, the sample deals, the audience pages
+ * and the case studies joined them). Everything else is on ENGLISH_ONLY.
  */
-const LOCALIZED = [/^\/$/, /^\/product$/, /^\/rinse$/, /^\/connectors$/, /^\/guides(\/[^/]+)?$/, /^\/faq(\/[^/]+)?$/, /^\/compare\/[^/]+$/, /^\/about(\/story)?$/, /^\/case-studies$/, /^\/industries(\/[^/]+)?$/, /^\/resellers$/, /^\/demo$/, /^\/security$/];
+const LOCALIZED = [
+  /^\/$/,
+  /^\/product(\/[^/]+)?$/,
+  /^\/pricing$/,
+  /^\/try(\/[^/]+)?$/,
+  /^\/for\/[^/]+$/,
+  /^\/rinse$/,
+  /^\/connectors$/,
+  /^\/guides(\/[^/]+)?$/,
+  /^\/faq(\/[^/]+)?$/,
+  /^\/compare\/[^/]+$/,
+  /^\/about(\/story)?$/,
+  /^\/case-studies(\/[^/]+)?$/,
+  /^\/industries(\/[^/]+)?$/,
+  /^\/resellers$/,
+  /^\/demo$/,
+  /^\/security$/,
+];
+
+/**
+ * Pages that stay in English on purpose (T-214l): the API reference, the legal pages (a translated contract
+ * needs counsel, not a model) and the Academy. A link to one from a translated page carries the "English"
+ * marker, and the page says, in the reader's language, that it is in English only. The link test
+ * (`i18n/links.test.ts`) fails on any other English page linked from a translation.
+ */
+export const ENGLISH_ONLY: readonly string[] = ['/api', '/privacy', '/terms', '/training'];
 
 /** Strip a trailing slash (except the root) so `/faq/` and `/faq` compare equal. */
 const normalize = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path);
 
 export const isLocalizedPath = (path: string): boolean => LOCALIZED.some((pattern) => pattern.test(normalize(path)));
 
+/** A page that stays in English on purpose: its links from a translation are marked "English". */
+export const isEnglishOnlyPath = (path: string): boolean => ENGLISH_ONLY.includes(normalize(path.split(/[?#]/)[0] ?? path));
+
+/** The nearest page that exists in every language: the path itself, else its section root, else home (T-214l). */
+export function nearestLocalizedPath(path: string): string {
+  let candidate = normalize(path);
+  while (candidate !== '/' && !isLocalizedPath(candidate)) candidate = candidate.slice(0, candidate.lastIndexOf('/')) || '/';
+  return candidate;
+}
+
 /**
  * The entry and section-root paths country detection may redirect from
  * (T-171 Build 4). Deeper pages are never redirected: someone following a
  * link to a specific page lands on that page.
  */
-export const ENTRY_PATHS: readonly string[] = ['/', '/product', '/guides', '/faq', '/industries', '/about', '/case-studies', '/resellers'];
+export const ENTRY_PATHS: readonly string[] = ['/', '/product', '/pricing', '/try', '/guides', '/faq', '/industries', '/about', '/case-studies', '/resellers'];
 
-/** The same page in another language: prefixed for a translation, unchanged for English or an English-only page. */
+/** The query parameter an English-only page reads to say, in the reader's language, that it is in English only (T-214l). */
+export const FROM_PARAM = 'from';
+
+/**
+ * The same page in another language: prefixed for a translation, unchanged for English. A link from a translation
+ * to an English-only page carries `?from=<locale>`, so that page can greet the reader in their language.
+ */
 export function localeHref(locale: Locale, path: string): string {
-  if (locale === 'en' || !path.startsWith('/') || !isLocalizedPath(path.split('#')[0] ?? path)) return path;
+  if (locale === 'en' || !path.startsWith('/')) return path;
+  const [page = path, hash] = path.split('#');
+  if (isEnglishOnlyPath(page) && !page.includes('?')) return `${page}?${FROM_PARAM}=${locale}${hash === undefined ? '' : `#${hash}`}`;
+  if (!isLocalizedPath(page.split('?')[0] ?? page)) return path;
   return path === '/' ? `/${locale}` : `/${locale}${path}`;
+}
+
+/**
+ * The language an English-only page greets its reader in (T-214l): the page they came from (`?from=de`), else the
+ * language they chose in the menu (the cookie), else none: a reader of English sees no note.
+ */
+export function englishOnlyReader(search: string, cookie: string): TranslatedLocale | null {
+  const from = new URLSearchParams(search).get(FROM_PARAM);
+  const chosen = cookie.match(new RegExp(`(?:^|; )${LOCALE_COOKIE}=([^;]+)`))?.[1];
+  return [from, chosen].find((value): value is TranslatedLocale => typeof value === 'string' && isTranslatedLocale(value)) ?? null;
 }
 
 /** The locale and unprefixed path of a site path: `/de/faq` → `de`, `/faq`. */

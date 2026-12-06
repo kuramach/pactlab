@@ -1,5 +1,5 @@
 import { site } from './i18n/catalog';
-import { localeHref, type Locale } from './i18n/locales';
+import { isEnglishOnlyPath, localeHref, type Locale } from './i18n/locales';
 import { absolute } from './seo';
 
 /**
@@ -8,5 +8,5 @@ import { absolute } from './seo';
  */
 export const securityFactsText = (locale: Locale = 'en') =>
   site(locale)
-    .content.security.facts.map((fact) => `${fact.label}: ${fact.value}${'link' in fact ? ` ${fact.link.label}: ${absolute(localeHref(locale, fact.link.href))}` : ''}`)
+    .content.security.facts.map((fact) => `${fact.label}: ${fact.value}${'link' in fact ? ` ${fact.link.label}: ${absolute(isEnglishOnlyPath(fact.link.href) ? fact.link.href : localeHref(locale, fact.link.href))}` : ''}`)
     .join('\n');
