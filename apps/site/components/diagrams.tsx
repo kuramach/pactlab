@@ -1,3 +1,6 @@
+import type { PublicAiRouting } from '@pactlab/contracts';
+import { layoutRoutingGraph } from '@pactlab/ui/routing-graph';
+import { AI_ROUTING, JOB_FLOWS, ROUTING_INPUTS, ROUTING_OUTPUTS, routedJobs } from '../lib/ai-routing';
 import { site } from '../lib/i18n/catalog';
 import type { Locale } from '../lib/i18n/locales';
 
@@ -174,6 +177,61 @@ export function TrustLadderDiagram({ locale }: { locale: Locale }) {
           </span>
         ))}
       </figcaption>
+    </figure>
+  );
+}
+
+/**
+ * How AI work is routed (T-214k): what comes in, the kinds of work the routing registry has, and what each hands on,
+ * drawn from the shared graph layout (`@pactlab/ui/routing-graph`). On a phone, and for a screen reader, the same flow is a
+ * list: each kind of work, what it reads, what it hands on and whether a fallback stands behind it.
+ */
+export function RoutingDiagram({ locale, routing = AI_ROUTING }: { locale: Locale; routing?: PublicAiRouting }) {
+  const words = site(locale).ui.aiPage;
+  const jobs = routedJobs(routing);
+  const layout = layoutRoutingGraph({ inputs: ROUTING_INPUTS, jobs, outputs: ROUTING_OUTPUTS, flows: JOB_FLOWS });
+  const fallback = new Set(routing.jobs.filter((job) => job.fallback).map((job) => job.id));
+  const side = (box: { x: number; y: number; w: number; h: number }, label: string, key: string) => (
+    <g key={key}>
+      <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={14} fill={MIST} stroke={INK} strokeWidth={1.2} />
+      <Label x={box.x + box.w / 2} y={box.y + box.h / 2} text={label} width={22} size={14} weight={700} fill={NAVY} />
+    </g>
+  );
+  return (
+    <figure className="flex flex-col gap-4">
+      <svg viewBox={`-4 -4 ${layout.width + 8} ${layout.height + 8}`} className="hidden h-auto w-full md:block" aria-hidden="true" focusable="false">
+        {layout.edges.map((edge) => (
+          <path key={edge.id} d={edge.path} fill="none" stroke={INDIGO} strokeWidth={1.6} strokeOpacity={0.55} />
+        ))}
+        {layout.inputs.map((box) => side(box, words.inputs[box.id], box.id))}
+        {layout.outputs.map((box) => side(box, words.outputs[box.id], box.id))}
+        {layout.jobs.map((box) => (
+          <g key={box.id}>
+            <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={14} fill={CARD} stroke={INK} strokeWidth={1.5} />
+            <Label x={box.x + box.w / 2} y={box.y + 20} text={words.jobs[box.id].title} width={34} size={15} weight={800} fill={FOREGROUND} />
+            <Label x={box.x + box.w / 2} y={box.y + 56} text={words.jobs[box.id].body} width={40} size={11.5} weight={500} fill="var(--color-slate-text)" />
+            {fallback.has(box.id) ? (
+              <text x={box.x + box.w / 2} y={box.y + box.h - 10} textAnchor="middle" fontSize={11} fontWeight={700} fill={INK}>
+                {`↳ ${words.fallback}`}
+              </text>
+            ) : null}
+          </g>
+        ))}
+      </svg>
+      {/* The text alternative, shown as the diagram itself on a phone. */}
+      <ul className="flex flex-col gap-3 md:sr-only" aria-label={words.diagramTitle}>
+        {jobs.map((id) => (
+          <li key={id} className="rounded-2xl border border-indigo-ink/40 bg-card p-4">
+            <span className="block font-extrabold">{words.jobs[id].title}</span>
+            <span className="block text-sm text-slate-text">{words.jobs[id].body}</span>
+            <span className="mt-1 block text-sm">
+              {JOB_FLOWS[id].from.map((input) => words.inputs[input]).join(', ')} → {words.outputs[JOB_FLOWS[id].to]}
+            </span>
+            {fallback.has(id) ? <span className="mt-1 block text-sm font-bold text-indigo-ink">{`↳ ${words.fallback}`}</span> : null}
+          </li>
+        ))}
+      </ul>
+      <figcaption className="text-sm text-slate-text">{words.diagramCaption}</figcaption>
     </figure>
   );
 }

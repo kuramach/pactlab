@@ -19,6 +19,8 @@ Run on the 1st of each month by the GitHub Actions workflow `scorecard-refresh` 
    - `docs/model-scorecard.md`: update every table, the routing reads, the closing verdict table, the date and the sources. Mark new or dropped models, and say what changed since last month in a short **Changes this month** section at the top.
    - `packages/ai/src/scorecard.ts`: set `SCORECARD_AS_OF` and each job's picks (`name`, `score`, `costPerTask`, `role`, `note`), mirroring the doc. Names exactly as the boards give them; **no model IDs**.
    - `packages/ai/src/jobs.ts`: change a default chain **only** when the verdict for that job changed, with a one-line reason citing the board and figure. A model with no reachable route (no key, not on Bedrock) can still be a pick; chains fall through to Claude lanes.
+   - `packages/ai/src/public-routing.ts`: keep `PUBLIC_BOARDS` (the boards the public page names, never their scores) in step with the doc's **Sources**; a new job type needs its place in `PUBLIC_JOB_OF`.
+   - Run `pnpm --filter @pactlab/site ai-routing` and commit `apps/site/lib/ai-routing.json`: the public "How Pactlab routes AI" page (`/product/ai`) shows the doc's date as the latest review, and a site test fails until the file matches the doc and the registry.
 5. **Checks:** `pnpm lint && pnpm typecheck && pnpm test` (the scorecard tests guard the structure). Fix anything you broke.
 6. **Open a PR** titled `Model scorecard: <Month YYYY>`. Its body says:
    - what moved, per job (old → new, with the figure and source);

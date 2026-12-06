@@ -461,6 +461,9 @@ importers:
       '@axe-core/playwright':
         specifier: 4.14.1
         version: 4.14.1(playwright-core@1.64.1)
+      '@pactlab/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@pactlab/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -686,6 +689,9 @@ importers:
       '@aws-sdk/client-transcribe-streaming':
         specifier: 3.1149.0
         version: 3.1149.0
+      '@pactlab/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@pactlab/domain':
         specifier: workspace:*
         version: link:../domain

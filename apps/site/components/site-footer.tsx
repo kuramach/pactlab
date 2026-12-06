@@ -36,6 +36,7 @@ export function SiteFooter({ locale = 'en' }: { locale?: Locale }) {
       title: words.product,
       links: [
         { href: href('/product'), label: words.overview },
+        { href: href('/product/ai'), label: words.aiRouting },
         ...modules.map((m) => ({ href: href(`/product/${m.slug}`), label: m.name })),
         ...PRODUCT_RESOURCES.flatMap(resource),
       ],
