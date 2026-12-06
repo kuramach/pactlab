@@ -33,6 +33,13 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Require the power role
+        env:
+          ROLE_ARN: ${{ vars.AWS_POWER_ROLE_ARN }}
+          ENV_NAME: ${{ matrix.environment }}
+        run: |
+          # An empty role made configure-aws-credentials fail after 12 retries with "Could not load credentials" (T-216).
+          [ -n "$ROLE_ARN" ] || { echo "::error::AWS_POWER_ROLE_ARN is not set in the GitHub Environment ${ENV_NAME}-power: idle hibernation is not running for ${ENV_NAME}. Set it from the PowerRoleArn output of scripts/deploy-access.sh (docs/runbooks/hibernate.md, step 5)."; exit 1; }
       - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.AWS_POWER_ROLE_ARN }}
@@ -43,10 +50,12 @@ jobs:
           ENV_NAME: ${{ matrix.environment }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          [ -s "$GITHUB_STEP_SUMMARY" ] || printf '| Environment | Power state | Since |\n|---|---|---|\n' >> "$GITHUB_STEP_SUMMARY"
           SETTINGS=$(pnpm --silent --filter @pactlab/cdk exec tsx bin/hibernation.ts config "$ENV_NAME")
           # Paused after idleMinutes; hibernated once paused for the rest of idleHours.
           WAIT=$(node -e 'const s = JSON.parse(process.argv[1]); console.log(s.idleHours * 60 - s.idleMinutes)' "$SETTINGS")
           read -r POWER CHANGED <<<"$(aws ssm get-parameter --name "/pactlab/${ENV_NAME}/power" --query '[Parameter.Value, Parameter.LastModifiedDate]' --output text 2>/dev/null || echo 'none 0')"
+          echo "| ${ENV_NAME} | ${POWER} | ${CHANGED} |" >> "$GITHUB_STEP_SUMMARY"
           [ "$POWER" = paused ] || { echo "${ENV_NAME}: ${POWER}; nothing to do"; exit 0; }
           MINUTES=$(node -e 'console.log(Math.floor((Date.now() - new Date(process.argv[1]).getTime()) / 60000))' "$CHANGED")
           [ "$MINUTES" -ge "$WAIT" ] || { echo "${ENV_NAME}: paused for ${MINUTES} of ${WAIT} minutes"; exit 0; }
