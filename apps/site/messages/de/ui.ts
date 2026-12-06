@@ -111,6 +111,13 @@ export const ui: Catalog['ui'] = {
     modulesTitle: 'Neun Module, ein Entscheidungskreislauf',
     modulesBody: 'Jedes beantwortet eine Frage, die ein Deal-Team vor der Unterzeichnung klären muss, und gibt die Antwort mit der Evidenz weiter.',
     readMore: 'Mehr lesen →',
+    lensesTitle: 'Wählen Sie die Prüfung, die zum Deal passt',
+    lensesBody: 'Eine Linse ist ein Satz von Prüfungen für eine Deal-Form: eine Abspaltung, ein Verbriefungsausstieg, ein Ziel, das selbst der Betreiber ist.',
+    lenses: [
+      { title: 'Bei der Pakt-Erstellung wählen, mit einem Beispiel neben jeder Linse' },
+      { title: 'Ihre Organisation legt Standardwerte je Unternehmenstyp fest' },
+      { title: 'Eine ausgeschaltete Linse fordert nichts an und meldet nichts' },
+    ],
   },
   seeItConnected: {
     title: 'Verbunden erleben',
@@ -360,6 +367,8 @@ export const ui: Catalog['ui'] = {
     connectorsLine: 'Sie verkaufen eine Immobilie? Verbinden Sie ihr Property-Management-System, und Mietliste und Mieterkonten sprechen für sich.',
     connectorsLink: 'So funktionieren Konnektoren →',
     buyersAsk: 'Fragen, die Käufer stellen',
+    lensesTitle: 'Linsen für diesen Deal',
+    lensesBody: 'Wählen Sie bei der Erstellung des Pakts die passenden aus.',
     others: 'Weitere Branchen',
     sameCore: 'Jedes Paket läuft auf demselben Kern.',
     seeModules: 'Die Produktmodule ansehen →',

@@ -368,6 +368,11 @@ export const COMPARISONS: readonly Comparison[] = [
         pactlab: 'Findings, the claims register, valuation scenarios and proposed deal terms, each traceable to evidence.',
       },
       {
+        topic: 'Selectable checks',
+        them: 'Not described on its product page.',
+        pactlab: 'Lenses: choose the checks that fit the deal’s shape when you create the pact; a lens left off asks for nothing.',
+      },
+      {
         topic: 'Where it runs',
         them: 'Windows desktop, or a Windows remote desktop, terminal or Citrix server.',
         pactlab: 'In the browser, with each deal isolated by row-level security in the database.',
@@ -390,6 +395,7 @@ export const COMPARISONS: readonly Comparison[] = [
       { topic: 'Verification', them: 'Seller documents are taken as uploaded; its pages describe checks on AI answers, not on the documents.', pactlab: 'A trust ladder: pulls from the system of record, triangulation across independent systems, and forensics on the source itself.' },
       { topic: 'Sides', them: 'Workspaces for sell-side and buy-side teams, with permissions set in the room.', pactlab: 'Per-deal roles, with a confidential layer for the buyer and another for the seller in the same platform.' },
       { topic: 'Price', them: 'Customised and quoted for each transaction.', pactlab: 'Per deal, published.' },
+      { topic: 'Selectable checks', them: 'Not described on its product pages.', pactlab: 'Lenses: choose the checks that fit the deal’s shape when you create the pact; a lens left off asks for nothing.' },
       { topic: 'Scale and proof', them: 'Claims more than 16,000 new transactions a year, ISO/IEC security certifications and an independent audit attestation, and a support team available 24/7/365. Pactlab does not match that record.', pactlab: 'Newer and smaller: it has not run thousands of transactions, and it does not claim Datasite’s certification record. If you need a room with that track record and round-the-clock human support, Datasite is the stronger choice.' },
     ],
     conclusion: 'Use a data room to share documents with the other side and run the question-and-answer process, at a scale Datasite has proven. Use Pactlab to test what those documents claim against the source records, decide which findings stand, and see how they change the price — with a person signing off each step. Many teams will want both.',
@@ -438,6 +444,11 @@ export const COMPARISONS: readonly Comparison[] = [
         topic: 'Output',
         them: 'A number, a chart or a model in a workbook.',
         pactlab: 'Findings, the claims register, valuation scenarios, proposed deal terms and a closing checklist.',
+      },
+      {
+        topic: 'Selectable checks',
+        them: 'The team decides, deal by deal, which checks to build into the workbook.',
+        pactlab: 'Lenses: choose the checks that fit the deal’s shape when you create the pact; a lens left off asks for nothing.',
       },
       {
         topic: 'The honest row',

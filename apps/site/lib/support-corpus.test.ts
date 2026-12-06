@@ -34,6 +34,8 @@ describe('the help corpus the chat assistant answers from (T-175)', () => {
       { question: 'What does Rinse check?', url: 'https://pactlab.ai/rinse/', facts: [/duplicates/, /OCR/, /expected-document list/, /conversion audit/] },
       { question: 'What does Pactlab cost?', url: 'https://pactlab.ai/pricing/', facts: [/Priced per deal/, /\$5,000/, /guests are free/] },
       { question: 'Is SSO an add-on?', url: 'https://pactlab.ai/pricing/', facts: [/Single sign-on: what does it cost\?/, /once per organization/, /SCIM provisioning included/] },
+      { question: 'What is a lens?', url: 'https://pactlab.ai/product/', facts: [/lens is a set of checks/, /deal shape/] },
+      { question: 'Can I choose which checks run on my deal?', url: 'https://pactlab.ai/product/', facts: [/Choose at pact creation/, /organization sets defaults/, /off asks for nothing and says nothing/] },
       { question: 'How do findings become deal terms?', url: 'https://pactlab.ai/product/', facts: [/finding/i, /assumption/i, /term/i] },
     ];
     for (const { question, url, facts } of CANONICAL) {
