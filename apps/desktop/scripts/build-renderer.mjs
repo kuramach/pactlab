@@ -30,9 +30,10 @@ copyFileSync(join(manrope, '..', 'LICENSE'), join(dist, 'fonts', 'Manrope-OFL.tx
 await build({ entryPoints: [join(root, 'src/ui/main.tsx')], outfile: join(dist, 'main.js'), bundle: true, platform: 'browser', format: 'esm', jsx: 'automatic', minify: true, legalComments: 'external', define: { 'process.env.NODE_ENV': '"production"' } });
 const source = join(root, 'src/ui/styles.css');
 const css = await postcss([tailwind()]).process(readFileSync(source, 'utf8'), { from: source, to: join(dist, 'styles.css') });
+copyFileSync(join(root, 'src-tauri/icons/32x32.png'), join(dist, 'icon.png'));
 writeFileSync(join(dist, 'styles.css'), `${faces.join('\n')}\n${css.css}`);
 writeFileSync(
   join(dist, 'index.html'),
-  '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pactlab Rinse</title><link rel="stylesheet" href="./styles.css"></head><body><div id="root"></div><script type="module" src="./main.js"></script></body></html>\n',
+  '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pactlab Rinse</title><link rel="icon" type="image/png" href="./icon.png"><link rel="stylesheet" href="./styles.css"></head><body><div id="root"></div><script type="module" src="./main.js"></script></body></html>\n',
 );
 process.stdout.write('window built into dist/\n');

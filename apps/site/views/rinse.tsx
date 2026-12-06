@@ -18,7 +18,18 @@ const PLATFORM_WORD = { 'macos-arm64': 'macosArm', 'macos-x64': 'macosIntel', 'w
 
 export function rinseMetadata(locale: Locale) {
   const words = site(locale).ui.rinse;
-  return pageMetadata({ title: words.metaTitle, description: words.metaDescription, path: '/rinse', locale });
+  return {
+    ...pageMetadata({ title: words.metaTitle, description: words.metaDescription, path: '/rinse', locale }),
+    // The Rinse mark on this page's tab, in place of the Pactlab flask (T-211).
+    icons: {
+      icon: [
+        { url: '/brand/rinse-favicon-16.png', sizes: '16x16', type: 'image/png' },
+        { url: '/brand/rinse-favicon-32.png', sizes: '32x32', type: 'image/png' },
+        { url: '/brand/rinse-favicon-48.png', sizes: '48x48', type: 'image/png' },
+      ],
+      apple: '/brand/rinse-apple-touch-icon.png',
+    },
+  };
 }
 
 export async function RinsePage({ locale, releases }: { locale: Locale; releases?: readonly RinseRelease[] }) {
@@ -32,7 +43,7 @@ export async function RinsePage({ locale, releases }: { locale: Locale; releases
   const requirements = words.requirements.map((item) => ({ ...item, icon: 'AppWindow' as const }));
   return (
     <>
-      <PageHero eyebrow={words.eyebrow} title={words.title} body={words.body} icon="Sparkles" locale={locale} visual={hasScreen('rinse-window') ? <ScreenFigure id="rinse-window" locale={locale} tone="dark" priority /> : undefined}>
+      <PageHero eyebrow={words.eyebrow} title={words.title} body={words.body} icon="Sparkles" locale={locale} mark={<img src="/brand/rinse-logo-horizontal-dark.svg" alt="Pactlab Rinse" width={707} height={236} className="h-16 w-auto self-start md:h-20" />} visual={hasScreen('rinse-window') ? <ScreenFigure id="rinse-window" locale={locale} tone="dark" priority /> : undefined}>
         <a href="#download" className="inline-flex w-fit items-center rounded-lg bg-indigo px-5 py-3 font-bold text-navy hover:bg-indigo-soft">
           {words.downloadTitle}
         </a>

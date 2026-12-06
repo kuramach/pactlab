@@ -17,6 +17,7 @@ export function PageHero({
   action = children === undefined || children === null,
   locale = 'en',
   visual,
+  mark,
 }: {
   eyebrow: string;
   title: string;
@@ -33,10 +34,13 @@ export function PageHero({
   locale?: Locale;
   /** The page's first picture (T-214h): a product screen or a diagram beside the words, so the page shows before it says. */
   visual?: ReactNode;
+  /** A product identity shown above the eyebrow (the Rinse lockup, T-211). */
+  mark?: ReactNode;
 }) {
   const words = (
     <>
 
+        {mark}
         {crumbs ? <Breadcrumbs crumbs={crumbs} tone="dark" locale={locale} /> : null}
         <p className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-indigo">
           {icon ? <Icon name={icon} className="h-4 w-4" /> : null}

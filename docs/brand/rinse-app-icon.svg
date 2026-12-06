@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="Pactlab Rinse">
+  <title>Pactlab Rinse</title>
+  <rect width="1024" height="1024" rx="228" fill="#FFFFFF"/>
+  <g transform="translate(253 80) scale(5.4) translate(-24 44)">
+  <defs>
+    <linearGradient id="rm-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A3AA8"/><stop offset="1" stop-color="#6978FF"/></linearGradient>
+    <clipPath id="rm-bulb"><circle cx="60" cy="80" r="24.5"/></clipPath>
+  </defs>
+  <path d="M52 20 V54 C42 60 31 67 31 80 a29 29 0 1 0 58 0 C89 67 78 60 68 54 V20" fill="none" stroke="#081127" stroke-width="7.5"/>
+  <rect x="43" y="9" width="34" height="11" rx="5.5" fill="#081127"/>
+  <g clip-path="url(#rm-bulb)"><path d="M27 77 Q40.5 68.5 54 76 T81 77 T95 77 L95 108 L27 108 Z" fill="url(#rm-grad)"/></g>
+  <g clip-path="url(#rm-bulb)"><path d="M48 90 C50 82 58 82 58 90 S66 98 70 88" fill="none" stroke="#081127" stroke-width="5" stroke-linecap="round"/>
+  <path d="M48 90 C50 82 58 82 58 90 S66 98 70 88" fill="none" stroke="#6978FF" stroke-width="2.4" stroke-linecap="round"/></g>
+  <g transform="translate(70 -3) rotate(-28) scale(1.05)">
+    <rect x="-36" y="-9" width="72" height="18" rx="2.5" fill="#FFFFFF" stroke="#081127" stroke-width="2.4" stroke-linejoin="round"/>
+    <ellipse cx="-22" cy="-3" rx="3.12" ry="2.6" fill="#081127"/><ellipse cx="-10" cy="-3" rx="3.12" ry="2.6" fill="#081127"/><ellipse cx="2" cy="-3" rx="3.12" ry="2.6" fill="#081127"/><ellipse cx="-16" cy="4" rx="3.12" ry="2.6" fill="#081127"/><ellipse cx="-4" cy="4" rx="3.12" ry="2.6" fill="#081127"/><ellipse cx="8" cy="4" rx="3.12" ry="2.6" fill="#081127"/>
+    <path d="M4.4 -8.2 H42.4 V11.8 H4.4 Z" fill="url(#rm-grad)" stroke="#081127" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.8 -10.399999999999999 H41.8 V9.600000000000001 H3.8 Z" fill="url(#rm-grad)" stroke="#081127" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.2 -12.6 H41.2 V7.4 H3.2 Z" fill="url(#rm-grad)" stroke="#081127" stroke-width="1.5" stroke-linejoin="round"/><path d="M2.6 -14.8 H40.6 V5.2 H2.6 Z" fill="url(#rm-grad)" stroke="#081127" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M0 -16 L40 -19 V1 L0 4 Z" fill="#FFFFFF" stroke="#081127" stroke-width="1.8" stroke-linejoin="round"/>
+  </g>
+  <path d="M55 9 C53 18 63 20 60 31" fill="none" stroke="#081127" stroke-width="6.4" stroke-linecap="round"/>
+  <path d="M55 9 C53 18 63 20 60 31" fill="none" stroke="#6978FF" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M64 12 C66 20 59 24 62 36" fill="none" stroke="#081127" stroke-width="6.4" stroke-linecap="round"/>
+  <path d="M64 12 C66 20 59 24 62 36" fill="none" stroke="#6978FF" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+</svg>

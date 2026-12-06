@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { latestByPlatform, loadRinseReleases, parseReleaseFeed } from './rinse';
 
@@ -36,5 +39,32 @@ describe('Rinse release feed (T-178c)', () => {
     expect(await loadRinseReleases('https://feed.test/', async () => Promise.reject(new Error('offline')))).toEqual([]);
     const ok = await loadRinseReleases('https://feed.test/', async () => new Response(JSON.stringify(feed([release('1.0.0', ['linux-x64'])]))));
     expect(ok).toHaveLength(1);
+  });
+});
+
+describe('Rinse identity assets (T-211)', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '../../..');
+  const png = (file: string) => readFileSync(join(root, file));
+
+  it('ships the lockups and mark as outlined, transparent SVGs in docs/brand', () => {
+    for (const name of ['rinse-mark', 'rinse-mark-compact', 'rinse-app-icon', 'rinse-logo-horizontal', 'rinse-logo-stacked']) {
+      const svg = readFileSync(join(root, `docs/brand/${name}.svg`), 'utf8');
+      expect(svg).toContain('<svg');
+      expect(svg).not.toContain('<text');
+      expect(svg).not.toContain('font-family');
+    }
+  });
+
+  it('exports the Tauri icon set, listed in the bundle config, at the sizes it names', () => {
+    const config = JSON.parse(readFileSync(join(root, 'apps/desktop/src-tauri/tauri.conf.json'), 'utf8')) as { bundle: { icon: string[] } };
+    const sizeOf = (file: string) => png(`apps/desktop/src-tauri/${file}`).readUInt32BE(16);
+    expect(config.bundle.icon).toEqual(['icons/32x32.png', 'icons/128x128.png', 'icons/128x128@2x.png', 'icons/icon.icns', 'icons/icon.ico']);
+    expect([sizeOf('icons/32x32.png'), sizeOf('icons/128x128.png'), sizeOf('icons/128x128@2x.png')]).toEqual([32, 128, 256]);
+    expect(png('apps/desktop/src-tauri/icons/icon.icns').subarray(0, 4).toString('ascii')).toBe('icns');
+    expect(png('apps/desktop/src-tauri/icons/icon.ico').readUInt16LE(2)).toBe(1);
+  });
+
+  it('gives the /rinse page favicons at 16, 32 and 48 px', () => {
+    for (const size of [16, 32, 48]) expect(png(`apps/site/public/brand/rinse-favicon-${size}.png`).readUInt32BE(16)).toBe(size);
   });
 });
