@@ -142,21 +142,23 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
             </Link>
           </p>
         ) : null}
+        {/* T-261: the registry's own introductions, English until the registry's help is translated (ADR 0083). Inside the
+            checks section, so an industry page keeps its five sections (T-214d) however many lenses land. */}
+        {lenses.length ? (
+          <div className="mt-8 flex flex-col gap-3">
+            <h3 className="text-lg font-bold">{words.lensesTitle}</h3>
+            <p className="text-slate-text">{words.lensesBody}</p>
+            <ul className="flex flex-col gap-4">
+              {lenses.map((lens) => (
+                <li key={lens.id} lang="en" className="flex flex-col gap-1">
+                  <span className="font-bold">{lens.title}</span>
+                  <span className="text-slate-text">{lens.introduction}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </Section>
-
-      {/* T-261: the registry's own introductions, English until the registry's help is translated (ADR 0083). */}
-      {lenses.length ? (
-        <Section title={words.lensesTitle} body={words.lensesBody}>
-          <ul className="flex flex-col gap-4">
-            {lenses.map((lens) => (
-              <li key={lens.id} lang="en" className="flex flex-col gap-1">
-                <span className="font-bold">{lens.title}</span>
-                <span className="text-slate-text">{lens.introduction}</span>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      ) : null}
 
       {example ? (
         <Section title={words.exampleTitle} body={words.exampleBody} tone="navy">

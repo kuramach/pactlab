@@ -16,7 +16,7 @@ How the marketing site's languages are written, reviewed and published (T-171, A
 
 ## Lenses on the site (T-261)
 
-The lens idea lives on the Product page (`ui.product.lenses*`, four languages). An industry page names a pack's lens only once its task is in `tasks/done/`: add one line to `LANDED_LENSES` in `apps/site/lib/lenses.ts` (`'<lens id>': '<task id>'`); `lenses.test.ts` fails if the line is wrong or an offered lens is missing. The words are the registry's own introduction, in English until the registry's help is translated (ADR 0083), marked `lang="en"`.
+The lens idea lives on the Product page (`ui.product.lenses*`, four languages). An industry page names every lens the registry offers for its pack, automatically (`apps/site/lib/lenses.ts`): the registry holds a lens only once its task has merged, so there is nothing to add by hand. The words are the registry's own introduction, in English until the registry's help is translated (ADR 0083), marked `lang="en"`.
 
 ## Changing English copy
 

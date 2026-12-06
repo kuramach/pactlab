@@ -412,6 +412,14 @@ export const SITE_CORPUS: readonly HelpArticle[] = [
     "locale": "en"
   },
   {
+    "id": "product:lenses-energy-generation",
+    "kind": "PRODUCT",
+    "title": "Lenses for Energy generation & rights deals",
+    "url": "https://pactlab.ai/industries/energy-generation/",
+    "text": "Securitization exit (ABS): Tests the securitization’s own stated terms against the evidence: that only proved developed producing reserves back the notes, that the advance rate and debt-service coverage are supported by the reserve report and production, that concentration limits hold, and that the hedges cover what the terms require.",
+    "locale": "en"
+  },
+  {
     "id": "product:rinse",
     "kind": "PRODUCT",
     "title": "Pactlab Rinse: the free desktop app that prepares deal documents",
