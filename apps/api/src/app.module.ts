@@ -88,6 +88,8 @@ import { BillingModule } from './billing/billing.module';
 import { ResellersModule } from './resellers/resellers.module';
 import { LeadsModule } from './leads/leads.module';
 import { DemoRequestsModule } from './demo-requests/demo-requests.module';
+import { ConnectorStatusModule } from './connector-status/connector-status.module';
+import type { PublicConnectorStatus } from '@pactlab/contracts';
 import { PactPricingModule } from './pact-pricing/pact-pricing.module';
 import { FixtureBillingProvider, FixturePayoutProvider, type BillingProvider, type PayoutProvider, type LineChannel, type SlackApp, type TeamsBot, type TelegramBot, type WebPushSender, type WhatsAppSender } from '@pactlab/connectors';
 import type { ExamBank } from '@pactlab/domain';
@@ -234,6 +236,8 @@ export interface AppDependencies {
   marketing?: { capture: boolean; postalAddress: string | null; siteOrigin: string; apiOrigin?: string; scheduled: boolean; intervalMs?: number };
   /** The website's Book a demo form (T-214g): where Pactlab is told. Omitted: the support team's address (supportChat). */
   demoRequests?: { teamEmail: string | null };
+  /** Which connectors this environment's keys make live (T-214j, `publicConnectorStatus`). Omitted: none configured. */
+  connectorStatus?: PublicConnectorStatus;
 }
 
 /** The passkey relying party for a web origin: its host, unless configured otherwise. */
@@ -510,6 +514,8 @@ export class AppModule {
           scheduled: deps.marketing?.scheduled ?? false,
           intervalMs: deps.marketing?.intervalMs ?? 600_000,
         }),
+        // The public connector status (T-214j): the site's build and the app read what is live from it.
+        ConnectorStatusModule.register(deps.connectorStatus ?? { connectors: [], switches: { buildiumLive: false } }),
         // Book a demo (T-214g): the website's form, always on; the team is emailed and the console lists every request.
         DemoRequestsModule.register({
           emailSender: deps.emailLogin?.emailSender ?? null,

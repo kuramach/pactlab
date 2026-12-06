@@ -108,7 +108,7 @@ export const profile: Localized<typeof source> = {
     failed: 'Cela n’a pas fonctionné. Réessayez ; si l’échec persiste, vérifiez que l’application est configurée comme l’indique le runbook.',
     slackHelp: 'Installe l’application Pactlab dans votre espace de travail avec des autorisations d’envoi uniquement.',
     teamsHelp: 'Connectez-vous avec Microsoft pour lier votre tenant, puis déployez l’application Pactlab depuis le centre d’administration Teams.',
-    notSetUp: 'Pas encore configuré sur ce Pactlab.',
+    notSetUp: 'Bientôt disponible.',
     installed: 'Installé',
     installedSince: 'Installé · depuis le {date}',
     linked: { one: '{count} membre connecté', other: '{count} membres connectés' },

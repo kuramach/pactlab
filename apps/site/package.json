@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev --port 3100",
-    "build": "tsx scripts/magnets.ts && tsx scripts/price-books.ts && next build",
+    "build": "tsx scripts/magnets.ts && tsx scripts/price-books.ts && tsx scripts/connector-status.ts && next build",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
@@ -13,6 +13,7 @@
     "magnets": "tsx scripts/magnets.ts",
     "site:review": "playwright test --config review/playwright.config.ts",
     "price-books": "tsx scripts/price-books.ts",
+    "connector-status": "tsx scripts/connector-status.ts",
     "site:screens": "pnpm --filter @pactlab/e2e site:screens && tsx scripts/screens.ts",
     "site:screens:encode": "tsx scripts/screens.ts"
   },
