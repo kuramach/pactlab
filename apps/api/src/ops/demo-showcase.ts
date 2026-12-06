@@ -160,6 +160,7 @@ async function startPact(app: App, lead: TenantContext, name: string, seller: { 
       linkedSale: null,
       persona: null,
       packModules: [],
+      lenses: null,
     },
     rid(),
   );

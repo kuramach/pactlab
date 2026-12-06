@@ -10,6 +10,7 @@ import { localeHref, type Locale } from '../lib/i18n/locales';
 import { pageMetadata } from '../lib/seo';
 
 const OUTPUT_ICONS = ['ArrowLeftRight', 'ClipboardList', 'Snowflake', 'Handshake'] as const;
+const LENS_ICONS = ['ClipboardCheck', 'Building', 'EyeOff'] as const;
 
 export function productMetadata(locale: Locale) {
   const words = site(locale).ui.product;
@@ -69,6 +70,10 @@ export function ProductPage({ locale }: { locale: Locale }) {
             </li>
           ))}
         </ul>
+      </Section>
+      {/* T-261: the lens idea, once; the industry pages name each pack's lenses. */}
+      <Section id="lenses" title={words.lensesTitle} body={words.lensesBody}>
+        <IconRow items={words.lenses.map((lens, index) => ({ icon: LENS_ICONS[index] ?? 'ClipboardCheck', label: lens.title }))} />
       </Section>
       {/* T-133: best-of-breed model routing, in one short block, after the numbered steps. */}
       <Section title={content.modelRouting.howItWorks.title} body={content.modelRouting.howItWorks.body}>

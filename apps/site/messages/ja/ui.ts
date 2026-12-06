@@ -112,6 +112,13 @@ export const ui: Catalog['ui'] = {
     modulesTitle: '9つのモジュール、1つの意思決定ループ',
     modulesBody: '各モジュールは、署名前にディールチームが決着をつけるべき問いに答え、エビデンスを添えて次へ渡します。',
     readMore: '詳しく見る→',
+    lensesTitle: '案件に合った精査を選ぶ',
+    lensesBody: 'レンズとは、案件の形ごとのチェックのまとまりです。カーブアウト、証券化による出口、対象会社自体が運営者である案件などです。',
+    lenses: [
+      { title: 'パクト作成時に、各レンズの例を見ながら選ぶ' },
+      { title: '組織が企業タイプごとの既定を設定する' },
+      { title: 'オフのレンズは、何も求めず、何も出さない' },
+    ],
   },
   aiPage: {
     metaTitle: 'PactlabのAI振り分けの仕組み',
@@ -424,6 +431,8 @@ export const ui: Catalog['ui'] = {
     connectorsLine: '物件を売却されますか？物件管理システムを接続すれば、レントロールと入居者元帳がそのまま語ります。',
     connectorsLink: 'コネクタの仕組み →',
     buyersAsk: '買い手からの質問',
+    lensesTitle: 'この案件のレンズ',
+    lensesBody: 'パクト作成時に、合うものを選びます。',
     others: 'その他の業界',
     sameCore: 'すべてのパックは同じコアで動きます。',
     seeModules: '製品モジュールを見る →',

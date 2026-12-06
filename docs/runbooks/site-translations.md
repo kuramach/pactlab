@@ -14,6 +14,10 @@ How the marketing site's languages are written, reviewed and published (T-171, A
 | Edge routing | `infra/cdk/functions/site-viewer-request.js`, config from the build's `/locales.json` |
 | Layout proof | `docs/screenshots/t-171/` |
 
+## Lenses on the site (T-261)
+
+The lens idea lives on the Product page (`ui.product.lenses*`, four languages). An industry page names a pack's lens only once its task is in `tasks/done/`: add one line to `LANDED_LENSES` in `apps/site/lib/lenses.ts` (`'<lens id>': '<task id>'`); `lenses.test.ts` fails if the line is wrong or an offered lens is missing. The words are the registry's own introduction, in English until the registry's help is translated (ADR 0083), marked `lang="en"`.
+
 ## Changing English copy
 
 Every English string on a translated page has a translation. Changing or adding one fails `pnpm typecheck` (interface words) or `pnpm test` / `next build` (page copy) until each of `de`, `fr` and `ja` has the new words. Write the translation in the same PR; if it is machine-made, mark the change for that language's next native review.

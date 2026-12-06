@@ -42,3 +42,4 @@ export * from './verified-sources';
 export * from './connections-overview';
 export * from './connector-status';
 export * from './ai-routing';
+export * from './lenses';

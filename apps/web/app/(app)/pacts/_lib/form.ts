@@ -1,4 +1,5 @@
 import { startPactSchema, type StartPactCommand } from '@pactlab/contracts';
+import { lensesOffered, type CompanyType } from '@pactlab/domain';
 
 export type PactFormResult = { ok: true; command: StartPactCommand } | { ok: false; field: string; message: string };
 
@@ -17,6 +18,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   'seller.website': 'The seller’s website must be a full http(s) address.',
   'seller.companyType': 'Choose what kind of company the seller is.',
   packModules: 'That module does not apply to this kind of company.',
+  lenses: 'That lens does not apply to this kind of company.',
   'askingPrice.amount': 'Enter the asking price as a number, e.g. 25,000,000.',
   'askingPrice.currency': 'Choose the currency of the asking price.',
   'askingPrice.basis': 'Say whether the price is quoted as enterprise value or equity value.',
@@ -44,6 +46,12 @@ function party(form: FormData, prefix: 'buyer' | 'seller') {
   return Object.fromEntries(entries);
 }
 
+/** The lens choices the wizard showed (`lens.<id>` = on | off), or null when it showed none. */
+function lensChoices(form: FormData) {
+  const choices = [...form.keys()].filter((key) => key.startsWith('lens.')).map((key) => ({ id: key.slice('lens.'.length), enabled: form.get(key) === 'on' }));
+  return choices.length > 0 ? choices : null;
+}
+
 /** Read the wizard's form into the shared contract; the API validates again. */
 export function pactFromForm(form: FormData): PactFormResult {
   const parsed = startPactSchema.safeParse({
@@ -58,6 +66,8 @@ export function pactFromForm(form: FormData): PactFormResult {
     persona: form.get('initiatedBy') === 'SELLER' ? null : form.get('persona') || null,
     // Optional pack modules (T-199): the API keeps only those the seller's pack offers.
     packModules: String(form.get('packModules') ?? '').split(',').filter(Boolean),
+    // The starting lens selection (T-218): one `lens.<id>` field per lens shown; none shown, the pact follows the defaults.
+    lenses: lensChoices(form),
   });
   if (parsed.success) {
     if (form.get('askingPrice.known') !== 'no' && asking(form) === undefined)
@@ -70,17 +80,20 @@ export function pactFromForm(form: FormData): PactFormResult {
 
 /** The steps this pact uses: a seller-led pact has no buying entity to describe (T-097). */
 export function stepsFor(values: Readonly<Record<string, string>>): readonly WizardStep[] {
-  return values['initiatedBy'] === 'SELLER' ? WIZARD_STEPS.filter((step) => step !== 'buyer') : WIZARD_STEPS;
+  // The lens step (T-218) only for a company type with lenses to choose.
+  const lenses = lensesOffered((values['seller.companyType'] ?? null) as CompanyType | null).length > 0;
+  return WIZARD_STEPS.filter((step) => (step !== 'buyer' || values['initiatedBy'] !== 'SELLER') && (step !== 'lenses' || lenses));
 }
 
 /** Wizard steps in order; each owns the fields with its prefix. */
-export const WIZARD_STEPS = ['pact', 'buyer', 'seller', 'asking', 'review'] as const;
+export const WIZARD_STEPS = ['pact', 'buyer', 'seller', 'lenses', 'asking', 'review'] as const;
 export type WizardStep = (typeof WIZARD_STEPS)[number];
 
 export function stepOfField(field: string): WizardStep {
   if (field.startsWith('buyer')) return 'buyer';
   if (field.startsWith('seller')) return 'seller';
   if (field.startsWith('askingPrice')) return 'asking';
+  if (field.startsWith('lens')) return 'lenses';
   return 'pact';
 }
 

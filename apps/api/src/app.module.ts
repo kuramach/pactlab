@@ -47,6 +47,7 @@ import { ValuationModule } from './valuation/valuation.module';
 import { API_TOKENS, IDENTITY_VERIFIER, LOGGER, PACK_RELEASE, PRISMA } from './tokens';
 import { PROVIDER_DEPENDENCIES, providerDependencies, type ProviderSettings } from './connections/provider-dependencies';
 import { InlineRepositorySyncQueue, REPOSITORY_SYNC_QUEUE, type RepositorySyncQueue } from './connections/repository-sync-queue';
+import type { LensRegistry } from '@pactlab/domain';
 import type { PackRegistry } from './findings/pack-rules';
 import { FixtureMacroForecastProvider, type MacroForecastProvider } from '@pactlab/connectors';
 import { SaleModule } from './sale/sale.module';
@@ -56,6 +57,8 @@ import { InvitationsModule } from './invitations/invitations.module';
 import { FinancingModule } from './financing/financing.module';
 import { ReportsModule } from './reports/reports.module';
 import { CriticalsModule } from './criticals/criticals.module';
+import { DEFAULT_LENS_REGISTRY, LENS_REGISTRY } from './lenses/lens-selection';
+import { LensesModule } from './lenses/lenses.module';
 import { QoeModule } from './qoe/qoe.module';
 import { SyndicationModule } from './syndication/syndication.module';
 import { MusicModule } from './music/music.module';
@@ -229,6 +232,8 @@ export interface AppDependencies {
   featureRequests?: { taskRepository?: string | null; callbackSecret?: string | null };
   /** Pack and finding-rule registries. Omitted: the domain registries (tests inject a test-only rule). */
   packs?: PackRegistry;
+  /** Pack lens registry (T-218). Omitted: the domain registry (tests inject a test-only lens). */
+  lenses?: LensRegistry;
   /**
    * Marketing leads and nurture (T-088, docs/runbooks/marketing.md). Omitted: no guide requests are taken and
    * nothing is sent (tests that run the sweep directly pass `scheduled: false`).
@@ -258,10 +263,11 @@ class InfrastructureModule {
         { provide: IDENTITY_VERIFIER, useValue: identityVerifier },
         { provide: LOGGER, useValue: deps.logger },
         { provide: PACK_RELEASE, useValue: { preview: deps.packPreview ?? true } },
+        { provide: LENS_REGISTRY, useValue: deps.lenses ?? DEFAULT_LENS_REGISTRY },
         { provide: PROVIDER_DEPENDENCIES, useValue: providers },
         { provide: REPOSITORY_SYNC_QUEUE, useValue: deps.repositorySyncQueue ?? new InlineRepositorySyncQueue(deps.prisma, { app: providers.githubApp?.auth ?? null, secrets: providers.secrets, fetch: providers.fetch }) },
       ],
-      exports: [PRISMA, IDENTITY_VERIFIER, API_TOKENS, LOGGER, PACK_RELEASE, PROVIDER_DEPENDENCIES, REPOSITORY_SYNC_QUEUE],
+      exports: [PRISMA, IDENTITY_VERIFIER, API_TOKENS, LOGGER, PACK_RELEASE, LENS_REGISTRY, PROVIDER_DEPENDENCIES, REPOSITORY_SYNC_QUEUE],
     };
   }
 }
@@ -270,7 +276,7 @@ class InfrastructureModule {
 export class AppModule {
   static register(deps: AppDependencies): DynamicModule {
     const findings = new PrismaFindingsRepository(deps.prisma);
-    const valuation = new PrismaValuationRepository(deps.prisma);
+    const valuation = new PrismaValuationRepository(deps.prisma, deps.lenses ?? DEFAULT_LENS_REGISTRY);
     const tokens = deps.emailLogin ? new PactlabTokens(deps.emailLogin.tokenSecret, deps.prisma) : null;
     // Each token goes to the verifier of its issuer; an organization accepts only its own method.
     const identityVerifier = new CompositeIdentityVerifier({
@@ -416,6 +422,8 @@ export class AppModule {
         // Reports (T-110): the same service instances the app reads through.
         qoeModule,
         // Deal Criticals (T-179): the org's red lines rated on every pact; words and document metrics read by AI.
+        // Pack lens selection (T-218): org defaults, pact choices and their overrides.
+        LensesModule,
         CriticalsModule.register({ gateway: deps.documents?.gateway ?? new NotConfiguredClaudeGateway() }),
         // Multifamily syndication (T-106): offering extraction runs through the documents module.
         SyndicationModule.register({ documents: documentsModule }),

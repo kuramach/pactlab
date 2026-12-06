@@ -112,6 +112,13 @@ export const ui: Catalog['ui'] = {
     modulesTitle: 'Neuf modules, une boucle de décision',
     modulesBody: 'Chacun répond à une question qu’une équipe doit trancher avant de signer, et transmet sa réponse avec les preuves.',
     readMore: 'En savoir plus →',
+    lensesTitle: 'Choisissez la diligence qui correspond au deal',
+    lensesBody: 'Une lentille est un ensemble de contrôles pour une forme de deal : une cession partielle, une sortie par titrisation, une cible qui est l’exploitant.',
+    lenses: [
+      { title: 'À choisir à la création du pacte, avec un exemple à côté de chaque lentille' },
+      { title: 'Votre organisation fixe des valeurs par défaut pour chaque type d’entreprise' },
+      { title: 'Une lentille désactivée ne demande rien et ne dit rien' },
+    ],
   },
   aiPage: {
     metaTitle: 'Comment Pactlab répartit l’IA',
@@ -427,6 +434,8 @@ export const ui: Catalog['ui'] = {
     connectorsLine: 'Vous vendez un immeuble ? Connectez son logiciel de gestion locative : l’état locatif et les comptes locataires parlent d’eux-mêmes.',
     connectorsLink: 'Comment fonctionnent les connecteurs →',
     buyersAsk: 'Les questions des acquéreurs',
+    lensesTitle: 'Lentilles pour ce deal',
+    lensesBody: 'Choisissez celles qui conviennent à la création du pacte.',
     others: 'Autres secteurs',
     sameCore: 'Chaque pack repose sur le même socle.',
     seeModules: 'Voir les modules du produit →',

@@ -1,6 +1,7 @@
 import { COMPARISONS, FAQS, GUIDES } from './answers';
 import { FLOW, INDUSTRIES, MODEL_ROUTING, MODULES, PLANS, PRICING, PRINCIPLES, SOURCES, SECURITY } from './content';
 import { RELEASED_INDUSTRY_SLUGS } from './industry-stories';
+import { landedLensesFor } from './lenses';
 import { RINSE_HELP } from './rinse';
 import { SEGMENT_PAGES } from './segments';
 import { en as enUi } from '../messages/en/ui';
@@ -74,6 +75,18 @@ export function siteSupportArticles(): SiteArticle[] {
       url: absolute(`/industries/${industry.slug}`),
       text: lines(industry.summary, industry.dealShape, industry.questions, features(industry.adds), industry.pack ? [`Evidence: ${industry.pack.evidence.join('; ')}`, `Findings: ${industry.pack.findings.join('; ')}`, `Valuation: ${industry.pack.valuation.join('; ')}`] : undefined),
     });
+  }
+  const lens = enUi.product;
+  add({
+    id: 'product:lenses',
+    kind: 'PRODUCT',
+    title: 'What a lens is, and how you choose which checks run on a deal',
+    url: absolute('/product'),
+    text: lines(`${lens.lensesTitle}. ${lens.lensesBody}`, lens.lenses.map((item) => item.title)),
+  });
+  for (const industry of INDUSTRIES.filter((entry) => RELEASED_INDUSTRY_SLUGS.includes(entry.slug))) {
+    const landed = landedLensesFor(industry.slug);
+    if (landed.length) add({ id: `product:lenses-${industry.slug}`, kind: 'PRODUCT', title: `Lenses for ${industry.name} deals`, url: absolute(`/industries/${industry.slug}`), text: lines(landed.map((item) => `${item.title}: ${item.introduction}`)) });
   }
   add({
     id: 'product:rinse',

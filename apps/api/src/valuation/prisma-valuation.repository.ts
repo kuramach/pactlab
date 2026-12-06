@@ -7,7 +7,8 @@ import {
   type PrismaClient,
   type TransactionClient,
 } from '@pactlab/db';
-import type { TenantContext } from '@pactlab/domain';
+import { PACK_LENSES, type LensRegistry, type LensSelectionStamp, type TenantContext } from '@pactlab/domain';
+import { readLensSelection } from '../lenses/lens-selection';
 import type {
   AssumptionSet,
   Scenario,
@@ -63,6 +64,7 @@ function toRun(row: RunRow): ValuationRun {
     result: row.result as unknown as ValuationResult,
     ranBy: row.ranBy,
     ranAt: row.ranAt.toISOString(),
+    lensSelection: (row.lensSelection ?? null) as LensSelectionStamp | null,
   };
 }
 
@@ -109,7 +111,7 @@ function toRecord(row: ScenarioRow): ScenarioRecord {
   };
 }
 
-async function appendChange(tx: TransactionClient, scenario: Scenario, change: ScenarioChange) {
+async function appendChange(tx: TransactionClient, scenario: Scenario, change: ScenarioChange, lenses: LensRegistry) {
   const scope = { organizationId: scenario.organizationId, dealId: scenario.dealId };
   switch (change.kind) {
     case 'ASSUMPTIONS': {
@@ -136,6 +138,8 @@ async function appendChange(tx: TransactionClient, scenario: Scenario, change: S
           assumptionVersion: run.assumptionVersion,
           inputs: json(run.inputs),
           result: json(run.result),
+          // The exact lens selection the run ran under (T-218): a different selection is a new run.
+          lensSelection: json((await readLensSelection(tx, scenario.dealId, lenses)).stamp),
           ranBy: run.ranBy,
           ranAt: new Date(run.ranAt),
         },
@@ -184,7 +188,10 @@ async function appendChange(tx: TransactionClient, scenario: Scenario, change: S
  * returned as the exact string.
  */
 export class PrismaValuationRepository implements ValuationRepository {
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor(
+    private readonly prisma: PrismaClient,
+    private readonly lenses: LensRegistry = PACK_LENSES,
+  ) {}
 
   async list(tenant: TenantContext, dealId: string): Promise<ScenarioRecord[]> {
     const rows = await withTenant(this.prisma, tenant, (tx) =>
@@ -241,7 +248,7 @@ export class PrismaValuationRepository implements ValuationRepository {
           version: scenario.version,
         },
       });
-      await appendChange(tx, scenario, { kind: 'ASSUMPTIONS', assumptionSet });
+      await appendChange(tx, scenario, { kind: 'ASSUMPTIONS', assumptionSet }, this.lenses);
       await appendAuditEvent(tx, audit);
     });
   }
@@ -264,7 +271,7 @@ export class PrismaValuationRepository implements ValuationRepository {
         },
       });
       if (updated.count === 0) return false;
-      await appendChange(tx, scenario, change);
+      await appendChange(tx, scenario, change, this.lenses);
       await appendAuditEvent(tx, audit);
       return true;
     });

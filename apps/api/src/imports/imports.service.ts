@@ -64,7 +64,10 @@ import {
   IMPORT_TARGET_DEFINITIONS,
   mappingProblems,
   newId,
+  applyLenses,
+  PACK_LENSES,
   packWithModules,
+  type LensRegistry,
   regulatoryProfile,
   REGULATORY_TARGETS,
   dataContentProblems,
@@ -100,6 +103,7 @@ import { DealAccess } from '../deals/deal-access';
 import { CLAUDE_GATEWAY, DOCUMENT_OBJECT_STORE, type DocumentObjectStore } from '../documents/documents.repository';
 import { FindingsService } from '../findings/findings.service';
 import type { MalwareScanner } from '../documents/upload-policy';
+import { LENS_REGISTRY, readLensSelection } from '../lenses/lens-selection';
 import { PRISMA } from '../tokens';
 import { IMPORT_QUEUE, UPLOAD_MALWARE_SCANNER, UPLOAD_OBJECT_STORE, type ImportQueue, type UploadObjectStore } from './upload-store';
 
@@ -289,6 +293,7 @@ export class ImportsService {
     @Optional() @Inject(FindingsService) private readonly findings: FindingsService | null,
     @Optional() @Inject(CLAUDE_GATEWAY) private readonly gateway: ClaudeGateway | null = null,
     @Optional() @Inject(DOCUMENT_OBJECT_STORE) private readonly documentStore: DocumentObjectStore | null = null,
+    @Optional() @Inject(LENS_REGISTRY) private readonly lenses: LensRegistry = PACK_LENSES,
   ) {}
 
   /**
@@ -437,10 +442,15 @@ export class ImportsService {
     return seller?.companyType ?? null;
   }
 
-  /** The pack the pact reads: its seller's, with the modules it switched on (T-199). */
+  /**
+   * The pack the pact reads: its seller's, with the modules it switched on (T-199) and the lenses its selection
+   * has on (T-218). A lens that is off offers no import.
+   */
   private async packOf(tx: TransactionClient, dealId: string) {
     const deal = await tx.deal.findFirst({ where: { id: dealId }, select: { packModules: true } });
-    return packWithModules(await this.sellerType(tx, dealId), deal?.packModules ?? []);
+    const type = await this.sellerType(tx, dealId);
+    const lenses = await readLensSelection(tx, dealId, this.lenses);
+    return applyLenses(packWithModules(type, deal?.packModules ?? []), type, lenses.enabled, this.lenses);
   }
 
   async upload(

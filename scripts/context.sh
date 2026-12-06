@@ -60,7 +60,9 @@ for t in $(field Touches); do
     if (( used + size <= TOUCH_CAP )); then emit_file "$t"; used=$((used + size)); else printf '\n(%s omitted: over the %s-character cap; read it if needed)\n' "$t" "$TOUCH_CAP"; fi
   elif [[ -d "$ROOT/$t" ]]; then
     printf '\n===== files under %s (paths only) =====\n' "$t"
-    (cd "$ROOT" && git ls-files -- "$t" | head -200)
+    # awk reads to the end: `head` would close the pipe early and, under pipefail, a broad Touches (e.g. "packages")
+    # killed the whole script with SIGPIPE (exit 141) before the agent started (2026-12-05: every T-218..T-260 run).
+    (cd "$ROOT" && git ls-files -- "$t" | awk 'NR <= 200')
   fi
 done
 

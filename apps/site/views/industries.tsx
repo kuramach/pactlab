@@ -6,6 +6,7 @@ import { PageHero, Section } from '../components/page-hero';
 import { ExampleFinding, FactTable, Questions } from '../components/sections';
 import { ScreenFigure } from '../components/visuals';
 import { industryArt, industryIcon } from '../lib/content';
+import { landedLensesFor } from '../lib/lenses';
 import { industryScreen } from '../lib/screens';
 import { site } from '../lib/i18n/catalog';
 import { fill } from '../lib/i18n/localize';
@@ -90,6 +91,7 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
   const sample = findTryPack(industry.slug);
   const checks = [...industry.adds, ...industry.transfers].slice(0, MAX_CHECKS);
   const example = story.findings[0];
+  const lenses = planned ? [] : landedLensesFor(industry.slug);
   const pricing = story.walkthrough.find((entry) => entry.step === 'Valuation');
 
   return (
@@ -141,6 +143,20 @@ export function IndustryPage({ locale, slug }: { locale: Locale; slug: string })
           </p>
         ) : null}
       </Section>
+
+      {/* T-261: the registry's own introductions, English until the registry's help is translated (ADR 0083). */}
+      {lenses.length ? (
+        <Section title={words.lensesTitle} body={words.lensesBody}>
+          <ul className="flex flex-col gap-4">
+            {lenses.map((lens) => (
+              <li key={lens.id} lang="en" className="flex flex-col gap-1">
+                <span className="font-bold">{lens.title}</span>
+                <span className="text-slate-text">{lens.introduction}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
 
       {example ? (
         <Section title={words.exampleTitle} body={words.exampleBody} tone="navy">

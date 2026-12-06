@@ -1,4 +1,4 @@
-import type { IcStateView, IcView } from '@pactlab/contracts';
+import type { IcStateView, IcView, PactLensesView } from '@pactlab/contracts';
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, Notice } from '@pactlab/ui';
 import { Gavel } from 'lucide-react';
 import Link from 'next/link';
@@ -6,6 +6,7 @@ import { getI18n } from '../../../../../lib/i18n/server';
 import { apiGet } from '../../_lib/api';
 import { OutcomeBanner } from '../../_lib/outcome';
 import { ApiState } from '../../_lib/states';
+import { ActiveLenses } from '../../_lib/active-lenses';
 import { addressCondition, clearCondition, decideIc, setIcRequirement, submitToIc } from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -23,10 +24,12 @@ export default async function IcPage({ params, searchParams }: { params: Promise
   const when = (iso: string) => t.dateTime(iso);
   const { dealId } = await params;
   const outcome = (await searchParams)['outcome'];
-  const [result, criticals] = await Promise.all([
+  const [result, criticals, lenses] = await Promise.all([
     apiGet<IcView>(`/v1/deals/${dealId}/ic`),
     // Deal Criticals (T-179): a Bad on an org standard is a policy breach the committee sees before it decides.
     apiGet<{ rows: { key: string; words: string | null; structureText: string | null; evaluation: { policyBreach: boolean; rationale: string; findingId: string | null } | null }[] }>(`/v1/deals/${dealId}/criticals`),
+    // The lens selection (T-218): which optional analyses this pact runs, and any override's reason.
+    apiGet<PactLensesView>(`/v1/deals/${dealId}/lenses`),
   ]);
   const breaches = criticals.kind === 'ok' ? criticals.data.rows.filter((row) => row.evaluation?.policyBreach) : [];
   if (result.kind === 'forbidden') return <EmptyState title={c.notAvailable.title} description={c.notAvailable.description} />;
@@ -53,6 +56,7 @@ export default async function IcPage({ params, searchParams }: { params: Promise
           </Link>
         </div>
       ) : null}
+      {lenses.kind === 'ok' ? <ActiveLenses view={lenses.data} t={t} /> : null}
       {view.closingFlags.length > 0 ? (
         <Notice
           tone="warning"

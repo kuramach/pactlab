@@ -51,6 +51,7 @@ export async function buildVerifiedSourcePact(
       linkedSale: null,
       persona: null,
       packModules: [],
+      lenses: null,
     },
     requestId,
   );

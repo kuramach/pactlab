@@ -1259,6 +1259,8 @@ model ValuationRun {
   persona           String?
   personaVersion    String?  @map("persona_version")
   personaRouting    Json?    @map("persona_routing")
+  /// The pack lens selection the run ran under (T-218): { lenses: [{ id, version, enabled, source }] }.
+  lensSelection     Json?    @map("lens_selection")
   ranBy             String   @map("ran_by") @db.Uuid
   ranAt             DateTime @map("ran_at") @db.Timestamptz(3)
 
@@ -5459,4 +5461,39 @@ model ThirdPartyConfirmationEvent {
 
   @@index([organizationId, dealId, confirmationId, at], map: "third_party_confirmation_events_idx")
   @@map("third_party_confirmation_events")
+}
+
+/// T-218 (ADR 0083): the organization's default for one pack lens of one company type. Append-only: the latest
+/// per (organization, company type, lens) counts.
+model OrganizationLensDefault {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  companyType    String   @map("company_type")
+  lensId         String   @map("lens_id")
+  enabled        Boolean
+  setBy          String   @map("set_by") @db.Uuid
+  setAt          DateTime @default(now()) @map("set_at") @db.Timestamptz(3)
+
+  @@index([organizationId, companyType, lensId, setAt], map: "organization_lens_defaults_org_idx")
+  @@map("organization_lens_defaults")
+}
+
+/// T-218 (ADR 0083): a pact's own choice for one lens, made at creation (CREATION) or overridden with a reason
+/// (OVERRIDE). Append-only: the latest per lens counts.
+model DealLensChoice {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  dealId         String   @map("deal_id") @db.Uuid
+  lensId         String   @map("lens_id")
+  lensVersion    Int      @map("lens_version")
+  enabled        Boolean
+  /// CREATION | OVERRIDE
+  origin         String
+  /// Required on an override.
+  reason         String?
+  setBy          String   @map("set_by") @db.Uuid
+  setAt          DateTime @default(now()) @map("set_at") @db.Timestamptz(3)
+
+  @@index([organizationId, dealId, lensId, setAt], map: "deal_lens_choices_deal_idx")
+  @@map("deal_lens_choices")
 }

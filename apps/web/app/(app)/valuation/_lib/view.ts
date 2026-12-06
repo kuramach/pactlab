@@ -1,3 +1,4 @@
+import type { LensSelectionStampView } from '@pactlab/contracts';
 /**
  * View model for valuation scenarios as returned by the API. Amounts stay
  * decimal strings end to end; the page only groups digits and shifts
@@ -173,6 +174,8 @@ export interface ScenarioView {
     result: ValuationResultView;
     /** The exact inputs the run used. */
     inputs?: RunInputsView;
+    /** The pack lens selection it ran under (T-218); null on runs made before lenses were recorded. */
+    lensSelection?: LensSelectionStampView | null;
   } | null;
   stale: boolean | null;
   staleReasons: StaleReason[];

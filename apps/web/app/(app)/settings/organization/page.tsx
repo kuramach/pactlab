@@ -13,6 +13,7 @@ import { BrandCard } from '../brand-card';
 import { ChatAppsCard } from '../chat-apps-card';
 import { DocumentSourcesCard } from '../document-sources-card';
 import { IcCard } from '../ic-card';
+import { LensDefaultsCard } from '../lenses-card';
 import { SigningCard } from '../signing-card';
 import { Row } from '../_lib/row';
 
@@ -167,6 +168,8 @@ export default async function OrganizationSettingsPage({ searchParams }: { searc
       {organization && !session.guest ? <BrandCard outcome={typeof brandOutcome === 'string' ? brandOutcome : undefined} since={typeof brandSince === 'string' ? brandSince : undefined} /> : null}
 
       {organization && !session.guest ? <IcCard search={search} /> : null}
+
+      {organization && !session.guest ? <LensDefaultsCard failed={search['lenses'] === 'failed'} /> : null}
 
       {organization && !session.guest ? <SigningCard outcome={typeof signingOutcome === 'string' ? signingOutcome : undefined} /> : null}
 
