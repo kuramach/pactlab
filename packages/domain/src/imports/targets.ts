@@ -78,6 +78,8 @@ export const IMPORT_TARGETS = [
   'ENERGY_LEASES',
   'ENERGY_PRODUCTION',
   'ENERGY_LIABILITIES',
+  'ENERGY_ABS_STRUCTURE',
+  'ENERGY_HEDGES',
   'LAW_OFFICES',
   'LAW_ENTITY_MAP',
   'LAW_MATTER_BILLING',
@@ -1758,6 +1760,8 @@ export const ENERGY_INTERESTS: TargetDefinition = {
     { name: 'interest_share', label: 'Interest share', kind: 'decimal', required: true, hint: 'The seller\'s share as a decimal: the working interest, or the share of the minerals or royalty owned (e.g. 0.5).' },
     { name: 'division_order_nri', label: 'Division-order decimal', kind: 'decimal', required: true, hint: 'The net revenue interest the division order pays, as a decimal (e.g. 0.09375).' },
     { name: 'operator', label: 'Operator', kind: 'text', required: false, hint: 'The operator of the well or unit.' },
+    { name: 'field', label: 'Field', kind: 'text', required: false, hint: 'The field the well or unit sits in. Read by the securitization lens\'s concentration check; blank leaves it unmeasured.' },
+    { name: 'basin', label: 'Basin', kind: 'text', required: false, hint: 'The basin the field sits in. Read by the securitization lens\'s concentration check; blank leaves it unmeasured.' },
   ],
 };
 
@@ -1823,6 +1827,68 @@ export const ENERGY_LIABILITIES: TargetDefinition = {
     { name: 'kind', label: 'Obligation', kind: 'code', required: true, hint: 'remediation, ccr (coal ash closure), reclamation or aro (asset retirement / decommissioning).' },
     { name: 'description', label: 'Description', kind: 'text', required: false, hint: 'What the obligation is, as the schedule says.' },
     { name: 'booked_amount', label: 'Booked amount', kind: 'money', required: true, hint: `What the seller has booked for it. ${IN_BASE_CURRENCY}` },
+  ],
+};
+
+/**
+ * Energy securitization lens (T-217): the structure's own stated terms, as the term sheet or note terms write them —
+ * one row per structure. Figures are the document's, never estimates; a term the sheet does not state stays blank.
+ * Imported only on a pact whose lens selection has `energy.abs` on.
+ */
+export const ENERGY_ABS_STRUCTURE: TargetDefinition = {
+  target: 'ENERGY_ABS_STRUCTURE',
+  label: 'Securitization terms',
+  fileName: 'abs-structure.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'energy.abs_structure',
+  recordIdField: 'structure_id',
+  observedAtFields: [],
+  fields: [
+    { name: 'structure_id', label: 'Structure id', kind: 'text', required: true, hint: 'The structure or note class, e.g. ABS-2026-A.' },
+    { name: 'note_amount', label: 'Note amount', kind: 'money', required: true, hint: `The notes' principal at issue, as the term sheet states it. ${IN_BASE_CURRENCY}` },
+    { name: 'coupon_pct', label: 'Coupon (%)', kind: 'decimal', required: false, hint: 'The notes\' annual coupon, in percent.' },
+    { name: 'annual_debt_service', label: 'Annual debt service', kind: 'money', required: false, hint: `Interest and scheduled amortization over the first year, from the note terms. ${IN_BASE_CURRENCY}` },
+    { name: 'min_dscr', label: 'Minimum coverage (×)', kind: 'decimal', required: false, hint: 'The debt-service coverage ratio the structure requires, e.g. 1.30; blank when it states none.' },
+    { name: 'eligibility', label: 'Eligibility statement', kind: 'text', required: false, hint: 'The term sheet\'s eligible-collateral statement, as written.' },
+    { name: 'pooled_interests', label: 'Pooled interests', kind: 'text', required: false, hint: 'Interest ids in the collateral pool, separated by semicolons; blank when every interest in the register is pooled.' },
+    { name: 'pool_pdp_volume', label: 'Pool PDP volume', kind: 'decimal', required: false, hint: 'Proved developed producing reserves the pool presents, as stated (e.g. MBOE).' },
+    { name: 'pool_pdnp_volume', label: 'Pool PDNP volume', kind: 'decimal', required: false, hint: 'Proved developed non-producing reserves the pool presents, if any.' },
+    { name: 'pool_pud_volume', label: 'Pool PUD volume', kind: 'decimal', required: false, hint: 'Proved undeveloped reserves the pool presents, if any.' },
+    { name: 'pool_pdp_value', label: 'Pool PDP value', kind: 'money', required: false, hint: `PDP value the pool presents. ${IN_BASE_CURRENCY}` },
+    { name: 'pool_pdnp_value', label: 'Pool PDNP value', kind: 'money', required: false, hint: `PDNP value the pool presents, if any. ${IN_BASE_CURRENCY}` },
+    { name: 'pool_pud_value', label: 'Pool PUD value', kind: 'money', required: false, hint: `PUD value the pool presents, if any. ${IN_BASE_CURRENCY}` },
+    { name: 'max_field_pct', label: 'Single-field limit (%)', kind: 'decimal', required: false, hint: 'The largest share one field may carry, in percent; blank when the term sheet is silent.' },
+    { name: 'max_operator_pct', label: 'Single-operator limit (%)', kind: 'decimal', required: false, hint: 'The largest share one operator may carry, in percent; blank when the term sheet is silent.' },
+    { name: 'max_basin_pct', label: 'Single-basin limit (%)', kind: 'decimal', required: false, hint: 'The largest share one basin may carry, in percent; blank when the term sheet is silent.' },
+    { name: 'hedge_required_pct', label: 'Hedge requirement (%)', kind: 'decimal', required: false, hint: 'The share of PDP production the structure requires hedged, in percent.' },
+    { name: 'hedge_required_months', label: 'Hedge tenor required (months)', kind: 'decimal', required: false, hint: 'How many months the hedges must run.' },
+    { name: 'fees', label: 'Fees', kind: 'money', required: false, hint: `Arranger, rating and legal fees the term sheet states. ${IN_BASE_CURRENCY}` },
+    { name: 'retained_interest', label: 'Retained interest', kind: 'money', required: false, hint: `The sponsor's retained (risk-retention or residual) interest, as stated. ${IN_BASE_CURRENCY}` },
+  ],
+};
+
+/** Energy securitization lens (T-217): hedge positions on the securitized volumes, one row per confirmation. Counterparties are businesses. */
+export const ENERGY_HEDGES: TargetDefinition = {
+  target: 'ENERGY_HEDGES',
+  label: 'Hedge positions',
+  fileName: 'hedge-positions.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'energy.hedge',
+  recordIdField: 'hedge_id',
+  observedAtFields: ['starts_on'],
+  fields: [
+    { name: 'hedge_id', label: 'Hedge id', kind: 'text', required: true, hint: 'The confirmation or trade id.' },
+    { name: 'structure_id', label: 'Structure id', kind: 'text', required: false, hint: 'The structure the hedge was put on for; blank when it covers every structure.' },
+    { name: 'product', label: 'Product', kind: 'code', required: true, hint: 'oil (bbl), gas (mcf) or ngl (bbl).' },
+    { name: 'instrument', label: 'Instrument', kind: 'code', required: false, hint: 'swap, collar or put.' },
+    { name: 'monthly_volume', label: 'Monthly volume', kind: 'decimal', required: true, hint: 'Volume hedged each month (bbl or mcf).' },
+    { name: 'starts_on', label: 'Starts on', kind: 'date', required: true, hint: 'First day of the hedged period.' },
+    { name: 'ends_on', label: 'Ends on', kind: 'date', required: true, hint: 'Last day of the hedged period.' },
+    { name: 'floor_price', label: 'Floor or swap price', kind: 'decimal', required: false, hint: 'The swap price, or the floor (put strike) of a collar or put.' },
+    { name: 'ceiling_price', label: 'Ceiling price', kind: 'decimal', required: false, hint: 'The ceiling (call strike) of a collar, if any.' },
+    { name: 'counterparty', label: 'Counterparty', kind: 'text', required: false, hint: 'The hedge counterparty (a bank or trading house).' },
   ],
 };
 
@@ -2199,6 +2265,8 @@ export const IMPORT_TARGET_DEFINITIONS: Readonly<Record<ImportTarget, TargetDefi
   ENERGY_LEASES,
   ENERGY_PRODUCTION,
   ENERGY_LIABILITIES,
+  ENERGY_ABS_STRUCTURE,
+  ENERGY_HEDGES,
   LAW_OFFICES,
   LAW_ENTITY_MAP,
   LAW_MATTER_BILLING,

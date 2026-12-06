@@ -35,17 +35,20 @@ const TEST_LENS: PackLensDefinition = {
   importTargets: ['FINANCIAL_PNL'],
   documentCategories: ['POWER_PURCHASE_AGREEMENT', 'OFFERING_PPM'],
 };
-const REGISTRY: LensRegistry = { ...PACK_LENSES, [TEST_LENS.id]: TEST_LENS };
+/** The test lens alone, so the selection tests read one lens whatever the real registry offers. */
+const REGISTRY: LensRegistry = { [TEST_LENS.id]: TEST_LENS };
 const choice = (enabled: boolean, origin: 'CREATION' | 'OVERRIDE' = 'OVERRIDE') => ({ lensId: TEST_LENS.id, enabled, origin, reason: origin === 'OVERRIDE' ? 'The exit changed' : null, setBy: 'u', setAt: '2026-12-01T00:00:00.000Z' });
 
 describe('pack lenses (T-218)', () => {
-  it('registers energy.abs once, with its help, but offers it only when its rules ship', () => {
+  it('registers energy.abs once, with its help, offered now its rules have shipped (T-217)', () => {
     const abs = PACK_LENSES['energy.abs'];
     expect(abs?.companyType).toBe('ENERGY_GENERATION');
     expect(abs?.example).toMatch(/securitization/);
     expect(lensesFor('ENERGY_GENERATION').map((lens) => lens.id)).toContain('energy.abs');
-    // Nothing would run under it yet, so it is never offered.
+    // A lens is offered only when something runs under it.
     expect(abs?.available).toBe(abs?.findingRules.length !== 0);
+    expect(abs).toMatchObject({ available: true, defaultOn: false, importTargets: ['ENERGY_ABS_STRUCTURE', 'ENERGY_HEDGES'], documentCategories: ['ABS_TERM_SHEET', 'HEDGE_CONFIRMATION'] });
+    expect(abs?.findingRules).toEqual(['energy-abs-pdp-eligibility', 'energy-abs-advance-rate', 'energy-abs-coverage', 'energy-abs-concentration', 'energy-abs-hedge-cover']);
     expect(lensesOffered('ENERGY_GENERATION')).toEqual(lensesFor('ENERGY_GENERATION').filter((lens) => lens.available));
     expect(lensesOffered('SOFTWARE_SAAS')).toEqual([]);
     expect(lensesOffered(null)).toEqual([]);
@@ -95,6 +98,18 @@ describe('pack lenses (T-218)', () => {
     expect(intakeChecklist(off, [], []).filter((item) => item.state === 'MISSING' && item.need === 'REQUIRED').map((item) => item.id)).not.toContain('OFFERING_PPM');
     expect(rinseGaps(off, [], []).map((gap) => gap.input)).not.toContain('FINANCIAL_PNL');
     expect(rinseGaps(on, [], []).map((gap) => gap.input)).toContain('FINANCIAL_PNL');
+  });
+
+  it('energy.abs off is silent; on, it asks for the term sheet and the hedge confirmations (T-217)', () => {
+    const pack = PACKS.ENERGY_GENERATION;
+    expect(applyLenses(pack, 'ENERGY_GENERATION', [])).toBe(pack);
+    const on = applyLenses(pack, 'ENERGY_GENERATION', ['energy.abs']);
+    expect(on.importTargets).toEqual([...pack.importTargets, 'ENERGY_ABS_STRUCTURE', 'ENERGY_HEDGES']);
+    const missing = (p: typeof pack) => intakeChecklist(p, [], []).filter((item) => item.state === 'MISSING').map((item) => item.id);
+    for (const id of ['ABS_TERM_SHEET', 'HEDGE_CONFIRMATION', 'ENERGY_ABS_STRUCTURE', 'ENERGY_HEDGES']) expect(missing(pack)).not.toContain(id);
+    expect(missing(on)).toEqual(expect.arrayContaining(['ABS_TERM_SHEET', 'HEDGE_CONFIRMATION']));
+    expect(rinseGaps(pack, [], []).map((gap) => gap.input)).not.toContain('ABS_TERM_SHEET');
+    expect(lensOfRule('energy-abs-hedge-cover')?.id).toBe('energy.abs');
   });
 
   it('a lens never applies to another company type, nor while unavailable', () => {

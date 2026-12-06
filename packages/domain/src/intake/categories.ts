@@ -64,6 +64,13 @@ export type SpvCategory = (typeof SPV_CATEGORIES)[number];
 export const ENERGY_CATEGORIES = ['TITLE_OPINION', 'OIL_GAS_LEASE', 'DIVISION_ORDER', 'RESERVE_REPORT', 'POWER_PURCHASE_AGREEMENT', 'ENVIRONMENTAL_REPORT'] as const;
 export type EnergyCategory = (typeof ENERGY_CATEGORIES)[number];
 /**
+ * The energy pack's securitization lens (T-217, lens `energy.abs`): the term sheet or note terms of an asset-backed
+ * securitization of producing reserves, and the hedge confirmations on the securitized volumes. Offered (and asked for)
+ * only on a pact whose selection has the lens on.
+ */
+export const SECURITIZATION_CATEGORIES = ['ABS_TERM_SHEET', 'HEDGE_CONFIRMATION'] as const;
+export type SecuritizationCategory = (typeof SECURITIZATION_CATEGORIES)[number];
+/**
  * A fintech target (T-159) is diligenced from its licences and sponsor-bank agreements and from its
  * compliance evidence: the PCI attestation, the KYC/AML programme and regulatory exam reports or
  * consent orders. The Payments page reads their status and dates; absence is shown as absence.
@@ -133,7 +140,7 @@ export type LawCategory = (typeof LAW_CATEGORIES)[number];
 export const DENTAL_CATEGORIES = ['SERVICES_AGREEMENT', 'OWNERSHIP_MEMO', 'MALPRACTICE_CERTIFICATE', 'BOARD_LOOKUP'] as const;
 export type DentalCategory = (typeof DENTAL_CATEGORIES)[number];
 /** Every category a pack may add on top of the common ones. */
-export type PackDocumentCategory = OfferingCategory | MusicCategory | EnergyCategory | SpvCategory | FintechCategory | HealthcareCategory | PharmaCategory | EcommerceCategory | ServicesCategory | TelecomCategory | HospitalsCategory | LawCategory | DentalCategory;
+export type PackDocumentCategory = OfferingCategory | MusicCategory | EnergyCategory | SecuritizationCategory | SpvCategory | FintechCategory | HealthcareCategory | PharmaCategory | EcommerceCategory | ServicesCategory | TelecomCategory | HospitalsCategory | LawCategory | DentalCategory;
 
 export type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number] | PackDocumentCategory;
 
@@ -322,6 +329,21 @@ const DOCUMENT_DEFINITIONS: Readonly<Record<DocumentCategory, CategoryDefinition
     id: 'ENVIRONMENTAL_REPORT',
     label: 'Environmental report or permit',
     description: 'An environmental site assessment, closure or remediation plan, decommissioning study, permit, consent decree or emissions compliance record.',
+    route: { kind: 'FILE' },
+    people: false,
+  },
+  // The energy securitization lens (T-217): kept and listed; the structure's terms and the hedges import as rows.
+  ABS_TERM_SHEET: {
+    id: 'ABS_TERM_SHEET',
+    label: 'Securitization term sheet',
+    description: 'The term sheet, offering memorandum or note terms of an asset-backed securitization of producing oil and gas reserves: note amount, advance rate, coupon and debt service, eligibility, concentration limits and hedge requirement.',
+    route: { kind: 'FILE' },
+    people: false,
+  },
+  HEDGE_CONFIRMATION: {
+    id: 'HEDGE_CONFIRMATION',
+    label: 'Hedge confirmation',
+    description: 'A commodity swap, collar or put confirmation, or an ISDA schedule of hedge positions: volumes, tenor and floor or strike prices.',
     route: { kind: 'FILE' },
     people: false,
   },

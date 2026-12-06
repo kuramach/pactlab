@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { addSyntheticDealMember, createSyntheticTenant, startTestDatabase, type SyntheticTenant, type TestDatabase } from '@pactlab/db/testing';
-import { newId, PACK_LENSES, PACKS, type FindingRule, type LensRegistry, type PackLensDefinition } from '@pactlab/domain';
+import { newId, PACKS, type FindingRule, type LensRegistry, type PackLensDefinition } from '@pactlab/domain';
 import { createLogger } from '@pactlab/observability';
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type CryptoKey } from 'jose';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -40,7 +40,8 @@ const LENS: PackLensDefinition = {
   importTargets: [],
   documentCategories: ['OFFERING_PPM'],
 };
-const LENSES: LensRegistry = { ...PACK_LENSES, [LENS.id]: LENS };
+/** The test lens alone, so the organization list reads one lens whatever the real registry offers (energy.abs ships in T-217). */
+const LENSES: LensRegistry = { [LENS.id]: LENS };
 
 const PACT = { name: 'Project Lens (synthetic)', baseCurrency: 'USD', initiatedBy: 'BUYER', buyer: { name: 'Alpha Capital (synthetic)', ownership: 'PRIVATE' }, seller: { name: 'Lensco (synthetic)', ownership: 'PRIVATE', companyType: 'SOFTWARE_SAAS' } };
 

@@ -40,6 +40,22 @@ interface EnergyView {
     conventions: string[];
   };
   documents: { id: string; fileName: string; category: string | null; energy: boolean }[];
+  /** The securitization lens (T-217): null when the pact's lens selection has it off. */
+  securitization: Securitization | null;
+}
+interface Securitization {
+  structures: {
+    structureId: string;
+    noteAmount: string;
+    ineligible: { category: string; volume: string | null; value: string | null }[];
+    advance: { rate: string | null; pdpValue: string; limit: string; above: boolean; source: Source | null } | null;
+    coverage: { cashFlow: string; debtService: string; dscr: string | null; minimum: string; below: boolean } | null;
+    concentration: { dimension: 'field' | 'operator' | 'basin'; largest: { name: string; share: string | null } | null; missing: number; limit: string | null; limitSource: 'STATED' | 'DEFAULT'; breach: boolean }[];
+    hedging: { hedges: number; cover: string | null; requiredShare: string | null; requiredMonths: number; shortCover: boolean; shortTenor: boolean };
+    exit: { absProceeds: { net: string }; outrightSale: { scenarioId: string; scenarioName: string; runId: string; ranAt: string; enterpriseValue: string; currency: string }[] };
+  }[];
+  conventions: string[];
+  comparisonNote: string;
 }
 interface AssetRow {
   assetId: string;
@@ -439,6 +455,8 @@ export default async function EnergyPage({ params, searchParams }: { params: Pro
         ) : null}
       </Section>
 
+      {view.securitization ? <SecuritizationSection view={view.securitization} t={t} money={money} cite={cite} dealId={dealId} /> : null}
+
       {view.canEdit ? (
         <Section title={c.checks.title}>
           <p className="text-muted-foreground">{c.checks.body}</p>
@@ -448,6 +466,101 @@ export default async function EnergyPage({ params, searchParams }: { params: Pro
         </Section>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * The securitization lens (T-217): each structure's stated terms against the evidence, its concentration, and the
+ * exit comparison (the proceeds beside each scenario's latest enterprise value), each figure traced to its source.
+ */
+function SecuritizationSection({ view, t, money, cite, dealId }: { view: Securitization; t: I18n; money: (value: string | null) => string; cite: (source: Source) => ReactNode; dealId: string }) {
+  const c = t.m.energy.securitization;
+  return (
+    <Section title={c.title}>
+      <p className="text-muted-foreground">{c.lensNote}</p>
+      {view.structures.length === 0 ? <p className="text-muted-foreground">{c.none}</p> : null}
+      {view.structures.map((structure) => (
+        <div key={structure.structureId} className="flex flex-col gap-3">
+          <h3 className="font-semibold">{t.fill(c.structure, { id: structure.structureId })}</h3>
+          <dl className="grid gap-3 sm:grid-cols-4">
+            <Figure label={c.notes} value={money(structure.noteAmount)} />
+            <Figure label={c.advance} value={structure.advance ? percent(structure.advance.rate) : c.notMeasurable} />
+            <Figure label={c.coverage} value={structure.coverage?.dscr ? `${structure.coverage.dscr}×` : c.notMeasurable} />
+            <Figure label={c.hedged} value={structure.hedging.hedges ? percent(structure.hedging.cover) : c.noHedges} />
+          </dl>
+          <p className="flex flex-wrap items-center gap-2">
+            <span>{c.pool}:</span>
+            {structure.ineligible.length ? <Badge variant="danger">{t.fill(c.ineligible, { categories: structure.ineligible.map((entry) => entry.category).join(', ') })}</Badge> : <Badge variant="reviewed">{c.eligibleOnly}</Badge>}
+            {structure.advance ? (
+              <Badge variant={structure.advance.above ? 'danger' : 'reviewed'}>{t.fill(structure.advance.above ? c.aboveThreshold : c.withinThreshold, { limit: percent(structure.advance.limit) })}</Badge>
+            ) : null}
+            {structure.coverage ? <Badge variant={structure.coverage.below ? 'danger' : 'reviewed'}>{t.fill(structure.coverage.below ? c.belowMinimum : c.aboveMinimum, { minimum: structure.coverage.minimum })}</Badge> : null}
+            {structure.hedging.hedges ? (
+              <Badge variant={structure.hedging.shortCover || structure.hedging.shortTenor ? 'danger' : 'reviewed'}>
+                {t.fill(structure.hedging.shortCover || structure.hedging.shortTenor ? c.hedgeShort : c.hedgeMet, { share: percent(structure.hedging.requiredShare), months: structure.hedging.requiredMonths })}
+              </Badge>
+            ) : (
+              <Badge variant="danger">{c.noHedges}</Badge>
+            )}
+            {structure.advance?.source ? cite(structure.advance.source) : null}
+          </p>
+          <DataTable label={t.fill(c.concentrationCaption, { id: structure.structureId })}>
+            <THead>
+              <Tr>
+                <Th>{c.dimension}</Th>
+                <Th>{c.largest}</Th>
+                <Th numeric>{c.share}</Th>
+                <Th numeric>{c.limit}</Th>
+                <Th>{c.breach}</Th>
+              </Tr>
+            </THead>
+            <TBody>
+              {structure.concentration.map((check) => (
+                <Tr key={check.dimension}>
+                  <Td>{c.dimensions[check.dimension]}</Td>
+                  <Td>{check.largest?.name ?? t.fill(c.unrecorded, { count: check.missing })}</Td>
+                  <Td numeric>{check.largest ? percent(check.largest.share) : '—'}</Td>
+                  <Td numeric>
+                    {percent(check.limit)} <span className="text-xs text-muted-foreground">{c.limitSources[check.limitSource]}</span>
+                  </Td>
+                  <Td>{check.breach ? <Badge variant="danger">{c.breach}</Badge> : check.largest ? c.within : '—'}</Td>
+                </Tr>
+              ))}
+            </TBody>
+          </DataTable>
+          <DataTable label={t.fill(c.exitCaption, { id: structure.structureId })}>
+            <THead>
+              <Tr>
+                <Th>{c.exitLeg}</Th>
+                <Th numeric>{c.exitValue}</Th>
+                <Th>{c.exitSource}</Th>
+              </Tr>
+            </THead>
+            <TBody>
+              <Tr>
+                <Td>{c.absLeg}</Td>
+                <Td numeric>{money(structure.exit.absProceeds.net)}</Td>
+                <Td>{t.fill(c.structureRow, { id: structure.structureId })}</Td>
+              </Tr>
+              {structure.exit.outrightSale.map((leg) => (
+                <Tr key={leg.runId}>
+                  <Td>{t.fill(c.scenarioLeg, { name: leg.scenarioName })}</Td>
+                  <Td numeric>{formatAmount(leg.enterpriseValue, leg.currency, { fraction: 'trim' })}</Td>
+                  <Td>
+                    <Link className="underline" href={`/deals/${dealId}/valuation`}>
+                      {t.fill(c.runOf, { date: t.date(leg.ranAt) })}
+                    </Link>
+                  </Td>
+                </Tr>
+              ))}
+            </TBody>
+          </DataTable>
+          {structure.exit.outrightSale.length === 0 ? <p className="text-muted-foreground">{c.noScenario}</p> : null}
+        </div>
+      ))}
+      <p className="text-xs text-muted-foreground">{view.comparisonNote}</p>
+      <Conventions label={t.m.energy.conventions} items={view.conventions} />
+    </Section>
   );
 }
 

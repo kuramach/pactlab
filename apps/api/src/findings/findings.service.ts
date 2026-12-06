@@ -8,6 +8,7 @@ import {
   PayloadTooLargeException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import { withLensFeedIns } from '@pactlab/calculations';
 import { citationStillValid, SourceIndex } from '@pactlab/ai';
 import { ACTIVE_EVIDENCE, appendAuditEvent, evidence, withdrawals, withTenant, type PactEventInput, type PrismaClient } from '@pactlab/db';
 import {
@@ -364,7 +365,7 @@ export class FindingsService {
    */
   async runPackRules(tenant: TenantContext, dealId: string, requestId: string) {
     await this.access.require(tenant, dealId, canDraftFindings, { action: 'finding.pack_rules_run', requestId });
-    const { pack, evidence: rows, pages } = await withTenant(this.prisma, tenant, async (tx) => {
+    const { pack, rules, evidence: rows, pages } = await withTenant(this.prisma, tenant, async (tx) => {
       const seller = await tx.dealParty.findFirst({ where: { dealId, role: 'SELLER' }, select: { companyType: true } });
       const deal = await tx.deal.findFirst({ where: { id: dealId }, select: { packModules: true } });
       const type = seller?.companyType;
@@ -372,7 +373,12 @@ export class FindingsService {
       // selection has on (T-218); a lens that is off adds nothing, so its rules never run.
       const lenses = await readLensSelection(tx, dealId, this.lenses);
       const pack = applyLenses(applyModules(this.packs.packs[type && type !== 'OTHER' ? type : 'SOFTWARE_SAAS'], type, deal?.packModules ?? []), type, lenses.enabled, this.lenses);
-      const types = [...new Set(pack.findingRules.flatMap((id) => findingRule(id, this.packs.rules).evidenceTypes))];
+      // An enabled lens may also name its consequence on a core rule's finding (T-217); off, the core rule is untouched.
+      const rules = withLensFeedIns(
+        pack.findingRules.map((id) => findingRule(id, this.packs.rules)),
+        lenses.enabled,
+      );
+      const types = [...new Set(rules.flatMap((rule) => rule.evidenceTypes))];
       let found;
       try {
         found = await loadPackEvidence(tx, dealId, types);
@@ -381,7 +387,7 @@ export class FindingsService {
         throw error;
       }
       // Pages only for rules that read documents, only from readable classes (never HR, pay or performance).
-      const readsDocuments = pack.findingRules.some((id) => findingRule(id, this.packs.rules).readsDocuments);
+      const readsDocuments = rules.some((rule) => rule.readsDocuments);
       const pageRows = readsDocuments
         // whole-set: pack rules read every eligible page of the pact
         ? await tx.documentPage.findMany({
@@ -392,6 +398,7 @@ export class FindingsService {
         : [];
       return {
         pack,
+        rules,
         evidence: found,
         pages: pageRows.flatMap((page) =>
           page.text ? [{ documentId: page.documentId, pageNumber: page.pageNumber, text: page.text, documentName: page.document.fileName, classification: page.document.dataClass }] : [],
@@ -399,7 +406,6 @@ export class FindingsService {
       };
     });
     const input = rows;
-    const rules = pack.findingRules.map((id) => findingRule(id, this.packs.rules));
     // Quotes become citations only if they are really on the page (no model; same check as AI citations).
     const index = new SourceIndex(
       pages.map((page) => ({

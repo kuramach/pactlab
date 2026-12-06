@@ -104,6 +104,9 @@ export interface Interest {
   readonly share: Decimal;
   readonly divisionOrderNri: Decimal | null;
   readonly operator: string | null;
+  /** The field and basin the interest sits in (optional columns, T-217: read by the securitization lens's concentration check). */
+  readonly field: string | null;
+  readonly basin: string | null;
 }
 
 export interface Lease {
@@ -196,6 +199,8 @@ export function energyRows(evidence: readonly PackRuleEvidence[]): EnergyRows {
         share: decimal(row, 'interest_share') ?? new D(0),
         divisionOrderNri: decimal(row, 'division_order_nri'),
         operator: field(row, 'operator') || null,
+        field: field(row, 'field') || null,
+        basin: field(row, 'basin') || null,
       });
     } else if (row.evidenceType === ENERGY_EVIDENCE.LEASE && field(row, 'lease_id')) {
       leases.push({
