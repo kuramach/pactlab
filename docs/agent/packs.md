@@ -200,3 +200,11 @@ The source plan then adds **Industry data** (`pack_upload` connections) automati
 - **Trend citations cover every year** (`citeEveryYear` in `history.ts`): a trend over monthly rows shares its citations across the years it names.
 - **A variant's demo is a subfolder** (`VARIANTS` in `scripts/demo-data/generate.py`): `small-clinics/<CUR>/dental` builds the clinics pack's files as they are, then the variant's. Its acceptance run passes `variant` and `packModules` to the acceptance kit; the wizard and Sources render a module's words from `pactWizard.party.moduleOptions`, one entry per `PackModuleId` in every catalog (T-210b).
 
+
+## 13. Lenses: the 2026-12 additions are selectable (T-218, ADR 0083)
+
+- **A deal-shape-specific addition registers as a lens**, never as always-on pack rules: one entry in `PACK_LENSES` (`packages/domain/src/packs/lenses.ts`) with its id (`<pack>.<lens>`), version, company type, its help in plain words (`introduction`, `example`, `evidenceAsked`, `whenOn`, `appliesWhen`), its rule ids, evidence types, import targets and document categories. Never retrofit a lens onto a pre-existing core rule.
+- **Set `available: true` only once its rules ship**; until then it is not offered anywhere.
+- **Off is silent for free:** every reader of the pact's pack already applies `applyLenses`, so a lens's rules, imports and documents exist only for pacts whose selection has it on. Do not add a per-pact flag of your own.
+- **Bump `version`** when the lens's rules or evidence change; valuation runs stamp it.
+- **Tests:** the lens's rules on with the planted defects drafting once, and off drafting nothing and asking for nothing (`applyLenses` with the lens off, the intake checklist, `rinseGaps`).

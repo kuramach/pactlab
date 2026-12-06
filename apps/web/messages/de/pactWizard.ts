@@ -8,11 +8,12 @@ export const pactWizard: Localized<typeof source> = {
   title: 'Pact starten',
   description: 'Jeder Pact ist ein Pact. Sagen Sie uns, wer kauft und wer verkauft; Pactlab ermittelt die Dealart und schaltet die Quellen ein, die sich zu sammeln lohnen.',
   steps: 'Schritte',
-  stepTitles: { pact: 'Pact benennen', buyer: 'Kaufende Einheit', seller: 'Verkaufende Einheit', asking: 'Angebotspreis', review: 'Prüfen und starten' },
+  stepTitles: { pact: 'Pact benennen', buyer: 'Kaufende Einheit', seller: 'Verkaufende Einheit', lenses: 'Linsen', asking: 'Angebotspreis', review: 'Prüfen und starten' },
   stepDescriptions: {
     pact: 'Ein Arbeitsname, den Ihr Team wiedererkennt — die meisten Teams nehmen einen Codenamen.',
     buyer: 'Wer kauft? Meist Ihre Organisation oder ein von ihr verwalteter Fonds oder eine Beteiligung.',
     seller: 'Wer wird gekauft? Sein Typ bestimmt, welche Quellen Pactlab einschaltet.',
+    lenses: 'Optionale Prüfungen für die Form dieses Deals: was jede ansieht, wann sie gilt und was sie anfordert.',
     asking: 'Der Preis des Verkäufers. Jedes Bewertungsszenario wird dagegen getestet, und Änderungen bleiben erhalten.',
     review: 'Prüfen Sie die Angaben. Die Dealart steht fest, sobald der Pact startet.',
   },

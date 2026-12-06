@@ -55,7 +55,10 @@ import {
   isIntakeCategory,
   missingRequest,
   newId,
+  applyLenses,
+  PACK_LENSES,
   packWithModules,
+  type LensRegistry,
   permissionsForDealRole,
   tenantObjectKey,
   type CompanyType,
@@ -70,6 +73,7 @@ import {
 import { ArchiveError, unpackArchive } from './archive';
 import { DealAccess } from '../deals/deal-access';
 import { FindingsService } from '../findings/findings.service';
+import { LENS_REGISTRY, readLensSelection } from '../lenses/lens-selection';
 import { PRISMA } from '../tokens';
 import {
   decideDocumentFinding,
@@ -278,6 +282,7 @@ export class DocumentsService {
     @Inject(VisionPass) private readonly vision: VisionPass,
     @Inject(CONTEXT_BUDGET_CHARS) private readonly budgetChars: number,
     @Inject(MalwareScans) private readonly scans: MalwareScans,
+    @Optional() @Inject(LENS_REGISTRY) private readonly lenses: LensRegistry = PACK_LENSES,
   ) {}
 
   private audit(
@@ -825,11 +830,17 @@ export class DocumentsService {
   }
 
   private async packOf(tenant: TenantContext, dealId: string): Promise<PackDefinition> {
-    const [seller, deal] = await withTenant(this.prisma, tenant, (tx) =>
-      Promise.all([tx.dealParty.findFirst({ where: { dealId, role: 'SELLER' }, select: { companyType: true } }), tx.deal.findFirst({ where: { id: dealId }, select: { packModules: true } })]),
+    const [seller, deal, lenses] = await withTenant(this.prisma, tenant, (tx) =>
+      Promise.all([
+        tx.dealParty.findFirst({ where: { dealId, role: 'SELLER' }, select: { companyType: true } }),
+        tx.deal.findFirst({ where: { id: dealId }, select: { packModules: true } }),
+        readLensSelection(tx, dealId, this.lenses),
+      ]),
     );
-    // The modules the pact switched on add their imports and document categories (T-199).
-    return packWithModules((seller?.companyType ?? null) as CompanyType | null, deal?.packModules ?? []);
+    // The modules the pact switched on add their imports and document categories (T-199); so do the lenses its
+    // selection has on (T-218). A lens that is off asks for nothing: intake and the checklist never name its documents.
+    const type = (seller?.companyType ?? null) as CompanyType | null;
+    return applyLenses(packWithModules(type, deal?.packModules ?? []), type, lenses.enabled, this.lenses);
   }
 
   private intakeView(document: DocumentRecord) {

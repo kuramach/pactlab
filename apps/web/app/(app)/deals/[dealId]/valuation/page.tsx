@@ -3,6 +3,7 @@ import { Handshake, Landmark, Wallet } from 'lucide-react';
 import { WaterfallChart } from '../../../_lib/charts';
 import Link from 'next/link';
 import { Slots } from '../../_lib/slots';
+import { RunLenses } from '../../_lib/active-lenses';
 import { getI18n } from '../../../../../lib/i18n/server';
 import { EN, type I18n } from '../../../../../lib/i18n';
 import { apiGet, dealsApi } from '../../_lib/api';
@@ -406,6 +407,7 @@ function ScenarioCard({
           {scenario.transactionType.replaceAll('_', ' ').toLowerCase()} · {scenario.currency} · {t.fill(c.assumptions, { version: scenario.assumptionVersion })}
           {latestRun ? t.fill(c.lastRun, { version: latestRun.assumptionVersion }) : ''}
         </div>
+        {latestRun && latestRun.lensSelection !== undefined && (latestRun.lensSelection === null || latestRun.lensSelection.lenses.length > 0) ? <RunLenses stamp={latestRun.lensSelection} t={t} /> : null}
 
         <AskingRow dealId={dealId} comparison={view.askingComparison} t={t} />
         <ConfirmedValue dealId={dealId} ledger={view.confirmedValue} />

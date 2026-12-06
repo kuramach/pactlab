@@ -67,11 +67,12 @@ import { reseller } from './reseller';
 import { marketing } from './marketing';
 import { settings } from './settings';
 import { shell } from './shell';
+import { lenses } from './lenses';
 
 /**
  * The English source catalog (T-172). Every user-facing string the app has moved out of its screens lives here;
  * the no-literal check (`lib/i18n/no-literals.test.ts`) keeps new strings from being written inline. A translation
  * is a `Localized<Messages>` overlay, so a renamed or missing key fails typecheck.
  */
-export const en = { admin, aiRouting, auth, publicListing, appHome, appSettings, appShell, audit, connectionsOverview, comparables, dealsHub, designSystem, developers, notificationsInbox, pactWizard, reports, valuation, sources, finances, qoe, documents, engineering, spv, verifiedSources, energy, healthcare, catalog, ecommerce, telecom, syndication, pharma, foresight, regulatory, screening, criticals, confirmation, seller, structuring, claims, featureRequests, team, terms, ic, loi, closing, listing, services, fintech, financing, clinics, bid, bidders, raise, evidence, postClose, property, suggestions, sign, common, pact, home, findings, settings, profile, shell, notices, consolePricing, reseller, marketing };
+export const en = { admin, aiRouting, auth, publicListing, appHome, appSettings, appShell, audit, connectionsOverview, comparables, dealsHub, designSystem, developers, notificationsInbox, pactWizard, reports, valuation, sources, finances, qoe, documents, engineering, spv, verifiedSources, energy, healthcare, catalog, ecommerce, telecom, syndication, pharma, foresight, regulatory, screening, criticals, confirmation, seller, structuring, claims, featureRequests, team, terms, ic, loi, closing, listing, services, fintech, financing, clinics, bid, bidders, raise, evidence, postClose, property, suggestions, sign, common, pact, home, findings, settings, profile, shell, notices, consolePricing, reseller, marketing, lenses };
 export type Messages = typeof en;

@@ -6,7 +6,8 @@ import { getSessionContext } from '../../../../lib/session';
 import { publicEnv } from '../../../../lib/env';
 import { apiGet } from '../../deals/_lib/api';
 import { getI18n } from '../../../../lib/i18n/server';
-import { PactWizard, type PersonaChoice } from './wizard';
+import type { OrgLensDefaultsView } from '@pactlab/contracts';
+import { PactWizard, type LensDefaults, type PersonaChoice } from './wizard';
 
 // Per-user: reads the session.
 export const dynamic = 'force-dynamic';
@@ -17,6 +18,9 @@ export default async function StartPactPage() {
   const c = t.m.pactWizard;
   const persona = await apiGet<{ effective: string; options: PersonaChoice['options'] }>('/v1/organization/persona');
   const personas: PersonaChoice | null = persona.kind === 'ok' ? { defaultPersona: persona.data.effective, options: persona.data.options } : null;
+  // The organization's lens defaults (T-218) pre-select the lens step; unreadable, the registry's defaults apply.
+  const lenses = await apiGet<OrgLensDefaultsView>('/v1/organization/lenses');
+  const lensDefaults: LensDefaults = lenses.kind === 'ok' ? Object.fromEntries(lenses.data.items.flatMap((item) => item.lenses.map((entry) => [`${item.companyType}:${entry.lens.id}`, entry.enabled]))) : {};
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <PageHeader
@@ -25,7 +29,7 @@ export default async function StartPactPage() {
         description={c.description}
       />
       {/* Packs launch one at a time: released ones only, or every type in preview (dev, qa), unreleased ones marked. */}
-      <PactWizard copy={c} clock={t.clock} personas={personas} companyTypes={selectableCompanyTypes(packPreviewEnabled(publicEnv().NEXT_PUBLIC_APP_ENV, process.env['PACK_PREVIEW'] === 'true' ? 'true' : process.env['PACK_PREVIEW'] === 'false' ? 'false' : undefined))} />
+      <PactWizard copy={c} clock={t.clock} personas={personas} lensDefaults={lensDefaults} lensWords={t.m.lenses} companyTypes={selectableCompanyTypes(packPreviewEnabled(publicEnv().NEXT_PUBLIC_APP_ENV, process.env['PACK_PREVIEW'] === 'true' ? 'true' : process.env['PACK_PREVIEW'] === 'false' ? 'false' : undefined))} />
     </div>
   );
 }

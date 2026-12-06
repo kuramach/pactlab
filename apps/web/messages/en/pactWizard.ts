@@ -5,11 +5,12 @@ export const pactWizard = {
   title: 'Start a Pact',
   description: 'Every Pact is a pact. Tell us who is buying and who is selling; Pactlab works out the deal type and switches on the sources worth collecting.',
   steps: 'Steps',
-  stepTitles: { pact: 'Name the Pact', buyer: 'Buying entity', seller: 'Selling entity', asking: 'Asking price', review: 'Review and start' },
+  stepTitles: { pact: 'Name the Pact', buyer: 'Buying entity', seller: 'Selling entity', lenses: 'Lenses', asking: 'Asking price', review: 'Review and start' },
   stepDescriptions: {
     pact: 'A working name your team will recognise — most teams use a code name.',
     buyer: 'Who is acquiring? Usually your organization or a fund or portfolio company it manages.',
     seller: 'Who is being acquired? Its type decides which sources Pactlab switches on.',
+    lenses: 'Optional checks for this deal’s shape: what each looks at, when it applies and what it will ask for.',
     asking: 'The seller’s price. Every valuation scenario is tested against it, and revisions are kept.',
     review: 'Check the details. The deal type is fixed when the Pact starts.',
   },

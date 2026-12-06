@@ -1,4 +1,4 @@
-import { configuredConnectors, type Page, type PrepInviteView, type PublicConnectorStatus, type RinseSetView, type SourcePlanResponse, type VerifiedSourcesList } from '@pactlab/contracts';
+import { configuredConnectors, type Page, type PactLensesView, type PrepInviteView, type PublicConnectorStatus, type RinseSetView, type SourcePlanResponse, type VerifiedSourcesList } from '@pactlab/contracts';
 import { type Accent, Glossed, IconTile, Notice } from '@pactlab/ui';
 import { Factory, FileText, GitBranch, ListChecks, Receipt } from 'lucide-react';
 import { Badge, Button, buttonVariants, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, ProviderButton, type ProviderId } from '@pactlab/ui';
@@ -14,6 +14,7 @@ import { describeLookback } from '../../_lib/lookback';
 import { LookbackField } from './lookback-field';
 import { setLookback } from './lookback-actions';
 import { setPackModules } from './module-actions';
+import { PactLensesCard } from './lenses-card';
 import { failureHint, HEALTH_TEXT, PROVIDER_LABELS, sourceHealth } from '../../_lib/sources';
 import { ApiState } from '../../_lib/states';
 import { keepParams, pageApiQuery, Pager, pagerLinks, readPage } from '../../../../_components/pager';
@@ -226,7 +227,7 @@ export default async function DealSourcesPage({
   const importedLabel = imported && imported in IMPORT_TARGET_DEFINITIONS ? IMPORT_TARGET_DEFINITIONS[imported as ImportTarget].label : 'Billing export';
   if (!isUuidParam(dealId)) notFound();
   const deal = `/v1/deals/${encodeURIComponent(dealId)}`;
-  const [sources, plan, synthetic, targets, viewer, ai, intake, documentSources, rinseSets, verified, connectorStatus] = await Promise.all([
+  const [sources, plan, synthetic, targets, viewer, ai, intake, documentSources, rinseSets, verified, connectorStatus, lenses] = await Promise.all([
     dealsApi.sources(dealId),
     dealsApi.sourcePlan(dealId),
     apiGet<{ allowed: boolean }>('/v1/synthetic-sources'),
@@ -239,6 +240,8 @@ export default async function DealSourcesPage({
     apiGet<VerifiedSourcesList>(`${deal}/verified-sources`),
     // Which connectors' keys are loaded here (T-214j): the status the site shows, read behind sign-in.
     apiGet<PublicConnectorStatus>('/v1/connectors/status'),
+    // The pact's lenses (T-218): the own side only; a counterparty is answered 403 and sees nothing.
+    apiGet<PactLensesView>(`${deal}/lenses`),
   ]);
   // Prep invites for Pactlab Rinse preparers (T-178b): the pact's own side only.
   const prepInvites = documentSources.kind === 'ok' && !documentSources.data.seller ? await apiGet<Page<PrepInviteView>>(`${deal}/rinse/prep-invites?${pageApiQuery(invitesAt)}`) : null;
@@ -373,6 +376,7 @@ export default async function DealSourcesPage({
         </Card>
       ) : null}
       {plan.kind === 'ok' ? <Modules plan={plan.data} dealId={dealId} t={t} /> : null}
+      {lenses.kind === 'ok' ? <PactLensesCard view={lenses.data} dealId={dealId} t={t} problem={search['lens'] === 'reason' ? 'reason' : search['lens'] === 'failed' ? 'failed' : null} /> : null}
 
       {packTargets.length > 0 ? (
         <Card id="industry-data">

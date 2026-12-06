@@ -4,10 +4,14 @@ import {
   COMPANY_TYPE_LABELS,
   deriveTransactionType,
   isReleasedCompanyType,
+  lensesOffered,
+  lensHelp,
   modulesOffered,
+  PACK_LENSES,
   sourcesFor,
   TRANSACTION_TYPE_EXPLANATIONS,
   type CompanyType,
+  type LensRegistry,
 } from '@pactlab/domain';
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DateField, Glossed, type DateFieldClock } from '@pactlab/ui';
 import { useActionState, useState } from 'react';
@@ -15,6 +19,7 @@ import type { Messages } from '../../../../lib/i18n';
 import { problemUpTo, stepsFor, type WizardStep } from '../_lib/form';
 import { startPact, type StartPactState } from './actions';
 import { PersonaCard } from '../../valuation/_lib/persona-card';
+import { LensHelp, type LensWords } from '../../deals/_lib/lens-help';
 import type { PersonaOption } from '../../valuation/_lib/pricing';
 
 export type WizardCopy = Messages['pactWizard'];
@@ -46,6 +51,55 @@ function PersonaField({ values, set, personas, copy }: { values: Values; set: (k
         ))}
       </div>
     </fieldset>
+  );
+}
+
+/** The organization's lens defaults (T-218), by `${companyType}:${lensId}`; a lens with none uses the registry's. */
+export type LensDefaults = Readonly<Record<string, boolean>>;
+
+const lensDefault = (type: string, id: string, fallback: boolean, defaults: LensDefaults) => defaults[`${type}:${id}`] ?? fallback;
+
+/** Every lens the seller's company type offers, at the organization's default: what a pact starts with if nobody chooses. */
+export function defaultLensValues(type: string | undefined, defaults: LensDefaults, registry: LensRegistry = PACK_LENSES): Values {
+  return Object.fromEntries(lensesOffered((type ?? null) as CompanyType | null, registry).map((lens) => [`lens.${lens.id}`, lensDefault(lens.companyType, lens.id, lens.defaultOn, defaults) ? 'on' : 'off']));
+}
+
+/**
+ * Pact creation's lens step (T-218): each lens the seller's company type offers, with the registry's help so a
+ * first-time user can tell whether it fits the deal, pre-selected at the organization's default, and a clear way to
+ * keep the defaults. The starting selection is recorded with the pact; it can change later on Sources.
+ */
+export function LensFields({ values, set, defaults, words, registry = PACK_LENSES }: { values: Values; set: (key: string, value: string) => void; defaults: LensDefaults; words: LensWords; registry?: LensRegistry }) {
+  const type = values['seller.companyType'];
+  const offered = lensesOffered((type ?? null) as CompanyType | null, registry);
+  const resetDefaults = () => {
+    for (const [key, value] of Object.entries(defaultLensValues(type, defaults, registry))) set(key, value);
+  };
+  return (
+    <div className="flex flex-col gap-4 text-sm">
+      <p className="text-muted-foreground">{words.wizard.intro}</p>
+      <div>
+        <Button type="button" variant="outline" size="sm" onClick={resetDefaults}>
+          {words.wizard.keepDefaults}
+        </Button>
+      </div>
+      {offered.map((lens) => {
+        const on = values[`lens.${lens.id}`] === 'on';
+        const fallback = lensDefault(lens.companyType, lens.id, lens.defaultOn, defaults);
+        return (
+          <label key={lens.id} className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 ${on ? 'border-indigo-ink bg-muted' : 'border-border'}`}>
+            <input type="checkbox" className="mt-1 h-4 w-4 accent-foreground" checked={on} onChange={(event) => set(`lens.${lens.id}`, event.target.checked ? 'on' : 'off')} />
+            <span className="flex flex-col gap-2">
+              <span className="flex flex-wrap items-center gap-2 font-medium">
+                {lens.title}
+                <Badge variant="neutral">{words.wizard.defaultIs.replace('{state}', fallback ? words.on : words.off)}</Badge>
+              </span>
+              <LensHelp lens={lensHelp(lens)} words={words} />
+            </span>
+          </label>
+        );
+      })}
+    </div>
   );
 }
 
@@ -318,7 +372,9 @@ function PartyFields({
   );
 }
 
-function Review({ values, copy }: { values: Values; copy: WizardCopy }) {
+function Review({ values, copy, lensWords }: { values: Values; copy: WizardCopy; lensWords: LensWords }) {
+  const lenses = lensesOffered((values['seller.companyType'] ?? null) as CompanyType | null);
+  const onLenses = lenses.filter((lens) => values[`lens.${lens.id}`] === 'on');
   const buyer = { name: values['buyer.name'] ?? '', ownership: values['buyer.ownership'] === 'PUBLIC' ? 'PUBLIC' : 'PRIVATE' } as const;
   const seller = { name: values['seller.name'] ?? '', ownership: values['seller.ownership'] === 'PUBLIC' ? 'PUBLIC' : 'PRIVATE' } as const;
   const dealType = deriveTransactionType(buyer, seller);
@@ -379,12 +435,32 @@ function Review({ values, copy }: { values: Values; copy: WizardCopy }) {
           {copy.review.sourcesNote}
         </p>
       </div>
+      {lenses.length > 0 ? (
+        <div className="flex flex-col gap-1 rounded-lg border border-border p-3">
+          <span className="text-xs uppercase tracking-wide text-muted-foreground">{lensWords.wizard.review}</span>
+          <span className="font-medium">{onLenses.length > 0 ? onLenses.map((lens) => lens.title).join(' · ') : lensWords.wizard.reviewNone}</span>
+        </div>
+      ) : null}
     </div>
   );
 }
 
 /** Five steps, one form. The server action re-validates and the API decides. */
-export function PactWizard({ companyTypes, personas, copy, clock }: { companyTypes: readonly CompanyType[]; personas: PersonaChoice | null; copy: WizardCopy; clock: DateFieldClock }) {
+export function PactWizard({
+  companyTypes,
+  personas,
+  copy,
+  clock,
+  lensDefaults = {},
+  lensWords,
+}: {
+  companyTypes: readonly CompanyType[];
+  personas: PersonaChoice | null;
+  copy: WizardCopy;
+  clock: DateFieldClock;
+  lensDefaults?: LensDefaults;
+  lensWords: LensWords;
+}) {
   const [values, setValues] = useState<Values>({
     baseCurrency: 'USD',
     ...(personas ? { persona: personas.defaultPersona } : {}),
@@ -398,7 +474,12 @@ export function PactWizard({ companyTypes, personas, copy, clock }: { companyTyp
   const steps = stepsFor(values);
   const index = steps.indexOf(step);
   const set = (key: string, value: string) => {
-    setValues((current) => ({ ...current, [key]: value }));
+    setValues((current) => {
+      // A lens belongs to its company type (T-218): another type starts from its own lenses at their defaults.
+      if (key !== 'seller.companyType') return { ...current, [key]: value };
+      const kept = Object.fromEntries(Object.entries(current).filter(([field]) => !field.startsWith('lens.')));
+      return { ...kept, [key]: value, ...defaultLensValues(value, lensDefaults) };
+    });
     setProblem(null);
   };
   const next = () => {
@@ -481,8 +562,9 @@ export function PactWizard({ companyTypes, personas, copy, clock }: { companyTyp
         {step === 'buyer' ? <PartyFields key="buyer" role="buyer" values={values} set={set} companyTypes={companyTypes} copy={copy} /> : null}
         {step === 'buyer' && personas ? <PersonaField values={values} set={set} personas={personas} copy={copy} /> : null}
         {step === 'seller' ? <PartyFields key="seller" role="seller" values={values} set={set} companyTypes={companyTypes} copy={copy} /> : null}
+        {step === 'lenses' ? <LensFields values={values} set={set} defaults={lensDefaults} words={lensWords} /> : null}
         {step === 'asking' ? <AskingFields values={values} set={set} copy={copy} clock={clock} /> : null}
-        {step === 'review' ? <Review values={values} copy={copy} /> : null}
+        {step === 'review' ? <Review values={values} copy={copy} lensWords={lensWords} /> : null}
 
         <form action={action} className="flex items-center justify-between gap-3 border-t border-border pt-4">
           {Object.entries(values).map(([key, value]) => (
