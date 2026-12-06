@@ -23,3 +23,4 @@ export * from './law';
 export * from './pnl-trend';
 export * from './history';
 export * from './structure';
+export * from './realestate';

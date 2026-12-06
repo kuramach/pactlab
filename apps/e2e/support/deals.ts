@@ -43,6 +43,15 @@ export async function startPact(page: Page, seller: Seller, currency = 'USD'): P
   await page.getByRole('radio', { name: new RegExp(`^${seller.replace(/[&]/g, '\\$&')}(?! syndication)`, 'i') }).check();
   await page.getByRole('button', { name: 'Next' }).click();
 
+  // A pack with lenses to choose (T-218, T-239: multifamily) shows a lens step: keep the organization's defaults.
+  const notKnown = page.getByRole('radio', { name: 'Not known yet' });
+  const keepDefaults = page.getByRole('button', { name: 'Not sure — keep the defaults' });
+  await expect(notKnown.or(keepDefaults)).toBeVisible();
+  if ((await keepDefaults.count()) > 0) {
+    await keepDefaults.click();
+    await page.getByRole('button', { name: 'Next' }).click();
+  }
+
   await page.getByRole('radio', { name: 'Not known yet' }).check();
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText('Check the details. The deal type is fixed when the Pact starts.')).toBeVisible();

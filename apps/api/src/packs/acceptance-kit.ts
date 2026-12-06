@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
@@ -70,7 +70,7 @@ export function pdfOf(markdown: string): Buffer {
   return Buffer.from(syntheticPdf(markdown.split(/^---page---$/m).map((page) => wrap(page.trim()))));
 }
 
-export async function startAcceptanceDeal(packId: PackId, currency: string, options: { dataClasses?: Record<string, string>; gateway?: ClaudeGateway; marketRents?: MarketRentProvider | null; propertyRecords?: PropertyRecordProvider | null; propertyPhotos?: PropertyPhotoProvider | null; initiatedBy?: 'SELLER'; variant?: string; packModules?: PackModuleId[]; importFirst?: ImportTarget[] } = {}): Promise<AcceptanceDeal> {
+export async function startAcceptanceDeal(packId: PackId, currency: string, options: { dataClasses?: Record<string, string>; gateway?: ClaudeGateway; marketRents?: MarketRentProvider | null; propertyRecords?: PropertyRecordProvider | null; propertyPhotos?: PropertyPhotoProvider | null; initiatedBy?: 'SELLER'; variant?: string; packModules?: PackModuleId[]; importFirst?: ImportTarget[]; lenses?: { id: string; enabled: boolean }[] } = {}): Promise<AcceptanceDeal> {
   const repo = resolve(import.meta.dirname, '../../../..');
   const out = mkdtempSync(join(tmpdir(), `pactlab-${packId.toLowerCase()}-`));
   const run = spawnSync('python3', [join(repo, 'scripts/demo-data/generate.py'), out], { encoding: 'utf8' });
@@ -117,6 +117,8 @@ export async function startAcceptanceDeal(packId: PackId, currency: string, opti
     ...(options.initiatedBy === 'SELLER' ? { initiatedBy: 'SELLER', buyer: null } : { buyer: { name: 'Alpha Capital', ownership: 'PRIVATE' } }),
     seller: { name: `${pack.label} target (synthetic)`, ownership: 'PRIVATE', companyType: packId },
     ...(options.packModules ? { packModules: options.packModules } : {}),
+    // The starting lens selection (T-218), as the wizard sends it; none, the pact follows the organization's defaults.
+    ...(options.lenses ? { lenses: options.lenses } : {}),
   });
   expect(pact.status, JSON.stringify(pact.body)).toBe(201);
   const dealId = pact.body['id'] as string;
@@ -140,7 +142,9 @@ export async function startAcceptanceDeal(packId: PackId, currency: string, opti
     expect(imported.body['syncRun'], file).toMatchObject({ status: 'SUCCEEDED', issuesCount: 0 });
   };
   // A folder's README may import some files first (`importFirst`, in its order): the rest follow in the pack's order.
-  const targets = packWithModules(packId, options.packModules ?? []).importTargets;
+  // The pack's imports, then those it offers without asking (T-239: the shared loan terms) where the folder holds the file.
+  const packRead = packWithModules(packId, options.packModules ?? []);
+  const targets = [...packRead.importTargets, ...(packRead.importableTargets ?? []).filter((target) => !packRead.importTargets.includes(target) && existsSync(join(folder, IMPORT_TARGET_DEFINITIONS[target].fileName)))];
   const first = (options.importFirst ?? []).filter((target) => targets.includes(target));
   for (const target of [...first, ...targets.filter((target) => !first.includes(target))]) await importCsv(IMPORT_TARGET_DEFINITIONS[target].fileName, target);
   const documents: Record<string, string> = {};

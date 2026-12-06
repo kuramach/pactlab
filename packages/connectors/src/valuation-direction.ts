@@ -77,6 +77,8 @@ export const HOSPITALS_CENSUS_MONTH_EVIDENCE_TYPE = 'hospitals.census_month';
 export const CRE_LEASE_EVIDENCE_TYPE = 'cre.lease';
 export const CRE_CAM_CATEGORY_EVIDENCE_TYPE = 'cre.cam_category';
 export const CRE_CAPEX_ITEM_EVIDENCE_TYPE = 'cre.capex_item';
+/** The shared real-estate loan-terms layer (T-239): loans and new-debt quotes as their documents state them. */
+export const REALESTATE_LOAN_TERMS_EVIDENCE_TYPE = 'realestate.loan_terms';
 /** Commercial property's occupancy history by month (T-184c), read by year for the history. */
 export const CRE_OCCUPANCY_MONTH_EVIDENCE_TYPE = 'cre.occupancy_month';
 /** Hotels (T-067, T-166): the operating history and STR benchmark by month, the agreements register, the PIP and the capex budget. */
@@ -566,6 +568,36 @@ export const VALUATION_DIRECTION_MAP: Readonly<Record<string, readonly Direction
     },
     { signal: 'rent-cliff', findingDomain: 'PROPERTY', defaultDirection: -1, channel: 'ASSUMPTION' },
     { signal: 'landlord-obligations', findingDomain: 'PROPERTY', defaultDirection: -1, channel: 'PRICED_TERM' },
+  ],
+  // The multifamily assumable-debt lens (T-239, ADR 0083) over the shared loan-terms layer: a premium the loan
+  // documents do not support is priced off; a takeover the documents bar, or that needs a consent not in the room,
+  // is a drag a person prices; gaps and the lender's approval timeline are informational; a premium the documents
+  // support at or above the price is confirmed value, never price paid. T-245 and T-246 add their own signals.
+  [REALESTATE_LOAN_TERMS_EVIDENCE_TYPE]: [
+    { signal: 'assumption-premium-unsupported', findingDomain: 'FINANCIAL', defaultDirection: -1, channel: 'PRICED_TERM' },
+    { signal: 'assumption-consent-missing', findingDomain: 'LEGAL', defaultDirection: -1, channel: 'ASSUMPTION' },
+    { signal: 'assumption-premium-supported', findingDomain: 'FINANCIAL', defaultDirection: 1, channel: 'CONFIRMATION' },
+    {
+      signal: 'loan-documents-missing',
+      findingDomain: 'LEGAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'A premium priced with no loan documents in the room is a gap to close, never assumed either way.',
+    },
+    {
+      signal: 'new-debt-quote-missing',
+      findingDomain: 'FINANCIAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'Without a comparable new-debt quote (or a closing date) in evidence the premium cannot be recomputed; Pactlab never assumes a market rate.',
+    },
+    {
+      signal: 'assumption-approval-timeline',
+      findingDomain: 'LEGAL',
+      defaultDirection: 0,
+      channel: 'INFORMATIONAL',
+      rationale: 'The lender’s approval timeline is a dated obligation against the closing schedule, not a price term.',
+    },
   ],
   [CRE_CAM_CATEGORY_EVIDENCE_TYPE]: [{ signal: 'recovery-shortfall-persistent', findingDomain: 'PROPERTY', defaultDirection: -1, channel: 'ASSUMPTION' }],
   [CRE_OCCUPANCY_MONTH_EVIDENCE_TYPE]: [driverTrend('PROPERTY')],

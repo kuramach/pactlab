@@ -26,3 +26,6 @@
 - A seller contributor's uploads never see a lens's import targets (they read no selection): lens evidence is imported by the buyer side.
 - The site copy for lenses is T-261.
 - **Rollback:** drop `valuation_runs.lens_selection`, `deal_lens_choices` and `organization_lens_defaults`; the code then reads no selection and every lens is off.
+
+## Addendum (T-239, 2026-12-06): the first lens offered
+`multifamily.assumable-debt` (ADR 0084) is the first available lens, so multifamily pacts now show the wizard's *Lenses* step. Its evidence, the shared real-estate loan terms, is offered on the pack through `importableTargets` and becomes an expected input only through the lens's own import targets.

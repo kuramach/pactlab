@@ -48,6 +48,24 @@ export interface PackLensDefinition {
 export type LensRegistry = Readonly<Record<string, PackLensDefinition>>;
 
 export const PACK_LENSES: LensRegistry = {
+  // T-239: a multifamily price that capitalises a premium for taking over the seller's cheap existing loan.
+  'multifamily.assumable-debt': {
+    id: 'multifamily.assumable-debt',
+    version: 1,
+    companyType: 'MULTIFAMILY',
+    title: 'Assumable debt',
+    appliesWhen: 'The offering price assumes the buyer takes over the seller’s existing loan instead of placing new debt.',
+    introduction:
+      'Tests the premium the price pays for the seller’s existing loan against the loan documents: whether the loan can be assumed at all (barred, inside a lockout, or needing the lender’s consent), and what its below-market rate is worth over its remaining term against a new-debt quote in the room, net of the assumption fee and transfer costs.',
+    example: 'You are paying extra to take over the seller’s 2021 agency loan at 3.4% rather than borrow at about 7%.',
+    evidenceAsked: 'The loan terms confirmed from the loan documents (rate, balance, maturity, assumption terms and fee, lockout), and a quote or term sheet for comparable new debt.',
+    whenOn: 'The assumption premium in the price is recomputed from the loan documents and the new-debt quote; a premium the documents do not support, or a takeover they bar, becomes a finding, and lender approval timelines are set against the closing.',
+    defaultOn: false,
+    available: true,
+    findingRules: ['multifamily-assumable-debt'],
+    evidenceTypes: ['realestate.loan_terms'],
+    importTargets: ['REALESTATE_LOAN_TERMS'],
+  },
   // T-217: a mature oil and gas field exited or refinanced through a securitization of its producing reserves.
   // Registered here so its help is written once; offered once T-217 ships its rules and evidence.
   'energy.abs': {

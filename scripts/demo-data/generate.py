@@ -2169,6 +2169,110 @@ Rents are shown at pro-forma market levels.
     ds.notes = ['Residents are referred to by unit only; there are no personal names.', 'The rent roll maps onto the billing import: each occupied unit is a customer billed monthly.']
     history_readme(ds, history)
 
+# T-239: the multifamily assumable-debt lens. Two variants of the multifamily demo (multifamily/<CUR>/assumable-debt and
+# multifamily/<CUR>/assumable-debt-clean): the pack's own files as they are, plus the shared loan terms (`loan-terms.csv`),
+# the memorandum's price basis, the loan documents and a new-debt term sheet. The loans are US programmes (Fannie Mae, HUD)
+# in every currency folder; amounts are scaled to the folder's currency.
+LOAN_TERMS_HEADER = ['loan_id', 'kind', 'property', 'lender', 'position', 'instrument', 'program', 'rate_type', 'rate', 'rate_index', 'spread',
+                     'rate_cap_strike', 'rate_cap_expiry', 'outstanding_balance', 'balance_as_of', 'maturity_date', 'term_months', 'prepayment',
+                     'prepayment_lockout_end', 'assumption', 'assumption_fee_pct', 'assumption_fee_amount', 'transfer_costs', 'assumption_lockout_end',
+                     'approval_days', 'consent_rights', 'source']
+ASSUMABLE_CLOSING = '2026-12-31'
+
+def months_between(a, b):
+    ay, am, ad = map(int, a.split('-')); by, bm, bd = map(int, b.split('-'))
+    return max(0, (by - ay) * 12 + (bm - am) - (1 if bd < ad else 0))
+
+def supportable_premium(balance, loan_rate, new_rate, maturity, fee_pct, transfer, lockout_end=''):
+    """The lens's recomputation (assumable-debt-1): the spread's value to maturity, discounted monthly at the new-debt rate, net of fees."""
+    fee = balance * fee_pct / 100 + transfer
+    if lockout_end and lockout_end > ASSUMABLE_CLOSING: return D(0)
+    n = months_between(ASSUMABLE_CLOSING, maturity)
+    r = new_rate / 1200
+    pv = balance * (new_rate - loan_rate) / 1200 * (1 - (1 + r) ** (-n)) / r
+    return max(D(0), pv - fee)
+
+def multifamily_assumable(ds, clean=False):
+    multifamily(ds)
+    c = ds.cur
+    ds.subdir = 'assumable-debt-clean' if clean else 'assumable-debt'
+    new_rate = D('6.90')
+    if clean:
+        lender, program, instrument, rate, maturity = 'Liberty Point Capital (synthetic)', 'HUD 223(f)', 'hud', D('3.10'), '2056-06-01'
+        balance, fee_pct, transfer, lockout, days = ds.amt(12500000), D('0.50'), ds.amt(20000), '', 120
+        assumption = 'lender_consent'
+        support = supportable_premium(balance, rate, new_rate, maturity, fee_pct, transfer)
+        priced = sig2(support * D('0.8'))
+        om_fee = fee_pct
+    else:
+        lender, program, instrument, rate, maturity = 'Keystone Agency Lending (synthetic)', 'Fannie Mae DUS', 'agency', D('3.40'), '2031-08-01'
+        balance, fee_pct, transfer, lockout, days = ds.amt(14200000), D('1.00'), ds.amt(35000), '2027-08-01', 60
+        assumption = 'lender_consent'
+        support = supportable_premium(balance, rate, new_rate, maturity, fee_pct, transfer, lockout)
+        priced = sig2(ds.amt(1150000))
+        om_fee = D('0.50')
+    assert (support >= priced) == clean, (support, priced)
+    loan_doc = '21-loan-agreement'
+    ds.ext('loan-terms', LOAN_TERMS_HEADER, [
+        ['L-1', 'existing', 'Larkfield Commons', lender, 'senior', instrument, program, 'fixed', f'{rate:.2f}', '', '', '', '', f'{balance:.2f}', '2026-09-30', maturity, '',
+         'yield_maintenance', '', assumption, f'{fee_pct:.2f}', '', f'{transfer:.2f}', lockout, str(days), 'Lender consent required to any sale or transfer of the property', f'Loan agreement §7 (documents/{loan_doc}.pdf)'],
+        ['Q-1', 'quote', 'Larkfield Commons', 'Harbor Bank (synthetic)', 'senior', 'bank', '', 'fixed', f'{new_rate:.2f}', '', '', '', '', f'{balance:.2f}', '', '', '120',
+         'step_down', '', '', '', '', '', '', '', '', 'Term sheet dated 1 October 2026 (documents/22-new-debt-term-sheet.pdf)'],
+    ], 'Loan terms confirmed from the loan documents, and the new-debt term sheet')
+    ds.extra_imports = {'loan-terms': 'Loan terms'}
+    ds.doc('20-offering-price-basis', f"""
+Larkfield Commons — offering memorandum, price basis (synthetic)
+
+The buyer takes over the existing {program} loan from {lender} at {rate:.2f}%, with {money(c, balance)} outstanding.
+The offering price includes an assumption premium of {money(c, priced)} for the existing loan.
+The assumption fee of {om_fee:.2f}% is paid by the buyer.
+Target closing: 31 December 2026.
+""", 'Offering memorandum: the price basis and the assumption premium')
+    lock_clause = '§7.4 No sale, transfer or assumption is permitted before 1 August 2027.' if lockout else '§7.4 There is no lockout on an assumption.'
+    ds.doc(loan_doc, f"""
+Loan agreement between Larkfield Commons Owner LLC (synthetic) and {lender} ({program}, synthetic demo data).
+
+§2.1 Principal outstanding at 30 September 2026: {money(c, balance)}. Fixed rate {rate:.2f}% a year. Maturity {maturity}.
+---page---
+§7.1 Any sale or transfer of the property requires the lender's consent.
+§7.2 An assumption by a qualified buyer is permitted with the lender's approval; the assumption fee is {fee_pct:.2f}% of the outstanding balance.
+§7.3 The lender's transfer review and legal costs of {money(c, transfer)} are paid by the buyer. The lender approves or declines within {days} days of a complete application.
+{lock_clause}
+""", 'Loan agreement: rate, balance, maturity and the assumption terms')
+    ds.doc('22-new-debt-term-sheet', f"""
+Harbor Bank (synthetic) — indicative term sheet for new senior debt on Larkfield Commons, 1 October 2026.
+
+Amount {money(c, balance)}. Fixed rate 6.90% a year. Term 120 months. Step-down prepayment.
+""", 'A quote for comparable new debt')
+    if clean:
+        ds.doc('23-assumption-consent-letter', f"""
+{lender} — assumption approval letter, 15 November 2026 (synthetic).
+
+The lender's written consent to the assumption has been granted, subject to HUD's approval of the transfer of physical assets.
+""", 'The lender’s consent to the assumption')
+    ds.start_extra = ['   **Next**, then on **Lenses** tick **Assumable debt** (the price assumes the buyer takes over the seller\'s loan) → **Next**.']
+    ds.summary += (' The price assumes the buyer takes over the seller\'s HUD loan; its documents support the premium.' if clean
+                   else ' The price assumes the buyer takes over the seller\'s 2021 Fannie Mae loan at 3.40%, for a premium its documents do not support.')
+    if clean:
+        ds.findings += [
+            ('Assumption premium supported by the loan documents (cushion, not price)', f'`loan-terms.csv` and `documents/{loan_doc}.pdf` — the {rate:.2f}% HUD 223(f) loan against the 6.90% term sheet over 353 remaining months supports {money(c, support)}, above the {money(c, priced)} the price pays. Confirmed value, never a reason to pay more.'),
+            (f'Lender approval of the assumption: {days} days (L-1)', f'the loan agreement gives the lender {days} days; against the 31 December 2026 closing the application must be in by 2026-09-02.'),
+        ]
+    else:
+        ds.findings += [
+            ('Assumption premium above what the loan documents support', f'`documents/20-offering-price-basis.pdf` prices a {money(c, priced)} premium; the loan may not be assumed before 1 August 2027, after the 31 December 2026 closing, so it supports {money(c, 0)}. The memorandum states a 0.50% assumption fee; the loan documents set 1.00%.'),
+            ('Lender consent to the assumption not in the room (L-1)', 'the loan agreement permits an assumption only with the lender\'s approval; no consent is in the room.'),
+            (f'Lender approval of the assumption: {days} days (L-1)', f'the loan agreement gives the lender {days} days; against the 31 December 2026 closing the application must be in by 2026-11-01.'),
+        ]
+    ds.notes = ds.notes + [
+        'The Assumable debt lens is off on every multifamily pact unless ticked: off, this folder reads exactly as the multifamily demo does, and nothing asks for the loan terms; on, the loan terms are asked for and the premium is recomputed.',
+        'The loan terms are confirmed entries from the loan documents, and the new-debt rate is the term sheet\'s: Pactlab never fetches or assumes a market rate.',
+        'The loans are US programmes in every currency folder; amounts are scaled to the folder\'s currency.',
+    ]
+
+def multifamily_assumable_clean(ds):
+    multifamily_assumable(ds, clean=True)
+
 def commercial(ds):
     ds.kind, ds.kind_label = 'base_rent', 'tenant base-rent charge'
     c = ds.cur
@@ -4015,7 +4119,8 @@ PACKS = [
     ('law-firm', 'Marlowe Ashby', law_firm),
 ]
 
-VARIANTS = [('pharma-biotech', 'Helixa Biosciences', pharma_ai), ('small-clinics', 'Harborview Dental Partners', clinics_dental)]
+VARIANTS = [('pharma-biotech', 'Helixa Biosciences', pharma_ai), ('small-clinics', 'Harborview Dental Partners', clinics_dental),
+            ('multifamily', 'Larkfield Residential', multifamily_assumable), ('multifamily', 'Larkfield Residential', multifamily_assumable_clean)]
 
 if __name__ == '__main__':
     built = []

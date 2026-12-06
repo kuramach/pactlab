@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { expectedInputs, intakeChecklist } from '../intake/checklist';
+import { categoriesForPack } from '../intake/categories';
 import { rinseGaps } from '../rinse/readiness';
 import {
   applyLenses,
@@ -49,7 +50,7 @@ describe('pack lenses (T-218)', () => {
     expect(lensesOffered('ENERGY_GENERATION')).toEqual(lensesFor('ENERGY_GENERATION').filter((lens) => lens.available));
     expect(lensesOffered('SOFTWARE_SAAS')).toEqual([]);
     expect(lensesOffered(null)).toEqual([]);
-    expect(companyTypesWithLenses(REGISTRY)).toEqual(['ENERGY_GENERATION']);
+    expect(companyTypesWithLenses(REGISTRY)).toEqual(['MULTIFAMILY', 'ENERGY_GENERATION']);
   });
 
   it('every lens is fully described and belongs to a pack; its rules are not the pack’s core rules', () => {
@@ -107,5 +108,26 @@ describe('pack lenses (T-218)', () => {
     expect(lensHelp(TEST_LENS)).toEqual({ id: 'energy.test', version: 3, companyType: 'ENERGY_GENERATION', title: 'Test lens', appliesWhen: 'When testing.', introduction: 'Checks the test structure.', example: 'Your deal is a test.', evidenceAsked: 'The test term sheet.', whenOn: 'The test rule runs.' });
     expect(lensOfRule('energy-test-lens-rule', REGISTRY)?.id).toBe(TEST_LENS.id);
     expect(lensOfRule('energy-aro-shortfall', REGISTRY)).toBeNull();
+  });
+
+  it('the shared loan terms are importable on both real-estate packs and demanded only by the assumable-debt lens (T-239)', () => {
+    const lens = PACK_LENSES['multifamily.assumable-debt'];
+    expect(lens).toMatchObject({ companyType: 'MULTIFAMILY', available: true, findingRules: ['multifamily-assumable-debt'], importTargets: ['REALESTATE_LOAN_TERMS'] });
+    expect(lens?.appliesWhen).toBe('The offering price assumes the buyer takes over the seller’s existing loan instead of placing new debt.');
+    for (const type of ['MULTIFAMILY', 'COMMERCIAL_PROPERTY'] as const) {
+      expect(PACKS[type].importableTargets).toContain('REALESTATE_LOAN_TERMS');
+      expect(PACKS[type].importTargets).not.toContain('REALESTATE_LOAN_TERMS');
+      expect(categoriesForPack(PACKS[type]).map((category) => category.id)).toContain('REALESTATE_LOAN_TERMS');
+      expect(expectedInputs(PACKS[type]).map((input) => input.id)).not.toContain('REALESTATE_LOAN_TERMS');
+      expect(rinseGaps(PACKS[type], [], []).map((gap) => gap.input)).not.toContain('REALESTATE_LOAN_TERMS');
+    }
+    const off = applyLenses(PACKS.MULTIFAMILY, 'MULTIFAMILY', []);
+    const on = applyLenses(PACKS.MULTIFAMILY, 'MULTIFAMILY', ['multifamily.assumable-debt']);
+    expect(off.findingRules).not.toContain('multifamily-assumable-debt');
+    expect(on.findingRules).toContain('multifamily-assumable-debt');
+    expect(expectedInputs(on)).toContainEqual({ id: 'REALESTATE_LOAN_TERMS', need: 'REQUIRED' });
+    expect(rinseGaps(on, [], []).map((gap) => gap.input)).toContain('REALESTATE_LOAN_TERMS');
+    // Commercial property offers the layer without a lens on it yet (T-245, T-246 add their checks).
+    expect(lensesOffered('COMMERCIAL_PROPERTY')).toEqual([]);
   });
 });

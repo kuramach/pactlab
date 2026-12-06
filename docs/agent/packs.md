@@ -208,3 +208,15 @@ The source plan then adds **Industry data** (`pack_upload` connections) automati
 - **Off is silent for free:** every reader of the pact's pack already applies `applyLenses`, so a lens's rules, imports and documents exist only for pacts whose selection has it on. Do not add a per-pact flag of your own.
 - **Bump `version`** when the lens's rules or evidence change; valuation runs stamp it.
 - **Tests:** the lens's rules on with the planted defects drafting once, and off drafting nothing and asking for nothing (`applyLenses` with the lens off, the intake checklist, `rinseGaps`).
+
+## 14. Shared evidence layers (T-239, ADR 0084)
+
+- **Evidence several packs read is defined once**: one import target and evidence type in `packages/domain` (the real-estate loan terms, `REALESTATE_LOAN_TERMS` → `realestate.loan_terms`), one reader in `packages/calculations` (`packs/realestate/loans.ts`), listed by each pack that offers it.
+- **Offered, never demanded:** a pack lists such a target in `importableTargets`, not `importTargets`. It is importable, classifiable at intake and in Rinse, and read by any rule, but never an expected input. A lens that needs it lists it in its own `importTargets`, which makes it REQUIRED only where the lens is on.
+- **Checks on a shared layer** live with the pack or lens that owns them (the assumable-debt premium lives in `multifamily/assumable-debt.ts`), each with its signals on the layer's evidence type in `VALUATION_DIRECTION_MAP`. Thresholds and conventions are pack config beside the pack's other thresholds:
+
+  | Constant | Value | Drafts when |
+  |---|---|---|
+  | `ASSUMABLE_DEBT_CONFIG.premiumTolerance` | 0.02 | the priced assumption premium exceeds the supportable one by more than 2% of the priced premium |
+  | `ASSUMABLE_DEBT_CONFIG` discount convention | new-debt rate, monthly, interest-only | the supportable premium is the spread's value to maturity, net of the fee and transfer costs |
+

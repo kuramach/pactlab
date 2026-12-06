@@ -44,6 +44,13 @@ export interface PackDefinition {
   readonly requiredInputs?: readonly ExpectedInput['id'][];
   /** Imports this pack offers as an alternative form of another, so intake never asks for them (rent-roll snapshots beside the occupancy history, T-183). */
   readonly optionalInputs?: readonly ExpectedInput['id'][];
+  /**
+   * Imports this pack offers but never asks for (T-239): shared evidence a lens's checks, or a later pack check,
+   * read when the evidence is in the room (the real-estate loan terms). Importable and classifiable; never an
+   * expected input, so intake, checklists and Rinse do not demand it. A lens that needs it lists it in its own
+   * import targets, which makes it expected on the pacts that switch the lens on.
+   */
+  readonly importableTargets?: readonly ImportTarget[];
   /** Document categories only this pack offers at intake (e.g. a syndication's PPM), on top of the common ones. */
   readonly documentCategories?: readonly PackDocumentCategory[];
   /**
@@ -78,6 +85,8 @@ const MULTIFAMILY: PackDefinition = {
   importTargets: ['BILLING_INVOICE_LINE', 'MULTIFAMILY_RENT_ROLL', 'MULTIFAMILY_T12', 'MULTIFAMILY_DELINQUENCY', 'MULTIFAMILY_INSPECTION', 'MULTIFAMILY_OCCUPANCY', 'MULTIFAMILY_RENT_ROLL_HISTORY'],
   // Snapshots are another form of the occupancy history: offered, never asked for.
   optionalInputs: ['MULTIFAMILY_RENT_ROLL_HISTORY'],
+  // The shared loan-terms layer (T-239): importable, demanded only by the assumable-debt lens.
+  importableTargets: ['REALESTATE_LOAN_TERMS'],
   metricCalculator: 'multifamily-metrics',
   findingRules: [
     'multifamily-om-noi',
@@ -302,6 +311,8 @@ export const PACKS: Readonly<Record<PackId, PackDefinition>> = {
   COMMERCIAL_PROPERTY: {
     ...pack('COMMERCIAL_PROPERTY', 'commercial-property', 'real-estate', true),
     importTargets: ['BILLING_INVOICE_LINE', 'CRE_RENT_ROLL', 'CRE_CAM_RECONCILIATION', 'CRE_CAPEX_SCHEDULE', 'CRE_OCCUPANCY_HISTORY'],
+    // The shared loan-terms layer (T-239), read by the debt checks T-245 and T-246 add.
+    importableTargets: ['REALESTATE_LOAN_TERMS'],
     metricCalculator: 'cre-leases',
     findingRules: [
       'cre-anchor-rollover',

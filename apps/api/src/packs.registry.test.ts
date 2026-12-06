@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { ENGINE_VALUATION_METHODS, METRIC_CALCULATORS } from '@pactlab/calculations';
-import { PACK_IDS, PACK_MODULE_IDS, PACK_MODULES, PACKS } from '@pactlab/domain';
+import { PACK_IDS, PACK_LENSES, PACK_MODULE_IDS, PACK_MODULES, PACKS } from '@pactlab/domain';
 import { PACK_RULES } from './findings/pack-rules';
 import { describe, expect, it } from 'vitest';
 
@@ -19,6 +19,13 @@ describe('pack registry across packages', () => {
     for (const id of PACK_MODULE_IDS) {
       for (const rule of PACK_MODULES[id].findingRules) expect(PACK_RULES[rule], `${id}: ${rule}`).toBeDefined();
       for (const pack of PACK_MODULES[id].packs) expect(PACKS[pack].built, `${id} on ${pack}`).toBe(true);
+    }
+  });
+
+  it('every lens rule id resolves to a rule, and a lens only extends a built pack (T-239)', () => {
+    for (const lens of Object.values(PACK_LENSES)) {
+      for (const rule of lens.findingRules) expect(PACK_RULES[rule], `${lens.id}: ${rule}`).toBeDefined();
+      expect(PACKS[lens.companyType].built, lens.id).toBe(true);
     }
   });
 

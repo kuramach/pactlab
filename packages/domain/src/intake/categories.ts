@@ -610,10 +610,11 @@ export function categoryDefinition(id: IntakeCategory): CategoryDefinition {
   return (DOCUMENT_DEFINITIONS as Record<string, CategoryDefinition>)[id] ?? importDefinition(id as ImportTarget);
 }
 
-/** The categories offered for a pact: the document categories plus the pack's import targets. */
+/** The categories offered for a pact: the document categories plus the pack's import targets (and those it offers without asking, T-239). */
 export function categoriesForPack(pack: PackDefinition): readonly CategoryDefinition[] {
   return [
     ...pack.importTargets.map(importDefinition),
+    ...(pack.importableTargets ?? []).filter((target) => !pack.importTargets.includes(target)).map(importDefinition),
     ...(pack.documentCategories ?? []).map((id) => DOCUMENT_DEFINITIONS[id]),
     ...DOCUMENT_CATEGORIES.map((id) => DOCUMENT_DEFINITIONS[id]),
   ];

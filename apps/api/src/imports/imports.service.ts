@@ -279,7 +279,7 @@ function tableProblem(error: TableReadError): Error {
  */
 /** A pack's own imports, plus the regulatory screen's footprint and package where it runs at full depth (T-091). */
 function importableTargets(pack: PackDefinition): readonly ImportTarget[] {
-  return [...pack.importTargets, ...CORE_IMPORT_TARGETS, ...(regulatoryProfile(pack.id).depth === 'FULL' ? REGULATORY_TARGETS : [])];
+  return [...new Set([...pack.importTargets, ...(pack.importableTargets ?? []), ...CORE_IMPORT_TARGETS, ...(regulatoryProfile(pack.id).depth === 'FULL' ? REGULATORY_TARGETS : [])])];
 }
 
 @Injectable()

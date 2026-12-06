@@ -45,6 +45,7 @@ export const IMPORT_TARGETS = [
   'CRE_CAM_RECONCILIATION',
   'CRE_CAPEX_SCHEDULE',
   'CRE_OCCUPANCY_HISTORY',
+  'REALESTATE_LOAN_TERMS',
   'HOTELS_OPERATING_HISTORY',
   'HOTELS_STR_BENCHMARK',
   'HOTELS_AGREEMENTS',
@@ -1094,6 +1095,53 @@ export const CRE_OCCUPANCY_HISTORY: TargetDefinition = {
     { name: 'leased_sqft', label: 'Leased sq ft', kind: 'decimal', required: true, hint: 'Square feet under a lease that month.' },
     { name: 'base_rent', label: 'Base rent billed', kind: 'money', required: false, hint: `Base rent billed for the month, every tenant. ${IN_BASE_CURRENCY}` },
     { name: 'expired_sqft', label: 'Sq ft expired', kind: 'decimal', required: false, hint: 'Square feet whose leases expired in the month (0 when none).' },
+  ],
+};
+
+/**
+ * The shared real-estate loan and structured-capital layer (T-239): one definition, read by the multifamily and
+ * commercial property packs (and by T-245 and T-246 on top). Each row is a loan (or a mezzanine or preferred
+ * position) as its documents state it, or a term sheet for new debt (`kind` = quote). Every figure is an entry
+ * confirmed from a loan document, a term sheet or a quote in the room, never an estimate: `source` names the
+ * document and section it was read from. Lenders and properties are businesses; no people data.
+ */
+export const REALESTATE_LOAN_TERMS: TargetDefinition = {
+  target: 'REALESTATE_LOAN_TERMS',
+  label: 'Loan terms',
+  fileName: 'loan-terms.csv',
+  people: 'NONE',
+  refusesPeopleColumns: true,
+  evidenceType: 'realestate.loan_terms',
+  recordIdField: 'loan_id',
+  observedAtFields: ['balance_as_of'],
+  fields: [
+    { name: 'loan_id', label: 'Loan id', kind: 'text', required: true, hint: 'A reference for the loan or term sheet, e.g. L-1 or Q-1; never an account number.' },
+    { name: 'kind', label: 'Kind', kind: 'code', required: true, hint: 'existing (a loan on the property today) or quote (a term sheet or quote for new debt).' },
+    { name: 'property', label: 'Property', kind: 'text', required: false, hint: 'The property the loan is secured on.' },
+    { name: 'lender', label: 'Lender', kind: 'text', required: true, hint: 'The lender or servicer as the documents name it.' },
+    { name: 'position', label: 'Position', kind: 'code', required: true, hint: 'senior, mezzanine or preferred.' },
+    { name: 'instrument', label: 'Instrument class', kind: 'code', required: true, hint: 'agency (Fannie Mae, Freddie Mac), hud, bank, cmbs or private.' },
+    { name: 'program', label: 'Program', kind: 'text', required: false, hint: 'e.g. Fannie Mae DUS, Freddie Mac Optigo, HUD 223(f).' },
+    { name: 'rate_type', label: 'Rate type', kind: 'code', required: true, hint: 'fixed or floating.' },
+    { name: 'rate', label: 'Rate (%)', kind: 'decimal', required: true, hint: 'The annual note rate in percent (e.g. 3.40); for a floating loan, the all-in rate the documents state.' },
+    { name: 'rate_index', label: 'Index', kind: 'text', required: false, hint: 'Floating loans: the index, e.g. SOFR.' },
+    { name: 'spread', label: 'Spread (%)', kind: 'decimal', required: false, hint: 'Floating loans: the spread over the index, in percent.' },
+    { name: 'rate_cap_strike', label: 'Rate cap strike (%)', kind: 'decimal', required: false, hint: 'Floating loans: the strike of the interest-rate cap, in percent.' },
+    { name: 'rate_cap_expiry', label: 'Rate cap expiry', kind: 'date', required: false, hint: 'Floating loans: when the cap ends.' },
+    { name: 'outstanding_balance', label: 'Outstanding balance', kind: 'money', required: false, hint: `Existing loans: the balance at the as-of date; quotes: the amount quoted. ${IN_BASE_CURRENCY}` },
+    { name: 'balance_as_of', label: 'Balance as of', kind: 'date', required: false, hint: 'The date of the balance (a servicer statement or estoppel).' },
+    { name: 'maturity_date', label: 'Maturity', kind: 'date', required: false, hint: 'Existing loans: the maturity date in the note.' },
+    { name: 'term_months', label: 'Term (months)', kind: 'decimal', required: false, hint: 'Quotes: the term offered, in months.' },
+    { name: 'prepayment', label: 'Prepayment', kind: 'code', required: false, hint: 'yield_maintenance, defeasance, step_down, open or lockout.' },
+    { name: 'prepayment_lockout_end', label: 'Prepayment lockout end', kind: 'date', required: false, hint: 'The date before which the loan may not be prepaid; empty when none.' },
+    { name: 'assumption', label: 'Assumption', kind: 'code', required: false, hint: 'permitted, lender_consent (permitted with the lender’s approval) or barred.' },
+    { name: 'assumption_fee_pct', label: 'Assumption fee (%)', kind: 'decimal', required: false, hint: 'The fee the documents charge for an assumption, in percent of the balance.' },
+    { name: 'assumption_fee_amount', label: 'Assumption fee (fixed)', kind: 'money', required: false, hint: `A fixed assumption or processing fee the documents state. ${IN_BASE_CURRENCY}` },
+    { name: 'transfer_costs', label: 'Transfer costs', kind: 'money', required: false, hint: `Other costs of the transfer the documents state (lender legal, review, rating confirmations). ${IN_BASE_CURRENCY}` },
+    { name: 'assumption_lockout_end', label: 'Assumption lockout end', kind: 'date', required: false, hint: 'The date before which the loan may not be assumed or transferred; empty when none.' },
+    { name: 'approval_days', label: 'Approval timeline (days)', kind: 'decimal', required: false, hint: 'The days the documents give the lender to approve an assumption.' },
+    { name: 'consent_rights', label: 'Consent rights', kind: 'text', required: false, hint: 'Consent rights over a sale or transfer, as the documents state them.' },
+    { name: 'source', label: 'Source', kind: 'text', required: true, hint: 'The document and section the figures were confirmed from, e.g. Loan agreement §7.2.' },
   ],
 };
 
@@ -2171,6 +2219,7 @@ export const IMPORT_TARGET_DEFINITIONS: Readonly<Record<ImportTarget, TargetDefi
   HOTELS_PIP_SCHEDULE,
   HOTELS_CAPEX_BUDGET,
   CRE_OCCUPANCY_HISTORY,
+  REALESTATE_LOAN_TERMS,
   CLINICS_PATIENT_VOLUME,
   CLINICS_EQUIPMENT,
   CLINICS_CODING_SUMMARY,
